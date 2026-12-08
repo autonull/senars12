@@ -18,7 +18,7 @@ import {
   wrapReflex,
 } from '@senars/reflex/adapters';
 import type { ActionProposal, LearningEvent, Reflex } from '@senars/reflex/Reflex';
-import { mulberry32 } from '@senars/utils';
+import { mulberry32 } from '@senars/util/random';
 import { describe, expect, it } from 'vitest';
 
 /**

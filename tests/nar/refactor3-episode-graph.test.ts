@@ -5,7 +5,7 @@ import { causalConnections, EpisodicMemory, episodeSalience } from '@senars/agen
 import { DialogueCapture } from '@senars/dialogue';
 import { Memory } from '@senars/memory';
 import { MemoryQuery } from '@senars/query';
-import { fixedClock } from '@senars/utils';
+import { fixedClock } from '@senars/util/clock';
 import { afterAll, describe, expect, it } from 'vitest';
 
 const PINNED = 1_700_000_000_000;

@@ -4,7 +4,7 @@
  */
 
 import type { BudgetResource } from '../budget/budget';
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import { type LoadedHeadBundle, loadHeadBundle } from '../lm/system-one/wasi-head-bundle';
 import { type HeadRuntimeConfig } from '../lm/system-one/wasi-runtime';
 import type {OracleConfig, OracleInput, OracleRegistry} from './oracle';

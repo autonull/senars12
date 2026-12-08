@@ -7,7 +7,7 @@ import {
   type LlamaModel,
   resolveChatWrapper,
 } from 'node-llama-cpp';
-import { SenarsError } from '../../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 
 let llamaP: Promise<Llama> | undefined;
 let modelP: Promise<LlamaModel> | undefined;

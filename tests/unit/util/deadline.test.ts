@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { boundedDeadline, TimeoutError, withDeadline } from '@senars/utils';
+import { boundedDeadline, TimeoutError, withDeadline } from '@senars/util/async';
 import { describe, expect, it } from 'vitest';
 
 const ROOT = join(import.meta.dirname, '../../..');

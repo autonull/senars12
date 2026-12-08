@@ -1,5 +1,5 @@
-import type { BagItem } from '../util/bag';
-import type { InternalEntry } from './types';
+import type { BagItem } from '@senars/util/bag';
+import type { InternalEntry } from '@senars/util/bag-types';
 
 /** Largest power of two ≤ `n` (the binary-lifting descent start). */
 export function highestBit(n: number): number {

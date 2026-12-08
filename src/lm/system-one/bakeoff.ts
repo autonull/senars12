@@ -6,7 +6,7 @@
 import { groupBy } from '@senars/util/collections';
 import { clamp01 } from '@senars/util/numeric';
 import { holdoutSplit, mulberry32 } from '@senars/util/random';
-import { SenarsError } from '../../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import { exportArtifacts } from './head-artifacts';
 import { trainHead } from './head-training';
 import { meanBrierOf } from './metrics';

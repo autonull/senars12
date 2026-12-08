@@ -1,4 +1,4 @@
-import { mulberry32, weightedSample, weightedSampleBy } from '@senars/utils';
+import { mulberry32, weightedSample, weightedSampleBy } from '@senars/util/random';
 import { describe, expect, it } from 'vitest';
 
 const items = [

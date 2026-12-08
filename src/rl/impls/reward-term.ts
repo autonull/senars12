@@ -1,4 +1,4 @@
-import { SenarsError } from '../../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import { type Term, TermBuilder } from '../../index';
 
 export type RewardLevel = 'high' | 'neutral' | 'low';

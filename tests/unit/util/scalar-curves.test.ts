@@ -1,16 +1,4 @@
-import {
-  clampSigned,
-  decayCurve,
-  flooredRatio,
-  lerp,
-  normalizeToSum,
-  perSecond,
-  renormalize,
-  safeRatio,
-  saturationRamp,
-  softSquash,
-  sumBy,
-} from '@senars/utils';
+import { clampSigned, decayCurve, flooredRatio, lerp, normalizeToSum, perSecond, renormalize, safeRatio, saturationRamp, softSquash, sumBy } from '@senars/util/numeric';
 import { describe, expect, it } from 'vitest';
 
 describe('clampSigned', () => {

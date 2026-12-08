@@ -4,7 +4,7 @@
  */
 
 import type { BudgetResource } from '../budget/budget';
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { IsotonicCalibrator } from '../lm/system-one/calibration';
 import type { CalibrationLock } from '../lm/system-one/calibration-fit';
 import {

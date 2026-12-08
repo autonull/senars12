@@ -17,7 +17,7 @@ import {
   unwrapOrThrow,
   ValidationError,
 } from '@senars/agent';
-import type { ErrorCode } from '@senars/utils';
+import type { ErrorCode } from '@senars/errors/senars-error';
 
 describe('Budget', () => {
   describe.each`

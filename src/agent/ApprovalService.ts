@@ -3,7 +3,7 @@ import { deferred, withTimeout } from '@senars/util/async';
 import type { CapabilityRisk } from '@senars/util/capability-risk';
 import { errMsg } from '@senars/util/error';
 import { makeId } from '@senars/util/id';
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { Verdict } from '../schemas/gate-io';
 import { APPROVAL_TIMEOUT_MS } from './constants';
 

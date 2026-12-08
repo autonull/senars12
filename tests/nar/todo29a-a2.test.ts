@@ -16,7 +16,7 @@ import { loadBuiltinTable } from '@senars/rules/impls/builtin-table';
 import { RuleProcessor } from '@senars/rules/impls/processor';
 import { BUILTIN_DECLARATIONS, RULE_BODIES } from '@senars/rules/impls/registration';
 import { RuleTableStore } from '@senars/rules/impls/rule-table';
-import { parseJsonObject as layerParseJsonObject, parseJsonObject } from '@senars/utils';
+import { parseJsonObject as layerParseJsonObject, parseJsonObject } from '@senars/util/json';
 
 const A2_TABLE = 'A2 — the shipped table is exactly the registered NAL rules';
 
@@ -99,7 +99,7 @@ describe('A2 — the gate sees both directions and grants no exemption', () => {
 
   it('a sibling module and another package are not the layer', () => {
     expect(at("import { cosine } from '../utils/similarity';")).toEqual([]);
-    expect(at("import { pushCapped } from '@senars/utils';")).toEqual([]);
+    expect(at("import { pushCapped } from '@senars/util/collections/ring-buffer';")).toEqual([]);
     expect(at("import { Truth } from '../terms';")).toEqual([]);
   });
 

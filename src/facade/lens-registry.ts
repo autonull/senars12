@@ -8,7 +8,7 @@
  * named-filter vocabulary, registered per instance by composition roots and
  * named by profile artifacts (`lenses[]`).
  */
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { CognitiveEvent } from '../schemas/cognitive-events';
 
 /** A named log filter. */

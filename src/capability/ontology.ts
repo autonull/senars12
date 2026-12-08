@@ -8,7 +8,7 @@ import type { ToolSpec } from '@senars/motor';
 import type { CapabilityRisk } from '@senars/util/capability-risk';
 import { addToSet, mapValues } from '@senars/util/collections';
 import { shortSha256Hex } from '@senars/util/hash';
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import { type CapabilityDef, CapabilitySpace } from './space';
 
 export type CapabilityType = 'tool' | 'rule' | 'metta' | 'skill';

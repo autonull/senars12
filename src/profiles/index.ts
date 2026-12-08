@@ -6,11 +6,11 @@
  * (no faculties) is legal. Device profile imports zero LM.
  */
 
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import { CORE_FACULTIES, FacultyRegistry } from '../faculties/specs';
 import { createRuntimeInstance, type RuntimeInstance } from '../facade/runtime-instance';
 import type { ILMService } from '../lm/interfaces';
-import { unique } from '../util/collections';
+import { unique } from '@senars/util/collections';
 
 /** Builtin profile ids. */
 export const PROFILE_KINDS = ['logic', 'coprocessor', 'agent', 'device', 'auditor'] as const;

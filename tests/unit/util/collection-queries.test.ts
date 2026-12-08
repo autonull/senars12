@@ -1,4 +1,5 @@
-import { collectUpTo, joinKey, shareOf, splitKey } from '@senars/utils';
+import { collectUpTo, shareOf } from '@senars/util/collections/ring-buffer';
+import { joinKey, splitKey } from '@senars/util/collections/iteration';
 import { describe, expect, it } from 'vitest';
 
 describe('collectUpTo', () => {

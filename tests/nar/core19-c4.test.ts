@@ -12,14 +12,8 @@ import { termParser } from '@senars/terms/index';
 // readPersistedBoundary is for the old file-based boundary; new persistence uses LogStore snapshots
 // import { readPersistedBoundary } from '@senars/state/persisted';
 import { NarEventBus } from '@senars/types/events';
-import {
-  currentIdCount,
-  makeId,
-  type RandomSource,
-  SeededRNG,
-  type StatefulRandomSource,
-  sequentialIdSource,
-} from '@senars/utils';
+import { currentIdCount, makeId, sequentialIdSource } from '@senars/util/id';
+import { type RandomSource, SeededRNG, type StatefulRandomSource } from '@senars/util/random';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createDerivationTopicState, readDerivationFires, readDerivationRecords } from '../../src/log/topics';
 import { createGateTopicState, flushGateEvents, readGateEvents } from '../../src/log/topics';

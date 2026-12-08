@@ -1,21 +1,8 @@
-import {
-  accumulate,
-  BoundedRing,
-  buckets,
-  getOrInsert,
-  groupBy,
-  insertByScoreDesc,
-  keyedBy,
-  mapToRecord,
-  mapValues,
-  maxBy,
-  minBy,
-  rankBy,
-  removeBy,
-  sortBy,
-  sumBy,
-  uniqueBy,
-} from '@senars/utils';
+import { accumulate, getOrInsert, removeBy, uniqueBy } from '@senars/util/collections/set-map';
+import { BoundedRing } from '@senars/util/collections/ring-buffer';
+import { buckets, groupBy, keyedBy, mapToRecord, mapValues } from '@senars/util/collections/grouping';
+import { insertByScoreDesc, maxBy, minBy, rankBy, sortBy } from '@senars/util/collections/sorting';
+import { sumBy } from '@senars/util/numeric';
 import { describe, expect, it } from 'vitest';
 
 describe('accumulate', () => {

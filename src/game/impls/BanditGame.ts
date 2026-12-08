@@ -1,7 +1,7 @@
 import { maxScore } from '@senars/util/collections';
 import { clamp01, safeRatio } from '@senars/util/numeric';
 import { SeededRNG } from '@senars/util/random';
-import { SenarsError } from '../../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { GameOutcome, Perception } from '../Game';
 import { GameBase } from '../GameBase';
 

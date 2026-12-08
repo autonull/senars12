@@ -17,7 +17,7 @@ import { ConfigurationError, type CoreConfig } from '@senars/types';
 import type { NarEventBus } from '@senars/types/events';
 import type { RandomSource } from '@senars/types/primitives';
 import type { Clock } from '@senars/util/clock';
-import type { ToolFeedbackObserver } from '@senars/util/feedback';
+import type { ToolFeedbackObserver } from '@senars/feedback/ToolFeedbackObserver';
 import type { IdSource } from '@senars/util/id';
 import { isStatefulRandomSource, type StatefulRandomSource } from '@senars/util/random';
 

@@ -9,7 +9,7 @@
  */
 
 import type { Verdict } from '../logic/verdict';
-import type { CapabilityRisk } from '../util/capability-risk';
+import type { CapabilityRisk } from '@senars/util/capability-risk';
 
 /** Operator risk classes — every operation must declare one. */
 export const RISK_CLASSES = ['reversible', 'bounded', 'irreversible'] as const;

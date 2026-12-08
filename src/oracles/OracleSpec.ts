@@ -13,7 +13,7 @@ import {
   temperature,
   unitInterval,
 } from '../config/boundary';
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 
 export type OracleProvider =
   | 'openai'

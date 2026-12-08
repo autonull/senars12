@@ -1,4 +1,5 @@
-import { clamp01, mean, pearson, percentile, stdDev, ucb1, variance } from '@senars/utils';
+import { clamp01, mean, pearson, stdDev, ucb1, variance } from '@senars/util/numeric';
+import { percentile } from '@senars/util/format';
 import { describe, expect, it } from 'vitest';
 
 describe('variance / stdDev / mean', () => {

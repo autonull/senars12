@@ -3,7 +3,8 @@
  * Form fields are generated from UiConfigSchema, not hand-written.
  */
 
-import { type Debounced, debounce, getOrInsert } from '@senars/util';
+import { type Debounced, debounce } from '@senars/util/async';
+import { getOrInsert } from '@senars/util/collections/set-map';
 import { css, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';

@@ -7,7 +7,7 @@
  * offers the richer args-based API its engine consumers use, as overloads
  * over the same index. Kernel owns the vocabulary; stores are L2.
  */
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 
 /** Pin key components for deterministic replay. */
 export interface PinKey {

@@ -11,7 +11,7 @@
  */
 
 import { createHash, randomUUID } from 'crypto';
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { Clock } from './env';
 import { createDefaultClock } from './env';
 import type { EvidenceRef, TimestampMs, UUID } from './types';

@@ -4,9 +4,9 @@
 
 import type { Curriculum } from '../../admit/curriculum';
 import type { Artifact, ArtifactKind } from '../../admit/repertoire';
-import { SenarsError } from '../../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { MinedSchema } from '../../mining/schemas';
-import { KeyedRegistry } from '../../util/keyed-collection';
+import { KeyedRegistry } from '@senars/util/keyed-collection';
 import type { HabitatConfig, HabitatPack, Scorecard } from '../../worlds/index';
 import type { MCPResource } from './types';
 

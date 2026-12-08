@@ -6,7 +6,7 @@ import { writeJsonFile } from '@senars/util/fs';
 import { makeId } from '@senars/util/id';
 import { clamp, clampSigned } from '@senars/util/numeric';
 import type { CognitiveParameters } from './config/cognitive-parameters';
-import { SenarsError } from './errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { GateRegistry } from './governance/gates/GateRegistry';
 import type { IPerceptionGate, IRewardGate } from './governance/gates/interfaces';
 import { ExternalRewardGate } from './governance/gates/KernelRewardGate';

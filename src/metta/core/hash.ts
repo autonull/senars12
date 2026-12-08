@@ -11,7 +11,7 @@
 
 import { fnv1a, fnv1aCombine } from '@senars/util/hash';
 import { type EqualityDialect, structuralEqual } from '@senars/util/unify';
-import { SenarsError } from '../../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type {
   ExpressionAtom,
   GroundedAtom,

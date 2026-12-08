@@ -13,7 +13,7 @@
 import type { Stamp } from '../kernel/stamp';
 import type { Term } from '../terms/kernel-terms/intern';
 import type { TruthValue } from '../kernel/types';
-import { FunctionRegistry } from '../util/registry';
+import { FunctionRegistry } from '@senars/util/registry';
 
 /** Inference rule as a formula-AST (data, not code). */
 export interface RuleAST<T> {

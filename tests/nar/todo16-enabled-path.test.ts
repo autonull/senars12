@@ -9,7 +9,7 @@ import { NAR } from '@senars/nar';
 import type { JudgmentResolvedEvent } from '@senars/schemas';
 import { validateCognitiveEvent } from '@senars/schemas';
 import { DEFAULT_CONFIG } from '@senars/types/index';
-import { fnv1aCombine } from '@senars/utils';
+import { fnv1aCombine } from '@senars/util/hash';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 /**

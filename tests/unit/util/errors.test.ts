@@ -1,15 +1,9 @@
-import {
-  ConfigurationError,
-  ConnectionError,
-  EngineError,
-  type ErrorCode,
-  OperationError,
-  PolicyViolation,
-  SenarsError,
-  ToolError,
-  TransportError,
-  ValidationError,
-} from '@senars/utils';
+import { ConfigurationError, OperationError, ValidationError } from '@senars/errors/nar-errors';
+import { ConnectionError, TransportError } from '@senars/errors/transport';
+import { EngineError } from '@senars/errors/engine';
+import { type ErrorCode, SenarsError } from '@senars/errors/senars-error';
+import { PolicyViolation } from '@senars/errors/policy';
+import { ToolError } from '@senars/errors/tool';
 import { describe, expect, it } from 'vitest';
 
 describe('SenarsError base', () => {

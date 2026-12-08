@@ -6,7 +6,8 @@ import { retrospect } from '@senars/dialogue';
 import { Memory } from '@senars/memory';
 import { createQueryAPI, episodeQualitySurface, MemoryQuery } from '@senars/query';
 import { TermBuilder, Truth } from '@senars/terms';
-import { type Episode, fixedClock } from '@senars/utils';
+import type { Episode } from '../../src/types/episodic-memory';
+import { fixedClock } from '@senars/util/clock';
 import { afterAll, describe, expect, it } from 'vitest';
 
 const dirs: string[] = [];

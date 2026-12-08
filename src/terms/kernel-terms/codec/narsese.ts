@@ -5,7 +5,7 @@
  * lossless round-trip encoding/decoding with full operator support.
  */
 
-import { SenarsError } from '../../../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { TruthValue } from '../../../kernel/types';
 import {
   CompoundTerm,

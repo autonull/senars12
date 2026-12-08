@@ -5,7 +5,9 @@ import { createSystemOneBudget, type JudgmentQuery } from '@senars/lm';
 import type { StrategyRegistry } from '@senars/strategies';
 import { Truth } from '@senars/terms';
 import { NarEventBus } from '@senars/types';
-import { type Clock, fixedClock, SeededRNG, sequentialIdSource, systemClock } from '@senars/util';
+import { type Clock, fixedClock, systemClock } from '@senars/util/clock';
+import { SeededRNG } from '@senars/util/random';
+import { sequentialIdSource } from '@senars/util/id';
 import { e2eNARConfig } from './fixtures';
 
 export interface ScenarioSpec {

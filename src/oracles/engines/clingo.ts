@@ -4,7 +4,7 @@
 
 import { spawn } from 'child_process';
 import type { BudgetResource } from '../../budget/budget';
-import { SenarsError } from '../../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { OracleConfig, OracleInput } from '../oracle';
 import { PinnedOracle } from '../pinned';
 

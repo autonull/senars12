@@ -1,5 +1,5 @@
-import { errMsg } from '../util/error';
-import { defaultLogger, type Logger } from '../util/logger';
+import { errMsg } from '@senars/errors/error';
+import { defaultLogger, type Logger } from '@senars/util/logger';
 import type { EventReceiver, EventUnsubscribe } from './types';
 
 interface Listener<T> {

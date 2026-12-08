@@ -4,7 +4,7 @@
  * Implements the Logic<Term> interface for NAL terms with temporal extension.
  */
 
-import { SenarsError } from '../../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import { createDerivedStamp, createRootStamp, type Stamp } from '../../kernel/stamp';
 import { type Term, TermOp, termInterner } from '../../terms/kernel-terms/intern';
 import { Truth, type TruthValue } from '../../kernel/truth';

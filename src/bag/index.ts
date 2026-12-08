@@ -1,7 +1,7 @@
 import { emitDomainEvent } from '../agent/event-sink';
 import { DOMAIN_EVENTS } from '../events';
-import type { Bag, BagItem, BagOptions, PressureTransition, AikrBagOptions } from './types';
-import { PriorityBag } from '../util/bag';
+import type { Bag, BagItem, BagOptions, PressureTransition, AikrBagOptions } from '@senars/util/bag-types';
+import { PriorityBag } from '@senars/util/bag';
 import { bagSlotErrors, resolveBagSlot } from './registration';
 
 export type { BagSlotParams, ResolvedBagSlot } from './registration';
@@ -23,9 +23,9 @@ export type {
   AIKRProcessorOptions,
   ProcessOptions,
   AikrShellOptions,
-} from './types';
+} from '@senars/util/bag-types';
 export { bagSlotErrors, resolveBagSlot } from './registration';
-export { PriorityBag } from '../util/bag';
+export { PriorityBag } from '@senars/util/bag';
 
 /** Announce pressure transitions as domain events. */
 const announcePressure = ({

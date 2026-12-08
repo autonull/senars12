@@ -14,7 +14,9 @@ import { DEFAULT_CONFIG, NAR } from '@senars/nar';
 import { NAREngine } from '@senars/nar/engine/NAREngine';
 import { loadScenario, SCENARIOS } from '@senars/ui/scenarios';
 import { startAgentUI } from '@senars/ui/server';
-import { fixedClock, SeededRNG, sequentialIdSource } from '@senars/util';
+import { fixedClock } from '@senars/util/clock';
+import { SeededRNG } from '@senars/util/random';
+import { sequentialIdSource } from '@senars/util/id';
 
 const FIXED_CLOCK_START = 1_700_000_000_000;
 

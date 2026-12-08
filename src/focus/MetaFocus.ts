@@ -1,6 +1,6 @@
 import { PriorityBag } from '@senars/bag';
 import { META_FOCUS_DEFAULTS } from '../constants';
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { SafeSelfAction } from '../game/Game';
 import type { SelfMetaGameImpl } from '../game/impls/SelfMetaGame';
 import { atom } from '../terms';

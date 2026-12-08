@@ -8,8 +8,8 @@ import { createRepertoire } from '../admit/repertoire';
 import type { Clock, RNG, TimestampMs } from '../kernel/env';
 import { createDefaultClock, createDefaultRNG } from '../kernel/env';
 import type { Term } from '../terms/kernel-terms';
-import { sleep } from '../util/async';
-import { createLogger } from '../util/logger';
+import { sleep } from '@senars/util/async';
+import { createLogger } from '@senars/util/logger';
 import type { ArenaAgent, ArenaMatch } from './arena';
 import { createArenaAgent } from './arena';
 import type {

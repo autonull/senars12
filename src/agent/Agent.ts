@@ -11,7 +11,7 @@ import { appendTextDelta } from '@senars/util/text';
 import type { LLMCortex } from '../cortex/LLMCortex';
 import type { CognitiveStimulus, Derivation, Engine } from '../engine/Engine';
 import { invokeEngineHook, sweepEngines } from '../engine/sweep';
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { EventLog } from '../log/index';
 import { LogStoreEventLog } from '../log/index';
 import { MemoryService } from '../memory/index';

@@ -6,7 +6,7 @@
  * create new knowledge, they restructure existing terms.
  */
 
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import {
   type CompoundTerm,
   type ConstantTerm,

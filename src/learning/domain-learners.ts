@@ -129,7 +129,7 @@ export class PatchSelector extends DomainLearner {
   }
 }
 
-import { FunctionRegistry } from '../util/registry';
+import { FunctionRegistry } from '@senars/util/registry';
 
 export class LearnerRegistry extends FunctionRegistry<LearnerDomain, DomainLearner> {
   constructor() {

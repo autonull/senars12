@@ -8,7 +8,7 @@
  * command's failure answer *is* the error text.
  */
 
-import { degrade } from '@senars/utils';
+import { degrade } from '@senars/errors/error';
 import { describe, expect, it, vi } from 'vitest';
 
 const logger = () => ({ warn: vi.fn() });

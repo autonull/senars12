@@ -1,4 +1,4 @@
-import { SenarsError } from '../errors';
+import { SenarsError } from '@senars/errors/index';
 
 /**
  * StateCodec (TODO20 X7) — one schema-pinned, versioned envelope for persisted

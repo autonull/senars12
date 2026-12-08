@@ -1,4 +1,4 @@
-import { escapeRegExp, splitWords } from '@senars/utils';
+import { escapeRegExp, splitWords } from '@senars/util/text';
 import { describe, expect, it } from 'vitest';
 
 describe('escapeRegExp', () => {

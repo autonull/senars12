@@ -1,5 +1,5 @@
 import { uniqueBy } from '@senars/util/collections';
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import { hasNegatedPair, hasRepeatedArgs, termKey } from './impls/accessors.ts';
 import { atomOf, compoundOf, isBoolAtom } from './impls/intern.ts';
 import { COMMUTATIVE_OPS, NARY_OPS } from './operators.ts';

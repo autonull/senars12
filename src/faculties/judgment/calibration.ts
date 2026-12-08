@@ -6,7 +6,7 @@
  */
 
 import { createWallClock, type Clock } from '../../kernel/env';
-import { clamp, sigmoid } from '../../util/numeric';
+import { clamp, sigmoid } from '@senars/util/numeric';
 import type { JudgmentCalibration } from './cascade';
 import { IsotonicCalibrator } from './judge';
 import type { TelemetryCollector } from './telemetry';

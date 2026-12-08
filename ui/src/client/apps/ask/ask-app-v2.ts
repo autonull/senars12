@@ -8,7 +8,7 @@
  *
  * Now built on the normalized app framework (P5).
  */
-import { generateId } from '@senars/util';
+import { generateId } from '@senars/util/id';
 import { css, html, nothing, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { type AppDescriptor, defineApp } from '../../framework/app';

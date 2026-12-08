@@ -7,7 +7,7 @@
 import type { NARConfig } from '@senars/agent';
 import { CognitiveRegistry, DEFAULT_CONFIG } from '@senars/agent';
 import { type CognitiveParameters, DEFAULT_COGNITIVE_PARAMETERS } from '@senars/config';
-import { deepMerge } from '@senars/utils';
+import { deepMerge } from '@senars/util/object';
 
 /** Deterministic default registry with every built-in strategy registered. */
 export const e2eStrategyRegistry = (): CognitiveRegistry => {

@@ -7,7 +7,7 @@ import {
   termCacheSize,
 } from '@senars/terms/impls/intern';
 import { TermBuilder } from '@senars/terms/index';
-import { assertDefined } from '@senars/utils';
+import { assertDefined } from '@senars/util/assert';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 /**

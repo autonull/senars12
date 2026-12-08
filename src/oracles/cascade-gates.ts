@@ -5,7 +5,7 @@
 
 import type { AgentTrace, EgressVerdict } from '@senars/types/cognitive';
 import type { BudgetResource } from '../budget/budget';
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { KernelBudgetGate } from '../governance/gates/KernelBudgetGate';
 import type { ContrastiveMemory } from '../lm/system-one/contrastive';
 import { createGroundednessGate } from '../lm/system-one/groundedness-gate';

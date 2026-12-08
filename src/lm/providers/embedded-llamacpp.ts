@@ -24,8 +24,8 @@ import {
   LlamaChatSession,
   type LlamaGrammar,
 } from 'node-llama-cpp';
-import { SenarsError } from '../../errors/senars-error';
-import { createLogger } from '../../util/logger';
+import { SenarsError } from '@senars/errors/senars-error';
+import { createLogger } from '@senars/util/logger';
 import {
   createSequence,
   getChatWrapper,

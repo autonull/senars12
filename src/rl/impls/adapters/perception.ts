@@ -1,7 +1,7 @@
 import type { NAR } from '@senars/agent';
 import { TermBuilder, Truth } from '@senars/terms';
 import { SeededRNG } from '@senars/util/random';
-import { SenarsError } from '../../../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import { rewardBeliefTerm } from '../reward-term';
 
 export interface RLObservation {

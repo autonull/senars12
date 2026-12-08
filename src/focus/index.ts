@@ -14,7 +14,7 @@ export {
   UnknownGameError,
 } from '../game/index';
 export type { ActionProposal, LearningEvent, Reflex } from '../reflex/Reflex';
-export { SeededRNG } from '../util/random';
+export { SeededRNG } from '@senars/util/random';
 export { actionRuleBelief, type SeededBelief, seedBelief } from './belief-seeding';
 export { induceEpisodeSchemas, type PromotedSchema } from './episode-schemas';
 export type { FocusConcept, FocusOptions, FocusStepReport, FocusTask } from './Focus';

@@ -12,7 +12,7 @@ import {
   weakenConfidence,
   weightToConfidence,
 } from '@senars/util/truth-algebra';
-import { SenarsError } from '../../errors';
+import { SenarsError } from '@senars/errors/index';
 
 export interface Truth {
   readonly f: Frequency;

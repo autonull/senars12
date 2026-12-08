@@ -15,7 +15,7 @@ import {
   ARTIFACT_STANDING_MODES,
 } from '@senars/generated';
 import { SOURCE_QUALITY_CONFIDENCE } from '@senars/schemas/truth';
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { Clock, TimestampMs } from '../kernel/env';
 import { createDefaultClock } from '../kernel/env';
 import type { Term } from '../terms/kernel-terms';

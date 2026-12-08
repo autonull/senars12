@@ -3,7 +3,7 @@
  * Orchestrates the rule templates, builders, and selectors defined in sibling modules.
  */
 
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { Term } from '../terms';
 import type { Task } from '../types';
 import type { LMRule } from './LMRule';

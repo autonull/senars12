@@ -107,17 +107,13 @@ import {
   type TaskType,
 } from '@senars/types';
 import type { RandomSource } from '@senars/types/primitives';
-import {
-  ambientRng,
-  type BeliefTruth,
-  cachePath,
-  currentIdCount,
-  type Episode,
-  errMsg,
-  installIdSource,
-  primeIdCount,
-  selectTopN,
-} from '@senars/util';
+import { cachePath } from '@senars/config/paths';
+import { errMsg } from '@senars/errors/error';
+import type { BeliefTruth } from '@senars/types/truth';
+import type { Episode } from '@senars/types/episodic-memory';
+import { ambientRng } from '@senars/util/random';
+import { currentIdCount, installIdSource, primeIdCount } from '@senars/util/id';
+import { selectTopN } from '@senars/util/collections';
 import { BoundedRing } from '@senars/util/collections';
 import { createLogger } from '@senars/util/logger';
 import { type NARConfig, resolveRng, rngBoundaryPort, validateNarConfig } from './config';

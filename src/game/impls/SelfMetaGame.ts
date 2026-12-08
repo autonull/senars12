@@ -10,7 +10,7 @@ import {
   type ParameterSpec,
   type ParameterTable,
 } from '../../config/parameter-table';
-import { SenarsError } from '../../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { FocusStepReport } from '../../focus/Focus';
 import type { FocusBag } from '../../focus/FocusBag';
 import type { GameFocus } from '../../focus/GameFocus';

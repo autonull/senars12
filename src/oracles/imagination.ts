@@ -4,7 +4,7 @@
  */
 
 import type { BudgetResource } from '../budget/budget';
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { ILMService } from '../lm/interfaces';
 import type { EpisodicMemory } from '../memory/EpisodicMemory';
 import type { ToolSet } from '../tools/adapters/index';
@@ -13,7 +13,7 @@ import {
   type ScenarioResult,
   type ScenarioSpec,
 } from '../tools/adapters/scenario-gen';
-import { createLogger } from '../util/logger';
+import { createLogger } from '@senars/util/logger';
 import type {OracleConfig, OracleInput, OracleRegistry} from './oracle';
 import { PinnedOracle } from './pinned';
 import type { OraclePinStore } from './pins';

@@ -9,7 +9,7 @@ import {
 import { LogStoreStatePersister } from '@senars/log/StatePersister';
 import { createLogStore } from '@senars/log/store';
 import { ConnectionConfigSchema } from '@senars/tools/schemas';
-import { attempt, err, flatMap, isErr, isOk, map, ok, unwrapOrThrow } from '@senars/utils';
+import { attempt, err, flatMap, isErr, isOk, map, ok, unwrapOrThrow } from '@senars/util/result';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 

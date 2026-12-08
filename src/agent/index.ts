@@ -62,7 +62,7 @@ export {
   OperationError,
   SenarsError,
   ValidationError,
-} from '../errors/index';
+} from '@senars/errors/index';
 export {
   BrierHarness,
   isResumable,
@@ -256,7 +256,7 @@ export {
   NEUTRAL_BUDGET,
 } from '../types/core';
 export { createTimestamp, type Timestamp } from '../types/primitives';
-export { SeededRNG } from '../util/random';
+export { SeededRNG } from '@senars/util/random';
 export {
   attempt,
   attemptAsync,
@@ -271,7 +271,7 @@ export {
   ok,
   type Result,
   unwrapOrThrow,
-} from '../util/result';
+} from '@senars/util/result';
 export { verifyRecord } from '../verification/index';
 export { Agent } from './Agent';
 export { type ApprovalManager, ApprovalService, InMemoryApprovalManager } from './ApprovalService';

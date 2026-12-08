@@ -4,7 +4,7 @@ import { errMsg } from '@senars/util/error';
 import { containsPath, ensureParentDir } from '@senars/util/fs';
 import { tool, type ToolSet } from 'ai';
 import { z } from 'zod';
-import { SenarsError } from '../../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 
 // --- fs_read / fs_write ---
 

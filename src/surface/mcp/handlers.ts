@@ -4,7 +4,7 @@
  * Handles all MCP methods with deterministic, replayable responses.
  */
 
-import { SenarsError } from '../../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import { cleanTasks, getTask, updateTask } from './server';
 import type {
   CallToolParams,

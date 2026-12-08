@@ -5,7 +5,7 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 import { withDefaults } from '@senars/config';
 import { errMsg } from '@senars/util/error';
 import { createLogger } from '@senars/util/logger';
-import { SenarsError } from '../../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { ConnectionConfig, ConnectionDeps } from '../types';
 import { BaseConnection } from './base';
 

@@ -6,10 +6,10 @@ import {
   type StrategyType,
   strategySpecErrors,
 } from '../strategies/registration';
-import { keyedBy } from '../util/collections';
-import { errMsg } from '../util/error';
-import { createLogger } from '../util/logger';
-import { deepEqual, deepFreeze, deepMerge } from '../util/object';
+import { keyedBy } from '@senars/util/collections';
+import { errMsg } from '@senars/errors/error';
+import { createLogger } from '@senars/util/logger';
+import { deepEqual, deepFreeze, deepMerge } from '@senars/util/object';
 import {
   boundTables,
   buildDefaultsFromBounds,

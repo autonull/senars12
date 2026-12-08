@@ -1,4 +1,4 @@
-import { weightedMean } from '@senars/utils';
+import { weightedMean } from '@senars/util/stats';
 import { describe, expect, it } from 'vitest';
 
 describe('weightedMean', () => {

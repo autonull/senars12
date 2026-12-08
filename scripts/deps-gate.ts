@@ -9,7 +9,7 @@
  * Reducing cycles? Lower BASELINE in the same commit. Adding cycles? The gate fails —
  * either break the cycle or justify + raise the baseline explicitly.
  */
-import { errMsg } from '../src/util/index.ts';
+import { errMsg } from '@senars/errors/error';
 import { checkCycleBudget } from './lib/core/cycles.ts';
 import { circularChains } from './lib/rl/dpdm.ts';
 

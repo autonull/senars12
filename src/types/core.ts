@@ -145,7 +145,7 @@ export {
   OperationError,
   ToolError,
   ValidationError,
-} from '../errors';
+} from '@senars/errors/index';
 
 // Query filter types
 /**

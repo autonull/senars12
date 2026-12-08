@@ -2,8 +2,8 @@ import type { Focus } from '../focus/Focus';
 import type { Perception } from '../game/Game';
 import type { MettaInput, MettaOptions, MettaOracle, MettaResult } from '../oracles/engines/metta';
 import type { ActionProposal, LearningEvent, Reflex } from './Reflex';
-import { getOrInsert } from '../util/collections';
-import { clamp01 } from '../util/numeric';
+import { getOrInsert } from '@senars/util/collections';
+import { clamp01 } from '@senars/util/numeric';
 
 export interface MettaReflexOptions {
   mettaOracle: MettaOracle;

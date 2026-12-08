@@ -2,7 +2,7 @@
  * Successor Generation — generates possible next states for economy tasks.
  */
 
-import { SenarsError } from '../../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { Clock, TimestampMs } from '../../kernel/env';
 import { createDefaultClock } from '../../kernel/env';
 import type { Term } from '../../terms/kernel-terms';

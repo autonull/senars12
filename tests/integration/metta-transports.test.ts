@@ -1,7 +1,7 @@
 import type { CognitiveEvent } from '@senars/agent';
 import { createAgent, createTestNAR } from '@senars/agent';
 import { CLIConnection, WSConnection } from '@senars/transport';
-import type { ConnectionConfig, ConnectionDeps } from '@senars/utils';
+import type { ConnectionConfig, ConnectionDeps } from '../../src/types/transport';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const noopLogger = {

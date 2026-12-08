@@ -1,5 +1,5 @@
 import type { Lens, LensFieldDescriptor } from '@senars/core';
-import { debounce } from '@senars/util';
+import { debounce } from '@senars/util/async';
 import type { LensSpec } from '../../shared/lens-schema';
 import { type BuiltinLens, isBuiltinLens } from '../../shared/lens-schema';
 import type { Aspect, TimeRef } from '../framework/coordinates';

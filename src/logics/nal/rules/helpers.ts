@@ -2,7 +2,7 @@
  * Shared NAL rule helpers — arity enforcement, operator guards, and argument access.
  */
 
-import { SenarsError } from '../../../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { Premise } from '../../../kernel/step';
 import { type Term, TermOp } from '../../../terms/kernel-terms/intern';
 import { getArgs } from '../../../terms/kernel-terms/term-internal/compound';

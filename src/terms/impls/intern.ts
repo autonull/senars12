@@ -1,6 +1,6 @@
 import { BoundedMap } from '@senars/util/bounded-map';
 import { getOrInsert } from '@senars/util/collections';
-import { SenarsError } from '../../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import { COMMUTATIVE_OPS, NARY_OPS, OPERATORS } from '../operators.ts';
 import type { AtomicTerm, CompoundTerm, OperatorKey, Term } from '../types.ts';
 import { isAtomic, VARIABLE_SYMBOL } from '../types.ts';

@@ -2,7 +2,7 @@ import http, { type IncomingMessage } from 'node:http';
 import { deadline, readBytesBounded } from '@senars/util/async';
 import type { Logger } from '@senars/util/logger';
 import type { WebSocketServer } from 'ws';
-import { SenarsError } from '../../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 
 /**
  * Default cap on an inbound request body. A handler that trusted the peer to be

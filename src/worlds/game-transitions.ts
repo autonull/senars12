@@ -9,7 +9,7 @@
 
 import { flooredRatio } from '@senars/util/numeric';
 import { SeededRNG } from '@senars/util/random';
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { Game, GameOutcome, Perception } from '../game/Game';
 import { type ArithmeticState, createArithmeticGame } from '../game/impls/ArithmeticGame';
 import { createBanditGame } from '../game/impls/BanditGame';

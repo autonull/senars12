@@ -3,7 +3,7 @@
  */
 
 import type { NAREventMap } from '@senars/types/events';
-import { EventBus } from '@senars/utils';
+import { EventBus } from '../../../src/events/event-bus';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 describe('EventBus', () => {

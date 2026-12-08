@@ -1,6 +1,6 @@
 import type { BuiltinLens } from '../protocol/lens-schema';
-import type { ConnectionState } from '../util';
-import { mapValues } from '../util/collections';
+import type { ConnectionState } from '../types/transport';
+import { mapValues } from '@senars/util/collections';
 
 /**
  * The lens vocabulary: one row per built-in lens, three projections below.

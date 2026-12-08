@@ -6,7 +6,7 @@ import { EpisodicMemory } from '@senars/agent';
 import { Memory } from '@senars/memory';
 import { MemoryQuery } from '@senars/query';
 import { TermBuilder } from '@senars/terms';
-import { fixedClock, systemClock } from '@senars/utils';
+import { fixedClock, systemClock } from '@senars/util/clock';
 import { afterAll, describe, expect, it } from 'vitest';
 import { checkCycleBudget } from '../../scripts/lib/core/cycles.js';
 

@@ -12,7 +12,7 @@
 
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { envBool } from '@senars/config';
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 
 /** Env flag guarding the production reasoning surface. */
 export const REASONING_HTTP_ENV = 'ENABLE_REASONING_HTTP';

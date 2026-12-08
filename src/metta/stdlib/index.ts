@@ -1,4 +1,4 @@
-import { SenarsError } from '../../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import { equalAtoms } from '../core/hash';
 import { defineOp, registerOp } from '../core/ops';
 import type { ExpressionAtom, MeTTaAtom, NumberAtom } from '../types/ast';

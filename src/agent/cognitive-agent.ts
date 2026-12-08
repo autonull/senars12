@@ -8,7 +8,7 @@ import {
   mergeParameters,
   validateParameters,
 } from '../config/cognitive-parameters';
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { NAR as NARType } from '../index';
 import { NAR } from '../nar/core';
 import { Truth, termParser } from '../terms/index';

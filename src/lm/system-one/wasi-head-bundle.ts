@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { ensureDir } from '@senars/util/fs';
 import { sha256Hex, sha256Prefixed, shortSha256Hex } from '@senars/util/hash';
 import { assertWasmPathContained, withSandboxTimeout } from '../../capability/wasi-sandbox';
-import { SenarsError } from '../../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import { DigestMismatchError } from './wasi-runtime';
 
 /**

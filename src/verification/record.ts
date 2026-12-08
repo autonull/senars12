@@ -12,7 +12,7 @@ import type { Stamp } from '../kernel/stamp';
 import type { RuleCategory, RuleId } from '../kernel/step';
 import type { Term } from '../terms/kernel-terms/intern';
 import type { TruthValue } from '../kernel/truth';
-import { generateId } from '../util/id';
+import { generateId } from '@senars/util/id';
 
 /** A single derivation step record. */
 export interface DerivationStepRecord {

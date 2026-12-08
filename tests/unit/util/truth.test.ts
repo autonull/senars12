@@ -1,13 +1,12 @@
 import {
   asBeliefTruth,
-  BeliefTruthSchema,
   formatTruth,
   parseNarseseTruth,
   parseTruthLiteral,
   serializeTruth,
   stripTruthSuffix,
-  TermTruthSchema,
-} from '@senars/utils';
+} from '../../../src/types/truth';
+import { BeliefTruthSchema, TermTruthSchema } from '@senars/util/truth-schema';
 import { describe, expect, it } from 'vitest';
 
 const BELIEF = { frequency: 0.8, confidence: 0.9 };

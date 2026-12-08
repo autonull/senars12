@@ -12,7 +12,7 @@
  * validates, and which error an unknown revision raises stay with each store
  * (the rule table's `RuleTableError` is its own).
  */
-import { pushCapped } from '../util/collections';
+import { pushCapped } from '@senars/util/collections';
 
 /** A retained snapshot carries the revision that identifies it. */
 export interface RevisionedSnapshot {

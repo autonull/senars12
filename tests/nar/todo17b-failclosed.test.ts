@@ -9,7 +9,7 @@ import { KernelPerceptionGate } from '../../src/governance/gates/KernelPerceptio
 import { SystemOneIngressJudge } from '@senars/lm/system-one/ingress-judge';
 import { EpisodicMemory } from '@senars/memory/EpisodicMemory';
 import { PersistentSpace } from '@senars/metta/extensions/persistent-space';
-import { createLogger } from '@senars/utils';
+import { createLogger } from '@senars/util/logger';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 /**

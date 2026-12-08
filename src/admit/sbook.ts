@@ -13,7 +13,7 @@
  * Causal merge of event slices (§1.11) lands with the federation cell (S3.3).
  */
 import { createHash } from 'crypto';
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import { canonicalJson } from '../kernel/canonical-json';
 import type { Stamp } from '../kernel/types';
 import type { TruthValue } from '../kernel/truth';

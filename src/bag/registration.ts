@@ -1,10 +1,10 @@
 import { unitInterval } from '@senars/config/boundary';
 import { ConfigurationError } from '@senars/errors';
-import type { RandomSource } from '../util/random';
-import type { Clock } from '../util/clock';
+import type { RandomSource } from '@senars/util/random';
+import type { Clock } from '@senars/util/clock';
 import { formatIssues } from '@senars/util/diagnostics';
 import { z } from 'zod';
-import type { BagSlotParams, ResolvedBagSlot } from './types';
+import type { BagSlotParams, ResolvedBagSlot } from '@senars/util/bag-types';
 
 /**
  * The `strategies.bag` slot's contract (TODO27 §11.4 — the last slot without one).
@@ -24,7 +24,7 @@ const bagConfig = z
   })
   .strict();
 
-export type { BagSlotParams, ResolvedBagSlot } from './types';
+export type { BagSlotParams, ResolvedBagSlot } from '@senars/util/bag-types';
 
 /** Every error a `strategies.bag` slot can carry, phrased for `validateParameters`. */
 export const bagSlotErrors = (slot: Partial<BagSlotParams> | undefined): string[] => {

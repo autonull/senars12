@@ -4,7 +4,7 @@ import {
   IN_CYCLE_INVENTORY,
 } from '@senars/lm/in-cycle-inventory';
 import { PROVIDER_SEAMS } from '@senars/lm/provider-seams';
-import { type WitnessList, witnessFiles, witnessHolds } from '@senars/util/index';
+import { type WitnessList, witnessFiles, witnessHolds } from '@senars/util/witness';
 import { describe, expect, it } from 'vitest';
 import {
   checkInventory,

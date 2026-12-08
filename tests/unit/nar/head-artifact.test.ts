@@ -10,7 +10,7 @@ import {
   trainHead,
   writeHeadArtifacts,
 } from '@senars/lm/system-one/train';
-import { ZodValidationError } from '@senars/utils';
+import { ZodValidationError } from '../../../src/config/validation';
 import { describe, expect, it } from 'vitest';
 
 /**

@@ -1,13 +1,13 @@
 import { z } from 'zod';
 import { unitInterval } from '../config/boundary';
-import { clamp, clamp01 } from '../util/numeric';
+import { clamp, clamp01 } from '@senars/util/numeric';
 import {
   confidenceToWeight,
   WEIGHT_AT_CERTAINTY,
   weakenConfidence,
   weightToConfidence,
-} from '../util/truth-algebra';
-import { BeliefTruthSchema, TermTruthSchema } from '../util/truth-schema';
+} from '@senars/util/truth-algebra';
+import { BeliefTruthSchema, TermTruthSchema } from '@senars/util/truth-schema';
 
 export type Frequency = number & { readonly __brand: unique symbol };
 export type Confidence = number & { readonly __brand: unique symbol };

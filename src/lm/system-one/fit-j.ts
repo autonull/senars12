@@ -10,8 +10,8 @@
  * below — written before the run, reported honestly either way.
  */
 import { createHash } from 'node:crypto';
-import { pearson } from '../../util/numeric';
-import { clamp01 } from '../../util/numeric';
+import { pearson } from '@senars/util/numeric';
+import { clamp01 } from '@senars/util/numeric';
 import { trainHead, loadTrainingData } from './train';
 import { exportArtifacts } from './head-artifacts';
 import { TrainedLinearHead } from './trained-head';

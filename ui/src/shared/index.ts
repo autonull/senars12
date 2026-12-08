@@ -9,5 +9,7 @@ export {
   IncomingFromServer,
   Lens,
 } from '@senars/core/protocol';
-export { edgeKey, estimateTokens, extractTerm } from '@senars/util';
+export { edgeKey } from '@senars/util/collections/iteration';
+export { estimateTokens } from '@senars/util/numeric';
+export { extractTerm } from '@senars/util/text';
 export * from './constants';

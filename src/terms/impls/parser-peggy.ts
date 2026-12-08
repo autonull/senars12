@@ -12,7 +12,7 @@ import {
 } from '@senars/schemas/task';
 import { type BeliefTruth, stripTruthSuffix } from '@senars/types/truth';
 import { errMsg } from '@senars/util/error';
-import { createLogger } from '../../util/logger';
+import { createLogger } from '@senars/util/logger';
 import type { Term } from '../types';
 import { TermFactory } from './factory';
 import { Truth } from './Truth';

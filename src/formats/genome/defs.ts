@@ -11,7 +11,7 @@ import {
   TOLERANT_PUNCTUATIONS,
   taskTypeForPunctuation,
 } from '../../schemas/task';
-import { ENGINE_ORIGINS } from '../../util/origins';
+import { ENGINE_ORIGINS } from '@senars/util/origins';
 
 export const Defs = {
   // Enums (values only, types derived)

@@ -13,7 +13,7 @@ import type { CognitiveParameters } from '../config/cognitive-parameters';
 import { DEFAULT_COGNITIVE_PARAMETERS } from '../config/cognitive-parameters';
 import type { ParameterLedger } from '../config/parameter-ledger';
 import { createBootstrapTasks, DriveManager } from '../drives';
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import { type GameAttachOptions, GameManager } from '../facade/games';
 import {
   askNaturalLanguage,
@@ -113,19 +113,15 @@ import {
   type TaskType,
 } from '../types';
 import type { RandomSource } from '../types/primitives';
-import { BoundedRing } from '../util/collections';
-import {
-  ambientRng,
-  type BeliefTruth,
-  cachePath,
-  currentIdCount,
-  type Episode,
-  errMsg,
-  installIdSource,
-  primeIdCount,
-  selectTopN,
-} from '../util/index';
-import { createLogger } from '../util/logger';
+import { BoundedRing } from '@senars/util/collections';
+import { errMsg } from '@senars/errors/error';
+import { cachePath } from '@senars/config/paths';
+import type { BeliefTruth } from '../types/truth';
+import type { Episode } from '../types/episodic-memory';
+import { ambientRng } from '@senars/util/random';
+import { currentIdCount, installIdSource, primeIdCount } from '@senars/util/id';
+import { selectTopN } from '@senars/util/collections';
+import { createLogger } from '@senars/util/logger';
 import { type NARConfig, resolveRng, rngBoundaryPort, validateNarConfig } from './config';
 
 /** Bounded derivation-chain ring per AIKR (no I/O on the hot path). */

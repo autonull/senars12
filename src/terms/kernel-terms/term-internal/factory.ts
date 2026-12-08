@@ -2,7 +2,7 @@
  * Term Factory — creates and interns terms.
  */
 
-import { SenarsError } from '../../../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import { TermOp } from '../term-ops';
 import type { CompoundTerm, ConstantTerm, Term, VariableTerm } from './types';
 

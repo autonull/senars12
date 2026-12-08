@@ -9,7 +9,7 @@ import {
   InMemorySessionManager,
   SessionStore,
 } from '@senars/util/memory/in-memory-session-manager';
-import { pushCapped } from '@senars/utils';
+import { pushCapped } from '@senars/util/collections/ring-buffer';
 import { describe, expect, it } from 'vitest';
 
 /**

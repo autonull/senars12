@@ -16,7 +16,7 @@ import { type BudgetLimits, createBudget } from '../budget/budget';
 import type { CriticalityLevel } from '../config/index';
 import type { ReasoningBudget } from '../schemas/reasoning-budget';
 import type { SourceQuality } from '../schemas/truth';
-import type { BandDecision, CognitiveAxis } from '../util/index';
+import type { BandDecision, CognitiveAxis } from '@senars/util/cognitive-schemas';
 import type { ProvisionalStamp } from './provisional-stamp';
 
 export type { CriticalityLevel, ReasoningBudget, SourceQuality };
@@ -88,7 +88,7 @@ export {
   bandOrdinal,
   COGNITIVE_AXES,
   CognitiveAxisSchema as cognitiveAxisSchema,
-} from '../util/index';
+} from '@senars/util/cognitive-schemas';
 export type { BandDecision, CognitiveAxis };
 
 export interface HeadResult {

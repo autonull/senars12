@@ -7,7 +7,7 @@
 
 import { handleMetricsRequest } from '@senars/metrics';
 import { HTTPConnection } from '@senars/transport';
-import { silentLogger } from '@senars/utils';
+import { silentLogger } from '@senars/util/logger';
 import { afterEach, describe, expect, it } from 'vitest';
 
 const PORT = 53921;

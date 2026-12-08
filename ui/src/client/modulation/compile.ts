@@ -1,4 +1,4 @@
-import { clamp } from '@senars/util';
+import { clamp } from '@senars/util/numeric';
 import { builtinLensSpecs } from '../../shared/lens-schema';
 import type { ScaleMapId } from '../utils/lens-catalog';
 import { truthColor } from '../utils/theme';

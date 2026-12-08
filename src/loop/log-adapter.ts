@@ -9,7 +9,7 @@ import type { CognitiveEvent } from '../generated/schemas';
 import type { Env } from '../kernel/env';
 import type { LogEntry } from '../log/events';
 import type { LogStore } from '../log/store';
-import { createLogger } from '../util/logger';
+import { createLogger } from '@senars/util/logger';
 import type { LoopEvent, LoopEventType } from './types';
 
 const logger = createLogger({ scope: 'loop:log-adapter' });

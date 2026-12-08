@@ -9,7 +9,7 @@
  * misspelled event name or a `pan-to` carrying the wrong shape is a compile
  * error rather than a dead control.
  */
-import { EventBus } from '@senars/util';
+import { EventBus } from '@senars/events/event-bus';
 import type { TracePayload } from './trace-graph';
 
 /**

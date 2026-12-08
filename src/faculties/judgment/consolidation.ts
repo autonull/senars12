@@ -6,7 +6,7 @@
  * to the cascade's learned judge after trained parity is achieved.
  */
 
-import { SenarsError } from '../../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import { createDefaultIDGenerator, createWallClock, type Clock, type IDGenerator } from '../../kernel/env';
 import type { CalibrationManager } from './calibration';
 import { createCalibrationManager } from './calibration';

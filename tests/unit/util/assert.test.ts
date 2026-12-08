@@ -1,4 +1,4 @@
-import { assertDefined, invariant } from '@senars/utils';
+import { assertDefined, invariant } from '@senars/util/assert';
 import { describe, expect, it } from 'vitest';
 
 describe('invariant', () => {

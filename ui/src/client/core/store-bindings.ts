@@ -5,7 +5,8 @@ import type {
   GraphOp,
   IncomingFromServer,
 } from '@senars/core';
-import { generateId, makeId, truncate } from '@senars/util';
+import { generateId, makeId } from '@senars/util/id';
+import { truncate } from '@senars/util/text';
 import type { Core } from 'cytoscape';
 import { edgeKey, extractTerm } from '../../shared/index';
 import { decayAttentionField } from '../framework/attention-runtime';

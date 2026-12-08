@@ -1,16 +1,9 @@
 import { schedulerReward } from '@senars/focus/scheduler-reward';
 import { TermBuilder, TermMap } from '@senars/terms';
-import {
-  addToSet,
-  getOrInsert,
-  incrementCount,
-  maxBy,
-  minBy,
-  mulberry32,
-  removeFromSet,
-  selectByPriority,
-  shuffleInPlace,
-} from '@senars/utils';
+import { addToSet, getOrInsert, incrementCount, removeFromSet } from '@senars/util/collections/set-map';
+import { maxBy, minBy } from '@senars/util/collections/sorting';
+import { mulberry32, shuffleInPlace } from '@senars/util/random';
+import { selectByPriority } from '@senars/util/collections/iteration';
 import { describe, expect, it } from 'vitest';
 
 const items = [

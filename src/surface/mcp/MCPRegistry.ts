@@ -9,7 +9,7 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult, ReadResourceResult } from '@modelcontextprotocol/sdk/types.js';
 import { nonEmpty, positiveInt } from '@senars/config/boundary';
 import type { z } from 'zod';
-import { SenarsError } from '../../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 
 /** Tool specification for declarative registration. */
 export interface ToolSpec<Input extends z.ZodSchema<any> = z.ZodSchema<any>> {

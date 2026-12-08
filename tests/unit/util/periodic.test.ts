@@ -1,4 +1,4 @@
-import { periodic } from '@senars/utils';
+import { periodic } from '@senars/util/async';
 import { describe, expect, it } from 'vitest';
 
 describe('periodic', () => {

@@ -1,4 +1,4 @@
-import type { ToolCall } from '@senars/util';
+import type { ToolCall } from '@senars/types/tools';
 import { describe, expect, it } from 'vitest';
 import { setCapability } from '../../src/client/core/capabilities';
 import { activeCommands, paletteCommands } from '../../src/client/core/commands';

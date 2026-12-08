@@ -5,7 +5,7 @@
  * This is the deterministic, synchronous inference engine for the axiomatic module.
  */
 
-import { SenarsError } from '../../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import {
   type CompoundTerm,
   type ConstantTerm,

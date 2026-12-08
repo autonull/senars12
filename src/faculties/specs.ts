@@ -10,7 +10,7 @@ import type { Truth } from '@senars/terms';
 import type { Term } from '../terms/kernel-terms';
 import type { Task } from '../kernel/types';
 import type { OracleOperation } from '../oracles/oracle';
-import { NameRegistry } from '../util/registry';
+import { NameRegistry } from '@senars/util/registry';
 import { CORE_FACULTIES } from './specs/data';
 
 /** Faculty categories. */

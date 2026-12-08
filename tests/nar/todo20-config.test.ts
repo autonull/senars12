@@ -13,7 +13,7 @@ import {
 } from '@senars/memory/state/serialization';
 import { decodeState, encodeState, NAR_STATE_SCHEMA_VERSION } from '@senars/state/codec';
 import { MIGRATIONS, migrateConfig, migrateConfigFile } from '@senars/util/config-migrate';
-import { deepFreeze } from '@senars/util/index';
+import { deepFreeze } from '@senars/util/object';
 import { describe, expect, it } from 'vitest';
 import { appConfigSchema } from '../../src/config/schema';
 

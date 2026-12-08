@@ -1,4 +1,5 @@
-export { generateId, makeId, truncate } from '@senars/util';
+export { generateId, makeId } from '@senars/util/id';
+export { truncate } from '@senars/util/text';
 export { BundleViz } from '../components/bundle-viz';
 export { OverlayHeader } from '../components/overlays/overlay-header';
 export { Announcer } from './announcer';

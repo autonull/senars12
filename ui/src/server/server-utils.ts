@@ -5,7 +5,8 @@ import type { CognitiveEvent, GraphNodeData, IncomingFromServer } from '@senars/
 import { type DerivationRecord, mintCognitiveEvent } from '@senars/core/schemas';
 import { LM_PROVIDER_NAMES } from '@senars/lm';
 import { termParser } from '@senars/terms';
-import { makeId, splitLines } from '@senars/util';
+import { makeId } from '@senars/util/id';
+import { splitLines } from '@senars/util/text';
 import { WebSocket } from 'ws';
 import { applyConfigField, buildConfigSchema } from './config-schema';
 import { mergeSpendSummaries, type SpendSummary, spendTerminations } from './spend-terminations';

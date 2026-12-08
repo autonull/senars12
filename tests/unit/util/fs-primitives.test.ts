@@ -1,21 +1,7 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import {
-  appendJsonl,
-  appendJsonlAsync,
-  appendJsonlRow,
-  appendJsonlRowAsync,
-  containsPath,
-  parseJsonOr,
-  readJsonFile,
-  readJsonFileSync,
-  readJsonl,
-  readJsonlAsync,
-  writeJsonFile,
-  writeJsonFileSync,
-  writeJsonl,
-} from '@senars/utils';
+import { appendJsonl, appendJsonlAsync, appendJsonlRow, appendJsonlRowAsync, containsPath, parseJsonOr, readJsonFile, readJsonFileSync, readJsonl, readJsonlAsync, writeJsonFile, writeJsonFileSync, writeJsonl } from '@senars/util/fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 describe('fs primitives', () => {

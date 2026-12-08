@@ -40,7 +40,7 @@ import type {
 
 export type { EmbeddingPointer, JudgmentManifold, JudgmentQuery } from './types';
 
-import { SenarsError } from '../../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 
 export interface ManifoldConfig {
   backendId: BackendId;

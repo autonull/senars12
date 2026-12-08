@@ -8,8 +8,8 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { z } from 'zod';
-import { SenarsError } from '../errors/senars-error';
-import { IdRegistry } from '../util/registry';
+import { SenarsError } from '@senars/errors/senars-error';
+import { IdRegistry } from '@senars/util/registry';
 
 /** Genome schema definition. */
 export interface GenomeSchema {

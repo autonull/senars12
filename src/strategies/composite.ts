@@ -5,10 +5,10 @@
  * Each concrete composite defines how to combine results from its members.
  */
 
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { Term } from '../terms/index';
-import { selectTopN } from '../util/collections';
-import { createLogger } from '../util/logger';
+import { selectTopN } from '@senars/util/collections';
+import { createLogger } from '@senars/util/logger';
 
 const logger = createLogger({ scope: 'strategies:composite' });
 

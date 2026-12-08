@@ -11,7 +11,7 @@ import type { FileHandle } from 'node:fs/promises';
 import { createHash } from 'crypto';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { CognitiveEvent, LogEntry, TimestampMs, UUID } from './events';
 import { createLogEntry, hashEntry } from './events';
 

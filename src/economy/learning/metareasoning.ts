@@ -2,7 +2,7 @@
  * Metareasoning — think vs act decisions for the economy scheduler.
  */
 
-import { SenarsError } from '../../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type {
   EconomyTask,
   MetareasoningDecision,

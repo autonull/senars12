@@ -12,8 +12,8 @@
 
 import { dirname } from 'node:path';
 import { z } from 'zod';
-import { BaseLedgerEntrySchema, createLedger, type Ledger, type LedgerQuery } from '../util/ledger';
-import { mean } from '../util/numeric';
+import { BaseLedgerEntrySchema, createLedger, type Ledger, type LedgerQuery } from '@senars/util/ledger';
+import { mean } from '@senars/util/numeric';
 import { cachePath } from './paths';
 
 export interface ParameterRecord {

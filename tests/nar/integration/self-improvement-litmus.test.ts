@@ -19,7 +19,7 @@ import {
 } from '@senars/rules/impls/meta-rules';
 import { operationNameOf, operationTerm } from '@senars/terms/index';
 import { initializeSelfConcept } from '@senars/tools/impls/self-concept';
-import { createLogger } from '@senars/utils';
+import { createLogger } from '@senars/util/logger';
 
 const logger = createLogger({ scope: 'self-improvement-litmus' });
 

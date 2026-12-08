@@ -7,7 +7,7 @@
  * Execution and approval logic remain tool-specific.
  */
 
-import type { ToolCall } from '@senars/util';
+import type { ToolCall } from '@senars/types/tools';
 import { eventBus } from './events';
 import { createRegistry, type Registry } from './registry';
 

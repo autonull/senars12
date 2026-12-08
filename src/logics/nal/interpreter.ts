@@ -6,7 +6,7 @@
  * provides an independent execution path for cross-checking.
  */
 
-import { SenarsError } from '../../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import { unionEvidenceRefs, type Stamp } from '../../kernel/stamp';
 import { type Term, TermOp, termInterner } from '../../terms/kernel-terms/intern';
 import { Truth, type TruthValue } from '../../kernel/truth';

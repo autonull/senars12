@@ -1,4 +1,4 @@
-import { EventBus } from '@senars/utils';
+import { EventBus } from '../../../src/events/event-bus';
 import { describe, expect, it, vi } from 'vitest';
 
 interface TestEvents extends Record<string, unknown> {

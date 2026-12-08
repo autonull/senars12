@@ -70,7 +70,7 @@ export * from './config/cognitive-parameters';
 export * from './drives/index';
 // Errors
 /** E1 error taxonomy — nar/public error surface. @public */
-export * from './errors/index';
+export * from '@senars/errors/index';
 // Eval
 /** Arcade session state, Brier scoring, and harness utilities. @public */
 export * from './eval/index';

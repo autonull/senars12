@@ -9,7 +9,7 @@
  * - gates: kernel-engine events routed back to their gate ring by the
  *   causationId gate prefix written at flush time
  */
-import { createLogger } from '../util/index';
+import { createLogger } from '@senars/util/logger';
 import type { DerivationRecorder } from '../rules/impls/recorder';
 import type { DerivationRecord, DerivationStep } from '../schemas/index';
 import type { CognitiveEvent } from './events';

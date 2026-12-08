@@ -5,7 +5,7 @@
  * heartbeat is then the single driver, and an external loop would race it.
  */
 
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 
 /** The autonomy facts the refusal reads; only these two fields matter here. */
 export interface AutonomyClock {

@@ -1,5 +1,5 @@
-import { errMsg } from '../util/error';
-import { attemptAsync, match } from '../util/result';
+import { errMsg } from '@senars/errors/error';
+import { attemptAsync, match } from '@senars/util/result';
 import type { CognitiveStimulus, Context, Derivation } from './cognitive';
 
 export type { CognitiveStimulus, Context, Derivation } from './cognitive';

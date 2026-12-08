@@ -4,8 +4,8 @@
  * Replaces ad-hoc event emission patterns across the codebase.
  */
 
-import { getOrInsert } from '../util/collections';
-import { defaultLogger, type Logger } from '../util/logger';
+import { getOrInsert } from '@senars/util/collections';
+import { defaultLogger, type Logger } from '@senars/util/logger';
 import { type CanonicalEventName, EventChannel, eventName, type NAREventMap } from './taxonomy';
 
 /** Event receiver function. */

@@ -6,7 +6,7 @@
  */
 
 import { type BudgetResource, type BudgetSlice, consume } from '../budget/budget';
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type {
   Oracle,
   OracleInput,

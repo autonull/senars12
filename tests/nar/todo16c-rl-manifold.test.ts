@@ -9,7 +9,7 @@ import { createManifold } from '@senars/lm/system-one/manifold';
 import { ManifoldRLAgent } from '@senars/lm/system-one/manifold-rl-agent';
 import { recordReflexOutcome } from '@senars/lm/system-one/reflex-label-source';
 import type { JudgmentHead, JudgmentQuery } from '@senars/lm/system-one/types';
-import { SeededRNG } from '@senars/utils';
+import { SeededRNG } from '@senars/util/random';
 import { describe, expect, it } from 'vitest';
 import { QLearning } from './rl/baselines/gridworld';
 

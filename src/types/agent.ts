@@ -11,7 +11,7 @@ export interface ParsedCommand {
  * third spelling reaching the log and a reader of the log had no way to know
  * which four words were meant.
  */
-import { HEALTH_STATUSES, type HealthLevel } from '../util/health-status';
+import { HEALTH_STATUSES, type HealthLevel } from '@senars/util/health-status';
 
 export { HEALTH_STATUSES, type HealthLevel };
 

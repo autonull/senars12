@@ -8,7 +8,8 @@
  */
 
 import { BaseConnection } from '@senars/transport';
-import { type ConnectionConfig, type ConnectionState, Logger } from '@senars/utils';
+import type { ConnectionConfig, ConnectionState } from '../../../src/types/transport';
+import { Logger } from '@senars/util/logger';
 import { describe, expect, it } from 'vitest';
 
 const silentLogger = (): Logger => new Logger({ level: 'error', format: 'text' }).child('probe');

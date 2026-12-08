@@ -15,7 +15,7 @@ import {
 } from '@senars/lm/system-one/train';
 import type { JudgmentQuery } from '@senars/lm/system-one/types';
 import { DigestMismatchError, loadHeadRuntime } from '@senars/lm/system-one/wasi-runtime';
-import { mulberry32 } from '@senars/utils';
+import { mulberry32 } from '@senars/util/random';
 import { describe, expect, it } from 'vitest';
 
 /** Synthetic labeled fixtures: risk head where observed outcomes follow a learnable pattern. */

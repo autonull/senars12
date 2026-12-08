@@ -3,7 +3,7 @@ import { deadline, periodic } from '@senars/util/async';
 import { BoundedRing, removeBy } from '@senars/util/collections';
 import { createLogger } from '@senars/util/logger';
 import irc, { type Client as IRCClient } from 'irc';
-import { SenarsError } from '../../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { ConnectionConfig, ConnectionDeps } from '../types';
 import { BaseConnection } from './base';
 

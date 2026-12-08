@@ -10,7 +10,7 @@
  * Canonical renderer ids: `graph-2d`, `graph-3d`, `notebook`.
  */
 
-import { unique } from '@senars/util';
+import { unique } from '@senars/util/collections/set-map';
 import { workspaceRenderer, workspaceRendererIds } from '../core/workspace-renderer';
 import type { Channel, Delta } from '../modulation/types';
 

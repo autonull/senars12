@@ -1,5 +1,5 @@
 import type { GraphNodeData } from '@senars/core';
-import { debounce } from '@senars/util';
+import { debounce } from '@senars/util/async';
 import { css, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { EDGE_TYPES } from '../../shared/constants';

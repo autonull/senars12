@@ -1,14 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
-import {
-  deepEqual,
-  holdoutSplit,
-  isStatefulRandomSource,
-  mulberry32,
-  randomSourceOf,
-  SeededRNG,
-  seededStream,
-  stableStringify,
-} from '@senars/utils';
+import { deepEqual } from '@senars/util/object';
+import { holdoutSplit, isStatefulRandomSource, mulberry32, randomSourceOf, SeededRNG, seededStream } from '@senars/util/random';
+import { stableStringify } from '@senars/util/json';
 
 describe('stableStringify', () => {
   it('is independent of key insertion order', () => {

@@ -8,8 +8,8 @@ import type { Clock } from '../kernel/env';
 import type { Term } from '../terms/kernel-terms';
 import type { Truth } from '../kernel/truth';
 import type { Task } from '../kernel/types';
-import { createLogger } from '../util/logger';
-import { IdRegistry } from '../util/registry';
+import { createLogger } from '@senars/util/logger';
+import { IdRegistry } from '@senars/util/registry';
 import type { RepairLoopConfig } from './repair';
 
 const logger = createLogger({ scope: 'loop:contract' });

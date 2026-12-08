@@ -11,7 +11,7 @@ import { createHash } from 'crypto';
 import { promises as fs } from 'fs';
 import { join } from 'path';
 import type { TimestampMs, UUID } from '../generated/schemas';
-import { createLogger } from '../util/logger';
+import { createLogger } from '@senars/util/logger';
 import type { PinKey, PinStorePort } from '../kernel/pin-store';
 import type { OracleOperation } from './oracle';
 

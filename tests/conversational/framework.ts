@@ -1,7 +1,7 @@
 import type { NAR } from '@senars/agent';
 import { type CreateAgentConfig, createAgent, createTestNAR } from '@senars/agent';
 import type { LMService } from '@senars/lm';
-import { errMsg } from '@senars/utils';
+import { errMsg } from '@senars/errors/error';
 
 export interface ProbeExpectations {
   responseContains?: string[];

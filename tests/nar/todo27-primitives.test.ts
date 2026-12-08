@@ -3,19 +3,12 @@ import { consumeCycles, createBudgetSlice, pressure } from '@senars/budget';
 import { Memory } from '@senars/memory';
 import { SingleFlight } from '@senars/nl/singleflight';
 import { atom, TermBuilder, Truth } from '@senars/terms';
-import {
-  BoundedMap,
-  formatIssues,
-  formatNarseseTruth,
-  mulberry32,
-  occupancy,
-  parseNarseseTruth,
-  parseTruthLiteral,
-  serializeTruth,
-  weightedPick,
-  weightedSampleBy,
-  ZodValidationError,
-} from '@senars/utils';
+import { BoundedMap } from '@senars/util/bounded-map';
+import { formatIssues } from '@senars/util/diagnostics';
+import { formatNarseseTruth, parseNarseseTruth, parseTruthLiteral, serializeTruth } from '../../src/types/truth';
+import { mulberry32, weightedPick, weightedSampleBy } from '@senars/util/random';
+import { occupancy } from '@senars/util/numeric';
+import { ZodValidationError } from '../../src/config/validation';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 

@@ -45,7 +45,7 @@ const fallbackOf = (id: string) => {
 
 import { ShadowValidator } from '@senars/lm/shadow-validation';
 import { NLUnderstandingService, TranslationCache } from '@senars/nl';
-import { errMsg } from '@senars/util';
+import { errMsg } from '@senars/errors/error';
 import { createLogger } from '@senars/util/logger';
 
 const logger = createLogger({ scope: 'fundamentals-bench' });

@@ -7,8 +7,8 @@
 
 import type { Curriculum } from '../../admit/curriculum';
 import type { Artifact, ArtifactKind } from '../../admit/repertoire';
-import { SenarsError } from '../../errors/senars-error';
-import { KeyedRegistry } from '../../util/keyed-collection';
+import { SenarsError } from '@senars/errors/senars-error';
+import { KeyedRegistry } from '@senars/util/keyed-collection';
 import type { HabitatConfig, HabitatPack, Scorecard } from '../../worlds/index';
 import type { MCPTool } from './types';
 

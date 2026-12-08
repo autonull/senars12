@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { envFirst, envNumOr, envSet, envStr, isTruthy } from '@senars/config/env';
 import type { CircuitBreakerSettings, CircuitState } from '@senars/util/circuit-breaker';
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import { LM_PROVIDER_NAMES, type LMProviderName } from './providers/constants';
 import { endpointPath } from './providers/probe';
 import { type GpuSetting, gpuSettingFrom } from './runtime/llama-runtime';

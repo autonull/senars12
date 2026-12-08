@@ -7,7 +7,7 @@
 import { extractJsonObject, parseJsonObject } from '@senars/util/json';
 import type { ZodType } from 'zod';
 import { z } from 'zod';
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 
 export { extractJsonObject, parseJsonObject };
 

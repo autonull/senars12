@@ -4,7 +4,7 @@
  * No sessions; handles are log references. TTL/cacheScope lists; deterministic order.
  */
 
-import { generateId } from '../../util/id';
+import { generateId } from '@senars/util/id';
 import type { MCPServer, MCPTask } from './types';
 
 /** Create a pending task handle and register it on `server`. Shared by every MCP surface. */

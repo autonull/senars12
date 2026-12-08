@@ -1,4 +1,4 @@
-import { parseFlags } from '@senars/utils';
+import { parseFlags } from '@senars/util/cli';
 import { ConversationalTestHarness, type Scenario, type ScenarioResult } from './framework';
 import { describeProvider, resolveProvider, resolveTestLMService } from './providers';
 import { buildReport, formatHumanReadable, formatJson } from './report';

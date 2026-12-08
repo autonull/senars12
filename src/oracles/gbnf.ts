@@ -4,7 +4,7 @@
  */
 
 import type { BudgetResource } from '../budget/budget';
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import { actionGrammar } from '../lm/system-one/action-grammar';
 import type { LMOracleService } from './lm';
 import type {OracleConfig, OracleInput, OracleRegistry} from './oracle';

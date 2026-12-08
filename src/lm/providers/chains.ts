@@ -1,7 +1,7 @@
 import type { LMTask } from '@senars/types/llm';
 import { unique } from '@senars/util/collections';
 import type { LanguageModel } from 'ai';
-import { SenarsError } from '../../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { LMSettings } from '../env-config';
 import { cloudApiKey } from '../env-config';
 import { getProviderRuntime, type LMProviderName, type ProviderRuntime } from '../provider-runtime';

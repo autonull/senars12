@@ -17,7 +17,8 @@ import {
 } from '@opentelemetry/sdk-trace';
 import { SemanticResourceAttributes } from '@opentelemetry/semantic-conventions';
 import { setDomainEventSink } from '../agent/event-sink';
-import { errMsg, registerLogEnricher } from '../util/index';
+import { errMsg } from '@senars/errors/error';
+import { registerLogEnricher } from '@senars/util/logger';
 
 let provider: TracerProvider | null = null;
 let initialized = false;

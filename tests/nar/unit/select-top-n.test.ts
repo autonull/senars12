@@ -1,4 +1,4 @@
-import { selectTopN } from '@senars/utils';
+import { selectTopN } from '@senars/util/collections/iteration';
 import { describe, expect, it } from 'vitest';
 
 const arr = [5, 1, 3, 9, 2, 8, 4, 7, 0, 6];

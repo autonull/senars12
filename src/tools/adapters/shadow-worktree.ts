@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import { ensureParentDir } from '@senars/util/fs';
 import { parseJsonObject } from '@senars/util/json';
-import { SenarsError } from '../../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { CodemodResult } from './codemod';
 import { runCodemod } from './codemod';
 import { runProcess } from './proc';

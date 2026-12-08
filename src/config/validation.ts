@@ -3,8 +3,8 @@
  * @public
  */
 import { z } from 'zod';
-import { SenarsError } from '../errors';
-import { formatIssues } from '../util/diagnostics';
+import { SenarsError } from '@senars/errors/index';
+import { formatIssues } from '@senars/util/diagnostics';
 import { intBetween, nonEmpty, nonNegativeInt, positiveInt } from './boundary';
 import { cachePath } from './paths';
 

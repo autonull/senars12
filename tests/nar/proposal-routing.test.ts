@@ -1,6 +1,6 @@
 import { ProposalRouter } from '@senars/governance/pipeline';
 import { SelfRewardGate } from '../../src/governance/gates/KernelRewardGate';
-import { clamp01 } from '@senars/utils';
+import { clamp01 } from '@senars/util/numeric';
 import { describe, expect, it } from 'vitest';
 
 describe('todo7: proposal routing', () => {

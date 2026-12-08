@@ -69,7 +69,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "senars": "workspace:*"
+    "senars": "workspace:*",
+    "@senars/util": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

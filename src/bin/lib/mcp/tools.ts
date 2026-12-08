@@ -16,7 +16,7 @@ import { z } from 'zod';
 import type { ExtendedAgent as Agent, ChatStreamEvent } from '../../../agent/index';
 import type { DialogueCapture as DialogueCaptureType } from '../../../dialogue/index';
 import { retrospect, selectProbes } from '../../../dialogue/index';
-import { SenarsError } from '../../../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import { Truth } from '../../../kernel/truth';
 import { resetDemotions } from '../../../lm/index';
 import {

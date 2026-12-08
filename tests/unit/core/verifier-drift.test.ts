@@ -1,7 +1,7 @@
 import { resolveTruthFn, VERIFIER_TRUTH_TABLE } from '@senars/agent';
 import { BUILTIN_DECLARATIONS } from '@senars/rules/impls/registration';
 import { Truth } from '@senars/terms';
-import { safeDiv } from '@senars/utils';
+import { safeDiv } from '@senars/util/numeric';
 import { describe, expect, it } from 'vitest';
 
 /**

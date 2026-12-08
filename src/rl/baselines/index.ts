@@ -9,7 +9,7 @@
 import type { Game } from '@senars/game/Game';
 import type { GridAction, GridWorldState } from '@senars/game/impls/GridWorldGame';
 import { SeededRNG } from '@senars/util/random';
-import { SenarsError } from '../../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { EpisodeGame } from '../types';
 import {
   BanditBase,

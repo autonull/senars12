@@ -6,9 +6,9 @@
  */
 
 import { z } from 'zod';
-import { SenarsError } from '../errors/senars-error';
-import { keyedBy } from '../util/collections';
-import { clamp } from '../util/numeric';
+import { SenarsError } from '@senars/errors/senars-error';
+import { keyedBy } from '@senars/util/collections';
+import { clamp } from '@senars/util/numeric';
 
 /** One knob's admissible numbers: the range, the landing value, and the scan quantum. */
 export interface BoundRow {

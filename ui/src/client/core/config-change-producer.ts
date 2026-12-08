@@ -7,7 +7,7 @@
  * preserved. The diff payload is the same one the artifact viewer renders.
  */
 
-import { generateId } from '@senars/util';
+import { generateId } from '@senars/util/id';
 import type { ConfigChangeData } from './block-payload';
 import { configFieldFor } from './config-catalog';
 import { getNestedValue, type UiConfig } from './config-schema';

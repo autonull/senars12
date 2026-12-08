@@ -6,7 +6,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp';
 import { DialogueCapture } from '@senars/dialogue';
 import { EpisodicMemory } from '@senars/memory';
-import { dialogueDefaults } from '@senars/utils';
+import { dialogueDefaults } from '../../../src/config/dialogue';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { registerDialogueTools } from '../../../src/bin/lib/mcp';
 

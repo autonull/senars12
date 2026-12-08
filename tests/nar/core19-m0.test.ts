@@ -1,7 +1,9 @@
 import type { NARConfig } from '@senars/agent';
 import { NAR } from '@senars/agent';
 import { NarEventBus } from '@senars/nar';
-import { SeededRNG, sequentialIdSource, stableStringify } from '@senars/utils';
+import { SeededRNG } from '@senars/util/random';
+import { sequentialIdSource } from '@senars/util/id';
+import { stableStringify } from '@senars/util/json';
 import { describe, expect, it } from 'vitest';
 import { e2eNARConfig } from '../e2e/fixtures';
 

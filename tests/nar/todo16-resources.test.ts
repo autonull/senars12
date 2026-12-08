@@ -19,7 +19,7 @@ import {
   verifyModelDigest,
 } from '@senars/lm/system-one/wasi-runtime';
 import { prometheusRegistry, recordJudgmentMetric } from '@senars/metrics/prometheus';
-import { stableStringify } from '@senars/utils';
+import { stableStringify } from '@senars/util/json';
 import { describe, expect, it } from 'vitest';
 
 const budget: ReasoningBudget = {

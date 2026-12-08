@@ -1,4 +1,5 @@
-import { deepFreeze, deepMerge, finiteOr, sigmoid, softmax, toFiniteNumber } from '@senars/utils';
+import { deepFreeze, deepMerge } from '@senars/util/object';
+import { finiteOr, sigmoid, softmax, toFiniteNumber } from '@senars/util/numeric';
 import { describe, expect, it } from 'vitest';
 
 describe('sigmoid', () => {

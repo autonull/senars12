@@ -5,7 +5,7 @@
  * explicit state transitions, and verifiable outcomes.
  */
 
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { Term } from '../terms/kernel-terms';
 import type { TruthValue } from '../kernel/truth';
 import type { Task, TaskType } from '../kernel/types';
@@ -126,7 +126,7 @@ export interface HabitatAction {
 }
 
 /** Habitat registry for transitions and rewards. */
-import { KeyedRegistry } from '../util/keyed-collection';
+import { KeyedRegistry } from '@senars/util/keyed-collection';
 
 /** Transition function signature. */
 export type TransitionFn = (

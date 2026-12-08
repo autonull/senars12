@@ -5,14 +5,14 @@
  * sequences, predictions, and concurrent processes.
  */
 
-import { SenarsError } from '../../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { Clock } from '../../kernel/env';
 import { createDefaultClock } from '../../kernel/env';
 import { Stamp } from '../../kernel/stamp';
 import { type Term, TermOp, termInterner } from '../../terms/kernel-terms/intern';
 import { getArgs } from '../../terms/kernel-terms/term-internal/compound';
 import { Truth, type TruthValue } from '../../kernel/truth';
-import { decayCurve } from '../../util/numeric';
+import { decayCurve } from '@senars/util/numeric';
 import { isOp, isPrediction, isSequential, withArity } from './rules/helpers';
 
 /** Temporal operators. */

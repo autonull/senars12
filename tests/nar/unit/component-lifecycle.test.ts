@@ -1,5 +1,6 @@
 import { BaseComponent } from '@senars/agent';
-import { createLogger, EventBus } from '@senars/utils';
+import { createLogger } from '@senars/util/logger';
+import { EventBus } from '../../../src/events/event-bus';
 import { describe, expect, it } from 'vitest';
 
 class TestComponent extends BaseComponent {

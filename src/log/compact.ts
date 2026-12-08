@@ -6,7 +6,7 @@
  */
 
 import { promises as fs } from 'fs';
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { CognitiveEvent, LogEntry } from './events';
 import { isDerivationAcceptedEvent, isSnapshotEvent, isTaskAdmittedEvent } from './events';
 import type { LogStore } from './store';

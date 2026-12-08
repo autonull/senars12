@@ -42,7 +42,7 @@ import type { Term } from '../terms/index';
 import { Stamp, Truth, termParser, termsEqual } from '../terms/index';
 import type { Budget, Timestamp } from '../types/index';
 import { NEUTRAL_BUDGET } from '../types/index';
-import { createLogger } from '../util/logger';
+import { createLogger } from '@senars/util/logger';
 import type { Clock } from '../kernel/env';
 import { createDefaultClock } from '../kernel/env';
 

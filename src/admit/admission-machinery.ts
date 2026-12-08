@@ -5,7 +5,7 @@
  * an external runner validates; human approves; then merge.
  */
 
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { Clock, RNG, TimestampMs } from '../kernel/env';
 import { createDefaultClock, createDefaultRNG } from '../kernel/env';
 import { type CodemodResult, runCodemod } from '../tools/adapters/codemod';

@@ -1,18 +1,9 @@
-import {
-  clamp,
-  clamp01,
-  compact,
-  ensureArray,
-  fnv1a,
-  generateId,
-  installIdSource,
-  isNil,
-  makeId,
-  safeDiv,
-  sequentialIdSource,
-  sleep,
-  wordOverlap,
-} from '@senars/utils';
+import { clamp, clamp01, safeDiv } from '@senars/util/numeric';
+import { compact, ensureArray, isNil } from '@senars/util/guards';
+import { fnv1a } from '@senars/util/hash';
+import { generateId, installIdSource, makeId, sequentialIdSource } from '@senars/util/id';
+import { sleep } from '@senars/util/async';
+import { wordOverlap } from '@senars/util/text';
 
 describe('Utility Functions', () => {
   describe('clamp', () => {

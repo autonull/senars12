@@ -12,7 +12,7 @@ import {
   createBaselineAlgorithm,
   runBaselineArm,
 } from '@senars/rl/baselines';
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { ArenaAgent, ArenaMatch, ArenaTournament } from './arena';
 import { createArenaAgent } from './arena';
 import type { HabitatConfig, HabitatRegistry } from './habitat';

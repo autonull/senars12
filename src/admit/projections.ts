@@ -13,7 +13,7 @@
  */
 import { createHash } from 'crypto';
 import { PROJECTION_SPECS, ProjectionSpecSchema, type ProjectionSpec } from '@senars/generated';
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import { canonicalJson } from '../kernel/canonical-json';
 import { createDerivedStamp, type Stamp } from '../kernel/stamp';
 import { Truth, type TruthValue } from '../kernel/truth';

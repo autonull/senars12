@@ -7,10 +7,10 @@
 
 import { createHash } from 'crypto';
 import type { BudgetResource, BudgetSlice } from '../budget/budget';
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { TimestampMs, UUID } from '../generated/schemas';
 import { MockEmbeddingGenerator } from '../memory/embedding';
-import { FunctionRegistry } from '../util/registry';
+import { FunctionRegistry } from '@senars/util/registry';
 import { registerEmbeddingOracles } from './embedding';
 import { registerGbnfOracles } from './gbnf';
 import { registerLearnedHeadOracles } from './learned-head';

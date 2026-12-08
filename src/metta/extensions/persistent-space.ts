@@ -1,8 +1,8 @@
 import { periodic } from '@senars/util/async';
 import { errMsg } from '@senars/util/error';
 import { writeJsonFile } from '@senars/util/fs';
-import { SenarsError } from '../../errors/senars-error';
-import { createLogger } from '../../util/logger';
+import { SenarsError } from '@senars/errors/senars-error';
+import { createLogger } from '@senars/util/logger';
 import { ArraySpace } from '../core/space';
 import type { MeTTaAtom } from '../types/ast';
 

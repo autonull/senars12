@@ -12,6 +12,6 @@ import {
   CAPABILITY_RISKS,
   type CapabilityRisk,
   CapabilityRiskSchema,
-} from '../util/capability-risk';
+} from '@senars/util/capability-risk';
 
 export { CAPABILITY_RISKS, type CapabilityRisk, CapabilityRiskSchema };

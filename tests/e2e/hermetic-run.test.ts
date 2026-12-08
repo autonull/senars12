@@ -23,7 +23,7 @@
  * episode consolidator + governance pipeline inside the same spy.
  */
 
-import { installIdSource, sequentialIdSource } from '@senars/utils';
+import { installIdSource, sequentialIdSource } from '@senars/util/id';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { runScenario } from './harness';
 import { beliefDerivationAskScenario } from './scenarios/belief-derivation-ask.scenario';

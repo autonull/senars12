@@ -6,10 +6,10 @@
  * external approval. Higher autonomy requires proven track record.
  */
 
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { Clock, RNG, TimestampMs } from '../kernel/env';
 import { createDefaultClock, createDefaultRNG } from '../kernel/env';
-import { createLogger } from '../util/logger';
+import { createLogger } from '@senars/util/logger';
 import {
   createGovernanceEngine,
   type GovernanceDecision,

@@ -1,6 +1,6 @@
 import { assertDefined } from '@senars/util/assert';
 import { createLogger } from '@senars/util/logger';
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { Connection, ConnectionConfig, ConnectionDeps, ConnectionFactory } from './types';
 
 export class ConnectionManager {

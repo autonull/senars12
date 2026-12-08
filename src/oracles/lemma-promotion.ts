@@ -14,7 +14,7 @@ import { createDefaultClock, createDefaultRNG } from '../kernel/env';
 import type { ConstantTerm, Term } from '../terms/kernel-terms';
 import { termFactory } from '../terms/kernel-terms';
 import type { TruthValue } from '../kernel/truth';
-import { createLogger } from '../util/logger';
+import { createLogger } from '@senars/util/logger';
 import type { OraclePin, OraclePinStore } from './pins';
 import { createOraclePinStore } from './pins';
 

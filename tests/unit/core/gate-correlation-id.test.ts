@@ -1,5 +1,5 @@
 import { createDefaultReasoningBudget, KernelBudgetGate } from '../../../src/governance/gates/KernelBudgetGate';
-import { installIdSource } from '@senars/utils';
+import { installIdSource } from '@senars/util/id';
 import { describe, expect, it } from 'vitest';
 
 /**

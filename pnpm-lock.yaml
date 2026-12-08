@@ -167,6 +167,9 @@ importers:
       '@prometheus-io/client':
         specifier: ^0.16.1
         version: 0.16.1
+      '@senars/errors':
+        specifier: workspace:*
+        version: link:packages/errors
       '@senars/observe':
         specifier: workspace:*
         version: link:observe
@@ -179,6 +182,9 @@ importers:
       '@senars/ui-webllm':
         specifier: workspace:*
         version: link:packages/ui-webllm
+      '@senars/util':
+        specifier: workspace:*
+        version: link:packages/util
       ai:
         specifier: ^7.0.188
         version: 7.0.188(zod@4.6.7)
@@ -356,6 +362,8 @@ importers:
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+
+  packages/errors: {}
 
   packages/ui-components:
     dependencies:
@@ -551,9 +559,24 @@ importers:
       '@biomejs/biome':
         specifier: 'catalog:'
         version: 2.6.10
+      tsdown:
+        specifier: 'catalog:'
+        version: 0.23.8(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
+
+  packages/util:
+    dependencies:
+      '@senars/errors':
+        specifier: workspace:*
+        version: link:../errors
+      ulid:
+        specifier: ^3.0.2
+        version: 3.0.2
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
 
   packages/vite-config:
     dependencies:

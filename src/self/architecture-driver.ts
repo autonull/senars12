@@ -3,7 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { errMsg } from '@senars/util/error';
 import type { ArchitectureGap, DegradationCurve, StressMetrics } from '../imagination/types';
 import type { SelfHost } from '../self/host';
-import { createLogger } from '../util/logger';
+import { createLogger } from '@senars/util/logger';
 import { ReasoningAboutReasoning } from './ReasoningAboutReasoning';
 
 const logger = createLogger({ scope: 'self:architecture-driver' });

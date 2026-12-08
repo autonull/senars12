@@ -44,7 +44,7 @@ export interface NARFacadePort {
   getCycleCount(): number;
   getSystemOneEmbeddingCache(): EmbeddingCache | undefined;
   getSystemOneManifold(): JudgmentManifold | undefined;
-  logger: import('@senars/util').ScopedLogger | undefined;
+  logger: import('@senars/types/lifecycle').ScopedLogger | undefined;
   getSystemEventBus(): NarEventBus;
   getProcessor(): RuleProcessor;
   getConfig(): NARConfig;

@@ -1,8 +1,8 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { envStrOr } from '@senars/config';
 import { errMsg } from '@senars/util/error';
-import { SenarsError } from '../../errors/senars-error';
-import { createLogger } from '../../util/logger';
+import { SenarsError } from '@senars/errors/senars-error';
+import { createLogger } from '@senars/util/logger';
 import { withBodyPatch } from './body-patch';
 import { endpointPath, probeJson, probeReachable } from './probe';
 import { withThinkingDisabled } from './thinking';

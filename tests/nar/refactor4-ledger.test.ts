@@ -14,7 +14,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { EpisodeSchema } from '@senars/agent';
-import { BaseLedgerEntrySchema, createLedger, Ledger } from '@senars/utils';
+import { BaseLedgerEntrySchema, createLedger, Ledger } from '@senars/util/ledger';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 

@@ -20,7 +20,7 @@ import type {
   ModelDigest,
   QueryId,
 } from '@senars/lm/system-one/types';
-import { bandOrdinal } from '@senars/utils';
+import { bandOrdinal } from '@senars/util/cognitive-schemas';
 import { describe, expect, it } from 'vitest';
 import { fakeEmbeddingGenerator } from '../helpers/fake-embedding';
 

@@ -1,19 +1,5 @@
-import {
-  attempt,
-  attemptAsync,
-  err,
-  flatMap,
-  formatBytes,
-  formatDuration,
-  getOrElse,
-  isErr,
-  isOk,
-  map,
-  mapErr,
-  match,
-  ok,
-  unwrapOrThrow,
-} from '@senars/utils';
+import { attempt, attemptAsync, err, flatMap, getOrElse, isErr, isOk, map, mapErr, match, ok, unwrapOrThrow } from '@senars/util/result';
+import { formatBytes, formatDuration } from '@senars/util/format';
 import { describe, expect, it } from 'vitest';
 
 describe('Result', () => {

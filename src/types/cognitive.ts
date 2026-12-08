@@ -11,8 +11,8 @@ import {
   egressVerdict,
   JUDGMENT_SHAPES,
   JudgmentShapeSchema,
-} from '../util/cognitive-schemas';
-import { ENGINE_ORIGINS, type EngineOrigin, NAR_ORIGIN, PROPOSER_ORIGIN } from '../util/origins';
+} from '@senars/util/cognitive-schemas';
+import { ENGINE_ORIGINS, type EngineOrigin, NAR_ORIGIN, PROPOSER_ORIGIN } from '@senars/util/origins';
 import type { BeliefTruth } from './truth';
 
 export {

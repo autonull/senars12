@@ -5,11 +5,11 @@
  * and the new oracle framework.
  */
 
-import type { LMGenerateOptions, LMTask } from '@senars/utils';
+import type { LMGenerateOptions, LMTask } from '@senars/types/llm';
 import { generateObject, generateText, type LanguageModel, streamText, zodSchema } from 'ai';
 import type { ZodSchema } from 'zod';
 import type { BudgetResource } from '../budget/budget';
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type {OracleConfig, OracleInput, OracleMeta, OracleRegistry} from './oracle';
 import { PinnedOracle } from './pinned';
 import type { OraclePinStore } from './pins';

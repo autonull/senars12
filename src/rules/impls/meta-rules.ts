@@ -25,7 +25,7 @@ import {
   type TruthType,
 } from '../../terms';
 import { operationTerm } from '../../terms/impls/operation-term';
-import { createLogger } from '../../util/logger';
+import { createLogger } from '@senars/util/logger';
 import type { InferenceTable, RegisteredRule } from '../types';
 
 const logger = createLogger({ scope: 'rules:meta-rules' });

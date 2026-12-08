@@ -7,7 +7,7 @@ import type { ModelRuleSelector } from '@senars/strategies/types';
 import type { Term } from '@senars/terms';
 import { termsEqual } from '@senars/terms';
 import { createTimestamp } from '@senars/types';
-import { CallTallySeries, createCallTally } from '@senars/utils';
+import { CallTallySeries, createCallTally } from '@senars/util/tally';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 // Helper to create a RuleInput from a term string

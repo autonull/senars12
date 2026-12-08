@@ -15,7 +15,7 @@ import {
 import { createGateRegistry } from '../../src/governance/gates/GateRegistry';
 import type { ActionProposal, LearningEvent, Reflex } from '@senars/reflex';
 import { Negotiator } from '@senars/reflex';
-import { clamp01 } from '@senars/utils';
+import { clamp01 } from '@senars/util/numeric';
 import { describe, expect, it } from 'vitest';
 import { pinDeterministicRNG, restoreRNG } from '../helpers/rng';
 

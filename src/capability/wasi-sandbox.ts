@@ -1,7 +1,7 @@
 import { SenarsError } from '@senars/errors';
 import { withTimeout } from '@senars/util/async';
 import { containsPath } from '@senars/util/fs';
-import { createLogger } from '../util/logger';
+import { createLogger } from '@senars/util/logger';
 
 const logger = createLogger({ scope: 'capability:wasi-sandbox' });
 

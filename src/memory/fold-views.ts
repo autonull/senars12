@@ -9,9 +9,9 @@
 import type { Episode } from '@senars/types/episodic-memory';
 import type { Term } from '../terms/index';
 import { atom, fromNarsese, getArgs, termKey } from '../terms/index';
-import { generateId } from '../util/id';
-import { cosineNormalized, normalize } from '../util/similarity';
-import { softFalloff } from '../util/numeric';
+import { generateId } from '@senars/util/id';
+import { cosineNormalized, normalize } from '@senars/util/similarity';
+import { softFalloff } from '@senars/util/numeric';
 import type { RecallHit } from './associative';
 import type { CoActivationEdge } from './ConceptGraph';
 import type { ConsolidationResult, EpisodeCandidate } from './episode-consolidator';

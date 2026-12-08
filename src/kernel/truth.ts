@@ -10,7 +10,7 @@
 
 import { clamp, clamp01, safeDiv } from '@senars/util/numeric';
 import { weakenConfidence } from '@senars/util/truth-algebra';
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import {
   CONFIRM_GAIN,
   CONTRADICT_DECAY,

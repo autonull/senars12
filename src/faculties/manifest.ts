@@ -10,7 +10,7 @@
  * reproduces the choice. Static single-manifest binding is the degenerate
  * case of the same fold. Unbound capability ⇒ typed refusal — silence is a bug.
  */
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import type { TruthValue } from '../kernel/truth';
 import type { FacultyName, FacultySpec } from './specs';
 

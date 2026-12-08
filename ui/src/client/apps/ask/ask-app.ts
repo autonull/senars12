@@ -6,7 +6,7 @@
  * the control path and returns a proof. No lenses, no layouts, no panels — the
  * reasoning is the interface.
  */
-import { generateId } from '@senars/util';
+import { generateId } from '@senars/util/id';
 import { css, html, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import {

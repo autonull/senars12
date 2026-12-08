@@ -20,7 +20,7 @@ import {
   sliceBudget,
   snapshotBudget,
 } from '../budget/budget';
-import { SenarsError } from '../errors/senars-error';
+import { SenarsError } from '@senars/errors/senars-error';
 import { DOMAIN_EVENTS } from '../events';
 import { emitDomainEvent } from './event-sink';
 
