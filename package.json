@@ -1732,6 +1732,7 @@
     "@senars/io": "workspace:*",
     "@senars/kernel": "workspace:*",
     "@senars/learning": "workspace:*",
+    "@senars/lm": "workspace:*",
     "@senars/log": "workspace:*",
     "@senars/logic": "workspace:*",
     "@senars/logics": "workspace:*",

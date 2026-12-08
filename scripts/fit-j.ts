@@ -23,7 +23,7 @@ import {
   fitRubric,
   generateEvalRows,
   type FitJRow,
-} from '../src/lm/system-one/fit-j.ts';
+} from '@senars/lm/system-one/fit-j';
 
 const EVAL_PATH = join(ROOT, 'docs', 'fit-j', 'eval-set.jsonl');
 const RESULTS_PATH = join(ROOT, 'docs', 'fit-j', 'results.json');

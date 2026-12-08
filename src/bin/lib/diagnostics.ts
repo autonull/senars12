@@ -14,7 +14,7 @@ import {
   probeJson,
   probeModelsEndpoint,
   resolveLMSettings,
-} from '../../lm/index';
+} from '@senars/lm/index';
 import { DEFAULT_NAR_STATE_PATH, readPersistedBoundary } from '@senars/state/index';
 import { mettaPort } from './metta';
 

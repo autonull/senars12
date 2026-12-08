@@ -46,6 +46,7 @@ export interface CheckerManifest {
 
 const ALIAS_ROOTS: Readonly<Record<string, string>> = {
   nar: 'packages/nar/src',
+  lm: 'packages/lm/src',
   core: 'src',
   transport: 'src/io',
   utils: 'packages/util/src',

@@ -1,5 +1,5 @@
 import { createEmbeddingCache, createGroundednessGate, createManifold } from '@senars/lm';
-import { DeterministicManifold } from '../../src/lm/system-one/constant-manifold';
+import { DeterministicManifold } from '@senars/lm/system-one/constant-manifold';
 import { expect, test } from 'vitest';
 
 /**

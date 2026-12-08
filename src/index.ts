@@ -82,9 +82,9 @@ export * from '@senars/game/index';
 export * from '@senars/imagination/index';
 // LLM Service
 /** LLM service + factory/mock. @public */
-export { createLMService, createMockLMService, LMService } from './lm/lm-service';
+export { createLMService, createMockLMService, LMService } from '@senars/lm/lm-service';
 /** Bounded hard-negative mining bag (AIKR bag pattern; consumer: NAR). @public */
-export { MiningBag } from './lm/system-one/hard-negatives';
+export { MiningBag } from '@senars/lm/system-one/hard-negatives';
 // Log
 /** Event log adapter over LogStore. @public */
 export * from '@senars/log/index';
@@ -180,7 +180,7 @@ export * from '@senars/terms/kernel-terms/codec/narsese';
 
 // LM System One
 /** System One manifold and heads. @public */
-export { SystemOneManifold, createManifold, type ManifoldConfig } from './lm/system-one/manifold';
+export { SystemOneManifold, createManifold, type ManifoldConfig } from '@senars/lm/system-one/manifold';
 
 // Log
 /** Event log replay and store. @public */

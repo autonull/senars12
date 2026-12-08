@@ -17,7 +17,7 @@ import {
   createSeNARSRegistry,
   resolveEmbeddingGenerator,
   setRouting,
-} from '../../lm/index';
+} from '@senars/lm/index';
 import { JsonlSessionManager } from '@senars/memory/index';
 import { createRuntimeInstance, type RuntimeInstance } from '@senars/facade/runtime-instance';
 import { readEpisodicConfig } from './env-config';

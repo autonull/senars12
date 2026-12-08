@@ -18,7 +18,7 @@ import type { DialogueCapture as DialogueCaptureType } from '@senars/dialogue/in
 import { retrospect, selectProbes } from '@senars/dialogue/index';
 import { SenarsError } from '@senars/errors/senars-error';
 import { Truth } from '@senars/kernel/truth';
-import { resetDemotions } from '../../../lm/index';
+import { resetDemotions } from '@senars/lm/index';
 import {
   ANNOTATIONS,
   createMCPResponse,

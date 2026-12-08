@@ -20,7 +20,7 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { CYCLE_PATH_PREFIXES } from '../../../src/lm/in-cycle-inventory.ts';
+import { CYCLE_PATH_PREFIXES } from '@senars/lm/in-cycle-inventory';
 import { ROOT } from '../core/root.ts';
 import { importEdges } from './imports.ts';
 import { lineAt, sourceFiles } from './source-scan.ts';

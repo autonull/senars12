@@ -7,7 +7,7 @@ import { createRepertoire } from '@senars/admit/repertoire';
 import { SourceReputation } from '@senars/kernel/source-reputation';
 import { createRootStamp } from '@senars/kernel/stamp';
 import { termParser } from '@senars/terms';
-import type { TraceGradeResult } from '../../../src/lm/system-one/trace-grader';
+import type { TraceGradeResult } from '@senars/lm/system-one/trace-grader';
 
 /**
  * Unified bundle+credit pipeline (TODO15 §1.7/S4.3): graded traces become

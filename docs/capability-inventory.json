@@ -207,6 +207,9 @@
   "singletonExports": [
     "packages/generated/src/schemas.ts:3198 export const DURABLE_EVENT_TYPES = new Set(durableEventTypes);",
     "packages/generated/src/schemas.ts:3206 export const RECALLED_EVENT_TYPES = new Set(recalledEventTypesArr);",
+    "packages/lm/src/context/trace-abstractor.ts:67 export const traceAbstractor = new TraceAbstractor();",
+    "packages/lm/src/providers/llamacpp.ts:20 export const grammarScope = new AsyncLocalStorage<string>();",
+    "packages/lm/src/shadow-validation.ts:144 export const shadowValidator = new ShadowValidator();",
     "packages/logics/src/nal/rules-ast.ts:391 export const RULE_TABLE_AST = new Map<string, RuleAST<NALTerm>>();",
     "packages/logics/src/nal/rules/table.ts:23 export const RULE_TABLE = new Map<RuleId, NALRule>();",
     "packages/metrics/src/prometheus.ts:6 export const prometheusRegistry = new Registry();",
@@ -218,10 +221,7 @@
     "packages/terms/src/kernel-terms/term-internal/variable.ts:46 export const variableGenerator = new VariableGenerator();",
     "packages/terms/src/operators.ts:57 export const COMMUTATIVE_OPS = new Set<OperatorKey>();",
     "packages/terms/src/operators.ts:58 export const NARY_OPS = new Set<OperatorKey>();",
-    "src/bin/lib/cli.ts:21 export const commandRegistry = new Map<string, CommandModule>();",
-    "src/lm/context/trace-abstractor.ts:67 export const traceAbstractor = new TraceAbstractor();",
-    "src/lm/providers/llamacpp.ts:20 export const grammarScope = new AsyncLocalStorage<string>();",
-    "src/lm/shadow-validation.ts:144 export const shadowValidator = new ShadowValidator();"
+    "src/bin/lib/cli.ts:21 export const commandRegistry = new Map<string, CommandModule>();"
   ],
   "kernelOutwardImports": [
     "packages/kernel/src/budget-scopes.ts -> @senars/budget/budget-resources",

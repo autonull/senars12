@@ -1,0 +1,39 @@
+{
+  "name": "@senars/lm",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@senars/bag": "workspace:*",
+    "@senars/budget": "workspace:*",
+    "@senars/capability": "workspace:*",
+    "@senars/config": "workspace:*",
+    "@senars/decision": "workspace:*",
+    "@senars/dialogue": "workspace:*",
+    "@senars/errors": "workspace:*",
+    "@senars/eval": "workspace:*",
+    "@senars/game": "workspace:*",
+    "@senars/governance": "workspace:*",
+    "@senars/kernel": "workspace:*",
+    "@senars/learning": "workspace:*",
+    "@senars/memory": "workspace:*",
+    "@senars/metrics": "workspace:*",
+    "@senars/observe": "workspace:*",
+    "@senars/otel": "workspace:*",
+    "@senars/reflex": "workspace:*",
+    "@senars/schemas": "workspace:*",
+    "@senars/terms": "workspace:*",
+    "@senars/types": "workspace:*",
+    "@senars/util": "workspace:*",
+    "zod": "^4.6.7"
+  }
+}

@@ -269,16 +269,16 @@ const aliases = [
     replacement: path.resolve(__dirname, './packages/tools/src/adapters/proc.ts'),
   },
   // LM index (for dynamic imports in tests)
-  { find: '@senars/lm/index', replacement: path.resolve(__dirname, './src/lm/index.ts') },
+  { find: '@senars/lm/index', replacement: path.resolve(__dirname, './packages/lm/src/index.ts') },
   {
     find: '@senars/lm/providers/llamacpp',
-    replacement: path.resolve(__dirname, './src/lm/providers/llamacpp.ts'),
+    replacement: path.resolve(__dirname, './packages/lm/src/providers/llamacpp.ts'),
   },
-  { find: '@senars/lm/providers/constants', replacement: path.resolve(__dirname, './src/lm/providers/constants.ts') },
-  { find: '@senars/lm/providers', replacement: path.resolve(__dirname, './src/lm/providers.ts') },
+  { find: '@senars/lm/providers/constants', replacement: path.resolve(__dirname, './packages/lm/src/providers/constants.ts') },
+  { find: '@senars/lm/providers', replacement: path.resolve(__dirname, './packages/lm/src/providers.ts') },
   {
     find: '@senars/lm/service/sanitize',
-    replacement: path.resolve(__dirname, './src/lm/service/sanitize.ts'),
+    replacement: path.resolve(__dirname, './packages/lm/src/service/sanitize.ts'),
   },
   // Cognitive index (for dynamic imports in tests)
   {
@@ -565,96 +565,96 @@ const aliases = [
   // LM system-one modules
   {
     find: '@senars/lm/embedding-runtime',
-    replacement: path.resolve(__dirname, './src/lm/embedding-runtime.ts'),
+    replacement: path.resolve(__dirname, './packages/lm/src/embedding-runtime.ts'),
   },
   {
     find: '@senars/lm/provider-runtime',
-    replacement: path.resolve(__dirname, './src/lm/provider-runtime.ts'),
+    replacement: path.resolve(__dirname, './packages/lm/src/provider-runtime.ts'),
   },
   {
     find: '@senars/lm/runtime/llama-runtime',
-    replacement: path.resolve(__dirname, './src/lm/runtime/llama-runtime.ts'),
+    replacement: path.resolve(__dirname, './packages/lm/src/runtime/llama-runtime.ts'),
   },
   {
     find: '@senars/lm/system-one/action-transducer',
-    replacement: path.resolve(__dirname, './src/lm/system-one/action-transducer.ts'),
+    replacement: path.resolve(__dirname, './packages/lm/src/system-one/action-transducer.ts'),
   },
   {
     find: '@senars/lm/system-one/algebra',
-    replacement: path.resolve(__dirname, './src/lm/system-one/algebra.ts'),
+    replacement: path.resolve(__dirname, './packages/lm/src/system-one/algebra.ts'),
   },
   {
     find: '@senars/lm/system-one/calibration-fit',
-    replacement: path.resolve(__dirname, './src/lm/system-one/calibration-fit.ts'),
+    replacement: path.resolve(__dirname, './packages/lm/src/system-one/calibration-fit.ts'),
   },
   {
     find: '@senars/lm/system-one/contrastive',
-    replacement: path.resolve(__dirname, './src/lm/system-one/contrastive.ts'),
+    replacement: path.resolve(__dirname, './packages/lm/src/system-one/contrastive.ts'),
   },
   {
     find: '@senars/lm/system-one/distill',
-    replacement: path.resolve(__dirname, './src/lm/system-one/distill.ts'),
+    replacement: path.resolve(__dirname, './packages/lm/src/system-one/distill.ts'),
   },
   {
     find: '@senars/lm/system-one/distribution',
-    replacement: path.resolve(__dirname, './src/lm/system-one/distribution.ts'),
+    replacement: path.resolve(__dirname, './packages/lm/src/system-one/distribution.ts'),
   },
   {
     find: '@senars/lm/system-one/embedding-cache',
-    replacement: path.resolve(__dirname, './src/lm/system-one/embedding-cache.ts'),
+    replacement: path.resolve(__dirname, './packages/lm/src/system-one/embedding-cache.ts'),
   },
   {
     find: '@senars/lm/system-one/head-specs',
-    replacement: path.resolve(__dirname, './src/lm/system-one/head-specs.ts'),
+    replacement: path.resolve(__dirname, './packages/lm/src/system-one/head-specs.ts'),
   },
   {
     find: '@senars/lm/system-one/manifold',
-    replacement: path.resolve(__dirname, './src/lm/system-one/manifold.ts'),
+    replacement: path.resolve(__dirname, './packages/lm/src/system-one/manifold.ts'),
   },
   {
     find: '@senars/lm/system-one/trace-grader',
-    replacement: path.resolve(__dirname, './src/lm/system-one/trace-grader.ts'),
+    replacement: path.resolve(__dirname, './packages/lm/src/system-one/trace-grader.ts'),
   },
   {
     find: '@senars/lm/system-one/train',
-    replacement: path.resolve(__dirname, './src/lm/system-one/train.ts'),
+    replacement: path.resolve(__dirname, './packages/lm/src/system-one/train.ts'),
   },
   {
     find: '@senars/lm/system-one/verify',
-    replacement: path.resolve(__dirname, './src/lm/system-one/verify.ts'),
+    replacement: path.resolve(__dirname, './packages/lm/src/system-one/verify.ts'),
   },
   {
     find: '@senars/lm/system-one/wake-gate',
-    replacement: path.resolve(__dirname, './src/lm/system-one/wake-gate.ts'),
+    replacement: path.resolve(__dirname, './packages/lm/src/system-one/wake-gate.ts'),
   },
   {
     find: '@senars/lm/system-one/wasi-runtime',
-    replacement: path.resolve(__dirname, './src/lm/system-one/wasi-runtime.ts'),
+    replacement: path.resolve(__dirname, './packages/lm/src/system-one/wasi-runtime.ts'),
   },
   {
     find: '@senars/lm/service/accounting',
-    replacement: path.resolve(__dirname, './src/lm/service/accounting.ts'),
+    replacement: path.resolve(__dirname, './packages/lm/src/service/accounting.ts'),
   },
   {
     find: '@senars/lm/service/cache',
-    replacement: path.resolve(__dirname, './src/lm/service/cache.ts'),
+    replacement: path.resolve(__dirname, './packages/lm/src/service/cache.ts'),
   },
-  { find: '@senars/lm/lm-service', replacement: path.resolve(__dirname, './src/lm/lm-service.ts') },
+  { find: '@senars/lm/lm-service', replacement: path.resolve(__dirname, './packages/lm/src/lm-service.ts') },
   {
     find: '@senars/lm/provider-seams',
-    replacement: path.resolve(__dirname, './src/lm/provider-seams.ts'),
+    replacement: path.resolve(__dirname, './packages/lm/src/provider-seams.ts'),
   },
   {
     find: '@senars/lm/rule-templates/schemas',
-    replacement: path.resolve(__dirname, './src/lm/rule-templates/schemas.ts'),
+    replacement: path.resolve(__dirname, './packages/lm/src/rule-templates/schemas.ts'),
   },
   {
     find: '@senars/lm/rule/response-parser',
-    replacement: path.resolve(__dirname, './src/lm/rule/response-parser.ts'),
+    replacement: path.resolve(__dirname, './packages/lm/src/rule/response-parser.ts'),
   },
   {
     find: '@senars/lm/in-cycle-inventory',
-    replacement: path.resolve(__dirname, './src/lm/in-cycle-inventory.ts'),
+    replacement: path.resolve(__dirname, './packages/lm/src/in-cycle-inventory.ts'),
   },
   // Cognitive/impls
   {
@@ -1053,7 +1053,7 @@ const aliases = [
   // LM providers
   {
     find: '@senars/lm/providers/llamacpp',
-    replacement: path.resolve(__dirname, './src/lm/providers/llamacpp.ts'),
+    replacement: path.resolve(__dirname, './packages/lm/src/providers/llamacpp.ts'),
   },
   // Types sub-paths
   { find: '@senars/types/llm', replacement: path.resolve(__dirname, './packages/types/src/llm.ts') },
@@ -1171,11 +1171,11 @@ const aliases = [
     replacement: path.resolve(__dirname, './packages/schemas/src/rule-table.ts'),
   },
   { find: '@senars/schemas/truth', replacement: path.resolve(__dirname, './packages/schemas/src/truth.ts') },
-  { find: '@senars/lm/system-one/decide', replacement: path.resolve(__dirname, './src/lm/system-one/decide.ts') },
-  { find: '@senars/lm/system-one/label-sources', replacement: path.resolve(__dirname, './src/lm/system-one/label-sources.ts') },
-  { find: '@senars/lm/system-one/types', replacement: path.resolve(__dirname, './src/lm/system-one/types.ts') },
-  { find: '@senars/lm/system-one/policy', replacement: path.resolve(__dirname, './src/lm/system-one/policy.ts') },
-  { find: '@senars/lm/system-one', replacement: path.resolve(__dirname, './src/lm/system-one') },
+  { find: '@senars/lm/system-one/decide', replacement: path.resolve(__dirname, './packages/lm/src/system-one/decide.ts') },
+  { find: '@senars/lm/system-one/label-sources', replacement: path.resolve(__dirname, './packages/lm/src/system-one/label-sources.ts') },
+  { find: '@senars/lm/system-one/types', replacement: path.resolve(__dirname, './packages/lm/src/system-one/types.ts') },
+  { find: '@senars/lm/system-one/policy', replacement: path.resolve(__dirname, './packages/lm/src/system-one/policy.ts') },
+  { find: '@senars/lm/system-one', replacement: path.resolve(__dirname, './packages/lm/src/system-one') },
   {
     find: '@senars/ui-contract/core',
     replacement: path.resolve(__dirname, './ui-contract/src/core/index.ts'),
@@ -1203,7 +1203,7 @@ const aliases = [
   { find: '@senars/nar/reason', replacement: path.resolve(__dirname, './packages/reason/src/index.ts') },
   { find: '@senars/nar/reflex', replacement: path.resolve(__dirname, './packages/reflex/src/index.ts') },
   // Regex patterns for exact matches (prevent wildcard capture)
-  { find: /^@senars\/lm$/, replacement: path.resolve(__dirname, './src/lm/index.ts') },
+  { find: /^@senars\/lm$/, replacement: path.resolve(__dirname, './packages/lm/src/index.ts') },
   // Special class/export mappings
   { find: '@senars/bag/PriorityBag', replacement: path.resolve(__dirname, './packages/bag/src/Bag.ts') },
   { find: '@senars/nar-execution', replacement: path.resolve(__dirname, './packages/nar/src/nar-execution.ts') },
@@ -1229,7 +1229,7 @@ const aliases = [
   { find: '@senars/nar-lm', replacement: path.resolve(__dirname, './src/nar-lm.ts') },
   { find: '@senars/nar-io', replacement: path.resolve(__dirname, './src/nar-io.ts') },
   { find: '@senars/nar-presets', replacement: path.resolve(__dirname, './src/nar-presets.ts') },
-  { find: '@senars/nar/lm', replacement: path.resolve(__dirname, './src/lm/index.ts') },
+  { find: '@senars/nar/lm', replacement: path.resolve(__dirname, './packages/lm/src/index.ts') },
   { find: '@senars/memory/Memory', replacement: path.resolve(__dirname, './packages/memory/src/memory.ts') },
   {
     find: '@senars/agent/createCognitiveThread',
@@ -1274,12 +1274,12 @@ const aliases = [
   { find: '@senars/metta/runtime/builder', replacement: path.resolve(__dirname, './packages/metta/src/runtime/builder.ts') },
   { find: '@senars/metta/types/ast', replacement: path.resolve(__dirname, './packages/metta/src/types/ast.ts') },
   { find: '@senars/metta', replacement: path.resolve(__dirname, './packages/metta/src/index.ts') },
-  { find: '@senars/lm/providers/constants', replacement: path.resolve(__dirname, './src/lm/providers/constants.ts') },
-  { find: '@senars/lm/service/LMService', replacement: path.resolve(__dirname, './src/lm/service/LMService.ts') },
-  { find: '@senars/lm/context/context-budget', replacement: path.resolve(__dirname, './src/lm/context/context-budget.ts') },
-  { find: '@senars/lm/interfaces', replacement: path.resolve(__dirname, './src/lm/interfaces.ts') },
-  { find: '@senars/lm/json', replacement: path.resolve(__dirname, './src/lm/json.ts') },
-  { find: '@senars/lm', replacement: path.resolve(__dirname, './src/lm/index.ts') },
+  { find: '@senars/lm/providers/constants', replacement: path.resolve(__dirname, './packages/lm/src/providers/constants.ts') },
+  { find: '@senars/lm/service/LMService', replacement: path.resolve(__dirname, './packages/lm/src/service/LMService.ts') },
+  { find: '@senars/lm/context/context-budget', replacement: path.resolve(__dirname, './packages/lm/src/context/context-budget.ts') },
+  { find: '@senars/lm/interfaces', replacement: path.resolve(__dirname, './packages/lm/src/interfaces.ts') },
+  { find: '@senars/lm/json', replacement: path.resolve(__dirname, './packages/lm/src/json.ts') },
+  { find: '@senars/lm', replacement: path.resolve(__dirname, './packages/lm/src/index.ts') },
   { find: '@senars/kernel/admission', replacement: path.resolve(__dirname, './packages/kernel/src/admission.ts') },
   { find: '@senars/kernel/budget-scopes', replacement: path.resolve(__dirname, './packages/kernel/src/budget-scopes.ts') },
   { find: '@senars/kernel/canonical-json', replacement: path.resolve(__dirname, './packages/kernel/src/canonical-json.ts') },
@@ -1685,7 +1685,7 @@ const aliases = [
     find: '@senars/agent/createCognitiveThread',
     replacement: path.resolve(__dirname, './packages/agent/src/cognitive-thread.ts'),
   },
-  { find: '@senars/lm/index', replacement: path.resolve(__dirname, './src/lm/index.ts') },
+  { find: '@senars/lm/index', replacement: path.resolve(__dirname, './packages/lm/src/index.ts') },
   { find: '@senars/kernel/index', replacement: path.resolve(__dirname, './packages/kernel/src/index.ts') },
   { find: '@senars/logics/index', replacement: path.resolve(__dirname, './packages/logics/src/index.ts') },
   {

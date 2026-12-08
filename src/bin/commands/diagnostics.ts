@@ -32,7 +32,7 @@ export const diagnosticCommandsFor = (rt: BotRuntime) => [
   }),
   cmd('routing-log', 'Routing telemetry status', async () => {
     return attempted('routing-log unavailable', async () => {
-      const { getRoutingLogStatus } = await import('../../lm/index');
+      const { getRoutingLogStatus } = await import('@senars/lm/index');
       const st = getRoutingLogStatus();
       return `enabled=${st.enabled} buffered=${st.bufferSize} log=${st.logPath}`;
     });

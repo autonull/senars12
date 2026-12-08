@@ -99,7 +99,7 @@ const DECLARED: readonly { readonly file: string; readonly reason: string }[] = 
     reason: 'UI config schemas',
   },
   {
-    file: 'src/lm/schemas/repair-judge.ts',
+    file: 'packages/lm/src/schemas/repair-judge.ts',
     reason: 'confidence is a float probability 0..1, not an integer bound',
   },
 ];

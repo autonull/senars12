@@ -6,7 +6,7 @@ import {
   evalSetDigest,
   fitRubric,
   generateEvalRows,
-} from '../../../src/lm/system-one/fit-j';
+} from '@senars/lm/system-one/fit-j';
 
 /**
  * Fit J frozen eval set (TODO15 §2.5/S4.5): generation is deterministic

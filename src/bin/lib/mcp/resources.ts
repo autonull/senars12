@@ -11,7 +11,7 @@ import { sumBy } from '@senars/util/numeric';
 import { z } from 'zod';
 import type { ExtendedAgent as Agent, NAR } from '@senars/agent/index';
 import { readPersistedBoundary } from '@senars/agent/index';
-import { cloudApiKey, getRoutingStatus } from '../../../lm/index';
+import { cloudApiKey, getRoutingStatus } from '@senars/lm/index';
 import { formatBeliefsForMCP, jsonContents, registerJsonResource, textContents } from './core';
 import type { JobManager } from './jobs';
 
