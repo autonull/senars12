@@ -55,11 +55,14 @@ export function generateKernelSchemas(): string[] {
   lines.push('');
 
   lines.push('export const StampSchema = z.object({');
-  lines.push('  id: uuid(),');
-  lines.push('  ts: timestamp(),');
-  lines.push('  parents: z.array(uuid()),');
+  lines.push('  id: z.string(),');
+  lines.push('  ts: z.number(),');
+  lines.push('  parents: z.array(z.string()),');
   lines.push('  derivation: z.array(z.string()),');
-  lines.push('  evidence: z.number(),');
+  lines.push('  height: z.number(),');
+  lines.push(
+    '  evidenceRefs: z.array(z.object({ kind: z.string(), originId: z.string(), via: z.string().optional() })),'
+  );
   lines.push('});');
   lines.push('export type Stamp = z.infer<typeof StampSchema>;');
   lines.push('');

@@ -13,7 +13,7 @@ import type {
 } from '@senars/schemas/gate-io';
 import { TASK_PUNCTUATION, TOLERANT_PUNCTUATIONS } from '@senars/schemas/task';
 import type { SourceQuality } from '@senars/schemas/truth';
-import { confidenceCeiling, SOURCE_QUALITY_CONFIDENCE } from '@senars/schemas/truth';
+import { SOURCE_QUALITY_CONFIDENCE } from '@senars/schemas/truth';
 import type { TruthLike } from '@senars/types/truth';
 import { asBeliefTruth } from '@senars/types/truth';
 import { TimeoutError, withDeadline } from '@senars/util/async';
@@ -26,6 +26,8 @@ import type { TaskTypeName, Term } from '../../terms';
 import { parseTaskTolerant, termParser } from '../../terms';
 import { KernelGate, projectOutcome } from './gate-base';
 import type { IngressJudge, IngressVerdict } from '../../kernel/ingress';
+import { createRootStamp } from '../../kernel/stamp';
+import { computeTrustProfile } from '../../kernel/trust';
 import { domainKey } from '../../kernel/reputation-keys';
 import type { SourceReputation } from '../../kernel/source-reputation';
 
@@ -143,11 +145,20 @@ export class KernelPerceptionGate extends KernelGate {
     // a contradiction-dominated track record; default (no record) is neutral.
     // Phase E (REFACTOR.todo2): URL-bearing source ids key by `domain:<host>`;
     // plain ids keep their exact id (legacy fallback, R6).
-    const confidence = confidenceCeiling(sourceQuality, {
-      reputation: this.config.reputation,
-      sourceKey: domainKey(input.sourceId) ?? input.sourceId,
-      scaledBy: input.sensorConfidence,
-    });
+    // Trust is computed from evidence kinds (TODO15 S2b): the source-quality
+    // kind ceilings through the kernel trust composition, then the
+    // reputation cap and sensor scaling as gate policy.
+    const baseCeiling = computeTrustProfile(
+      [{ kind: sourceQuality, originId: input.correlationId ?? correlation() }],
+      SOURCE_QUALITY_CONFIDENCE
+    ).ceiling;
+    const rated = this.config.reputation
+      ? this.config.reputation.effectiveCeiling(
+          baseCeiling,
+          domainKey(input.sourceId) ?? input.sourceId
+        )
+      : baseCeiling;
+    const confidence = clamp01(rated * input.sensorConfidence);
 
     const observation = this.parseObservation(input.rawObservation);
     if (!observation.term) {
@@ -178,6 +189,7 @@ export class KernelPerceptionGate extends KernelGate {
       source: input.source ?? this.mapSource(input.sourceId),
       confidence,
       correlationId: correlation(),
+      evidenceKind: sourceQuality,
     });
   }
 
@@ -241,6 +253,7 @@ export class KernelPerceptionGate extends KernelGate {
       source: input.source ?? this.mapSource(input.sourceId),
       confidence: verdict.confidence,
       correlationId,
+      evidenceKind: sourceQuality,
     });
   }
 
@@ -306,7 +319,8 @@ export class KernelPerceptionGate extends KernelGate {
     taskType: TaskTypeName,
     truth: TruthLike | undefined,
     source: string,
-    correlation: () => string
+    correlation: () => string,
+    evidenceKind?: string
   ): PerceptionGateOutput {
     const normalized = asBeliefTruth(truth);
     return this.emitAdmitted({
@@ -316,6 +330,7 @@ export class KernelPerceptionGate extends KernelGate {
       source: this.mapSource(source),
       confidence: normalized?.confidence ?? 0.5,
       correlationId: correlation(),
+      evidenceKind: evidenceKind ?? source,
     });
   }
 
@@ -330,15 +345,29 @@ export class KernelPerceptionGate extends KernelGate {
     source: TaskAdmittedEvent['payload']['source'];
     confidence: number;
     correlationId: string;
+    evidenceKind?: string;
   }): PerceptionGateOutput {
     const { term, taskType, truth, source, confidence, correlationId } = params;
     const defaults = this.config.defaultBudget;
+    // Mint the observation's root stamp with typed evidence (TODO15 S2a):
+    // the source-quality kind is the evidence kind, origin = correlation.
+    const stamp = createRootStamp({
+      evidenceRefs: [{ kind: params.evidenceKind ?? 'root', originId: correlationId }],
+    });
     const task: TaskAdmittedEvent['payload'] = {
       taskId: makeId(),
       term: term.toString(),
       taskType,
       ...(truth ? { truth: asBeliefTruth(truth) } : {}),
       source,
+      stamp: {
+        id: stamp.id,
+        ts: stamp.ts,
+        parents: [...stamp.parents],
+        derivation: [...stamp.derivation],
+        height: stamp.height,
+        evidenceRefs: stamp.evidenceRefs.map((r) => ({ ...r })),
+      },
       budget: {
         priority: defaults.priority * confidence,
         durability: defaults.durability,
@@ -386,7 +415,8 @@ export class KernelPerceptionGate extends KernelGate {
           ? { frequency: candidate.truth.frequency, confidence }
           : { frequency: 1.0, confidence },
         source,
-        correlation
+        correlation,
+        sourceQuality
       );
       if (out.admitted && out.task) admitted.push(out.task);
       else

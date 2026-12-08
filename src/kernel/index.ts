@@ -36,6 +36,7 @@ export {
   type TruthValue,
   verifyTruthLaws,
 } from './truth';
+export { computeTrustProfile, type TrustCollapse, type TrustProfile } from './trust';
 export type { TruthLike } from './types';
 export {
   fromSchemaTruth,

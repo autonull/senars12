@@ -18,6 +18,9 @@ export function generateCognitiveEventSchemas(): string[] {
   lines.push('    truth: TruthValueSchema.optional(),');
   lines.push('    source: StimulusSourceSchema,');
   lines.push('    budget: BudgetSchema,');
+  lines.push(
+    '    stamp: z.object({ id: z.string(), ts: z.number().nonnegative(), parents: z.array(z.string()), derivation: z.array(z.string()), height: z.number(), evidenceRefs: z.array(z.object({ kind: z.string(), originId: z.string(), via: z.string().optional() })) }).optional(),'
+  );
   lines.push('  }),');
   lines.push('});');
   lines.push('');
