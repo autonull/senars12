@@ -4,7 +4,7 @@
  * Converts schemas and surprises into admitted artifacts.
  */
 
-import type { Artifact, ArtifactKind, ArtifactStatus } from '../admit/repertoire';
+import { isProtectedKind, type Artifact, type ArtifactKind, type ArtifactStatus } from '../admit/repertoire';
 import type { Clock, RNG } from '../kernel/env';
 import { createDefaultClock, createDefaultRNG, createWallClock, createWallRNG } from '../kernel/env';
 import type { Term } from '../terms/kernel-terms';
@@ -272,6 +272,8 @@ export function createArtifactFactory(clock?: Clock, rng?: RNG): ArtifactFactory
         term: params.term,
         payloadTruth: params.truth,
         standing: params.truth,
+        protected: isProtectedKind(params.kind),
+        version: 1,
         createdAt: now,
         modifiedAt: now,
         events: [],

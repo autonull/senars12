@@ -1,7 +1,7 @@
 {
   "generatedBy": "scripts/capability-inventory.ts — DO NOT EDIT (regenerate: pnpm capability:inventory --out docs/capability-inventory.json)",
-  "sourceFiles": 1273,
-  "exportedSymbols": 6352,
+  "sourceFiles": 1277,
+  "exportedSymbols": 6375,
   "faculties": [
     "grounding",
     "inference",
@@ -187,6 +187,7 @@
     "verify-exports.ts"
   ],
   "zeroReferenceModules": [
+    "src/admit/sbook.ts",
     "src/bag/fenwick.ts",
     "src/facade/runtime-instance.ts",
     "src/log/mine.ts",
@@ -203,10 +204,8 @@
   ],
   "singletonExports": [
     "src/bin/lib/cli.ts:21 export const commandRegistry = new Map<string, CommandModule>();",
-    "src/generated/schemas.ts:2309 export const DURABLE_EVENT_TYPES = new Set(durableEventTypes);",
-    "src/generated/schemas.ts:2317 export const RECALLED_EVENT_TYPES = new Set(recalledEventTypesArr);",
-    "src/governance/artifacts.ts:108 export const governanceArtifactRegistry = new GovernanceArtifactRegistry();",
-    "src/governance/artifacts.ts:225 export const missionOverlayRegistry = new MissionOverlayRegistry();",
+    "src/generated/schemas.ts:2377 export const DURABLE_EVENT_TYPES = new Set(durableEventTypes);",
+    "src/generated/schemas.ts:2385 export const RECALLED_EVENT_TYPES = new Set(recalledEventTypesArr);",
     "src/lm/context/trace-abstractor.ts:67 export const traceAbstractor = new TraceAbstractor();",
     "src/lm/providers/llamacpp.ts:20 export const grammarScope = new AsyncLocalStorage<string>();",
     "src/lm/shadow-validation.ts:144 export const shadowValidator = new ShadowValidator();",
@@ -239,6 +238,7 @@
     "src/kernel/ingress.ts -> @senars/schemas",
     "src/kernel/reduce.ts -> ../errors/senars-error",
     "src/kernel/reduce.ts -> ../terms/kernel-terms/intern",
+    "src/kernel/revision-history.ts -> ../util/collections",
     "src/kernel/source-reputation.ts -> @senars/util/collections",
     "src/kernel/source-reputation.ts -> @senars/util/ledger",
     "src/kernel/source-reputation.ts -> @senars/util/lru-cache",

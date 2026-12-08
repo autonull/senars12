@@ -1,17 +1,3 @@
-// W3: Governance-Owned Artifacts & Mission Overlays
-export {
-  createMissionOverlay,
-  GOVERNANCE_ARTIFACT_KINDS,
-  type GovernanceArtifact,
-  type GovernanceArtifactKind,
-  GovernanceArtifactRegistry,
-  GovernanceArtifactSchema,
-  governanceArtifactRegistry,
-  type MissionOverlay,
-  MissionOverlayRegistry,
-  MissionOverlaySchema,
-  missionOverlayRegistry,
-} from './artifacts';
 export type {
   AdaptationRecord,
   ProposalActuators,

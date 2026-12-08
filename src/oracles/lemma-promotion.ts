@@ -324,6 +324,8 @@ export class LemmaPromotionManager {
         term: lemma.term,
         payloadTruth: lemma.truth,
         standing: lemma.truth,
+        protected: false,
+        version: 1,
         createdAt: lemma.promotedAt,
         modifiedAt: lemma.promotedAt,
         events: [],

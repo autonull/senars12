@@ -157,9 +157,30 @@ export const ARTIFACT_KINDS = [
   "faculty",
   "rule",
   "plan",
-  "concept"
+  "concept",
+  "policy",
+  "approval-logic",
+  "sandbox-config",
+  "reward-functions",
+  "autonomy-mode",
+  "kernel-gates",
+  "capability-registry",
+  "risk-thresholds",
+  "mission-overlay"
 ] as const;
 export type ARTIFACT_KIND = (typeof ARTIFACT_KINDS)[number];
+
+export const ARTIFACT_PROTECTED_KINDS = [
+  "policy",
+  "approval-logic",
+  "sandbox-config",
+  "reward-functions",
+  "autonomy-mode",
+  "kernel-gates",
+  "capability-registry",
+  "risk-thresholds"
+] as const;
+export type ARTIFACT_PROTECTED_KIND = (typeof ARTIFACT_PROTECTED_KINDS)[number];
 
 export const ARTIFACT_STATUSES = [
   "candidate",
@@ -397,7 +418,16 @@ export const ARTIFACT_STANDING_MODES = {
   "faculty": "separate",
   "rule": "separate",
   "plan": "separate",
-  "concept": "separate"
+  "concept": "separate",
+  "policy": "separate",
+  "approval-logic": "separate",
+  "sandbox-config": "separate",
+  "reward-functions": "separate",
+  "autonomy-mode": "separate",
+  "kernel-gates": "separate",
+  "capability-registry": "separate",
+  "risk-thresholds": "separate",
+  "mission-overlay": "separate"
 } as const;
 
 export const AMBIGUITY_SEVERITY = {

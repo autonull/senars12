@@ -13,7 +13,7 @@ import { createDefaultClock, createDefaultRNG } from '../kernel/env';
 import type { Stamp } from '../kernel/types';
 import type { Term } from '../terms/kernel-terms';
 import type { TruthValue } from '../kernel/truth';
-import type { Artifact, ArtifactKind, ArtifactStatus } from './repertoire';
+import { isProtectedKind, type Artifact, type ArtifactKind, type ArtifactStatus } from './repertoire';
 
 /** Book entry. */
 export interface BookEntry {
@@ -266,6 +266,8 @@ export class BookLibrary {
         term: entry.term,
         payloadTruth: entry.truth,
         standing: entry.standing ?? entry.truth,
+        protected: isProtectedKind(entry.kind),
+        version: 1,
         status: entry.status,
         createdAt: entry.includedAt,
         modifiedAt: entry.includedAt,

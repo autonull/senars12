@@ -23,7 +23,7 @@ import {
   type ProjectionRule,
   type VerifierProjectionEngine,
 } from './projections';
-import type { AdmissionEvent, Artifact, ArtifactKind, ArtifactStatus } from './repertoire';
+import { isProtectedKind, type AdmissionEvent, type Artifact, type ArtifactKind, type ArtifactStatus } from './repertoire';
 
 /** Re-fold configuration. */
 export interface RefoldConfig {
@@ -237,6 +237,8 @@ export class BookLifecycleManager {
           term: e.term,
           payloadTruth: e.truth,
           standing: e.truth,
+          protected: isProtectedKind(e.kind),
+          version: 1,
           createdAt: e.includedAt,
           modifiedAt: e.includedAt,
           events: [],
@@ -286,6 +288,8 @@ export class BookLifecycleManager {
         term: entry.term,
         payloadTruth: entry.truth,
         standing: entry.truth,
+        protected: isProtectedKind(entry.kind),
+        version: 1,
         createdAt: entry.includedAt,
         modifiedAt: entry.includedAt,
         events: [],
@@ -308,6 +312,8 @@ export class BookLifecycleManager {
           term: e.term,
           payloadTruth: e.truth,
           standing: e.truth,
+          protected: isProtectedKind(e.kind),
+          version: 1,
           createdAt: e.includedAt,
           modifiedAt: e.includedAt,
           events: [],

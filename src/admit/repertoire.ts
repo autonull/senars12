@@ -8,7 +8,12 @@
  * declaration), not local lists.
  */
 
-import { ARTIFACT_KINDS, ARTIFACT_STATUSES, ARTIFACT_STANDING_MODES } from '@senars/generated';
+import {
+  ARTIFACT_KINDS,
+  ARTIFACT_PROTECTED_KINDS,
+  ARTIFACT_STATUSES,
+  ARTIFACT_STANDING_MODES,
+} from '@senars/generated';
 import { SOURCE_QUALITY_CONFIDENCE } from '@senars/schemas/truth';
 import { SenarsError } from '../errors/senars-error';
 import type { Clock, TimestampMs } from '../kernel/env';
@@ -31,6 +36,14 @@ export type StandingMode = (typeof ARTIFACT_STANDING_MODES)[ArtifactKind];
 export const standingModeOf = (kind: ArtifactKind): StandingMode =>
   ARTIFACT_STANDING_MODES[kind];
 
+/** Protected kinds (genome `ARTIFACT_PROTECTED_KINDS`, C24): governance-owned rows. */
+export const isProtectedKind = (kind: ArtifactKind): boolean =>
+  (ARTIFACT_PROTECTED_KINDS as readonly string[]).includes(kind);
+
+/** Actors allowed to admit/update protected artifacts (the governance-runner vocab). */
+export const GOVERNANCE_ACTORS = ['governance-runner', 'human-governor', 'bootstrap'] as const;
+export type GovernanceActor = (typeof GOVERNANCE_ACTORS)[number];
+
 /** Admission event. */
 export const ADMISSION_EVENTS = [
   'admit',
@@ -39,6 +52,7 @@ export const ADMISSION_EVENTS = [
   'rollback',
   'quarantine',
   'promote',
+  'update',
 ] as const;
 
 export type AdmissionEventType = (typeof ADMISSION_EVENTS)[number];
@@ -71,6 +85,10 @@ export interface Artifact {
   kind: ArtifactKind;
   /** Current status. */
   status: ArtifactStatus;
+  /** Protected rows (governance kinds): only governance actors admit/update/remove them. */
+  protected: boolean;
+  /** Content version (1 at admission, +1 per protected update). */
+  version: number;
   /** Term representation. */
   term: Term;
   /** Payload truth — what the artifact asserts (S2d split: never conflated with standing). */
@@ -184,6 +202,17 @@ export class Repertoire {
     return Truth.create(payloadTruth.f, payloadTruth.c * ceiling);
   }
 
+  /** Protected rows are governance-owned: non-governance actors are refused loudly. */
+  private assertGovernanceAccess(kind: ArtifactKind, actor: string): void {
+    if (isProtectedKind(kind) && !(GOVERNANCE_ACTORS as readonly string[]).includes(actor)) {
+      throw new SenarsError(
+        `Protected artifact kind '${kind}' requires a governance actor, got '${actor}'`,
+        'POLICY_VIOLATION',
+        { kind, actor }
+      );
+    }
+  }
+
   /** Fold one admission event into the indexes. The single mutation path — live ops and replay share it. */
   private applyEvent(event: AdmissionEvent): void {
     this.events.push(event);
@@ -195,6 +224,8 @@ export class Repertoire {
         id: event.artifactId,
         kind,
         status: 'admitted',
+        protected: isProtectedKind(kind),
+        version: (event.metadata.version as number | undefined) ?? 1,
         term: event.metadata.term as Term,
         payloadTruth,
         standing: this.initialStanding(kind, payloadTruth, stamp),
@@ -219,6 +250,14 @@ export class Repertoire {
     }
     const artifact = this.artifacts.get(event.artifactId);
     if (!artifact) return;
+    if (event.type === 'update') {
+      artifact.payloadTruth = event.metadata.payloadTruth as TruthValue;
+      if (standingModeOf(artifact.kind) === 'identity') artifact.standing = artifact.payloadTruth;
+      artifact.version = event.metadata.version as number;
+      artifact.modifiedAt = event.timestamp;
+      artifact.events.push(event);
+      return;
+    }
     if (event.type === 'retire' && event.metadata.removed === true) {
       this.artifacts.delete(artifact.id);
       this.byKind.get(artifact.kind)?.delete(artifact.id);
@@ -256,8 +295,11 @@ export class Repertoire {
     stamp: Stamp | undefined,
     tags: string[] = [],
     dependencies: string[] = [],
-    actor = 'system'
+    actor = 'system',
+    /** Domain payload carried on the admit event (e.g. a mission-overlay spec). */
+    overlay?: unknown
   ): Artifact {
+    this.assertGovernanceAccess(kind, actor);
     // Check capacity
     const kindSet = this.byKind.get(kind)!;
     const maxPerKind = this.config.maxPerKind[kind] ?? 1000;
@@ -276,7 +318,15 @@ export class Repertoire {
       actor,
       previousStatus: 'candidate',
       newStatus: 'admitted',
-      metadata: { kind, tags, term, payloadTruth: truth, stamp, dependencies },
+      metadata: {
+        kind,
+        tags,
+        term,
+        payloadTruth: truth,
+        stamp,
+        dependencies,
+        ...(overlay !== undefined ? { overlay } : {}),
+      },
     };
     this.applyEvent(event);
     return this.artifacts.get(id)!;
@@ -288,6 +338,7 @@ export class Repertoire {
     if (!artifact || artifact.status !== 'admitted') {
       return null;
     }
+    this.assertGovernanceAccess(artifact.kind, actor);
 
     const now = this.clock.now();
     const event: AdmissionEvent = {
@@ -311,6 +362,7 @@ export class Repertoire {
     if (!artifact || artifact.status === 'retired') {
       return null;
     }
+    this.assertGovernanceAccess(artifact.kind, actor);
 
     const now = this.clock.now();
     const event: AdmissionEvent = {
@@ -338,6 +390,7 @@ export class Repertoire {
     if (!artifact || artifact.events.length === 0) {
       return null;
     }
+    this.assertGovernanceAccess(artifact.kind, actor);
 
     const lastEvent = artifact.events[artifact.events.length - 1]!;
     if (lastEvent.type === 'admit') {
@@ -368,6 +421,7 @@ export class Repertoire {
     if (!artifact) {
       return null;
     }
+    this.assertGovernanceAccess(artifact.kind, actor);
 
     const now = this.clock.now();
     const event: AdmissionEvent = {
@@ -391,6 +445,7 @@ export class Repertoire {
     if (!artifact || artifact.status === 'quarantined') {
       return null;
     }
+    this.assertGovernanceAccess(artifact.kind, actor);
 
     const now = this.clock.now();
     const event: AdmissionEvent = {
@@ -414,6 +469,7 @@ export class Repertoire {
     if (!artifact || (artifact.status !== 'demoted' && artifact.status !== 'quarantined')) {
       return null;
     }
+    this.assertGovernanceAccess(artifact.kind, actor);
 
     const now = this.clock.now();
     const event: AdmissionEvent = {
@@ -429,6 +485,37 @@ export class Repertoire {
 
     this.applyEvent(event);
     return this.artifacts.get(id) ?? null;
+  }
+
+  /**
+   * Versioned update of a protected artifact (governance-only, the absorbed
+   * `GovernanceArtifactRegistry.update` capability): replaces the payload
+   * truth and increments the version as one fold event. Identity-kind
+   * standing aliases the new payload; separate standing is untouched.
+   */
+  updateProtected(
+    id: string,
+    payloadTruth: TruthValue,
+    actor: GovernanceActor,
+    reason = 'Governance update'
+  ): Artifact {
+    const artifact = this.artifacts.get(id);
+    if (!artifact) {
+      throw new SenarsError(`Artifact ${id} not found`, 'OPERATION_ERROR', { artifactId: id });
+    }
+    this.assertGovernanceAccess(artifact.kind, actor);
+    const event: AdmissionEvent = {
+      type: 'update',
+      artifactId: id,
+      timestamp: this.clock.now(),
+      reason,
+      actor,
+      previousStatus: artifact.status,
+      newStatus: artifact.status,
+      metadata: { payloadTruth, version: artifact.version + 1 },
+    };
+    this.applyEvent(event);
+    return this.artifacts.get(id)!;
   }
 
   /** Get artifact by ID. */
@@ -546,7 +633,10 @@ export interface RepertoireStats {
   events: number;
 }
 
-/** Create a repertoire instance. */
-export function createRepertoire(config?: RepertoireConfig): Repertoire {
-  return new Repertoire(config);
+/** Create a repertoire instance, optionally replaying an admission-event fold. */
+export function createRepertoire(
+  config?: RepertoireConfig,
+  replayEvents?: readonly AdmissionEvent[]
+): Repertoire {
+  return new Repertoire(config, replayEvents);
 }
