@@ -310,18 +310,7 @@ export class ContractRegistry extends IdRegistry<LoopContract> {
   }
 }
 
-/** Global contract registry. */
-export const contractRegistry = new ContractRegistry();
 
-/** Register a contract globally. */
-export function registerContract(contract: LoopContract): void {
-  contractRegistry.register(contract);
-}
-
-/** Check all contracts for a context. */
-export async function checkContracts(context: ContractContext): Promise<ContractCheckResult[]> {
-  return contractRegistry.checkAll(context);
-}
 
 /** Core loop contracts. */
 
@@ -618,19 +607,21 @@ export const loopLivenessContract = createContract(
   }
 );
 
-/** Register all core contracts. */
-export function registerCoreContracts(): void {
-  registerContract(budgetPositiveContract);
-  registerContract(hasGoalsContract);
-  registerContract(focusBagNotEmptyContract);
-  registerContract(actionValidContract);
-  registerContract(oracleCallsSucceedContract);
-  registerContract(noContradictoryBeliefsContract);
-  registerContract(truthValuesValidContract);
-  registerContract(beliefProgressContract);
-  registerContract(noDangerousActionsContract);
-  registerContract(resourceLimitsContract);
-  registerContract(loopLivenessContract);
+/** A contract registry pre-loaded with the core contracts (per-instance; TODO15 D10). */
+export function createContractRegistry(): ContractRegistry {
+  const registry = new ContractRegistry();
+  registry.register(budgetPositiveContract);
+  registry.register(hasGoalsContract);
+  registry.register(focusBagNotEmptyContract);
+  registry.register(actionValidContract);
+  registry.register(oracleCallsSucceedContract);
+  registry.register(noContradictoryBeliefsContract);
+  registry.register(truthValuesValidContract);
+  registry.register(beliefProgressContract);
+  registry.register(noDangerousActionsContract);
+  registry.register(resourceLimitsContract);
+  registry.register(loopLivenessContract);
+  return registry;
 }
 
 /** Contract violation handler. */
@@ -644,6 +635,11 @@ export class ContractMonitor {
   private handlers: ContractViolationHandler[] = [];
   private interval: ReturnType<typeof setInterval> | null = null;
   private context: ContractContext | null = null;
+  private readonly registry: ContractRegistry;
+
+  constructor(registry: ContractRegistry = createContractRegistry()) {
+    this.registry = registry;
+  }
 
   /** Add a violation handler. */
   addHandler(handler: ContractViolationHandler): void {
@@ -675,7 +671,7 @@ export class ContractMonitor {
 
   /** Check contracts and handle violations. */
   private async checkAndHandle(context: ContractContext): Promise<ContractCheckResult[]> {
-    const results = await contractRegistry.checkAll(context);
+    const results = await this.registry.checkAll(context);
     const violations = results.filter((r) => !r.passed);
 
     for (const violation of violations) {
@@ -696,8 +692,8 @@ export class ContractMonitor {
 }
 
 /** Create a contract monitor. */
-export function createContractMonitor(): ContractMonitor {
-  return new ContractMonitor();
+export function createContractMonitor(registry?: ContractRegistry): ContractMonitor {
+  return new ContractMonitor(registry);
 }
 
 /** Default violation handler — logs and triggers repair. */

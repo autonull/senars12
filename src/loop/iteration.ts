@@ -324,8 +324,7 @@ async function checkContracts(
     clock: context.env.clock,
   };
 
-  const { checkContracts: checkContractsFn } = await import('./contract');
-  return checkContractsFn(contractContext);
+  return context.contracts.checkAll(contractContext);
 }
 
 /** Runs repairs. */
