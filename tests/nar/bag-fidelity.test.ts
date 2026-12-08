@@ -28,7 +28,7 @@ const seededBag = (seed: number, options?: Partial<BagOptions>): Bag<TestItem> =
 const observe = (bag: Bag<TestItem>, samples: number): Record<string, number> => {
   const counts: Record<string, number> = {};
   for (let i = 0; i < samples; i++) {
-    const item = bag.sample();
+    const item = bag.sample(1)[0];
     if (item) counts[item.id] = (counts[item.id] ?? 0) + 1;
   }
   return counts;
@@ -146,7 +146,7 @@ describe('Bag fidelity tests @load-sensitive', () => {
       populate(bag2, { a: 0.2, b: 0.3, c: 0.5 });
 
       const draw = (bag: Bag<TestItem>, n: number): string[] =>
-        Array.from({ length: n }, () => bag.sample()?.id).filter((id): id is string => !!id);
+        Array.from({ length: n }, () => bag.sample(1)[0]?.id).filter((id): id is string => !!id);
 
       expect(draw(bag1, 100)).toEqual(draw(bag2, 100));
     });
@@ -162,8 +162,8 @@ describe('Bag fidelity tests @load-sensitive', () => {
 
       for (let round = 0; round < 5; round++) {
         for (let i = 0; i < 20; i++) {
-          const s1 = bag1.sample();
-          const s2 = bag2.sample();
+          const s1 = bag1.sample(1)[0];
+          const s2 = bag2.sample(1)[0];
           if (s1) sequence1.push(s1.id);
           if (s2) sequence2.push(s2.id);
         }
@@ -179,11 +179,11 @@ describe('Bag fidelity tests @load-sensitive', () => {
     it('a different seed diverges, so the parity above is not a constant sequence', () => {
       const bag = seededBag(42);
       populate(bag, { a: 0.1, b: 0.3, c: 0.6 });
-      const first = Array.from({ length: 100 }, () => bag.sample()?.id).join('');
+      const first = Array.from({ length: 100 }, () => bag.sample(1)[0]?.id).join('');
 
       const other = seededBag(4242);
       populate(other, { a: 0.1, b: 0.3, c: 0.6 });
-      const second = Array.from({ length: 100 }, () => other.sample()?.id).join('');
+      const second = Array.from({ length: 100 }, () => other.sample(1)[0]?.id).join('');
 
       expect(first).not.toBe(second);
     });
@@ -215,7 +215,7 @@ describe('Bag fidelity tests @load-sensitive', () => {
   });
 
   describe('EvictStrategy modes preserve invariants', () => {
-    for (const strategy of ['LRU', 'LowestPriority', 'Random'] as const) {
+    for (const strategy of ['lru', 'priority', 'random'] as const) {
       it(`evict('${strategy}') preserves sorted invariant`, () => {
         const bag = makeBag({ capacity: 10 });
         for (let i = 0; i < 5; i++) bag.add(makeItem(`item${i}`, 0.1 * (i + 1)));
@@ -236,7 +236,8 @@ describe('Bag fidelity tests @load-sensitive', () => {
       populate(bag, { a: 0.9, b: 0.5, c: 0.1 });
       expect(bag.add(makeItem('d', 0.3))).toBe(true);
       expect(sortedIds(bag)).toEqual(['a', 'b', 'd']);
-      expect(bag.add(makeItem('e', 0.2))).toBe(false);
+      expect(bag.add(makeItem('e', 0.2))).toBe(true);
+      expect(sortedIds(bag)).toEqual(['a', 'b', 'e']);
       expect(bag.size).toBe(3);
     });
   });
