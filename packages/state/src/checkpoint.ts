@@ -17,7 +17,7 @@ import { BoundedRing } from '@senars/util/collections';
 import { currentIdCount, primeIdCount } from '@senars/util/id';
 import type { ConceptWriter } from '@senars/memory/ports';
 import { deserialize, type SerializedMemory, serialize } from '@senars/memory/state/serialization';
-import { rehydrateTask, serializeTaskRecord, type TaskRecord } from '../task/record';
+import { rehydrateTask, serializeTaskRecord, type TaskRecord } from '@senars/task/record';
 import type { Task } from '@senars/types/index';
 import type { ConsistencyBoundary } from './boundary';
 

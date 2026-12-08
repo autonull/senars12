@@ -9,7 +9,7 @@ import type {
   ModelTier,
   ToolSet,
 } from '../agent/ModelRunner';
-import type { CognitiveStimulus, Context, Derivation } from '../engine/Engine';
+import type { CognitiveStimulus, Context, Derivation } from '@senars/engine/Engine';
 
 export interface CortexSynthesizeRequest {
   stimulus: CognitiveStimulus;

@@ -2,7 +2,7 @@ import { deadline } from '@senars/util/async';
 import { BoundedMap } from '@senars/util/bounded-map';
 import { maxBy, rankBy } from '@senars/util/collections';
 
-import type { GateRegistry } from '../governance/gates/GateRegistry';
+import type { GateRegistry } from '@senars/kernel/GateRegistry';
 import type { TaskAdmission } from '@senars/memory/ports';
 import type { Task } from '@senars/types';
 

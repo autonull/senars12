@@ -25,7 +25,7 @@ import {
   type DecisionAxis,
   type DecisionPosition,
   SYNTHESIS_AXIS,
-} from '../ports/decision';
+} from '@senars/ports/decision';
 
 interface DecisionCallSiteBase extends Witness {
   /** Repo-relative path of the file the call must live in. */

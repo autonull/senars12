@@ -306,16 +306,16 @@ export type { CognitiveEvent } from '@senars/schemas/cognitive-events';
 export * from './self/index';
 // Rewind checkpoints
 /** Rewind checkpoints and the partial-restore report (CORE.19 C2.3). @public */
-export { CHECKPOINT_RING_CAP, REWIND_BASE_GAPS, type RewindReport } from './state/checkpoint';
+export { CHECKPOINT_RING_CAP, REWIND_BASE_GAPS, type RewindReport } from '@senars/state/checkpoint';
 // State persistence
 /** The persisted consistency boundary, readable without starting a NAR. @public */
-export { DEFAULT_NAR_STATE_PATH, readPersistedBoundary } from './state/persisted';
+export { DEFAULT_NAR_STATE_PATH, readPersistedBoundary } from '@senars/state/persisted';
 // Strategies
 /** Pluggable cognitive strategies (attention, derivation, sampling, premise, LM rule). @public */
 export * from '@senars/strategies/index';
 // Task
 /** Task scheduling/queuing. @public */
-export { TaskManager } from './task/index';
+export { TaskManager } from '@senars/task/index';
 // Terms
 /** Term construction + (de)serialization helpers. @public */
 /** Narsese parser. @public */

@@ -14,7 +14,7 @@ import type { LMService, SeNARSRegistry } from '../lm';
 import type { EmbeddingCache } from '../lm/system-one/embedding-cache';
 import type { JudgmentManifold } from '../lm/system-one/types';
 import type { EmbeddingGenerator } from '@senars/memory/embedding';
-import type { DecisionPort } from '../ports/decision';
+import type { DecisionPort } from '@senars/ports/decision';
 import type { ReasoningBudget } from '@senars/schemas/reasoning-budget';
 import { ConfigurationError, type CoreConfig } from '@senars/types';
 import type { NarEventBus } from '@senars/types/events';

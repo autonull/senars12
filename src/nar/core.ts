@@ -96,11 +96,11 @@ import type {
   TaskAdmittedEvent,
 } from '@senars/schemas/index';
 import { ReasoningAboutReasoning } from '../self';
-import { createKernelRewind, type KernelRewind, type RewindReport } from '../state/checkpoint';
+import { createKernelRewind, type KernelRewind, type RewindReport } from '@senars/state/checkpoint';
 import { StreamReasoner } from '../stream/reasoner';
 import { wireSystemOne } from '../system-one-wiring';
-import { TaskManager } from '../task';
-import { rehydrateTask } from '../task/record';
+import { TaskManager } from '@senars/task';
+import { rehydrateTask } from '@senars/task/record';
 import type { Term } from '@senars/terms';
 import { fromNarsese, getSubject, Truth, type TruthType, termsEqual } from '@senars/terms';
 import type { Tool, ToolResult } from '../tools';

@@ -10,7 +10,7 @@ import { errMsg } from '@senars/util/error';
 import { z } from 'zod';
 import type { ApprovalService } from '../agent/ApprovalService';
 import { APPROVAL_TIMEOUT_MS, SHELL_TIMEOUT_MS } from '../agent/constants';
-import type { ToolResult } from '../engine/Engine';
+import type { ToolResult } from '@senars/engine/Engine';
 import type { ToolSpec } from './ToolRegistry';
 import {
   braveApiKey,

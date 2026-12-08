@@ -210,6 +210,7 @@
   "singletonExports": [
     "packages/generated/src/schemas.ts:3198 export const DURABLE_EVENT_TYPES = new Set(durableEventTypes);",
     "packages/generated/src/schemas.ts:3206 export const RECALLED_EVENT_TYPES = new Set(recalledEventTypesArr);",
+    "packages/task/src/input.ts:79 export const inputProcessor = new InputProcessor();",
     "packages/terms/src/impls/parser-peggy.ts:194 export const termParser = new TermParser();",
     "packages/terms/src/kernel-terms/intern.ts:179 export const termInterner = new TermInterner();",
     "packages/terms/src/kernel-terms/term-internal/variable.ts:46 export const variableGenerator = new VariableGenerator();",
@@ -223,8 +224,7 @@
     "src/logics/nal/rules/table.ts:23 export const RULE_TABLE = new Map<RuleId, NALRule>();",
     "src/metrics/prometheus.ts:6 export const prometheusRegistry = new Registry();",
     "src/metta/performance/jit.ts:88 export const globalJIT = new JITCompiler();",
-    "src/nl/firewall.ts:127 export const defaultFirewall = new SymbolicFirewall();",
-    "src/task/input.ts:79 export const inputProcessor = new InputProcessor();"
+    "src/nl/firewall.ts:127 export const defaultFirewall = new SymbolicFirewall();"
   ],
   "kernelOutwardImports": [
     "packages/kernel/src/budget-scopes.ts -> @senars/budget/budget-resources",

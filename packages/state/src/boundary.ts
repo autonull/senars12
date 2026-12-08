@@ -1,4 +1,4 @@
-import type { TaskRecord } from '../task/record';
+import type { TaskRecord } from '@senars/task/record';
 import { decodeState, encodeState, NAR_STATE_SCHEMA_VERSION } from './codec';
 
 /**

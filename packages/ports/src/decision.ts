@@ -35,7 +35,7 @@ import type {
   JudgmentQuery,
   SynthesisProposition,
   SynthesisQuery,
-} from '../decision/types';
+} from '@senars/decision/types';
 import type { BudgetScopeId } from '@senars/kernel/budget-scopes';
 
 /** Either profile of the one model-reasoning capability. `J` and `P`, not two capabilities. */
@@ -56,7 +56,7 @@ export const DECISION_POSITIONS = ['cycle', 'boundary'] as const;
 
 export type DecisionPosition = (typeof DECISION_POSITIONS)[number];
 
-import type { CognitiveAxis } from '../decision/types';
+import type { CognitiveAxis } from '@senars/decision/types';
 
 /** What a decision is about — the epistemic firewall's own axis, named once. A
  *  `synthesize` is about neither, which is the one axis outside the pair. */

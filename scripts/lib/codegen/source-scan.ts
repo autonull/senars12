@@ -46,6 +46,11 @@ export const WORKSPACE_SOURCE_ROOTS = [
   'packages/rules/src',
   'packages/log/src',
   'packages/autonomy/src',
+  'packages/engine/src',
+  'packages/state/src',
+  'packages/task/src',
+  'packages/codec/src',
+  'packages/ports/src',
 ] as const;
 
 /** Every production tree, workspace and UI alike. */

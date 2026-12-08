@@ -14,7 +14,7 @@ import type { LMService } from './lm/lm-service';
 import { createLogStore } from '@senars/log/store';
 import type { NARConfig, SystemOneConfig } from './nar/config';
 import { NAR } from './nar/core';
-import type { DecisionPort } from './ports/decision';
+import type { DecisionPort } from '@senars/ports/decision';
 import type { CoreConfig } from '@senars/types';
 import { DEFAULT_CONFIG, NarEventBus } from '@senars/types';
 

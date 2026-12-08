@@ -14,7 +14,7 @@ import { seedTruth } from './lm/system-one/seed';
 import type { Memory } from '@senars/memory';
 import type { NARConfig } from './nar/config';
 import type { RLFPLearner } from './rlfp';
-import type { TaskManager } from './task';
+import type { TaskManager } from '@senars/task';
 import type { Term } from '@senars/terms';
 import {
   bareInheritancePair,

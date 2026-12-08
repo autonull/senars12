@@ -28,7 +28,7 @@ import {
   SchemaInductor,
   type SchemaPattern,
 } from '../learning/schema-induction';
-import type { TextGenerator } from '../ports';
+import type { TextGenerator } from '@senars/ports';
 import type { RandomSource } from '@senars/util/primitives';
 import type { Task } from '@senars/types/task';
 

@@ -10,7 +10,7 @@
  */
 import { randomUUID } from 'node:crypto';
 import { CommandRegistry } from '../commands/registry';
-import { createCodecRegistry, type CodecRegistry } from '../codec/Codec';
+import { createCodecRegistry, type CodecRegistry } from '@senars/codec/Codec';
 import { ConnectionManager } from '../io/connection-manager';
 import type { MeasurementPort } from '@senars/kernel/measurement';
 import { createTelemetryMeasurement } from '../telemetry/index';

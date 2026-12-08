@@ -176,9 +176,15 @@ importers:
       '@senars/budget':
         specifier: workspace:*
         version: link:packages/budget
+      '@senars/codec':
+        specifier: workspace:*
+        version: link:packages/codec
       '@senars/config':
         specifier: workspace:*
         version: link:packages/config
+      '@senars/engine':
+        specifier: workspace:*
+        version: link:packages/engine
       '@senars/errors':
         specifier: workspace:*
         version: link:packages/errors
@@ -200,15 +206,24 @@ importers:
       '@senars/observe':
         specifier: workspace:*
         version: link:observe
+      '@senars/ports':
+        specifier: workspace:*
+        version: link:packages/ports
       '@senars/rules':
         specifier: workspace:*
         version: link:packages/rules
       '@senars/schemas':
         specifier: workspace:*
         version: link:packages/schemas
+      '@senars/state':
+        specifier: workspace:*
+        version: link:packages/state
       '@senars/strategies':
         specifier: workspace:*
         version: link:packages/strategies
+      '@senars/task':
+        specifier: workspace:*
+        version: link:packages/task
       '@senars/terms':
         specifier: workspace:*
         version: link:packages/terms
@@ -450,6 +465,21 @@ importers:
         specifier: workspace:*
         version: link:../util
 
+  packages/codec:
+    dependencies:
+      '@senars/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      '@senars/memory':
+        specifier: workspace:*
+        version: link:../memory
+      '@senars/terms':
+        specifier: workspace:*
+        version: link:../terms
+      '@senars/types':
+        specifier: workspace:*
+        version: link:../types
+
   packages/config:
     dependencies:
       '@senars/autonomy':
@@ -473,6 +503,27 @@ importers:
       zod:
         specifier: ^4.6.7
         version: 4.6.7
+
+  packages/engine:
+    dependencies:
+      '@senars/events':
+        specifier: workspace:*
+        version: link:../events
+      '@senars/memory':
+        specifier: workspace:*
+        version: link:../memory
+      '@senars/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+      '@senars/terms':
+        specifier: workspace:*
+        version: link:../terms
+      '@senars/types':
+        specifier: workspace:*
+        version: link:../types
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
 
   packages/errors: {}
 
@@ -596,6 +647,18 @@ importers:
         specifier: workspace:*
         version: link:../util
 
+  packages/ports:
+    dependencies:
+      '@senars/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      '@senars/types':
+        specifier: workspace:*
+        version: link:../types
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
+
   packages/rules:
     dependencies:
       '@senars/errors':
@@ -635,6 +698,27 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
 
+  packages/state:
+    dependencies:
+      '@senars/config':
+        specifier: workspace:*
+        version: link:../config
+      '@senars/errors':
+        specifier: workspace:*
+        version: link:../errors
+      '@senars/memory':
+        specifier: workspace:*
+        version: link:../memory
+      '@senars/task':
+        specifier: workspace:*
+        version: link:../task
+      '@senars/types':
+        specifier: workspace:*
+        version: link:../types
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
+
   packages/strategies:
     dependencies:
       '@senars/config':
@@ -661,6 +745,24 @@ importers:
       zod:
         specifier: ^4.6.7
         version: 4.6.7
+
+  packages/task:
+    dependencies:
+      '@senars/memory':
+        specifier: workspace:*
+        version: link:../memory
+      '@senars/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+      '@senars/terms':
+        specifier: workspace:*
+        version: link:../terms
+      '@senars/types':
+        specifier: workspace:*
+        version: link:../types
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
 
   packages/terms:
     dependencies:

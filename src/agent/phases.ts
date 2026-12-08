@@ -15,7 +15,7 @@ import { egressVerdict } from '@senars/util/cognitive-schemas';
 import { createLogger } from '@senars/util/logger';
 import { dispatch } from '@senars/util/middleware';
 import { collectText } from '@senars/util/text';
-import { sweepEngines } from '../engine/sweep';
+import { sweepEngines } from '@senars/engine/sweep';
 import { RECALL_WINDOW } from '@senars/memory/types';
 import { mintCognitiveEvent } from '@senars/schemas/cognitive-events';
 import { NAR_ORIGIN } from '@senars/schemas/event-base';

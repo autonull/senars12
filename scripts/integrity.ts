@@ -65,6 +65,11 @@ const ALIAS_ROOTS: Readonly<Record<string, string>> = {
   rules: 'packages/rules/src',
   log: 'packages/log/src',
   autonomy: 'packages/autonomy/src',
+  engine: 'packages/engine/src',
+  state: 'packages/state/src',
+  task: 'packages/task/src',
+  codec: 'packages/codec/src',
+  ports: 'packages/ports/src',
   'metta-runtime': 'src/metta',
 };
 

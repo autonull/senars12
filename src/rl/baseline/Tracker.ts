@@ -5,7 +5,7 @@
  * Supports checkpointing for long-running experiments.
  */
 
-import { createCborCodec, createJsonCodec, createMsgpackCodec } from '../../codec';
+import { createCborCodec, createJsonCodec, createMsgpackCodec } from '@senars/codec';
 import type { BaselineAlgorithm, BaselineArmConfig } from '../baselines';
 import type { ArmMetrics, EpisodeResult, MetricsConfig } from './Metrics';
 import { computeArmMetrics, studentTCdf } from './Metrics';

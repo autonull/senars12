@@ -14,7 +14,7 @@ import type { GateRegistry } from './governance/gates/GateRegistry';
 import type { KernelBudgetGate } from './governance/gates/KernelBudgetGate';
 import type { MemoryPorts } from '@senars/memory/ports';
 import type { NARConfig } from './nar/config';
-import { askSafely, type DecisionPort } from './ports/index';
+import { askSafely, type DecisionPort } from '@senars/ports/index';
 import { CycleTrace } from './proposal/cycle-trace';
 import type { LMProposalProducer } from './proposal/lm-rule-producer';
 import type { CycleStage, TraceRegion } from './proposal/stages';
@@ -25,8 +25,8 @@ import {
   rankDerivations,
 } from '@senars/rules/impls/ranking';
 import type { ReasoningAboutReasoning } from './self';
-import type { TaskManager } from './task';
-import { classifyTask, type TaskSignal } from './task';
+import type { TaskManager } from '@senars/task';
+import { classifyTask, type TaskSignal } from '@senars/task';
 import { isCompound, operationNameOf, type Term, TermSet } from '@senars/terms';
 import { Truth } from '@senars/terms/impls/Truth';
 import { type PhaseTimerSummary, summarizeRegions } from './trace';

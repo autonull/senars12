@@ -7,7 +7,7 @@
  * typed in the committed vocabulary rather than a paraphrase of it.
  */
 
-export { SYNTHESIS_AXIS } from '../ports/decision';
+export { SYNTHESIS_AXIS } from '@senars/ports/decision';
 export {
   ADMISSION_ORDER_CALL_SITE,
   DECISION_AXES,

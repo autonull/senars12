@@ -55,7 +55,7 @@ export {
   type DecisionCallSite,
 } from '../decision/index';
 export { createDriveMetaGoalPolicy, DRIVE_META_GOAL_TABLE, DriveManager } from '../drives/index';
-export { NAREngine } from '../engine/index';
+export { NAREngine } from '@senars/engine/index';
 export {
   ConfigurationError,
   type ErrorCode,
@@ -130,7 +130,7 @@ export { ProposalBag } from '../meta/index';
 export { withinWorkspace } from '../motor/workspace';
 export { NARExecution } from '../nar-execution';
 export { type PerceivedInterpretation, validateInterpretation } from '../nl/formalizer';
-export { askSafely, DECISION_ASK_TIMEOUT_MS } from '../ports/decision';
+export { askSafely, DECISION_ASK_TIMEOUT_MS } from '@senars/ports/decision';
 export type { CycleStageEvent, ProposalQueueLimits, StageOverlap } from '../proposal/index';
 export {
   CYCLE_STAGES,
@@ -195,7 +195,7 @@ export {
 } from '@senars/strategies/index';
 export { CompositeSampling } from '@senars/strategies/sampling/CompositeSampling';
 export { StreamReasoner } from '../stream/index';
-export { type Budget as TaskBudget, TaskManager } from '../task/index';
+export { type Budget as TaskBudget, TaskManager } from '@senars/task/index';
 export {
   type AtomicTerm as TermsAtomicTerm,
   atom,

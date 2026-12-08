@@ -27,7 +27,7 @@ import type {
   DelegationPeer,
 } from '../cooperation/delegation';
 import { createDelegation, handleDelegationMessage } from '../cooperation/delegation';
-import { NAREngine } from '../engine/NAREngine';
+import { NAREngine } from '@senars/engine/NAREngine';
 import type { EpisodicMemory, LMService, NAR } from '../index';
 import type { ThreadScope } from '@senars/kernel/thread-scope';
 import { evaluateQuery } from '../lm/system-one/head-ontology';
