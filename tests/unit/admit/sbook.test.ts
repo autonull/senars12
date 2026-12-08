@@ -5,6 +5,7 @@ import { parseSbook, proposeBookImport, serializeBook } from '@senars/admit/sboo
 import { ProposalLifecycle } from '@senars/proposal/lifecycle';
 import { createDerivedStamp, createRootStamp } from '@senars/kernel/stamp';
 import { termParser } from '@senars/terms';
+import { mintCognitiveEvent } from '@senars/schemas/cognitive-events';
 
 /**
  * .sbook v1 (TODO15 §1.6/§1.11, S2d step 6): canonical-JSON serialization with
@@ -55,6 +56,26 @@ describe('.sbook v1 round-trip', () => {
     expect(() => parseSbook(tampered)).toThrow(/hash mismatch/);
     expect(() => parseSbook(text.slice(0, 40))).toThrow();
     expect(() => parseSbook('{"format":"other/9"}')).toThrow(/unsupported format/);
+  });
+
+  it('refuses schema violations before the hash check (genome wire schema)', () => {
+    const { book } = bookWithStamp();
+    const wire = JSON.parse(serializeBook(book)) as { entries: { kind: string }[] };
+    wire.entries[0]!.kind = 'bogus-kind';
+    expect(() => parseSbook(JSON.stringify(wire))).toThrow(/schema violation/);
+  });
+
+  it('carries a logSlice through serialize/parse when present', () => {
+    const { book } = bookWithStamp();
+    const event = mintCognitiveEvent('proposal.admitted', {
+      engine: 'proposer',
+      payload: { proposalId: 'p-1', kind: 'content', schemaVersion: 1, baseRevision: 0, resultingRevision: 1 },
+    });
+    const withSlice = { ...book, logSlice: [event] };
+    const parsed = parseSbook(serializeBook(withSlice, { sourceInstanceId: 'inst-a' }));
+    expect(parsed.logSlice).toHaveLength(1);
+    expect(parsed.logSlice?.[0]?.id).toBe(event.id);
+    expect(parsed.logSlice?.[0]?.type).toBe('proposal.admitted');
   });
 
   it('builder hash and library verification agree', () => {

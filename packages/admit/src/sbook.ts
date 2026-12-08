@@ -19,6 +19,8 @@ import type { Stamp } from '@senars/kernel/types';
 import type { TruthValue } from '@senars/kernel/truth';
 import { termParser } from '@senars/terms';
 import { PROPOSAL_SCHEMA_VERSION, type Proposal } from '@senars/schemas/proposal';
+import { SbookSchema } from '@senars/schemas';
+import type { CognitiveEvent } from '@senars/schemas/cognitive-events';
 import { ProposalLifecycle, type AdmissionVerdict, type ProposalBoundary } from '@senars/proposal/lifecycle';
 import { wireBookEntry, type Book, type BookEntry, type BookMetadata } from './book';
 import { ARTIFACT_KINDS, type ArtifactKind } from './repertoire';
@@ -38,6 +40,7 @@ interface WireBook {
   format: string;
   manifest: BookMetadata & { sourceInstanceId: string; createdHeight: number; sourceManifestRef?: string };
   entries: ReturnType<typeof wireBookEntry>[];
+  logSlice?: CognitiveEvent[];
   hash: string;
 }
 
@@ -63,6 +66,7 @@ export function serializeBook(book: Book, extra: SbookManifestExtra = {}): strin
     format: SBOOK_FORMAT,
     manifest,
     entries: book.entries.map(wireBookEntry),
+    ...(book.logSlice ? { logSlice: book.logSlice } : {}),
   };
   const hash = wireHash(payload);
   const wire: WireBook = { ...payload, manifest: { ...manifest, hash }, hash };
@@ -80,6 +84,14 @@ export function parseSbook(text: string): Book {
   const wire = raw as WireBook;
   if (wire?.format !== SBOOK_FORMAT) {
     throw new SenarsError(`.sbook: unsupported format '${String(wire?.format)}'`, 'PARSE_ERROR');
+  }
+  const schemaCheck = SbookSchema.safeParse(wire);
+  if (!schemaCheck.success) {
+    const issue = schemaCheck.error.issues[0];
+    throw new SenarsError(
+      `.sbook: schema violation at ${issue?.path.join('.') ?? '?'} — ${issue?.message ?? 'invalid'}`,
+      'PARSE_ERROR'
+    );
   }
   const { hash, ...payload } = wire;
   if (wireHash({ ...payload, manifest: { ...payload.manifest, hash: '' } }) !== hash) {
@@ -111,7 +123,7 @@ export function parseSbook(text: string): Book {
   void _src;
   void _height;
   void _ref;
-  return { metadata: { ...metadata, hash }, entries };
+  return { metadata: { ...metadata, hash }, entries, ...(wire.logSlice ? { logSlice: wire.logSlice } : {}) };
 }
 
 /** Mutation class an imported entry declares (kinds without a class row stay undeclared). */

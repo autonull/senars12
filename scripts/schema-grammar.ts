@@ -79,6 +79,10 @@ const DECLARED: readonly { readonly file: string; readonly reason: string }[] = 
     reason: 'genome oracle schema definitions',
   },
   {
+    file: 'packages/formats/src/genome/schemas/book.ts',
+    reason: 'genome .sbook wire schema definitions',
+  },
+  {
     file: 'packages/generated/src/schemas.ts',
     reason: 'generated schema definitions',
   },

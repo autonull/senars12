@@ -24,6 +24,7 @@ import { generateOracleSchemas } from './schemas/oracle';
 import { generateProjectionSchemas } from './schemas/projection';
 import { generateRuleSchemas } from './schemas/rules';
 import { generateUnionSchemas } from './schemas/unions';
+import { generateBookSchemas } from './schemas/book';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = join(__dirname, '..', '..', '..', 'generated', 'src');
@@ -64,6 +65,7 @@ function generate(): string {
   lines.push(...generateProjectionSchemas());
   lines.push(...generateBudgetSchemas());
   lines.push(...generateUnionSchemas());
+  lines.push(...generateBookSchemas());
 
   return lines.join('\n');
 }

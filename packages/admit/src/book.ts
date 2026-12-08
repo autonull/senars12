@@ -13,6 +13,7 @@ import { createDefaultClock, createDefaultRNG } from '@senars/kernel/env';
 import type { Stamp } from '@senars/kernel/types';
 import type { Term } from '@senars/terms/kernel-terms';
 import type { TruthValue } from '@senars/kernel/truth';
+import type { CognitiveEvent } from '@senars/schemas/cognitive-events';
 import { isProtectedKind, type Artifact, type ArtifactKind, type ArtifactStatus } from './repertoire';
 
 /** Book entry. */
@@ -67,6 +68,12 @@ export interface Book {
   metadata: BookMetadata;
   /** Entries. */
   entries: BookEntry[];
+  /**
+   * Optional federation event slice (§1.11): the sender's log events carried
+   * for causal merge on import. Carriage + schema only here — merge semantics
+   * live with the federation cell (S3.3).
+   */
+  logSlice?: CognitiveEvent[];
 }
 
 /** Book builder step record. */

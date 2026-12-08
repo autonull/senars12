@@ -3238,3 +3238,68 @@ export const mintCognitiveEvent = <T extends CognitiveEvent['type']>(
     timestamp: draft.timestamp ?? Date.now(),
     correlationId: draft.correlationId ?? generateId('corr'),
   }) as CognitiveEventOf<T>;
+
+// --- .sbook wire format (Book exchange, §1.6/§1.11) ---
+export const SbookEvidenceRefSchema = z.object({
+  kind: z.string(),
+  originId: z.string(),
+  via: z.string().optional(),
+});
+export type SbookEvidenceRef = z.infer<typeof SbookEvidenceRefSchema>;
+
+export const SbookStampSchema = z.object({
+  id: z.string(),
+  ts: z.number(),
+  parents: z.array(z.string()),
+  derivation: z.array(z.string()),
+  height: z.number().int().nonnegative(),
+  evidenceRefs: z.array(SbookEvidenceRefSchema),
+});
+export type SbookStamp = z.infer<typeof SbookStampSchema>;
+
+export const SbookTruthSchema = z.object({
+  f: z.number(),
+  c: z.number(),
+});
+export type SbookTruth = z.infer<typeof SbookTruthSchema>;
+
+export const SbookEntrySchema = z.object({
+  artifactId: z.string(),
+  kind: z.enum(ARTIFACT_KINDS),
+  term: z.string(),
+  truth: SbookTruthSchema,
+  standing: SbookTruthSchema.optional(),
+  stamps: z.array(SbookStampSchema).optional(),
+  status: z.enum(ARTIFACT_STATUSES),
+  includedAt: z.number(),
+  tags: z.array(z.string()),
+});
+export type SbookEntry = z.infer<typeof SbookEntrySchema>;
+
+export const SbookManifestSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  description: z.string(),
+  version: z.string(),
+  author: z.string(),
+  createdAt: z.number(),
+  updatedAt: z.number(),
+  tags: z.array(z.string()),
+  parentId: z.string().optional(),
+  hash: z.string(),
+  sourceInstanceId: z.string(),
+  createdHeight: z.number().int().nonnegative(),
+  sourceManifestRef: z.string().optional(),
+});
+export type SbookManifest = z.infer<typeof SbookManifestSchema>;
+
+export const SbookSchema = z.object({
+  format: z.literal('senars-book/1'),
+  manifest: SbookManifestSchema,
+  entries: z.array(SbookEntrySchema),
+  logSlice: z.array(CognitiveEventSchema).optional(),
+  hash: z.string(),
+});
+export type Sbook = z.infer<typeof SbookSchema>;
+
+export const validateSbook = (data: unknown) => SbookSchema.parse(data);
