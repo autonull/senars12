@@ -172,7 +172,7 @@ export * from './decision/index';
 
 // Events
 /** Unified event taxonomy, emission, and legacy EventBus. @public */
-export * from './events/index';
+export * from '@senars/events/index';
 
 // Kernel Terms Codec
 /** Narsese parsing and formatting. @public */

@@ -17,7 +17,7 @@ import { ambientRng } from '@senars/util/random';
 import { emitDomainEvent } from '@senars/util/event-sink';
 import type { CognitiveParameters, StrategySlotParams } from '../../config/cognitive-parameters';
 import { STRATEGY_SLOTS } from '../../config/cognitive-parameters';
-import { DOMAIN_EVENTS } from '../../events';
+import { DOMAIN_EVENTS } from '@senars/events';
 import { recordStrategyMemoSize } from '../../metrics/prometheus';
 import type { StrategyRegistry } from '../../strategies/registration';
 import {

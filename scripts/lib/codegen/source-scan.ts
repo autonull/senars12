@@ -37,6 +37,7 @@ export const WORKSPACE_SOURCE_ROOTS = [
   'packages/schemas/src',
   'packages/types/src',
   'packages/budget/src',
+  'packages/events/src',
 ] as const;
 
 /** Every production tree, workspace and UI alike. */

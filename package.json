@@ -1698,6 +1698,7 @@
     "@prometheus-io/client": "^0.16.1",
     "@senars/budget": "workspace:*",
     "@senars/errors": "workspace:*",
+    "@senars/events": "workspace:*",
     "@senars/kernel": "workspace:*",
     "@senars/observe": "workspace:*",
     "@senars/schemas": "workspace:*",

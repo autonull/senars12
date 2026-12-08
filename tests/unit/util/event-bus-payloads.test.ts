@@ -1,5 +1,5 @@
 import { createLogger } from '@senars/util/logger';
-import { EventBus } from '../../../src/events/event-bus';
+import { EventBus } from '@senars/events/event-bus';
 import { describe, expect, it, vi } from 'vitest';
 
 interface Signals extends Record<string, unknown> {

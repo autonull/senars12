@@ -1,4 +1,4 @@
-import { Signal } from '../../../src/events/signal';
+import { Signal } from '@senars/events/signal';
 import { describe, expect, it } from 'vitest';
 
 const collector = (log: string[], label: string) => (value: string) =>

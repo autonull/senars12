@@ -173,6 +173,9 @@ importers:
       '@senars/errors':
         specifier: workspace:*
         version: link:packages/errors
+      '@senars/events':
+        specifier: workspace:*
+        version: link:packages/events
       '@senars/kernel':
         specifier: workspace:*
         version: link:packages/kernel
@@ -380,6 +383,9 @@ importers:
 
   packages/budget:
     dependencies:
+      '@senars/events':
+        specifier: workspace:*
+        version: link:../events
       '@senars/schemas':
         specifier: workspace:*
         version: link:../schemas
@@ -388,6 +394,27 @@ importers:
         version: link:../util
 
   packages/errors: {}
+
+  packages/events:
+    dependencies:
+      '@senars/errors':
+        specifier: workspace:*
+        version: link:../errors
+      '@senars/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      '@senars/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+      '@senars/terms':
+        specifier: workspace:*
+        version: link:../terms
+      '@senars/types':
+        specifier: workspace:*
+        version: link:../types
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
 
   packages/kernel:
     dependencies:
@@ -430,6 +457,9 @@ importers:
       '@senars/errors':
         specifier: workspace:*
         version: link:../errors
+      '@senars/events':
+        specifier: workspace:*
+        version: link:../events
       '@senars/schemas':
         specifier: workspace:*
         version: link:../schemas

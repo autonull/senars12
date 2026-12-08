@@ -32,10 +32,10 @@ const aliases = [
   { find: '@senars/util/bag', replacement: path.resolve(__dirname, './packages/util/src/bag.ts') },
   { find: '@senars/util/config', replacement: path.resolve(__dirname, './src/config/index.ts') },
   { find: '@senars/util/errors', replacement: path.resolve(__dirname, './packages/util/src/error.ts') },
-  { find: '@senars/util/events', replacement: path.resolve(__dirname, './src/events/signal.ts') },
+  { find: '@senars/util/events', replacement: path.resolve(__dirname, './packages/events/src/signal.ts') },
   {
     find: '@senars/util/event-bus',
-    replacement: path.resolve(__dirname, './src/events/event-bus.ts'),
+    replacement: path.resolve(__dirname, './packages/events/src/event-bus.ts'),
   },
   {
     find: '@senars/util/memory',
@@ -1108,10 +1108,10 @@ const aliases = [
   },
   { find: '@senars/config/paths', replacement: path.resolve(__dirname, './src/config/paths.ts') },
   // Events
-  { find: '@senars/events/signal', replacement: path.resolve(__dirname, './src/events/signal.ts') },
+  { find: '@senars/events/signal', replacement: path.resolve(__dirname, './packages/events/src/signal.ts') },
   {
     find: '@senars/events/push-queue',
-    replacement: path.resolve(__dirname, './src/events/push-queue.ts'),
+    replacement: path.resolve(__dirname, './packages/events/src/push-queue.ts'),
   },
   { find: '@senars/schemas/task', replacement: path.resolve(__dirname, './packages/schemas/src/task.ts') },
   {
@@ -1354,10 +1354,13 @@ const aliases = [
   { find: '@senars/telemetry', replacement: path.resolve(__dirname, './src/telemetry/index.ts') },
   { find: '@senars/dialogue', replacement: path.resolve(__dirname, './src/dialogue/index.ts') },
   { find: '@senars/io', replacement: path.resolve(__dirname, './src/io/index.ts') },
-  { find: '@senars/events/event-bus', replacement: path.resolve(__dirname, './src/events/event-bus.ts') },
-  { find: '@senars/events/push-queue', replacement: path.resolve(__dirname, './src/events/push-queue.ts') },
-  { find: '@senars/events/signal', replacement: path.resolve(__dirname, './src/events/signal.ts') },
-  { find: '@senars/events', replacement: path.resolve(__dirname, './src/events/index.ts') },
+  { find: '@senars/events/event-bus', replacement: path.resolve(__dirname, './packages/events/src/event-bus.ts') },
+  { find: '@senars/events/push-queue', replacement: path.resolve(__dirname, './packages/events/src/push-queue.ts') },
+  { find: '@senars/events/signal', replacement: path.resolve(__dirname, './packages/events/src/signal.ts') },
+  { find: '@senars/events/bridge', replacement: path.resolve(__dirname, './packages/events/src/bridge.ts') },
+  { find: '@senars/events/types', replacement: path.resolve(__dirname, './packages/events/src/types.ts') },
+  { find: '@senars/events/index', replacement: path.resolve(__dirname, './packages/events/src/index.ts') },
+  { find: '@senars/events', replacement: path.resolve(__dirname, './packages/events/src/index.ts') },
   { find: '@senars/errors/engine', replacement: path.resolve(__dirname, './packages/errors/src/engine.ts') },
   { find: '@senars/errors/nar-errors', replacement: path.resolve(__dirname, './packages/errors/src/nar-errors.ts') },
   { find: '@senars/errors/policy', replacement: path.resolve(__dirname, './packages/errors/src/policy.ts') },
@@ -1455,7 +1458,7 @@ const aliases = [
     find: '@senars/generated/index',
     replacement: path.resolve(__dirname, './src/generated/index.ts'),
   },
-  { find: '@senars/events/index', replacement: path.resolve(__dirname, './src/events/index.ts') },
+  { find: '@senars/events/index', replacement: path.resolve(__dirname, './packages/events/src/index.ts') },
   { find: '@senars/errors/index', replacement: path.resolve(__dirname, './packages/errors/src/index.ts') },
   {
     find: '@senars/commands/index',

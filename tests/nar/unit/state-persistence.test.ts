@@ -17,7 +17,7 @@ import {
 } from '@senars/nar';
 import { NARExecution } from '@senars/nar-execution';
 import type { RLFPLearner } from '@senars/rlfp';
-import { EventBus } from '../../../src/events/event-bus';
+import { EventBus } from '@senars/events/event-bus';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { LogStore } from '../../../src/log/store';
 import { createLogStore } from '../../../src/log/store';

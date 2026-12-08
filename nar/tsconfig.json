@@ -9,7 +9,7 @@
     "isolatedModules": true,
     "paths": {
       "@senars/util/*": ["../src/util/*"],
-      "@senars/events/*": ["../src/events/*"],
+      "@senars/events/*": ["../packages/events/src/*"],
       "@senars/schemas/*": ["../src/schemas/*"],
       "@senars/config/*": ["../src/config/*"],
       "@senars/kernel/*": ["../packages/kernel/src/*"],

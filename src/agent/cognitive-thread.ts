@@ -21,7 +21,7 @@ import {
   snapshotBudget,
 } from '@senars/budget/budget';
 import { SenarsError } from '@senars/errors/senars-error';
-import { DOMAIN_EVENTS } from '../events';
+import { DOMAIN_EVENTS } from '@senars/events';
 import { emitDomainEvent } from '@senars/util/event-sink';
 
 /** Why a send was admitted or refused — and the pairing is exact: `allowed ⇔ reason !== refusal`. */

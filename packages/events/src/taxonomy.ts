@@ -190,14 +190,14 @@ export interface LoopEventMap {
   /** Contract checked. */
   'loop:contract_checked': {
     iteration: number;
-    result: import('../loop/types').ContractCheckResult;
+    result: import('@senars/loop/types').ContractCheckResult;
   };
   /** Repair complete. */
-  'loop:repair_complete': { iteration: number; result: import('../loop/types').LoopRepairResult };
+  'loop:repair_complete': { iteration: number; result: import('@senars/loop/types').LoopRepairResult };
   /** Appraisal complete. */
   'loop:appraisal_complete': {
     iteration: number;
-    appraisal: import('../loop/types').LoopAppraisal;
+    appraisal: import('@senars/loop/types').LoopAppraisal;
   };
   /** Max iterations reached. */
   'loop:max_iterations_reached': { iterations: number };
@@ -209,9 +209,9 @@ export interface LoopEventMap {
 export interface MiningEventMap {
   /** Schema induced. */
   'mining:schema_induced': {
-    pattern: import('../learning/schema-induction').SchemaPattern;
+    pattern: import('@senars/learning/schema-induction').SchemaPattern;
     confidence: number;
-    derivationChain: import('../learning/schema-induction').DerivationChainItem[];
+    derivationChain: import('@senars/learning/schema-induction').DerivationChainItem[];
   };
   /** Surprise detected. */
   'mining:surprise': {
@@ -221,12 +221,12 @@ export interface MiningEventMap {
   };
   /** Domain learned. */
   'mining:domain_learned': {
-    domain: import('../learning/domain-learners').LearnerDomain;
-    patterns: import('../learning/schema-induction').SchemaPattern[];
+    domain: import('@senars/learning/domain-learners').LearnerDomain;
+    patterns: import('@senars/learning/schema-induction').SchemaPattern[];
   };
   /** Pattern found. */
   'mining:pattern_found': {
-    pattern: import('../learning/schema-induction').SchemaPattern;
+    pattern: import('@senars/learning/schema-induction').SchemaPattern;
     frequency: number;
   };
 }
@@ -234,7 +234,7 @@ export interface MiningEventMap {
 /** Telemetry events. */
 export interface TelemetryEventMap {
   /** Telemetry event. */
-  'telemetry:event': import('../faculties/judgment/telemetry').AnyTelemetryEvent;
+  'telemetry:event': import('@senars/faculties/judgment/telemetry').AnyTelemetryEvent;
 }
 
 /** Agent events. */

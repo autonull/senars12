@@ -70,7 +70,7 @@ export {
   saveSession,
   startArcadeTickSpan,
 } from '../eval/index';
-export { MAPPED_NAR_EVENTS, narEventToCognitive } from '../events/index';
+export { MAPPED_NAR_EVENTS, narEventToCognitive } from '@senars/events/index';
 export { createSelfMetaGame, createTetrisGame, TetrisGame } from '../game/index';
 // Re-export shared types from main index to avoid duplication
 export type {

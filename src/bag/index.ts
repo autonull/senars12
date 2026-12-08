@@ -1,5 +1,5 @@
 import { emitDomainEvent } from '@senars/util/event-sink';
-import { DOMAIN_EVENTS } from '../events';
+import { DOMAIN_EVENTS } from '@senars/events';
 import type { Bag, BagItem, BagOptions, PressureTransition, AikrBagOptions } from '@senars/util/bag-types';
 import { PriorityBag } from '@senars/util/bag';
 import { bagSlotErrors, resolveBagSlot } from './registration';
