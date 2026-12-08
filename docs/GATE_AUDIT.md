@@ -7,17 +7,17 @@
 
 - **4 gate implementations** in `src/governance/gates/` (L2 registrations behind kernel stage ports).
 - **5 kernel ports** declared in `packages/kernel/src/`.
-- **71 log-writer files** (161 mint/emit/record call sites) — the event surface the audit enumerates below.
+- **90 log-writer files** (203 mint/emit/record call sites) — the event surface the audit enumerates below.
 - Admission is fail-closed at the proposal judge (§1.2 stages 0–7); gates record decisions, the log is the audit truth.
 
 ## 1. Gate implementations
 
 | Gate class | File | Recorded gate names |
 | --- | --- | --- |
-| `KernelActionGate` | `src/governance/gates/KernelActionGate.ts` | `action` |
-| `KernelBudgetGate` | `src/governance/gates/KernelBudgetGate.ts` | `budget` |
-| `KernelPerceptionGate` | `src/governance/gates/KernelPerceptionGate.ts` | `perception` |
-| `KernelRewardGate` | `src/governance/gates/KernelRewardGate.ts` | `reward` |
+| `KernelActionGate` | `packages/governance/src/gates/KernelActionGate.ts` | `action` |
+| `KernelBudgetGate` | `packages/governance/src/gates/KernelBudgetGate.ts` | `budget` |
+| `KernelPerceptionGate` | `packages/governance/src/gates/KernelPerceptionGate.ts` | `perception` |
+| `KernelRewardGate` | `packages/governance/src/gates/KernelRewardGate.ts` | `reward` |
 
 ## 2. Kernel stage ports
 
@@ -32,77 +32,96 @@
 
 | File | Calls | Breakdown |
 | --- | --- | --- |
-| `src/agent/phases.ts` | 9 | mintCognitiveEvent( 4; .append( 5 |
-| `src/oracles/OracleSpec.ts` | 9 | .record( 9 |
-| `src/lm/rule/LMRule.ts` | 8 | emitEvent( 8 |
-| `src/lm/system-one/label-sources.ts` | 8 | .record( 8 |
-| `src/loop/contracts/iteration-schemas.ts` | 6 | .record( 6 |
-| `src/loop/contracts/schemas.ts` | 6 | .record( 6 |
-| `src/observability/metrics/instruments.ts` | 6 | .record( 6 |
-| `src/capability/space.ts` | 5 | .record( 5 |
-| `src/formats/genome/schemas/oracle.ts` | 5 | .record( 5 |
-| `src/mining/schema-mining.ts` | 5 | emitEvent( 5 |
-| `src/formats/genome/schemas/events/nar.ts` | 4 | .record( 4 |
-| `src/governance/gates/gate-base.ts` | 4 | mintCognitiveEvent( 1; emitEvent( 2; recordGateDecision( 1 |
-| `src/governance/gates/KernelPerceptionGate.ts` | 4 | mintCognitiveEvent( 1; emitEvent( 3 |
-| `src/log/topics.ts` | 3 | .append( 3 |
-| `src/proposal/lifecycle.ts` | 3 | .record( 3 |
-| `src/protocol/sync.ts` | 3 | .record( 3 |
-| `src/rules/impls/processor.ts` | 3 | .record( 3 |
-| `src/tools/adapters/test-gen.ts` | 3 | .record( 3 |
-| `src/agent/Agent.ts` | 2 | mintCognitiveEvent( 1; .append( 1 |
-| `src/bin/bot/runtime.ts` | 2 | .record( 2 |
-| `src/bin/lib/mcp/tools.ts` | 2 | .record( 2 |
-| `src/dialogue/impls/DialogueTextStore.ts` | 2 | .append( 2 |
-| `src/dialogue/impls/retrospect.ts` | 2 | .record( 1; .append( 1 |
-| `src/genome/index.ts` | 2 | .record( 2 |
-| `src/governance/gates/KernelBudgetGate.ts` | 2 | mintCognitiveEvent( 1; emitEvent( 1 |
-| `src/lm/provider-runtime.ts` | 2 | .record( 1; .append( 1 |
-| `src/lm/system-one/distill.ts` | 2 | .record( 1; .append( 1 |
-| `src/lm/system-one/telemetry.ts` | 2 | mintCognitiveEvent( 1; emitEvent( 1 |
-| `src/memory/EpisodicMemory.ts` | 2 | .record( 1; .append( 1 |
-| `src/memory/SessionManager.ts` | 2 | .record( 1; .append( 1 |
-| `src/rlfp/RLFPLearner.ts` | 2 | .record( 1; .append( 1 |
-| `src/telemetry/index.ts` | 2 | recordGateDecision( 2 |
-| `src/admit/credit-pipeline.ts` | 1 | .record( 1 |
-| `src/bin/commands/dialogue/react.ts` | 1 | .record( 1 |
-| `src/config/lm-schema.ts` | 1 | .record( 1 |
-| `src/config/parameter-ledger.ts` | 1 | .append( 1 |
-| `src/config/parameter-table.ts` | 1 | .record( 1 |
-| `src/config/system-one.ts` | 1 | .record( 1 |
-| `src/dialogue/impls/consumers/adapt.ts` | 1 | .record( 1 |
-| `src/dialogue/impls/consumers/reconsolidate.ts` | 1 | .append( 1 |
-| `src/faculties/judgment/calibration.ts` | 1 | .record( 1 |
-| `src/faculties/judgment/cascade.ts` | 1 | .record( 1 |
-| `src/feedback/ToolFeedbackObserver.ts` | 1 | .record( 1 |
-| `src/focus/GameFocus.ts` | 1 | .append( 1 |
-| `src/formats/genome/schemas/gates.ts` | 1 | .record( 1 |
-| `src/formats/genome/schemas/governance.ts` | 1 | .record( 1 |
-| `src/governance/gates/KernelActionGate.ts` | 1 | mintCognitiveEvent( 1 |
-| `src/health/index.ts` | 1 | .append( 1 |
-| `src/lm/admit.ts` | 1 | mintCognitiveEvent( 1 |
-| `src/lm/rule-templates/schemas.ts` | 1 | .record( 1 |
-| `src/lm/service/accounting.ts` | 1 | .record( 1 |
-| `src/lm/system-one/lm-reflex.ts` | 1 | .record( 1 |
-| `src/lm/system-one/manifold-reflex.ts` | 1 | .record( 1 |
-| `src/lm/system-one/manifold.ts` | 1 | .record( 1 |
-| `src/lm/system-one/mc-return.ts` | 1 | .record( 1 |
-| `src/lm/system-one/reflex-label-source.ts` | 1 | .record( 1 |
-| `src/lm/system-one/trace-grader.ts` | 1 | .record( 1 |
-| `src/lm/system-one/wake-gate.ts` | 1 | .record( 1 |
-| `src/log/EventLogAdapter.ts` | 1 | .append( 1 |
-| `src/loop/log-adapter.ts` | 1 | .append( 1 |
-| `src/nl/understanding.ts` | 1 | .record( 1 |
-| `src/oracles/distillation.ts` | 1 | .record( 1 |
-| `src/otel/index.ts` | 1 | emitEvent( 1 |
-| `src/protocol/capabilities.ts` | 1 | .record( 1 |
-| `src/protocol/chat.ts` | 1 | .record( 1 |
-| `src/protocol/config.ts` | 1 | .record( 1 |
-| `src/protocol/error.ts` | 1 | .record( 1 |
-| `src/protocol/ui-command.ts` | 1 | .record( 1 |
-| `src/tools/adapters/self/register-tool.ts` | 1 | .record( 1 |
-| `src/tools/adapters/self/scaffold-capability.ts` | 1 | .record( 1 |
-| `src/tools/schemas.ts` | 1 | .record( 1 |
+| `packages/ui-components/src/core/preset.ts` | 11 | .record( 11 |
+| `packages/agent/src/phases.ts` | 9 | mintCognitiveEvent( 4; .append( 5 |
+| `packages/oracles/src/OracleSpec.ts` | 9 | .record( 9 |
+| `packages/lm/src/rule/LMRule.ts` | 8 | emitEvent( 8 |
+| `packages/lm/src/system-one/label-sources.ts` | 8 | .record( 8 |
+| `packages/loop/src/contracts/iteration-schemas.ts` | 6 | .record( 6 |
+| `packages/loop/src/contracts/schemas.ts` | 6 | .record( 6 |
+| `packages/observability/src/metrics/instruments.ts` | 6 | .record( 6 |
+| `packages/capability/src/space.ts` | 5 | .record( 5 |
+| `packages/formats/src/genome/schemas/oracle.ts` | 5 | .record( 5 |
+| `packages/mining/src/schema-mining.ts` | 5 | emitEvent( 5 |
+| `packages/formats/src/genome/schemas/events/nar.ts` | 4 | .record( 4 |
+| `packages/governance/src/gates/gate-base.ts` | 4 | mintCognitiveEvent( 1; emitEvent( 2; recordGateDecision( 1 |
+| `packages/governance/src/gates/KernelPerceptionGate.ts` | 4 | mintCognitiveEvent( 1; emitEvent( 3 |
+| `packages/kernel/src/measurement.ts` | 4 | recordGateDecision( 3; .record( 1 |
+| `packages/ui-server/src/protocol/schema.ts` | 4 | .record( 4 |
+| `packages/log/src/topics.ts` | 3 | .append( 3 |
+| `packages/proposal/src/lifecycle.ts` | 3 | .record( 3 |
+| `packages/protocol/src/sync.ts` | 3 | .record( 3 |
+| `packages/rules/src/impls/processor.ts` | 3 | .record( 3 |
+| `packages/tools/src/adapters/test-gen.ts` | 3 | .record( 3 |
+| `packages/ui-server/src/protocol/messages.ts` | 3 | .record( 3 |
+| `packages/agent/src/Agent.ts` | 2 | mintCognitiveEvent( 1; .append( 1 |
+| `packages/bin/src/bot/runtime.ts` | 2 | .record( 2 |
+| `packages/bin/src/lib/mcp/tools.ts` | 2 | .record( 2 |
+| `packages/dialogue/src/impls/DialogueTextStore.ts` | 2 | .append( 2 |
+| `packages/dialogue/src/impls/retrospect.ts` | 2 | .record( 1; .append( 1 |
+| `packages/genome/src/index.ts` | 2 | .record( 2 |
+| `packages/governance/src/gates/KernelBudgetGate.ts` | 2 | mintCognitiveEvent( 1; emitEvent( 1 |
+| `packages/lm/src/provider-runtime.ts` | 2 | .record( 1; .append( 1 |
+| `packages/lm/src/system-one/distill.ts` | 2 | .record( 1; .append( 1 |
+| `packages/lm/src/system-one/telemetry.ts` | 2 | mintCognitiveEvent( 1; emitEvent( 1 |
+| `packages/memory/src/EpisodicMemory.ts` | 2 | .record( 1; .append( 1 |
+| `packages/memory/src/SessionManager.ts` | 2 | .record( 1; .append( 1 |
+| `packages/rlfp/src/RLFPLearner.ts` | 2 | .record( 1; .append( 1 |
+| `packages/telemetry/src/index.ts` | 2 | recordGateDecision( 2 |
+| `packages/ui-components/src/capabilities/internationalizing.ts` | 2 | .record( 2 |
+| `packages/ui-components/src/capabilities/layouting.ts` | 2 | .record( 2 |
+| `packages/ui-components/src/components/graph.ts` | 2 | .record( 2 |
+| `packages/ui-components/src/components/lens.ts` | 2 | .record( 2 |
+| `packages/util/src/circuit-breaker.ts` | 2 | .record( 2 |
+| `packages/admit/src/credit-pipeline.ts` | 1 | .record( 1 |
+| `packages/bin/src/commands/dialogue/react.ts` | 1 | .record( 1 |
+| `packages/config/src/lm-schema.ts` | 1 | .record( 1 |
+| `packages/config/src/parameter-ledger.ts` | 1 | .append( 1 |
+| `packages/config/src/parameter-table.ts` | 1 | .record( 1 |
+| `packages/config/src/system-one.ts` | 1 | .record( 1 |
+| `packages/dialogue/src/impls/consumers/adapt.ts` | 1 | .record( 1 |
+| `packages/dialogue/src/impls/consumers/reconsolidate.ts` | 1 | .append( 1 |
+| `packages/faculties/src/judgment/calibration.ts` | 1 | .record( 1 |
+| `packages/faculties/src/judgment/cascade.ts` | 1 | .record( 1 |
+| `packages/feedback/src/ToolFeedbackObserver.ts` | 1 | .record( 1 |
+| `packages/focus/src/GameFocus.ts` | 1 | .append( 1 |
+| `packages/formats/src/genome/schemas/gates.ts` | 1 | .record( 1 |
+| `packages/formats/src/genome/schemas/governance.ts` | 1 | .record( 1 |
+| `packages/governance/src/gates/KernelActionGate.ts` | 1 | mintCognitiveEvent( 1 |
+| `packages/health/src/index.ts` | 1 | .append( 1 |
+| `packages/kernel/src/source-reputation.ts` | 1 | .append( 1 |
+| `packages/lm/src/admit.ts` | 1 | mintCognitiveEvent( 1 |
+| `packages/lm/src/rule-templates/schemas.ts` | 1 | .record( 1 |
+| `packages/lm/src/service/accounting.ts` | 1 | .record( 1 |
+| `packages/lm/src/system-one/lm-reflex.ts` | 1 | .record( 1 |
+| `packages/lm/src/system-one/manifold-reflex.ts` | 1 | .record( 1 |
+| `packages/lm/src/system-one/manifold.ts` | 1 | .record( 1 |
+| `packages/lm/src/system-one/mc-return.ts` | 1 | .record( 1 |
+| `packages/lm/src/system-one/reflex-label-source.ts` | 1 | .record( 1 |
+| `packages/lm/src/system-one/trace-grader.ts` | 1 | .record( 1 |
+| `packages/lm/src/system-one/wake-gate.ts` | 1 | .record( 1 |
+| `packages/log/src/EventLogAdapter.ts` | 1 | .append( 1 |
+| `packages/loop/src/log-adapter.ts` | 1 | .append( 1 |
+| `packages/nl/src/understanding.ts` | 1 | .record( 1 |
+| `packages/oracles/src/distillation.ts` | 1 | .record( 1 |
+| `packages/otel/src/index.ts` | 1 | emitEvent( 1 |
+| `packages/protocol/src/capabilities.ts` | 1 | .record( 1 |
+| `packages/protocol/src/chat.ts` | 1 | .record( 1 |
+| `packages/protocol/src/config.ts` | 1 | .record( 1 |
+| `packages/protocol/src/error.ts` | 1 | .record( 1 |
+| `packages/protocol/src/ui-command.ts` | 1 | .record( 1 |
+| `packages/tools/src/adapters/self/register-tool.ts` | 1 | .record( 1 |
+| `packages/tools/src/adapters/self/scaffold-capability.ts` | 1 | .record( 1 |
+| `packages/tools/src/schemas.ts` | 1 | .record( 1 |
+| `packages/ui-components/src/capabilities/data-driven.ts` | 1 | .record( 1 |
+| `packages/ui-components/src/capabilities/interactive.ts` | 1 | .record( 1 |
+| `packages/ui-components/src/capabilities/schema.ts` | 1 | .record( 1 |
+| `packages/ui-components/src/capabilities/theming.ts` | 1 | .record( 1 |
+| `packages/ui-components/src/components/tree.ts` | 1 | .record( 1 |
+| `packages/ui-components/src/core/renderer.ts` | 1 | .record( 1 |
+| `packages/ui-components/src/core/schema.ts` | 1 | .record( 1 |
+| `packages/ui-server/src/handlers/graph.ts` | 1 | .record( 1 |
+| `packages/ui-server/src/handlers/tools.ts` | 1 | .record( 1 |
 
 ---
 

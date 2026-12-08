@@ -11,7 +11,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { ROOT } from './lib/core/root.ts';
 
-const SRC = join(ROOT, 'src');
+const SRC = join(ROOT, 'packages');
 
 function tsFiles(dir: string): string[] {
   const out: string[] = [];
@@ -34,7 +34,7 @@ interface GateRow {
 }
 
 function gateRows(): GateRow[] {
-  const gatesDir = join(SRC, 'governance', 'gates');
+  const gatesDir = join(ROOT, 'packages', 'governance', 'src', 'gates');
   const rows: GateRow[] = [];
   for (const file of tsFiles(gatesDir)) {
     if (!/\/Kernel[A-Z]\w*Gate\.ts$/.test(file)) continue;
