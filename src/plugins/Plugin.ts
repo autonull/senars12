@@ -2,7 +2,7 @@ import type { Agent } from '../agent/Agent';
 import type { Connection, ConnectionConfig, ConnectionDeps } from '../agent/Transport';
 import type { Engine, EngineId } from '@senars/engine/Engine';
 import type { ToolSpec } from '@senars/motor/ToolRegistry';
-import type { LensSpec } from '../protocol/lens-schema';
+import type { LensSpec } from '@senars/protocol/lens-schema';
 import type { CognitiveEvent } from '@senars/schemas/index';
 
 /** A plugin-provided transport: a named factory that builds a connection. */

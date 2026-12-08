@@ -38,7 +38,7 @@ import {
   type Formula,
 } from '../logics/axiomatic/ast';
 import { VERIFIER_TRUTH_TABLE } from '@senars/rules/verifier-truth-table';
-import type { ProjectionRecord } from '../verification/laws/projection-no-laundering';
+import type { ProjectionRecord } from '@senars/verification/laws/projection-no-laundering';
 
 /** One premise of a projection application. */
 export interface ProjectionPremise {

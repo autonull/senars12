@@ -22,7 +22,7 @@ const aliases = [
   },
   {
     find: '@senars/core/verify-derivation',
-    replacement: path.resolve(__dirname, './src/verification/verify-derivation.ts'),
+    replacement: path.resolve(__dirname, './packages/verification/src/verify-derivation.ts'),
   },
   {
     find: '@senars/util/memory/in-memory-session-manager',
@@ -54,7 +54,7 @@ const aliases = [
   },
   {
     find: '@senars/schemas/lens-schema',
-    replacement: path.resolve(__dirname, './src/protocol/lens-schema.ts'),
+    replacement: path.resolve(__dirname, './packages/protocol/src/lens-schema.ts'),
   },
   // Cooperation
   {
@@ -483,11 +483,11 @@ const aliases = [
   },
   {
     find: '@senars/verification/index',
-    replacement: path.resolve(__dirname, './src/verification/index.ts'),
+    replacement: path.resolve(__dirname, './packages/verification/src/index.ts'),
   },
   {
     find: '@senars/verification/verify-derivation',
-    replacement: path.resolve(__dirname, './src/verification/verify-derivation.ts'),
+    replacement: path.resolve(__dirname, './packages/verification/src/verify-derivation.ts'),
   },
   { find: '@senars/nar/nar-io', replacement: path.resolve(__dirname, './src/nar-io.ts') },
   { find: '@senars/nar/nar-presets', replacement: path.resolve(__dirname, './src/nar-presets.ts') },
@@ -930,11 +930,11 @@ const aliases = [
   // Verification
   {
     find: '@senars/verification/record',
-    replacement: path.resolve(__dirname, './src/verification/record.ts'),
+    replacement: path.resolve(__dirname, './packages/verification/src/record.ts'),
   },
   {
     find: '@senars/verification/vectors',
-    replacement: path.resolve(__dirname, './src/verification/vectors.ts'),
+    replacement: path.resolve(__dirname, './packages/verification/src/vectors.ts'),
   },
   // Metta
   {
@@ -1027,11 +1027,11 @@ const aliases = [
   { find: '@senars/core/schemas', replacement: path.resolve(__dirname, './packages/schemas/src/index.ts') },
   {
     find: '@senars/core/lens-schema',
-    replacement: path.resolve(__dirname, './src/protocol/lens-schema.ts'),
+    replacement: path.resolve(__dirname, './packages/protocol/src/lens-schema.ts'),
   },
   {
     find: '@senars/core/protocol',
-    replacement: path.resolve(__dirname, './src/protocol/index.ts'),
+    replacement: path.resolve(__dirname, './packages/protocol/src/index.ts'),
   },
   { find: '@senars/core/budget', replacement: path.resolve(__dirname, './packages/budget/src/index.ts') },
   // Capability
@@ -1213,11 +1213,11 @@ const aliases = [
   { find: '@senars/core/schemas', replacement: path.resolve(__dirname, './packages/schemas/src/index.ts') },
   {
     find: '@senars/core/lens-schema',
-    replacement: path.resolve(__dirname, './src/protocol/lens-schema.ts'),
+    replacement: path.resolve(__dirname, './packages/protocol/src/lens-schema.ts'),
   },
   {
     find: '@senars/core/protocol',
-    replacement: path.resolve(__dirname, './src/protocol/index.ts'),
+    replacement: path.resolve(__dirname, './packages/protocol/src/index.ts'),
   },
   { find: '@senars/nar-lm', replacement: path.resolve(__dirname, './src/nar-lm.ts') },
   { find: '@senars/nar-io', replacement: path.resolve(__dirname, './src/nar-io.ts') },
@@ -1286,10 +1286,12 @@ const aliases = [
   { find: '@senars/log/replay', replacement: path.resolve(__dirname, './packages/log/src/replay.ts') },
   { find: '@senars/log/topics', replacement: path.resolve(__dirname, './packages/log/src/topics.ts') },
   { find: '@senars/log', replacement: path.resolve(__dirname, './packages/log/src/index.ts') },
-  { find: '@senars/verification/interpreter', replacement: path.resolve(__dirname, './src/verification/interpreter.ts') },
+  { find: '@senars/verification/interpreter', replacement: path.resolve(__dirname, './packages/verification/src/interpreter.ts') },
+  { find: '@senars/verification/laws/entry', replacement: path.resolve(__dirname, './packages/verification/src/laws/entry.ts') },
+  { find: '@senars/verification/laws/projection-no-laundering', replacement: path.resolve(__dirname, './packages/verification/src/laws/projection-no-laundering.ts') },
   {
     find: '@senars/verification',
-    replacement: path.resolve(__dirname, './src/verification/index.ts'),
+    replacement: path.resolve(__dirname, './packages/verification/src/index.ts'),
   },
   { find: '@senars/schemas/index', replacement: path.resolve(__dirname, './packages/schemas/src/index.ts') },
   { find: '@senars/schemas', replacement: path.resolve(__dirname, './packages/schemas/src/index.ts') },
@@ -1458,7 +1460,10 @@ const aliases = [
   { find: '@senars/motor/toToolSet', replacement: path.resolve(__dirname, './packages/motor/src/toToolSet.ts') },
   { find: '@senars/motor/workspace', replacement: path.resolve(__dirname, './packages/motor/src/workspace.ts') },
   { find: '@senars/motor', replacement: path.resolve(__dirname, './packages/motor/src/index.ts') },
-  { find: '@senars/protocol', replacement: path.resolve(__dirname, './src/protocol/index.ts') },
+  { find: '@senars/protocol/index', replacement: path.resolve(__dirname, './packages/protocol/src/index.ts') },
+  { find: '@senars/protocol/lens-schema', replacement: path.resolve(__dirname, './packages/protocol/src/lens-schema.ts') },
+  { find: '@senars/protocol/unions', replacement: path.resolve(__dirname, './packages/protocol/src/unions.ts') },
+  { find: '@senars/protocol', replacement: path.resolve(__dirname, './packages/protocol/src/index.ts') },
   { find: '@senars/bridge', replacement: path.resolve(__dirname, './src/bridge/index.ts') },
   { find: '@senars/admit', replacement: path.resolve(__dirname, './src/admit/index.ts') },
   { find: '@senars/worlds', replacement: path.resolve(__dirname, './src/worlds/index.ts') },
@@ -1559,11 +1564,11 @@ const aliases = [
   { find: '@senars/motor/index', replacement: path.resolve(__dirname, './packages/motor/src/index.ts') },
   {
     find: '@senars/protocol/index',
-    replacement: path.resolve(__dirname, './src/protocol/index.ts'),
+    replacement: path.resolve(__dirname, './packages/protocol/src/index.ts'),
   },
   {
     find: '@senars/verification/index',
-    replacement: path.resolve(__dirname, './src/verification/index.ts'),
+    replacement: path.resolve(__dirname, './packages/verification/src/index.ts'),
   },
   { find: '@senars/bridge/index', replacement: path.resolve(__dirname, './src/bridge/index.ts') },
   { find: '@senars/schemas/index', replacement: path.resolve(__dirname, './packages/schemas/src/index.ts') },

@@ -218,6 +218,9 @@ importers:
       '@senars/ports':
         specifier: workspace:*
         version: link:packages/ports
+      '@senars/protocol':
+        specifier: workspace:*
+        version: link:packages/protocol
       '@senars/query':
         specifier: workspace:*
         version: link:packages/query
@@ -257,6 +260,9 @@ importers:
       '@senars/util':
         specifier: workspace:*
         version: link:packages/util
+      '@senars/verification':
+        specifier: workspace:*
+        version: link:packages/verification
       ai:
         specifier: ^7.0.188
         version: 7.0.188(zod@4.6.7)
@@ -734,6 +740,21 @@ importers:
         specifier: workspace:*
         version: link:../util
 
+  packages/protocol:
+    dependencies:
+      '@senars/config':
+        specifier: workspace:*
+        version: link:../config
+      '@senars/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+      '@senars/types':
+        specifier: workspace:*
+        version: link:../types
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
+
   packages/query:
     dependencies:
       '@senars/memory':
@@ -751,6 +772,9 @@ importers:
       '@senars/util':
         specifier: workspace:*
         version: link:../util
+      '@senars/verification':
+        specifier: workspace:*
+        version: link:../verification
 
   packages/reason:
     dependencies:
@@ -1132,6 +1156,21 @@ importers:
       zod:
         specifier: ^4.6.7
         version: 4.6.7
+
+  packages/verification:
+    dependencies:
+      '@senars/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      '@senars/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+      '@senars/terms':
+        specifier: workspace:*
+        version: link:../terms
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
 
   packages/vite-config:
     dependencies:

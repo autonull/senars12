@@ -11,8 +11,8 @@
 import { createHash } from 'node:crypto';
 import { createRootStamp, type Stamp } from '@senars/kernel/stamp';
 import { canonicalJson } from '@senars/kernel/canonical-json';
-import { criticalLawsPass, verifyAllLaws } from '../verification/laws/entry';
-import type { DerivationRecord } from '../verification/record';
+import { criticalLawsPass, verifyAllLaws } from '@senars/verification/laws/entry';
+import type { DerivationRecord } from '@senars/verification/record';
 
 export interface KernelBatteryDeps {
   /** Law battery: records → critical laws pass. Default: `verifyAllLaws`. */

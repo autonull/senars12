@@ -5,7 +5,7 @@ import { BookBuilder } from '../../../src/admit/book';
 import { parseSbook, proposeBookImport, serializeBook } from '../../../src/admit/sbook';
 import { canonicalJson } from '@senars/kernel/canonical-json';
 import { DeterministicClock } from '@senars/kernel/env';
-import { verifyAllLaws, criticalLawsPass } from '../../../src/verification/laws/entry';
+import { verifyAllLaws, criticalLawsPass } from '@senars/verification/laws/entry';
 import {
   PROFILE_KINDS,
   getProfile,

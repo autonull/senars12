@@ -17,6 +17,7 @@
     "@senars/schemas": "workspace:*",
     "@senars/terms": "workspace:*",
     "@senars/types": "workspace:*",
-    "@senars/util": "workspace:*"
+    "@senars/util": "workspace:*",
+    "@senars/verification": "workspace:*"
   }
 }

@@ -141,12 +141,12 @@ export {
   ProposalLifecycle,
 } from '../proposal/index';
 // Types not in main index - import from original sources
-export type { Tool } from '../protocol/index';
-export { ChatMessage, GraphNodeDataView, NarConceptNode } from '../protocol/index';
+export type { Tool } from '@senars/protocol/index';
+export { ChatMessage, GraphNodeDataView, NarConceptNode } from '@senars/protocol/index';
 export {
   IncomingFromClient,
   type IncomingFromClient as IncomingFromClientType,
-} from '../protocol/unions';
+} from '@senars/protocol/unions';
 export { composeStrategy, describeStrategyExpression } from '@senars/reason/strategy-algebra';
 export { RESOURCE_CONTRACTS, RESOURCE_IDS } from '../resources/index';
 export {
@@ -272,7 +272,7 @@ export {
   type Result,
   unwrapOrThrow,
 } from '@senars/util/result';
-export { verifyRecord } from '../verification/index';
+export { verifyRecord } from '@senars/verification/index';
 export { Agent } from './Agent';
 export { type ApprovalManager, ApprovalService, InMemoryApprovalManager } from './ApprovalService';
 export type { CapabilitySpec, CapabilitySurface, WiredNAR } from './builder';

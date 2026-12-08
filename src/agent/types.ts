@@ -22,7 +22,7 @@ import type { LLMCortex } from '../cortex/LLMCortex';
 import type { EventLog } from '@senars/log/index';
 import type { PersistableSessionManager } from '@senars/memory/types';
 import type { PinStore } from '@senars/motor/builtin-tools';
-import type { AgentCapabilities } from '../protocol/index';
+import type { AgentCapabilities } from '@senars/protocol/index';
 import type { CognitiveEvent } from '@senars/schemas/index';
 import type { CorrelationScopeStore } from './correlation-scope';
 import type { MacroPhase } from './pipeline';

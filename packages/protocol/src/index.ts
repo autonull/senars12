@@ -12,7 +12,7 @@ export {
   LENS_FIELDS,
   LENS_LABELS,
   type LensFieldDescriptor,
-} from '../agent/constants';
+} from '@senars/agent/constants';
 export type {
   ToolResult,
   ToolSchema,

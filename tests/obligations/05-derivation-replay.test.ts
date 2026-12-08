@@ -11,7 +11,7 @@ import { type Stamp, Truth } from '@senars/kernel';
 import { createStepExecutor, type StepExecutor } from '@senars/kernel/step';
 import { TermFactory, termInterner } from '@senars/terms/kernel-terms';
 import { NALRuleEngine } from '@senars/rules';
-import { createReferenceInterpreter, type ReferenceInterpreter } from '../../src/verification/interpreter';
+import { createReferenceInterpreter, type ReferenceInterpreter } from '@senars/verification/interpreter';
 import {
   type DerivationRecord,
   DerivationRecorder,

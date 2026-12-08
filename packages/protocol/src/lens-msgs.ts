@@ -3,7 +3,7 @@
  */
 import { unique } from '@senars/util/collections';
 import { z } from 'zod';
-import { LENS_FIELDS, type LensFieldDescriptor } from '../agent/constants';
+import { LENS_FIELDS, type LensFieldDescriptor } from '@senars/agent/constants';
 import { msg } from './envelope';
 import { LensSpecSchema } from './lens-schema';
 

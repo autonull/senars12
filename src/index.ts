@@ -126,10 +126,10 @@ export { createBotNAR, createMinimalNAR, createNAR, createTestNAR } from './nar-
 /** The neuro-symbolic voice: one formalizer, one validation gate, one explanation (CORE.19 C6). @public */
 export * from './nl/index';
 // Protocol types (for UI compatibility with @senars/core)
-export * from './protocol/index';
+export * from '@senars/protocol/index';
 // Protocol
 /** Lens schema for UI rendering. @public */
-export * from './protocol/lens-schema';
+export * from '@senars/protocol/lens-schema';
 // Resources
 /** Resource contracts for bounded containers. @public */
 export * from './resources/index';

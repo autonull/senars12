@@ -1,4 +1,4 @@
-import type { BuiltinLens } from '../protocol/lens-schema';
+import type { BuiltinLens } from '@senars/protocol/lens-schema';
 import type { ConnectionState } from '@senars/types/transport';
 import { mapValues } from '@senars/util/collections';
 

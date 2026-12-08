@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   verifyProjectionNoLaundering,
   type ProjectionRecord,
-} from '../../../src/verification/laws/projection-no-laundering';
+} from '@senars/verification/laws/projection-no-laundering';
 import { PROJECTION_SPECS, ProjectionSpecSchema } from '@senars/generated/schemas';
 import { VERIFIER_TRUTH_TABLE } from '@senars/rules/verifier-truth-table';
 

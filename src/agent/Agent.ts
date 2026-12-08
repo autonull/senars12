@@ -18,7 +18,7 @@ import { MemoryService } from '@senars/memory/index';
 import { type PersistableSessionManager, RECALL_WINDOW } from '@senars/memory/types';
 import { registerBuiltinTools } from '@senars/motor/builtin-tools';
 import { ToolRegistry } from '@senars/motor/ToolRegistry';
-import type { AgentCapabilities } from '../protocol/index';
+import type { AgentCapabilities } from '@senars/protocol/index';
 import { NAR_ORIGIN } from '@senars/schemas/event-base';
 import { type CognitiveEvent, isDurableEvent, mintCognitiveEvent } from '@senars/schemas/index';
 import { ApprovalService } from './ApprovalService';
