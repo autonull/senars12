@@ -10,7 +10,7 @@ import { promises as fs } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { FacultySpec } from '@senars/faculties/specs';
-import type { OracleOperation } from '../src/oracles/oracle.js';
+import type { OracleOperation } from '@senars/oracles/oracle';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(__dirname, '..');
@@ -1149,7 +1149,7 @@ export function extractMemoryIndexCapabilities(): CapabilityManifestEntry[] {
 /** Build the capability manifest from all registries. */
 export async function buildCapabilityManifest(): Promise<CapabilityManifest> {
   const { CORE_FACULTIES } = await import('@senars/faculties/specs');
-  const { ORACLE_OPERATIONS } = await import('../src/oracles/oracle.js');
+  const { ORACLE_OPERATIONS } = await import('@senars/oracles/oracle');
 
   const facultyCapabilities = extractFacultyCapabilities(CORE_FACULTIES);
   const oracleCapabilities = extractOracleCapabilities(ORACLE_OPERATIONS);

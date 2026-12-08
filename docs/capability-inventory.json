@@ -198,11 +198,11 @@
     "packages/log/src/replay-compat.ts",
     "packages/logics/src/fuzzy.ts",
     "packages/logics/src/nal/codecs.ts",
+    "packages/oracles/src/OracleSpec.ts",
     "packages/rules/src/impls/hydration.ts",
     "packages/schemas/src/budget-types.ts",
     "packages/schemas/src/nar-events.ts",
-    "packages/schemas/src/proposal-events.ts",
-    "src/oracles/OracleSpec.ts"
+    "packages/schemas/src/proposal-events.ts"
   ],
   "singletonExports": [
     "packages/generated/src/schemas.ts:3198 export const DURABLE_EVENT_TYPES = new Set(durableEventTypes);",
@@ -210,6 +210,7 @@
     "packages/logics/src/nal/rules-ast.ts:391 export const RULE_TABLE_AST = new Map<string, RuleAST<NALTerm>>();",
     "packages/logics/src/nal/rules/table.ts:23 export const RULE_TABLE = new Map<RuleId, NALRule>();",
     "packages/metrics/src/prometheus.ts:6 export const prometheusRegistry = new Registry();",
+    "packages/metta/src/performance/jit.ts:88 export const globalJIT = new JITCompiler();",
     "packages/nl/src/firewall.ts:127 export const defaultFirewall = new SymbolicFirewall();",
     "packages/task/src/input.ts:79 export const inputProcessor = new InputProcessor();",
     "packages/terms/src/impls/parser-peggy.ts:194 export const termParser = new TermParser();",
@@ -220,8 +221,7 @@
     "src/bin/lib/cli.ts:21 export const commandRegistry = new Map<string, CommandModule>();",
     "src/lm/context/trace-abstractor.ts:67 export const traceAbstractor = new TraceAbstractor();",
     "src/lm/providers/llamacpp.ts:20 export const grammarScope = new AsyncLocalStorage<string>();",
-    "src/lm/shadow-validation.ts:144 export const shadowValidator = new ShadowValidator();",
-    "src/metta/performance/jit.ts:88 export const globalJIT = new JITCompiler();"
+    "src/lm/shadow-validation.ts:144 export const shadowValidator = new ShadowValidator();"
   ],
   "kernelOutwardImports": [
     "packages/kernel/src/budget-scopes.ts -> @senars/budget/budget-resources",

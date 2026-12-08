@@ -52,10 +52,10 @@
       "@senars/lm/*": ["../../src/lm/*"],
       "@senars/transport": ["../../packages/io/src/index.ts"],
       "@senars/transport/*": ["../../packages/io/src/*"],
-      "@senars/metta": ["../../src/metta/index.ts"],
-      "@senars/metta/*": ["../../src/metta/*"],
-      "@senars/metta-runtime": ["../../src/metta/index.ts"],
-      "@senars/metta-runtime/*": ["../../src/metta/*"]
+      "@senars/metta": ["../../packages/metta/src/index.ts"],
+      "@senars/metta/*": ["../../packages/metta/src/*"],
+      "@senars/metta-runtime": ["../../packages/metta/src/index.ts"],
+      "@senars/metta-runtime/*": ["../../packages/metta/src/*"]
     }
   },
   "include": ["**/*.ts"],

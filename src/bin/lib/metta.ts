@@ -6,8 +6,8 @@
  * one decision: a single memoized port, because the MeTTa runtime holds spaces
  * and `bootstrapStdLib` mutates a process-global op table.
  */
-import type { MettaPort } from '../../metta/index';
-import { createMettaPort } from '../../metta/index';
+import type { MettaPort } from '@senars/metta/index';
+import { createMettaPort } from '@senars/metta/index';
 
 let port: MettaPort | undefined;
 

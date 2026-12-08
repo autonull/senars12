@@ -8,7 +8,7 @@ import { createFacultyRegistry } from '@senars/faculties/index';
 import { createEnv } from '@senars/kernel/env';
 import { createLogStore } from '@senars/log/store';
 import { createCognitiveLoop } from '@senars/loop/index';
-import { createOracleRegistry } from '../src/oracles/oracle.js';
+import { createOracleRegistry } from '@senars/oracles/oracle';
 
 async function run(seed: number, path: string) {
   const logStore = createLogStore({ path, maxBytes: 10_000_000 });

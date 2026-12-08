@@ -8,7 +8,7 @@ import {
   resolveAutonomyConfig,
 } from '@senars/autonomy/index';
 import { resolveBagSlot } from '@senars/bag/registration';
-import { CognitiveController, createDefaultRegistry } from '../cognitive';
+import { CognitiveController, createDefaultRegistry } from '@senars/cognitive';
 import type { CognitiveParameters } from '@senars/config/cognitive-parameters';
 import { DEFAULT_COGNITIVE_PARAMETERS } from '@senars/config/cognitive-parameters';
 import type { ParameterLedger } from '@senars/config/parameter-ledger';
@@ -103,8 +103,8 @@ import { TaskManager } from '@senars/task';
 import { rehydrateTask } from '@senars/task/record';
 import type { Term } from '@senars/terms';
 import { fromNarsese, getSubject, Truth, type TruthType, termsEqual } from '@senars/terms';
-import type { Tool, ToolResult } from '../tools';
-import { discoverTools, ToolManager } from '../tools';
+import type { Tool, ToolResult } from '@senars/tools';
+import { discoverTools, ToolManager } from '@senars/tools';
 import {
   ConfigurationError,
   DEFAULT_CONFIG,

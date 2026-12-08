@@ -3,7 +3,7 @@ import type { PromptBuilder } from '@senars/cortex';
 import { BaseBuilder, type BuilderStepRecord } from '@senars/util/builder';
 import { entryKey, keyedBy } from '@senars/util/collections';
 import { errMsg } from '@senars/util/error';
-import { CognitiveRegistry } from '../cognitive/impls/CognitiveRegistry';
+import { CognitiveRegistry } from '@senars/cognitive/impls/CognitiveRegistry';
 import {
   type CognitiveParameters,
   DEFAULT_COGNITIVE_PARAMETERS,

@@ -3,7 +3,7 @@
  * Agent assembly goes through `NARBuilder` (`nar/src/agent/builder.ts`) — TODO19 F1.
  */
 
-import type { CognitiveRegistry } from './cognitive';
+import type { CognitiveRegistry } from '@senars/cognitive';
 import {
   createLazySeNARSRegistry,
   createLMService,

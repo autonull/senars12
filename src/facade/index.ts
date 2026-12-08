@@ -32,9 +32,9 @@ import {
   termParser,
   termsEqual,
 } from '@senars/terms';
-import type { Tool } from '../tools';
-import { createSelfTools } from '../tools/adapters/self-tools';
-import { discoverTools } from '../tools/impls/decorator';
+import type { Tool } from '@senars/tools';
+import { createSelfTools } from '@senars/tools/adapters/self-tools';
+import { discoverTools } from '@senars/tools/impls/decorator';
 import type { NARFacadePort } from './ports';
 
 const logger = createLogger({ scope: 'nar:facade' });

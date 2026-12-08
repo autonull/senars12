@@ -35,7 +35,7 @@ import { createSystemOneBudget } from '../lm/system-one/types';
 import { dispatchNarseseIntent, type NarseseIntent } from '@senars/nl/narsese-intent';
 import { TrajectoryStore } from '@senars/rlfp/trajectory-store';
 import { Truth } from '@senars/terms';
-import { CoreToolRegistryAdapter } from '../tools';
+import { CoreToolRegistryAdapter } from '@senars/tools';
 import { Agent } from './Agent';
 import type { ChatOptions, ChatStreamEvent } from './chat';
 import { createCompactionPromptBuilder } from './compaction';

@@ -92,6 +92,10 @@ export const WORKSPACE_SOURCE_ROOTS = [
   'packages/nl/src',
   'packages/logics/src',
   'packages/game/src',
+  'packages/metta/src',
+  'packages/cognitive/src',
+  'packages/oracles/src',
+  'packages/tools/src',
 ] as const;
 
 /** Every production tree, workspace and UI alike. */

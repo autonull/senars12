@@ -2,7 +2,7 @@ import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { createOraclePinStore, type OraclePinStore } from '../../../src/oracles/pins';
+import { createOraclePinStore, type OraclePinStore } from '@senars/oracles/pins';
 import { serializePinKey, deserializePinKey, type PinKey } from '@senars/kernel/pin-store';
 
 /**

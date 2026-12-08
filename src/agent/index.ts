@@ -38,7 +38,7 @@ export {
   sanitizePreopens,
   withSandboxTimeout,
 } from '@senars/capability/index';
-export { CognitiveController, CognitiveRegistry, createDefaultRegistry } from '../cognitive/index';
+export { CognitiveController, CognitiveRegistry, createDefaultRegistry } from '@senars/cognitive/index';
 export {
   type CognitiveParameters,
   DEFAULT_COGNITIVE_PARAMETERS,
@@ -246,7 +246,7 @@ export {
   visitTerms,
   walkTerms,
 } from '@senars/terms/index';
-export { AgentOptionsSchema, ConnectionConfigSchema } from '../tools/index';
+export { AgentOptionsSchema, ConnectionConfigSchema } from '@senars/tools/index';
 export type { AgentOptions } from '@senars/types/agent';
 export {
   createSecondaryTask,

@@ -3,7 +3,7 @@ import { FacultyEngine } from '@senars/faculties/engine';
 import type { FacultyManifest } from '@senars/faculties/manifest';
 import { FacultyRegistry, type FacultySpec } from '@senars/faculties/specs';
 import { termFactory } from '@senars/terms/kernel-terms';
-import { OracleRegistry, type Oracle } from '../../../src/oracles/oracle';
+import { OracleRegistry, type Oracle } from '@senars/oracles/oracle';
 
 /**
  * Degradation bench (TODO15 §1.10/S3.4): faculty failure degrades only along

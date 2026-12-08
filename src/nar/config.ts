@@ -4,7 +4,7 @@ import type { IdSource } from '@senars/util/id';
 import { isStatefulRandomSource, type StatefulRandomSource } from '@senars/util/random';
 import type { MettaPort } from '../agent/index';
 import type { AutonomyConfigInput } from '@senars/autonomy/config';
-import type { CognitiveRegistry } from '../cognitive';
+import type { CognitiveRegistry } from '@senars/cognitive';
 import type { CognitiveParameters } from '@senars/config/cognitive-parameters';
 import type { SystemOneConfig as SystemOneConfigSchema } from '@senars/config/index';
 import type { MetaGoalPolicy } from '@senars/drives/meta-goals';

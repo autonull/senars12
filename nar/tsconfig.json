@@ -17,7 +17,7 @@
       "@senars/lm/*": ["../src/lm/*"],
       "@senars/autonomy/*": ["../packages/autonomy/src/*"],
       "@senars/memory/*": ["../src/memory/*"],
-      "@senars/cognitive/*": ["../src/cognitive/*"],
+      "@senars/cognitive/*": ["../packages/cognitive/src/*"],
       "@senars/agent/*": ["../src/agent/*"],
       "@senars/ports/*": ["../packages/ports/src/*"],
       "@senars/log/*": ["../packages/log/src/*"],

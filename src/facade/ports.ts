@@ -4,7 +4,7 @@
  */
 
 import type { LanguageModel } from 'ai';
-import type { CognitiveController } from '../cognitive';
+import type { CognitiveController } from '@senars/cognitive';
 import type { GovernanceResolver } from '@senars/governance/pipeline';
 import type { GateRegistry } from '@senars/governance/gates/GateRegistry';
 import type { KernelPerceptionGate } from '@senars/governance/gates/KernelPerceptionGate';
@@ -26,8 +26,8 @@ import type { QueryAPI } from '@senars/query/api';
 import type { RLFPLearner } from '@senars/rlfp';
 import type { RuleProcessor } from '@senars/rules/impls/processor';
 import type { Term } from '@senars/terms';
-import type { Tool } from '../tools';
-import type { ToolManager } from '../tools/impls/ToolManager';
+import type { Tool } from '@senars/tools';
+import type { ToolManager } from '@senars/tools/impls/ToolManager';
 import type { Task, TaskType, TruthType } from '@senars/types';
 import type { NarEventBus } from '@senars/types/events';
 

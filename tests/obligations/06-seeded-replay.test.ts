@@ -21,8 +21,8 @@ import { createEnv, createEnvCore, type Env } from '@senars/kernel/env';
 import { termInterner } from '@senars/terms/kernel-terms/intern';
 import { createLogStore } from '@senars/log/store';
 import { createCognitiveLoop, LOOP_EVENTS, type LoopEvent } from '@senars/loop/index';
-import { createOracleRegistry } from '../../src/oracles/oracle';
-import { createOraclePinStore, withOraclePin } from '../../src/oracles/pins';
+import { createOracleRegistry } from '@senars/oracles/oracle';
+import { createOraclePinStore, withOraclePin } from '@senars/oracles/pins';
 
 const makeTask = (id: string, term: string, createdAt: number): EconomyTask => ({
   id,

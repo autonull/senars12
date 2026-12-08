@@ -111,6 +111,10 @@ const ALIAS_ROOTS: Readonly<Record<string, string>> = {
   nl: 'packages/nl/src',
   logics: 'packages/logics/src',
   game: 'packages/game/src',
+  metta: 'packages/metta/src',
+  cognitive: 'packages/cognitive/src',
+  oracles: 'packages/oracles/src',
+  tools: 'packages/tools/src',
   'metta-runtime': 'src/metta',
 };
 

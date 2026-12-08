@@ -62,7 +62,7 @@ export {
 } from '@senars/capability/index';
 // Cognitive
 /** Counterfactual simulator. @public */
-export { runCounterfactual } from './cognitive/index';
+export { runCounterfactual } from '@senars/cognitive/index';
 // Cognitive Parameters
 /** Cognitive architecture parameters, validation, and defaults. @public */
 export * from '@senars/config/cognitive-parameters';
@@ -242,7 +242,7 @@ export {
   // Shadow worktree
   ShadowWorktreeManager,
   type TestRunResult,
-} from './tools/adapters/index';
+} from '@senars/tools/adapters';
 
 // Rules
 /** Rule registry + indexing. @public */

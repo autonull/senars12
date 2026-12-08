@@ -7,7 +7,7 @@ import {
 } from '@senars/faculties/manifest';
 import { FacultyRegistry, type FacultySpec } from '@senars/faculties/specs';
 import { termFactory } from '@senars/terms/kernel-terms';
-import { OracleRegistry, type Oracle } from '../../../src/oracles/oracle';
+import { OracleRegistry, type Oracle } from '@senars/oracles/oracle';
 
 /**
  * Faculty binding fold (TODO15 §1.5/S3.1): manifests score by (standing,

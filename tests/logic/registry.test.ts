@@ -17,7 +17,7 @@ import {
   type Oracle,
   type OracleInput,
   type OracleOutput,
-} from '../../src/oracles/oracle';
+} from '@senars/oracles/oracle';
 
 const makeOracle = (operation: Oracle['operation']): Oracle => ({
   operation,

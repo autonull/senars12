@@ -20,9 +20,9 @@ import { createGateRegistry, type GateRegistry } from '@senars/governance/gates/
 import { createEnv, type Env, type TimestampMs } from '@senars/kernel/env';
 import { ThreadScope } from '@senars/kernel/thread-scope';
 import { createContractRegistry, type ContractRegistry } from '@senars/loop/contract';
-import { createStandardOracleRegistry, type OracleRegistry } from '../oracles/oracle';
+import { createStandardOracleRegistry, type OracleRegistry } from '@senars/oracles/oracle';
 import { CycleTrace } from '@senars/proposal/cycle-trace';
-import type { OraclePinStore } from '../oracles/pins';
+import type { OraclePinStore } from '@senars/oracles/pins';
 
 export interface RuntimeInstance {
   /** Deterministic environment (clock/rng/ids + the instance's registries). */

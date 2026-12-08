@@ -1,0 +1,33 @@
+{
+  "name": "@senars/tools",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@senars/capability": "workspace:*",
+    "@senars/cognitive": "workspace:*",
+    "@senars/config": "workspace:*",
+    "@senars/errors": "workspace:*",
+    "@senars/events": "workspace:*",
+    "@senars/feedback": "workspace:*",
+    "@senars/governance": "workspace:*",
+    "@senars/memory": "workspace:*",
+    "@senars/motor": "workspace:*",
+    "@senars/nl": "workspace:*",
+    "@senars/rlfp": "workspace:*",
+    "@senars/rules": "workspace:*",
+    "@senars/terms": "workspace:*",
+    "@senars/types": "workspace:*",
+    "@senars/util": "workspace:*",
+    "zod": "^4.6.7"
+  }
+}
