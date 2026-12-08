@@ -2,7 +2,7 @@ import { lineAt, scanSubject as readSubject } from '../codegen/source-scan.js';
 import type { Verdict } from '../core/verdicts.js';
 
 /** The production trees the surface is declared over. */
-const SCAN_ROOTS = ['src', 'packages/memory/src'] as const;
+const SCAN_ROOTS = ['src', 'packages/memory/src', 'packages/self/src'] as const;
 
 /** Every production source file with its text. One reader, so gate and test cannot disagree. */
 export const scanAttentionSurface = (): SurfaceSubject => ({ files: readSubject(SCAN_ROOTS) });

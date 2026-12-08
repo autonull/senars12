@@ -6,7 +6,7 @@ import { rankBy } from '@senars/util/collections';
 import { mean, safeRatio } from '@senars/util/numeric';
 
 import type { ModelRuleStats } from '../../../lm';
-import type { SelfHost } from '../../../self/host';
+import type { SelfHost } from '@senars/self/host';
 import type { PerformancePatterns } from '../../types';
 import { getMemory } from './constants';
 

@@ -1,5 +1,5 @@
 import { trimCapped } from '@senars/util/collections';
-import type { SelfHost } from '../self/host';
+import type { SelfHost } from './host';
 
 export interface Optimization {
   type: string;

@@ -58,7 +58,7 @@ export interface QualityAssessment {
 export interface MetaCognitiveResult {
   success: boolean;
   patterns?: PatternAnalysis;
-  optimizations?: import('../self/SelfOptimizer').Optimizations;
+  optimizations?: import('@senars/self/SelfOptimizer').Optimizations;
   tasksProcessed?: number;
   timestamp?: number;
   error?: string;

@@ -9,7 +9,7 @@
  * composition roots that wire their own configured registries.
  */
 import { randomUUID } from 'node:crypto';
-import { CommandRegistry } from '../commands/registry';
+import { CommandRegistry } from '@senars/commands/registry';
 import { createCodecRegistry, type CodecRegistry } from '@senars/codec/Codec';
 import { ConnectionManager } from '../io/connection-manager';
 import type { MeasurementPort } from '@senars/kernel/measurement';

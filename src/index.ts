@@ -303,7 +303,7 @@ export * from '@senars/schemas';
 export type { CognitiveEvent } from '@senars/schemas/cognitive-events';
 // Self-Reasoning (Metacognition)
 /** Reasoning about reasoning, architecture driver. @public */
-export * from './self/index';
+export * from '@senars/self/index';
 // Rewind checkpoints
 /** Rewind checkpoints and the partial-restore report (CORE.19 C2.3). @public */
 export { CHECKPOINT_RING_CAP, REWIND_BASE_GAPS, type RewindReport } from '@senars/state/checkpoint';

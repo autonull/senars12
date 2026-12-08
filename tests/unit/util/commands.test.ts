@@ -1,6 +1,6 @@
-import type { CommandContext, CommandDefinition } from '../../../src/commands/types';
+import type { CommandContext, CommandDefinition } from '@senars/commands/types';
 import type { Connection } from '@senars/types/transport';
-import { CommandRegistry } from '../../../src/commands/registry';
+import { CommandRegistry } from '@senars/commands/registry';
 import { describe, expect, it, vi } from 'vitest';
 
 function dummyConnection(): Connection {

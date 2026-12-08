@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { selfCommands } from '../../../src/commands/self';
-import type { CommandContext } from '../../../src/commands/types';
+import { selfCommands } from '@senars/commands/self';
+import type { CommandContext } from '@senars/commands/types';
 
 /**
  * Successor-plan dogfood (TODO15 §6/S5.4): `/self-propose-plan` proposes a

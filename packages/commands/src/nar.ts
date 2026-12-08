@@ -1,4 +1,4 @@
-import type { CommandDefinition } from '../commands/types';
+import type { CommandDefinition } from './types';
 import { filterByTerm } from '@senars/memory/term-filter';
 import { termParser } from '@senars/terms';
 import { formatNarseseTruth } from '@senars/terms/truth';

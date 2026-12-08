@@ -58,6 +58,9 @@ export const WORKSPACE_SOURCE_ROOTS = [
   'packages/motor/src',
   'packages/protocol/src',
   'packages/verification/src',
+  'packages/self/src',
+  'packages/commands/src',
+  'packages/dialogue/src',
 ] as const;
 
 /** Every production tree, workspace and UI alike. */

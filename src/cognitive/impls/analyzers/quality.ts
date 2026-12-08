@@ -1,5 +1,5 @@
 import { clamp01, roundTo, safeRatio } from '@senars/util/numeric';
-import type { SelfHost } from '../../../self/host';
+import type { SelfHost } from '@senars/self/host';
 import { containsSubterm, getSubject } from '@senars/terms';
 import type { QualityAssessment } from '../../types';
 

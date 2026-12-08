@@ -2,14 +2,14 @@ import { periodic } from '@senars/util/async';
 import { takeLast } from '@senars/util/collections';
 import { errMsg } from '@senars/util/error';
 import { createLogger } from '@senars/util/logger';
-import { MetacognitiveMonitor, MONITOR_DEFAULTS } from '../cognitive/impls/MetacognitiveMonitor';
+import { MetacognitiveMonitor, MONITOR_DEFAULTS } from '@senars/cognitive/impls/MetacognitiveMonitor';
 import {
   type MetaCognitiveResult,
   type MonitorState,
   SelfAnalyzerService as SelfAnalyzer,
-} from '../cognitive/impls/SelfAnalyzerService';
-import type { QualityAssessment } from '../cognitive/types';
-import type { SelfHost } from '../self/host';
+} from '@senars/cognitive/impls/SelfAnalyzerService';
+import type { QualityAssessment } from '@senars/cognitive/types';
+import type { SelfHost } from './host';
 import type { TermTruth } from '@senars/terms/truth';
 
 export interface GapReport {

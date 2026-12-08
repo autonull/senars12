@@ -1,8 +1,8 @@
 import { promises as fs } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { errMsg } from '@senars/util/error';
-import type { ArchitectureGap, DegradationCurve, StressMetrics } from '../imagination/types';
-import type { SelfHost } from '../self/host';
+import type { ArchitectureGap, DegradationCurve, StressMetrics } from '@senars/imagination/types';
+import type { SelfHost } from './host';
 import { createLogger } from '@senars/util/logger';
 import { ReasoningAboutReasoning } from './ReasoningAboutReasoning';
 

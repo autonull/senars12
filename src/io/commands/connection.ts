@@ -1,5 +1,5 @@
 import { silentLogger } from '@senars/util/logger';
-import type { CommandDefinition } from '../../commands/types';
+import type { CommandDefinition } from '@senars/commands/types';
 import type { ConnectionManager } from '../connection-manager';
 
 const NO_MANAGER = 'Connection manager not configured';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createRuntimeInstance } from '../../../src/facade/runtime-instance';
-import { CommandRegistry } from '../../../src/commands/registry';
+import { CommandRegistry } from '@senars/commands/registry';
 import { ConnectionManager } from '../../../src/io/connection-manager';
 import { AuthManager } from '../../../src/io/auth';
 import { registerRemoteCommands } from '../../../src/io/commands/remote';

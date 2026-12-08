@@ -6,7 +6,7 @@ import type { Logger } from '@senars/util/logger';
 import type { Middleware } from '@senars/util/middleware';
 import { SlidingWindowRateLimiter } from '@senars/util/rate-limit';
 import { splitWords } from '@senars/util/text';
-import { isQuitResult } from '../../commands/types';
+import { isQuitResult } from '@senars/commands/types';
 import type { CommandRegistry } from '../commands/registry';
 import {
   ctxAsRecord,

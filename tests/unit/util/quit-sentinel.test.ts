@@ -1,5 +1,5 @@
 import { errMsg } from '@senars/errors/error';
-import { isQuitResult, QUIT_SENTINEL } from '../../../src/commands/types';
+import { isQuitResult, QUIT_SENTINEL } from '@senars/commands/types';
 import { describe, expect, it } from 'vitest';
 
 describe('QUIT_SENTINEL', () => {

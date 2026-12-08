@@ -77,6 +77,9 @@ const ALIAS_ROOTS: Readonly<Record<string, string>> = {
   motor: 'packages/motor/src',
   protocol: 'packages/protocol/src',
   verification: 'packages/verification/src',
+  self: 'packages/self/src',
+  commands: 'packages/commands/src',
+  dialogue: 'packages/dialogue/src',
   'metta-runtime': 'src/metta',
 };
 

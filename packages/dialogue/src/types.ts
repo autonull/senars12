@@ -6,7 +6,7 @@
 import type { FormalizationCandidate } from '@senars/schemas';
 import type { BeliefTruth } from '@senars/terms/truth';
 import { keyedBy } from '@senars/util/collections';
-import type { JudgmentProvenance } from '../lm/system-one/decide';
+import type { JudgmentProvenance } from '@senars/lm/system-one/decide';
 
 export type ReactionKind = 'accept' | 'correct' | 'reject' | 'clarify' | 'redirect' | 'abandon';
 

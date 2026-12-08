@@ -20,7 +20,7 @@ import {
   originExtractor,
   resolveSessionKey,
 } from '@senars/transport';
-import type { CommandContext } from '../../../src/commands/types';
+import type { CommandContext } from '@senars/commands/types';
 import type { Logger } from '@senars/util/logger';
 import { mkdtempSync } from 'fs';
 import { tmpdir } from 'os';

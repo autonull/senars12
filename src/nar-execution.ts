@@ -24,7 +24,7 @@ import {
   type RankingOptions,
   rankDerivations,
 } from '@senars/rules/impls/ranking';
-import type { ReasoningAboutReasoning } from './self';
+import type { ReasoningAboutReasoning } from '@senars/self';
 import type { TaskManager } from '@senars/task';
 import { classifyTask, type TaskSignal } from '@senars/task';
 import { isCompound, operationNameOf, type Term, TermSet } from '@senars/terms';

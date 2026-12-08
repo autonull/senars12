@@ -1,4 +1,4 @@
-import type { ReactionKind } from '../../dialogue/types';
+import type { ReactionKind } from '@senars/dialogue/types';
 import { computeEvidenceId, type JudgmentDataset } from './distill';
 import { REACTION_SOURCE } from './eval-set';
 

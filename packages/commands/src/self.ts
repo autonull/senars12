@@ -1,7 +1,7 @@
-import type { NAR } from '../nar/core';
-import { ProposalLifecycle } from '../proposal/lifecycle';
+import type { NAR } from '@senars/nar/nar/core';
+import { ProposalLifecycle } from '@senars/proposal/lifecycle';
 import { PROPOSAL_SCHEMA_VERSION, type ContentProposal } from '@senars/schemas/proposal';
-import type { ReasoningAboutReasoning } from '../self/ReasoningAboutReasoning';
+import type { ReasoningAboutReasoning } from '@senars/self/ReasoningAboutReasoning';
 import type { CommandDefinition } from './types';
 import { requiring } from './utils';
 

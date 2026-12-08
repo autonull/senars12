@@ -8,9 +8,9 @@
  * satisfies it structurally and the direction of the edge is one-way.
  */
 
-import type { LMService } from '../lm/service/LMService';
+import type { LMService } from '@senars/lm/service/LMService';
 import type { Concept } from '@senars/memory/concept';
-import type { MetricsSummary } from '../metrics/index';
+import type { MetricsSummary } from '@senars/metrics/index';
 import type { Term, Truth } from '@senars/terms/index';
 import type { CoreConfig, Task } from '@senars/types/index';
 

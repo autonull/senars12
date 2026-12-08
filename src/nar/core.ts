@@ -95,7 +95,7 @@ import type {
   ReasoningBudget,
   TaskAdmittedEvent,
 } from '@senars/schemas/index';
-import { ReasoningAboutReasoning } from '../self';
+import { ReasoningAboutReasoning } from '@senars/self';
 import { createKernelRewind, type KernelRewind, type RewindReport } from '@senars/state/checkpoint';
 import { StreamReasoner } from '../stream/reasoner';
 import { wireSystemOne } from '../system-one-wiring';

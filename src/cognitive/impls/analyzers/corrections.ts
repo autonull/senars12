@@ -3,7 +3,7 @@
  */
 
 import { safeRatio } from '@senars/util/numeric';
-import type { SelfHost } from '../../../self/host';
+import type { SelfHost } from '@senars/self/host';
 import type { CorrectionResult, IdentifiedIssues } from '../../types';
 import type { MetacognitiveMonitor } from '../MetacognitiveMonitor';
 import { analyzeTaskPatterns } from './performance';

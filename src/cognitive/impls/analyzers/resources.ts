@@ -4,7 +4,7 @@
 import { mean } from '@senars/util/numeric';
 
 import type { Concept } from '@senars/memory/concept';
-import type { SelfHost } from '../../../self/host';
+import type { SelfHost } from '@senars/self/host';
 import type { ResourceUsage } from '../../types';
 import { getMemory } from './constants';
 

@@ -1,8 +1,8 @@
 import { errMsg } from '@senars/util/error';
 import { createLogger } from '@senars/util/logger';
 import type { ModelRuleStats } from '../../lm';
-import type { SelfHost } from '../../self/host';
-import { SelfOptimizer } from '../../self/SelfOptimizer';
+import type { SelfHost } from '@senars/self/host';
+import { SelfOptimizer } from '@senars/self/SelfOptimizer';
 import type {
   AgentPolicy,
   CapabilityDiff,

@@ -9,7 +9,7 @@ import { sha256Hex, sha256Prefixed, shortSha256Hex } from '@senars/util/hash';
 import { BaseLedgerEntrySchema, createLedger, type Ledger } from '@senars/util/ledger';
 import { mean } from '@senars/util/numeric';
 import { z } from 'zod';
-import { DigestMismatchError } from '../../lm/system-one/wasi-runtime';
+import { DigestMismatchError } from '@senars/lm/system-one/wasi-runtime';
 import type { EpisodicMemory } from '@senars/memory/EpisodicMemory';
 import {
   type CausalChainEdge,

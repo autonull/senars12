@@ -1,6 +1,6 @@
 /** Transport-level connection error. @public */
 
-export type { CommandContext, CommandDefinition, CommandHandler } from '../commands/types';
+export type { CommandContext, CommandDefinition, CommandHandler } from '@senars/commands/types';
 /** Authentication manager. @public */
 export { AuthManager } from './auth';
 /** Agent↔connection binding + middleware + env config. @public */

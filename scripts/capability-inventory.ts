@@ -34,7 +34,7 @@ const quotedList = (source: string, anchor: string): string[] => {
   return [...block.matchAll(/'([^']+)'/g)].map((m) => m[1]!);
 };
 
-const srcFiles = ['src', 'packages/errors/src', 'packages/util/src', 'packages/terms/src', 'packages/kernel/src', 'packages/schemas/src', 'packages/types/src', 'packages/budget/src', 'packages/events/src', 'packages/config/src', 'packages/generated/src', 'packages/bag/src', 'packages/memory/src', 'packages/strategies/src', 'packages/rules/src', 'packages/log/src', 'packages/autonomy/src', 'packages/engine/src', 'packages/state/src', 'packages/task/src', 'packages/codec/src', 'packages/ports/src', 'packages/reason/src', 'packages/query/src', 'packages/drives/src', 'packages/economy/src', 'packages/motor/src', 'packages/protocol/src', 'packages/verification/src'].flatMap(tsFiles);
+const srcFiles = ['src', 'packages/errors/src', 'packages/util/src', 'packages/terms/src', 'packages/kernel/src', 'packages/schemas/src', 'packages/types/src', 'packages/budget/src', 'packages/events/src', 'packages/config/src', 'packages/generated/src', 'packages/bag/src', 'packages/memory/src', 'packages/strategies/src', 'packages/rules/src', 'packages/log/src', 'packages/autonomy/src', 'packages/engine/src', 'packages/state/src', 'packages/task/src', 'packages/codec/src', 'packages/ports/src', 'packages/reason/src', 'packages/query/src', 'packages/drives/src', 'packages/economy/src', 'packages/motor/src', 'packages/protocol/src', 'packages/verification/src', 'packages/self/src', 'packages/commands/src', 'packages/dialogue/src'].flatMap(tsFiles);
 const texts = new Map(srcFiles.map((f) => [f, readFileSync(f, 'utf8')]));
 const allText = [...texts.values()].join('\n');
 

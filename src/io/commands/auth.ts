@@ -1,4 +1,4 @@
-import type { CommandDefinition } from '../../commands/types';
+import type { CommandDefinition } from '@senars/commands/types';
 import type { AuthManager } from '../auth';
 
 /**

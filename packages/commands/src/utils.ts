@@ -1,4 +1,4 @@
-import type { NAR } from '../nar/core';
+import type { NAR } from '@senars/nar/nar/core';
 import type { CommandContext, CommandHandler } from './types';
 
 export interface NarCommandContext extends CommandContext {
