@@ -124,7 +124,7 @@ async function showRootHelp(): Promise<void> {
   });
 
   const sections: HelpSection[] = [
-    standardSections.usage('senars', 'SeNARS — The Fold: One deterministic fold over one log'),
+    standardSections.usage('senars', 'SeNARS'),
     {
       title: 'Commands',
       lines: commandLines.length > 0 ? commandLines : ['  (no commands registered)'],

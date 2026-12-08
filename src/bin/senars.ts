@@ -62,7 +62,7 @@ async function buildRootHelpSections(): Promise<HelpSection[]> {
   }
 
   return [
-    standardSections.usage('senars', 'SeNARS — The Fold: One deterministic fold over one log'),
+    standardSections.usage('senars', 'SeNARS'),
     profileHelpSection(profileInfos),
     {
       title: 'Commands',
