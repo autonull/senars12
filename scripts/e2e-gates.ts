@@ -31,6 +31,12 @@ const GATES: Record<string, readonly string[]> = {
   // M2: egress judging is opt-in and gate-invariant — flag off commits exactly
   // what an unjudged NAR commits, flag on only ever removes.
   'egress:invariant': [`${E2E}/14-egress-invariant.test.ts`],
+  // S3.3 profile cells (boot→golden fold→replay hash→laws per profile,
+  // concurrent isolation, federation merge-convergence) + S3.4 degradation.
+  'profile:cells': [
+    'tests/unit/cells/profile-cells.test.ts',
+    'tests/unit/faculties/degradation-bench.test.ts',
+  ],
 };
 
 const gate = process.argv[2];
