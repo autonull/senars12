@@ -243,6 +243,16 @@ export const Defs = {
       'risk-thresholds': 'separate',
       'mission-overlay': 'separate',
     } as const,
+    // Standing policies (TODO15 §1.7/S4.1): half-life decay + demote/revert
+    // thresholds with hysteresis (first values at first outcome evidence, Q5).
+    STANDING_POLICIES: {
+      'outcome-evidence-v1': {
+        halfLifeMs: 604800000,
+        demoteBelow: 0.3,
+        revertBelow: 0.1,
+        hysteresis: 0.1,
+      },
+    },
     // Oracle op table (TODO15 §1.5/C26): evidence kind, egress, budget dims per operation.
     ORACLE_OP_TABLE: {
       'lm.generateText': { evidenceKind: 'llm-prior', egress: 'network', budgetDims: ['llmCalls'] },

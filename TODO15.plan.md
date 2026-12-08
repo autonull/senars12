@@ -377,7 +377,7 @@ Instances are peers by construction. A **Book/log-slice bundle** (§1.6) is the 
 - **Exit**: 6/6 cells · degradation bench · singleton scan = 0 in runtime path.
 
 ### S4 — Couple the loop (standing = belief)
-- [ ] S4.1 Standing fold (§1.7): outcome miner over log (C8), aging half-life (C33), episode grouping, independence discount, hysteresis; law tests.
+- [x] S4.1 Standing fold ✅ (§1.7: `admit/standing.ts` — episode-grouped strongest-outcome fold over Truth.revision with ceiling×independence scaling (self-evidence = 0), log outcome miner (admission/derivation families), query-time half-life decay; repertoire `reviseStanding`/`standingAt` with demote/revert/promote thresholds + hysteresis as fold events; genome `STANDING_POLICIES`; law-style tests in `tests/unit/admit/standing.test.ts`: monotonicity, episode-once, zero-contribution, identity aliasing, replay equality).
 - [ ] S4.2 Successor producer rewired through proposal judge; curriculum generator as label producer (C20); A/B+auto-rollback as heads/knobs validation tier; autonomy dial dynamic tiering live (C18).
 - [ ] S4.3 Unified bundle+credit pipeline (dialogue/arcade/bot/self-improve → grader → labels/RLFP/reputation/schema scores).
 - [ ] S4.4 VOI clocks (§1.3 table drives); drives default-on; budgets enforced at quote stage.

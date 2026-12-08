@@ -430,6 +430,15 @@ export const ARTIFACT_STANDING_MODES = {
   "mission-overlay": "separate"
 } as const;
 
+export const STANDING_POLICIES = {
+  "outcome-evidence-v1": {
+    "halfLifeMs": 604800000,
+    "demoteBelow": 0.3,
+    "revertBelow": 0.1,
+    "hysteresis": 0.1
+  }
+} as const;
+
 export const ORACLE_OP_TABLE = {
   "lm.generateText": {
     "evidenceKind": "llm-prior",

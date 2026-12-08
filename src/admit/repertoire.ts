@@ -21,6 +21,14 @@ import { createDefaultClock } from '../kernel/env';
 import type { Term } from '../terms/kernel-terms';
 import { Truth, type TruthValue } from '../kernel/truth';
 import { computeTrustProfile } from '../kernel/trust';
+import {
+  decayStanding,
+  foldStanding,
+  standingPolicy,
+  type StandingDeps,
+  type StandingOutcome,
+  type StandingPolicyName,
+} from './standing';
 import type { Stamp } from '../kernel/types';
 
 export { ARTIFACT_KINDS, ARTIFACT_STATUSES };
@@ -53,6 +61,7 @@ export const ADMISSION_EVENTS = [
   'quarantine',
   'promote',
   'update',
+  'standing',
 ] as const;
 
 export type AdmissionEventType = (typeof ADMISSION_EVENTS)[number];
@@ -254,6 +263,13 @@ export class Repertoire {
       artifact.payloadTruth = event.metadata.payloadTruth as TruthValue;
       if (standingModeOf(artifact.kind) === 'identity') artifact.standing = artifact.payloadTruth;
       artifact.version = event.metadata.version as number;
+      artifact.modifiedAt = event.timestamp;
+      artifact.events.push(event);
+      return;
+    }
+    if (event.type === 'standing') {
+      artifact.standing = event.metadata.standing as TruthValue;
+      if (standingModeOf(artifact.kind) === 'identity') artifact.payloadTruth = artifact.standing;
       artifact.modifiedAt = event.timestamp;
       artifact.events.push(event);
       return;
@@ -516,6 +532,70 @@ export class Repertoire {
     };
     this.applyEvent(event);
     return this.artifacts.get(id)!;
+  }
+
+  /**
+   * Revise an artifact's standing from mined outcomes (S4.1): folds the
+   * outcomes into the current standing as one `standing` event, then applies
+   * the policy thresholds with hysteresis — demote below `demoteBelow`,
+   * revert (remove the admission) below `revertBelow`, promote back above
+   * `demoteBelow + hysteresis`. Protected rows never move here (governance
+   * actors only, by design). Returns the artifact, or null when absent/reverted.
+   */
+  reviseStanding(
+    id: string,
+    outcomes: readonly StandingOutcome[],
+    deps: StandingDeps,
+    policyName: StandingPolicyName = 'outcome-evidence-v1'
+  ): Artifact | null {
+    const artifact = this.artifacts.get(id);
+    if (!artifact) return null;
+    const policy = standingPolicy(policyName);
+    const next = foldStanding(artifact.standing, outcomes, id, deps);
+    if (next.f === artifact.standing.f && next.c === artifact.standing.c) return artifact;
+
+    const event: AdmissionEvent = {
+      type: 'standing',
+      artifactId: id,
+      timestamp: this.clock.now(),
+      reason: 'Outcome evidence revised standing',
+      actor: 'standing-fold',
+      previousStatus: artifact.status,
+      newStatus: artifact.status,
+      metadata: { standing: next, policy: policyName },
+    };
+    this.applyEvent(event);
+
+    const updated = this.artifacts.get(id);
+    if (!updated || updated.protected) return updated ?? null;
+    // Thresholds key on standing frequency (the success estimate revision
+    // moves); confidence only grows with evidence and decays at query time.
+    if (updated.standing.f < policy.revertBelow && updated.status !== 'retired') {
+      return this.remove(id, 'standing-fold');
+    }
+    if (updated.standing.f < policy.demoteBelow && updated.status === 'admitted') {
+      this.demote(id, `Standing f=${updated.standing.f} below demote threshold ${policy.demoteBelow}`, 'standing-fold');
+    } else if (
+      updated.standing.f > policy.demoteBelow + policy.hysteresis &&
+      updated.status === 'demoted'
+    ) {
+      this.promote(id, `Standing recovered above ${policy.demoteBelow + policy.hysteresis}`, 'standing-fold');
+    }
+    return this.artifacts.get(id) ?? null;
+  }
+
+  /** Query-time standing with half-life decay applied (fold state is never mutated). */
+  standingAt(
+    id: string,
+    asOf: number,
+    policyName: StandingPolicyName = 'outcome-evidence-v1'
+  ): TruthValue | undefined {
+    const artifact = this.artifacts.get(id);
+    if (!artifact) return undefined;
+    const policy = standingPolicy(policyName);
+    const lastStandingEvent = [...artifact.events].reverse().find((e) => e.type === 'standing');
+    const lastAt = lastStandingEvent?.timestamp ?? artifact.createdAt;
+    return decayStanding(artifact.standing, asOf, lastAt, policy);
   }
 
   /** Get artifact by ID. */

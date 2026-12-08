@@ -16,6 +16,7 @@ export * from './lifecycle';
 export * from './policies';
 export * from './projections';
 export * from './repertoire';
+export * from './standing';
 export * from './overlays';
 export * from './rungs';
 export * from './sandbox';
