@@ -49,6 +49,7 @@ export {
   type TrustedSource,
 } from './admission';
 export { computeTrustProfile, type TrustCollapse, type TrustProfile } from './trust';
+export { RevisionHistory, type RevisionedSnapshot } from './revision-history';
 export type { TruthLike } from './types';
 export {
   fromSchemaTruth,

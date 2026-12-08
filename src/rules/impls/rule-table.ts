@@ -53,8 +53,9 @@ import {
   RULE_TABLE_SCHEMA_VERSION,
   validateRuleTable,
 } from '@senars/schemas/rule-table';
-import { indexBy, maxScore, pushCapped } from '@senars/util/collections';
+import { indexBy, maxScore } from '@senars/util/collections';
 
+import { RevisionHistory } from '../../kernel/revision-history';
 import { type Term, Truth } from '../../terms';
 import type { InferenceTable, RegisteredRule, RuleFn, TruthFn } from '../types';
 import { createRulePattern } from '../types';
@@ -169,7 +170,7 @@ export class RuleTableStore {
   private readonly projection: InferenceTable;
   private readonly bodies: RuleBodies;
   /** Revisions as committed, so a revert restores rather than recomputes. */
-  private readonly history: RuleTableArtifact[] = [];
+  private readonly history: RevisionHistory<RuleTableArtifact>;
 
   constructor(bodies: RuleBodies, initial?: RuleTableArtifact) {
     this.bodies = bodies;
@@ -177,7 +178,7 @@ export class RuleTableStore {
     const { rules, entries, faults } = resolveTable(artifact, bodies);
     if (faults.length > 0) throw new RuleTableError(faults);
     this.current = { ...artifact, entries };
-    this.history = [this.current];
+    this.history = new RevisionHistory(this.current, RULE_TABLE_MAX_HISTORY);
     this.dispatch = new RuleIndex();
     for (const rule of rules) this.dispatch.register(rule);
     this.projection = {
@@ -186,8 +187,7 @@ export class RuleTableStore {
       clear: () => {
         this.dispatch.clear();
         this.current = tableArtifact([]);
-        this.history.length = 0;
-        this.history.push(this.current);
+        this.history.reset(this.current);
       },
     };
   }
@@ -311,7 +311,7 @@ export class RuleTableStore {
    * the retained revisions *are* the history.
    */
   revert(revision: number): RuleTableArtifact {
-    const target = this.history.findLast((snap) => snap.revision === revision);
+    const target = this.history.find(revision);
     if (!target) {
       throw new RuleTableError([
         {
@@ -345,7 +345,7 @@ export class RuleTableStore {
   }
 
   diff(revision: number): RuleTableDiff {
-    const from = this.history.findLast((snap) => snap.revision === revision);
+    const from = this.history.find(revision);
     if (!from) {
       throw new RuleTableError([
         {
@@ -362,7 +362,7 @@ export class RuleTableStore {
     const { rules, entries, faults } = resolveTable(next, this.bodies);
     if (faults.length > 0) throw new RuleTableError(faults);
     this.current = { ...next, entries };
-    pushCapped(this.history, this.current, RULE_TABLE_MAX_HISTORY);
+    this.history.retain(this.current);
     const rebuilt = new RuleIndex();
     for (const rule of rules) rebuilt.register(rule);
     this.dispatch = rebuilt;
