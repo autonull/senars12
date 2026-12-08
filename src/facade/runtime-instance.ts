@@ -13,6 +13,7 @@ import { createCodecRegistry, type CodecRegistry } from '../codec/Codec';
 import { ConnectionManager } from '../io/connection-manager';
 import type { MeasurementPort } from '../kernel/measurement';
 import { createTelemetryMeasurement } from '../telemetry/index';
+import { createLensRegistry, type LensRegistry } from './lens-registry';
 import { createFacultyRegistry, type FacultyRegistry } from '../faculties/specs';
 import { createGateRegistry, type GateRegistry } from '../governance/gates/GateRegistry';
 import { createEnv, type Env, type TimestampMs } from '../kernel/env';
@@ -39,6 +40,8 @@ export interface RuntimeInstance {
   readonly connections: ConnectionManager;
   /** Instance measurement plane (C57): gates record here; probes are per-instance. */
   readonly measurement: MeasurementPort;
+  /** Instance named log filters (C48): lenses for auditor/UI views over the log. */
+  readonly lenses: LensRegistry;
 }
 
 export interface RuntimeInstanceOptions {
@@ -58,6 +61,7 @@ export interface RuntimeInstanceOptions {
   commands?: CommandRegistry;
   connections?: ConnectionManager;
   measurement?: MeasurementPort;
+  lenses?: LensRegistry;
 }
 
 /** Assemble one isolated runtime instance from factories (or injected parts). */
@@ -85,5 +89,6 @@ export function createRuntimeInstance(options: RuntimeInstanceOptions = {}): Run
     commands: options.commands ?? new CommandRegistry(),
     connections: options.connections ?? new ConnectionManager(),
     measurement,
+    lenses: options.lenses ?? createLensRegistry(),
   };
 }

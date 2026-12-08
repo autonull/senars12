@@ -18,7 +18,7 @@ export const sections: HelpSection[] = [
   {
     title: 'Options',
     lines: [
-      '-p, --profile <kind>    Profile: logic | coprocessor | agent | device (default: agent)',
+      '-p, --profile <kind>    Profile: logic | coprocessor | agent | device | auditor (default: agent)',
       '--web-ui                Enable Web UI',
       '--port <number>         Web UI port (default: 8765)',
       '--auto                  Enable autonomous mode (continuous NAR cycles with safety boundary)',

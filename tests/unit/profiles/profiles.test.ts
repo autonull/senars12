@@ -16,7 +16,7 @@ import {
  */
 describe('builtin profiles', () => {
   it('carries the four builtin artifacts with their data', () => {
-    expect(listProfiles().map((p) => p.id)).toEqual(['logic', 'coprocessor', 'agent', 'device']);
+    expect(listProfiles().map((p) => p.id)).toEqual(['logic', 'coprocessor', 'agent', 'device', 'auditor']);
     expect(getProfile('device')?.faculties).toEqual(['inference', 'grounding']);
     expect(getProfile('device')?.requiresLM).toBe(false);
     expect(getProfile('agent')?.requiresLM).toBe(true);

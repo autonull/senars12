@@ -13,7 +13,7 @@ import type { ILMService } from '../lm/interfaces';
 import { unique } from '../util/collections';
 
 /** Builtin profile ids. */
-export const PROFILE_KINDS = ['logic', 'coprocessor', 'agent', 'device'] as const;
+export const PROFILE_KINDS = ['logic', 'coprocessor', 'agent', 'device', 'auditor'] as const;
 
 export type ProfileKind = (typeof PROFILE_KINDS)[number];
 
@@ -102,6 +102,18 @@ export const BUILTIN_PROFILES: Record<ProfileKind, ProfileArtifact> = {
       enableLearning: true,
       autonomyLevel: 'supervised',
     },
+  },
+  auditor: {
+    id: 'auditor',
+    name: 'Auditor',
+    description:
+      'Read-oriented inspection profile: evaluation/governance faculties over log lenses (Deck successor, C48).',
+    requiresLM: false,
+    faculties: ['evaluation', 'governance', 'revision'],
+    oracles: [],
+    artifacts: ['verification'],
+    budget: { maxDepth: 20, truthThreshold: 0.5 },
+    lenses: ['all', 'proposals', 'derivations'],
   },
   device: {
     id: 'device',
