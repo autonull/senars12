@@ -25,6 +25,7 @@ import type { BudgetEventMap } from './budget-events';
 import { announceBudgetTrace } from './budget-otel';
 import {
   ALL_RESOURCES,
+  budgetLimit,
   BUDGET_RESOURCES,
   type BudgetLimits,
   type BudgetResource,
@@ -47,21 +48,6 @@ export { zeroConsumed };
 export const snapshotBudget = <T extends ReasoningBudget>(budget: T): T => ({
   ...budget,
   consumed: { ...budget.consumed },
-});
-
-/**
- * The same ceilings over unspent consumption — the counters at zero and no
- * termination reason, which is what "a fresh spend account for these limits"
- * means. The gate's per-scope cache and the scope table both wanted exactly
- * that and each spelled it out, so neither was obliged to remember the *reason*
- * half: a scope could inherit the base's reason and fail closed on a budget it
- * had never spent. `ceiling` overrides the one limit a scope spends in.
- */
-export const freshBudget = <T extends ReasoningBudget>(budget: T, ceiling?: Partial<T>): T => ({
-  ...budget,
-  ...ceiling,
-  consumed: zeroConsumed(),
-  terminationReason: undefined,
 });
 
 /** The remaining-cycles view the bag and the tick pipeline both consume. */
@@ -186,10 +172,6 @@ export const budgetLimitsOf = (budget: ReasoningBudget): BudgetLimits => ({
   maxMemoryOps: budget.maxMemoryOps,
   maxLMCalls: budget.maxLMCalls,
 });
-
-/** One dimension's ceiling. */
-export const budgetLimit = (budget: ReasoningBudget, resource: BudgetResource): number =>
-  budget[BUDGET_RESOURCES[resource].total];
 
 /** Unconsumed capacity in one dimension; negative once a charge over-spent it. */
 export const budgetRemaining = (budget: ReasoningBudget, resource: BudgetResource): number =>

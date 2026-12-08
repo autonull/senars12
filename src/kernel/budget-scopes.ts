@@ -28,7 +28,7 @@ import {
   type BudgetLimits,
   type BudgetResource,
   freshBudget,
-} from '../budget/index';
+} from '../budget/budget-resources';
 import type { BudgetScopeId, ReasoningBudget } from '../schemas/reasoning-budget';
 import { BUDGET_SCOPE_IDS } from '../schemas/reasoning-budget';
 

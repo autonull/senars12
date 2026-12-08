@@ -15,6 +15,7 @@
  * `llmCalls`.
  */
 import type { ReasoningBudget, TerminationReason } from '../schemas/index';
+import { zeroConsumed } from '../schemas/reasoning-budget';
 
 export type { TerminationReason };
 
@@ -51,3 +52,20 @@ export const traceDimensions = <S>(
   read: (source: S, resource: BudgetResource) => number
 ): Record<string, number> =>
   Object.fromEntries(ALL_RESOURCES.map((r) => [BUDGET_RESOURCES[r].trace, read(source, r)]));
+
+/**
+ * The same ceilings over unspent consumption — the counters at zero and no
+ * termination reason. `ceiling` overrides the one limit a scope spends in.
+ * Lives with the table (not the accounting) so kernel scope machinery reads
+ * the leaf module only (TODO15 §1.1 budget port).
+ */
+export const freshBudget = <T extends ReasoningBudget>(budget: T, ceiling?: Partial<T>): T => ({
+  ...budget,
+  ...ceiling,
+  consumed: zeroConsumed(),
+  terminationReason: undefined,
+});
+
+/** One dimension's ceiling, read through the table's ceiling key. */
+export const budgetLimit = (budget: ReasoningBudget, resource: BudgetResource): number =>
+  budget[BUDGET_RESOURCES[resource].total];
