@@ -15,6 +15,7 @@ import { SenarsError } from '@senars/errors/senars-error';
 import type { Clock } from './env';
 import { createDefaultClock } from './env';
 import type { EvidenceRef, TimestampMs, UUID } from './types';
+import type { Stamp as PublicStamp } from '@senars/terms/impls/Stamp';
 
 export type { EvidenceRef, TimestampMs } from './types';
 
@@ -372,4 +373,37 @@ export function reconstructStampsFromLog(
   }
 
   return store;
+}
+
+/**
+ * Trust values for public-Term stamp sources (the twin stamp world's `Source`
+ * vocabulary), for boundaries that adapt public stamps at the admission edge.
+ * Mirrors the nearest `SOURCE_QUALITY_CONFIDENCE` kinds: INPUT≈PRIMARY,
+ * LM≈LLM_PRIOR, EXTERNAL_MCP≈PEER_AGENT, DERIVED≈GENERAL; CONSTITUTION (the
+ * genome's own axioms) sits above PRIMARY.
+ */
+export const PUBLIC_SOURCE_TRUST: Readonly<Record<string, number>> = {
+  INPUT: 0.9,
+  DERIVED: 0.55,
+  CONSTITUTION: 0.95,
+  LM: 0.5,
+  EXTERNAL_MCP: 0.6,
+};
+
+/**
+ * Adapt a public-Term stamp to a kernel stamp at a composition boundary:
+ * the stamp's own source becomes its evidence kind and every recorded
+ * ancestor contributes a `DERIVED` ref, so the stage-3 trust floor sees the
+ * weakest link rather than the claim's own say-so. Direct parents are not
+ * recoverable from the ancestor set, so the adapted stamp is a root carrying
+ * the full lineage as evidence (height 0 — boundary-local identity, never a
+ * federation wire stamp).
+ */
+export function kernelStampFromPublicStamp(stamp: PublicStamp): Stamp {
+  return createRootStamp({
+    evidenceRefs: [
+      { kind: stamp.source, originId: stamp.id },
+      ...stamp.derivations.map((id) => ({ kind: 'DERIVED', originId: id })),
+    ],
+  });
 }

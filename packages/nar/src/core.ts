@@ -370,8 +370,10 @@ export class NAR extends BaseComponent {
         resolves: (narsese) => this.resolves(narsese),
         record: (event) => this.recordProposal(event),
         // S2c production binding: stage-2 budget quote/reserve through the
-        // NAR's budget gate. Stage-3 stamp binding stays opt-in: task stamps
-        // are the public-Term twin (no evidenceRefs) until stamp worlds unify.
+        // NAR's budget gate. Stage-3 trust floor stays unbound here: content
+        // proposals adapt cleanly (producer-side), but the rule row requires
+        // shadow evidence no producer mints yet — binding now would refuse
+        // every learned rule. Bind when shadow stamps exist (S4.2 tier).
         budgetPort: this.budgetGate,
         // A10: a rule proposal that clears the lifecycle becomes a table entry at
         // the revision the committing event stated. The table rebuilds the

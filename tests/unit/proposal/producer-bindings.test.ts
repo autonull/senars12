@@ -4,14 +4,19 @@ import { StreamReasoner } from '@senars/stream/reasoner';
 import { createGateRegistry } from '@senars/governance/gates/GateRegistry';
 import { KernelBudgetGate } from '@senars/governance/gates/KernelBudgetGate';
 import type { CognitiveEvent } from '@senars/schemas/cognitive-events';
+import { PUBLIC_SOURCE_TRUST } from '@senars/kernel/stamp';
+import { Stamp } from '@senars/terms/impls/Stamp';
+import { TermBuilder } from '@senars/terms/impls/factory';
+import { Truth } from '@senars/terms/impls/Truth';
+import { createTask } from '@senars/types';
 import { PROPOSAL_SCHEMA_VERSION, type RuleProposal } from '@senars/schemas/proposal';
 
 /**
  * S2c production bindings: the NAR composition root binds its budget gate
  * into the LM producer, so stage-2 quote/reserve is live on the production
  * path — an exhausted budget refuses at the quote (recorded), never silently.
- * (Stamp-port binding stays opt-in: task stamps are the public-Term twin
- * without evidenceRefs until stamp worlds unify.)
+ * The stage-3 trust floor binds the same way over kernel stamps adapted
+ * from task stamps at the producer boundary (kernelStampFromPublicStamp).
  */
 const ruleProposal = (overrides: Partial<RuleProposal> = {}): RuleProposal => ({
   proposalId: 'rp-bind',
@@ -84,5 +89,50 @@ describe('producer budget binding', () => {
     producer.takeDerived();
     expect(admitted).toEqual(['rp-bind']);
     expect(gate.getBudget().consumed.cycles).toBeGreaterThan(0);
+  });
+});
+
+describe('producer trust binding', () => {
+  it('carries adapted stampRefs and admits through the trust floor', () => {
+    const events: CognitiveEvent[] = [];
+    const pub = Stamp.derive([Stamp.createInput('root-9')], 'DERIVED')!;
+    const task = createTask(TermBuilder.atom('cat'), 'belief', Truth.create(0.8, 0.9), undefined, {
+      stamp: pub,
+    });
+    const producer = new LMProposalProducer(
+      { takeDerived: () => [task] } as never,
+      {} as never,
+      {
+        record: (e) => events.push(e),
+        trustTable: PUBLIC_SOURCE_TRUST,
+        resolves: () => true,
+      }
+    );
+    expect(producer.takeDerived()).toEqual([task]);
+    expect(producer.lifecycleStats().admitted).toBe(1);
+    const refused = events.find(
+      (e) => e.type === 'proposal.rejected' && e.payload.reason === 'trust-floor'
+    );
+    expect(refused).toBeUndefined();
+  });
+
+  it('rule proposals refuse at the trust floor until they carry shadow evidence', () => {
+    // The rule row requires the `shadow` kind; a stamp-less rule proposal
+    // offers none, so a bound boundary refuses fail-closed (S2c disposition).
+    // This is why nar/core does not bind the table yet (S4.2 shadow tier).
+    const events: CognitiveEvent[] = [];
+    const admitted: string[] = [];
+    const producer = new LMProposalProducer(new StreamReasoner({ gates: createGateRegistry() }), {} as never, {
+      record: (e) => events.push(e),
+      trustTable: PUBLIC_SOURCE_TRUST,
+      admitRule: {
+        admit: (_d, at) => admitted.push(at.proposalId),
+      },
+    });
+    producer.submitRule(ruleProposal());
+    producer.takeDerived();
+    expect(admitted).toEqual([]);
+    const rejection = events.find((e) => e.type === 'proposal.rejected');
+    expect(rejection?.type === 'proposal.rejected' && rejection.payload.reason).toBe('trust-floor');
   });
 });

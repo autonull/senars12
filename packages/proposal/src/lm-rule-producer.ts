@@ -36,6 +36,7 @@ import type { RuleDeclaration } from '@senars/schemas/rule-table';
 import { SerialQueue } from '@senars/util/async';
 import { SenarsError } from '@senars/errors/senars-error';
 import type { BudgetGatePort } from '@senars/kernel/control-budgets';
+import { kernelStampFromPublicStamp, StampStore } from '@senars/kernel/stamp';
 import { createDerivedTask } from '@senars/reason/inference-utils';
 import type {
   ModelRuleWork,
@@ -84,11 +85,10 @@ export interface LMProposalProducerOptions {
   budgetPort?: BudgetGatePort;
   /**
    * Evidence-kind trust table binding the stage-3 trust floor at the taken
-   * boundary (S2c production binding). Blocked on stamp-world unification:
-   * task stamps are the public-Term twin (no evidenceRefs), so binding this
-   * today would refuse every content proposal as unresolvable. Kept opt-in
-   * for boundaries that mint kernel stamps; composition roots must not pass
-   * it until run through proposed stamps carry kernel lineage.
+   * boundary (S2c production binding). When set, each settled task's public
+   * stamp is adapted to a kernel stamp (`kernelStampFromPublicStamp`) and
+   * carried by reference in `stampRefs`; the floor then judges the adapted
+   * lineage. Absent ⇒ pre-S2c path (no trust stage).
    */
   trustTable?: Readonly<Record<string, number>>;
 }
@@ -104,6 +104,9 @@ export class LMProposalProducer implements ModelRuleWorkSink {
   private readonly resolves: (term: string) => boolean;
   private readonly cyclesPerProposal: number;
   private readonly admitRule?: RuleAdmission;
+  private readonly trustTable?: Readonly<Record<string, number>>;
+  /** Kernel stamps adapted from settled tasks' public stamps, by kernel id. */
+  private readonly stamps = new StampStore();
   /**
    * The premises each derived task read, in the order {@link applyWork} produced
    * them. `StreamReasoner.takeDerived` drains in the same order, so this pairs
@@ -128,6 +131,7 @@ export class LMProposalProducer implements ModelRuleWorkSink {
     this.resolves = options.resolves ?? (() => true);
     this.cyclesPerProposal = options.cyclesPerProposal ?? 1;
     this.admitRule = options.admitRule;
+    this.trustTable = options.trustTable;
     this.lifecycle = new ProposalLifecycle(undefined, options.record, { budget: options.budgetPort });
   }
 
@@ -192,7 +196,12 @@ export class LMProposalProducer implements ModelRuleWorkSink {
       const proposal = this.proposalOf(task, references[at] ?? []);
       if (this.lifecycle.submit(proposal)) landed.set(proposal.proposalId, task);
     }
-    const verdicts = this.lifecycle.admit({ resolves: this.resolves });
+    const verdicts = this.lifecycle.admit({
+      resolves: this.resolves,
+      ...(this.trustTable
+        ? { resolveStamp: (id: string) => this.stamps.get(id), trustTable: this.trustTable }
+        : {}),
+    });
     const tasks: Task[] = [];
     for (const verdict of verdicts) {
       // A pending-cosign verdict is held, not applied: nothing reaches state
@@ -231,6 +240,8 @@ export class LMProposalProducer implements ModelRuleWorkSink {
   }
 
   private proposalOf(task: Task, references: readonly string[]): ContentProposal {
+    const kernelStamp = kernelStampFromPublicStamp(task.stamp);
+    this.stamps.add(kernelStamp);
     return {
       proposalId: `prop-${task.stamp.id}`,
       schemaVersion: PROPOSAL_SCHEMA_VERSION,
@@ -246,6 +257,7 @@ export class LMProposalProducer implements ModelRuleWorkSink {
         truth: task.truth ? { frequency: task.truth.f, confidence: task.truth.c } : undefined,
       },
       references: [...references],
+      stampRefs: [kernelStamp.id],
     };
   }
 

@@ -1,7 +1,7 @@
 {
   "generatedBy": "scripts/capability-inventory.ts — DO NOT EDIT (regenerate: pnpm capability:inventory --out docs/capability-inventory.json)",
   "sourceFiles": 1247,
-  "exportedSymbols": 6226,
+  "exportedSymbols": 6228,
   "faculties": [
     "grounding",
     "inference",
@@ -248,6 +248,7 @@
     "packages/kernel/src/source-reputation.ts -> @senars/util/numeric",
     "packages/kernel/src/source-reputation.ts -> zod",
     "packages/kernel/src/stamp.ts -> @senars/errors/senars-error",
+    "packages/kernel/src/stamp.ts -> @senars/terms/impls/Stamp",
     "packages/kernel/src/stamp.ts -> crypto",
     "packages/kernel/src/step.ts -> @senars/terms/kernel-terms/intern",
     "packages/kernel/src/thread-scope.ts -> @senars/util/collections",
