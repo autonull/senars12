@@ -21,6 +21,7 @@ import { generateGateSchemas } from './schemas/gates';
 import { generateGovernanceSchemas } from './schemas/governance';
 import { generateKernelSchemas } from './schemas/kernel';
 import { generateOracleSchemas } from './schemas/oracle';
+import { generateProjectionSchemas } from './schemas/projection';
 import { generateRuleSchemas } from './schemas/rules';
 import { generateUnionSchemas } from './schemas/unions';
 
@@ -60,6 +61,7 @@ function generate(): string {
   lines.push(...generateCognitiveEventSchemas());
   lines.push(...generateNarEventSchemas());
   lines.push(...generateProposalEventSchemas());
+  lines.push(...generateProjectionSchemas());
   lines.push(...generateBudgetSchemas());
   lines.push(...generateUnionSchemas());
 

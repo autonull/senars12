@@ -430,6 +430,341 @@ export const ARTIFACT_STANDING_MODES = {
   "mission-overlay": "separate"
 } as const;
 
+export const PROJECTION_SPECS = {
+  "nal_inheritance_to_implication": {
+    "from": "nal",
+    "to": "axiomatic",
+    "conditionAST": {
+      "kind": "term-op",
+      "op": "INHERITANCE"
+    },
+    "truthParams": {
+      "ceiling": 0.95
+    },
+    "certificateRequired": true,
+    "fragment": "axiomatic",
+    "version": 1,
+    "handler": "nal_inheritance_to_implication"
+  },
+  "nal_similarity_to_equivalence": {
+    "from": "nal",
+    "to": "axiomatic",
+    "conditionAST": {
+      "kind": "term-op",
+      "op": "SIMILARITY"
+    },
+    "truthParams": {
+      "ceiling": 0.95
+    },
+    "certificateRequired": true,
+    "fragment": "axiomatic",
+    "version": 1,
+    "handler": "nal_similarity_to_equivalence"
+  },
+  "nal_conjunction_to_and": {
+    "from": "nal",
+    "to": "axiomatic",
+    "conditionAST": {
+      "kind": "term-op",
+      "op": "CONJUNCTION"
+    },
+    "truthParams": {
+      "ceiling": 0.9
+    },
+    "certificateRequired": true,
+    "fragment": "axiomatic",
+    "version": 1,
+    "handler": "nal_conjunction_to_and"
+  },
+  "ax_implication_to_inheritance": {
+    "from": "axiomatic",
+    "to": "nal",
+    "conditionAST": {
+      "kind": "formula",
+      "connective": "IMPLIES",
+      "atoms": true
+    },
+    "truthParams": {
+      "ceiling": 0.85
+    },
+    "fragment": "nal",
+    "version": 1,
+    "handler": "ax_implication_to_inheritance"
+  },
+  "ax_equivalence_to_similarity": {
+    "from": "axiomatic",
+    "to": "nal",
+    "conditionAST": {
+      "kind": "formula",
+      "connective": "IFF",
+      "atoms": true
+    },
+    "truthParams": {
+      "ceiling": 0.85
+    },
+    "fragment": "nal",
+    "version": 1,
+    "handler": "ax_equivalence_to_similarity"
+  },
+  "nal_truth_to_fuzzy": {
+    "from": "nal",
+    "to": "fuzzy",
+    "conditionAST": {
+      "kind": "always"
+    },
+    "truthParams": {
+      "ceiling": 0.8,
+      "truthMap": {
+        "scale": 1,
+        "shift": 0
+      }
+    },
+    "fragment": "fuzzy",
+    "version": 1,
+    "handler": "nal_truth_to_fuzzy"
+  },
+  "proj-deduction": {
+    "from": "nal",
+    "to": "nal",
+    "conditionAST": {
+      "kind": "arity",
+      "count": 2
+    },
+    "truthParams": {
+      "ceiling": 1,
+      "fnName": "deduction"
+    },
+    "fragment": "nal",
+    "version": 1,
+    "conclusionTemplate": "B"
+  },
+  "proj-induction": {
+    "from": "nal",
+    "to": "nal",
+    "conditionAST": {
+      "kind": "arity",
+      "count": 2
+    },
+    "truthParams": {
+      "ceiling": 1,
+      "fnName": "induction"
+    },
+    "fragment": "nal",
+    "version": 1,
+    "conclusionTemplate": "A"
+  },
+  "proj-abduction": {
+    "from": "nal",
+    "to": "nal",
+    "conditionAST": {
+      "kind": "arity",
+      "count": 2
+    },
+    "truthParams": {
+      "ceiling": 1,
+      "fnName": "abduction"
+    },
+    "fragment": "nal",
+    "version": 1,
+    "conclusionTemplate": "A"
+  },
+  "proj-revision": {
+    "from": "nal",
+    "to": "nal",
+    "conditionAST": {
+      "kind": "arity",
+      "count": 2
+    },
+    "truthParams": {
+      "ceiling": 1,
+      "fnName": "revision"
+    },
+    "fragment": "nal",
+    "version": 1,
+    "conclusionTemplate": "(A & B)"
+  },
+  "proj-comparison": {
+    "from": "nal",
+    "to": "nal",
+    "conditionAST": {
+      "kind": "arity",
+      "count": 2
+    },
+    "truthParams": {
+      "ceiling": 1,
+      "fnName": "comparison"
+    },
+    "fragment": "nal",
+    "version": 1,
+    "conclusionTemplate": "(A <=> B)"
+  },
+  "proj-analogy": {
+    "from": "nal",
+    "to": "nal",
+    "conditionAST": {
+      "kind": "arity",
+      "count": 2
+    },
+    "truthParams": {
+      "ceiling": 1,
+      "fnName": "analogy"
+    },
+    "fragment": "nal",
+    "version": 1,
+    "conclusionTemplate": "(A <=> B)"
+  },
+  "proj-resemblance": {
+    "from": "nal",
+    "to": "nal",
+    "conditionAST": {
+      "kind": "arity",
+      "count": 2
+    },
+    "truthParams": {
+      "ceiling": 1,
+      "fnName": "resemblance"
+    },
+    "fragment": "nal",
+    "version": 1,
+    "conclusionTemplate": "(A <=> B)"
+  },
+  "proj-contraposition": {
+    "from": "nal",
+    "to": "nal",
+    "conditionAST": {
+      "kind": "arity",
+      "count": 2
+    },
+    "truthParams": {
+      "ceiling": 1,
+      "fnName": "contraposition"
+    },
+    "fragment": "nal",
+    "version": 1,
+    "conclusionTemplate": "(~B ==> ~A)"
+  },
+  "proj-intersection": {
+    "from": "nal",
+    "to": "nal",
+    "conditionAST": {
+      "kind": "arity",
+      "count": 2
+    },
+    "truthParams": {
+      "ceiling": 1,
+      "fnName": "intersection"
+    },
+    "fragment": "nal",
+    "version": 1,
+    "conclusionTemplate": "(A & B)"
+  },
+  "proj-union": {
+    "from": "nal",
+    "to": "nal",
+    "conditionAST": {
+      "kind": "arity",
+      "count": 2
+    },
+    "truthParams": {
+      "ceiling": 1,
+      "fnName": "union"
+    },
+    "fragment": "nal",
+    "version": 1,
+    "conclusionTemplate": "(A | B)"
+  },
+  "proj-negation": {
+    "from": "nal",
+    "to": "nal",
+    "conditionAST": {
+      "kind": "arity",
+      "count": 1
+    },
+    "truthParams": {
+      "ceiling": 1,
+      "fnName": "negation"
+    },
+    "fragment": "nal",
+    "version": 1,
+    "conclusionTemplate": "~A"
+  },
+  "proj-conversion": {
+    "from": "nal",
+    "to": "nal",
+    "conditionAST": {
+      "kind": "arity",
+      "count": 1
+    },
+    "truthParams": {
+      "ceiling": 1,
+      "fnName": "conversion"
+    },
+    "fragment": "nal",
+    "version": 1,
+    "conclusionTemplate": "(A ==> A)"
+  },
+  "proj-structural-deduction": {
+    "from": "nal",
+    "to": "nal",
+    "conditionAST": {
+      "kind": "arity",
+      "count": 1
+    },
+    "truthParams": {
+      "ceiling": 1,
+      "fnName": "structuralDeduction"
+    },
+    "fragment": "nal",
+    "version": 1,
+    "conclusionTemplate": "(A ==> B)"
+  },
+  "proj-structural-reduction": {
+    "from": "nal",
+    "to": "nal",
+    "conditionAST": {
+      "kind": "arity",
+      "count": 1
+    },
+    "truthParams": {
+      "ceiling": 1,
+      "fnName": "structuralReduction"
+    },
+    "fragment": "nal",
+    "version": 1,
+    "conclusionTemplate": "(A ==> B)"
+  },
+  "proj-reinforce": {
+    "from": "nal",
+    "to": "nal",
+    "conditionAST": {
+      "kind": "arity",
+      "count": 1
+    },
+    "truthParams": {
+      "ceiling": 1,
+      "fnName": "reinforce"
+    },
+    "fragment": "nal",
+    "version": 1,
+    "conclusionTemplate": "A"
+  },
+  "proj-contradict": {
+    "from": "nal",
+    "to": "nal",
+    "conditionAST": {
+      "kind": "arity",
+      "count": 1
+    },
+    "truthParams": {
+      "ceiling": 1,
+      "fnName": "contradict"
+    },
+    "fragment": "nal",
+    "version": 1,
+    "conclusionTemplate": "A"
+  }
+} as const;
+
 export const AMBIGUITY_SEVERITY = {
   "parse": "high",
   "intent": "high",
@@ -2226,6 +2561,39 @@ export const ProposalAdmittedEventSchema = CognitiveEventBaseSchema.extend({
     producer: z.string().optional(),
   }),
 });
+
+// --- Projection specs ---
+export const ProjectionConditionSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("always") }),
+  z.object({ kind: z.literal("term-op"), op: nonEmpty() }),
+  z.object({ kind: z.literal("formula"), connective: nonEmpty(), atoms: z.boolean() }),
+  z.object({ kind: z.literal("arity"), count: z.union([z.literal(1), z.literal(2)]) }),
+]);
+export type ProjectionCondition = z.infer<typeof ProjectionConditionSchema>;
+
+export const ProjectionTruthParamsSchema = z.object({
+  ceiling: unitInterval(),
+  fnName: nonEmpty().optional(),
+  tableRef: nonEmpty().optional(),
+  truthMap: z.object({ scale: z.number(), shift: z.number() }).optional(),
+});
+export type ProjectionTruthParams = z.infer<typeof ProjectionTruthParamsSchema>;
+
+export const ProjectionSpecSchema = z.object({
+  from: nonEmpty(),
+  to: nonEmpty(),
+  conditionAST: ProjectionConditionSchema,
+  truthParams: ProjectionTruthParamsSchema,
+  certificateRequired: z.boolean().optional(),
+  fragment: nonEmpty(),
+  version: positiveInt(),
+  digest: z.string().optional(),
+  handler: nonEmpty().optional(),
+  conclusionTemplate: nonEmpty().optional(),
+});
+export type ProjectionSpec = z.infer<typeof ProjectionSpecSchema>;
+
+export const PROJECTION_SPEC_IDS = Object.keys(PROJECTION_SPECS) as string[];
 
 // --- Reasoning budget (before BudgetGate) ---
 export const ConsumedBudgetSchema = z.object({

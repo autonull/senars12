@@ -6,6 +6,7 @@ import { verifyDerivationDeterminism } from './derivation-determinism';
 import { verifyGateFailClosed } from './gate-fail-closed';
 import { verifyInductionAbductionBounds } from './induction-abduction-bounds';
 import { verifyNegationInvolution } from './negation-laws';
+import { verifyProjectionNoLaundering, type ProjectionRecord } from './projection-no-laundering';
 import { verifyRevisionAssociativity, verifyRevisionCommutativity } from './revision-laws';
 import { verifyStampCausality } from './stamp-causality';
 import { criticalLawsPass, summarizeLawResults } from './summary';
@@ -17,7 +18,7 @@ import type { LawResult } from './types';
 /** Verify all laws against a set of derivations. */
 export function verifyAllLaws(
   records: DerivationRecord[],
-  options: { sampleSize?: number } = {}
+  options: { sampleSize?: number; projectionRecords?: readonly ProjectionRecord[] } = {}
 ): LawResult[] {
   const results: LawResult[] = [];
   const sample = records.slice(0, options.sampleSize ?? 1000);
@@ -60,6 +61,11 @@ export function verifyAllLaws(
 
   // Law 13: Term Identity
   results.push(verifyTermIdentity(sample));
+
+  // K9: Projection No-Laundering (only over recorded projection applications)
+  if (options.projectionRecords) {
+    results.push(verifyProjectionNoLaundering(options.projectionRecords));
+  }
 
   return results;
 }

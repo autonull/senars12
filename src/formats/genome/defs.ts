@@ -243,6 +243,106 @@ export const Defs = {
       'risk-thresholds': 'separate',
       'mission-overlay': 'separate',
     } as const,
+    // Projection specs (TODO15 §1.4/S2e): declarative admission rules replacing
+    // both closure engines. Cross-logic specs carry a handler id (structural
+    // transform code, digest-pinned at load); term specs are fnName-driven
+    // against the transcribed verifier table with conclusion templates.
+    PROJECTION_SPECS: {
+      nal_inheritance_to_implication: {
+        from: 'nal', to: 'axiomatic', conditionAST: { kind: 'term-op', op: 'INHERITANCE' },
+        truthParams: { ceiling: 0.95 }, certificateRequired: true, fragment: 'axiomatic', version: 1,
+        handler: 'nal_inheritance_to_implication',
+      },
+      nal_similarity_to_equivalence: {
+        from: 'nal', to: 'axiomatic', conditionAST: { kind: 'term-op', op: 'SIMILARITY' },
+        truthParams: { ceiling: 0.95 }, certificateRequired: true, fragment: 'axiomatic', version: 1,
+        handler: 'nal_similarity_to_equivalence',
+      },
+      nal_conjunction_to_and: {
+        from: 'nal', to: 'axiomatic', conditionAST: { kind: 'term-op', op: 'CONJUNCTION' },
+        truthParams: { ceiling: 0.9 }, certificateRequired: true, fragment: 'axiomatic', version: 1,
+        handler: 'nal_conjunction_to_and',
+      },
+      ax_implication_to_inheritance: {
+        from: 'axiomatic', to: 'nal', conditionAST: { kind: 'formula', connective: 'IMPLIES', atoms: true },
+        truthParams: { ceiling: 0.85 }, fragment: 'nal', version: 1,
+        handler: 'ax_implication_to_inheritance',
+      },
+      ax_equivalence_to_similarity: {
+        from: 'axiomatic', to: 'nal', conditionAST: { kind: 'formula', connective: 'IFF', atoms: true },
+        truthParams: { ceiling: 0.85 }, fragment: 'nal', version: 1,
+        handler: 'ax_equivalence_to_similarity',
+      },
+      nal_truth_to_fuzzy: {
+        from: 'nal', to: 'fuzzy', conditionAST: { kind: 'always' },
+        truthParams: { ceiling: 0.8, truthMap: { scale: 1, shift: 0 } }, fragment: 'fuzzy', version: 1,
+        handler: 'nal_truth_to_fuzzy',
+      },
+      'proj-deduction': {
+        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 2 },
+        truthParams: { ceiling: 1, fnName: 'deduction' }, fragment: 'nal', version: 1, conclusionTemplate: 'B',
+      },
+      'proj-induction': {
+        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 2 },
+        truthParams: { ceiling: 1, fnName: 'induction' }, fragment: 'nal', version: 1, conclusionTemplate: 'A',
+      },
+      'proj-abduction': {
+        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 2 },
+        truthParams: { ceiling: 1, fnName: 'abduction' }, fragment: 'nal', version: 1, conclusionTemplate: 'A',
+      },
+      'proj-revision': {
+        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 2 },
+        truthParams: { ceiling: 1, fnName: 'revision' }, fragment: 'nal', version: 1, conclusionTemplate: '(A & B)',
+      },
+      'proj-comparison': {
+        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 2 },
+        truthParams: { ceiling: 1, fnName: 'comparison' }, fragment: 'nal', version: 1, conclusionTemplate: '(A <=> B)',
+      },
+      'proj-analogy': {
+        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 2 },
+        truthParams: { ceiling: 1, fnName: 'analogy' }, fragment: 'nal', version: 1, conclusionTemplate: '(A <=> B)',
+      },
+      'proj-resemblance': {
+        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 2 },
+        truthParams: { ceiling: 1, fnName: 'resemblance' }, fragment: 'nal', version: 1, conclusionTemplate: '(A <=> B)',
+      },
+      'proj-contraposition': {
+        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 2 },
+        truthParams: { ceiling: 1, fnName: 'contraposition' }, fragment: 'nal', version: 1, conclusionTemplate: '(~B ==> ~A)',
+      },
+      'proj-intersection': {
+        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 2 },
+        truthParams: { ceiling: 1, fnName: 'intersection' }, fragment: 'nal', version: 1, conclusionTemplate: '(A & B)',
+      },
+      'proj-union': {
+        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 2 },
+        truthParams: { ceiling: 1, fnName: 'union' }, fragment: 'nal', version: 1, conclusionTemplate: '(A | B)',
+      },
+      'proj-negation': {
+        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 1 },
+        truthParams: { ceiling: 1, fnName: 'negation' }, fragment: 'nal', version: 1, conclusionTemplate: '~A',
+      },
+      'proj-conversion': {
+        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 1 },
+        truthParams: { ceiling: 1, fnName: 'conversion' }, fragment: 'nal', version: 1, conclusionTemplate: '(A ==> A)',
+      },
+      'proj-structural-deduction': {
+        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 1 },
+        truthParams: { ceiling: 1, fnName: 'structuralDeduction' }, fragment: 'nal', version: 1, conclusionTemplate: '(A ==> B)',
+      },
+      'proj-structural-reduction': {
+        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 1 },
+        truthParams: { ceiling: 1, fnName: 'structuralReduction' }, fragment: 'nal', version: 1, conclusionTemplate: '(A ==> B)',
+      },
+      'proj-reinforce': {
+        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 1 },
+        truthParams: { ceiling: 1, fnName: 'reinforce' }, fragment: 'nal', version: 1, conclusionTemplate: 'A',
+      },
+      'proj-contradict': {
+        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 1 },
+        truthParams: { ceiling: 1, fnName: 'contradict' }, fragment: 'nal', version: 1, conclusionTemplate: 'A',
+      },
+    },
     AMBIGUITY_SEVERITY: {
       parse: 'high',
       intent: 'high',
