@@ -6,6 +6,7 @@
  */
 
 import { existsSync, statSync } from 'node:fs';
+import net from 'node:net';
 import {
   type Browser,
   type BrowserContext,
@@ -148,7 +149,7 @@ export class TourController {
   }
 
   private async startUIServer(): Promise<void> {
-    const targetPort = this.options.uiPort ?? 5173;
+    const targetPort = this.options.uiPort && this.options.uiPort > 0 ? this.options.uiPort : 5173;
 
     // Check if server is already running on the target port (reuseExistingServer pattern)
     if (this.options.reuseExistingServer) {
@@ -177,9 +178,7 @@ export class TourController {
 
   private async checkPortInUse(port: number): Promise<boolean> {
     return new Promise((resolve) => {
-      const net = require('node:net');
-      const tester = net
-        .createServer()
+      const tester = net.createServer()
         .once('error', () => resolve(true))
         .once('listening', () => {
           tester.once('close', () => resolve(false)).close();
