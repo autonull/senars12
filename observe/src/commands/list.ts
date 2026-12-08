@@ -1,4 +1,4 @@
-import type { Flags } from 'senars/util/cli';
+import type { Flags } from '@senars/util/cli';
 import { getLogger } from '../logger.js';
 import { getObserveProgram, listObservePrograms } from '../programs.js';
 

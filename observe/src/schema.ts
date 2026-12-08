@@ -1,6 +1,6 @@
 import { ulid } from 'ulid';
 import { z } from 'zod';
-import type { ScenarioProfile } from 'senars';
+import type { ScenarioProfile } from '@senars/tools/adapters';
 import type { ObserveProgram } from './programs.js';
 
 export type { ObserveProgram, ScenarioProfile };

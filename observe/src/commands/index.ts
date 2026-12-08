@@ -1,4 +1,4 @@
-import type { Flags } from 'senars/util/cli';
+import type { Flags } from '@senars/util/cli';
 import { batchCommand } from './batch.js';
 import { bisectCommand, replayTaskCommand } from './bisect.js';
 import { conceptForgeCommand } from './concept-forge.js';

@@ -1,6 +1,6 @@
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
-import type { EventBus } from 'senars/events/event-bus';
+import type { EventBus } from '@senars/events';
 import { createHash } from 'crypto';
 import { hashContent, hashShort, writeBundle } from './bundle.js';
 import { ConsoleRecorder } from './console-recorder.js';

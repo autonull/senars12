@@ -1,6 +1,6 @@
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
-import { EventBus } from 'senars/events/event-bus';
+import { EventBus } from '@senars/events';
 import { Paths, writeAdHocManifest } from '../bundle.js';
 import { getLogger } from '../logger.js';
 import { createRecorder, Recorder } from '../recorders.js';

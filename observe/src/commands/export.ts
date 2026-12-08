@@ -1,6 +1,6 @@
 import { promises as fs } from 'node:fs';
 import { join, resolve } from 'node:path';
-import type { Flags } from 'senars/util/cli';
+import type { Flags } from '@senars/util/cli';
 import { execa } from 'execa';
 import { findBundle, Paths } from '../bundle.js';
 import { createGifFromFrames } from '../export.js';

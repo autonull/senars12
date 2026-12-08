@@ -1,4 +1,4 @@
-import type { Flags } from 'senars/util/cli';
+import type { Flags } from '@senars/util/cli';
 import { promoteRunBatch } from '../promote/index.js';
 import { fail } from './helpers.js';
 

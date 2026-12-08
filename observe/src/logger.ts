@@ -1,4 +1,4 @@
-import { createLogger } from 'senars/util/logger';
+import { createLogger } from '@senars/util/logger';
 
 const loggers = new Map<string, ReturnType<typeof createLogger>>();
 

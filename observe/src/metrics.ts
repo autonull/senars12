@@ -1,5 +1,5 @@
 import { Counter, Gauge, Histogram } from '@prometheus-io/client';
-import { prometheusRegistry } from 'senars';
+import { prometheusRegistry } from '@senars/metrics';
 
 /**
  * Observe-specific metrics for the observation system.

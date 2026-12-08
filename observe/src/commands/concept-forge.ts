@@ -1,6 +1,6 @@
 import { stdin, stdout } from 'node:process';
 import { createInterface } from 'node:readline/promises';
-import type { Flags } from 'senars/util/cli';
+import type { Flags } from '@senars/util/cli';
 import { type ConceptForgeResult, forgeConcepts, recordSelection } from '../concept-forge.js';
 import { fail } from './helpers.js';
 

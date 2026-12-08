@@ -1,4 +1,4 @@
-import type { ScenarioSpec } from 'senars';
+import type { ScenarioSpec } from '@senars/tools/adapters';
 import type { ObserveProgram } from '../programs.js';
 
 export function toScenarioSpec(program: ObserveProgram): ScenarioSpec {

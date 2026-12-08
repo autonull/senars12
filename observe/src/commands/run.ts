@@ -1,4 +1,4 @@
-import type { Flags } from 'senars/util/cli';
+import type { Flags } from '@senars/util/cli';
 import { getObserveProgram, listObservePrograms, type ScenarioProfile } from '../programs.js';
 import { type ObserveRunResult, observeRun } from '../run/index.js';
 import { runLiveWithTour } from '../tour-controller.js';

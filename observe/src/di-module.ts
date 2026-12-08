@@ -1,9 +1,9 @@
-import { EventBus } from 'senars/events';
-import { systemClock } from 'senars/util/clock';
-import { Container, createModule, Tokens } from 'senars/util/di';
-import type { Logger } from 'senars/util/logger';
-import { createLogger } from 'senars/util/logger';
-import { ambientRng } from 'senars/util/random';
+import { EventBus } from '@senars/events';
+import { systemClock } from '@senars/util/clock';
+import { Container, createModule, Tokens } from '@senars/util/di';
+import type { Logger } from '@senars/util/logger';
+import { createLogger } from '@senars/util/logger';
+import { ambientRng } from '@senars/util/random';
 import { ulid } from 'ulid';
 import { ObserveTokens } from './di-tokens.js';
 import { ExtensionRegistry } from './extension-registry.js';

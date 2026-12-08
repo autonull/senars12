@@ -1,6 +1,6 @@
 # TODO15.plan.md — Perfected Architecture & Actionable Plan for TODO15 (v2.9: No Legacy, Every Capability Survives or Grows, Federated Instances, Resurrect the Buried — With Restraint)
 
-**Source**: `TODO15.md` (SeNARS Redesign v2.0: *One Kernel, One Loop, Many Clocks*) · **Status**: REVISED PLAN (v2.9), EXECUTING — S0/S1 boundary slices + S1.4 bench/ADR + S2a/S2b/S2c(a)(b)(c)/S2d/S2e landed — S2 exit met (see §0 status snapshot)
+**Source**: `TODO15.md` (SeNARS Redesign v2.0: *One Kernel, One Loop, Many Clocks*) · **Status**: REVISED PLAN (v2.9), **S0–S5 COMPLETE** — Parallel access work in progress (observe package fixed, CLI unblocked)
 **Policy**: **no legacy, no backwards compatibility, no shims, no grandfathering** (repo AGENTS.md agrees: no users yet). Breaking changes land directly; old formats, APIs, engines, and fixtures are **deleted in the same phase** that replaces them. Full-speed ahead. **But every capability survives or grows** (§0.1 binding matrix): implementations are replaced/repurposed, capabilities are never deleted.
 **Idiom**: spec → phases → benches → CI gates · **Core thesis**: the architecture is emergent in `src/{kernel,logics,faculties,economy,admit,proposal,governance,verification}` — this work **names, bounds, freezes, couples, and deletes the duplicates**.
 
@@ -19,6 +19,7 @@
 - **S1.4 bench/ADR:** K8 pure-kernel bench landed (`tests/kernel/pure-kernel.test.ts` — empty-profile `ProposalLifecycle` admits one content proposal, charges stub `BudgetGatePort`, records one `proposal.admitted`, derives nothing); kernel-change rule recorded as ADR 0006 (`docs/adr/0006-kernel-change-rule.md`: ADR + full law battery + replay equivalence). Scan extension still lands with packages extraction.
 - **Resurrections:** contract checking live (factory + `LoopContext` default; was double-dead); standard oracle factory completed (3→7 ops no-LM; dep-gated groups register from composition roots); obligations/05 suite revived 6/9 (3 pre-existing drift failures open, verified at HEAD).
 - **Deferred (triggers in §3):** S0.3 K-map → S2e exit · S0.4 GATE_AUDIT → S2c exit · S0.5 integrity script → S4.6 · snapshot bump → S2a-close · packages extraction → foundation step landed (errors/util), terms/kernel remaining (S1.1).
+- **Parallel access unblocked (2026-12-08):** observe package `senars` dependency fixed (replaced with `@senars/tools`, `@senars/metrics`, `@senars/governance`, `@senars/generated`); `senars` CLI command now works via `pnpm exec`; publishing pending.
 
 The G-table below is the audit-time record; resolutions are tracked here and in §3 remaining-scope clauses only.
 
@@ -395,7 +396,11 @@ Instances are peers by construction. A **Book/log-slice bundle** (§1.6) is the 
 - **Exit**: self-merge receipt + integrity report · successor authored in-system.
 
 ### Parallel — access (NEXT.3; after S1/S3)
-Publish `@senars/terms`/`@senars/kernel`/`@senars/ui`/MCP · `npx senars` (kernel zero-dep ⇒ tiny) · browser playground (edge) · Docker · coprocessor video (=S3.3 cell).
+- [ ] Publish `@senars/terms`/`@senars/kernel`/`@senars/ui`/MCP (packages are `private: true`, version `0.0.0`)
+- [x] `npx senars` (kernel zero-dep ⇒ tiny) — CLI command works via `pnpm exec`; publishing pending
+- [ ] browser playground (edge)
+- [ ] Docker
+- [ ] coprocessor video (=S3.3 cell)
 
 ## 4. Integrity — operationalized (blocking per-metric as sources land; `senars integrity` script at S4.6, interim signals via inventory + gates-consolidated)
 

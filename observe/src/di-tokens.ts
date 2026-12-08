@@ -1,4 +1,4 @@
-import { createToken } from 'senars/util/di';
+import { createToken } from '@senars/util/di';
 
 /**
  * Observe service tokens.

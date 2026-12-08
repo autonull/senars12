@@ -553,6 +553,18 @@ importers:
       '@prometheus-io/client':
         specifier: ^0.16.1
         version: 0.16.1
+      '@senars/generated':
+        specifier: workspace:*
+        version: link:../packages/generated
+      '@senars/governance':
+        specifier: workspace:*
+        version: link:../packages/governance
+      '@senars/metrics':
+        specifier: workspace:*
+        version: link:../packages/metrics
+      '@senars/tools':
+        specifier: workspace:*
+        version: link:../packages/tools
       canvas:
         specifier: ^3.2.3
         version: 3.2.3
@@ -568,9 +580,6 @@ importers:
       playwright-core:
         specifier: ^1.65.2
         version: 1.65.2
-      senars:
-        specifier: workspace:*
-        version: link:..
       sharp:
         specifier: ^0.35.6
         version: 0.35.6(@types/node@26.6.11)

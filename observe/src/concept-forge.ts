@@ -1,4 +1,4 @@
-import { parseNarseseComplete, type ParsedNarsese } from 'senars/kernel/terms/codec/narsese';
+import { parseNarseseComplete, type ParsedNarsese } from '@senars/terms/kernel-terms/codec/narsese';
 
 type Term = ParsedNarsese['term'];
 

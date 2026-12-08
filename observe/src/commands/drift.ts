@@ -1,4 +1,4 @@
-import type { Flags } from 'senars/util/cli';
+import type { Flags } from '@senars/util/cli';
 import { runDriftGate } from '../drift.js';
 import { fail } from './helpers.js';
 

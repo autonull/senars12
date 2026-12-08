@@ -1,6 +1,6 @@
 import { stdin, stdout } from 'node:process';
 import { createInterface } from 'node:readline/promises';
-import type { Flags } from 'senars/util/cli';
+import type { Flags } from '@senars/util/cli';
 import { findBundle, readBundle } from '../bundle.js';
 import { fail, requireBundle } from './helpers.js';
 

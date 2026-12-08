@@ -2,7 +2,7 @@ import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, promises as fs, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Flags } from 'senars/util/cli';
+import type { Flags } from '@senars/util/cli';
 import { type Manifest, Paths, readBundle } from '../bundle.js';
 import { runDriftGate } from '../drift.js';
 import { getObserveProgram, type ScenarioProfile } from '../programs.js';

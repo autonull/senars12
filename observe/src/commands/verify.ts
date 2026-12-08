@@ -1,4 +1,4 @@
-import type { Flags } from 'senars/util/cli';
+import type { Flags } from '@senars/util/cli';
 import { verifyTask } from '../verify.js';
 import { fail } from './helpers.js';
 
