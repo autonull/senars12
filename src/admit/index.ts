@@ -17,6 +17,7 @@ export * from './policies';
 export * from './projections';
 export * from './repertoire';
 export * from './standing';
+export * from './credit-pipeline';
 export * from './overlays';
 export * from './rungs';
 export * from './sandbox';
