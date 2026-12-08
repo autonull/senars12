@@ -1,7 +1,7 @@
 {
   "generatedBy": "scripts/capability-inventory.ts — DO NOT EDIT (regenerate: pnpm capability:inventory --out docs/capability-inventory.json)",
-  "sourceFiles": 1265,
-  "exportedSymbols": 6301,
+  "sourceFiles": 1266,
+  "exportedSymbols": 6309,
   "faculties": [
     "grounding",
     "inference",
@@ -147,6 +147,7 @@
     "e2e-gates.ts",
     "env-grammar.ts",
     "exports-audit.ts",
+    "fit-j.ts",
     "fundamentals-bench.ts",
     "fuzz-narsese.ts",
     "gate-audit.ts",
@@ -191,6 +192,7 @@
   "zeroReferenceModules": [
     "src/admit/sbook.ts",
     "src/bag/fenwick.ts",
+    "src/lm/system-one/fit-j.ts",
     "src/log/mine.ts",
     "src/log/replay-compat.ts",
     "src/logics/fuzzy.ts",

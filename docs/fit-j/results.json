@@ -1,0 +1,30 @@
+{
+  "seed": 20261208,
+  "evalDigest": "94445617cdfa3f45b97d03ca85c5077b071f9b372a2b9cc24c7475fa77596a6b",
+  "expectations": {
+    "minTrainedCorr": 0.7,
+    "mustBeatIncumbentAccuracy": true
+  },
+  "cells": [
+    {
+      "rubric": "reflex_value",
+      "evalRows": 26,
+      "trainedCorr": 0.8178806374195238,
+      "trainedAccuracy": 0.9230769230769231,
+      "incumbentAccuracy": 0.8461538461538461,
+      "randomCorr": 0.001673916851559277,
+      "negativeMeanAbsDeviation": 0.4641950593637737,
+      "passed": true
+    },
+    {
+      "rubric": "groundedness",
+      "evalRows": 35,
+      "trainedCorr": 0.8081679524623621,
+      "trainedAccuracy": 1,
+      "incumbentAccuracy": 0.6571428571428571,
+      "randomCorr": -0.183512540534758,
+      "negativeMeanAbsDeviation": 0.43158183894728763,
+      "passed": true
+    }
+  ]
+}
