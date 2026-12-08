@@ -1,6 +1,6 @@
 # TODO15.plan.md — Perfected Architecture & Actionable Plan for TODO15 (v2.9: No Legacy, Every Capability Survives or Grows, Federated Instances, Resurrect the Buried — With Restraint)
 
-**Source**: `TODO15.md` (SeNARS Redesign v2.0: *One Kernel, One Loop, Many Clocks*) · **Status**: REVISED PLAN (v2.9), **S0–S5 COMPLETE** — Parallel access work in progress (observe package fixed, CLI unblocked)
+**Source**: `TODO15.md` (SeNARS Redesign v2.0: *One Kernel, One Loop, Many Clocks*) · **Status**: REVISED PLAN (v2.9), **S0–S5 COMPLETE** — Parallel access: publish dry-run ✅, npm publish pending (needs auth), Docker deferred
 **Policy**: **no legacy, no backwards compatibility, no shims, no grandfathering** (repo AGENTS.md agrees: no users yet). Breaking changes land directly; old formats, APIs, engines, and fixtures are **deleted in the same phase** that replaces them. Full-speed ahead. **But every capability survives or grows** (§0.1 binding matrix): implementations are replaced/repurposed, capabilities are never deleted.
 **Idiom**: spec → phases → benches → CI gates · **Core thesis**: the architecture is emergent in `src/{kernel,logics,faculties,economy,admit,proposal,governance,verification}` — this work **names, bounds, freezes, couples, and deletes the duplicates**.
 
@@ -400,11 +400,11 @@ Instances are peers by construction. A **Book/log-slice bundle** (§1.6) is the 
   - [x] Build all target packages (`pnpm build` filtered) — JS bundles complete
   - [x] Bump versions to `0.1.0` + remove `private: true` from terms, kernel, ui-components, ui-webllm, ui-server, surface, ui
   - [x] Generate declaration files — all 7 target packages + core deps (errors, util, events, config, budget, types, schemas, generated, admit, genome, mining, worlds, ui-contract) built with `.d.ts`
-  - [ ] `pnpm publish --dry-run` verify
-  - [ ] Publish to npm registry
+  - [x] `pnpm publish --dry-run` verify — all 6 packages pass dry-run
+  - [ ] Publish to npm registry (requires npm auth)
 - [x] `npx senars` (kernel zero-dep ⇒ tiny) — CLI command works via `pnpm exec`; publishing pending
 - [x] browser playground (edge) — minimal edge worker web UI (`senars edge run --web-ui`) with status page + REST API
-- [ ] Docker
+- [ ] Docker — deferred (no Dockerfile yet; create when deployment target is defined)
 - [x] coprocessor video (=S3.3 cell) — demo tour created and recorded via `senars demo record --tour coprocessor`
 
 ## 4. Integrity — operationalized (blocking per-metric as sources land; `senars integrity` script at S4.6, interim signals via inventory + gates-consolidated)
