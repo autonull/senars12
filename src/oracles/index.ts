@@ -13,7 +13,6 @@ export * from './imagination';
 export * from './learned-head';
 export * from './lemma-promotion';
 export * from './lm';
-export * from './log-pins';
 export * from './memo';
 export * from './oracle';
 export * from './pinned';

@@ -1,7 +1,7 @@
 {
   "generatedBy": "scripts/capability-inventory.ts — DO NOT EDIT (regenerate: pnpm capability:inventory --out docs/capability-inventory.json)",
-  "sourceFiles": 1279,
-  "exportedSymbols": 6394,
+  "sourceFiles": 1278,
+  "exportedSymbols": 6382,
   "faculties": [
     "grounding",
     "inference",
@@ -236,6 +236,7 @@
     "src/kernel/ingress.ts -> ../terms",
     "src/kernel/ingress.ts -> ../types/truth",
     "src/kernel/ingress.ts -> @senars/schemas",
+    "src/kernel/pin-store.ts -> ../errors/senars-error",
     "src/kernel/reduce.ts -> ../errors/senars-error",
     "src/kernel/reduce.ts -> ../terms/kernel-terms/intern",
     "src/kernel/revision-history.ts -> ../util/collections",

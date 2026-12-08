@@ -26,6 +26,7 @@ import {
   createLMStreamOracle,
 } from './lm';
 import type { OraclePinStore } from './pins';
+import type { PinKey, PinStorePort } from '../kernel/pin-store';
 
 /** Oracle operation categories. */
 export const ORACLE_OPERATIONS = [
@@ -326,7 +327,7 @@ export abstract class BaseOracle<TInput extends OracleInput, TOutput>
 
 /** Oracle registry — manages all oracle instances. */
 export class OracleRegistry extends FunctionRegistry<OracleOperation, Oracle> {
-  private pinStore: PinStore | null = null;
+  private pinStore: PinStorePort | null = null;
   private readonly clock: { now(): TimestampMs };
   private readonly ids: { uuid(): UUID };
 
@@ -391,7 +392,7 @@ export class OracleRegistry extends FunctionRegistry<OracleOperation, Oracle> {
   }
 
   /** Set the pin store for deterministic replay. */
-  setPinStore(store: PinStore): void {
+  setPinStore(store: PinStorePort): void {
     this.pinStore = store;
   }
 
@@ -405,42 +406,9 @@ export class OracleRegistry extends FunctionRegistry<OracleOperation, Oracle> {
   }
 }
 
-/** Pin key components for deterministic replay. */
-export interface PinKey {
-  operation: OracleOperation;
-  queryDigest: string;
-  provider: string;
-  version?: string;
-  context?: Record<string, unknown>;
-}
-
-/** Pin store interface for deterministic replay. */
-export interface PinStore {
-  /** Get a pinned value. */
-  getPin(key: PinKey): Promise<unknown | null>;
-  /** Store a pinned value. */
-  pin(key: PinKey, value: unknown): Promise<void>;
-  /** Check if a pin exists. */
-  hasPin(key: PinKey): boolean;
-}
-
-/** Serialize a pin key to a string for storage. */
-export function serializePinKey(key: PinKey): string {
-  return `${key.operation}:${key.queryDigest}:${key.provider}:${key.version ?? ''}:${JSON.stringify(key.context ?? {})}`;
-}
-
-/** Deserialize a pin key from a string. */
-export function deserializePinKey(serialized: string): PinKey {
-  const parts = serialized.split(':');
-  if (parts.length < 3) throw new SenarsError(`Invalid pin key: ${serialized}`, 'VALIDATION_ERROR');
-  const operation = parts[0]!;
-  const queryDigest = parts[1]!;
-  const provider = parts[2]!;
-  const rest = parts.slice(3);
-  const version = rest[0] || undefined;
-  const context = rest.length > 1 ? JSON.parse(rest.slice(1).join(':')) : undefined;
-  return { operation: operation as OracleOperation, queryDigest, provider, version, context };
-}
+/** Pin vocabulary lives in the kernel port (§1.1); re-exported for existing importers. */
+export type { PinKey, PinStorePort as PinStore } from '../kernel/pin-store';
+export { deserializePinKey, serializePinKey } from '../kernel/pin-store';
 
 /** Create an isolated oracle registry. */
 export function createOracleRegistry(

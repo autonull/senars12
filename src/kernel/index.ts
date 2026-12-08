@@ -51,6 +51,12 @@ export {
 export { computeTrustProfile, type TrustCollapse, type TrustProfile } from './trust';
 export { RevisionHistory, type RevisionedSnapshot } from './revision-history';
 export { canonicalJson } from './canonical-json';
+export {
+  deserializePinKey,
+  serializePinKey,
+  type PinKey,
+  type PinStorePort,
+} from './pin-store';
 export type { TruthLike } from './types';
 export {
   fromSchemaTruth,

@@ -2,7 +2,9 @@
  * Oracle Pins — deterministic pinning for oracle outputs.
  *
  * Pins capture the exact output of non-deterministic operations so that replay is byte-identical.
- * This is a simplified version that integrates with the log/pins.ts implementation.
+ * This is the one surviving pin store (C44): it implements the kernel
+ * `PinStorePort` key-based API and the richer args-based API engine
+ * consumers use, over the same file-backed index.
  */
 
 import { createHash } from 'crypto';
@@ -10,6 +12,7 @@ import { promises as fs } from 'fs';
 import { join } from 'path';
 import type { TimestampMs, UUID } from '../generated/schemas';
 import { createLogger } from '../util/logger';
+import type { PinKey, PinStorePort } from '../kernel/pin-store';
 import type { OracleOperation } from './oracle';
 
 const logger = createLogger({ scope: 'oracles:pins' });
@@ -104,7 +107,7 @@ function serializeIndexKey(
 /**
  * Pin store for deterministic replay of oracle calls.
  */
-export class OraclePinStore {
+export class OraclePinStore implements PinStorePort {
   private config: OraclePinStoreConfig;
   private index = new Map<string, OraclePinIndexEntry>();
   private currentFile = 0;
@@ -227,8 +230,41 @@ export class OraclePinStore {
     return output;
   }
 
-  /** Store a pin. */
+  /** Store a pin by port key, or by components (rich engine-facing form). */
+  async pin(key: PinKey, value: unknown): Promise<void>;
   async pin<T>(
+    operation: OracleOperation,
+    queryDigest: string,
+    provider: string,
+    version: string | undefined,
+    context: Record<string, unknown> | undefined,
+    output: T
+  ): Promise<UUID>;
+  async pin(...args: unknown[]): Promise<unknown> {
+    if (typeof args[0] === 'object' && args[0] !== null) {
+      const key = args[0] as PinKey;
+      await this.pinRich(
+        key.operation as OracleOperation,
+        key.queryDigest,
+        key.provider,
+        key.version,
+        key.context,
+        args[1]
+      );
+      return undefined;
+    }
+    const [operation, queryDigest, provider, version, context, output] = args as [
+      OracleOperation,
+      string,
+      string,
+      string | undefined,
+      Record<string, unknown> | undefined,
+      unknown,
+    ];
+    return this.pinRich(operation, queryDigest, provider, version, context, output);
+  }
+
+  private async pinRich<T>(
     operation: OracleOperation,
     queryDigest: string,
     provider: string,
@@ -280,28 +316,71 @@ export class OraclePinStore {
     return id;
   }
 
-  /** Check if a pin exists. */
+  /** Check if a pin exists, by port key or by components. */
+  hasPin(key: PinKey): boolean;
   hasPin(
     operation: OracleOperation,
     args: unknown[],
     provider: string,
     version?: string,
     context?: Record<string, unknown>
-  ): boolean {
-    const queryDigest = this.hashInput(args);
+  ): boolean;
+  hasPin(...args: unknown[]): boolean {
+    if (typeof args[0] === 'object' && args[0] !== null) {
+      const key = args[0] as PinKey;
+      return this.index.has(
+        serializeIndexKey(
+          key.operation as OracleOperation,
+          key.queryDigest,
+          key.provider,
+          key.version,
+          key.context
+        )
+      );
+    }
+    const [operation, inputArgs, provider, version, context] = args as [
+      OracleOperation,
+      unknown[],
+      string,
+      string | undefined,
+      Record<string, unknown> | undefined,
+    ];
+    const queryDigest = this.hashInput(inputArgs);
     const key = serializeIndexKey(operation, queryDigest, provider, version, context);
     return this.index.has(key);
   }
 
-  /** Get a pinned value without computing. */
+  /** Get a pinned value without computing, by port key or by components. */
+  async getPin(key: PinKey): Promise<unknown | null>;
   async getPin<T>(
     operation: OracleOperation,
     args: unknown[],
     provider: string,
     version?: string,
     context?: Record<string, unknown>
-  ): Promise<T | null> {
-    const queryDigest = this.hashInput(args);
+  ): Promise<T | null>;
+  async getPin(...args: unknown[]): Promise<unknown> {
+    if (typeof args[0] === 'object' && args[0] !== null) {
+      const key = args[0] as PinKey;
+      return this.getByKey(key.operation as OracleOperation, key.queryDigest, key.provider, key.version, key.context);
+    }
+    const [operation, inputArgs, provider, version, context] = args as [
+      OracleOperation,
+      unknown[],
+      string,
+      string | undefined,
+      Record<string, unknown> | undefined,
+    ];
+    return this.getByKey(operation, this.hashInput(inputArgs), provider, version, context);
+  }
+
+  private async getByKey(
+    operation: OracleOperation,
+    queryDigest: string,
+    provider: string,
+    version: string | undefined,
+    context: Record<string, unknown> | undefined
+  ): Promise<unknown> {
     const key = serializeIndexKey(operation, queryDigest, provider, version, context);
     const existing = this.index.get(key);
     if (!existing) return null;
@@ -309,7 +388,7 @@ export class OraclePinStore {
     const path = join(this.config.dir, existing.file);
     const content = await fs.readFile(path, 'utf-8');
     for (const line of content.trim().split('\n')) {
-      const pin = JSON.parse(line) as OraclePinEntry<T>;
+      const pin = JSON.parse(line) as OraclePinEntry<unknown>;
       if (
         pin.queryDigest === queryDigest &&
         pin.operation === operation &&
