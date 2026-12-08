@@ -1,12 +1,12 @@
 import type { GateRegistry } from '@senars/governance/gates/GateRegistry';
-import type { LMService, SeNARSRegistry } from './lm';
+import type { LMService, SeNARSRegistry } from '@senars/lm';
 import {
   BidirectionalFeedbackLoop,
   getQualityModel,
   ProactiveEnricher,
   shadowValidator,
-} from './lm';
-import { createSystemOneLMRuleAdapter } from './lm/system-one/rule-adapter';
+} from '@senars/lm';
+import { createSystemOneLMRuleAdapter } from '@senars/lm/system-one/rule-adapter';
 import type { Memory } from '@senars/memory';
 import type { Task } from '@senars/types';
 

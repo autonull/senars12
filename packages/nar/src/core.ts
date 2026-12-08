@@ -57,15 +57,15 @@ import {
   type GateTopicState,
 } from '@senars/log/topics';
 import { SchemaInductor } from '@senars/learning/schema-induction';
-import type { LMService, SeNARSRegistry } from '../lm';
-import { LMRules } from '../lm';
-import { resolveEmbeddingGenerator } from '../lm/embedding-runtime';
-import type { EmbeddingCache } from '../lm/system-one/embedding-cache';
-import type { MiningBag } from '../lm/system-one/hard-negatives';
-import { createSystemOneLMRuleAdapter } from '../lm/system-one/rule-adapter';
-import { createNarTelemetrySinks, createTelemetryEmitter } from '../lm/system-one/telemetry';
-import type { TraceGradeInput, TraceGradeResult } from '../lm/system-one/trace-grader';
-import type { CognitiveDispatcher, JudgmentManifold } from '../lm/system-one/types';
+import type { LMService, SeNARSRegistry } from '@senars/lm';
+import { LMRules } from '@senars/lm';
+import { resolveEmbeddingGenerator } from '@senars/lm/embedding-runtime';
+import type { EmbeddingCache } from '@senars/lm/system-one/embedding-cache';
+import type { MiningBag } from '@senars/lm/system-one/hard-negatives';
+import { createSystemOneLMRuleAdapter } from '@senars/lm/system-one/rule-adapter';
+import { createNarTelemetrySinks, createTelemetryEmitter } from '@senars/lm/system-one/telemetry';
+import type { TraceGradeInput, TraceGradeResult } from '@senars/lm/system-one/trace-grader';
+import type { CognitiveDispatcher, JudgmentManifold } from '@senars/lm/system-one/types';
 import { LogStoreStatePersister } from '@senars/log/StatePersister';
 import type { LogStore } from '@senars/log/store';
 import type { Concept } from '@senars/memory';
@@ -74,9 +74,9 @@ import type { EmbeddingGenerator } from '@senars/memory/embedding';
 import type { EpisodeConsolidator } from '@senars/memory/episode-consolidator';
 import type { ProofMettaProposer } from '@senars/meta/index';
 import { MetricsCollector, updateCognitiveStateMetrics } from '@senars/metrics';
-import { NARExecution } from '../nar-execution';
-import { NARIO } from '../nar-io';
-import { NARLM } from '../nar-lm';
+import { NARExecution } from './nar-execution';
+import { NARIO } from './nar-io';
+import { NARLM } from './nar-lm';
 import type { ConflictExplanation, Explanation } from '@senars/nl/explanation';
 import type { Formalizer, PerceivedAdmission, PerceivedInterpretation } from '@senars/nl/formalizer';
 import type { NLContext } from '@senars/nl/understanding';
@@ -98,7 +98,7 @@ import type {
 import { ReasoningAboutReasoning } from '@senars/self';
 import { createKernelRewind, type KernelRewind, type RewindReport } from '@senars/state/checkpoint';
 import { StreamReasoner } from '@senars/stream/reasoner';
-import { wireSystemOne } from '../system-one-wiring';
+import { wireSystemOne } from './system-one-wiring';
 import { TaskManager } from '@senars/task';
 import { rehydrateTask } from '@senars/task/record';
 import type { Term } from '@senars/terms';
@@ -890,13 +890,13 @@ export class NAR extends BaseComponent {
 
   /** Phase E: Get JudgmentPipeline for comprehensive manifold evaluation (ADR-008). */
   getSystemOneJudgmentPipeline():
-    | import('../lm/system-one/judgment-pipeline').JudgmentPipeline
+    | import('@senars/lm/system-one/judgment-pipeline').JudgmentPipeline
     | undefined {
     return this.systemOne.judgmentPipeline;
   }
 
   /** Get the unified decision facade (TODO23): decide/choose with provenance. */
-  getSystemOneDecider(): import('../lm/system-one/decide').Decider | undefined {
+  getSystemOneDecider(): import('@senars/lm/system-one/decide').Decider | undefined {
     return this.systemOne.decider;
   }
 
@@ -913,7 +913,7 @@ export class NAR extends BaseComponent {
   /** CLM contrastive exemplar memory (zero-shot scoring; undefined when disabled). */
   getSystemOneContrastive(
     correlationId = 'default'
-  ): import('../lm/system-one/contrastive').ContrastiveMemory | undefined {
+  ): import('@senars/lm/system-one/contrastive').ContrastiveMemory | undefined {
     return this.systemOne.enabled ? this.systemOne.getContrastive(correlationId) : undefined;
   }
 

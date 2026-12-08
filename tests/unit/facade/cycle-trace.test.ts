@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createRuntimeInstance } from '@senars/facade/runtime-instance';
-import { NAR } from '../../../src/nar/core';
+import { NAR } from '@senars/nar/core';
 import { CycleTrace } from '@senars/proposal/cycle-trace';
 
 /**

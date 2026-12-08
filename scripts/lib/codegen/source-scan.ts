@@ -103,6 +103,7 @@ export const WORKSPACE_SOURCE_ROOTS = [
   'packages/resources/src',
   'packages/cooperation/src',
   'packages/health/src',
+  'packages/nar/src',
 ] as const;
 
 /** Every production tree, workspace and UI alike. */

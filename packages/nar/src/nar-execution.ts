@@ -13,7 +13,7 @@ import { ControlBudgets } from '@senars/kernel/control-budgets';
 import type { GateRegistry } from '@senars/governance/gates/GateRegistry';
 import type { KernelBudgetGate } from '@senars/governance/gates/KernelBudgetGate';
 import type { MemoryPorts } from '@senars/memory/ports';
-import type { NARConfig } from './nar/config';
+import type { NARConfig } from './config';
 import { askSafely, type DecisionPort } from '@senars/ports/index';
 import { CycleTrace } from '@senars/proposal/cycle-trace';
 import type { LMProposalProducer } from '@senars/proposal/lm-rule-producer';

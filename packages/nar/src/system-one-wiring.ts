@@ -16,11 +16,11 @@ import { systemOneDefaults } from '@senars/config';
 import { SystemOneRuntime } from '@senars/facade/system-one';
 import type { KernelBudgetGate } from '@senars/governance/gates/KernelBudgetGate';
 import type { SourceReputation } from '@senars/kernel/source-reputation';
-import type { LMService } from './lm/lm-service';
-import { SystemOneIngressJudge } from './lm/system-one/ingress-judge';
-import type { JudgmentProposition, JudgmentQuery } from './lm/system-one/types';
-import { createSystemOneBudget } from './lm/system-one/types';
-import type { NARConfig } from './nar/config';
+import type { LMService } from '@senars/lm/lm-service';
+import { SystemOneIngressJudge } from '@senars/lm/system-one/ingress-judge';
+import type { JudgmentProposition, JudgmentQuery } from '@senars/lm/system-one/types';
+import { createSystemOneBudget } from '@senars/lm/system-one/types';
+import type { NARConfig } from './config';
 
 export interface SystemOneWiringDeps {
   readonly config: NARConfig;

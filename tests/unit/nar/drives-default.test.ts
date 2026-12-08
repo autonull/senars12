@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { NAR } from '../../../src/nar/core';
+import { NAR } from '@senars/nar/core';
 
 /**
  * Drives default-on (TODO15 §1.3/S4.4): a NAR built with no drives config

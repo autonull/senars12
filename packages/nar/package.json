@@ -1,0 +1,47 @@
+{
+  "name": "@senars/nar",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@senars/agent": "workspace:*",
+    "@senars/autonomy": "workspace:*",
+    "@senars/cognitive": "workspace:*",
+    "@senars/config": "workspace:*",
+    "@senars/drives": "workspace:*",
+    "@senars/errors": "workspace:*",
+    "@senars/events": "workspace:*",
+    "@senars/facade": "workspace:*",
+    "@senars/focus": "workspace:*",
+    "@senars/game": "workspace:*",
+    "@senars/governance": "workspace:*",
+    "@senars/kernel": "workspace:*",
+    "@senars/log": "workspace:*",
+    "@senars/memory": "workspace:*",
+    "@senars/nl": "workspace:*",
+    "@senars/ports": "workspace:*",
+    "@senars/proposal": "workspace:*",
+    "@senars/reflex": "workspace:*",
+    "@senars/rlfp": "workspace:*",
+    "@senars/rules": "workspace:*",
+    "@senars/schemas": "workspace:*",
+    "@senars/self": "workspace:*",
+    "@senars/state": "workspace:*",
+    "@senars/stream": "workspace:*",
+    "@senars/task": "workspace:*",
+    "@senars/terms": "workspace:*",
+    "@senars/tools": "workspace:*",
+    "@senars/trace": "workspace:*",
+    "@senars/types": "workspace:*",
+    "@senars/util": "workspace:*"
+  }
+}

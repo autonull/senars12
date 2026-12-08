@@ -71,7 +71,7 @@ function generateTestContent(schemaName: string, samples: unknown[]): string {
     `// Generated at: ${new Date().toISOString()}`,
     '',
     `import { describe, it, expect } from 'vitest';`,
-    `import { ${schemaName}Schema } from '@senars/nar/tools/schemas';`,
+    `import { ${schemaName}Schema } from '@senars/tools/schemas';`,
     '',
     `describe('${schemaName} property tests', () => {`,
   ];

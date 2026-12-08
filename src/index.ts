@@ -114,15 +114,15 @@ export type { ProposalBagOptions, ProposalCandidate } from '@senars/meta/proposa
 /** Bounded self-improvement proposal bag (AIKR bag pattern; consumer: SelfMetaGame). @public */
 export { ProposalBag } from '@senars/meta/proposal-bag';
 // Main NAR class
-export type { NARConfig, RLFPConfig, SystemOneConfig } from './nar/config';
+export type { NARConfig, RLFPConfig, SystemOneConfig } from '@senars/nar/config';
 /** The NAR reasoning engine. @public */
-export { NAR } from './nar/core';
+export { NAR } from '@senars/nar/core';
 // NAR-LM integration
 /** NAR with LM capabilities. @public */
-export { NARLM } from './nar-lm';
+export { NARLM } from '@senars/nar-lm';
 // Factory for creating NAR instances
 /** Kernel construction presets (tests/benches). @public */
-export { createBotNAR, createMinimalNAR, createNAR, createTestNAR } from './nar-presets';
+export { createBotNAR, createMinimalNAR, createNAR, createTestNAR } from '@senars/nar-presets';
 /** The neuro-symbolic voice: one formalizer, one validation gate, one explanation (CORE.19 C6). @public */
 export * from '@senars/nl/index';
 // Protocol types (for UI compatibility with @senars/core)

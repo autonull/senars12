@@ -1742,6 +1742,7 @@
     "@senars/metta": "workspace:*",
     "@senars/mining": "workspace:*",
     "@senars/motor": "workspace:*",
+    "@senars/nar": "workspace:*",
     "@senars/nl": "workspace:*",
     "@senars/observability": "workspace:*",
     "@senars/observe": "workspace:*",

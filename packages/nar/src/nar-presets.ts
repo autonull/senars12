@@ -9,11 +9,11 @@ import {
   createLMService,
   createSeNARSRegistry,
   type SeNARSRegistry,
-} from './lm';
-import type { LMService } from './lm/lm-service';
+} from '@senars/lm';
+import type { LMService } from '@senars/lm/lm-service';
 import { createLogStore } from '@senars/log/store';
-import type { NARConfig, SystemOneConfig } from './nar/config';
-import { NAR } from './nar/core';
+import type { NARConfig, SystemOneConfig } from './config';
+import { NAR } from './core';
 import type { DecisionPort } from '@senars/ports/decision';
 import type { CoreConfig } from '@senars/types';
 import { DEFAULT_CONFIG, NarEventBus } from '@senars/types';

@@ -11,7 +11,7 @@
 import { spawn } from 'node:child_process';
 import { Agent, InMemoryEventLog } from '@senars/core';
 import { DEFAULT_CONFIG, NAR } from '@senars/nar';
-import { NAREngine } from '@senars/nar/engine/NAREngine';
+import { NAREngine } from '@senars/engine/NAREngine';
 import { loadScenario, SCENARIOS } from '@senars/ui/scenarios';
 import { startAgentUI } from '@senars/ui/server';
 import { fixedClock } from '@senars/util/clock';

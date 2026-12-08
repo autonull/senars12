@@ -1019,7 +1019,10 @@ const aliases = [
   { find: '@senars/bag/Bag', replacement: path.resolve(__dirname, './packages/bag/src/Bag.ts') },
   { find: '@senars/bag/PriorityBag', replacement: path.resolve(__dirname, './packages/bag/src/Bag.ts') },
   // Nar-*
-  { find: '@senars/nar-execution', replacement: path.resolve(__dirname, './src/nar-execution.ts') },
+  { find: '@senars/nar-presets', replacement: path.resolve(__dirname, './packages/nar/src/nar-presets.ts') },
+  { find: '@senars/nar-lm', replacement: path.resolve(__dirname, './packages/nar/src/nar-lm.ts') },
+  { find: '@senars/nar/nar/config', replacement: path.resolve(__dirname, './packages/nar/src/config.ts') },
+  { find: '@senars/nar-execution', replacement: path.resolve(__dirname, './packages/nar/src/nar-execution.ts') },
   { find: '@senars/nar-lm', replacement: path.resolve(__dirname, './src/nar-lm.ts') },
   { find: '@senars/nar-io', replacement: path.resolve(__dirname, './src/nar-io.ts') },
   { find: '@senars/nar-presets', replacement: path.resolve(__dirname, './src/nar-presets.ts') },
@@ -1203,7 +1206,7 @@ const aliases = [
   { find: /^@senars\/lm$/, replacement: path.resolve(__dirname, './src/lm/index.ts') },
   // Special class/export mappings
   { find: '@senars/bag/PriorityBag', replacement: path.resolve(__dirname, './packages/bag/src/Bag.ts') },
-  { find: '@senars/nar-execution', replacement: path.resolve(__dirname, './src/nar-execution.ts') },
+  { find: '@senars/nar-execution', replacement: path.resolve(__dirname, './packages/nar/src/nar-execution.ts') },
   { find: '@senars/strategies/premise/config', replacement: path.resolve(__dirname, './packages/strategies/src/premise/config.ts') },
   { find: '@senars/strategies/premise/prolog-resolution', replacement: path.resolve(__dirname, './packages/strategies/src/premise/prolog-resolution.ts') },
   {
@@ -1639,7 +1642,10 @@ const aliases = [
   { find: '@senars/metta-runtime', replacement: path.resolve(__dirname, './packages/metta/src/index.ts') },
   { find: '@senars/transport', replacement: path.resolve(__dirname, './packages/io/src/index.ts') },
   { find: '@senars/utils', replacement: path.resolve(__dirname, './packages/util/src/index.ts') },
-  { find: '@senars/nar/nar/core', replacement: path.resolve(__dirname, './src/nar/core.ts') },
+  { find: '@senars/nar/nar/core', replacement: path.resolve(__dirname, './packages/nar/src/core.ts') },
+  { find: '@senars/nar/config', replacement: path.resolve(__dirname, './packages/nar/src/config.ts') },
+  { find: '@senars/nar/core', replacement: path.resolve(__dirname, './packages/nar/src/core.ts') },
+  { find: '@senars/system-one-wiring', replacement: path.resolve(__dirname, './packages/nar/src/system-one-wiring.ts') },
   { find: '@senars/nar', replacement: path.resolve(__dirname, './src/index.ts') },
   { find: '@senars/core', replacement: path.resolve(__dirname, './src/index.ts') },
   // UI contract/shell exact matches (prevent wildcard capture)

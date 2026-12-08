@@ -6,7 +6,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp';
 import { positiveInt } from '@senars/config';
 import type { NAR } from '@senars/nar';
-import type { EpisodicMemory } from '@senars/nar/memory/episodic';
+import type { EpisodicMemory } from '@senars/memory/episodic';
 import type { ReadOnlyLookup } from '@senars/util/collections';
 import { takeLast, unique } from '@senars/util/collections';
 import { evaluateExpression } from '@senars/util/eval';
