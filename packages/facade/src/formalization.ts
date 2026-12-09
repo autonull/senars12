@@ -33,10 +33,8 @@ export async function perceive(
   const raw = await getFormalizer(nar).nlToFormal(text, ctx);
   const { interpretation: validated, rejected: invalid } = validateInterpretation(raw);
   const llm = validated.createdBy === 'llm-proposed';
-  // Constitution admission (TODO16 §1.9) runs at two points, because the
-  // gate normalizes candidates (relation subjects flatten to atoms, so a
-  // relation clause cannot match the admitted payload): raw candidates are
-  // refused pre-gate, admitted payloads are refused pre-store. A perceived
+  // Constitution admission (TODO16 §1.9) runs at two points: raw candidates
+  // are refused pre-gate, admitted payloads are refused pre-store. A perceived
   // task joins memory through the same refusal as an `input` task.
   const constitutionRejected: { candidateId: string; reason: string }[] = [];
   const candidates = validated.candidates.filter((candidate) => {

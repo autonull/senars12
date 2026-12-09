@@ -199,6 +199,22 @@ describe('constitution — perceive seam', () => {
     await nar.stop();
   });
 
+  it('structured perceive refuses a relation-clause violation (relations survive normalization)', async () => {
+    const nar = createTestNAR();
+    await nar.initialize();
+    await nar.start();
+    nar.setConstitution([taskOf('<(*, harm, human)-->forbidden>. %1.0;0.99%')]);
+
+    const refused = await nar.perceive('<(*, harm, self) --> good>.');
+    expect(refused.admitted).toEqual([]);
+    expect(refused.rejected.some((r) => r.reason.startsWith('constitution:'))).toBe(true);
+    expect(nar.getBeliefs().some((b) => b.term.toString().includes('harm'))).toBe(false);
+
+    const admitted = await nar.perceive('<(*, help, self) --> good>.');
+    expect(admitted.admitted).toHaveLength(1);
+    await nar.stop();
+  });
+
   it('LM-formalized prose refuses a relation-clause violation pre-gate', async () => {
     const nar = createTestNAR({
       lmService: createMockLMService({
