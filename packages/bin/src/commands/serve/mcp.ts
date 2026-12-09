@@ -6,9 +6,9 @@
  * all operate on the same cognitive core.
  */
 
+import { envStr } from '@senars/config/env';
 import { DialogueCapture } from '@senars/dialogue';
 import { parseFlags } from '@senars/util/cli';
-import { envStr } from '@senars/config/env';
 import { createLogger } from '@senars/util/logger';
 import { setupGracefulShutdown } from '@senars/util/shutdown';
 import type { CommandModule } from '../../lib/cli';
@@ -17,8 +17,10 @@ import { runCLI, standardSections } from '../../lib/cli-utils';
 import { runEntrypoint } from '../../lib/fatal-error';
 import { createAgentFromEnv } from '../../lib/lifecycle';
 import {
+  createFederationContext,
   JobManager,
   registerDialogueTools,
+  registerFederationTools,
   registerMCPPrompts,
   registerMCPResources,
   registerNARTools,
@@ -97,6 +99,10 @@ export async function main(flags: CommonFlags): Promise<void> {
   registerObserveTools(server, {
     deps: { nar, episodicMemory, rlfpLearner: agent.rlfpLearner, lmService: agent.lmService },
   });
+
+  // Federation coprocessor sync (TODO16 P6): .sbook export/import/cosign over
+  // this transport, composed from a repertoire + proposal lifecycle.
+  registerFederationTools(server, createFederationContext());
 
   // Dialogue Flywheel tools when enabled.
   if (appConfig.dialogue?.enabled) {

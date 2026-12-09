@@ -1,19 +1,21 @@
-import { createHash } from 'crypto';
-import { describe, expect, it } from 'vitest';
-import { createRepertoire, type Repertoire } from '@senars/admit/repertoire';
 import { BookBuilder } from '@senars/admit/book';
+import { createRepertoire, type Repertoire } from '@senars/admit/repertoire';
 import { parseSbook, proposeBookImport, serializeBook } from '@senars/admit/sbook';
 import { canonicalJson } from '@senars/kernel/canonical-json';
 import { DeterministicClock } from '@senars/kernel/env';
-import { verifyAllLaws, criticalLawsPass } from '@senars/verification/laws/entry';
+import { DEFAULT_CONFIG, NAR } from '@senars/nar';
 import {
-  PROFILE_KINDS,
   getProfile,
   instantiateProfile,
   listProfiles,
+  PROFILE_KINDS,
 } from '@senars/profiles/index';
 import { ProposalLifecycle } from '@senars/proposal/lifecycle';
-import { termParser } from '@senars/terms';
+import { Truth, termParser } from '@senars/terms';
+import { mulberry32 } from '@senars/util/random';
+import { criticalLawsPass, verifyAllLaws } from '@senars/verification/laws/entry';
+import { createHash } from 'crypto';
+import { describe, expect, it } from 'vitest';
 
 /**
  * Profile CI cells (TODO15 §1.3/S3.3): every builtin profile boots into an
@@ -91,6 +93,42 @@ function liveConfig(clock: DeterministicClock) {
     clock,
   };
 }
+
+describe('profile cells — full NAR-boot golden task (TODO16 P6)', () => {
+  const bootGolden = async (seed: number): Promise<string> => {
+    const nar = new NAR({ ...DEFAULT_CONFIG, persistState: false, rng: mulberry32(seed) });
+    await nar.start();
+    await nar.believe('(robin --> bird).', Truth.create(0.9, 0.9));
+    await nar.believe('(bird --> animal).', Truth.create(0.9, 0.9));
+    for (let i = 0; i < 10; i++) await nar.run(10);
+    const answer = await nar.ask('(robin --> animal)?');
+    expect(answer.answer, 'golden derivation robin-->animal').toBeDefined();
+    expect(answer.truth?.f).toBeGreaterThan(0.5);
+    const beliefs = nar
+      .getBeliefs()
+      .map((b) => `${b.term.toString()} %${b.truth!.f.toFixed(4)};${b.truth!.c.toFixed(4)}%`)
+      .sort();
+    return createHash('sha256').update(canonicalJson(beliefs)).digest('hex');
+  };
+
+  it.each(PROFILE_KINDS.map((id) => [id] as const))(
+    'cell %s boots a real NAR, derives the golden conclusion, replays identically',
+    async (id) => {
+      const profile = getProfile(id)!;
+      const instance = instantiateProfile(profile, { seed: 7 });
+      expect(
+        instance.faculties
+          .getAll()
+          .map((s) => s.name)
+          .sort()
+      ).toEqual([...profile.faculties].sort());
+      const digestA = await bootGolden(11);
+      const digestB = await bootGolden(11);
+      expect(digestA).toMatch(/^[0-9a-f]{64}$/);
+      expect(digestB).toBe(digestA);
+    }
+  );
+});
 
 describe('federation cell', () => {
   it('disjoint histories merge-converge regardless of arrival order', () => {

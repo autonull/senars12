@@ -16,6 +16,12 @@ export {
   toolAnnotations,
   zodFromSchema,
 } from './core';
+// Federation: coprocessor .sbook sync over MCP (TODO16 P6)
+export {
+  createFederationContext,
+  type FederationToolsContext,
+  registerFederationTools,
+} from './federation';
 // Jobs: fire-and-forget background jobs
 export {
   JobManager,

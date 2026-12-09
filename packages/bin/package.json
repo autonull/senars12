@@ -13,6 +13,7 @@
     "check": "tsc --noEmit"
   },
   "dependencies": {
+    "@senars/admit": "workspace:*",
     "@senars/agent": "workspace:*",
     "@senars/autonomy": "workspace:*",
     "@senars/budget": "workspace:*",

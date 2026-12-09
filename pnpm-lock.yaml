@@ -752,6 +752,9 @@ importers:
       '@senars/reason':
         specifier: workspace:*
         version: link:../reason
+      '@senars/resources':
+        specifier: workspace:*
+        version: link:../resources
       '@senars/rlfp':
         specifier: workspace:*
         version: link:../rlfp
@@ -824,6 +827,9 @@ importers:
 
   packages/bin:
     dependencies:
+      '@senars/admit':
+        specifier: workspace:*
+        version: link:../admit
       '@senars/agent':
         specifier: workspace:*
         version: link:../agent
