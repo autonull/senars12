@@ -59,6 +59,8 @@
       "@senars/ui/*": ["./ui/src/*"],
       "@senars/ui-contract": ["./ui-contract/src/index.ts"],
       "@senars/ui-contract/*": ["./ui-contract/src/*"],
+      "@senars/ui-components": ["./packages/ui-components/src/index.ts"],
+      "@senars/ui-components/*": ["./packages/ui-components/src/*"],
       "@senars/ui-shell": ["./ui-shell/src/index.ts"],
       "@senars/ui-shell/*": ["./ui-shell/src/*"],
       "@senars/economy": ["./packages/economy/src/index.ts"],
@@ -286,8 +288,8 @@
       "@senars/core/schemas/gate-io": ["./packages/schemas/src/gate-io.ts"],
       "@senars/core/schemas/reasoning-budget": ["./packages/schemas/src/reasoning-budget.ts"],
       "@senars/core/schemas/derivation-records": ["./packages/schemas/src/derivation-records.ts"],
-      "@senars/bin": ["./packages/bin/src/lib"],
-      "@senars/bin/*": ["./packages/bin/src/lib/*"],
+      "@senars/bin": ["./packages/bin/src"],
+      "@senars/bin/*": ["./packages/bin/src/*"],
       "@senars/bin/lib": ["./packages/bin/src/lib"],
       "@senars/bin/lib/*": ["./packages/bin/src/lib/*"]
     }

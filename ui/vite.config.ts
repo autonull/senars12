@@ -1,5 +1,7 @@
-import baseConfig from 'file:///home/me/senars12/packages/vite-config/base.ts';
+import baseConfig from '../packages/vite-config/base.ts';
+import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { resolveAliases } from './vite.aliases.ts';
 import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import { mergeConfig } from 'vite';
@@ -32,6 +34,26 @@ export default mergeConfig(baseConfig, {
   ],
   resolve: {
     alias: [
+      { find: '@senars/terms/reduce-task', replacement: resolve(__dirname, '../packages/terms/src/reduce-task.ts') },
+      { find: '@senars/core/verify-derivation', replacement: resolve(__dirname, '../packages/verification/src/verify-derivation.ts') },
+      { find: '@senars/core/lens-schema', replacement: resolve(__dirname, '../packages/protocol/src/lens-schema.ts') },
+      { find: '@senars/core/protocol', replacement: resolve(__dirname, '../packages/protocol/src/index.ts') },
+      { find: '@senars/core/schemas', replacement: resolve(__dirname, '../packages/schemas/src/index.ts') },
+      { find: '@senars/util/event-sink', replacement: resolve(__dirname, '../packages/util/src/event-sink.ts') },
+      { find: '@senars/events/event-bus', replacement: resolve(__dirname, '../packages/events/src/event-bus.ts') },
+      { find: '@senars/bag/registration', replacement: resolve(__dirname, '../packages/bag/src/registration.ts') },
+      { find: '@senars/errors/error', replacement: resolve(__dirname, '../packages/errors/src/error.ts') },
+      { find: '@senars/errors/senars-error', replacement: resolve(__dirname, '../packages/errors/src/senars-error.ts') },
+      { find: '@senars/config/bound-table', replacement: resolve(__dirname, '../packages/config/src/bound-table.ts') },
+      { find: '@senars/util/collections/iteration', replacement: resolve(__dirname, '../packages/util/src/collections/iteration.ts') },
+      { find: '@senars/util/collections/set-map', replacement: resolve(__dirname, '../packages/util/src/collections/set-map.ts') },
+      { find: '@senars/util/primitives', replacement: resolve(__dirname, '../packages/util/src/primitives.ts') },
+      ...resolveAliases.filter(
+        (a) => typeof a.find !== 'string' && (String(a.replacement).includes('$') || existsSync(a.replacement as string))
+      ),
+      ...resolveAliases
+        .filter((a) => typeof a.find === 'string' && existsSync(a.replacement as string))
+        .sort((a, b) => (b.find as string).length - (a.find as string).length),
       ...nodeBuiltinAliases,
       {
         find: '@senars/ui-server',

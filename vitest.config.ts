@@ -99,6 +99,9 @@ const aliases = [
   { find: '@senars/ui/scenarios', replacement: path.resolve(__dirname, './ui/src/server/scenarios.ts') },
   { find: '@senars/ui/framework', replacement: path.resolve(__dirname, './ui/src/client/framework/index.ts') },
   // UI components
+  { find: '@senars/ui-components/framework/facet', replacement: path.resolve(__dirname, './packages/ui-components/src/framework/facet.ts') },
+  { find: '@senars/ui-components/framework/surface', replacement: path.resolve(__dirname, './packages/ui-components/src/framework/surface.ts') },
+  { find: '@senars/ui-components/framework/validator', replacement: path.resolve(__dirname, './packages/ui-components/src/framework/validator.ts') },
   { find: '@senars/ui-components/framework', replacement: path.resolve(__dirname, './packages/ui-components/src/framework/index.ts') },
   { find: '@senars/ui-components/*', replacement: path.resolve(__dirname, './packages/ui-components/src/*') },
   // Nar sub-paths that map to different packages
@@ -412,6 +415,10 @@ const aliases = [
   {
     find: '@senars/logics/axiomatic/models',
     replacement: path.resolve(__dirname, './packages/logics/src/axiomatic/models.ts'),
+  },
+  {
+    find: '@senars/logics/axiomatic/certificates',
+    replacement: path.resolve(__dirname, './packages/logics/src/axiomatic/certificates.ts'),
   },
   { find: '@senars/logics/port', replacement: path.resolve(__dirname, './packages/logics/src/port.ts') },
   { find: '@senars/logics/fuzzy', replacement: path.resolve(__dirname, './packages/logics/src/fuzzy.ts') },
@@ -1535,7 +1542,7 @@ const aliases = [
     replacement: path.resolve(__dirname, './packages/metrics/src/prometheus.ts'),
   },
   { find: '@senars/bin/lib/mcp', replacement: path.resolve(__dirname, './packages/bin/src/lib/mcp/index.ts') },
-  { find: '@senars/bin', replacement: path.resolve(__dirname, './packages/bin/src/lib') },
+  { find: '@senars/bin', replacement: path.resolve(__dirname, './packages/bin/src') },
   { find: '@senars/bin/lib', replacement: path.resolve(__dirname, './packages/bin/src/lib') },
   {
     find: '@senars/bin/lib/diagnostics',
@@ -1590,6 +1597,7 @@ const aliases = [
   { find: '@senars/config/parameter-ledger', replacement: path.resolve(__dirname, './packages/config/src/parameter-ledger.ts') },
   { find: '@senars/config/system-one', replacement: path.resolve(__dirname, './packages/config/src/system-one.ts') },
   { find: '@senars/config/validation', replacement: path.resolve(__dirname, './packages/config/src/validation.ts') },
+  { find: '@senars/config/index', replacement: path.resolve(__dirname, './packages/config/src/index.ts') },
   { find: '@senars/config', replacement: path.resolve(__dirname, './packages/config/src/index.ts') },
   { find: '@senars/types/index', replacement: path.resolve(__dirname, './packages/types/src/index.ts') },
   { find: '@senars/types', replacement: path.resolve(__dirname, './packages/types/src/index.ts') },

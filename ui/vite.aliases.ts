@@ -16,6 +16,7 @@ const consolidatedSrc = resolve(root, '../src');
 const utilSrc = resolve(root, '../packages/util/src');
 const configSrc = resolve(root, '../packages/config/src');
 const bagSrc = resolve(root, '../packages/bag/src');
+const uiComponentsSrc = resolve(root, '../packages/ui-components/src');
 const eventsSrc = resolve(root, '../packages/events/src');
 const errorsSrc = resolve(root, '../packages/errors/src');
 const termsSrc = resolve(root, '../packages/terms/src');
@@ -232,6 +233,11 @@ export const resolveAliases = [
   { find: '@senars/errors/index', replacement: resolve(errorsSrc, 'index.ts') },
   { find: '@senars/errors', replacement: resolve(errorsSrc, 'index.ts') },
   { find: '@senars/bag', replacement: resolve(bagSrc, 'index.ts') },
+  { find: '@senars/ui-components/framework/facet', replacement: resolve(uiComponentsSrc, 'framework/facet.ts') },
+  { find: '@senars/ui-components/framework/surface', replacement: resolve(uiComponentsSrc, 'framework/surface.ts') },
+  { find: '@senars/ui-components/framework/validator', replacement: resolve(uiComponentsSrc, 'framework/validator.ts') },
+  { find: '@senars/ui-components/framework', replacement: resolve(uiComponentsSrc, 'framework/index.ts') },
+  { find: '@senars/ui-components', replacement: resolve(uiComponentsSrc, 'index.ts') },
   { find: '@senars/events/push-queue', replacement: resolve(eventsSrc, 'push-queue.ts') },
   { find: '@senars/events/signal', replacement: resolve(eventsSrc, 'signal.ts') },
   { find: '@senars/events', replacement: resolve(eventsSrc, 'index.ts') },
