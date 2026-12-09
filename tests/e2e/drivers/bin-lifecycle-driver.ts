@@ -60,9 +60,11 @@ if (health.status !== 'healthy') {
 const deltas: string[] = [];
 // CPU generation is slow under machine contention and the chat path has no
 // token cap: bound it with an abort signal so a wedged generation fails the
-// lane in bounded time instead of hanging to the harness timeout.
+// lane in bounded time instead of hanging to the harness timeout. The cap
+// sits inside the harness's 360s per-bin budget even when a full verify
+// lane is running other tiers' aftermath on the same GPU/CPU.
 const controller = new AbortController();
-const capTimer = setTimeout(() => controller.abort(), 120_000);
+const capTimer = setTimeout(() => controller.abort(), 240_000);
 try {
   const gen = ctx.agent.chat('<cat --> mammal>.', { signal: controller.signal });
   for await (const ev of gen) {

@@ -9,7 +9,13 @@ import {
   type LanguageModelMiddleware,
   wrapLanguageModel,
 } from 'ai';
-import { builtinModels, cloudApiKey, defaultModelFor, type LMSettings } from '../env-config';
+import {
+  builtinModels,
+  cloudApiKey,
+  defaultModelFor,
+  discoverLocalGguf,
+  type LMSettings,
+} from '../env-config';
 
 import { delegate } from '../provider-runtime';
 import { createEmbeddedLlamaCppLanguageModel } from './embedded-llamacpp';
@@ -79,7 +85,11 @@ export function createSeNARSRegistry(settings?: LMSettings) {
   const useLlamaCpp = Boolean(s.llamacppHost) || provider === 'llamacpp';
   // Settings-based (env OR config file), not env-only: the app config carries
   // `llamacppModelPath`, so a configured GGUF is built even without the env var.
-  const useEmbeddedLlamaCpp = Boolean(s.llamacppModelPath && existsSync(s.llamacppModelPath));
+  // Generation-side discovery: a fetched `.models/*.gguf` registers the slot
+  // even with no explicit setting (embeddings stay explicit-config only —
+  // see `discoverLocalGguf` in env-config).
+  const embeddedModelPath = s.llamacppModelPath ?? discoverLocalGguf();
+  const useEmbeddedLlamaCpp = Boolean(embeddedModelPath && existsSync(embeddedModelPath));
 
   const llamacpp = createOpenAICompatible({
     name: 'llamacpp',

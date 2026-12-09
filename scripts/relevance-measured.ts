@@ -83,7 +83,11 @@ if (relevant.length === 0) {
   failures.push(`the answer is not first; got ${relevant[0]?.term.toString()}`);
 }
 
-if (relevant.length > beliefs.length * MAX_RELEVANT_FRACTION) {
+// The single answer trivially clears any fraction floor (relevant[0] must
+// BE the focus above); the narrowing claim constrains the tail beyond it.
+// Belief counts vary with cycle timing, so coupling the floor to >=20
+// derivations for one answer would flake on machine load, not on ranking.
+if (relevant.length > Math.max(1, beliefs.length * MAX_RELEVANT_FRACTION)) {
   failures.push(
     `${relevant.length} of ${beliefs.length} beliefs cleared the floor — ` +
       `relevance is ranking rather than narrowing`

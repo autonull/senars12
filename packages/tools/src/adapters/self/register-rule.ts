@@ -31,11 +31,16 @@ export const registerRuleTool = (ctx: SelfToolsContext) => {
         });
         if (!outcome.success) return outcome;
 
+        // D6 honesty (mirrors register_tool): validated in shadow, but the
+        // code-compilation step that would register it into the
+        // RuleProcessor is not implemented — report validation, never a
+        // registration that did not happen.
         return {
-          success: true,
+          success: false,
+          error:
+            'not-supported: shadow-validated rule code was not registered (compilation step not implemented)',
           ruleId,
           diff: outcome.diff,
-          message: 'Rule registered and validated',
           worktreeId: outcome.worktreeId,
         };
       }

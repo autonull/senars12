@@ -1,5 +1,6 @@
 import type { LMTask } from '@senars/types/llm';
 import { unique } from '@senars/util/collections';
+import { errMsg } from '@senars/util/error';
 import type { LanguageModel } from 'ai';
 import { SenarsError } from '@senars/errors/senars-error';
 import type { LMSettings } from '../env-config';
@@ -121,14 +122,20 @@ export function getModelForTask(
   // R4/R5: success-rate-aware reordering within the resolved chain (failsafe rungs stay
   // guaranteed by pickModel's deterministic tie-breaking and the appended ladder).
   const ordered = (stats ? pickModel(chain, {}, stats).map((c) => c.id) : chain) as SeNARSModelId[];
+  const failures: string[] = [];
   for (const [i, id] of ordered.entries()) {
     try {
       const model = registry.languageModel(id);
       rt.lastDecision = { task, modelId: id, reason: i === 0 ? 'primary' : 'failover' };
       return model;
-    } catch {}
+    } catch (error) {
+      failures.push(`${id}: ${errMsg(error)}`);
+    }
   }
-  throw new SenarsError(`No model available for task: ${task}`, 'OPERATION_ERROR');
+  throw new SenarsError(
+    `No model available for task: ${task} (tried ${ordered.length}: ${failures.join('; ')})`,
+    'OPERATION_ERROR'
+  );
 }
 
 export function getQualityModel(registry: SeNARSRegistry): LanguageModel {

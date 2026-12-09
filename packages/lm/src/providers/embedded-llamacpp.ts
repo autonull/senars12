@@ -34,6 +34,7 @@ import {
   isGpuBackend,
   isLoaded,
 } from '../runtime/llama-runtime';
+import { discoverLocalGguf } from '../env-config';
 import { grammarScope } from './llamacpp';
 import { getLMSettings } from './settings';
 
@@ -127,10 +128,10 @@ async function buildGrammar(
 export async function ensureRuntimeLoaded(): Promise<void> {
   if (isLoaded()) return;
   const settings = getLMSettings();
-  const modelPath = settings.llamacppModelPath ?? envStr('LM_LLAMACPP_MODEL');
+  const modelPath = settings.llamacppModelPath ?? discoverLocalGguf();
   if (!modelPath) {
     throw new SenarsError(
-      'LM_LLAMACPP_MODEL not set. Run `pnpm exec tsx scripts/fetch-model.ts` first.',
+      'LM_LLAMACPP_MODEL not set and no GGUF discovered in .models/. Run `pnpm fetch:model` first.',
       'OPERATION_ERROR'
     );
   }
@@ -300,8 +301,12 @@ export function createEmbeddedLlamaCppLanguageModel(task: LMTask): LanguageModel
 }
 
 export async function probeEmbeddedLlama(): Promise<{ available: boolean; detail: string }> {
-  const modelPath = envStr('LM_LLAMACPP_MODEL');
-  if (!modelPath) return { available: false, detail: 'LM_LLAMACPP_MODEL not set' };
+  const modelPath = getLMSettings().llamacppModelPath ?? discoverLocalGguf();
+  if (!modelPath)
+    return {
+      available: false,
+      detail: 'no GGUF configured or discovered in .models/ (pnpm fetch:model)',
+    };
   if (!existsSync(modelPath)) return { available: false, detail: `Model not found: ${modelPath}` };
   try {
     const gpuTypes = await getLlamaGpuTypes('supported');

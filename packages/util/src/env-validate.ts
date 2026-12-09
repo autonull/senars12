@@ -83,6 +83,7 @@ const ENV_VAR_KINDS: Record<string, EnvKind> = {
   ENABLE_HTTP: 'bool',
   ENABLE_MCP: 'bool',
   ENABLE_WEB_UI: 'bool',
+  SENARS_DISABLE_MODEL_DISCOVERY: 'bool',
 };
 
 /** Only vars under these prefixes are ours to judge; the rest belong to the host. A

@@ -237,21 +237,21 @@ export class SystemOneDispatcher implements CognitiveDispatcher {
   ): AsyncGenerator<SynthesisProposition> {
     // TODO19 honest-defaults: an absent cortex is absent — placeholder
     // candidates must never reach proposeAndJudge's admission path (they
-    // would otherwise be committed to memory as beliefs). The disabled-
-    // dispatcher fallback below keeps the Bench-13 stub contract.
+    // would otherwise be committed to memory as beliefs), in any mode:
+    // disabled, placeholder-backed, or after a real cortex failure. An
+    // explicit non-placeholder cortex (a wired backend, or a test double
+    // opting in by construction) is the only source of candidates.
+    if (this.#cortex instanceof StubCortex && this.#cortex.isPlaceholder) return;
     if (!this.#enabled) {
       yield* this.#cortex.synthesize(context, query, budget);
       return;
     }
-    if (this.#cortex instanceof StubCortex && this.#cortex.isPlaceholder) return;
     try {
       yield* this.#cortex.synthesize(context, query, budget);
     } catch {
-      yield* this.#stubCortex.synthesize(context, query, budget);
+      return;
     }
   }
-
-  #stubCortex = new StubCortex('tier3-fallback');
 
   async #resolveContextPointer(context: CognitiveContext): Promise<EmbeddingPointer> {
     if (!this.#embeddingCache) return 0 as EmbeddingPointer;

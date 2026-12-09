@@ -88,7 +88,7 @@ export function createScenarioGenTools(deps: ScenarioGenDeps = {}): ToolSet {
             results.push(result);
           } else {
             results.push({
-              success: true,
+              success: false,
               scenario_name: spec.name,
               steps_executed: 0,
               duration_ms: 0,

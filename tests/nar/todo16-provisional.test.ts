@@ -51,7 +51,8 @@ describe('System One — Provisional Stamps (Bench 5)', () => {
       new DeterministicManifold(),
       null,
       new DeterministicManifold(),
-      new StubCortex(),
+      // Explicit test double: only a non-placeholder cortex may propose.
+      new StubCortex('stub', false),
       false,
       { budgetGate: mockBudgetGate }
     );
@@ -71,8 +72,34 @@ describe('System One — Provisional Stamps (Bench 5)', () => {
     }
   });
 
+  it('placeholder cortex proposes nothing — disabled or enabled (no candidate_N leakage)', async () => {
+    for (const enabled of [false, true]) {
+      const dispatcher = new SystemOneDispatcher(
+        new DeterministicManifold(),
+        null,
+        new DeterministicManifold(),
+        new StubCortex(),
+        enabled,
+        { budgetGate: mockBudgetGate }
+      );
+      const result = await dispatcher.proposeAndJudge(
+        context,
+        { kind: 'synthesize', instruction: 'propose', maxCandidates: 3 },
+        [],
+        budget
+      );
+      expect(result.candidates).toEqual([]);
+      expect(result.admitted).toEqual([]);
+      expect(result.provisional).toEqual([]);
+    }
+  });
+
   it('validated hypotheses are admitted with Truth stamps', async () => {
-    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000, generator: new MockEmbeddingGenerator() });
+    const cache = new EmbeddingCache({
+      maxSize: 100,
+      ttlMs: 60_000,
+      generator: new MockEmbeddingGenerator(),
+    });
     await cache.warmup(['ctx']);
     const manifold = createManifold(cache, { abstainThreshold: 0.05 });
     const dispatcher = new SystemOneDispatcher(
@@ -102,7 +129,11 @@ describe('System One — Provisional Stamps (Bench 5)', () => {
   });
 
   it('ranked candidates sort by truth frequency descending', async () => {
-    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000, generator: new MockEmbeddingGenerator() });
+    const cache = new EmbeddingCache({
+      maxSize: 100,
+      ttlMs: 60_000,
+      generator: new MockEmbeddingGenerator(),
+    });
     await cache.warmup(['ctx']);
     const manifold = createManifold(cache, { abstainThreshold: 0.05 });
     const dispatcher = new SystemOneDispatcher(
@@ -171,7 +202,11 @@ describe('System One — Provisional Stamps (Bench 5)', () => {
   });
 
   it('failing Tier 1 falls back to provisional admission, not crash', async () => {
-    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000, generator: new MockEmbeddingGenerator() });
+    const cache = new EmbeddingCache({
+      maxSize: 100,
+      ttlMs: 60_000,
+      generator: new MockEmbeddingGenerator(),
+    });
     await cache.warmup(['ctx']);
     const failingManifold: JudgmentManifold = {
       async judgeBatch() {

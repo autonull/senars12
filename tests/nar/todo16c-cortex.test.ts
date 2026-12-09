@@ -200,7 +200,7 @@ describe('Bench 16 — Cortex Ladder', () => {
     }
   });
 
-  it('Cortex failure falls back to Tier 3 without crash', async () => {
+  it('Cortex failure proposes no candidates (no placeholder fallback, no crash)', async () => {
     // Create a failing LM service
     const failingLMService = {
       generateText: vi.fn().mockRejectedValue(new Error('LM unavailable')),
@@ -267,12 +267,13 @@ describe('Bench 16 — Cortex Ladder', () => {
       consumed: { cycles: 0, depth: 0, memoryOps: 0, llmCalls: 0 },
     };
 
-    // Should not throw, should fall back to Tier 3 (symbolic)
+    // Should not throw, and must not invent candidates on LM failure.
     const peaResult = await dispatcher.proposeAndJudge(context, synthesisQuery, [], budget);
 
     expect(peaResult).toBeDefined();
-    expect(peaResult.candidates).toBeDefined();
-    expect(Array.isArray(peaResult.candidates)).toBe(true);
+    expect(peaResult.candidates).toEqual([]);
+    expect(peaResult.admitted).toEqual([]);
+    expect(peaResult.provisional).toEqual([]);
 
     await failingNar.dispose();
   });

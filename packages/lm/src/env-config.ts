@@ -1,4 +1,5 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { envFirst, envNumOr, envSet, envStr, isTruthy } from '@senars/config/env';
 import type { CircuitBreakerSettings, CircuitState } from '@senars/util/circuit-breaker';
 import { SenarsError } from '@senars/errors/senars-error';
@@ -99,6 +100,34 @@ const CLOUD_CREDENTIALS: readonly (readonly [LMProviderName, string])[] = [
 /** First cloud provider with a credential present in the environment. */
 export const detectCloudProvider = (): LMProviderName | undefined =>
   CLOUD_CREDENTIALS.find(([, key]) => envSet(key))?.[0];
+
+/**
+ * Local GGUF discovery: the largest `*.gguf` under `<cwd>/.models` (the
+ * highest-capacity local model), ties broken by name — deterministic.
+ * `pnpm fetch:model` populates that directory. Discovery applies only at
+ * the embedded generation load path (`ensureRuntimeLoaded`): settings and
+ * embedding resolution stay explicit-config only, so ambient local files
+ * never change hermetic/embedder behavior in unrelated processes.
+ */
+export const discoverLocalGguf = (
+  dir: string = join(process.cwd(), '.models')
+): string | undefined => {
+  // Test/hermetic processes opt out of ambient model discovery (vitest base
+  // config sets this): explicit LM_LLAMACPP_MODEL legs are unaffected.
+  if (isTruthy(envStr('SENARS_DISABLE_MODEL_DISCOVERY'))) return undefined;
+  try {
+    const found = readdirSync(dir)
+      .filter((f) => f.toLowerCase().endsWith('.gguf'))
+      .map((f) => {
+        const path = join(dir, f);
+        return { path, size: statSync(path).size };
+      })
+      .sort((a, b) => b.size - a.size || a.path.localeCompare(b.path));
+    return found[0]?.path;
+  } catch {
+    return undefined;
+  }
+};
 
 /** Sync cheap check: an embedded-llama GGUF model is configured and present on disk. */
 export const embeddedLlamaConfigured = (): boolean => {

@@ -5,7 +5,10 @@ import { describe, expect, it } from 'vitest';
 // The lane runs one bin's lifecycle per child process (drivers/bin-lifecycle-driver.ts):
 // node-llama-cpp generation segfaults inside vitest workers, and a real child is the
 // honest shape for bin-lifecycle anyway. Default provider is the embedded llama.cpp
-// runtime over a local GGUF (LM_PROVIDER / LM_LLAMACPP_MODEL env wins).
+// runtime over a local GGUF (LM_PROVIDER / LM_LLAMACPP_MODEL env wins). The default
+// model is gemma-4-E2B, not the 0.8B Qwen: at sampling temperature the 0.8B answers
+// a Narsese probe with a generic intro (no 'cat') on roughly 1 of 6 bins per run —
+// model variance, not lifecycle failure (verified empirically 2026-12-09).
 const root = fileURLToPath(new URL('../..', import.meta.url));
 
 interface BinSpec {
@@ -28,13 +31,13 @@ const runDriver = (bin: string): Promise<string> =>
       ['node_modules/tsx/dist/cli.mjs', 'tests/e2e/drivers/bin-lifecycle-driver.ts'],
       {
         cwd: root,
-        timeout: 300_000,
+        timeout: 360_000,
         killSignal: 'SIGKILL',
         env: {
           ...process.env,
           LANE_BIN: bin,
           LM_PROVIDER: process.env.LM_PROVIDER ?? 'llamacpp-embedded',
-          LM_LLAMACPP_MODEL: process.env.LM_LLAMACPP_MODEL ?? '.models/Qwen3.5-0.8B-Q4_0.gguf',
+          LM_LLAMACPP_MODEL: process.env.LM_LLAMACPP_MODEL ?? '.models/gemma-4-E2B_q4_0-it.gguf',
           LM_LLAMACPP_GPU: process.env.LM_LLAMACPP_GPU ?? 'auto',
           EPISODIC_MEMORY_PATH: '.cache/e2e-episodes',
         },

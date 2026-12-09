@@ -18,7 +18,7 @@ const REMEDIATIONS: Remediation[] = [
   {
     match: (err) => err instanceof Error && err.name === 'LMUnavailableError',
     hint: (err) =>
-      `${errMsg(err)}\n  Check provider availability, or run 'pnpm doctor' for a connectivity probe.\n  Offline fallback: set LM_PROVIDER=mock (no LM calls) or LM_OFFLINE=1 (skip all probes).`,
+      `${errMsg(err)}\n  Check provider availability, or run 'pnpm doctor' for a connectivity probe.\n  Local model: fetch a GGUF with 'pnpm fetch:model' (resolves into .models/, auto-discovered) or set LM_LLAMACPP_MODEL. LM_OFFLINE=1 skips probes (generation still needs a real provider).`,
   },
   {
     match: (err) => err instanceof ConfigurationError,
@@ -53,7 +53,8 @@ export const runEntrypoint = (main: () => Promise<void>): void => {
 export const runEntrypointIfMain = (main: () => Promise<void>, moduleUrl: string): void => {
   try {
     if (process.argv[1] === undefined) return;
-    if (realpathSync(process.argv[1]) === realpathSync(fileURLToPath(moduleUrl))) runEntrypoint(main);
+    if (realpathSync(process.argv[1]) === realpathSync(fileURLToPath(moduleUrl)))
+      runEntrypoint(main);
   } catch {
     return;
   }

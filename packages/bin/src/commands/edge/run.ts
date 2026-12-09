@@ -7,11 +7,7 @@
  */
 
 import { createLogger } from '@senars/util/logger';
-import {
-  type CommonFlags,
-  profileHelpSection,
-  runCommandModule,
-} from '../../lib/cli-utils';
+import { type CommonFlags, profileHelpSection, runCommandModule } from '../../lib/cli-utils';
 import { getProfile } from '@senars/profiles/index';
 import { createCommandModule, flagHelpers, handleErrors } from '../../lib/command-base';
 import { createAgentFromEnv, runAgent } from '../../lib/lifecycle';
@@ -67,6 +63,9 @@ export async function runEdgeWorker(config: EdgeWorkerConfig = {}): Promise<void
     shutdownWebUI = await startEdgeWebUI({
       port: config.webUIPort ?? 8765,
       agent,
+      profile: profile.id,
+      faculties: profile.faculties,
+      oracles: profile.oracles,
     });
   } else {
     console.log('SeNARS Edge Worker running (no UI).');

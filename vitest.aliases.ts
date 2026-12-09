@@ -3336,6 +3336,8 @@ export const aliases = [
 { find: '@senars/scripts/cycle-bench.js', replacement: path.resolve(import.meta.dirname, './scripts/cycle-bench.ts') },
 { find: '@senars/scripts/env-grammar', replacement: path.resolve(import.meta.dirname, './scripts/env-grammar.ts') },
 { find: '@senars/scripts/env-grammar.js', replacement: path.resolve(import.meta.dirname, './scripts/env-grammar.ts') },
+{ find: '@senars/scripts/fetch-model', replacement: path.resolve(import.meta.dirname, './scripts/fetch-model.ts') },
+{ find: '@senars/scripts/fetch-model.js', replacement: path.resolve(import.meta.dirname, './scripts/fetch-model.ts') },
 { find: '@senars/scripts/lib/aliases', replacement: path.resolve(import.meta.dirname, './scripts/lib/aliases.ts') },
 { find: '@senars/scripts/lib/aliases.js', replacement: path.resolve(import.meta.dirname, './scripts/lib/aliases.ts') },
 { find: '@senars/scripts/lib/codegen', replacement: path.resolve(import.meta.dirname, './scripts/lib/codegen/index.ts') },

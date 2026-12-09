@@ -64,6 +64,9 @@ export default defineConfig({
     env: {
       AI_SDK_LOG_WARNINGS: 'false',
       NODE_OPTIONS: '--no-warnings',
+      // Ambient .models discovery is a production default; hermetic tiers
+      // opt out (explicit LM_LLAMACPP_MODEL legs still run).
+      SENARS_DISABLE_MODEL_DISCOVERY: '1',
     },
   },
 });

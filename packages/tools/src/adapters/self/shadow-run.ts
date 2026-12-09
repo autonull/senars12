@@ -2,6 +2,12 @@ import { stopwatch } from '@senars/util/async';
 import { tool } from 'ai';
 import { z } from 'zod';
 import { runProcess } from '../proc';
+import {
+  calculateScenarioReward,
+  generateScenarioSpec,
+  runScenario,
+  validators,
+} from '../scenario-execute';
 import { SCENARIO_PROFILES } from '../scenario-profiles';
 import { parseVitestJson } from '../vitest-json';
 import { type SelfToolsContext, toToolResult, unavailable, withShadowWorktree } from './context';
@@ -35,7 +41,8 @@ export const runTestsShadowTool = (ctx: SelfToolsContext) =>
 
 export const runScenarioShadowTool = ({ deps }: SelfToolsContext) =>
   tool({
-    description: 'Run a cognitive scenario in a shadow worktree for validation.',
+    description:
+      'Generate a seeded/profiled cognitive scenario and run it against the NAR; reports validator criteria and reward.',
     inputSchema: z.strictObject({
       seed: z.string().describe('Scenario seed/intent'),
       profile: z.enum(SCENARIO_PROFILES).optional().default('auto'),
@@ -43,11 +50,20 @@ export const runScenarioShadowTool = ({ deps }: SelfToolsContext) =>
     }),
     execute: async ({ seed, profile }) => {
       if (!deps.nar) return unavailable('NAR');
-      // D6 honesty: seeded/profiled scenario execution is not implemented —
-      // no simulated success with ignored seed/profile.
-      return {
-        success: false,
-        error: `not-supported: seeded/profiled scenario execution (seed=${seed}, profile=${profile}) is not implemented`,
-      };
+      // Real execution path (same runner as the generate_scenarios tool):
+      // template spec from seed+profile — `auto` resolves in
+      // getProfileDefinition — injected into the live NAR, criteria scored.
+      const spec = await generateScenarioSpec(seed, profile);
+      const result = await runScenario(deps.nar, spec);
+      result.criteria_results = validators.reduce(
+        (acc, v) => {
+          acc[v.name] = v.validate(result, spec).passed;
+          return acc;
+        },
+        {} as Record<string, boolean>
+      );
+      const reward = calculateScenarioReward(result, spec);
+      deps.rlfpLearner?.reward(reward, `scenario:${spec.name}`);
+      return { ...result, reward };
     },
   });

@@ -13,7 +13,7 @@ import {
 } from '@senars/lm/system-one/hard-negatives';
 import type { EmbeddingCache } from '@senars/lm/system-one/types';
 import type { EmbeddingGenerator } from '@senars/memory/embedding';
-import type {OracleConfig, OracleInput, OracleRegistry} from './oracle';
+import type { OracleConfig, OracleInput, OracleRegistry } from './oracle';
 import { PinnedOracle } from './pinned';
 import type { OraclePinStore } from './pins';
 
@@ -119,33 +119,20 @@ export class EmbeddingOracle extends PinnedOracle<EmbeddingInput, EmbeddingOutpu
       case 'embedding.rerank': {
         const args = input.args as [string[], string, number?];
         const [candidates, query, topK = 10] = args;
-        if (!this.embeddingCache) {
-          const fallbackResult: {
-            reranked: Array<{ candidate: string; score: number; reason: string }>;
-          } = {
-            reranked: candidates
-              .slice(0, topK)
-              .map((c, i) => ({ candidate: c, score: 1 - i * 0.1, reason: 'fallback' })),
-          };
-          return fallbackResult;
-        }
-        const queryPointer = await this.embeddingCache.write(query);
-        const queryEmbedding = this.embeddingCache.read(queryPointer);
-        if (!queryEmbedding) {
-          const fallbackResult: {
-            reranked: Array<{ candidate: string; score: number; reason: string }>;
-          } = {
-            reranked: candidates
-              .slice(0, topK)
-              .map((c, i) => ({ candidate: c, score: 1 - i * 0.1, reason: 'fallback' })),
-          };
-          return fallbackResult;
-        }
+        // Score from real embeddings: the cache when configured, direct
+        // generation otherwise — never fabricated ranking scores.
+        const embed = async (text: string): Promise<Float32Array> => {
+          if (this.embeddingCache) {
+            const pointer = await this.embeddingCache.write(text);
+            const cached = this.embeddingCache.read(pointer);
+            if (cached) return cached.slice();
+          }
+          return new Float32Array(await this.embeddingGenerator.generate(text));
+        };
+        const queryEmbedding = await embed(query);
         const results = await Promise.all(
           candidates.map(async (candidate) => {
-            const pointer = await this.embeddingCache!.write(candidate);
-            const embedding = this.embeddingCache!.read(pointer);
-            if (!embedding) return { candidate, score: 0, reason: 'no-embedding' };
+            const embedding = await embed(candidate);
             const score = this.cosineSimilarity(queryEmbedding, embedding);
             return { candidate, score, reason: 'embedding-similarity' };
           })
@@ -286,7 +273,8 @@ export function createHardNegativeMineOracle(
 }
 
 /** Register all embedding oracles with the registry. */
-export function registerEmbeddingOracles(registry: OracleRegistry, 
+export function registerEmbeddingOracles(
+  registry: OracleRegistry,
   embeddingGenerator: EmbeddingGenerator,
   embeddingCache: EmbeddingCache | undefined,
   contrastiveMemory: ContrastiveMemory | undefined,

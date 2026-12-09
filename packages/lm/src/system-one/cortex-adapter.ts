@@ -1,5 +1,7 @@
 import type { ReasoningBudget } from '@senars/schemas';
 import { collectUpTo, takeFirst } from '@senars/util/collections';
+import { errMsg } from '@senars/util/error';
+import { createLogger } from '@senars/util/logger';
 import { splitLines } from '@senars/util/text';
 import type { LMService } from '../lm-service';
 import type {
@@ -9,7 +11,9 @@ import type {
   SynthesisProposition,
   SynthesisQuery,
 } from './types';
-import { candidateSlots, NO_COST, nextCandidateSlot, synthesisCandidateCount } from './types';
+import { NO_COST, nextCandidateSlot, synthesisCandidateCount } from './types';
+
+const logger = createLogger({ scope: 'lm:system-one:cortex' });
 
 export interface LMServiceCortexConfig {
   lmService: LMService;
@@ -68,13 +72,11 @@ export class LMServiceCortex implements GenerativeCortex {
         candidates,
         cost: NO_COST,
       };
-    } catch (_error) {
-      const stubCandidates = candidateSlots(maxCandidates);
-      yield {
-        kind: 'synthesize',
-        candidates: stubCandidates,
-        cost: NO_COST,
-      };
+    } catch (error) {
+      // A failed generation proposes nothing. Placeholder candidate slots
+      // must never enter judgment/admission as if the LM had proposed them.
+      logger.warn('Cortex generation failed; synthesizing no candidates', { error: errMsg(error) });
+      return;
     }
   }
 

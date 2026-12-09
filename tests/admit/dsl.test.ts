@@ -1,6 +1,7 @@
 /**
  * W7 — Skill DSL tests.
- * Tests the DSL parser, compiler, sandbox execution, and dry-run episodes.
+ * Tests the DSL compiler, sandbox execution, and dry-run episodes.
+ * (Programs are AST values — there is no text parser.)
  */
 
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -10,7 +11,6 @@ import {
   type DSLExpr,
   type DSLProgram,
   defaultSandboxLimits,
-  parseDSL,
 } from '@senars/admit/dsl';
 import { createSandbox, type SandboxLimits } from '@senars/admit/sandbox';
 import { createDefaultClock } from '@senars/kernel/env';
@@ -20,63 +20,6 @@ describe('W7 — Skill DSL', () => {
 
   beforeEach(() => {
     clock = createDefaultClock();
-  });
-
-  describe('DSL Parser', () => {
-    it('parses const expressions', () => {
-      const source = '42';
-      const program = parseDSL(source, clock);
-      expect(program).toBeDefined();
-      expect(program.body).toBeDefined();
-    });
-
-    it('parses arithmetic expressions', () => {
-      const source = '1 + 2 * 3';
-      const program = parseDSL(source, clock);
-      expect(program).toBeDefined();
-    });
-
-    it('parses variable bindings', () => {
-      const source = 'let x = 10; x + 5';
-      const program = parseDSL(source, clock);
-      expect(program).toBeDefined();
-    });
-
-    it('parses function definitions', () => {
-      const source = 'fn (a, b) => a + b';
-      const program = parseDSL(source, clock);
-      expect(program).toBeDefined();
-    });
-
-    it('parses conditionals', () => {
-      const source = 'if true then 1 else 0';
-      const program = parseDSL(source, clock);
-      expect(program).toBeDefined();
-    });
-
-    it('parses list operations', () => {
-      const source = '[1, 2, 3].map(x => x * 2)';
-      const program = parseDSL(source, clock);
-      expect(program).toBeDefined();
-    });
-
-    it('parses admit/demote/promote expressions', () => {
-      const source = 'admit("belief", term, truth, ["tag"])';
-      const program = parseDSL(source, clock);
-      expect(program).toBeDefined();
-    });
-
-    it('parses bounded loops', () => {
-      const source = 'for i in range(10) { sum = sum + i }';
-      const program = parseDSL(source, clock);
-      expect(program).toBeDefined();
-    });
-
-    it('parses while loops with fuel guard', () => {
-      const source = 'while x > 0 { x = x - 1 }';
-      const program = parseDSL(source, clock);
-      expect(program).toBeDefined();
-    });
   });
 
   describe('DSL Compiler', () => {
@@ -283,10 +226,8 @@ describe('W7 — Skill DSL', () => {
         metadata: {},
       };
       const result = compiler.execute(program);
-      if (!result.success) {
-        console.log('Error:', result.error);
-      }
       expect(result.success).toBe(true);
+      expect(result.results[0]).toEqual([2, 4, 6]);
     });
 
     it('tracks fuel consumption', () => {

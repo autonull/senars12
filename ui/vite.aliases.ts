@@ -3342,6 +3342,8 @@ export const resolveAliases = [
 { find: '@senars/scripts/cycle-bench.js', replacement: resolve(root, '../scripts/cycle-bench.ts') },
 { find: '@senars/scripts/env-grammar', replacement: resolve(root, '../scripts/env-grammar.ts') },
 { find: '@senars/scripts/env-grammar.js', replacement: resolve(root, '../scripts/env-grammar.ts') },
+{ find: '@senars/scripts/fetch-model', replacement: resolve(root, '../scripts/fetch-model.ts') },
+{ find: '@senars/scripts/fetch-model.js', replacement: resolve(root, '../scripts/fetch-model.ts') },
 { find: '@senars/scripts/lib/aliases', replacement: resolve(root, '../scripts/lib/aliases.ts') },
 { find: '@senars/scripts/lib/aliases.js', replacement: resolve(root, '../scripts/lib/aliases.ts') },
 { find: '@senars/scripts/lib/codegen', replacement: resolve(root, '../scripts/lib/codegen/index.ts') },

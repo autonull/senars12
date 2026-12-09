@@ -5,8 +5,6 @@
  * It is fuel-metered and has no dangerous words.
  */
 
-import type { Clock, TimestampMs } from '@senars/kernel/env';
-import { createDefaultClock } from '@senars/kernel/env';
 import type { Term } from '@senars/terms/kernel-terms';
 import type { TruthValue } from '@senars/kernel/truth';
 import type { Sandbox, SandboxAST, SandboxFunction, SandboxLimits } from './sandbox';
@@ -70,16 +68,16 @@ const hostCall = (name: string, params: string[], fuelCost: number): SandboxFunc
   fuelCost,
 });
 
-/** An internal placeholder that returns `fallback` until the host implements it. */
-const placeholder = (
-  name: string,
-  params: string[],
-  fallback: unknown,
-  fuelCost: number
-): SandboxFunction => ({
+/**
+ * A native builtin registration: declares name/params/fuel for an internal
+ * the sandbox evaluator backs with a real implementation (`evalCall`
+ * special-cases `internal_range`/`internal_map`/…); the literal body is
+ * never evaluated for those names.
+ */
+const nativeBuiltin = (name: string, params: string[], fuelCost: number): SandboxFunction => ({
   name: `internal_${name}`,
   params,
-  body: literal(fallback),
+  body: literal(null),
   fuelCost,
 });
 
@@ -102,21 +100,21 @@ export class DSLCompiler {
       hostCall('query', ['pattern', 'filter'], 20),
       hostCall('compose', ['items'], 15),
       forward('range', ['n'], 5),
-      placeholder('range', ['n'], [], 5),
+      nativeBuiltin('range', ['n'], 5),
       forward('internal_for', ['var', 'range', 'body', 'maxIterations'], 50, 'internal_for_impl'),
-      placeholder('for_impl', ['var', 'range', 'body', 'maxIterations'], undefined, 50),
+      nativeBuiltin('for_impl', ['var', 'range', 'body', 'maxIterations'], 50),
       forward('internal_while', ['cond', 'body', 'maxIterations'], 50, 'internal_while_impl'),
-      placeholder('while_impl', ['cond', 'body', 'maxIterations'], undefined, 50),
+      nativeBuiltin('while_impl', ['cond', 'body', 'maxIterations'], 50),
       forward('map', ['list', 'fn'], 20),
-      placeholder('map', ['list', 'fn'], [], 20),
+      nativeBuiltin('map', ['list', 'fn'], 20),
       forward('filter', ['list', 'fn'], 20),
-      placeholder('filter', ['list', 'fn'], [], 20),
+      nativeBuiltin('filter', ['list', 'fn'], 20),
       forward('reduce', ['list', 'fn', 'init'], 20),
-      placeholder('reduce', ['list', 'fn', 'init'], [], 20),
+      nativeBuiltin('reduce', ['list', 'fn', 'init'], 20),
       forward('head', ['list'], 5),
-      placeholder('head', ['list'], undefined, 5),
+      nativeBuiltin('head', ['list'], 5),
       forward('tail', ['list'], 5),
-      placeholder('tail', ['list'], [], 5),
+      nativeBuiltin('tail', ['list'], 5),
     ];
 
     for (const fn of builtins) {
@@ -311,19 +309,6 @@ export class DSLCompiler {
 /** Create a DSL compiler. */
 export function createDSLCompiler(limits?: SandboxLimits): DSLCompiler {
   return new DSLCompiler(limits);
-}
-
-/** Parse DSL from string (simplified). */
-export function parseDSL(source: string, clock?: Clock): DSLProgram {
-  // In a real implementation, use a proper parser (e.g., peggy)
-  // This is a placeholder that returns an empty program
-  const now = clock?.now() ?? createDefaultClock().now();
-  return {
-    id: `dsl-${now}`,
-    name: 'parsed',
-    body: [],
-    metadata: { source },
-  };
 }
 
 /** DSL standard library. */

@@ -5,10 +5,15 @@
  */
 
 import type { ILMService } from '@senars/lm/interfaces';
-import { createFormalizer, type Formalizer, type PerceivedInterpretation } from '@senars/nl/formalizer';
+import {
+  createFormalizer,
+  type Formalizer,
+  type PerceivedInterpretation,
+} from '@senars/nl/formalizer';
 import type { GenerationInput, GenerationOutput } from '@senars/nl/generation';
 import type { NLContext } from '@senars/nl/understanding';
-import type { Oracle, OracleConfig, OracleInput, OracleOutput, OracleRegistry } from './oracle';
+import type { OracleConfig, OracleInput, OracleRegistry } from './oracle';
+import { PinnedOracle } from './pinned';
 
 /** Input for nlToFormal oracle call. */
 export interface NLToFormalInput extends OracleInput {
@@ -28,73 +33,42 @@ export interface FormalizationOracleConfig extends OracleConfig {
   lmService: ILMService | null | undefined;
 }
 
-/** Formalization oracle implementation. */
-export class FormalizationOracle
-  implements Oracle<NLToFormalInput | FormalToNlInput, PerceivedInterpretation | GenerationOutput>
-{
+/** Formalization oracle implementation — pinning/stats via the shared protocol. */
+export class FormalizationOracle extends PinnedOracle<
+  NLToFormalInput | FormalToNlInput,
+  PerceivedInterpretation | GenerationOutput
+> {
   public readonly operation: 'formalization.nlToFormal' | 'formalization.formalToNl';
   public readonly provider: string;
   public readonly version?: string;
+  /** No budget resource is charged for formalization calls. */
+  public readonly budgetResource: undefined = undefined;
 
   private readonly formalizer: Formalizer;
 
   constructor(config: FormalizationOracleConfig) {
+    super();
     this.operation = config.operation;
     this.provider = config.provider;
     this.version = config.version;
     this.formalizer = createFormalizer(config.lmService);
   }
 
-  async call(
+  protected async execute(
     input: NLToFormalInput | FormalToNlInput
-  ): Promise<OracleOutput<PerceivedInterpretation | GenerationOutput>> {
-    const callId = crypto.randomUUID();
-    const startTs = Date.now();
-    let value: PerceivedInterpretation | GenerationOutput;
-
-    try {
-      if (input.operation === 'formalization.nlToFormal') {
-        const [text, ctx] = input.args;
-        value = await this.formalizer.nlToFormal(text, ctx);
-      } else {
-        const [genInput] = input.args;
-        value = await this.formalizer.formalToNl(genInput);
-      }
-    } catch (e) {
-      throw e;
-    } finally {
-      // Telemetry would be emitted here by the base class mechanism
+  ): Promise<PerceivedInterpretation | GenerationOutput> {
+    if (input.operation === 'formalization.nlToFormal') {
+      const [text, ctx] = input.args;
+      return this.formalizer.nlToFormal(text, ctx);
     }
-
-    return {
-      value,
-      meta: {
-        callId,
-        ts: startTs,
-        durationMs: Date.now() - startTs,
-        provider: this.provider,
-        version: this.version,
-        pinned: false,
-      },
-    };
+    const [genInput] = input.args;
+    return this.formalizer.formalToNl(genInput);
   }
 
-  async isAvailable(): Promise<boolean> {
+  override async isAvailable(): Promise<boolean> {
+    // The structured formalizer needs no backend; the LM formalizer is
+    // selected by `createFormalizer` when a service is configured.
     return true;
-  }
-
-  setPinStore(_store: any): void {
-    // Pin store not implemented for formalization oracle yet
-  }
-
-  getStats() {
-    return {
-      totalCalls: 0,
-      successfulCalls: 0,
-      failedCalls: 0,
-      pinnedCalls: 0,
-      totalDurationMs: 0,
-    };
   }
 }
 
@@ -127,7 +101,8 @@ export function createFormalToNlOracle(
 }
 
 /** Register both formalization oracles with the registry. */
-export function registerFormalizationOracles(registry: OracleRegistry, 
+export function registerFormalizationOracles(
+  registry: OracleRegistry,
   lmService: ILMService | null | undefined
 ): FormalizationOracle[] {
   const oracles = [createNLToFormalOracle(lmService), createFormalToNlOracle(lmService)];

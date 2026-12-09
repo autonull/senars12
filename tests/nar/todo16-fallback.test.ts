@@ -79,7 +79,7 @@ describe('System One — Thermodynamic Fallback (Bench 13)', () => {
     expect(result.backendId).toBe('symbolic-tier3');
   });
 
-  it('synthesize falls back to cortex when dispatcher disabled', async () => {
+  it('synthesize with no cortex configured proposes nothing, even disabled', async () => {
     const results: any[] = [];
     for await (const synth of dispatcher.synthesize(
       mockContext,
@@ -88,9 +88,9 @@ describe('System One — Thermodynamic Fallback (Bench 13)', () => {
     )) {
       results.push(synth);
     }
-    expect(results).toHaveLength(1);
-    expect(results[0].kind).toBe('synthesize');
-    expect(results[0].candidates).toHaveLength(2);
+    // Honest defaults: the placeholder cortex is absent, not a fallback
+    // that invents candidate_N slots for judgment/admission.
+    expect(results).toHaveLength(0);
   });
 
   it('proposeAndJudge works with fallback chain', async () => {
@@ -112,17 +112,13 @@ describe('System One — Thermodynamic Fallback (Bench 13)', () => {
       ],
       mockBudget
     );
-    expect(result.candidates).toHaveLength(2);
-    expect(result.judgments).toHaveLength(2);
-    expect(result.ranked).toHaveLength(2);
-    // Phase 2 (§6.4): without manifold validation, hypotheses are admitted
-    // provisionally instead of with calibrated Truth.
+    // No cortex configured → no candidates exist to judge or admit,
+    // provisionally or otherwise. (The explicit-stub provisional mechanics
+    // are covered in todo16-provisional.test.ts.)
+    expect(result.candidates).toHaveLength(0);
+    expect(result.ranked).toHaveLength(0);
     expect(result.admitted).toHaveLength(0);
-    expect(result.provisional).toHaveLength(2);
-    for (const { provisional } of result.provisional) {
-      expect(provisional.stamp.source).toBe('LM');
-      expect(provisional.cInitial).toBeGreaterThan(0);
-    }
+    expect(result.provisional).toHaveLength(0);
   });
 
   it('KernelPerceptionGate still admits tasks when System One disabled', async () => {

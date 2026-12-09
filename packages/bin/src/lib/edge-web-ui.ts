@@ -12,7 +12,37 @@ export interface EdgeWebUIConfig {
   port: number;
   host?: string;
   agent?: unknown;
+  /** Declared profile surface (run.ts passes the real profile it booted). */
+  profile?: string;
+  faculties?: string[];
+  oracles?: string[];
 }
+
+/** Structural probe of the attached agent's NAR — every field optional. */
+interface EdgeNarProbe {
+  getState?: () => string;
+  getCycleCount?: () => number;
+  getConfig?: () => Record<string, unknown>;
+  run?: (cycles: number) => Promise<unknown>;
+  memory?: { listConcepts?: () => Array<{ term: { toString(): string } }> };
+}
+
+const narOf = (agent: unknown): EdgeNarProbe | undefined => {
+  if (!agent || typeof agent !== 'object') return undefined;
+  const a = agent as { getNAR?: () => unknown };
+  const nar = typeof a.getNAR === 'function' ? a.getNAR() : agent;
+  return nar && typeof nar === 'object' ? (nar as EdgeNarProbe) : undefined;
+};
+
+const CONFIG_KEYS = ['maxConcepts', 'fuelBudget', 'maxDepth', 'enableTemporal'] as const;
+
+const configOf = (nar: EdgeNarProbe | undefined): Record<string, unknown> | null => {
+  const cfg = nar?.getConfig?.();
+  if (!cfg) return null;
+  return Object.fromEntries(
+    CONFIG_KEYS.filter((k) => cfg[k] !== undefined).map((k) => [k, cfg[k]])
+  );
+};
 
 const HTML_TEMPLATE = `<!DOCTYPE html>
 <html lang="en">
@@ -190,52 +220,55 @@ export async function startEdgeWebUI(config: EdgeWebUIConfig): Promise<() => Pro
           res.end(HTML_TEMPLATE);
         } else if (path === '/api/status') {
           const uptimeMs = Date.now() - startTime;
-          let cyclesCompleted = 0;
-          let running = false;
-          let profile = 'device';
-          let faculties: string[] = [];
-          let oracles: string[] = [];
-
-          if (agent) {
-            try {
-              // Try to extract status from agent
-              const agentAny = agent as Record<string, unknown>;
-              running = true;
-              // Note: actual agent state extraction would depend on agent structure
-            } catch {}
-          }
-
+          const nar = narOf(agent);
           res.writeHead(200, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({
-            running,
-            uptimeMs,
-            cyclesCompleted,
-            profile,
-            faculties,
-            oracles,
-            config: {
-              maxConcepts: 100,
-              fuelBudget: 1000,
-              maxDepth: 10,
-              enableTemporal: false,
-            },
-            timestamp: new Date().toISOString(),
-          }));
+          res.end(
+            JSON.stringify({
+              running: nar?.getState?.() === 'running' || nar?.getState?.() === 'started',
+              uptimeMs,
+              cyclesCompleted: nar?.getCycleCount?.() ?? null,
+              profile: config.profile ?? null,
+              faculties: config.faculties ?? null,
+              oracles: config.oracles ?? null,
+              config: configOf(nar),
+              timestamp: new Date().toISOString(),
+            })
+          );
         } else if (path === '/api/config') {
-          res.writeHead(200, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({
-            maxConcepts: 100,
-            fuelBudget: 1000,
-            maxDepth: 10,
-            enableTemporal: false,
-          }));
+          const cfg = configOf(narOf(agent));
+          if (!cfg) {
+            res.writeHead(503, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: 'agent not attached' }));
+          } else {
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify(cfg));
+          }
         } else if (path === '/api/concepts') {
-          res.writeHead(200, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ concepts: [], count: 0 }));
+          const concepts = narOf(agent)?.memory?.listConcepts?.();
+          if (!concepts) {
+            res.writeHead(503, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: 'agent not attached' }));
+          } else {
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(
+              JSON.stringify({
+                concepts: concepts.map((c) => c.term.toString()),
+                count: concepts.length,
+              })
+            );
+          }
         } else if (path === '/api/cycle' && req.method === 'POST') {
-          // Trigger a reasoning cycle if agent supports it
-          res.writeHead(200, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ triggered: true, message: 'Cycle triggered (placeholder)' }));
+          const nar = narOf(agent);
+          if (!nar?.run) {
+            res.writeHead(503, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: 'agent not attached' }));
+          } else {
+            await nar.run(1);
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(
+              JSON.stringify({ triggered: true, cyclesCompleted: nar.getCycleCount?.() ?? null })
+            );
+          }
         } else {
           res.writeHead(404, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ error: 'Not found' }));
