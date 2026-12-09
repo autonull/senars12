@@ -1,0 +1,16 @@
+{
+  "plan": "TODO16",
+  "title": "TODO16 Perfected Architecture — Land It, Publish It, Prove It",
+  "proposalId": "successor-plan:todo16-perfected-architecture-land-it-publish-it-prove-it",
+  "mutationClass": "policy",
+  "revision": 1,
+  "rev": "2de7ad8360ebeb3ade67080fc72be7d54f8172da",
+  "cosign": "human operator (simulated, S5.3 path)",
+  "replay": {
+    "revision": 1,
+    "admitted": 1,
+    "events": 2
+  },
+  "persistedTo": "data/log/self-merge",
+  "ts": "2026-12-09T11:12:13.288Z"
+}

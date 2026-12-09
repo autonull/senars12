@@ -260,7 +260,7 @@ senars (root)
 - [x] Root scripts: `dev:ui`, `build:ui`, `start:ui`, `check:ui` work
 - [x] Old packages removed: `ui-shell`, `ui-backend-2d`, `ui-backend-fractal`
 - [x] `pnpm build:ui:all` succeeds for all `@senars/ui-*` packages
-- [ ] `ui` typecheck passes (pre-existing issues unrelated to migration)
+- [x] `ui` typecheck passes (pre-existing issues unrelated to migration) — DONE 2026-12-09 via TODO16 P8/R13: ui tsconfig rootDir fix (TS6059×839), generated alias tables, verbatim-import fixes in packages; `pnpm --dir ui typecheck` green and gated in `pnpm verify` (ui-typecheck tier).
 - [ ] `ui` lint passes (warnings only, no errors)
 
 ---
@@ -879,3 +879,24 @@ pnpm ai:docs --component=Button --format=mdx
 ---
 
 _These accelerations compound: each saves hours per component, and with 35+ components, that's weeks of calendar time recovered for higher-value work._
+
+
+## TODO16 disposition (2026-12-09)
+
+TODO16 P8 dispositioned the WS2/WS3/WS4 remainders per item (no UI redesign
+beyond build/typecheck repair — TODO16 non-goals):
+
+- **WS4 `ui` typecheck** — DONE (above). `ui` lint remains warnings-only
+  debt in the same files; not gated (lint gate runs repo-wide biome).
+- **WS3 `ui/spacegraphjs7` removal** — NOT done; empirical finding:
+  both sources are live today. The catalog GitHub pin (`spacegraphjs`)
+  resolves for `@senars/ui-components`; the submodule tree is the runtime
+  source of the externalized `@spacegraphjs/*` graph (turn-map/graph3d)
+  in the ui app. Single-source migration (repoint ui-components at the
+  submodule, drop the pin, then delete the tree) stays WS3 work with
+  trigger = ui-components spacegraph imports moved behind the
+  adapter-3d port. Recorded in TODO16 §6 (R16 OPEN, scoped).
+- **Generification (§Generification Strategy) + Acceleration items** —
+  superseded-by-TODO15/TODO16 non-goals (no new facets/capabilities;
+  UI work bounded to build/typecheck/publish repair). Items remain as
+  future directions, not planned work.
