@@ -3,7 +3,7 @@ import {
   createSeNARSRegistry,
   LMService,
   resolveLMSettings,
-} from '../../nar/src/lm';
+} from '@senars/lm';
 
 export type LMProvider = 'transformers' | 'openai-compatible' | 'mock';
 

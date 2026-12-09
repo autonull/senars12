@@ -32,11 +32,11 @@ import { circularChains } from './lib/rl/dpdm.ts';
  * `--transform` (TODO7 D3) removed edge 1; contract/impl splits removed 2 and 3/4.
  * Circular chain in `nar/src/agent/` resolved by extracting `createAgent` to separate file.
  *
- * Current baseline: 4 cycles with `--transform` (44 raw).
+ * Current baseline: 2 cycles with `--transform` (44 raw at introduction).
  *
  * Session 28 raised it to 6 for two cycles in kernel/terms; both have since
  * been removed, so the ratchet drops back to 4. */
-const BASELINE = 3;
+const BASELINE = 2;
 
 try {
   const chains = circularChains();

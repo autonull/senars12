@@ -217,6 +217,17 @@ export const SHIM_ALIASES: readonly AliasDecl[] = [
   { spec: 'lit/decorators.js', target: 'ui/node_modules/lit/decorators.js' },
   { spec: 'lit/static-html', target: 'ui/node_modules/lit/static-html.js' },
   { spec: 'lit/static-html.js', target: 'ui/node_modules/lit/static-html.js' },
+  // SpaceGraphJS submodule roots (pattern shims below carry subpaths).
+  // Restored after P1 generation dropped the hand-carried regex aliases
+  // (§1.8: the submodule is the one engine source behind the adapter).
+  { spec: 'spacegraphjs', target: 'ui/spacegraphjs7/src/index.ts' },
+  { spec: '@spacegraphjs/turn-map', target: 'ui/spacegraphjs7/packages/turn-map/src/turnMap.ts' },
+  { spec: '@spacegraphjs/shared', target: 'ui/spacegraphjs7/packages/shared/src/types.ts' },
+  { spec: '@spacegraphjs/renderer', target: 'ui/spacegraphjs7/packages/renderer/src/index.ts' },
+  {
+    spec: '@spacegraphjs/svg-renderer',
+    target: 'ui/spacegraphjs7/packages/svg-renderer/src/index.ts',
+  },
 ];
 
 /**
@@ -231,6 +242,11 @@ export const PATTERN_SHIMS: readonly AliasDecl[] = [
   { spec: '@senars/utils/*', target: 'packages/util/src/*' },
   { spec: '@senars/core/schemas/*', target: 'packages/schemas/src/*' },
   { spec: '@senars/bin/lib/*', target: 'packages/bin/src/lib/*' },
+  { spec: 'spacegraphjs/*', target: 'ui/spacegraphjs7/src/*' },
+  { spec: '@spacegraphjs/shared/*', target: 'ui/spacegraphjs7/packages/shared/src/*' },
+  { spec: '@spacegraphjs/renderer/*', target: 'ui/spacegraphjs7/packages/renderer/src/*' },
+  { spec: '@spacegraphjs/turn-map/*', target: 'ui/spacegraphjs7/packages/turn-map/src/*' },
+  { spec: '@spacegraphjs/svg-renderer/*', target: 'ui/spacegraphjs7/packages/svg-renderer/src/*' },
 ];
 
 /** Exact aliases contributed by pattern shims (one per source module). */

@@ -61,7 +61,6 @@ graph TD
   health["health"]
   imagination["imagination"]
   imagination_impls["imagination/impls"]
-  index["index"]
   io["io"]
   io_bridge["io/bridge"]
   io_commands["io/commands"]
@@ -110,9 +109,6 @@ graph TD
   mining["mining"]
   motor["motor"]
   nar["nar"]
-  nar-execution["nar-execution"]
-  nar-lm["nar-lm"]
-  nar-presets["nar-presets"]
   nar_kernel["nar/kernel"]
   nar_nar["nar/nar"]
   nl["nl"]
@@ -194,8 +190,6 @@ graph TD
   _ --> meta
   _ --> metrics
   _ --> nar
-  _ --> nar-lm
-  _ --> nar-presets
   _ --> nl
   _ --> otel
   _ --> protocol
@@ -247,7 +241,6 @@ graph TD
   agent --> feedback
   agent --> game
   agent --> governance_gates
-  agent --> index
   agent --> io_connections
   agent --> kernel
   agent --> learning
@@ -257,8 +250,7 @@ graph TD
   agent --> memory
   agent --> meta
   agent --> motor
-  agent --> nar-execution
-  agent --> nar_nar
+  agent --> nar
   agent --> nl
   agent --> otel
   agent --> ports
@@ -269,6 +261,7 @@ graph TD
   agent --> rlfp
   agent --> rules
   agent --> schemas
+  agent --> state
   agent --> strategies
   agent --> strategies_sampling
   agent --> stream
@@ -372,6 +365,7 @@ graph TD
   bin_lib --> terms
   bin_lib --> types
   bin_lib --> util
+  bin_lib_mcp --> admit
   bin_lib_mcp --> agent
   bin_lib_mcp --> config
   bin_lib_mcp --> dialogue
@@ -380,6 +374,7 @@ graph TD
   bin_lib_mcp --> lm
   bin_lib_mcp --> memory
   bin_lib_mcp --> nar
+  bin_lib_mcp --> proposal
   bin_lib_mcp --> types
   bin_lib_mcp --> util
   bridge --> protocol
@@ -500,7 +495,7 @@ graph TD
   economy_learning --> util
   engine --> events
   engine --> memory
-  engine --> nar_nar
+  engine --> nar
   engine --> nl
   engine --> schemas
   engine --> terms
@@ -982,8 +977,8 @@ graph TD
   rl_baselines --> util
   rl_impls --> drives_impls
   rl_impls --> errors
-  rl_impls --> index
   rl_impls --> nar_nar
+  rl_impls --> terms
   rl_impls --> util
   rl_impls_adapters --> agent
   rl_impls_adapters --> errors
@@ -1117,7 +1112,7 @@ graph TD
   tools_adapters_self --> agent
   tools_adapters_self --> cognitive_impls
   tools_adapters_self --> config
-  tools_adapters_self --> nar-execution
+  tools_adapters_self --> nar
   tools_adapters_self --> rlfp
   tools_adapters_self --> rules
   tools_adapters_self --> rules_impls

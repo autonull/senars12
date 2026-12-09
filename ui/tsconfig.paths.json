@@ -832,6 +832,21 @@
       ],
       "@senars/bin/lib/*": [
         "../packages/bin/src/lib/*"
+      ],
+      "spacegraphjs/*": [
+        "../ui/spacegraphjs7/src/*"
+      ],
+      "@spacegraphjs/shared/*": [
+        "../ui/spacegraphjs7/packages/shared/src/*"
+      ],
+      "@spacegraphjs/renderer/*": [
+        "../ui/spacegraphjs7/packages/renderer/src/*"
+      ],
+      "@spacegraphjs/turn-map/*": [
+        "../ui/spacegraphjs7/packages/turn-map/src/*"
+      ],
+      "@spacegraphjs/svg-renderer/*": [
+        "../ui/spacegraphjs7/packages/svg-renderer/src/*"
       ]
     }
   }

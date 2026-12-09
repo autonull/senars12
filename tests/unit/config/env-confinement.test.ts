@@ -18,6 +18,8 @@ const ALLOWED: ReadonlySet<string> = new Set([
 function tsFiles(dir: string): string[] {
   const out: string[] = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    // Generated output (publish build emits per-module dist/) is not source.
+    if (entry.isDirectory() && (entry.name === 'dist' || entry.name === 'node_modules')) continue;
     const path = join(dir, entry.name);
     if (entry.isDirectory()) out.push(...tsFiles(path));
     else if (entry.name.endsWith('.ts')) out.push(path);
