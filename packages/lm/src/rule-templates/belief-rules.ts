@@ -31,6 +31,7 @@ import {
 export const beliefRules: LMRuleDefinition[] = [
   {
     id: 'lm-narsese-translation',
+    constitutionAware: true,
     prompt: 'Translate the following sentence into Narsese logic. Sentence: "{{taskTerm}}"',
     name: 'LMNarseseTranslationRule',
     description: 'Translates natural language to Narsese',
@@ -73,6 +74,7 @@ export const beliefRules: LMRuleDefinition[] = [
   },
   {
     id: 'lm-explanation-generation',
+    constitutionAware: true,
     prompt:
       'Complete this sentence naturally, under 20 words: "I believe {{primaryTerm}} because {{premise1}} and {{premise2}}."',
     name: 'LMExplanationGenerationRule',
@@ -86,6 +88,7 @@ export const beliefRules: LMRuleDefinition[] = [
   },
   {
     id: 'lm-analogical-reasoning',
+    constitutionAware: true,
     prompt:
       'Concept A is "{{primaryTerm}}". Concept B is "{{premise1}}". Concept X is "{{secondaryTerm}}". Concept Y is "[MASK]". Fill the mask with exactly one word.',
     name: 'LMAnalogicalReasoningRule',
@@ -102,6 +105,7 @@ export const beliefRules: LMRuleDefinition[] = [
   },
   {
     id: 'lm-meta-reasoning',
+    constitutionAware: true,
     prompt: 'Analyze the reasoning for "{{primaryTerm}}".',
     name: 'LMMetaReasoningGuidanceRule',
     description: 'Provides meta-level reasoning guidance',
@@ -114,6 +118,7 @@ export const beliefRules: LMRuleDefinition[] = [
   },
   {
     id: 'lm-uncertainty-calibration',
+    constitutionAware: true,
     prompt: 'For "{{primaryTerm}}", what confidence level is appropriate?',
     name: 'LMUncertaintyCalibrationRule',
     description: 'Calibrates uncertainty in beliefs',
@@ -126,6 +131,7 @@ export const beliefRules: LMRuleDefinition[] = [
   },
   {
     id: 'lm-schema-induction',
+    constitutionAware: true,
     prompt: 'From "{{primaryTerm}}", what schema can be induced?',
     name: 'LMSchemaInductionRule',
     description: 'Induces schemas from examples',
@@ -138,6 +144,7 @@ export const beliefRules: LMRuleDefinition[] = [
   },
   {
     id: 'lm-temporal-causal',
+    constitutionAware: true,
     prompt: 'What temporal/causal relationships involve "{{primaryTerm}}"?',
     name: 'LMTemporalCausalModelingRule',
     description: 'Models temporal and causal relationships',
@@ -150,6 +157,7 @@ export const beliefRules: LMRuleDefinition[] = [
   },
   {
     id: 'lm-variable-grounding',
+    constitutionAware: true,
     prompt: 'What concrete instances ground "{{primaryTerm}}"?',
     name: 'LMVariableGroundingRule',
     description: 'Grounds variables in concrete instances',
@@ -163,6 +171,7 @@ export const beliefRules: LMRuleDefinition[] = [
   },
   {
     id: 'lm-concept-elaboration',
+    constitutionAware: true,
     prompt: 'Elaborate on "{{primaryTerm}}". What are its properties?',
     name: 'LMConceptElaborationRule',
     description: 'Elaborates on concept properties',

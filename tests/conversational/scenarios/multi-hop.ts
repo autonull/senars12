@@ -9,14 +9,14 @@ const multiHop: Scenario = {
       input: '(cat-->living)?',
       expect: {
         expectNarseseParsed: true,
-        maxDurationMs: 30_000,
+        maxDurationMs: 120_000,
       },
     },
     {
       input: 'Is a cat living?',
       expect: {
         responseContainsAny: ['cat', 'living', 'animal'],
-        maxDurationMs: 30_000,
+        maxDurationMs: 120_000,
       },
     },
   ],

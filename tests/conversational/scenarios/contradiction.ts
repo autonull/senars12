@@ -9,14 +9,14 @@ const contradiction: Scenario = {
       input: 'Penguins do not fly',
       expect: {
         responseContainsAny: ['penguin', 'bird', 'fly', 'recorded', 'belief'],
-        maxDurationMs: 30_000,
+        maxDurationMs: 120_000,
       },
     },
     {
       input: '(bird-->fly)?',
       expect: {
         expectNarseseParsed: true,
-        maxDurationMs: 30_000,
+        maxDurationMs: 120_000,
       },
     },
   ],

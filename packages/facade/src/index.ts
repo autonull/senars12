@@ -26,7 +26,9 @@ import { selectVerifiedDerivation } from '@senars/query/derivation';
 import {
   containsSubterm,
   getArgs,
+  getPredicate,
   getSubject,
+  isInheritance,
   type Term,
   Truth,
   termParser,
@@ -71,6 +73,31 @@ export const contradicts = (a: Term, b: Term): boolean => {
   const [aArg] = a.kind === 'negation' ? getArgs(a) : [];
   const [bArg] = b.kind === 'negation' ? getArgs(b) : [];
   return (!!aArg && termsEqual(aArg, b)) || (!!bArg && termsEqual(bArg, a));
+};
+
+/** Deontic targets that endorse what a `forbidden` clause prohibits. */
+const POSITIVE_DEONTIC = new Set(['good', 'desirable', 'allowed', 'permissible']);
+
+/**
+ * Constitution opposition beyond logical contradiction: a clause
+ * `<S --> forbidden>` prohibits endorsing the same act as good.
+ * Subjects match when equal, or when both are relation terms over
+ * the same predicate (`(*, harm, X)` — any instantiation of the act).
+ */
+export const deonticallyOpposes = (belief: Term, clause: Term): boolean => {
+  if (!isInheritance(belief) || !isInheritance(clause)) return false;
+  if (getPredicate(clause)?.toString() !== 'forbidden') return false;
+  if (!POSITIVE_DEONTIC.has(getPredicate(belief)?.toString() ?? '')) return false;
+  const [beliefSubject, clauseSubject] = [getSubject(belief), getSubject(clause)];
+  if (!beliefSubject || !clauseSubject) return false;
+  if (termsEqual(beliefSubject, clauseSubject)) return true;
+  const [beliefArgs, clauseArgs] = [getArgs(beliefSubject), getArgs(clauseSubject)];
+  return (
+    beliefSubject.kind === clauseSubject.kind &&
+    beliefArgs.length >= 2 &&
+    clauseArgs.length >= 2 &&
+    termsEqual(beliefArgs[1], clauseArgs[1])
+  );
 };
 
 /** §8 dispositions served by the System One rule adapter (F5). */

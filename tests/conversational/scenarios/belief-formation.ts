@@ -2,27 +2,27 @@ import type { Scenario } from '../framework';
 
 const beliefFormation: Scenario = {
   name: 'belief-formation',
-  description: 'NL input translated to NAR beliefs, then queried',
+  description: 'Narsese belief ingested into NAR, then queried in Narsese',
   probes: [
     {
-      input: 'All cats are animals',
+      input: '<cat-->animal>. %1.0;0.9%',
       expect: {
-        responseContainsAny: ['cat', 'animal', 'belief', 'recorded'],
-        maxDurationMs: 30_000,
+        expectBeliefPresent: '<cat-->animal>. %1.0;0.9%',
+        maxDurationMs: 120_000,
       },
     },
     {
       input: '(cat-->?)?',
       expect: {
         expectNarseseParsed: true,
-        maxDurationMs: 30_000,
+        maxDurationMs: 120_000,
       },
     },
     {
-      input: 'What did I just tell you about cats?',
+      input: '(cat-->animal)?',
       expect: {
-        responseContainsAny: ['cat', 'animal'],
-        maxDurationMs: 30_000,
+        responseContainsAny: ['cat', 'animal', 'yes'],
+        maxDurationMs: 120_000,
       },
     },
   ],

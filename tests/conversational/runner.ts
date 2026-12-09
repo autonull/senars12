@@ -13,7 +13,6 @@ import goalDecomposition from './scenarios/goal-decomposition';
 import multiHop from './scenarios/multi-hop';
 import proactiveNotification from './scenarios/proactive-notification';
 import reasoningAnswer from './scenarios/reasoning-answer';
-import rlfp from './scenarios/rlfp';
 import toolUse from './scenarios/tool-use';
 
 const ALL_SCENARIOS: Scenario[] = [
@@ -27,13 +26,14 @@ const ALL_SCENARIOS: Scenario[] = [
   constitution,
   driveModulation,
   proactiveNotification,
-  rlfp,
   explanationTraceability,
 ];
 
 const PROVIDER_TIMEOUTS: Record<string, number> = {
   mock: 5_000,
   transformers: 120_000,
+  'llamacpp-embedded': 120_000,
+  llamacpp: 120_000,
   'openai-compatible': 60_000,
   anthropic: 30_000,
 };

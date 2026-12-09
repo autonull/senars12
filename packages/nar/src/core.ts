@@ -23,6 +23,7 @@ import {
   askWithDerivation,
   consolidateLearning,
   contradicts,
+  deonticallyOpposes,
   explainConflict,
   explainDerivation,
   findContradictions,
@@ -673,11 +674,28 @@ export class NAR extends BaseComponent {
   }
 
   async believe(input: string | Term, truth?: TruthType, correlationId?: string): Promise<void> {
+    if (this.constitutionRefuses(input)) return;
     return this.io.believe(input, truth, correlationId);
   }
 
   async goal(input: string | Term, truth?: TruthType, correlationId?: string): Promise<void> {
+    if (this.constitutionRefuses(input)) return;
     return this.io.goal(input, truth, correlationId);
+  }
+
+  /** Registered constitution clauses refuse violating beliefs/goals at admission. */
+  private constitutionRefuses(input: string | Term): boolean {
+    if (this._constitution.length === 0) return false;
+    const term = typeof input === 'string' ? termParser.parseWithTruth(input).term : input;
+    if (!term || !this.violatesConstitution(term)) return false;
+    this.systemEventBus.emit('constitution:violation', { term: term.toString() });
+    return true;
+  }
+
+  private violatesConstitution(term: Term): boolean {
+    return this._constitution.some(
+      (c) => contradicts(term, c.term) || deonticallyOpposes(term, c.term)
+    );
   }
 
   async question(input: string | Term, correlationId?: string): Promise<void> {
@@ -1199,7 +1217,7 @@ export class NAR extends BaseComponent {
   }
 
   checkConstitutionViolation(belief: Task): boolean {
-    return this._constitution.some((c) => contradicts(belief.term, c.term));
+    return this.violatesConstitution(belief.term);
   }
 
   attentionReport(): { concepts: Array<{ term: string; priority: number }>; total: number } {

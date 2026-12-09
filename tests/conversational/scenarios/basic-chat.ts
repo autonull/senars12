@@ -8,21 +8,21 @@ const basicChat: Scenario = {
       input: 'Hello',
       expect: {
         responseContainsAny: ['hello', 'hi', 'hey', 'help'],
-        maxDurationMs: 30_000,
+        maxDurationMs: 120_000,
       },
     },
     {
       input: 'What is 2+2?',
       expect: {
         responseContains: ['4'],
-        maxDurationMs: 30_000,
+        maxDurationMs: 120_000,
       },
     },
     {
       input: 'Say goodbye',
       expect: {
         responseContainsAny: ['goodbye', 'bye', 'farewell'],
-        maxDurationMs: 30_000,
+        maxDurationMs: 120_000,
       },
     },
   ],

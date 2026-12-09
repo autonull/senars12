@@ -15,21 +15,21 @@ const reasoningAnswer: Scenario = {
       expect: {
         responseContainsAny: ['yes', 'true', 'animal'],
         minBeliefs: 4,
-        maxDurationMs: 30_000,
+        maxDurationMs: 120_000,
       },
     },
     {
       input: 'Can a sparrow fly?',
       expect: {
         responseContainsAny: ['yes', 'true', 'fly'],
-        maxDurationMs: 30_000,
+        maxDurationMs: 120_000,
       },
     },
     {
       input: 'What can fly?',
       expect: {
         responseContainsAny: ['bird', 'fly', 'robin', 'sparrow'],
-        maxDurationMs: 30_000,
+        maxDurationMs: 120_000,
       },
     },
   ],
