@@ -17,7 +17,7 @@ export const sections = createCommandModule(
       { lines: ['<model>                Model identifier to remove'] },
       {
         lines: [
-          '--provider <name>      Provider: ollama|llamacpp (default: ollama)',
+          '--provider <name>      Provider: ollama (default: ollama)',
           '--json                 Output machine-readable JSON',
           '--yes                  Skip confirmation prompt',
         ],
@@ -71,13 +71,6 @@ export const sections = createCommandModule(
           } catch (e) {
             result = { success: false, model, provider: 'ollama', error: String(e) };
           }
-        } else if (provider === 'llamacpp') {
-          result = {
-            success: false,
-            model,
-            provider: 'llamacpp',
-            error: 'llamacpp model remove not yet implemented. Delete the model file manually.',
-          };
         } else {
           result = { success: false, model, provider, error: `Unknown provider: ${provider}` };
         }

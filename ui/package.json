@@ -79,9 +79,6 @@
     "ws": "catalog:",
     "zod": "catalog:"
   },
-  "peerDependencies": {
-    "senars": "workspace:*"
-  },
   "devDependencies": {
     "typescript": "catalog:",
     "vite": "catalog:",

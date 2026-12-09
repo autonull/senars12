@@ -7,7 +7,7 @@
  * peers hold for cosignature (§1.2) exactly as in the two-process cell.
  */
 
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp';
+import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { BookBuilder } from '@senars/admit/book';
 import { createRepertoire, type Repertoire } from '@senars/admit/repertoire';
 import { parseSbook, proposeBookImport, serializeBook } from '@senars/admit/sbook';

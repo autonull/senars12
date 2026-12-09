@@ -11,12 +11,15 @@ export interface Gate {
   /** argv to run from the repository root. */
   readonly command: readonly string[];
   readonly tier: 'gate' | 'slow';
+  /** Include in the default (fast, tests-first) `pnpm verify` lane. */
+  readonly fast?: boolean;
 }
 
-const script = (name: string, tier: Gate['tier'] = 'gate'): Gate => ({
+const script = (name: string, tier: Gate['tier'] = 'gate', fast = false): Gate => ({
   name,
   command: ['pnpm', 'run', name],
   tier,
+  fast,
 });
 
 export const GATES: readonly Gate[] = [
@@ -24,11 +27,13 @@ export const GATES: readonly Gate[] = [
   script('gate:check'), // typecheck, lint, grammars, deps
   script('gate:architecture'), // import:boundary, one:oracle, core:no-lm, memory:ports, attention, proposal, dispatch, rules, control-budgets, replay, resource, cycle, fallback, cycle-path, induction, model-matrix
   script('gate:terms'), // terms:canonical, answer:no-fabrication, relevance:measured, terms:no-bool-task, narsese:literals
-  script('gate:exports'), // exports:audit, exports:check, exports:barrels
+  script('gate:exports', 'gate', true), // exports:audit, exports:check, exports:barrels
   script('gate:e2e'), // e2e:pipeline, persistence:replay, derivation:verifiable, reward:policy-only, derivation:clean, egress:invariant
   script('gate:schema'), // schema:drift, generated:artifacts, docs:drift
-  script('gate:tests'), // test:unit, test:determinism, test:hermetic, test:load-sensitive
-  script('gate:capability'), // capability:gate (preservation)
+  // (test:unit/determinism/hermetic/load-sensitive run as TEST_TIERS below —
+  // tests are the default verify lane; the `tests` GATE_GROUP remains for
+  // the manual `pnpm gate:tests` command.)
+  script('gate:capability', 'gate', true), // capability:gate (preservation)
   // Phase 3: individual gate jobs
   script('gate:obligations-battery'),
   script('gate:totality-liveness'),
@@ -151,14 +156,24 @@ export const GATE_GROUPS: readonly GateGroup[] = [
 ];
 
 /**
- * Test tiers `pnpm verify` runs beyond the gate registry (TODO16 §1.5/R19):
- * every suite joins by declaration here. Entries are argv from repo root.
- * Known-red until P8 closes it: `test:load-sensitive` (R10, inside the
- * `tests` gate group) — verify reports it by name, never silently skips.
+ * Test tiers `pnpm verify` runs (TODO16 §1.5/R19, amended session 5):
+ * tests are the default lane — running the tests is the correctness
+ * evidence; gates are the fuller static lane (`pnpm verify:full` =
+ * gates + tiers + benches). Entries are argv from repo root.
+ * `bench` tiers are performance evidence, not correctness gates, and
+ * run only in the full lane. `exclusive` tiers run alone, serially:
+ * load/timing-sensitive or heavyweight (real-LM child processes) lanes
+ * whose results would flake under parallel contention.
  */
 export interface TestTier {
   readonly name: string;
   readonly command: readonly string[];
+  /** Performance evidence — full lane only. */
+  readonly bench?: boolean;
+  /** Full lane only (heavy/special-evidence tiers: e2e lifecycle, demo browsers, load-sensitive parity, ui typecheck). */
+  readonly full?: boolean;
+  /** Run alone, never concurrently with other steps. */
+  readonly exclusive?: boolean;
 }
 
 const pnpmRun = (script: string): readonly string[] => ['pnpm', 'run', script];
@@ -171,31 +186,39 @@ const vitestRun = (...dirs: string[]): readonly string[] => [
 ];
 
 export const TEST_TIERS: readonly TestTier[] = [
+  { name: 'unit', command: pnpmRun('test:unit') },
+  { name: 'determinism', command: pnpmRun('test:determinism'), exclusive: true },
+  { name: 'hermetic', command: pnpmRun('test:hermetic'), exclusive: true },
+  { name: 'load-sensitive', command: pnpmRun('test:load-sensitive'), exclusive: true, full: true },
   { name: 'contracts', command: pnpmRun('test:contracts') },
   { name: 'integration', command: pnpmRun('test:integration') },
-  { name: 'e2e', command: pnpmRun('test:e2e') },
+  { name: 'e2e', command: pnpmRun('test:e2e'), exclusive: true, full: true },
   { name: 'cognitive', command: pnpmRun('test:cognitive') },
   { name: 'conversational', command: pnpmRun('test:conversational') },
-  { name: 'demo', command: pnpmRun('test:demo') },
+  { name: 'demo', command: pnpmRun('test:demo'), exclusive: true, full: true },
   { name: 'nar-e2e', command: vitestRun('--config', 'vitest.nar-e2e.config.ts') },
   { name: 'obligations', command: vitestRun('--config', 'vitest.obligations.config.ts') },
   { name: 'kernel', command: vitestRun('--config', 'vitest.kernel.config.ts') },
   { name: 'examples', command: pnpmRun('examples:check') },
-  { name: 'ui-typecheck', command: ['pnpm', '--dir', 'ui', 'typecheck'] },
+  { name: 'ui-typecheck', command: ['pnpm', '--dir', 'ui', 'typecheck'], full: true },
   { name: 'complexity', command: pnpmRun('complexity:budget') },
   { name: 'integrity', command: pnpmRun('integrity') },
   {
     name: 'bench:rule-dispatch',
     command: ['pnpm', 'exec', 'tsx', '--tsconfig', 'tsconfig.root.json', 'benchmarks/rule-dispatch.ts'],
+    bench: true,
   },
-  { name: 'nar', command: vitestRun('--config', 'vitest.nar.config.ts') },
+  // Worker-capped: the nar module graph is the heaviest tier; uncapped
+  // threads OOM-kill on memory-contended machines (observed session 5).
+  { name: 'nar', command: vitestRun('--config', 'vitest.nar.config.ts', '--maxWorkers=2'), exclusive: true },
   { name: 'observe', command: vitestRun('--config', 'vitest.observe.config.ts') },
   { name: 'suites', command: vitestRun('--config', 'vitest.suites.config.ts') },
   { name: 'mcp', command: pnpmRun('mcptest') },
-  { name: 'bench:system-one', command: pnpmRun('bench:system-one') },
+  { name: 'bench:system-one', command: pnpmRun('bench:system-one'), bench: true, exclusive: true },
   {
     name: 'arcade',
     command: ['pnpm', 'run', 'arcade', '--', '--games', 'snake,tictactoe', '--arms', 'heuristic,random', '--episodes', '2'],
+    bench: true,
   },
 ];
 

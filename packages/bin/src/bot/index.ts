@@ -16,7 +16,7 @@ import { ensureDir } from '@senars/util/fs';
 import { createLogger } from '@senars/util/logger';
 import { runDoctor } from '../lib/doctor-report';
 import { readAuthConfig } from '../lib/env-config';
-import { runEntrypoint } from '../lib/fatal-error';
+import { runEntrypointIfMain } from '../lib/fatal-error';
 import { createAgentFromEnv } from '../lib/lifecycle';
 import { isOneShot, readOneShot, runOneShot } from '../lib/oneshot';
 import { runStatus } from '../lib/status-report';
@@ -39,8 +39,16 @@ import {
   startAutoConnections,
 } from './wiring';
 
-// runArcade is dynamically imported to avoid circular dependencies
-const runArcade = () => import('../../../../scripts/arcade');
+// runArcade is dynamically imported to avoid circular dependencies.
+// The arcade runner lives in the repo (scripts/arcade.ts, `pnpm arcade`);
+// outside a checkout it is unavailable — say so instead of a module error.
+const runArcade = async (): Promise<unknown> => {
+  try {
+    return await import('../../../../scripts/arcade');
+  } catch {
+    throw new Error('arcade is not available in this install — run `pnpm arcade` from a repo checkout');
+  }
+};
 
 const logger = createLogger({ scope: 'bot' });
 
@@ -181,4 +189,4 @@ async function main(): Promise<void> {
 
 export { main };
 
-runEntrypoint(main);
+runEntrypointIfMain(main, import.meta.url);

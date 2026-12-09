@@ -1,4 +1,4 @@
-/** Provisional cache: .provisional status|flush */
+/** Provisional cache config: .provisional status */
 
 import { cmdFactory } from '@senars/cli';
 import { dispatchSub } from '../args';
@@ -6,7 +6,7 @@ import type { BotRuntime } from '../context';
 
 export const provisionalCommand = cmdFactory(
   'provisional',
-  'Provisional cache: .provisional status|flush',
+  'Provisional cache: .provisional status',
   (rt: BotRuntime) =>
     (args = '') =>
       dispatchSub(
@@ -20,12 +20,10 @@ export const provisionalCommand = cmdFactory(
             )?.describe?.().provisional;
             return `Provisional cache: ${rt.provisional.enabled ? 'enabled' : 'disabled'} cInitial=${prov?.cInitial ?? '—'} decayRate=${prov?.decayRate ?? '—'} maxTtlMs=${prov?.maxTtlMs ?? '—'}`;
           },
-          // The dispatcher's provisional cache is internal; flushing needs a dispatcher API.
-          flush: () => 'Provisional cache flush not yet implemented (requires dispatcher API)',
         },
         {
           defaults: ['status'],
-          usage: 'Usage: .provisional status|flush',
+          usage: 'Usage: .provisional status',
         }
       )
 );

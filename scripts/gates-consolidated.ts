@@ -27,7 +27,8 @@ import { ROOT } from './lib/core/root.ts';
 import { GATE_GROUPS, type GateGroup } from './lib/core/gates.ts';
 
 
-function runScript(script: string): { success: boolean; output: string } {
+function runScript(script: string): { success: boolean; output: string; ms: number } {
+  const started = performance.now();
   const result = spawnSync('pnpm', ['run', script], {
     cwd: ROOT,
     stdio: 'pipe',
@@ -36,6 +37,7 @@ function runScript(script: string): { success: boolean; output: string } {
   return {
     success: result.status === 0,
     output: result.stdout?.toString() ?? result.stderr?.toString() ?? '',
+    ms: performance.now() - started,
   };
 }
 
@@ -56,10 +58,11 @@ function runGroup(group: GateGroup): boolean {
 
     process.stdout.write(`   ▶ ${script}... `);
     const result = runScript(script);
+    const secs = (result.ms / 1000).toFixed(1);
     if (result.success) {
-      console.log('✅');
+      console.log(`✅ (${secs}s)`);
     } else {
-      console.log('❌');
+      console.log(`❌ (${secs}s)`);
       console.log(`      ${result.output.split('\n').slice(0, 3).join('\n      ')}`);
       allPassed = false;
     }

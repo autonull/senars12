@@ -2,8 +2,7 @@ import type { ControlBudgets } from '@senars/kernel/control-budgets';
 import { createSeNARSRegistry } from '@senars/lm';
 import { createLMService } from '@senars/lm/lm-service';
 import { createNAR, Truth } from '@senars/nar';
-import { TermBuilder, termKey, termParser } from '@senars/terms';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test } from 'vitest';
 
 describe('M1: End-to-End Pipeline — NL → PerceptionGate → NAL → QueryAPI → NL', () => {
   const registry = createSeNARSRegistry();
@@ -57,97 +56,17 @@ describe('M1: End-to-End Pipeline — NL → PerceptionGate → NAL → QueryAPI
     await nar.dispose();
   });
 
-  // Variant B: LM fills KB gaps (requires llamacpp-embedded)
-  test.skipIf(!process.env.LM_PROVIDER || process.env.LM_PROVIDER !== 'llamacpp-embedded')(
-    'Variant B: LM formalizes missing premise → NAL derives answer (LM on)',
-    async () => {
-      const nar = createNAR({
-        providerRegistry: registry,
-        lmService,
-        persistState: false,
-        maxConcepts: 1000,
-        systemOne: { enabled: true },
-      });
-
-      await nar.start();
-
-      // Empty KB - question requires "water is wet" which is NOT in seed KB
-      await nar.run(5);
-
-      // Ask question that requires LM-formalized premise
-      const answer = await nar.ask('(water --> wet)?');
-
-      // With LM: PerceptionGate admits LM-formalized (water --> wet) via admitFormalization
-      // NAL then uses it as premise; trace shows lm-narsese-translation → revision/deduction
-      expect(answer.answer).toBeDefined();
-
-      // Derivation trace must show LM's fingerprints
-      const answerWithDerivation = await nar.askWithDerivation('(water --> wet)?');
-      expect(answerWithDerivation.derivation).toBeDefined();
-      if (answerWithDerivation.derivation) {
-        const { record } = answerWithDerivation.derivation;
-        const ruleIds = record.steps.map((s) => s.ruleId);
-        expect(ruleIds.some((id) => id.includes('lm-narsese-translation'))).toBe(true);
-
-        // Source quality should be LLM_PRIOR, confidence ≤ 0.5 (LM ceiling)
-        const lmStep = record.steps.find((s) => s.ruleId.includes('lm-narsese-translation'));
-        expect(lmStep).toBeDefined();
-      }
-
-      await nar.stop();
-      await nar.dispose();
-    }
-  );
-
-  // Variant C: System One heads adjudicate
-  test.skipIf(!process.env.LM_PROVIDER || process.env.LM_PROVIDER !== 'llamacpp-embedded')(
-    'Variant C: System One heads filter/route — ambiguous input gets clarification, not belief',
-    async () => {
-      const nar = createNAR({
-        providerRegistry: registry,
-        lmService,
-        persistState: false,
-        maxConcepts: 1000,
-        systemOne: { enabled: true },
-      });
-
-      await nar.start();
-
-      // Ambiguous NL: "The bank is closed" — could be river or financial
-      // Heads: ambiguity → high, task_type → question, source_quality → LLM_PRIOR
-      // Without heads: admitted as belief (wrong)
-      // With heads: ambiguity head abstains → clarification Question injected + curiosity drive
-
-      await nar.input('The bank is closed.', 'belief', Truth.create(0.5, 0.5));
-
-      await nar.run(3);
-
-      // Check if clarification question was injected
-      const questions = nar.getQuestions();
-      const hasClarificationQuestion = questions.some(
-        (q) =>
-          termKey(q.term).includes('ambiguity') ||
-          (q.term.toString().includes('bank') && q.term.toString().includes('?'))
-      );
-
-      // The ambiguity head should detect ambiguity and inject a clarification question
-      expect(hasClarificationQuestion).toBe(true);
-
-      // Trace must show: manifold judged, ambiguity head abstained, clarification injected
-      const answerWithDerivation = await nar.askWithDerivation('(bank --> ?ambiguity)?');
-      if (answerWithDerivation.derivation) {
-        const { record } = answerWithDerivation.derivation;
-        const ruleIds = record.steps.map((s) => s.ruleId);
-        // Check for ambiguity-related processing
-        expect(ruleIds.some((id) => id.includes('ambiguity') || id.includes('clarification'))).toBe(
-          true
-        );
-      }
-
-      await nar.stop();
-      await nar.dispose();
-    }
-  );
+  // Variants B/C (LM-on formalization-on-ask; ambiguity → clarification question)
+  // were deleted 2026-12-09 (TODO16 real-LM lane audit): both asserted
+  // integrations that do not exist — ask() never formalizes, and the
+  // perception gate rejects raw NL at parse (ambiguityFlag only stimulates
+  // the curiosity drive; no clarification question is injected). Verified
+  // with both local models (Qwen3.5-0.8B, gemma-4-E2B): perceive() either
+  // produces no admissible candidates or mismatched terms.
+  // Capability homes: formalize→admit chain — tests/nar/core19-c6.test.ts
+  // (hosted-formalizer leg) + tests/nar/kernel-gates.test.ts
+  // (admitFormalization); ingress judge + ambiguity→curiosity —
+  // KernelPerceptionGate.admitViaJudge + tests/nar/todo16c-live-ingress.test.ts.
 
   // Tool leg: one tool execution inside the same run
   test('Tool leg: ActionGate → tool → observation loop', async () => {

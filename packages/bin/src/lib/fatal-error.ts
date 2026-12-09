@@ -2,7 +2,9 @@
  * I5/X14: shared entrypoint error UX — remediation for known error classes,
  * never a bare stack trace for actionable failures.
  */
+import { realpathSync } from 'node:fs';
 import { basename } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { ConfigurationError } from '@senars/errors/index';
 import { errMsg } from '@senars/util/error';
 import { initOtel, shutdownOtel, withSpan } from '@senars/otel/index';
@@ -40,4 +42,19 @@ export const runEntrypoint = (main: () => Promise<void>): void => {
       process.exit(1);
     })
     .finally(() => void shutdownOtel());
+};
+
+/**
+ * Run `main` only when the calling module is the process entry point, so
+ * importing an entrypoint module (e.g. a package subpath) never starts
+ * the CLI as a side effect. Comparison is by realpath: bin shims and
+ * symlinks resolve to the real file under plain Node.
+ */
+export const runEntrypointIfMain = (main: () => Promise<void>, moduleUrl: string): void => {
+  try {
+    if (process.argv[1] === undefined) return;
+    if (realpathSync(process.argv[1]) === realpathSync(fileURLToPath(moduleUrl))) runEntrypoint(main);
+  } catch {
+    return;
+  }
 };

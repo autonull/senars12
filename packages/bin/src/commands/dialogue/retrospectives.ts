@@ -9,7 +9,7 @@ export const retrospectivesCommand = cmdFactory(
   'List past retrospectives: [n]',
   (rt: BotRuntime) =>
     async (args = '') => {
-      const { loadRetrospectives } = await import('../../dialogue/index');
+      const { loadRetrospectives } = await import('@senars/dialogue/index');
       const limit = finiteOr(args.trim(), 10);
       const rs = await loadRetrospectives(limit);
       if (rs.length === 0) return 'No retrospectives.';

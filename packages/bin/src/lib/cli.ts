@@ -95,7 +95,7 @@ export async function dispatch(argv: string[]): Promise<void> {
 
   // Handle --version at subcommand level
   if (commonFlags.version) {
-    const { getVersion } = await import('./lib/cli-utils');
+    const { getVersion } = await import('./cli-utils');
     console.log(getVersion());
     process.exit(0);
   }
@@ -133,7 +133,7 @@ async function showRootHelp(): Promise<void> {
       'senars run --profile agent',
       'senars serve mcp --port 3000',
       'senars logic prove "<program>" "<goal>"',
-      'senars demo playground',
+      'senars demo list',
       'senars doctor check',
       'senars config validate',
     ]),
@@ -155,31 +155,3 @@ async function showRootHelp(): Promise<void> {
   showHelpAndExit(sections);
 }
 
-/** Create a stub command module for not-yet-implemented commands. */
-export function createStubCommand(commandName: string, issueUrl?: string): CommandModule {
-  const sections: HelpSection[] = [
-    {
-      title: 'Usage',
-      lines: [
-        `senars ${commandName} [options]`,
-        '',
-        `⚠️  Command not yet implemented: ${commandName}`,
-      ],
-    },
-    {
-      title: 'Tracking',
-      lines: issueUrl ? [`  Track progress: ${issueUrl}`] : ['  No issue URL configured'],
-    },
-  ];
-
-  return {
-    main: async () => {
-      console.error(`⚠️  Command not yet implemented: ${commandName}`);
-      if (issueUrl) {
-        console.error(`   Track progress: ${issueUrl}`);
-      }
-      process.exit(1);
-    },
-    sections,
-  };
-}

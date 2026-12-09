@@ -125,7 +125,7 @@ export async function maybeStartWebUI(
 ): Promise<void> {
   if (!enabled) return;
   try {
-    const { startAgentUI } = await import('../../../../ui/src/server/index');
+    const { startAgentUI } = await import('@senars/ui/server');
     await startAgentUI(agent as never, { port: port ?? 8765 });
     logger?.info(`Web UI at http://localhost:${port ?? 8765}`);
   } catch (err) {

@@ -17,8 +17,7 @@ export const sections = createCommandModule(
       { lines: ['<model>                Model identifier (e.g., llama3.2, qwen2.5:7b)'] },
       {
         lines: [
-          '--provider <name>      Provider: ollama|llamacpp (default: ollama)',
-          '--quantization <q>     Quantization for llama.cpp (e.g., Q4_K_M, Q8_0)',
+          '--provider <name>      Provider: ollama (default: ollama)',
           '--json                 Output machine-readable JSON',
         ],
       },
@@ -26,7 +25,6 @@ export const sections = createCommandModule(
     examples: [
       'senars model pull llama3.2',
       'senars model pull qwen2.5:7b --provider ollama',
-      'senars model pull Llama-3.2-3B-Instruct --provider llamacpp --quantization Q4_K_M',
     ],
   },
   async (flags: CommonFlags, positional: string[], rawFlags): Promise<void> => {
@@ -35,7 +33,6 @@ export const sections = createCommandModule(
         const jsonOutput = flagHelpers.jsonMode(rawFlags);
         const model = positional[0];
         const provider = flagHelpers.str(rawFlags, '--provider', 'ollama');
-        const quantization = flagHelpers.str(rawFlags, '--quantization', '');
 
         if (!model) {
           console.error('Error: <model> argument required');
@@ -69,14 +66,6 @@ export const sections = createCommandModule(
           } catch (e) {
             result = { success: false, model, provider: 'ollama', error: String(e) };
           }
-        } else if (provider === 'llamacpp') {
-          result = {
-            success: false,
-            model,
-            provider: 'llamacpp',
-            error:
-              'llamacpp model pull not yet implemented. Use huggingface-cli or download manually.',
-          };
         } else {
           result = { success: false, model, provider, error: `Unknown provider: ${provider}` };
         }

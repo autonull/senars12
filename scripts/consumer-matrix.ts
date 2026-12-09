@@ -57,15 +57,19 @@ const externalDeps = new Set<string>();
 for (const pkg of PUBLISHABLE_PACKAGES) {
   const short = pkg.name.replace('@senars/', '');
   const stageDir = join(stageRoot, short);
-  const tarball = readdirSync(tarballDir).find(
-    (f) => f.endsWith('.tgz') && (f.startsWith(`senars-${short}-`) || f.startsWith(`${short}-`))
-  );
+  const tarball = readdirSync(tarballDir).find((f) => {
+    if (!f.endsWith('.tgz')) return false;
+    // Scoped packages pack as senars-<short>-<version>.tgz; the unscoped
+    // root `senars` packs as senars-<version>.tgz.
+    if (pkg.name === 'senars') return /^senars-\d+\.\d+\.\d+.*\.tgz$/.test(f);
+    return f.startsWith(`senars-${short}-`) || f.startsWith(`${short}-`);
+  });
   if (!tarball) {
     console.log(`FAIL ${pkg.name} — no tarball in .publish-stage/tarballs`);
     pkgs.push({ name: pkg.name, manifest: {}, exports: [] });
     continue;
   }
-  const dest = join(nm, '@senars', short);
+  const dest = pkg.name.startsWith('@senars/') ? join(nm, '@senars', short) : join(nm, pkg.name);
   mkdirSync(dest, { recursive: true });
   spawnSync('tar', ['-xzf', join(tarballDir, tarball), '-C', dest, '--strip-components=1'], { stdio: 'inherit' });
   const manifest = JSON.parse(readFileSync(join(dest, 'package.json'), 'utf8'));

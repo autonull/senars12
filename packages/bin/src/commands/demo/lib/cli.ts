@@ -3,8 +3,8 @@
  */
 
 import { parseFlags } from '@senars/util/cli';
-import type { CommandModule } from '../../lib/cli';
-import { type HelpSection, standardSections } from '../../lib/cli-utils';
+import type { CommandModule } from '../../../lib/cli';
+import { type HelpSection, standardSections } from '../../../lib/cli-utils';
 
 export interface DemoCommandOptions {
   tour?: string;
@@ -75,6 +75,6 @@ export function createDemoModule(
 }
 
 export async function runDemoCLI(module: CommandModule): Promise<void> {
-  const { runCLI } = await import('../../lib/cli-utils');
+  const { runCLI } = await import('../../../lib/cli-utils');
   runCLI(module.main, { sections: module.sections, version: '0.0.0' });
 }

@@ -965,6 +965,9 @@ importers:
       '@senars/types':
         specifier: workspace:*
         version: link:../types
+      '@senars/ui':
+        specifier: workspace:*
+        version: link:../../ui
       '@senars/util':
         specifier: workspace:*
         version: link:../util
@@ -3083,9 +3086,6 @@ importers:
       onnxruntime-web:
         specifier: 'catalog:'
         version: 1.31.1
-      senars:
-        specifier: workspace:*
-        version: link:..
       sharp:
         specifier: 0.34.5
         version: 0.34.5
@@ -3170,10 +3170,6 @@ importers:
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
   ui-contract:
-    dependencies:
-      senars:
-        specifier: workspace:*
-        version: link:..
     devDependencies:
       '@types/node':
         specifier: ^26.6.11

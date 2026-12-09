@@ -82,7 +82,11 @@ const rewriteSpecifiers = (pkgDist: string): number => {
       rewrites++;
       return `${pre}${q}${next}${q}`;
     });
-    if (out !== src) writeFileSync(file, out);
+    // Published bin entries run under plain Node: tsx shebangs become node.
+    const fixed = out.startsWith('#!/usr/bin/env tsx\n')
+      ? `#!/usr/bin/env node\n${out.slice('#!/usr/bin/env tsx\n'.length)}`
+      : out;
+    if (fixed !== src) writeFileSync(file, fixed);
   }
   return rewrites;
 };
@@ -149,7 +153,8 @@ for (const pkg of PUBLISHABLE_PACKAGES) {
     results.push({ name: pkg.name, ok: true, detail: `src staged${serverBuilt ? ' + tsup server' : ' (server not built)'}` });
   } else {
     const srcDir = join(pkgDir, 'src');
-    const distDir = join(pkgDir, 'dist');
+    // Root package: emit into dist-publish/ so the repo-root dist/ (pre-existing pack output) is never destroyed.
+    const distDir = pkg.dir === '.' ? join(pkgDir, 'dist-publish') : join(pkgDir, 'dist');
     if (!existsSync(srcDir)) {
       results.push({ name: pkg.name, ok: false, detail: 'no src/ directory' });
       continue;
@@ -164,7 +169,7 @@ for (const pkg of PUBLISHABLE_PACKAGES) {
     // own tarballs). Errors in dependency files are judged by their own
     // package's emit, so only own-`src/` errors fail this package.
     const depth = pkg.dir.split('/').length;
-    const relPrefix = '../'.repeat(depth);
+    const relPrefix = pkg.dir === '.' ? './' : '../'.repeat(depth);
     const paths = Object.fromEntries(
       Object.entries(tsconfigPaths('./')).map(([k, v]) => [
         k,
@@ -264,6 +269,9 @@ for (const pkg of PUBLISHABLE_PACKAGES) {
     cpSync(distDir, join(stageDir, 'dist'), { recursive: true });
     results.push({ name: pkg.name, ok: true, detail: `${jsFiles.length} modules, ${rewrites} specifier rewrites` });
   }
+
+  if (pkg.name === '@senars/bin') stagedManifest.bin = { senars: './dist/senars.js' };
+  if (pkg.name === 'senars') stagedManifest.bin = { senars: './dist/bin/senars.js' };
 
   if (existsSync(join(pkgDir, 'README.md'))) cpSync(join(pkgDir, 'README.md'), join(stageDir, 'README.md'));
   writeFileSync(join(stageDir, 'package.json'), JSON.stringify(stagedManifest, null, 2) + '\n');

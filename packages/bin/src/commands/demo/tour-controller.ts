@@ -163,7 +163,7 @@ export class TourController {
 
     try {
       // Import from the UI package at workspace root
-      const { startUI } = await import('../../../../../ui/src/server/index');
+      const { startUI } = await import('@senars/ui/server');
       this.uiServerHandle = await startUI(undefined, { port: this.options.uiPort ?? 0 });
       const port = this.uiServerHandle.address().port;
       this.options.baseUrl = `http://localhost:${port}`;

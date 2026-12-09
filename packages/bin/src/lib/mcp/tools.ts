@@ -3,7 +3,7 @@
  * Consolidated from mcp-tools.ts + mcp-dialogue-tools.ts
  */
 
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp';
+import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { positiveInt } from '@senars/config';
 import type { NAR } from '@senars/nar';
 import type { EpisodicMemory } from '@senars/memory/episodic';

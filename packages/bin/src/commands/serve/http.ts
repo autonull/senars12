@@ -43,7 +43,7 @@ export async function main(_flags: CommonFlags): Promise<void> {
   const { agent, sessionManager } = await createAgentFromEnv();
   await sessionManager.restore();
 
-  const { startAgentUI } = await import('../../../../../ui/src/server/index');
+  const { startAgentUI } = await import('@senars/ui/server');
   const server = await startAgentUI(agent as never, { port });
   const actualPort = server.address().port;
   logger.info(

@@ -3,12 +3,19 @@
  *
  * Single source of truth for all top-level commands.
  * Each entry points to a module that exports a CommandModule and registers subcommands.
+ *
+ * `modulePath` is an explicit `.js` file path relative to this file's
+ * directory: the publish build emits `.js` siblings, and plain Node ESM
+ * (the tarball runtime) resolves neither extensionless nor directory
+ * specifiers, while tsx resolves `.js` onto the `.ts` source in dev.
+ * Only real command modules are registered here — stub/fake commands
+ * were de-advertised under TODO16 R21 (capability homes named there).
  */
 
 export interface CommandManifestEntry {
   /** Command name (e.g., "run", "serve", "config"). */
   name: string;
-  /** Module path relative to src/bin/commands (e.g., "./run", "./serve/index"). */
+  /** Module path relative to src/commands' parent (e.g., "./commands/run.js", "./commands/serve/index.js"). */
   modulePath: string;
   /** Short description for root help. */
   description: string;
@@ -16,140 +23,43 @@ export interface CommandManifestEntry {
 
 /** All top-level commands. Order determines help display order. */
 export const commandManifest: CommandManifestEntry[] = [
-  { name: 'run', modulePath: './commands/run', description: 'Run agent with profile (default)' },
+  { name: 'run', modulePath: './commands/run.js', description: 'Run agent with profile (default)' },
   {
     name: 'serve',
-    modulePath: './commands/serve/index',
+    modulePath: './commands/serve/index.js',
     description: 'Server commands (MCP, HTTP, WebSocket)',
   },
-  { name: 'logic', modulePath: './commands/logic', description: 'Logic tool commands' },
+  { name: 'logic', modulePath: './commands/logic/index.js', description: 'Logic tool commands' },
   {
     name: 'demo',
-    modulePath: './commands/demo/index',
-    description: 'Demo commands (playground, arcade, imagine, benchmark)',
+    modulePath: './commands/demo/index.js',
+    description: 'Demo commands (imagine, record, edit, diff, replay, list, create)',
   },
   {
     name: 'doctor',
-    modulePath: './commands/doctor/index',
+    modulePath: './commands/doctor/index.js',
     description: 'Health check and diagnostic commands',
   },
   {
     name: 'config',
-    modulePath: './commands/config/index',
+    modulePath: './commands/config/index.js',
     description: 'Configuration commands (validate, get, set, list)',
   },
-  { name: 'session', modulePath: './commands/session', description: 'Session management commands' },
   {
     name: 'memory',
-    modulePath: './commands/memory/index',
+    modulePath: './commands/memory/index.js',
     description: 'Memory commands (inspect, export, import)',
   },
   {
     name: 'model',
-    modulePath: './commands/model',
+    modulePath: './commands/model/index.js',
     description: 'Model commands (list, pull, remove)',
   },
-  {
-    name: 'experiment',
-    modulePath: './commands/experiment/index',
-    description: 'Experiment commands (run, list, show, compare, analyze, sweep, notebook)',
-  },
-  {
-    name: 'data',
-    modulePath: './commands/data/index',
-    description: 'Data commands (import, export, transform, generate, validate)',
-  },
-  {
-    name: 'dev',
-    modulePath: './commands/dev/index',
-    description:
-      'Developer commands (repl, debug, profile, trace, inspect, benchmark, test, lint, typecheck, generate)',
-  },
-  {
-    name: 'plugin',
-    modulePath: './commands/plugin/index',
-    description:
-      'Plugin commands (install, remove, list, update, info, dev, create, build, publish)',
-  },
-  { name: 'edge', modulePath: './commands/edge', description: 'Edge worker commands' },
-  {
-    name: 'systemone',
-    modulePath: './commands/systemone/index',
-    description: 'System One commands',
-  },
-  {
-    name: 'profile',
-    modulePath: './commands/profile/index',
-    description: 'Profile management commands',
-  },
-  { name: 'lm', modulePath: './commands/lm/index', description: 'LM service commands' },
-  {
-    name: 'connection',
-    modulePath: './commands/connection/index',
-    description: 'Connection commands',
-  },
-  { name: 'dialogue', modulePath: './commands/dialogue/index', description: 'Dialogue commands' },
-  {
-    name: 'diagnostics',
-    modulePath: './commands/diagnostics/index',
-    description: 'Diagnostics commands',
-  },
-  { name: 'integrity', modulePath: './commands/integrity', description: '§4 integrity metrics report' },
-  {
-    name: 'observe',
-    modulePath: './commands/observe',
-    description: 'Self-observation & repair loop',
-  },
-  { name: 'runtime', modulePath: './commands/runtime/index', description: 'Runtime commands' },
-  // Stub commands (separate files)
-  {
-    name: 'wasm-bundle',
-    modulePath: './commands/wasm-bundle',
-    description: 'Generate WASM bundle',
-  },
-  {
-    name: 'self-report',
-    modulePath: './commands/self-report',
-    description: 'Print cognitive state',
-  },
-  { name: 'imagine', modulePath: './commands/imagine', description: 'Run imagine pipeline' },
+  { name: 'edge', modulePath: './commands/edge/index.js', description: 'Edge worker commands' },
+  { name: 'observe', modulePath: './commands/observe/index.js', description: 'Self-observation & repair loop' },
   {
     name: 'completion',
-    modulePath: './commands/completion',
+    modulePath: './commands/completion.js',
     description: 'Generate shell completions',
   },
 ];
-
-/** Stub commands that are not yet fully implemented. */
-export const stubCommands = [
-  'serve http',
-  'serve ws',
-  'demo playground',
-  'demo arcade',
-  'demo imagine',
-  'demo benchmark',
-  'data import',
-  'data export',
-  'data transform',
-  'data generate',
-  'data validate',
-  'dev repl',
-  'dev debug',
-  'dev profile',
-  'dev trace',
-  'dev inspect',
-  'dev benchmark',
-  'dev test',
-  'dev lint',
-  'dev typecheck',
-  'dev generate',
-  'plugin install',
-  'plugin remove',
-  'plugin list',
-  'plugin update',
-  'plugin info',
-  'plugin dev',
-  'plugin create',
-  'plugin build',
-  'plugin publish',
-] as const;

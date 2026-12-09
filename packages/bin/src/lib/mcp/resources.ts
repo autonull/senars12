@@ -3,8 +3,8 @@
  * Consolidated from mcp-resources.ts + mcp-prompts.ts
  */
 
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp';
-import { ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp';
+import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { LM_TASKS } from '@senars/types/llm';
 import { keyedBy } from '@senars/util/collections';
 import { sumBy } from '@senars/util/numeric';

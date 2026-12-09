@@ -13,7 +13,6 @@ graph TD
   bin_commands_dialogue["bin/commands/dialogue"]
   bin_commands_doctor["bin/commands/doctor"]
   bin_commands_edge["bin/commands/edge"]
-  bin_commands_experiment["bin/commands/experiment"]
   bin_commands_logic["bin/commands/logic"]
   bin_commands_memory["bin/commands/memory"]
   bin_commands_model["bin/commands/model"]
@@ -280,6 +279,7 @@ graph TD
   bag --> errors
   bag --> events
   bag --> util
+  bin --> bin_lib
   bin --> config
   bin --> profiles
   bin_bot --> agent
@@ -313,7 +313,6 @@ graph TD
   bin_commands_config --> util
   bin_commands_demo --> agent
   bin_commands_demo --> imagination
-  bin_commands_demo --> profiles
   bin_commands_demo --> self
   bin_commands_demo --> types
   bin_commands_demo --> util
@@ -330,7 +329,6 @@ graph TD
   bin_commands_doctor --> util
   bin_commands_edge --> profiles
   bin_commands_edge --> util
-  bin_commands_experiment --> util
   bin_commands_logic --> logic
   bin_commands_logic --> logics_axiomatic
   bin_commands_memory --> util

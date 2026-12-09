@@ -33,7 +33,7 @@ export const TOUR_TEMPLATES: Record<string, Omit<TourConfig, 'steps' | 'assertio
     name: 'Arcade Tournament',
     description: 'Cognitive games tournament with multiple arms',
     cliCommand:
-      'pnpm senars demo arcade --games snake,tetris,2048 --arms heuristic,random,manifold --episodes 2 --render',
+      'pnpm arcade -- --games snake,tetris,2048 --arms heuristic,random,manifold --episodes 2',
     uiUrl: '/',
     defaultDurationSec: 120,
     resolution: { width: 1280, height: 720 },
@@ -43,7 +43,7 @@ export const TOUR_TEMPLATES: Record<string, Omit<TourConfig, 'steps' | 'assertio
     id: 'repl',
     name: 'REPL Playground',
     description: 'Interactive REPL with logic profile and visualization',
-    cliCommand: 'pnpm senars demo playground --profile logic --web-ui --visualize',
+    cliCommand: 'pnpm senars run --profile logic',
     uiUrl: '/repl',
     defaultDurationSec: 90,
     resolution: { width: 1280, height: 720 },

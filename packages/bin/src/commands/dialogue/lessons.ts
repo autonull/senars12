@@ -7,7 +7,7 @@ export const lessonsCommand = cmdFactory(
   'lessons',
   'Show lessons extracted from retrospectives + formalized corrections',
   (rt: BotRuntime) => async () => {
-    const { extractLessons, loadRetrospectives } = await import('../../dialogue/index');
+    const { extractLessons, loadRetrospectives } = await import('@senars/dialogue/index');
     const retrospectLessons = (await loadRetrospectives(50)).flatMap((r) =>
       extractLessons(r, {
         term: 'dialogue_performance',

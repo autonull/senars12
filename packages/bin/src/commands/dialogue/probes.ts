@@ -8,7 +8,7 @@ export const probesCommand = cmdFactory(
   'probes',
   'Show curriculum probes selected from flywheel-graded data (corrections + low grades)',
   (rt: BotRuntime) => async () => {
-    const { selectProbes } = await import('../../dialogue/index');
+    const { selectProbes } = await import('@senars/dialogue/index');
     const probes = await selectProbes(
       {
         reactions: () => rt.wired.episodicMemory.getEpisodes({ type: 'reaction', limit: 1000 }),

@@ -19,7 +19,7 @@ import {
   standardSections,
 } from './lib/cli-utils';
 import { listProfiles } from '@senars/profiles/index';
-import { runEntrypoint } from './lib/fatal-error';
+import { runEntrypointIfMain } from './lib/fatal-error';
 
 /** Build help sections dynamically from profile registry and command manifest. */
 async function buildRootHelpSections(): Promise<HelpSection[]> {
@@ -38,19 +38,7 @@ async function buildRootHelpSections(): Promise<HelpSection[]> {
   }
 
   // Add subcommands for known groups
-  const subcommandGroups = [
-    'serve',
-    'doctor',
-    'config',
-    'session',
-    'memory',
-    'model',
-    'experiment',
-    'data',
-    'dev',
-    'plugin',
-    'demo',
-  ];
+  const subcommandGroups = ['serve', 'doctor', 'config', 'memory', 'model', 'demo'];
   for (const group of subcommandGroups) {
     const mod = getCommand(group);
     if (mod?.subcommands) {
@@ -73,7 +61,7 @@ async function buildRootHelpSections(): Promise<HelpSection[]> {
       'senars run --profile logic',
       'senars serve mcp --port 3000',
       'senars logic prove "<program>" "<goal>"',
-      'senars demo playground',
+      'senars demo list',
       'senars doctor check',
       'senars config validate',
     ]),
@@ -126,7 +114,7 @@ async function registerAllCommands(): Promise<void> {
 }
 
 /** Main entry point. */
-async function main(): Promise<void> {
+export async function main(): Promise<void> {
   await registerAllCommands();
 
   const argv = process.argv.slice(2);
@@ -165,4 +153,4 @@ async function main(): Promise<void> {
   await dispatch(cleanArgv);
 }
 
-runEntrypoint(main);
+runEntrypointIfMain(main, import.meta.url);

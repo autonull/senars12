@@ -59,6 +59,7 @@
     "@senars/terms": "workspace:*",
     "@senars/tools": "workspace:*",
     "@senars/types": "workspace:*",
+    "@senars/ui": "workspace:*",
     "@senars/util": "workspace:*",
     "zod": "^4.6.7"
   }

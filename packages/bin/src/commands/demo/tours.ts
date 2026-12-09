@@ -97,7 +97,7 @@ export const TOUR_REGISTRY: Record<string, TourDefinition> = {
     id: 'coprocessor',
     name: 'Coprocessor Profile',
     description: 'Logic engine with embedding oracle for semantic search demo',
-    cliCommand: 'pnpm senars demo playground --profile coprocessor --no-ai',
+    cliCommand: 'pnpm senars run --profile coprocessor',
     uiUrl: '/apps/studio/?preset=chat-graph&mode=3d',
     defaultDurationSec: 60,
     resolution: COMMON_CONFIG.resolution,

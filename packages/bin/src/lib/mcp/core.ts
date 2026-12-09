@@ -3,7 +3,7 @@
  * Consolidated from mcp-response.ts + mcp-bridge.ts
  */
 
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp';
+import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { entryKey, keyedBy } from '@senars/util/collections';
 import { type ZodTypeAny, z } from 'zod';
 import type { NAR, Tool, ToolResult, ToolSchema, ToolSchemaProperty } from '@senars/agent/index';

@@ -13,6 +13,7 @@ lerna-debug.log*
 
 # Build artifacts
 /dist
+/dist-publish
 /build
 **/dist/
 **/build/

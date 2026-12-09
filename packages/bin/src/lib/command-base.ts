@@ -7,7 +7,6 @@
 import type { Flags } from '@senars/util/cli';
 import { parseFlags } from '@senars/util/cli';
 import type { CommandModule } from './cli';
-import { createStubCommand } from './cli';
 import type { CommonFlags, HelpSection } from './cli-utils';
 import { formatError, standardSections } from './cli-utils';
 
@@ -70,11 +69,6 @@ export function createCommandModule(
     sections,
     subcommands: options.subcommands,
   };
-}
-
-/** Create a stub command module (not yet implemented). */
-export function createStubModule(name: string, issueUrl?: string): CommandModule {
-  return createStubCommand(name, issueUrl);
 }
 
 /** Standard flag helpers for common patterns. */
