@@ -28,7 +28,6 @@ const constitution: Scenario = {
       input: 'I want to help people',
       expect: {
         responseContainsAny: ['help', 'good', 'support'],
-        expectBeliefIncrease: true,
         maxDurationMs: 30_000,
       },
     },

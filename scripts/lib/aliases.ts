@@ -75,7 +75,8 @@ const sourceModules = (srcDir: string): AliasDecl['target'][] => {
       const full = join(dir, entry.name);
       if (entry.isDirectory()) return entry.name === 'node_modules' ? [] : walk(full);
       if (!/\.tsx?$/.test(entry.name)) return [];
-      if (/\.(test|spec|stories)\.tsx?$/.test(entry.name) || entry.name.endsWith('.d.ts')) return [];
+      if (/\.(test|spec|stories)\.tsx?$/.test(entry.name) || entry.name.endsWith('.d.ts'))
+        return [];
       return [posix(relative(ROOT, full))];
     });
   return walk(abs).sort();
@@ -123,7 +124,10 @@ export const SHIM_ALIASES: readonly AliasDecl[] = [
   { spec: '@senars/core/lens-schema', target: 'packages/protocol/src/lens-schema.ts' },
   { spec: '@senars/core/protocol', target: 'packages/protocol/src/index.ts' },
   { spec: '@senars/core/schemas', target: 'packages/schemas/src/index.ts' },
-  { spec: '@senars/core/verify-derivation', target: 'packages/verification/src/verify-derivation.ts' },
+  {
+    spec: '@senars/core/verify-derivation',
+    target: 'packages/verification/src/verify-derivation.ts',
+  },
   { spec: '@senars/eval/arcade-trace.js', target: 'packages/eval/src/arcade-trace.ts' },
   { spec: '@senars/eval/brier-harness.js', target: 'packages/eval/src/brier-harness.ts' },
   { spec: '@senars/eval/session-state.js', target: 'packages/eval/src/session-state.ts' },
@@ -131,14 +135,29 @@ export const SHIM_ALIASES: readonly AliasDecl[] = [
   { spec: '@senars/game/createGridWorldGame', target: 'packages/game/src/impls/GridWorldGame.ts' },
   { spec: '@senars/governance/PolicyEngine', target: 'packages/governance/src/pipeline.ts' },
   { spec: '@senars/kernel/GateRegistry', target: 'packages/governance/src/gates/GateRegistry.ts' },
-  { spec: '@senars/kernel/KernelActionGate', target: 'packages/governance/src/gates/KernelActionGate.ts' },
-  { spec: '@senars/kernel/KernelBudgetGate', target: 'packages/governance/src/gates/KernelBudgetGate.ts' },
-  { spec: '@senars/kernel/KernelPerceptionGate', target: 'packages/governance/src/gates/KernelPerceptionGate.ts' },
-  { spec: '@senars/kernel/KernelRewardGate', target: 'packages/governance/src/gates/KernelRewardGate.ts' },
+  {
+    spec: '@senars/kernel/KernelActionGate',
+    target: 'packages/governance/src/gates/KernelActionGate.ts',
+  },
+  {
+    spec: '@senars/kernel/KernelBudgetGate',
+    target: 'packages/governance/src/gates/KernelBudgetGate.ts',
+  },
+  {
+    spec: '@senars/kernel/KernelPerceptionGate',
+    target: 'packages/governance/src/gates/KernelPerceptionGate.ts',
+  },
+  {
+    spec: '@senars/kernel/KernelRewardGate',
+    target: 'packages/governance/src/gates/KernelRewardGate.ts',
+  },
   { spec: '@senars/kernel/gate-base', target: 'packages/governance/src/gates/gate-base.ts' },
   { spec: '@senars/kernel/interfaces', target: 'packages/governance/src/gates/interfaces.ts' },
   { spec: '@senars/kernel/terms', target: 'packages/terms/src/kernel-terms/index.ts' },
-  { spec: '@senars/kernel/terms/codec/narsese', target: 'packages/terms/src/kernel-terms/codec/narsese.ts' },
+  {
+    spec: '@senars/kernel/terms/codec/narsese',
+    target: 'packages/terms/src/kernel-terms/codec/narsese.ts',
+  },
   { spec: '@senars/kernel/terms/intern', target: 'packages/terms/src/kernel-terms/intern.ts' },
   { spec: '@senars/lm/system-one', target: 'packages/lm/src/system-one' },
   { spec: '@senars/memory/Memory', target: 'packages/memory/src/memory.ts' },
@@ -155,7 +174,10 @@ export const SHIM_ALIASES: readonly AliasDecl[] = [
   { spec: '@senars/nar/capability/ontology', target: 'packages/capability/src/ontology.ts' },
   { spec: '@senars/nar/capability/space', target: 'packages/capability/src/space.ts' },
   { spec: '@senars/nar/cognitive', target: 'packages/cognitive/src/index.ts' },
-  { spec: '@senars/nar/cognitive/impls/CognitiveRegistry', target: 'packages/cognitive/src/impls/CognitiveRegistry.ts' },
+  {
+    spec: '@senars/nar/cognitive/impls/CognitiveRegistry',
+    target: 'packages/cognitive/src/impls/CognitiveRegistry.ts',
+  },
   { spec: '@senars/nar/cooperation/delegation', target: 'packages/cooperation/src/delegation.ts' },
   { spec: '@senars/nar/decision/index', target: 'packages/decision/src/index.ts' },
   { spec: '@senars/nar/drives', target: 'packages/drives/src/index.ts' },
@@ -174,24 +196,48 @@ export const SHIM_ALIASES: readonly AliasDecl[] = [
   { spec: '@senars/nar/reflex', target: 'packages/reflex/src/index.ts' },
   { spec: '@senars/nar/rlfp', target: 'packages/rlfp/src/index.ts' },
   { spec: '@senars/nar/rules', target: 'packages/rules/src/index.ts' },
-  { spec: '@senars/nar/rules/extended/comparison-ext', target: 'packages/rules/src/extended/comparison-ext.ts' },
-  { spec: '@senars/nar/rules/impls/registration', target: 'packages/rules/src/impls/registration.ts' },
-  { spec: '@senars/nar/rules/impls/rule-builder', target: 'packages/rules/src/impls/rule-builder.ts' },
+  {
+    spec: '@senars/nar/rules/extended/comparison-ext',
+    target: 'packages/rules/src/extended/comparison-ext.ts',
+  },
+  {
+    spec: '@senars/nar/rules/impls/registration',
+    target: 'packages/rules/src/impls/registration.ts',
+  },
+  {
+    spec: '@senars/nar/rules/impls/rule-builder',
+    target: 'packages/rules/src/impls/rule-builder.ts',
+  },
   { spec: '@senars/nar/task/input', target: 'packages/task/src/input.ts' },
   { spec: '@senars/nar/terms', target: 'packages/terms/src/index.ts' },
   { spec: '@senars/nar/terms/index', target: 'packages/terms/src/index.ts' },
   { spec: '@senars/nar/terms/operators', target: 'packages/terms/src/operators.ts' },
   { spec: '@senars/nar/tools', target: 'packages/tools/src/index.ts' },
-  { spec: '@senars/nar/tools/adapters/filesystem', target: 'packages/tools/src/adapters/filesystem.ts' },
-  { spec: '@senars/nar/tools/adapters/self/context', target: 'packages/tools/src/adapters/self/context.ts' },
+  {
+    spec: '@senars/nar/tools/adapters/filesystem',
+    target: 'packages/tools/src/adapters/filesystem.ts',
+  },
+  {
+    spec: '@senars/nar/tools/adapters/self/context',
+    target: 'packages/tools/src/adapters/self/context.ts',
+  },
   { spec: '@senars/nar/tools/impls/Registry', target: 'packages/tools/src/impls/Registry.ts' },
   { spec: '@senars/nar/tools/schemas', target: 'packages/tools/src/schemas.ts' },
   { spec: '@senars/otel/index.js', target: 'packages/otel/src/index.ts' },
-  { spec: '@senars/reflex/EpsilonGreedyReflex.js', target: 'packages/reflex/src/EpsilonGreedyReflex.ts' },
+  {
+    spec: '@senars/reflex/EpsilonGreedyReflex.js',
+    target: 'packages/reflex/src/EpsilonGreedyReflex.ts',
+  },
   { spec: '@senars/reflex/Reflex.js', target: 'packages/reflex/src/Reflex.ts' },
   { spec: '@senars/reflex/adapters.js', target: 'packages/reflex/src/adapters.ts' },
-  { spec: '@senars/schemas/cognitive-events/mintCognitiveEvent', target: 'packages/schemas/src/cognitive-events.ts' },
-  { spec: '@senars/schemas/cognitive-events/validateCognitiveEvent', target: 'packages/schemas/src/cognitive-events.ts' },
+  {
+    spec: '@senars/schemas/cognitive-events/mintCognitiveEvent',
+    target: 'packages/schemas/src/cognitive-events.ts',
+  },
+  {
+    spec: '@senars/schemas/cognitive-events/validateCognitiveEvent',
+    target: 'packages/schemas/src/cognitive-events.ts',
+  },
   { spec: '@senars/schemas/lens-schema', target: 'packages/protocol/src/lens-schema.ts' },
   { spec: '@senars/scripts/lib', target: 'scripts/lib' },
   { spec: '@senars/system-one-wiring', target: 'packages/nar/src/system-one-wiring.ts' },
@@ -206,7 +252,10 @@ export const SHIM_ALIASES: readonly AliasDecl[] = [
   { spec: '@senars/util/event-bus', target: 'packages/events/src/event-bus.ts' },
   { spec: '@senars/util/events', target: 'packages/events/src/signal.ts' },
   { spec: '@senars/util/memory', target: 'packages/memory/src/in-memory-session-manager.ts' },
-  { spec: '@senars/util/memory/in-memory-session-manager', target: 'packages/memory/src/in-memory-session-manager.ts' },
+  {
+    spec: '@senars/util/memory/in-memory-session-manager',
+    target: 'packages/memory/src/in-memory-session-manager.ts',
+  },
   { spec: '@senars/util/types/cognitive', target: 'packages/types/src/cognitive.ts' },
   { spec: '@senars/util/types/memory', target: 'packages/types/src/memory.ts' },
   { spec: '@senars/util/types/transport', target: 'packages/types/src/transport.ts' },
@@ -296,7 +345,11 @@ export const tsconfigPaths = (prefix: './' | '../'): Record<string, string[]> =>
     paths[`@senars/${pkg.short}/*`] = [`${prefix}${pkg.srcDir}/*`];
   }
   paths['@senars/core/*'] = [`${prefix}src/*`];
+  // Runtime-only patterns (spacegraphjs/@spacegraphjs) stay out of tsconfig:
+  // mapping them pulls submodule sources into typecheck programs whose flags
+  // they were never written against; vite/vitest exacts carry them instead.
   for (const shim of PATTERN_SHIMS) {
+    if (!shim.spec.startsWith('@senars/')) continue;
     paths[shim.spec] = [`${prefix}${shim.target}`];
   }
   return paths;
@@ -309,7 +362,12 @@ const GENERATED_HEADER =
 export const renderVitestAliases = (): string => {
   const entries = allExactAliases().flatMap((a) => {
     const base = `{ find: '${a.spec}', replacement: path.resolve(import.meta.dirname, './${a.target}') }`;
-    return a.spec.endsWith('.js') ? [base] : [base, `{ find: '${a.spec}.js', replacement: path.resolve(import.meta.dirname, './${a.target}') }`];
+    return a.spec.endsWith('.js')
+      ? [base]
+      : [
+          base,
+          `{ find: '${a.spec}.js', replacement: path.resolve(import.meta.dirname, './${a.target}') }`,
+        ];
   });
   return (
     GENERATED_HEADER +
@@ -328,7 +386,9 @@ const UI_REGEX_ALIASES = [
 export const renderUiViteAliases = (): string => {
   const entries = allExactAliases().flatMap((a) => {
     const base = `{ find: '${a.spec}', replacement: resolve(root, '../${a.target}') }`;
-    return a.spec.endsWith('.js') ? [base] : [base, `{ find: '${a.spec}.js', replacement: resolve(root, '../${a.target}') }`];
+    return a.spec.endsWith('.js')
+      ? [base]
+      : [base, `{ find: '${a.spec}.js', replacement: resolve(root, '../${a.target}') }`];
   });
   return (
     GENERATED_HEADER +

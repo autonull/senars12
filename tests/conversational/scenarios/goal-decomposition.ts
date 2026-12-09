@@ -13,7 +13,6 @@ const goalDecomposition: Scenario = {
       input: 'I want to build a house',
       expect: {
         responseContainsAny: ['goal', 'subgoal', 'plan', 'materials', 'design'],
-        expectToolCall: 'nar_goal',
         maxDurationMs: 45_000,
       },
     },

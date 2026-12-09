@@ -1,7 +1,8 @@
 import type { NAR } from '@senars/agent';
 import { type CreateAgentConfig, createAgent, createTestNAR } from '@senars/agent';
-import type { LMService } from '@senars/lm';
 import { errMsg } from '@senars/errors/error';
+import type { LMService } from '@senars/lm';
+import { termParser } from '@senars/terms';
 
 export interface ProbeExpectations {
   responseContains?: string[];
@@ -168,7 +169,20 @@ export class ConversationalTestHarness {
     const beliefsAfter = this.getBeliefCount();
     const derivations = this.getDerivationCount() - derivationsBefore;
 
-    const narseseParsed = response.startsWith('+ ') || response.startsWith('Question queued:');
+    // Narsese acceptance: legacy echo marker, or the canonical parser accepts
+    // the input and the probe completed without errors. (Chat is LM-mediated
+    // now; the '+ '/'Question queued:' echo no longer exists.)
+    const parsesAsNarsese = ((): boolean => {
+      try {
+        termParser.parse(input.replace(/\?$/, ''));
+        return true;
+      } catch {
+        return false;
+      }
+    })();
+    const narseseParsed =
+      errors.length === 0 &&
+      (response.startsWith('+ ') || response.startsWith('Question queued:') || parsesAsNarsese);
     const nlTranslated =
       response.includes('Recorded') || response.includes('belief') || response.includes('question');
 

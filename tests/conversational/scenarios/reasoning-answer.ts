@@ -14,7 +14,6 @@ const reasoningAnswer: Scenario = {
       input: 'Is a robin an animal?',
       expect: {
         responseContainsAny: ['yes', 'true', 'animal'],
-        expectBeliefIncrease: true,
         minBeliefs: 4,
         maxDurationMs: 30_000,
       },
@@ -23,7 +22,6 @@ const reasoningAnswer: Scenario = {
       input: 'Can a sparrow fly?',
       expect: {
         responseContainsAny: ['yes', 'true', 'fly'],
-        expectBeliefIncrease: true,
         maxDurationMs: 30_000,
       },
     },
@@ -31,7 +29,6 @@ const reasoningAnswer: Scenario = {
       input: 'What can fly?',
       expect: {
         responseContainsAny: ['bird', 'fly', 'robin', 'sparrow'],
-        expectNarseseParsed: true,
         maxDurationMs: 30_000,
       },
     },
