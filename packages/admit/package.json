@@ -23,11 +23,13 @@
     "@senars/generated": "workspace:*",
     "@senars/governance": "workspace:*",
     "@senars/kernel": "workspace:*",
+    "@senars/logics": "workspace:*",
     "@senars/proposal": "workspace:*",
     "@senars/rlfp": "workspace:*",
     "@senars/rules": "workspace:*",
     "@senars/schemas": "workspace:*",
     "@senars/terms": "workspace:*",
+    "@senars/tools": "workspace:*",
     "@senars/types": "workspace:*",
     "@senars/util": "workspace:*",
     "@senars/verification": "workspace:*"

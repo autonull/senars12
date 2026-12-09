@@ -5,7 +5,7 @@
  * that can be interpreted for verification and compiled for execution.
  */
 
-import { Stamp } from '@senars/kernel/stamp';
+import type { Stamp } from '@senars/kernel/stamp';
 import { type Term, TermOp, termInterner } from '@senars/terms/kernel-terms/intern';
 import type { TruthValue } from '@senars/kernel/types';
 import type { ConclusionAST, ConditionAST, Premise, RuleAST, StepResult, TermRef } from '../port';

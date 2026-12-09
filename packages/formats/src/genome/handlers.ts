@@ -11,46 +11,51 @@ import { Defs } from './defs';
 const PROJECTION_SPECS = Defs.constants.PROJECTION_SPECS;
 
 interface TransformDescriptor {
-  readonly kind: 'binary-term' | 'binary-formula' | 'conjunction-fold' | 'truth-to-fuzzy' | 'and-to-conjunction';
+  readonly kind:
+    | 'binary-term'
+    | 'binary-formula'
+    | 'conjunction-fold'
+    | 'truth-to-fuzzy'
+    | 'and-to-conjunction';
   readonly predicate?: string;
   readonly certificate: string;
 }
 
 const HELPERS = [
-  "const termToAtom = (term: Term): Atom => {",
-  "  if (term.op === TermOp.CONSTANT) {",
-  "    return { predicate: (term as ConstantTerm).value, args: [], negated: false };",
-  "  }",
-  "  if (term.op === TermOp.VARIABLE) {",
-  "    return { predicate: (term as VariableTerm).name, args: [], negated: false };",
-  "  }",
-  "  const ct = term as CompoundTerm;",
-  "  return { predicate: ct.op, args: ct.args, negated: false };",
-  "};",
-  "",
-  "const atomToTerm = (atom: Atom): Term => {",
-  "  if (atom.args.length === 0) return termInterner.constant(atom.predicate);",
-  "  if (atom.args.length === 1) return atom.args[0]!;",
-  "  return termInterner.compound(TermOp.PRODUCT, ...atom.args);",
-  "};",
-  "",
+  'const termToAtom = (term: Term): Atom => {',
+  '  if (term.op === TermOp.CONSTANT) {',
+  '    return { predicate: (term as ConstantTerm).value, args: [], negated: false };',
+  '  }',
+  '  if (term.op === TermOp.VARIABLE) {',
+  '    return { predicate: (term as VariableTerm).name, args: [], negated: false };',
+  '  }',
+  '  const ct = term as CompoundTerm;',
+  '  return { predicate: ct.op, args: ct.args, negated: false };',
+  '};',
+  '',
+  'const atomToTerm = (atom: Atom): Term => {',
+  '  if (atom.args.length === 0) return termInterner.constant(atom.predicate);',
+  '  if (atom.args.length === 1) return atom.args[0]!;',
+  '  return termInterner.compound(TermOp.PRODUCT, ...atom.args);',
+  '};',
+  '',
   "const stampLabel = (stamp?: Stamp): string => stamp?.id ?? 'nostamp';",
-  "",
-  "const axBinary = (input: ProjectionHandlerInput, predicate: string): ProjectionHandlerOutput => {",
-  "  const formula = input.formula;",
-  "  if (!formula || !isCompound(formula)) {",
+  '',
+  'const axBinary = (input: ProjectionHandlerInput, predicate: string): ProjectionHandlerOutput => {',
+  '  const formula = input.formula;',
+  '  if (!formula || !isCompound(formula)) {',
   "    throw new SenarsError('Expected compound formula', 'VALIDATION_ERROR', {",
   "      formula: formula?.toString?.() ?? 'unknown',",
-  "    });",
-  "  }",
-  "  const subj = atomToTerm(formula.left as Atom);",
-  "  const pred = atomToTerm(formula.right as Atom);",
-  "  return {",
-  "    formula: { predicate, args: [subj, pred], negated: false } as Formula,",
-  "    truth: input.truth,",
-  "    certificate: `proj_ax_nal(${stampLabel(input.stamp)})`,",
-  "  };",
-  "};",
+  '    });',
+  '  }',
+  '  const subj = atomToTerm(formula.left as Atom);',
+  '  const pred = atomToTerm(formula.right as Atom);',
+  '  return {',
+  '    formula: { predicate, args: [subj, pred], negated: false } as Formula,',
+  '    truth: input.truth,',
+  '    certificate: `proj_ax_nal(${stampLabel(input.stamp)})`,',
+  '  };',
+  '};',
 ];
 
 function handlerSource(descriptor: TransformDescriptor): string[] {
@@ -58,57 +63,57 @@ function handlerSource(descriptor: TransformDescriptor): string[] {
   switch (descriptor.kind) {
     case 'binary-term':
       return [
-        "    const term = input.term as CompoundTerm;",
-        "    return {",
+        '    const term = input.term as CompoundTerm;',
+        '    return {',
         `      formula: ${descriptor.predicate}(termToAtom(term.args[0]!), termToAtom(term.args[1]!)),`,
-        "      truth: input.truth,",
+        '      truth: input.truth,',
         `      certificate: ${cert},`,
-        "    };",
+        '    };',
       ];
     case 'conjunction-fold':
       return [
-        "    const term = input.term as CompoundTerm;",
-        "    const formulas = term.args.map(termToAtom);",
-        "    let formula: Formula = formulas[0]!;",
-        "    for (let i = 1; i < formulas.length; i++) formula = and(formula, formulas[i]!);",
-        "    return {",
-        "      formula,",
-        "      truth: input.truth,",
+        '    const term = input.term as CompoundTerm;',
+        '    const formulas = term.args.map(termToAtom);',
+        '    let formula: Formula = formulas[0]!;',
+        '    for (let i = 1; i < formulas.length; i++) formula = and(formula, formulas[i]!);',
+        '    return {',
+        '      formula,',
+        '      truth: input.truth,',
         `      certificate: ${cert},`,
-        "    };",
+        '    };',
       ];
     case 'binary-formula':
       return [`    return axBinary(input, '${descriptor.predicate}');`];
     case 'and-to-conjunction': {
       const flatten = [
-        "    const collect = (f: Formula): Term[] =>",
+        '    const collect = (f: Formula): Term[] =>',
         "      isCompound(f) && 'connective' in f && f.connective === Connective.AND",
-        "        ? [...collect(f.left), ...collect(f.right)]",
-        "        : [atomToTerm(f as Atom)];",
+        '        ? [...(f.left ? collect(f.left) : []), ...(f.right ? collect(f.right) : [])]',
+        '        : [atomToTerm(f as Atom)];',
         "    if (!input.formula) throw new SenarsError('Expected AND formula', 'VALIDATION_ERROR', {});",
-        "    const args = collect(input.formula);",
-        "    return {",
+        '    const args = collect(input.formula);',
+        '    return {',
         "      formula: { predicate: 'conjunction', args, negated: false } as Formula,",
-        "      truth: input.truth,",
+        '      truth: input.truth,',
         `      certificate: ${cert},`,
-        "    };",
+        '    };',
       ];
       return flatten;
     }
     case 'truth-to-fuzzy':
       return [
-        "    return {",
-        "      formula: {",
+        '    return {',
+        '      formula: {',
         "        predicate: 'fuzzy_membership',",
-        "        args: [",
-        "          termInterner.constant(input.truth.f.toFixed(3)),",
-        "          termInterner.constant((1 - input.truth.c).toFixed(3)),",
-        "        ],",
-        "        negated: false,",
-        "      } as Formula,",
-        "      truth: input.truth,",
+        '        args: [',
+        '          termInterner.constant(input.truth.f.toFixed(3)),',
+        '          termInterner.constant((1 - input.truth.c).toFixed(3)),',
+        '        ],',
+        '        negated: false,',
+        '      } as Formula,',
+        '      truth: input.truth,',
         `      certificate: ${cert},`,
-        "    };",
+        '    };',
       ];
   }
 }
@@ -121,13 +126,13 @@ export function generateProjectionHandlersFile(): string {
     '',
     "import { SenarsError } from '@senars/errors/senars-error';",
     "import type { Stamp } from '@senars/kernel/stamp';",
-    "import {",
-    "  termInterner,",
-    "  TermOp,",
-    "  type CompoundTerm,",
-    "  type ConstantTerm,",
-    "  type Term,",
-    "  type VariableTerm,",
+    'import {',
+    '  termInterner,',
+    '  TermOp,',
+    '  type CompoundTerm,',
+    '  type ConstantTerm,',
+    '  type Term,',
+    '  type VariableTerm,',
     "} from '@senars/terms/kernel-terms/intern';",
     "import { and, Connective, iff, implies, isCompound, type Atom, type Formula } from '@senars/logics/axiomatic/ast';",
     "import type { ProjectionHandler, ProjectionHandlerInput, ProjectionHandlerOutput } from './projections';",

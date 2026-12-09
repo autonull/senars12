@@ -8,8 +8,8 @@
 import { SenarsError } from '@senars/errors/senars-error';
 import type { TruthValue } from '@senars/kernel/types';
 import {
-  CompoundTerm,
-  ConstantTerm,
+  type CompoundTerm,
+  type ConstantTerm,
   type Term,
   TermOp,
   termFromJSON,
@@ -116,7 +116,26 @@ export function decodeNarsese(narsese: string): {
 
 /**
  * Narsese Decoder.
+ *
+ * Dialect: bare infix terms (`A --> B`, `(A * B) --> C`) with an optional
+ * `%f;c%` truth suffix and sentence punctuation — the exact forms
+ * `encodeNarsese` emits, so decode∘encode is lossless.
  */
+const BINARY_OPERATORS: readonly (readonly [string, TermOp])[] = [
+  ['==>', TermOp.IMPLICATION],
+  ['<=>', TermOp.EQUIVALENCE],
+  ['-->', TermOp.INHERITANCE],
+  ['<->', TermOp.SIMILARITY],
+  ['|~', TermOp.PARALLEL],
+  ['||', TermOp.CONCURRENT],
+  ['|>', TermOp.PREDICTION],
+  ['@', TermOp.EXTENSIONAL_IMAGE],
+  ['#', TermOp.INTENSIONAL_IMAGE],
+  ['&', TermOp.CONJUNCTION],
+  ['|', TermOp.DISJUNCTION],
+  ['*', TermOp.PRODUCT],
+  [';', TermOp.SEQUENTIAL],
+];
 class NarseseDecoder {
   input: string;
   pos: number;
@@ -163,16 +182,17 @@ class NarseseDecoder {
   private parseTerm(): Term {
     this.skipWhitespace();
 
-    // Parenthesized
+    // Parenthesized — may still be the subject of a binary operator
+    // (`(A * B) --> C`, the encoder's canonical compound-subject form).
     if (this.match('(')) {
       const term = this.parseTerm();
       this.expect(')');
-      return term;
+      return this.parseBinaryRest(term);
     }
 
     // Negation
     if (this.match('~')) {
-      return termInterner.negation(this.parseTerm());
+      return this.parseBinaryRest(termInterner.negation(this.parseTerm()));
     }
 
     // Variable
@@ -184,7 +204,7 @@ class NarseseDecoder {
         varTerm = termInterner.variable(fullName);
         this.variables.set(fullName, varTerm);
       }
-      return varTerm;
+      return this.parseBinaryRest(varTerm);
     }
 
     // Word/constant
@@ -194,30 +214,11 @@ class NarseseDecoder {
     this.skipWhitespace();
 
     // Binary operators (longest first)
-    const operators: [string, TermOp][] = [
-      ['==>', TermOp.IMPLICATION],
-      ['<=>', TermOp.EQUIVALENCE],
-      ['-->', TermOp.INHERITANCE],
-      ['<->', TermOp.SIMILARITY],
-      ['|~', TermOp.PARALLEL],
-      ['||', TermOp.CONCURRENT],
-      ['|>', TermOp.PREDICTION],
-      ['@', TermOp.EXTENSIONAL_IMAGE],
-      ['#', TermOp.INTENSIONAL_IMAGE],
-      ['&', TermOp.CONJUNCTION],
-      ['|', TermOp.DISJUNCTION],
-      ['*', TermOp.PRODUCT],
-      [';', TermOp.SEQUENTIAL],
-    ];
-
-    for (const opEntry of operators) {
-      const opStr = opEntry[0]!;
-      const op = opEntry[1]!;
-      if (this.match(opStr)) {
-        const right = this.parseTerm();
-        const left = termInterner.constant(word);
-        return termInterner.compound(op, left, right);
-      }
+    const wordOp = this.matchBinaryOp();
+    if (wordOp !== undefined) {
+      const right = this.parseTerm();
+      const left = termInterner.constant(word);
+      return termInterner.compound(wordOp, left, right);
     }
 
     // Punctuation
@@ -232,6 +233,36 @@ class NarseseDecoder {
     }
 
     return termInterner.constant(word);
+  }
+
+  /**
+   * Match a binary operator with a term following it. The lookahead keeps
+   * a trailing `;` quest punctuation from being read as the sequential
+   * operator (and likewise for `%`/sentence punctuation generally).
+   */
+  private matchBinaryOp(): TermOp | undefined {
+    const saved = this.pos;
+    for (const [opStr, op] of BINARY_OPERATORS) {
+      if (!this.input.startsWith(opStr, this.pos)) continue;
+      const after = this.pos + opStr.length;
+      let i = after;
+      while (i < this.input.length && /\s/.test(this.input[i]!)) i++;
+      const ch = this.input[i];
+      if (ch === undefined || '%.!?'.includes(ch)) {
+        this.pos = saved;
+        return undefined;
+      }
+      this.pos = after;
+      return op;
+    }
+    return undefined;
+  }
+
+  /** Attach a following binary operator to an already-parsed primary. */
+  private parseBinaryRest(left: Term): Term {
+    this.skipWhitespace();
+    const op = this.matchBinaryOp();
+    return op === undefined ? left : termInterner.compound(op, left, this.parseTerm());
   }
 
   private parseTruth(): TruthValue {

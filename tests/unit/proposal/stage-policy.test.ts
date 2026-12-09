@@ -183,3 +183,70 @@ describe('judge stage-5 policyDsl', () => {
     expect(lifecycle.judge(knobProposal()).admitted).toBe(true);
   });
 });
+
+import { MUTATION_CLASS_TABLE } from '@senars/governance/mutation-classes';
+import { resolvePolicyProgram } from '@senars/proposal/policy-dsl';
+
+/**
+ * TODO16 §1.7/P7: the first `policyDsl` rows are protected genome
+ * artifacts (knob/head → standing floor, policy → trust floor), resolved
+ * by the production registry and judged against bound standing.
+ */
+describe('declared policyDsl rows (P7)', () => {
+  const row = (id: string) => MUTATION_CLASS_TABLE.find((r) => r.id === id);
+
+  it('knob/head/policy rows declare the standing floor; trust-floor program is declared for evidence-gated rows', () => {
+    expect(row('knob')?.policyDsl).toBe('policy/standing-floor-v1');
+    expect(row('head')?.policyDsl).toBe('policy/standing-floor-v1');
+    expect(row('policy')?.policyDsl).toBe('policy/standing-floor-v1');
+    expect(resolvePolicyProgram('policy/standing-floor-v1')).toBeDefined();
+    expect(resolvePolicyProgram('policy/trust-floor-v1')).toBeDefined();
+    expect(resolvePolicyProgram('policy/undeclared-v9')).toBeUndefined();
+  });
+
+  it('production programs evaluate standing/trust floors fail-closed', () => {
+    const standing = resolvePolicyProgram('policy/standing-floor-v1')!;
+    expect(evaluatePolicy(standing, { standing: 1 }).ok).toBe(true);
+    expect(evaluatePolicy(standing, { standing: 0.5 }).ok).toBe(false);
+    expect(evaluatePolicy(standing, {}).ok).toBe(false);
+    const trust = resolvePolicyProgram('policy/trust-floor-v1')!;
+    expect(evaluatePolicy(trust, { trustCeiling: 0.5 }).ok).toBe(true);
+    expect(evaluatePolicy(trust, { trustCeiling: 0.4 }).ok).toBe(false);
+  });
+
+  const knobProposalWithSource = (stampId: string): ContentProposal => ({
+    proposalId: 'p7-knob',
+    schemaVersion: PROPOSAL_SCHEMA_VERSION,
+    baseRevision: 0,
+    cyclesPerProposal: 1,
+    issuedAtCycle: 0,
+    kind: 'content',
+    references: [],
+    mutationClass: 'knob',
+    effects: { writes: ['knob-values'], egress: [] },
+    stampRefs: [stampId],
+    source: 'faculty:probe',
+    payload: { taskType: 'belief', term: '(cat --> animal)' },
+  });
+
+  const judgeKnob = (standing: number) => {
+    const store = new StampStore();
+    const stamp = createRootStamp({ evidenceRefs: [{ kind: 'shadow', originId: 'run-1' }] });
+    store.add(stamp);
+    const lifecycle = new ProposalLifecycle(undefined, () => {});
+    return lifecycle.judge(knobProposalWithSource(stamp.id), {
+      resolves: () => true,
+      resolveStamp: (id) => store.get(id),
+      trustTable: { shadow: 0.9 },
+      resolvePolicy: resolvePolicyProgram,
+      standingOf: () => standing,
+    });
+  };
+
+  it('admits a knob proposal at neutral standing, refuses at decayed standing', () => {
+    expect(judgeKnob(1).admitted).toBe(true);
+    const refused = judgeKnob(0.5);
+    expect(refused.admitted).toBe(false);
+    if (!refused.admitted) expect(refused.reason).toBe('policy');
+  });
+});

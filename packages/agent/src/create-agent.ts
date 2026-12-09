@@ -2,18 +2,37 @@ import { mkdtempSync } from 'node:fs';
 import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { cachePath } from '@senars/config';
+import type {
+  CognitiveTaskDelegation,
+  CognitiveTaskResult,
+  DelegationPeer,
+} from '@senars/cooperation/delegation';
+import { createDelegation, handleDelegationMessage } from '@senars/cooperation/delegation';
 import type { CortexSynthesizeRequest, PromptBuilder } from '@senars/cortex';
 import { createCortexFromLM } from '@senars/cortex';
+import { NAREngine } from '@senars/engine/NAREngine';
 import type { ToolFeedbackObserver } from '@senars/feedback';
 import { DefaultToolFeedbackObserver } from '@senars/feedback';
+import type { EpisodicMemory } from '@senars/memory/episodic';
+import type { LMService } from '@senars/lm/lm-service';
+import type { NAR } from '@senars/nar/core';
 import { WSConnection } from '@senars/io/connections/ws';
+import { SourceReputation } from '@senars/kernel/source-reputation';
+import type { ThreadScope } from '@senars/kernel/thread-scope';
+import { evaluateQuery } from '@senars/lm/system-one/head-ontology';
+import { createSystemOneBudget } from '@senars/lm/system-one/types';
 import { createLogStore, LogStoreEventLog } from '@senars/log';
 import type { PersistableSessionManager } from '@senars/memory';
 import { registerAgentTools } from '@senars/motor';
+import { dispatchNarseseIntent, type NarseseIntent } from '@senars/nl/narsese-intent';
+import { TrajectoryStore } from '@senars/rlfp/trajectory-store';
 import { SOURCE_QUALITY_CONFIDENCE } from '@senars/schemas';
+import { Truth } from '@senars/terms';
+import { serializeTruth } from '@senars/terms/truth';
+import { CoreToolRegistryAdapter } from '@senars/tools';
 import type { Derivation } from '@senars/types';
 import type { ConnectionConfig } from '@senars/types/transport';
-import { serializeTruth } from '@senars/terms/truth';
 import { deadline } from '@senars/util/async';
 import { errMsg } from '@senars/util/error';
 import { parseJsonOr } from '@senars/util/fs';
@@ -21,21 +40,6 @@ import { makeId } from '@senars/util/id';
 import { createLogger, silentLogger } from '@senars/util/logger';
 import { clamp } from '@senars/util/numeric';
 import { WebSocket } from 'ws';
-import type {
-  CognitiveTaskDelegation,
-  CognitiveTaskResult,
-  DelegationPeer,
-} from '@senars/cooperation/delegation';
-import { createDelegation, handleDelegationMessage } from '@senars/cooperation/delegation';
-import { NAREngine } from '@senars/engine/NAREngine';
-import type { EpisodicMemory, LMService, NAR } from '@senars/index';
-import type { ThreadScope } from '@senars/kernel/thread-scope';
-import { evaluateQuery } from '@senars/lm/system-one/head-ontology';
-import { createSystemOneBudget } from '@senars/lm/system-one/types';
-import { dispatchNarseseIntent, type NarseseIntent } from '@senars/nl/narsese-intent';
-import { TrajectoryStore } from '@senars/rlfp/trajectory-store';
-import { Truth } from '@senars/terms';
-import { CoreToolRegistryAdapter } from '@senars/tools';
 import { Agent } from './Agent';
 import type { ChatOptions, ChatStreamEvent } from './chat';
 import { createCompactionPromptBuilder } from './compaction';
@@ -255,7 +259,10 @@ function extendAgent(
           ws.send(JSON.stringify(delegation));
         });
         ws.on('message', async (data) => {
-          const outer = parseJsonOr<{ type?: string; result?: any; data?: unknown }>(data.toString(), {});
+          const outer = parseJsonOr<{ type?: string; result?: any; data?: unknown }>(
+            data.toString(),
+            {}
+          );
           // WSConnection replies ride the {type:'message', data:'<json>'} envelope.
           const message =
             outer.type === 'message' && typeof outer.data === 'string'
@@ -343,10 +350,28 @@ export async function createAgent(config: CreateAgentConfig = {}): Promise<Exten
 
   let narInstance = config.nar;
   if (!narInstance) {
-    const { NAR } = await import('@senars/nar/nar/core');
+    const { NAR } = await import('@senars/nar/core');
     const { DEFAULT_CONFIG } = await import('@senars/types/index');
     narInstance = new NAR({ ...DEFAULT_CONFIG, feedbackObserver, metta, logStore });
   }
+
+  // Standing observer (TODO16 §1.3/P5, C55 remainder): tool outcomes are
+  // standing evidence — every recorded call also revises the source
+  // reputation of `tool:<name>` (looked up dynamically so a later
+  // composition-root attachment wins). A default reputation attaches
+  // here so stage-5 standing + effect outcomes always have a home.
+  if (!narInstance.getSourceReputation?.()) {
+    narInstance.setSourceReputation(
+      new SourceReputation({ path: cachePath('parameters', 'source-reputation') })
+    );
+  }
+  const recordCall = feedbackObserver.recordCall.bind(feedbackObserver);
+  feedbackObserver.recordCall = (name, result, duration) => {
+    recordCall(name, result, duration);
+    narInstance
+      .getSourceReputation?.()
+      ?.record(`tool:${name}`, result.success ? 'confirmed' : 'contradicted');
+  };
 
   const groundednessGate = narInstance.getSystemOneGroundednessGate();
   const rawTraceGrader = narInstance.getSystemOneTraceGrader();

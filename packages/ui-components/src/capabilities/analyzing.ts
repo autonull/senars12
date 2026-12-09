@@ -48,7 +48,7 @@ export const AnalyzingCapability = createCapability<AnalyzingConfig, AnalyzingAp
     identify: (userId, traits) => emit('identify', { userId, traits }),
     page: (name, properties) => emit('page', { name, properties }),
     flush: async () => {
-      emit('flush');
+      emit('flush', undefined);
     },
     consent: (given) => {
       config.consent = given;

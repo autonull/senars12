@@ -2,7 +2,7 @@
  * Shared server utilities used by both the handler registry and the main server.
  */
 import type { CognitiveEvent, GraphNodeData, IncomingFromServer } from '@senars/core';
-import { type DerivationRecord, mintCognitiveEvent } from '@senars/core/schemas';
+import { type DerivationRecord, mintCognitiveEvent } from '@senars/schemas/index';
 import { LM_PROVIDER_NAMES } from '@senars/lm';
 import { termParser } from '@senars/terms';
 import { makeId } from '@senars/util/id';

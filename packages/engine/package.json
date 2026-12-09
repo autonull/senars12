@@ -1,7 +1,6 @@
 {
   "name": "@senars/engine",
   "version": "0.0.0",
-  "private": true,
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
@@ -15,6 +14,7 @@
   "dependencies": {
     "@senars/events": "workspace:*",
     "@senars/memory": "workspace:*",
+    "@senars/nar": "workspace:*",
     "@senars/schemas": "workspace:*",
     "@senars/terms": "workspace:*",
     "@senars/types": "workspace:*",

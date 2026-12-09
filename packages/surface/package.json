@@ -27,6 +27,7 @@
     "@senars/errors": "workspace:*",
     "@senars/genome": "workspace:*",
     "@senars/mining": "workspace:*",
+    "@senars/profiles": "workspace:*",
     "@senars/util": "workspace:*",
     "@senars/worlds": "workspace:*",
     "zod": "^4.6.7"

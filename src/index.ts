@@ -119,10 +119,10 @@ export type { NARConfig, RLFPConfig, SystemOneConfig } from '@senars/nar/config'
 export { NAR } from '@senars/nar/core';
 // NAR-LM integration
 /** NAR with LM capabilities. @public */
-export { NARLM } from '@senars/nar-lm';
+export { NARLM } from '@senars/nar/nar-lm';
 // Factory for creating NAR instances
 /** Kernel construction presets (tests/benches). @public */
-export { createBotNAR, createMinimalNAR, createNAR, createTestNAR } from '@senars/nar-presets';
+export { createBotNAR, createMinimalNAR, createNAR, createTestNAR } from '@senars/nar/nar-presets';
 /** The neuro-symbolic voice: one formalizer, one validation gate, one explanation (CORE.19 C6). @public */
 export * from '@senars/nl/index';
 // Protocol types (for UI compatibility with @senars/core)

@@ -185,6 +185,19 @@ abstract class ArmQSelector implements NativeActionSelector {
     const bestIndex = bestAction ? actions.indexOf(bestAction) : -1;
     const rate = this.explorationRate + this.driftExploration(qStore, bestIndex);
 
+    // Optimistic coverage (R10 root cause): an action with no value
+    // belief yet is explored before exploiting — otherwise the exploit
+    // path (1-rate of steps) locks onto near-tied Qs and the TD signal
+    // never differentiates (gridworld corner trap: bimodal seeds that
+    // never reach the goal stay at the -0.01 floor forever). Unvisited
+    // actions are tried systematically, once per state-action pair.
+    const unvisited = actions.filter((a) => qStore.getValue(stateTerm, a) === null);
+    if (unvisited.length > 0 && bestIndex >= 0) {
+      const pick = unvisited[nextInt(this.rng, unvisited.length)];
+      const index = pick ? actions.indexOf(pick) : -1;
+      if (index >= 0) return index;
+    }
+
     if (bestIndex >= 0 && this.rng() > rate) return bestIndex;
 
     const lowConfidence = qStore.getLowConfidenceActions(stateTerm, actions, LOW_CONFIDENCE);

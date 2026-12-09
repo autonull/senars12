@@ -553,6 +553,9 @@ importers:
       '@prometheus-io/client':
         specifier: ^0.16.1
         version: 0.16.1
+      '@senars/agent':
+        specifier: workspace:*
+        version: link:../packages/agent
       '@senars/generated':
         specifier: workspace:*
         version: link:../packages/generated
@@ -562,6 +565,9 @@ importers:
       '@senars/metrics':
         specifier: workspace:*
         version: link:../packages/metrics
+      '@senars/nar':
+        specifier: workspace:*
+        version: link:../packages/nar
       '@senars/tools':
         specifier: workspace:*
         version: link:../packages/tools
@@ -620,6 +626,9 @@ importers:
       '@senars/kernel':
         specifier: workspace:*
         version: link:../kernel
+      '@senars/logics':
+        specifier: workspace:*
+        version: link:../logics
       '@senars/proposal':
         specifier: workspace:*
         version: link:../proposal
@@ -635,6 +644,9 @@ importers:
       '@senars/terms':
         specifier: workspace:*
         version: link:../terms
+      '@senars/tools':
+        specifier: workspace:*
+        version: link:../tools
       '@senars/types':
         specifier: workspace:*
         version: link:../types
@@ -668,6 +680,9 @@ importers:
       '@senars/config':
         specifier: workspace:*
         version: link:../config
+      '@senars/cooperation':
+        specifier: workspace:*
+        version: link:../cooperation
       '@senars/cortex':
         specifier: workspace:*
         version: link:../cortex
@@ -1004,6 +1019,9 @@ importers:
 
   packages/codec:
     dependencies:
+      '@msgpack/msgpack':
+        specifier: 3.1.3
+        version: 3.1.3
       '@senars/kernel':
         specifier: workspace:*
         version: link:../kernel
@@ -1016,6 +1034,9 @@ importers:
       '@senars/types':
         specifier: workspace:*
         version: link:../types
+      cbor-x:
+        specifier: 1.6.9
+        version: 1.6.9
 
   packages/cognitive:
     dependencies:
@@ -1097,6 +1118,9 @@ importers:
       '@senars/kernel':
         specifier: workspace:*
         version: link:../kernel
+      '@senars/lm':
+        specifier: workspace:*
+        version: link:../lm
       '@senars/types':
         specifier: workspace:*
         version: link:../types
@@ -1226,6 +1250,9 @@ importers:
       '@senars/memory':
         specifier: workspace:*
         version: link:../memory
+      '@senars/nar':
+        specifier: workspace:*
+        version: link:../nar
       '@senars/schemas':
         specifier: workspace:*
         version: link:../schemas
@@ -1324,12 +1351,18 @@ importers:
       '@senars/memory':
         specifier: workspace:*
         version: link:../memory
+      '@senars/meta':
+        specifier: workspace:*
+        version: link:../meta
       '@senars/metrics':
         specifier: workspace:*
         version: link:../metrics
       '@senars/nl':
         specifier: workspace:*
         version: link:../nl
+      '@senars/oracles':
+        specifier: workspace:*
+        version: link:../oracles
       '@senars/proposal':
         specifier: workspace:*
         version: link:../proposal
@@ -1378,6 +1411,9 @@ importers:
       '@senars/kernel':
         specifier: workspace:*
         version: link:../kernel
+      '@senars/oracles':
+        specifier: workspace:*
+        version: link:../oracles
       '@senars/terms':
         specifier: workspace:*
         version: link:../terms
@@ -1531,6 +1567,9 @@ importers:
       '@senars/logic':
         specifier: workspace:*
         version: link:../logic
+      '@senars/nl':
+        specifier: workspace:*
+        version: link:../nl
       '@senars/schemas':
         specifier: workspace:*
         version: link:../schemas
@@ -1576,6 +1615,12 @@ importers:
 
   packages/io:
     dependencies:
+      '@modelcontextprotocol/sdk':
+        specifier: 1.32.2
+        version: 1.32.2(zod@4.6.7)
+      '@senars/bridge':
+        specifier: workspace:*
+        version: link:../bridge
       '@senars/commands':
         specifier: workspace:*
         version: link:../commands
@@ -1597,6 +1642,9 @@ importers:
       '@senars/util':
         specifier: workspace:*
         version: link:../util
+      irc:
+        specifier: 0.5.2
+        version: 0.5.2
 
   packages/kernel:
     dependencies:
@@ -1645,6 +1693,9 @@ importers:
 
   packages/lm:
     dependencies:
+      '@ai-sdk/openai-compatible':
+        specifier: 3.0.99
+        version: 3.0.99(zod@4.6.7)
       '@senars/bag':
         specifier: workspace:*
         version: link:../bag
@@ -1708,12 +1759,18 @@ importers:
       '@senars/util':
         specifier: workspace:*
         version: link:../util
+      node-llama-cpp:
+        specifier: 3.22.4
+        version: 3.22.4(typescript@7.0.2)
       zod:
         specifier: ^4.6.7
         version: 4.6.7
 
   packages/log:
     dependencies:
+      '@senars/cognitive':
+        specifier: workspace:*
+        version: link:../cognitive
       '@senars/config':
         specifier: workspace:*
         version: link:../config
@@ -1741,9 +1798,15 @@ importers:
       '@senars/schemas':
         specifier: workspace:*
         version: link:../schemas
+      '@senars/state':
+        specifier: workspace:*
+        version: link:../state
       '@senars/strategies':
         specifier: workspace:*
         version: link:../strategies
+      '@senars/task':
+        specifier: workspace:*
+        version: link:../task
       '@senars/terms':
         specifier: workspace:*
         version: link:../terms
@@ -1759,6 +1822,9 @@ importers:
       '@senars/errors':
         specifier: workspace:*
         version: link:../errors
+      '@senars/logics':
+        specifier: workspace:*
+        version: link:../logics
       '@senars/terms':
         specifier: workspace:*
         version: link:../terms
@@ -1813,12 +1879,21 @@ importers:
 
   packages/memory:
     dependencies:
+      '@browser-ai/transformers-js':
+        specifier: 3.0.5
+        version: 3.0.5(@huggingface/transformers@4.2.0)(ai@7.0.188(zod@4.6.7))
       '@senars/bag':
         specifier: workspace:*
         version: link:../bag
+      '@senars/codec':
+        specifier: workspace:*
+        version: link:../codec
       '@senars/config':
         specifier: workspace:*
         version: link:../config
+      '@senars/engine':
+        specifier: workspace:*
+        version: link:../engine
       '@senars/errors':
         specifier: workspace:*
         version: link:../errors
@@ -1828,9 +1903,15 @@ importers:
       '@senars/schemas':
         specifier: workspace:*
         version: link:../schemas
+      '@senars/state':
+        specifier: workspace:*
+        version: link:../state
       '@senars/strategies':
         specifier: workspace:*
         version: link:../strategies
+      '@senars/task':
+        specifier: workspace:*
+        version: link:../task
       '@senars/terms':
         specifier: workspace:*
         version: link:../terms
@@ -1861,6 +1942,9 @@ importers:
 
   packages/metrics:
     dependencies:
+      '@prometheus-io/client':
+        specifier: 0.16.1
+        version: 0.16.1
       '@senars/config':
         specifier: workspace:*
         version: link:../config
@@ -1885,6 +1969,15 @@ importers:
       '@senars/util':
         specifier: workspace:*
         version: link:../util
+      effect:
+        specifier: 4.2.0
+        version: 4.2.0
+      immutable:
+        specifier: 5.2.1
+        version: 5.2.1
+      valibot:
+        specifier: 1.5.0
+        version: 1.5.0(typescript@7.0.2)
 
   packages/mining:
     dependencies:
@@ -1909,6 +2002,9 @@ importers:
 
   packages/motor:
     dependencies:
+      '@senars/agent':
+        specifier: workspace:*
+        version: link:../agent
       '@senars/config':
         specifier: workspace:*
         version: link:../config
@@ -1978,6 +2074,9 @@ importers:
       '@senars/nl':
         specifier: workspace:*
         version: link:../nl
+      '@senars/oracles':
+        specifier: workspace:*
+        version: link:../oracles
       '@senars/ports':
         specifier: workspace:*
         version: link:../ports
@@ -2098,6 +2197,24 @@ importers:
 
   packages/otel:
     dependencies:
+      '@opentelemetry/api':
+        specifier: 1.10.0
+        version: 1.10.0
+      '@opentelemetry/context-async-hooks':
+        specifier: 3.1.2
+        version: 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/exporter-trace-otlp-http':
+        specifier: 0.302.0
+        version: 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/resources':
+        specifier: 3.1.2
+        version: 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/sdk-trace':
+        specifier: 3.1.2
+        version: 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/semantic-conventions':
+        specifier: 1.45.0
+        version: 1.45.0
       '@senars/errors':
         specifier: workspace:*
         version: link:../errors
@@ -2335,6 +2452,9 @@ importers:
 
   packages/rules:
     dependencies:
+      '@senars/cognitive':
+        specifier: workspace:*
+        version: link:../cognitive
       '@senars/errors':
         specifier: workspace:*
         version: link:../errors
@@ -2344,6 +2464,9 @@ importers:
       '@senars/kernel':
         specifier: workspace:*
         version: link:../kernel
+      '@senars/logics':
+        specifier: workspace:*
+        version: link:../logics
       '@senars/memory':
         specifier: workspace:*
         version: link:../memory
@@ -2467,6 +2590,9 @@ importers:
       '@senars/mining':
         specifier: workspace:*
         version: link:../mining
+      '@senars/profiles':
+        specifier: workspace:*
+        version: link:../profiles
       '@senars/util':
         specifier: workspace:*
         version: link:../util
@@ -2566,6 +2692,12 @@ importers:
       '@senars/util':
         specifier: workspace:*
         version: link:../util
+      ai:
+        specifier: 7.0.188
+        version: 7.0.188(zod@4.6.7)
+      fast-check:
+        specifier: 4.11.0
+        version: 4.11.0
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -2732,6 +2864,12 @@ importers:
 
   packages/ui-server:
     dependencies:
+      '@hono/node-server':
+        specifier: 2.1.11
+        version: 2.1.11(hono@4.13.23)
+      '@hono/zod-validator':
+        specifier: 0.9.1
+        version: 0.9.1(hono@4.13.23)(zod@4.6.7)
       '@preact/signals':
         specifier: 'catalog:'
         version: 2.11.4(preact@11.3.0)
@@ -2787,9 +2925,9 @@ importers:
       '@mlc-ai/web-llm':
         specifier: 'catalog:'
         version: 0.2.89
-      senars:
+      '@senars/util':
         specifier: workspace:*
-        version: link:../..
+        version: link:../util
     devDependencies:
       '@biomejs/biome':
         specifier: 'catalog:'
@@ -2867,6 +3005,9 @@ importers:
       '@senars/mining':
         specifier: workspace:*
         version: link:../mining
+      '@senars/rl':
+        specifier: workspace:*
+        version: link:../rl
       '@senars/terms':
         specifier: workspace:*
         version: link:../terms
@@ -2930,12 +3071,18 @@ importers:
       marked:
         specifier: 'catalog:'
         version: 18.4.0
+      onnxruntime-node:
+        specifier: 1.24.3
+        version: 1.24.3
       onnxruntime-web:
         specifier: 'catalog:'
         version: 1.31.1
       senars:
         specifier: workspace:*
         version: link:..
+      sharp:
+        specifier: 0.34.5
+        version: 0.34.5
       three:
         specifier: 'catalog:'
         version: 0.187.0
@@ -8215,7 +8362,6 @@ snapshots:
   '@isaacs/fs-minipass@4.0.1':
     dependencies:
       minipass: 7.1.3
-    optional: true
 
   '@isaacs/nonrecursive-glob-match@1.1.0': {}
 
@@ -8253,10 +8399,8 @@ snapshots:
       debug: 4.4.3
     transitivePeerDependencies:
       - supports-color
-    optional: true
 
-  '@kwsites/promise-deferred@1.1.1':
-    optional: true
+  '@kwsites/promise-deferred@1.1.1': {}
 
   '@lit-labs/ssr-dom-shim@1.6.0': {}
 
@@ -8641,13 +8785,11 @@ snapshots:
 
   '@sec-ant/readable-stream@0.4.1': {}
 
-  '@simple-git/args-pathspec@1.0.4':
-    optional: true
+  '@simple-git/args-pathspec@1.0.4': {}
 
   '@simple-git/argv-parser@3.0.0':
     dependencies:
       '@simple-git/args-pathspec': 1.0.4
-    optional: true
 
   '@sindresorhus/merge-streams@4.0.0': {}
 
@@ -8835,8 +8977,7 @@ snapshots:
     dependencies:
       '@testing-library/dom': 10.4.0
 
-  '@tinyhttp/content-disposition@2.2.4':
-    optional: true
+  '@tinyhttp/content-disposition@2.2.4': {}
 
   '@turbo/darwin-64@2.11.13':
     optional: true
@@ -9284,8 +9425,7 @@ snapshots:
       json-schema-traverse: 1.0.0
       require-from-string: 2.0.2
 
-  ansi-escapes@6.2.1:
-    optional: true
+  ansi-escapes@6.2.1: {}
 
   ansi-regex@5.0.1: {}
 
@@ -9326,7 +9466,6 @@ snapshots:
   async-retry@1.3.3:
     dependencies:
       retry: 0.13.1
-    optional: true
 
   available-typed-arrays@1.0.7:
     dependencies:
@@ -9488,23 +9627,19 @@ snapshots:
 
   check-error@2.1.3: {}
 
-  chmodrp@1.0.2:
-    optional: true
+  chmodrp@1.0.2: {}
 
   chownr@1.1.4: {}
 
-  chownr@3.0.0:
-    optional: true
+  chownr@3.0.0: {}
 
-  ci-info@4.5.0:
-    optional: true
+  ci-info@4.5.0: {}
 
   cli-cursor@5.0.0:
     dependencies:
       restore-cursor: 5.1.0
 
-  cli-spinners@2.9.2:
-    optional: true
+  cli-spinners@2.9.2: {}
 
   cli-spinners@3.4.0: {}
 
@@ -9535,7 +9670,6 @@ snapshots:
       yargs: 17.7.3
     transitivePeerDependencies:
       - supports-color
-    optional: true
 
   color-convert@2.0.1:
     dependencies:
@@ -9543,8 +9677,7 @@ snapshots:
 
   color-name@1.1.4: {}
 
-  commander@10.0.1:
-    optional: true
+  commander@10.0.1: {}
 
   commander@15.1.0: {}
 
@@ -9703,8 +9836,7 @@ snapshots:
 
   entities@9.0.0: {}
 
-  env-var@7.5.0:
-    optional: true
+  env-var@7.5.0: {}
 
   es-define-property@1.0.1: {}
 
@@ -9863,8 +9995,7 @@ snapshots:
 
   etag@1.8.1: {}
 
-  eventemitter3@5.0.4:
-    optional: true
+  eventemitter3@5.0.4: {}
 
   eventsource-parser@3.1.1: {}
 
@@ -9958,13 +10089,11 @@ snapshots:
     dependencies:
       flat-cache: 6.1.23
 
-  filename-reserved-regex@3.0.0:
-    optional: true
+  filename-reserved-regex@3.0.0: {}
 
   filenamify@6.0.0:
     dependencies:
       filename-reserved-regex: 3.0.0
-    optional: true
 
   finalhandler@2.1.1:
     dependencies:
@@ -10223,7 +10352,6 @@ snapshots:
       strip-ansi: 7.2.0
     optionalDependencies:
       '@reflink/reflink': 0.1.19
-    optional: true
 
   irc-colors@1.6.1: {}
 
@@ -10262,7 +10390,6 @@ snapshots:
   is-fullwidth-code-point@5.1.0:
     dependencies:
       get-east-asian-width: 1.7.0
-    optional: true
 
   is-generator-function@1.1.2:
     dependencies:
@@ -10305,8 +10432,7 @@ snapshots:
 
   isexe@2.0.0: {}
 
-  isexe@4.0.0:
-    optional: true
+  isexe@4.0.0: {}
 
   isomorphic-dompurify@2.36.0(canvas@3.2.3):
     dependencies:
@@ -10417,11 +10543,9 @@ snapshots:
       prelude-ls: 1.2.1
       type-check: 0.4.0
 
-  lifecycle-utils@2.1.0:
-    optional: true
+  lifecycle-utils@2.1.0: {}
 
-  lifecycle-utils@4.5.2:
-    optional: true
+  lifecycle-utils@4.5.2: {}
 
   lightningcss-android-arm64@1.33.0:
     optional: true
@@ -10494,8 +10618,7 @@ snapshots:
     dependencies:
       p-locate: 5.0.0
 
-  lodash.debounce@4.0.8:
-    optional: true
+  lodash.debounce@4.0.8: {}
 
   lodash@4.18.1: {}
 
@@ -10515,7 +10638,6 @@ snapshots:
   lowdb@7.0.1:
     dependencies:
       steno: 4.0.2
-    optional: true
 
   lru-cache@11.5.4: {}
 
@@ -10577,7 +10699,6 @@ snapshots:
   minizlib@3.1.0:
     dependencies:
       minipass: 7.1.3
-    optional: true
 
   mkdirp-classic@0.5.3: {}
 
@@ -10599,8 +10720,7 @@ snapshots:
 
   nanoid@3.3.20: {}
 
-  nanoid@5.1.16:
-    optional: true
+  nanoid@5.1.16: {}
 
   napi-build-utils@2.0.0: {}
 
@@ -10619,11 +10739,9 @@ snapshots:
 
   node-addon-api@7.1.1: {}
 
-  node-addon-api@8.9.2:
-    optional: true
+  node-addon-api@8.9.2: {}
 
-  node-api-headers@1.9.0:
-    optional: true
+  node-api-headers@1.9.0: {}
 
   node-gyp-build-optional-packages@5.1.1:
     dependencies:
@@ -10683,7 +10801,6 @@ snapshots:
       typescript: 7.0.2
     transitivePeerDependencies:
       - supports-color
-    optional: true
 
   node-pty@1.1.0:
     dependencies:
@@ -10781,8 +10898,7 @@ snapshots:
   package-manager-detector@1.10.0:
     optional: true
 
-  parse-ms@3.0.0:
-    optional: true
+  parse-ms@3.0.0: {}
 
   parse-ms@4.0.0: {}
 
@@ -10870,8 +10986,7 @@ snapshots:
 
   prelude-ls@1.2.1: {}
 
-  pretty-bytes@6.1.1:
-    optional: true
+  pretty-bytes@6.1.1: {}
 
   pretty-format@27.5.1:
     dependencies:
@@ -10882,7 +10997,6 @@ snapshots:
   pretty-ms@8.0.0:
     dependencies:
       parse-ms: 3.0.0
-    optional: true
 
   pretty-ms@9.3.1:
     dependencies:
@@ -10895,7 +11009,6 @@ snapshots:
       graceful-fs: 4.2.12
       retry: 0.12.0
       signal-exit: 3.0.7
-    optional: true
 
   protobufjs@7.6.6:
     dependencies:
@@ -11002,11 +11115,9 @@ snapshots:
       onetime: 7.0.0
       signal-exit: 4.1.0
 
-  retry@0.12.0:
-    optional: true
+  retry@0.12.0: {}
 
-  retry@0.13.1:
-    optional: true
+  retry@0.13.1: {}
 
   roarr@2.15.4:
     dependencies:
@@ -11266,8 +11377,7 @@ snapshots:
       side-channel-map: 1.0.1
       side-channel-weakmap: 1.0.2
 
-  signal-exit@3.0.7:
-    optional: true
+  signal-exit@3.0.7: {}
 
   signal-exit@4.1.0: {}
 
@@ -11288,7 +11398,6 @@ snapshots:
       debug: 4.4.3
     transitivePeerDependencies:
       - supports-color
-    optional: true
 
   sirv@3.0.2:
     dependencies:
@@ -11298,20 +11407,17 @@ snapshots:
 
   slash@3.0.0: {}
 
-  sleep-promise@9.1.0:
-    optional: true
+  sleep-promise@9.1.0: {}
 
   slice-ansi@7.1.2:
     dependencies:
       ansi-styles: 6.2.3
       is-fullwidth-code-point: 5.1.0
-    optional: true
 
   slice-ansi@8.0.0:
     dependencies:
       ansi-styles: 6.2.3
       is-fullwidth-code-point: 5.1.0
-    optional: true
 
   source-map-js@1.3.0: {}
 
@@ -11339,10 +11445,8 @@ snapshots:
       ansi-styles: 6.2.3
       string-width: 7.2.0
       strip-ansi: 7.2.0
-    optional: true
 
-  steno@4.0.2:
-    optional: true
+  steno@4.0.2: {}
 
   storybook@8.6.19:
     dependencies:
@@ -11433,7 +11537,6 @@ snapshots:
       minipass: 7.1.3
       minizlib: 3.1.0
       yallist: 5.0.0
-    optional: true
 
   tau-prolog@0.3.4:
     dependencies:
@@ -11646,8 +11749,7 @@ snapshots:
     dependencies:
       punycode: 2.3.1
 
-  url-join@4.0.1:
-    optional: true
+  url-join@4.0.1: {}
 
   util-deprecate@1.0.2: {}
 
@@ -11663,8 +11765,7 @@ snapshots:
     optionalDependencies:
       typescript: 7.0.2
 
-  validate-npm-package-name@7.0.2:
-    optional: true
+  validate-npm-package-name@7.0.2: {}
 
   vary@1.1.2: {}
 
@@ -11814,7 +11915,6 @@ snapshots:
   which@6.0.1:
     dependencies:
       isexe: 4.0.0
-    optional: true
 
   why-is-node-running@3.2.1: {}
 
@@ -11842,8 +11942,7 @@ snapshots:
 
   y18n@5.0.8: {}
 
-  yallist@5.0.0:
-    optional: true
+  yallist@5.0.0: {}
 
   yaml@2.9.1:
     optional: true

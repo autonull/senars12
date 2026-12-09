@@ -1,6 +1,6 @@
-import { type Term, TermOp } from '@senars/terms/kernel-terms/intern';
 import { Truth } from '@senars/kernel/truth';
-import { type DerivationRecord, DerivationStepRecord } from '../record';
+import { type Term, TermOp } from '@senars/terms/kernel-terms/intern';
+import type { DerivationRecord, DerivationStepRecord } from '../record';
 import type { LawResult } from './types';
 
 function getArgs(term: Term): readonly Term[] {

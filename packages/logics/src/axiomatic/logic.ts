@@ -5,12 +5,12 @@
  * with SLD resolution, model checking, and MUS extraction.
  */
 
-import { Stamp } from '@senars/kernel/stamp';
+import type { Stamp } from '@senars/kernel/stamp';
 import type { Term as AxiomaticTerm } from '@senars/terms/kernel-terms/intern';
 import {
   type CompoundTerm,
   type ConstantTerm,
-  Term,
+  type Term,
   TermOp,
   termInterner,
   type VariableTerm,
@@ -27,21 +27,21 @@ import type {
   TermRef,
 } from '../port';
 import {
-  Atom,
+  type Atom,
   and,
-  Clause,
+  type Clause,
   Connective,
   type Formula,
   iff,
   implies,
   isAtom,
   isCompound,
-  Literal,
-  Model,
-  MUS,
+  type Literal,
+  type Model,
+  type MUS,
   not,
   or,
-  SymmetryGroup,
+  type SymmetryGroup,
 } from './ast';
 import { ModelFinder, type ModelResult } from './models';
 import { MUSExtractor } from './mus';

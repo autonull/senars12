@@ -1,7 +1,6 @@
 {
   "name": "@senars/observe",
   "version": "0.0.0",
-  "private": true,
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -23,12 +22,12 @@
       "import": "./src/programs.ts"
     },
     "./run": {
-      "types": "./src/run.ts",
-      "import": "./src/run.ts"
+      "types": "./src/run/index.ts",
+      "import": "./src/run/index.ts"
     },
     "./record": {
-      "types": "./src/record.ts",
-      "import": "./src/record.ts"
+      "types": "./src/run/record.ts",
+      "import": "./src/run/record.ts"
     },
     "./checks": {
       "types": "./src/checks.ts",
@@ -55,8 +54,8 @@
       "import": "./src/diff.ts"
     },
     "./promote": {
-      "types": "./src/promote.ts",
-      "import": "./src/promote.ts"
+      "types": "./src/promote/index.ts",
+      "import": "./src/promote/index.ts"
     },
     "./cli": {
       "types": "./src/cli.ts",
@@ -118,9 +117,11 @@
   },
   "dependencies": {
     "@prometheus-io/client": "^0.16.1",
+    "@senars/agent": "workspace:*",
     "@senars/generated": "workspace:*",
     "@senars/governance": "workspace:*",
     "@senars/metrics": "workspace:*",
+    "@senars/nar": "workspace:*",
     "@senars/tools": "workspace:*",
     "canvas": "^3.2.3",
     "execa": "^10.2.1",

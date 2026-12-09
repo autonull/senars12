@@ -1,6 +1,6 @@
 import { BoundedRing } from '@senars/util/collections';
 import { clamp01 } from '@senars/util/numeric';
-import { type Term, TermBuilder, Truth } from '@senars/index';
+import { type Term, TermBuilder, Truth } from '@senars/terms';
 import type { NAR } from '@senars/nar/nar/core';
 import type { RandomSource } from '@senars/util/primitives';
 import { decodeQExpectation, QBeliefStore } from './QBeliefStore';

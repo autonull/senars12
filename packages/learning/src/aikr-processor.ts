@@ -7,16 +7,22 @@
  * deterministic under an injected RandomSource.
  */
 
-import type { Bag, BagItem, BagOptions, AikrBagOptions, BagSamplingStrategy, AIKRProcessorOptions, ProcessOptions, AikrShellOptions, RandomSource } from '@senars/bag';
-import { createBag, createAikrBag } from '@senars/bag';
+import type {
+  AIKRProcessorOptions,
+  AikrBagOptions,
+  AikrShellOptions,
+  Bag,
+  BagItem,
+  BagOptions,
+  BagSamplingStrategy,
+  ProcessOptions,
+  RandomSource,
+} from '@senars/bag';
+import { createAikrBag, createBag } from '@senars/bag';
 import { incrementCount, selectTopN } from '@senars/util/collections';
 import { LruCache } from '@senars/util/lru-cache';
 import { invTemperature, softmaxWeights } from '@senars/util/numeric';
-import {
-  ambientRng,
-  weightedSample,
-  weightedSampleBy,
-} from '@senars/util/random';
+import { ambientRng, weightedSample, weightedSampleBy } from '@senars/util/random';
 
 /**
  * One answer for the AIKR pressure gate. A process that declares a different
@@ -127,7 +133,13 @@ class FairnessSampling<T extends BagItem> implements BagSamplingStrategy<T> {
   }
 }
 
-export { AIKRProcessorOptions, ProcessOptions, AikrShellOptions, AikrBagOptions, BagSamplingStrategy };
+export type {
+  AIKRProcessorOptions,
+  AikrBagOptions,
+  AikrShellOptions,
+  BagSamplingStrategy,
+  ProcessOptions,
+};
 
 /** The six delegating stages every self-maintaining cognitive process exposes
  * over an {@link AIKRProcessor} — admit, drain, drain-if-pressured, decay,
@@ -268,4 +280,12 @@ export class AikrShell<TIn extends BagItem, TOut, TView = TOut, TAdmit = TIn> {
   }
 }
 
-export { createAikrBag, AIKRProcessor, BagPrioritySampling, FairnessSampling, TopKSampling, PowerLawSampling, PriorityProportional };
+export {
+  AIKRProcessor,
+  BagPrioritySampling,
+  createAikrBag,
+  FairnessSampling,
+  PowerLawSampling,
+  PriorityProportional,
+  TopKSampling,
+};

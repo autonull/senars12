@@ -51,7 +51,7 @@ import {
   SyncRequest,
   TelemetryMsg,
   UiCommandMsg,
-} from '@senars/core/protocol';
+} from '@senars/protocol/index';
 import type { ZodType } from 'zod';
 import {
   createProtocolEntry,

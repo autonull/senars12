@@ -1,3 +1,4 @@
+import type { ZodSchema } from 'zod';
 import { z } from 'zod';
 import type { Capability } from '../core/capability.js';
 import { createCapability } from '../core/capability.js';
@@ -105,7 +106,7 @@ export const AnimatingCapability = createCapability<AnimatingConfig, AnimatingAp
       })
       .default({ delay: 50, maxDelay: 500 }),
     reducedMotion: z.boolean().default(false),
-  }),
+  }) as unknown as ZodSchema<AnimatingConfig>,
   defaultConfig: {
     spring: { stiffness: 300, damping: 30, mass: 1, velocity: 0 },
     keyframe: {

@@ -207,14 +207,16 @@ describe('Cross-Engine Agreement Gate', () => {
       expect(AXIOMATIC_LOGIC.id).toBe('axiomatic');
     });
 
-    it.skip('should resolve simple SLD proof - SLD resolver needs kernel term compatibility fix', () => {
+    it('should resolve simple SLD proof', () => {
+      // Kernel-term compatibility (TODO16 P8/R12): goal args are kernel
+      // Terms (the resolver unifies Term args), not raw strings.
       const program = `
         p(X) :- q(X).
         q(a).
       `;
       const clauses = parseProgram(program);
       const resolver = createSLDResolver(clauses, { maxDepth: 10 });
-      const goal = { predicate: 'p', args: ['a'], negated: false };
+      const goal: Atom = { predicate: 'p', args: [termInterner.constant('a')], negated: false };
       const result = resolver.resolve([goal]);
       expect(result.success).toBe(true);
       expect(result.steps).toBeDefined();
@@ -222,24 +224,17 @@ describe('Cross-Engine Agreement Gate', () => {
 
     it('should find model for satisfiable formula', () => {
       const finder = createModelFinder({ maxDomainSize: 3 });
-      const formula: Formula = {
-        type: 'atom',
-        predicate: 'P',
-        args: [{ type: 'variable', name: 'x' }],
-        negated: false,
-      };
+      const formula: Formula = { predicate: 'P', args: [], negated: false };
       const result = finder.findModels(formula);
       expect(result.satisfiable).toBe(true);
     });
 
-    it.skip('should detect unsatisfiable formula - model finder needs fix', () => {
+    it('should detect unsatisfiable formula', () => {
+      // Real axiomatic AST shapes (atom/and/not constructors), not the
+      // invented {type:'compound'} shell the finder cannot evaluate.
       const finder = createModelFinder({ maxDomainSize: 3 });
-      const formula: Formula = {
-        type: 'compound',
-        connective: 'AND',
-        left: { type: 'atom', predicate: 'P', args: [], negated: false },
-        right: { type: 'atom', predicate: 'P', args: [], negated: true },
-      };
+      const p: Atom = { predicate: 'P', args: [], negated: false };
+      const formula: Formula = and(p, not(p));
       const result = finder.findModels(formula);
       expect(result.satisfiable).toBe(false);
     });

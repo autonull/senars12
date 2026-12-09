@@ -57,7 +57,7 @@ export const LayoutingCapability = createCapability<LayoutingConfig, LayoutingAp
   configSchema: z.object({
     grid: z
       .object({
-        areas: z.record(z.string()).optional(),
+        areas: z.record(z.string(), z.string()).optional(),
         rows: z.string().optional(),
         cols: z.string().optional(),
         gap: z.string().optional(),
@@ -89,7 +89,7 @@ export const LayoutingCapability = createCapability<LayoutingConfig, LayoutingAp
       .optional(),
     responsive: z
       .object({
-        breakpoints: z.record(z.string()).optional(),
+        breakpoints: z.record(z.string(), z.string()).optional(),
         containerQueries: z.boolean().optional(),
       })
       .optional(),
@@ -114,7 +114,7 @@ export const LayoutingCapability = createCapability<LayoutingConfig, LayoutingAp
             .join(' ');
         }
         if (layoutConfig.grid?.rows) container.style.gridTemplateRows = layoutConfig.grid.rows;
-        if (layoutConfig.grid?.cols) container.style.gridTemplateCols = layoutConfig.grid.cols;
+        if (layoutConfig.grid?.cols) container.style.gridTemplateColumns = layoutConfig.grid.cols;
         if (layoutConfig.grid?.gap) container.style.gap = layoutConfig.grid.gap;
       },
       measure: (element: HTMLElement) => element.getBoundingClientRect(),
@@ -125,7 +125,7 @@ export const LayoutingCapability = createCapability<LayoutingConfig, LayoutingAp
         filter: () => ({ value: '', subscribe: () => () => {} }),
         debounce: () => ({ value: '', subscribe: () => () => {} }),
         distinct: () => ({ value: '', subscribe: () => () => {} }),
-      } as Signal<string>,
+      } as unknown as Signal<string>,
       onResize: (callback: (size: { width: number; height: number }) => void) => {
         const ro = new ResizeObserver((entries) => {
           for (const entry of entries) {

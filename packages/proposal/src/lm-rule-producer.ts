@@ -29,14 +29,21 @@
  * outside this producer commits, which is exactly the case the rule is for.
  */
 
-import type { CognitiveEvent } from '@senars/schemas/cognitive-events';
-import type { ContentProposal, RuleProposal } from '@senars/schemas/proposal';
-import { PROPOSAL_SCHEMA_VERSION } from '@senars/schemas/proposal';
-import type { RuleDeclaration } from '@senars/schemas/rule-table';
-import { SerialQueue } from '@senars/util/async';
+import type { DSLProgram } from '@senars/admit/dsl';
 import { SenarsError } from '@senars/errors/senars-error';
+import type { EffectOutcome, PendingEffect } from '@senars/kernel/admission';
 import type { BudgetGatePort } from '@senars/kernel/control-budgets';
-import { createShadowStamp, kernelStampFromPublicStamp, StampStore, type Stamp } from '@senars/kernel/stamp';
+import {
+  EffectExecutor,
+  type EffectHandler,
+  type EffectRecord,
+} from '@senars/kernel/effect-executor';
+import {
+  createShadowStamp,
+  kernelStampFromPublicStamp,
+  type Stamp,
+  StampStore,
+} from '@senars/kernel/stamp';
 import { createDerivedTask } from '@senars/reason/inference-utils';
 import type {
   ModelRuleWork,
@@ -44,9 +51,15 @@ import type {
   RulePromptContext,
   RuleResult,
 } from '@senars/rules/types';
+import type { CognitiveEvent } from '@senars/schemas/cognitive-events';
+import type { ContentProposal, RuleProposal } from '@senars/schemas/proposal';
+import { PROPOSAL_SCHEMA_VERSION } from '@senars/schemas/proposal';
+import type { RuleDeclaration } from '@senars/schemas/rule-table';
 import type { LMBackend, StreamReasoner, StreamReasonerStats } from '@senars/stream/reasoner';
 import type { Task } from '@senars/types';
+import { SerialQueue } from '@senars/util/async';
 import { ProposalLifecycle } from './lifecycle';
+import { resolvePolicyProgram } from './policy-dsl';
 
 /** Applies one staged unit of work. Structurally `RuleProcessor`. */
 export interface ModelRuleWorkApplicator {
@@ -110,7 +123,38 @@ export interface LMProposalProducerOptions {
   trustTable?: Readonly<Record<string, number>>;
   /** Shadow validation tier port (absent ⇒ no shadow receipts are minted). */
   shadowValidate?: ShadowValidatePort;
+  /**
+   * Stage-5 policy resolver (TODO16 §1.7/P7 production binding). Absent ⇒
+   * the declared program registry (`resolvePolicyProgram`): genome rows
+   * carrying `policyDsl` resolve against the protected programs by
+   * default, never silently pass.
+   */
+  resolvePolicy?: (ref: string) => DSLProgram | undefined;
+  /**
+   * Source standing for stage-5 context (absent ⇒ unset standing variable;
+   * standing-floor policies then refuse fail-closed).
+   */
+  standingOf?: (source: string) => number | undefined;
+  /**
+   * Effect performers by egress kind (TODO16 §1.3/P5): post-commit, the
+   * executor performs each admitted proposal's `pendingEffects` through
+   * the handler for its kind, with the admitted proposal as context.
+   * Absent ⇒ effects dead-letter (recorded, never silently dropped).
+   */
+  effectHandlers?: Readonly<Record<string, EffectPerformer>>;
+  /** Retry predicate for effect failures (absent ⇒ nothing is retryable). */
+  effectIsRetryable?: (error: unknown) => boolean;
+  /** Max attempts per effect before dead-letter (default 3). */
+  effectMaxAttempts?: number;
+  /** Every performed effect's outcome (dead-letters included) — standing wiring lives here. */
+  onEffectOutcome?: (outcome: EffectOutcome, proposal: ContentProposal | RuleProposal) => void;
 }
+
+/** A performer for one egress kind, given the effect and its admitted proposal. */
+export type EffectPerformer = (
+  effect: PendingEffect,
+  proposal: ContentProposal | RuleProposal
+) => Promise<EffectOutcome>;
 
 /** A batch backend that answers nothing — every production request carries a `derive`. */
 const NO_PROMPT_REQUESTS: LMBackend = async () => new Map();
@@ -125,6 +169,12 @@ export class LMProposalProducer implements ModelRuleWorkSink {
   private readonly admitRule?: RuleAdmission;
   private readonly trustTable?: Readonly<Record<string, number>>;
   private readonly shadowValidate?: ShadowValidatePort;
+  private readonly resolvePolicy: (ref: string) => DSLProgram | undefined;
+  private readonly standingOf?: (source: string) => number | undefined;
+  private readonly effects: EffectExecutor;
+  /** Admitted proposal per pending-effect id (executor context). */
+  private readonly effectContexts = new Map<string, ContentProposal | RuleProposal>();
+  private readonly onEffectOutcome?: LMProposalProducerOptions['onEffectOutcome'];
   /** Kernel stamps adapted from settled tasks' public stamps, by kernel id. */
   private readonly stamps = new StampStore();
   /**
@@ -153,7 +203,35 @@ export class LMProposalProducer implements ModelRuleWorkSink {
     this.admitRule = options.admitRule;
     this.trustTable = options.trustTable;
     this.shadowValidate = options.shadowValidate;
-    this.lifecycle = new ProposalLifecycle(undefined, options.record, { budget: options.budgetPort });
+    this.resolvePolicy = options.resolvePolicy ?? resolvePolicyProgram;
+    this.standingOf = options.standingOf;
+    this.onEffectOutcome = options.onEffectOutcome;
+    const performers = options.effectHandlers ?? {};
+    const contexts = this.effectContexts;
+    const handlers: Record<string, EffectHandler> = Object.fromEntries(
+      Object.entries(performers).map(([kind, perform]) => [
+        kind,
+        (effect: PendingEffect) => {
+          const proposal = contexts.get(effect.id);
+          if (!proposal) {
+            return Promise.resolve({
+              effectId: effect.id,
+              ok: false,
+              detail: `no admitted proposal context for effect '${effect.id}'`,
+            });
+          }
+          return perform(effect, proposal);
+        },
+      ])
+    );
+    this.effects = new EffectExecutor({
+      maxAttempts: options.effectMaxAttempts ?? 3,
+      isRetryable: options.effectIsRetryable ?? (() => false),
+      handlers,
+    });
+    this.lifecycle = new ProposalLifecycle(undefined, options.record, {
+      budget: options.budgetPort,
+    });
   }
 
   /**
@@ -233,6 +311,8 @@ export class LMProposalProducer implements ModelRuleWorkSink {
     }
     const verdicts = this.lifecycle.admit({
       resolves: this.resolves,
+      resolvePolicy: this.resolvePolicy,
+      ...(this.standingOf ? { standingOf: this.standingOf } : {}),
       ...(this.trustTable
         ? { resolveStamp: (id: string) => this.stamps.get(id), trustTable: this.trustTable }
         : {}),
@@ -244,7 +324,9 @@ export class LMProposalProducer implements ModelRuleWorkSink {
       if (!verdict.admitted || 'pendingCosign' in verdict) continue;
       const { proposal } = verdict;
       if (proposal.kind === 'rule') {
-        const revision = this.lifecycle.commit(verdict);
+        // Deterministic correlation id ⇒ pending-effect ids are replay-stable.
+        const revision = this.lifecycle.commit(verdict, proposal.proposalId);
+        this.performCommittedEffects(proposal, proposal.proposalId);
         this.admitRule?.admit(this.declarationOf(proposal), {
           revision,
           baseRevision: proposal.baseRevision,
@@ -255,6 +337,7 @@ export class LMProposalProducer implements ModelRuleWorkSink {
       const task = landed.get(proposal.proposalId);
       if (!task) continue;
       this.lifecycle.commit(verdict, task.stamp.id);
+      this.performCommittedEffects(proposal, task.stamp.id);
       tasks.push(task);
     }
     return tasks;
@@ -262,6 +345,48 @@ export class LMProposalProducer implements ModelRuleWorkSink {
 
   stats(): StreamReasonerStats & typeof this.counters {
     return { ...this.reasoner.stats(), ...this.counters };
+  }
+
+  /**
+   * Post-commit effect performance (P5): enqueue the admitted proposal's
+   * pending effects (ids `${correlationId}:${i}`, exactly as committed)
+   * and drain them on the producer's serial queue — `whenSettled()`
+   * covers the drain. Outcomes (dead-letters included) go to
+   * `onEffectOutcome` for standing wiring.
+   */
+  private performCommittedEffects(
+    proposal: ContentProposal | RuleProposal,
+    correlationId: string
+  ): void {
+    const egress = proposal.effects?.egress ?? [];
+    if (egress.length === 0) return;
+    const effects = egress.map((kind, i) => ({ id: `${correlationId}:${i}`, kind }));
+    for (const effect of effects) this.effectContexts.set(effect.id, proposal);
+    this.effects.enqueue(effects);
+    void this.flushes.run(async () => {
+      const outcomes = await this.effects.drain('producer');
+      for (const outcome of outcomes) {
+        const context = this.effectContexts.get(outcome.effectId);
+        if (context) this.onEffectOutcome?.(outcome, context);
+      }
+    });
+  }
+
+  /** The effect executor's transition log + records (inspection/tests). */
+  effectRecords(): readonly EffectRecord[] {
+    return this.effects.list();
+  }
+
+  /** Crash-mid-effect recovery: expire leases, then re-drain reclaimed effects. */
+  async reclaimEffects(): Promise<void> {
+    this.effects.expireLeases();
+    await this.flushes.run(async () => {
+      const outcomes = await this.effects.drain('producer');
+      for (const outcome of outcomes) {
+        const context = this.effectContexts.get(outcome.effectId);
+        if (context) this.onEffectOutcome?.(outcome, context);
+      }
+    });
   }
 
   /** The seam's audit surface: what the queues refused, and the committed revision. */

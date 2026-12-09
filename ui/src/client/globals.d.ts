@@ -36,5 +36,6 @@ declare module '@spacegraphjs/shared/types' {
     nodes: Array<{ id: string; label?: string; x?: number; y?: number; data?: any }>;
     edges: Array<{ source: string; target: string; type?: string; data?: any }>;
     activeTurn?: string;
+    turns?: string[];
   }
 }

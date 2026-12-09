@@ -1,3 +1,4 @@
+import { RevisionHistory } from '@senars/kernel/revision-history';
 import type { ReasoningBudget } from '@senars/schemas';
 import { assertDefined } from '@senars/util/assert';
 import { monotonicNow, stopwatch } from '@senars/util/async';
@@ -60,6 +61,14 @@ export interface ManifoldConfig {
   calibrationLock?: CalibrationLock;
   /** CLM contrastive exemplar memory: zero-shot cosine fallback when heads are unfitted. */
   contrastive?: ContrastiveMemory;
+  /** Retained head-registry revisions for revert (TODO16 §1.7/P7; default 16). */
+  headHistoryLimit?: number;
+}
+
+/** One retained head-registry revision (RevisionHistory snapshot). */
+export interface HeadRegistrySnapshot {
+  readonly revision: number;
+  readonly heads: ReadonlyMap<string, JudgmentHead>;
 }
 
 export class SystemOneManifold implements JudgmentManifold {
@@ -72,9 +81,15 @@ export class SystemOneManifold implements JudgmentManifold {
   #contrastive?: ContrastiveMemory;
   /** Head-size recommendation (scaling laws): 0 when uncomputed. */
   #suggestedHeadSize = 0;
+  /** Retained head-registry revisions — revert is a lookup (P7). */
+  #headHistory: RevisionHistory<HeadRegistrySnapshot>;
 
   constructor(config: ManifoldConfig) {
     this.#config = config;
+    this.#headHistory = new RevisionHistory<HeadRegistrySnapshot>(
+      { revision: 0, heads: new Map(config.heads) },
+      config.headHistoryLimit ?? 16
+    );
     this.#contrastive = config.contrastive;
     this.#calibrators = createDefaultCalibrationSuite(config.calibrationVersion);
     if (config.calibrationLock) {
@@ -268,6 +283,32 @@ export class SystemOneManifold implements JudgmentManifold {
 
   registerHead(head: JudgmentHead): void {
     this.#config.heads.set(head.rubric, head);
+    this.#headHistory.retain({
+      revision: this.#headHistory.current.revision + 1,
+      heads: new Map(this.#config.heads),
+    });
+  }
+
+  /** Current head-registry revision (0 = as constructed). */
+  get headRevision(): number {
+    return this.#headHistory.current.revision;
+  }
+
+  /**
+   * Revert the head registry to a retained revision (auto-rollback on
+   * standing drift, P7): the live map is restored in place so existing
+   * `getHeads()` references observe the revert. Unknown revision ⇒ false.
+   */
+  revertHeads(revision: number): boolean {
+    const snapshot = this.#headHistory.find(revision);
+    if (!snapshot) return false;
+    this.#config.heads.clear();
+    for (const [rubric, head] of snapshot.heads) this.#config.heads.set(rubric, head);
+    this.#headHistory.retain({
+      revision: this.#headHistory.current.revision + 1,
+      heads: new Map(this.#config.heads),
+    });
+    return true;
   }
 
   /** Per-head abstain thresholds from the loaded calibration lock (empty when unfitted). */

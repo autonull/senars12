@@ -54,6 +54,7 @@
       "!ui/playwright-report",
       "!ui/src/client/graph-test.html",
       "!ui/bundle-report.html",
+      "!.publish-stage",
       "!.reports",
       "!.reports",
       "!**/.shadow"

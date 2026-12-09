@@ -140,6 +140,46 @@ describe('federation cell', () => {
     expect(lifecycleB.commit(approved)).toBe(1);
     expect(lifecycleB.stats().revision).toBe(1);
   });
+
+  it('conflicting same-artifact edits converge under both arrival orders (P6)', () => {
+    // A and B both admit 'shared' with different truths; B's admit is
+    // causally later, then A demotes it later still. Causal order
+    // (timestamp, artifactId, type) must pick the same winner in both
+    // arrival orders — never arrival order itself (§1.6).
+    const clockA = new DeterministicClock();
+    const clockB = new DeterministicClock();
+    const repA = createRepertoire({ ...liveConfig(clockA) });
+    repA.admit('shared', 'belief', term, { f: 0.8, c: 0.5 }, undefined);
+    clockB.advance(5);
+    const repB = createRepertoire({ ...liveConfig(clockB) });
+    repB.admit('shared', 'belief', term, { f: 0.4, c: 0.9 }, undefined);
+    clockA.advance(10);
+    repA.demote('shared', 'A demotes after B admit');
+
+    // Total causal order: timestamp, artifactId, type, then canonical
+    // payload — equal-key events still order deterministically, so the
+    // merge result never depends on arrival order (§1.6).
+    const byCausalOrder = (
+      x: { timestamp: number; artifactId: string; type: string },
+      y: { timestamp: number; artifactId: string; type: string }
+    ) =>
+      x.timestamp - y.timestamp ||
+      (x.artifactId < y.artifactId ? -1 : x.artifactId > y.artifactId ? 1 : 0) ||
+      (x.type < y.type ? -1 : x.type > y.type ? 1 : 0) ||
+      (canonicalJson(x) < canonicalJson(y) ? -1 : canonicalJson(x) > canonicalJson(y) ? 1 : 0);
+
+    const mergedAB = [...repA.getEvents(), ...repB.getEvents()].sort(byCausalOrder);
+    const mergedBA = [...repB.getEvents(), ...repA.getEvents()].sort(byCausalOrder);
+    const mergedA = createRepertoire({ ...liveConfig(clockA) }, mergedAB);
+    const mergedB = createRepertoire({ ...liveConfig(clockB) }, mergedBA);
+    expect(foldDigest(mergedA)).toBe(foldDigest(mergedB));
+
+    const winner = mergedA.get('shared');
+    expect(winner).toBeDefined();
+    // B's later admit wins the payload; A's later demote wins the status.
+    expect(winner?.payloadTruth).toEqual({ f: 0.4, c: 0.9 });
+    expect(winner?.status).toBe('demoted');
+  });
 });
 
 // Referenced for type visibility of the cell list in failure output.

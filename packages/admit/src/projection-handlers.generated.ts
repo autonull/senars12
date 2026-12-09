@@ -101,7 +101,7 @@ export const GENERATED_PROJECTION_HANDLERS: Readonly<Record<string, ProjectionHa
   ax_and_to_conjunction: (input) => {
     const collect = (f: Formula): Term[] =>
       isCompound(f) && 'connective' in f && f.connective === Connective.AND
-        ? [...collect(f.left), ...collect(f.right)]
+        ? [...(f.left ? collect(f.left) : []), ...(f.right ? collect(f.right) : [])]
         : [atomToTerm(f as Atom)];
     if (!input.formula) throw new SenarsError('Expected AND formula', 'VALIDATION_ERROR', {});
     const args = collect(input.formula);

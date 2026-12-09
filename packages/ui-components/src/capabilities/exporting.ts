@@ -63,7 +63,7 @@ export const ExportingCapability = createCapability<ExportingConfig, ExportingAp
       const rows = [
         headers.join(delimiter),
         ...data.map((row) =>
-          headers.map((h) => (row as Record<string, unknown>)[h] ?? '').join(delimiter)
+          headers.map((h) => (row as unknown as Record<string, unknown>)[h] ?? '').join(delimiter)
         ),
       ];
       const csv = rows.join('\n');

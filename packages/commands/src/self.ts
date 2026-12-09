@@ -1,6 +1,7 @@
 import type { NAR } from '@senars/nar/nar/core';
 import { ProposalLifecycle } from '@senars/proposal/lifecycle';
-import { PROPOSAL_SCHEMA_VERSION, type ContentProposal } from '@senars/schemas/proposal';
+import { resolvePolicyProgram } from '@senars/proposal/policy-dsl';
+import { type ContentProposal, PROPOSAL_SCHEMA_VERSION } from '@senars/schemas/proposal';
 import type { ReasoningAboutReasoning } from '@senars/self/ReasoningAboutReasoning';
 import type { CommandDefinition } from './types';
 import { requiring } from './utils';
@@ -69,9 +70,17 @@ export const selfCommands: CommandDefinition[] = [
       };
       const lifecycle = new ProposalLifecycle();
       lifecycle.submit(proposal);
-      const [verdict] = lifecycle.admit({ resolves: () => true });
+      // Stage-5 binding (TODO16 P7): declared policy programs resolve from
+      // the registry; standing is default-neutral (1) in this command
+      // context — the production NAR boundary binds real reputation.
+      const [verdict] = lifecycle.admit({
+        resolves: () => true,
+        resolvePolicy: resolvePolicyProgram,
+        standingOf: () => 1,
+      });
       if (!verdict) return `Proposal ${proposalId}: no verdict`;
-      if (!verdict.admitted) return `Proposal ${proposalId}: refused (${verdict.reason}: ${verdict.detail})`;
+      if (!verdict.admitted)
+        return `Proposal ${proposalId}: refused (${verdict.reason}: ${verdict.detail})`;
       if ('pendingCosign' in verdict) {
         return `Proposal ${proposalId}: pending cosign from ${verdict.pendingCosign.requestedFrom} until ${new Date(verdict.pendingCosign.expiresAt).toISOString()} (in-system successor plan, awaiting human)`;
       }

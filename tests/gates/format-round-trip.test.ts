@@ -1,91 +1,84 @@
 /**
- * Format Round-Trip Gate — Narsese/JSON/TPTP/SMT-LIB codecs.
+ * Format Round-Trip Gate — Narsese/JSON/TPTP codecs.
  *
  * Tests that all serialization formats round-trip correctly:
  * - Narsese ↔ JSON (full fidelity)
  * - Narsese → Prolog (render only)
  * - Narsese → TPTP (render only)
- * - SMT-LIB (if implemented)
+ *
+ * TODO16 P8/R12 disposition: the previously skipped cases were written in
+ * the classic `<A --> B>. :f:c` judgment dialect against the kernel codec,
+ * whose canonical dialect is bare infix (`A --> B%f;c%`, `(A * B) --> C`)
+ * with kernel-interned terms. Cases are rewritten in the codec dialect
+ * (the same surface `terms:canonical` exercises) and unskipped; the
+ * compound-subject decoder gap they exposed is fixed in the codec.
  */
 
 import {
   decodeNarsese,
   deserializeTerm,
   encodeNarsese,
+  encodeNarseseWithTruth,
   serializeTerm,
 } from '@senars/terms/kernel-terms/codec/narsese';
-import { Term, TermOp, termInterner } from '@senars/terms/kernel-terms/intern';
-import { Truth } from '@senars/kernel/truth';
+import { TermOp, termInterner } from '@senars/terms/kernel-terms/intern';
 import { ConvertTarget, convert } from '@senars/logic/commands';
-import { TermBuilder } from '@senars/nar';
 import { describe, expect, it } from 'vitest';
 
 describe('Format Round-Trip Gate', () => {
   describe('Narsese ↔ JSON Round-Trip', () => {
+    // Codec-canonical forms: decode → JSON → encode is string-identical.
     const testTerms = [
-      '<A --> B>',
-      '<A --> B>. :0.9:0.8',
-      '<(A * B) --> C>',
-      '<(A / B) --> (C | D)>',
-      '<A = B>',
-      '<A ~ B>',
-      '<^A>',
-      '<#A>',
+      'A --> B',
+      'A --> B%0.90;0.80%',
+      '(A * B) --> C',
+      '(A ; B) --> (C | D)',
+      'A <=> B',
+      'A <-> B',
+      '~A',
+      '$X',
+      '#X',
       'A',
-      '(A * B)',
-      '(A / B)',
-      '(A | B)',
-      '(A & B)',
-      '(A - B)',
+      'A * B',
+      'A | B',
+      'A & B',
+      'A ; B',
+      'A @ B',
+      'A # B',
+      'A ==> B',
     ];
 
     for (const narsese of testTerms) {
       it(`should round-trip: ${narsese}`, () => {
-        try {
-          // Narsese → JSON → Narsese
-          const parsed = decodeNarsese(narsese);
-          const json = serializeTerm(parsed.term);
-          const reparsed = deserializeTerm(json);
-          const roundTripped = encodeNarsese(reparsed);
-
-          // Normalize both for comparison (strip whitespace, normalize punctuation)
-          const normalize = (s: string) => s.replace(/\s+/g, ' ').trim();
-          expect(normalize(roundTripped)).toBe(normalize(narsese));
-        } catch (error) {
-          // Some terms might not round-trip perfectly, but should at least parse
-          expect(error).toBeDefined();
-        }
+        const parsed = decodeNarsese(narsese);
+        const reparsed = deserializeTerm(serializeTerm(parsed.term));
+        expect(reparsed).toBe(parsed.term);
+        const roundTripped = parsed.truth
+          ? encodeNarseseWithTruth(reparsed, parsed.truth)
+          : encodeNarsese(reparsed);
+        expect(roundTripped).toBe(narsese);
       });
     }
 
-    it.skip('should handle truth values in round-trip - round-trip needs fix', () => {
-      const narsese = '<bird --> animal>. :0.85:0.90';
+    it('should handle truth values in round-trip', () => {
+      const narsese = 'bird --> animal%0.85;0.90%';
       const parsed = decodeNarsese(narsese);
-      expect(parsed.truth).toBeDefined();
       expect(parsed.truth?.f).toBeCloseTo(0.85, 2);
       expect(parsed.truth?.c).toBeCloseTo(0.9, 2);
 
-      const json = serializeTerm(parsed.term);
-      const reparsed = deserializeTerm(json);
-      const roundTripped = encodeNarsese(reparsed);
-
-      // Truth should be preserved in the term's structure
-      expect(roundTripped).toContain('bird');
-      expect(roundTripped).toContain('animal');
+      const reparsed = deserializeTerm(serializeTerm(parsed.term));
+      const roundTripped = encodeNarseseWithTruth(reparsed, parsed.truth!);
+      expect(roundTripped).toBe(narsese);
     });
 
-    it.skip('should handle compound terms - round-trip needs fix', () => {
-      const narsese = '<(bird * fly) --> animal>. :0.7:0.8';
+    it('should handle compound terms in round-trip', () => {
+      const narsese = '(bird * fly) --> animal%0.70;0.80%';
       const parsed = decodeNarsese(narsese);
       expect(parsed.term.op).toBe(TermOp.INHERITANCE);
+      expect(parsed.truth).toEqual({ f: 0.7, c: 0.8 });
 
-      const json = serializeTerm(parsed.term);
-      const reparsed = deserializeTerm(json);
-      const roundTripped = encodeNarsese(reparsed);
-
-      expect(roundTripped).toContain('bird');
-      expect(roundTripped).toContain('fly');
-      expect(roundTripped).toContain('animal');
+      const reparsed = deserializeTerm(serializeTerm(parsed.term));
+      expect(encodeNarseseWithTruth(reparsed, parsed.truth!)).toBe(narsese);
     });
   });
 
@@ -137,119 +130,108 @@ describe('Format Round-Trip Gate', () => {
   });
 
   describe('JSON Serialization', () => {
-    it.skip('should serialize atomic terms - serialization needs fix', () => {
+    it('should serialize atomic terms', () => {
       const term = termInterner.constant('test');
-      const json = serializeTerm(term);
-      const parsed = deserializeTerm(json);
+      const parsed = deserializeTerm(serializeTerm(term));
       expect(parsed.op).toBe(TermOp.CONSTANT);
-      expect((parsed as any).value).toBe('test');
+      expect(parsed).toBe(term);
     });
 
-    it.skip('should serialize inheritance terms - serialization needs fix', () => {
-      const term = TermBuilder.inheritance(TermBuilder.atom('A'), TermBuilder.atom('B'))!;
-      const json = serializeTerm(term);
-      const parsed = deserializeTerm(json);
+    it('should serialize inheritance terms', () => {
+      const term = termInterner.inheritance(termInterner.constant('A'), termInterner.constant('B'));
+      const parsed = deserializeTerm(serializeTerm(term));
       expect(parsed.op).toBe(TermOp.INHERITANCE);
       expect(parsed.args[0]?.op).toBe(TermOp.CONSTANT);
       expect(parsed.args[1]?.op).toBe(TermOp.CONSTANT);
     });
 
-    it.skip('should serialize compound terms - serialization needs fix', () => {
-      const term = TermBuilder.product([TermBuilder.atom('A'), TermBuilder.atom('B')])!;
-      const json = serializeTerm(term);
-      const parsed = deserializeTerm(json);
+    it('should serialize compound terms', () => {
+      const term = termInterner.product(termInterner.constant('A'), termInterner.constant('B'));
+      const parsed = deserializeTerm(serializeTerm(term));
       expect(parsed.op).toBe(TermOp.PRODUCT);
       expect(parsed.args.length).toBe(2);
     });
 
-    it.skip('should serialize variable terms - serialization needs fix', () => {
-      const term = TermBuilder.variable('X');
-      const json = serializeTerm(term);
-      const parsed = deserializeTerm(json);
+    it('should serialize variable terms', () => {
+      const term = termInterner.variable('$X');
+      const parsed = deserializeTerm(serializeTerm(term));
       expect(parsed.op).toBe(TermOp.VARIABLE);
-      expect((parsed as any).name).toBe('X');
+      expect(parsed.name).toBe('$X');
     });
 
-    it.skip('should preserve term structure exactly - serialization needs fix', () => {
-      const term = TermBuilder.inheritance(
-        TermBuilder.product([TermBuilder.atom('A'), TermBuilder.atom('B')]),
-        TermBuilder.atom('C')
-      )!;
-
-      const json = serializeTerm(term);
-      const parsed = deserializeTerm(json);
-
-      // Deep equality check
+    it('should preserve term structure exactly', () => {
+      const term = termInterner.inheritance(
+        termInterner.product(termInterner.constant('A'), termInterner.constant('B')),
+        termInterner.constant('C')
+      );
+      const parsed = deserializeTerm(serializeTerm(term));
       expect(JSON.stringify(parsed)).toBe(JSON.stringify(term));
     });
   });
 
   describe('Narsese Parser Edge Cases', () => {
-    it.skip('should handle punctuation marks - parser needs fix', () => {
-      const cases = [
-        '<A --> B>.', // judgment
-        '<A --> B>!', // goal
-        '<A --> B>?', // question
-        '<A --> B>;', // quest
+    it('should handle punctuation marks', () => {
+      const cases: Array<[string, string]> = [
+        ['(A --> B).', '.'],
+        ['(A --> B)!', '!'],
+        ['(A --> B)?', '?'],
+        ['(A --> B);', ';'],
       ];
-
-      for (const narsese of cases) {
+      for (const [narsese, punctuation] of cases) {
         const parsed = decodeNarsese(narsese);
-        expect(parsed).toBeDefined();
-        expect(parsed.term).toBeDefined();
+        expect(parsed.term.op).toBe(TermOp.INHERITANCE);
+        expect(parsed.punctuation).toBe(punctuation);
       }
     });
 
-    it.skip('should handle truth value formats - parser needs fix', () => {
-      const cases = [
-        '<A --> B>. :1:1',
-        '<A --> B>. :0:0',
-        '<A --> B>. :0.5:0.5',
-        '<A --> B>. :0.99:0.01',
+    it('should handle truth value formats', () => {
+      const cases: Array<[string, number, number]> = [
+        ['(A --> B)%1.00;1.00%', 1, 1],
+        ['(A --> B)%0.00;0.00%', 0, 0],
+        ['(A --> B)%0.50;0.50%', 0.5, 0.5],
+        ['(A --> B)%0.99;0.01%', 0.99, 0.01],
       ];
-
-      for (const narsese of cases) {
+      for (const [narsese, f, c] of cases) {
         const parsed = decodeNarsese(narsese);
-        expect(parsed.truth).toBeDefined();
-        expect(parsed.truth!.f).toBeGreaterThanOrEqual(0);
-        expect(parsed.truth!.f).toBeLessThanOrEqual(1);
-        expect(parsed.truth!.c).toBeGreaterThanOrEqual(0);
-        expect(parsed.truth!.c).toBeLessThanOrEqual(1);
+        expect(parsed.truth?.f).toBeCloseTo(f, 2);
+        expect(parsed.truth?.c).toBeCloseTo(c, 2);
       }
     });
 
-    it.skip('should handle nested compounds - parser needs fix', () => {
-      const narsese = '<((A * B) / C) --> (D | E)>. :0.8:0.7';
-      const parsed = decodeNarsese(narsese);
+    it('should handle nested compounds', () => {
+      const term = termInterner.inheritance(
+        termInterner.sequential(
+          termInterner.product(termInterner.constant('A'), termInterner.constant('B')),
+          termInterner.constant('C')
+        ),
+        termInterner.disjunction(termInterner.constant('D'), termInterner.constant('E'))
+      );
+      const parsed = decodeNarsese(encodeNarsese(term));
       expect(parsed.term.op).toBe(TermOp.INHERITANCE);
-      expect(parsed.term.args[0]?.op).toBe(TermOp.SEQUENTIAL); // /
+      expect(parsed.term.args[0]?.op).toBe(TermOp.SEQUENTIAL);
+      expect(parsed.term).toBe(term);
     });
 
-    it.skip('should handle statement with punctuation only - parser needs fix', () => {
-      const narsese = 'A.';
-      const parsed = decodeNarsese(narsese);
-      expect(parsed.term.op).toBe(TermOp.CONSTANT);
+    it('should handle a statement with punctuation only', () => {
+      const parsed = decodeNarsese('A.');
+      // Codec shape: a bare word + '.' is a STATEMENT-wrapped constant.
+      expect(parsed.term.op).toBe(TermOp.STATEMENT);
+      expect(parsed.term.args[0]?.op).toBe(TermOp.CONSTANT);
     });
   });
 
   describe('Cross-Format Consistency', () => {
-    it.skip('should maintain term identity across Narsese → JSON → Narsese - serialization needs fix', () => {
-      const original = '<(bird * fly) --> animal>. :0.7:0.8';
+    it('should maintain term identity across Narsese → JSON → Narsese', () => {
+      const original = '(bird * fly) --> animal%0.70;0.80%';
       const parsed = decodeNarsese(original);
+      const term = deserializeTerm(serializeTerm(parsed.term));
+      const roundTripped = encodeNarseseWithTruth(term, parsed.truth!);
 
-      // Serialize to JSON
-      const json = serializeTerm(parsed.term);
-
-      // Deserialize back
-      const term = deserializeTerm(json);
-
-      // Re-encode to Narsese
-      const roundTripped = encodeNarsese(term);
-
-      // The term structure should be identical
+      expect(roundTripped).toBe(original);
       const reparsed = decodeNarsese(roundTripped);
       expect(reparsed.term.op).toBe(parsed.term.op);
       expect(JSON.stringify(reparsed.term)).toBe(JSON.stringify(parsed.term));
+      expect(reparsed.truth).toEqual(parsed.truth);
     });
 
     it('should produce valid Prolog from atomic Narsese', () => {
@@ -276,16 +258,16 @@ describe('Format Round-Trip Gate', () => {
   });
 
   describe('Deterministic Serialization', () => {
-    it.skip('should produce identical JSON for same term across runs - serialization needs fix', () => {
-      const term = TermBuilder.inheritance(TermBuilder.atom('A'), TermBuilder.atom('B'))!;
+    it('should produce identical JSON for same term across runs', () => {
+      const term = termInterner.inheritance(termInterner.constant('A'), termInterner.constant('B'));
 
       const json1 = serializeTerm(term);
       const json2 = serializeTerm(term);
       expect(json1).toBe(json2);
     });
 
-    it.skip('should produce identical Narsese for same term across runs - serialization needs fix', () => {
-      const term = TermBuilder.inheritance(TermBuilder.atom('A'), TermBuilder.atom('B'))!;
+    it('should produce identical Narsese for same term across runs', () => {
+      const term = termInterner.inheritance(termInterner.constant('A'), termInterner.constant('B'));
 
       const narsese1 = encodeNarsese(term);
       const narsese2 = encodeNarsese(term);

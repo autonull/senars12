@@ -7,14 +7,15 @@
  * - Game rewards → Habitat rewards
  */
 
-import { flooredRatio } from '@senars/util/numeric';
-import { SeededRNG } from '@senars/util/random';
 import { SenarsError } from '@senars/errors/senars-error';
 import type { Game, GameOutcome, Perception } from '@senars/game/Game';
 import { type ArithmeticState, createArithmeticGame } from '@senars/game/impls/ArithmeticGame';
 import { createBanditGame } from '@senars/game/impls/BanditGame';
 import { type CatchState, createCatchGame } from '@senars/game/impls/CatchGame';
-import { type ConversationState, createConversationGame } from '@senars/game/impls/ConversationGame';
+import {
+  type ConversationState,
+  createConversationGame,
+} from '@senars/game/impls/ConversationGame';
 import { createGame2048, type Game2048State } from '@senars/game/impls/Game2048';
 import { createGridWorldGame, type GridWorldState } from '@senars/game/impls/GridWorldGame';
 import { createMetaGame, type MetaGameState } from '@senars/game/impls/MetaGame';
@@ -24,10 +25,12 @@ import {
   type ReasoningState,
 } from '@senars/game/impls/ReasoningGame';
 import { createRPSGame, type RPSState } from '@senars/game/impls/RPSGame';
-import { createSelfMetaGame, SelfMetaGameConfig } from '@senars/game/impls/SelfMetaGame';
+import { createSelfMetaGame, type SelfMetaGameConfig } from '@senars/game/impls/SelfMetaGame';
 import { createSnakeGame, type SnakeState } from '@senars/game/impls/SnakeGame';
 import { createTetrisGame, type TetrisState } from '@senars/game/impls/TetrisGame';
 import { createTicTacToeGame, type TicTacToeState } from '@senars/game/impls/TicTacToe';
+import { flooredRatio } from '@senars/util/numeric';
+import { SeededRNG } from '@senars/util/random';
 import {
   type AgentState,
   createHabitatRegistry,

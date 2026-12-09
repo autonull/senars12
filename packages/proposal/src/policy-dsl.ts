@@ -62,13 +62,13 @@ function forbiddenCall(expr: DSLExpr): string | undefined {
     case 'get':
       return forbiddenCall(expr.obj) ?? forbiddenCall(expr.key);
     case 'set':
-      return (
-        forbiddenCall(expr.obj) ?? forbiddenCall(expr.key) ?? forbiddenCall(expr.value)
-      );
+      return forbiddenCall(expr.obj) ?? forbiddenCall(expr.key) ?? forbiddenCall(expr.value);
     case 'match':
       return (
         forbiddenCall(expr.value) ??
-        expr.cases.map((c) => forbiddenCall(c.pattern) ?? forbiddenCall(c.body)).find((f) => f !== undefined)
+        expr.cases
+          .map((c) => forbiddenCall(c.pattern) ?? forbiddenCall(c.body))
+          .find((f) => f !== undefined)
       );
     case 'for':
       return forbiddenCall(expr.range) ?? forbiddenCall(expr.body);
@@ -125,7 +125,44 @@ export function evaluatePolicy(program: DSLProgram, context: PolicyContext): Pol
     }
     value = result.value;
   }
-  return value === true
-    ? { ok: true }
-    : { ok: false, detail: 'policy predicate did not hold' };
+  return value === true ? { ok: true } : { ok: false, detail: 'policy predicate did not hold' };
 }
+
+/**
+ * Declared stage-5 policy programs (TODO16 §1.7/P7) — the first
+ * `policyDsl` rows as protected artifacts. Genome mutation-class rows
+ * reference these ids; the production boundary resolves them here.
+ * Programs are comparison-only over the pure context (see header):
+ *
+ *   - `policy/standing-floor-v1`: source standing (reputation
+ *     multiplier, default-neutral 1) must be at least 0.9 — a source
+ *     whose track record has decayed below neutral may not mutate
+ *     knobs/heads/rules/projections/patches.
+ *   - `policy/trust-floor-v1`: evidence trust ceiling must reach 0.5 —
+ *     policy-table mutations require proved evidence, never bare say-so.
+ *     (Declared for evidence-gated rows; the successor-plan row binds the
+ *     standing floor instead so the in-system dogfood path stays live.)
+ */
+const gte = (name: string, floor: number): DSLProgram => ({
+  id: `policy/${name}-floor-v1`,
+  name: `${name}-floor-v1`,
+  body: [
+    {
+      type: 'op',
+      op: 'gte',
+      args: [
+        { type: 'var', name },
+        { type: 'const', value: floor },
+      ],
+    },
+  ],
+  metadata: {},
+});
+
+export const POLICY_PROGRAMS: Readonly<Record<string, DSLProgram>> = {
+  'policy/standing-floor-v1': gte('standing', 0.9),
+  'policy/trust-floor-v1': gte('trustCeiling', 0.5),
+};
+
+/** Production resolver for boundary `resolvePolicy` (unknown ⇒ undefined ⇒ refusal). */
+export const resolvePolicyProgram = (ref: string): DSLProgram | undefined => POLICY_PROGRAMS[ref];

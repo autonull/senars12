@@ -10,7 +10,7 @@ import { createSelfMetaGame, type SelfMetaGameImpl } from '@senars/game/impls/Se
 import { createGateRegistry, type GateRegistry } from '@senars/governance/gates/GateRegistry';
 import type { ProofMettaProposer } from '@senars/meta/index';
 import { ProposalBag } from '@senars/meta/proposal-bag';
-import type { NARConfig } from '@senars/nar/nar/config';
+import type { NARConfig } from '@senars/nar/config';
 import type { Reflex } from '@senars/reflex/Reflex';
 import type { ContradictionEvent, NAREventMap, NarEventBus } from '@senars/types/events';
 import type { RandomSource } from '@senars/util/primitives';

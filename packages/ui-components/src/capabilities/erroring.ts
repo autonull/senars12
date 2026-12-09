@@ -59,7 +59,12 @@ export const ErroringCapability = createCapability<ErroringConfig, ErroringApi>(
       })
       .optional(),
   }),
-  defaultConfig: { retry: { attempts: 3, delay: 1000, backoff: 'exponential' }, boundary: true },
+  defaultConfig: {
+    retry: { attempts: 3, delay: 1000, backoff: 'exponential', retryable: () => true },
+    fallback: {},
+    boundary: true,
+    recovery: { onError: () => {}, onRecover: () => {} },
+  },
   api: {} as ErroringApi,
   defaultImpl: (config, emit) => ({
     capture: (error: Error, context) => emit('error', { error, context }),

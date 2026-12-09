@@ -1,11 +1,11 @@
+import { type Term, termKey } from '@senars/terms';
 import type { EvictionOrder } from '@senars/util/bounded-map';
 import { BoundedMap } from '@senars/util/bounded-map';
 import { type Clock, systemClock } from '@senars/util/clock';
 import type { ContainerStats } from '@senars/util/collections';
 import { addToSet, collectUpTo, containerStats, removeFromSet } from '@senars/util/collections';
+import { LINK } from '@senars/util/constants';
 import { occupancy, retain } from '@senars/util/numeric';
-import { LINK } from '@senars/constants';
-import { type Term, termKey } from '@senars/terms';
 import type { RandomSource } from '@senars/util/primitives';
 import type { LinkEntry, LinkForgetPolicy, LinkInput, LinkQuery, LinkType } from './types';
 

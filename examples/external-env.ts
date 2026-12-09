@@ -3,15 +3,16 @@
  * environments plug into the arcade harness and the NARBuilder without
  * touching `nar/src/game/registry.ts`. Doubles as the builder's third-profile
  * smoke (the `device` profile is built and described in-process).
- * Run: `pnpm tsx examples/external-env.ts`
+ * Run: `pnpm examples:check` (all examples) or `pnpm exec tsx --tsconfig tsconfig.root.json examples/external-env.ts`
  */
 
+import { NARBuilder } from '@senars/agent/builder';
+import { GameFocus } from '@senars/focus/GameFocus';
+import type { Game, GameOutcome, Perception } from '@senars/game/Game';
+import { GameRegistry } from '@senars/game/registry';
+import { createGateRegistry } from '@senars/governance/gates/GateRegistry';
+import { TabularQReflex } from '@senars/reflex/TabularQReflex';
 import { SeededRNG } from '@senars/util/random';
-import { NARBuilder } from '../nar/src/agent/builder.js';
-import { GameFocus } from '../nar/src/focus/GameFocus.js';
-import type { Game, GameOutcome, Perception } from '../nar/src/game/Game.js';
-import { GameRegistry } from '../nar/src/game/registry.js';
-import { TabularQReflex } from '../nar/src/reflex/TabularQReflex.js';
 
 interface ThermostatState {
   temp: number;
@@ -88,7 +89,11 @@ console.log(`builder smoke: device profile → subsystems=[${subsystems.join(', 
 // Play the external game through the arcade harness (per-instance gates, F2).
 for (let episode = 0; episode < 20; episode++) {
   const game = registry.create('thermostat', episode);
-  const focus = new GameFocus({ focusId: `thermostat-e${episode}`, game });
+  const focus = new GameFocus({
+    focusId: `thermostat-e${episode}`,
+    game,
+    gateRegistry: createGateRegistry(),
+  });
   focus.bindReflex(new TabularQReflex('thermostat-reflex', { epsilon: 0.2 }));
   for (let tick = 0; tick < 50; tick++) await focus.step(10);
   const { temp, energy, ret } = game.state();

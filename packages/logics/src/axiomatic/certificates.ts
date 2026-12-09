@@ -12,7 +12,7 @@ import {
   type Clause,
   type Formula,
   isAtom,
-  Literal,
+  type Literal,
   type Model,
   type ProofCertificate,
   type ProofStep,

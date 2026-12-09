@@ -1,30 +1,34 @@
 import { join } from 'node:path';
 import { PriorityBag } from '@senars/bag';
 import { envBool } from '@senars/config';
-import type { DerivationRecord, ReasoningBudget } from '@senars/schemas';
-import { asBeliefTruth } from '@senars/terms/truth';
-import { type Clock, systemClock } from '@senars/util/clock';
-import { BoundedRing, maxBy } from '@senars/util/collections';
-import { ensureDirSync } from '@senars/util/fs';
-import { makeId } from '@senars/util/id';
-import { BaseLedgerEntrySchema, createLedger, type Ledger } from '@senars/util/ledger';
-import { clamp, clampSigned, safeRatio, sumBy } from '@senars/util/numeric';
-import { z } from 'zod';
-import { FOCUS_DEFAULTS } from '@senars/constants';
 import { type Game, type GameOutcome, type Perception, perceptionKey } from '@senars/game/Game';
 import type { GateRegistry } from '@senars/governance/gates/GateRegistry';
 import type { ConfidenceRouter } from '@senars/lm/system-one/policy';
-import type { EmbeddingCache, EmbeddingPointer, JudgmentManifold } from '@senars/lm/system-one/types';
+import type {
+  EmbeddingCache,
+  EmbeddingPointer,
+  JudgmentManifold,
+} from '@senars/lm/system-one/types';
 import {
   type IProposer,
   type NALDerivation,
   type NegotiationDecision,
   Negotiator,
 } from '@senars/reflex/Negotiator';
-import { type ActionProposal, LearningEvent, type Reflex } from '@senars/reflex/Reflex';
+import type { ActionProposal, LearningEvent, Reflex } from '@senars/reflex/Reflex';
+import type { DerivationRecord, ReasoningBudget } from '@senars/schemas';
 import { pressureToNumber, recordBagPressure, recordHandover } from '@senars/telemetry/index';
-import type { NarEventBus } from '@senars/types/events';
 import type { TermTruth } from '@senars/terms/truth';
+import { asBeliefTruth } from '@senars/terms/truth';
+import type { NarEventBus } from '@senars/types/events';
+import { type Clock, systemClock } from '@senars/util/clock';
+import { BoundedRing, maxBy } from '@senars/util/collections';
+import { FOCUS_DEFAULTS } from '@senars/util/constants';
+import { ensureDirSync } from '@senars/util/fs';
+import { makeId } from '@senars/util/id';
+import { BaseLedgerEntrySchema, createLedger, type Ledger } from '@senars/util/ledger';
+import { clamp, clampSigned, safeRatio, sumBy } from '@senars/util/numeric';
+import { z } from 'zod';
 import { actionRuleBelief, type SeededBelief, seedBelief } from './belief-seeding';
 import { induceEpisodeSchemas, type PromotedSchema } from './episode-schemas';
 import { Focus, type FocusOptions } from './Focus';

@@ -11,7 +11,7 @@ import { EpisodeConsolidator } from '@senars/memory/episode-consolidator';
 import { ProofMettaProposer } from '@senars/meta/index';
 // NARConfig, not NAR — importing the class here would close a type-only cycle
 // back to nar.ts, which `deps:gate` erases but the complexity ledger counts.
-import type { NARConfig } from '@senars/nar/nar/config';
+import type { NARConfig } from '@senars/nar/config';
 import { RLFPLearner } from '@senars/rlfp';
 import type { RandomSource } from '@senars/util/primitives';
 

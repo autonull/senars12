@@ -1,4 +1,4 @@
-import { type DerivationRecord, DerivationStepRecord } from '../record';
+import type { DerivationRecord, DerivationStepRecord } from '../record';
 import type { LawResult } from './types';
 
 /** Law 11: Budget Conservation */

@@ -1,4 +1,4 @@
-export type { ConfigFieldType, GraphNodeData, GraphOpType } from '@senars/core/protocol';
+export type { ConfigFieldType, GraphNodeData, GraphOpType } from '@senars/protocol/index';
 export {
   AgentCapabilities,
   ChatMessage,
@@ -8,7 +8,7 @@ export {
   IncomingFromClient,
   IncomingFromServer,
   Lens,
-} from '@senars/core/protocol';
+} from '@senars/protocol/index';
 export { edgeKey } from '@senars/util/collections/iteration';
 export { estimateTokens } from '@senars/util/numeric';
 export { extractTerm } from '@senars/util/text';

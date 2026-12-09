@@ -1,7 +1,6 @@
 {
   "name": "@senars/motor",
   "version": "0.0.0",
-  "private": true,
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
@@ -13,6 +12,7 @@
     "check": "tsc --noEmit"
   },
   "dependencies": {
+    "@senars/agent": "workspace:*",
     "@senars/config": "workspace:*",
     "@senars/engine": "workspace:*",
     "@senars/errors": "workspace:*",

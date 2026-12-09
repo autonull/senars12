@@ -5,11 +5,11 @@
  * No mutation, no event bus, deterministic.
  */
 
-import type { RandomSource } from '@senars/util/random';
-import { weightedPick } from '@senars/util/random';
 import type { Clock, RNG, TimestampMs } from '@senars/kernel/env';
 import { createDefaultClock } from '@senars/kernel/env';
 import type { Truth } from '@senars/kernel/truth';
+import type { RandomSource } from '@senars/util/random';
+import { weightedPick } from '@senars/util/random';
 import {
   type AgingPolicy,
   defaultSchedulerConfig,
@@ -343,9 +343,23 @@ export function schedule(
   // Metareasoning: think vs act
   let explored = false;
   let selected: EconomyTask | null = null;
-  const newStats = { ...agedState.schedulerStats };
+  const newStats = {
+    ...agedState.schedulerStats,
+    fairnessViolations:
+      agedState.schedulerStats.fairnessViolations + fairnessCheck.violations.length,
+  };
 
-  if (agedState.config.metareasoningEnabled && ranked.length > 0) {
+  // Fairness enforcement (Obligation 6): a kind starved beyond the window
+  // is picked now — its best-ranked candidate wins over the global top.
+  const starvedKinds = new Set(fairnessCheck.violations.map((v) => v.kind));
+  const starvedPick = starvedKinds.size
+    ? ranked.find((r) => starvedKinds.has(r.task.kind))?.task
+    : undefined;
+
+  if (starvedPick) {
+    selected = starvedPick;
+    newStats.actDecisions++;
+  } else if (agedState.config.metareasoningEnabled && ranked.length > 0) {
     const top = ranked[0]!;
     const second = ranked[1];
     const margin = second ? top.utility - second.utility : top.utility;

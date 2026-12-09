@@ -1,7 +1,6 @@
 {
   "name": "@senars/agent",
   "version": "0.0.0",
-  "private": true,
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
@@ -20,6 +19,7 @@
     "@senars/cognitive": "workspace:*",
     "@senars/commands": "workspace:*",
     "@senars/config": "workspace:*",
+    "@senars/cooperation": "workspace:*",
     "@senars/cortex": "workspace:*",
     "@senars/decision": "workspace:*",
     "@senars/drives": "workspace:*",
@@ -43,6 +43,7 @@
     "@senars/proposal": "workspace:*",
     "@senars/protocol": "workspace:*",
     "@senars/reason": "workspace:*",
+    "@senars/resources": "workspace:*",
     "@senars/rlfp": "workspace:*",
     "@senars/rules": "workspace:*",
     "@senars/schemas": "workspace:*",

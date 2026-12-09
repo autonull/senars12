@@ -23,6 +23,7 @@
     "@senars/bag": "workspace:*",
     "@senars/errors": "workspace:*",
     "@senars/kernel": "workspace:*",
+    "@senars/lm": "workspace:*",
     "@senars/types": "workspace:*",
     "@senars/util": "workspace:*",
     "zod": "^4.6.7"

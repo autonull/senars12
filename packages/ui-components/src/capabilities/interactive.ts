@@ -29,7 +29,7 @@ export const InteractiveCapability = createCapability<InteractiveConfig, Interac
     drag: z.boolean().default(false),
     hover: z.boolean().default(true),
     focus: z.boolean().default(true),
-    shortcuts: z.record(z.string()).optional(),
+    shortcuts: z.record(z.string(), z.string()).optional(),
   }),
   defaultConfig: {
     keyboard: true,

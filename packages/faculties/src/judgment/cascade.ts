@@ -12,22 +12,27 @@
  * replaces hardcoded Platt constants.
  */
 
-import { mapToRecord } from '@senars/util/collections';
-import { errMsg } from '@senars/util/error';
-import { clamp01, flooredRatio, sigmoid } from '@senars/util/numeric';
-import { z } from 'zod';
 import { unitInterval } from '@senars/config/boundary';
 import { SenarsError } from '@senars/errors/senars-error';
-import { createDefaultIDGenerator, createWallClock, type Clock, type IDGenerator } from '@senars/kernel/env';
-import type { Term } from '@senars/terms/kernel-terms';
+import {
+  type Clock,
+  createDefaultIDGenerator,
+  createWallClock,
+  type IDGenerator,
+} from '@senars/kernel/env';
 import { Truth, Truth as TruthOps } from '@senars/kernel/truth';
 import type { Task } from '@senars/kernel/types';
 import type { IsotonicCalibrator } from '@senars/lm/system-one/calibration';
 import type { JudgmentDataset } from '@senars/lm/system-one/distill';
 import { createLMGenerateObjectOracle, type LMOracleService } from '@senars/oracles/lm';
-import { OracleOutput } from '@senars/oracles/oracle';
+import type { OracleOutput } from '@senars/oracles/oracle';
 import type { OraclePinStore } from '@senars/oracles/pins';
+import type { Term } from '@senars/terms/kernel-terms';
+import { mapToRecord } from '@senars/util/collections';
+import { errMsg } from '@senars/util/error';
 import { createLogger } from '@senars/util/logger';
+import { clamp01, flooredRatio, sigmoid } from '@senars/util/numeric';
+import { z } from 'zod';
 import { facultyEngine } from '../engine';
 import type { FacultyInput, FacultyOutput } from '../specs';
 import { type CalibrationManager, createCalibrationManager } from './calibration';

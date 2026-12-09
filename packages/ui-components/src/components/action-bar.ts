@@ -91,7 +91,9 @@ export const ActionBarComponent = composeComponent({
       screenReaderSupport: true,
     },
   },
-  render: ({ props, state, emit, theme, t, ai }) => html`
+  render: ({ props: rawProps, state, emit, theme, t, ai }) => {
+    const props = rawProps as ActionBarProps;
+    return html`
     <div
       class=${theme.classes({ variant: 'action-bar', subVariant: props.variant, orientation: props.orientation })}
       role=${props.variant === 'tabs' ? 'tablist' : props.variant === 'breadcrumb' ? 'navigation' : 'toolbar'}
@@ -110,5 +112,6 @@ export const ActionBarComponent = composeComponent({
       )}
       ${!props.groups.length ? html`<slot></slot>` : nothing}
     </div>
-  `,
+  `;
+  },
 });

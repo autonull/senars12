@@ -260,7 +260,6 @@ export class Concept {
   hasMatchingBelief(term: Term): boolean {
     return this.findMatchingBelief(term) !== undefined;
   }
-
   /** Remove a belief by id, updating the term-keyed index. */
   removeBelief(id: string): boolean {
     // Find the belief to get its term for index cleanup

@@ -1,7 +1,6 @@
 {
   "name": "@senars/log",
   "version": "0.0.0",
-  "private": true,
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
@@ -13,6 +12,7 @@
     "check": "tsc --noEmit"
   },
   "dependencies": {
+    "@senars/cognitive": "workspace:*",
     "@senars/config": "workspace:*",
     "@senars/errors": "workspace:*",
     "@senars/events": "workspace:*",
@@ -22,7 +22,9 @@
     "@senars/query": "workspace:*",
     "@senars/rules": "workspace:*",
     "@senars/schemas": "workspace:*",
+    "@senars/state": "workspace:*",
     "@senars/strategies": "workspace:*",
+    "@senars/task": "workspace:*",
     "@senars/terms": "workspace:*",
     "@senars/types": "workspace:*",
     "@senars/util": "workspace:*"

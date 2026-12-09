@@ -2,7 +2,9 @@ import type { PromptBuilder } from '@senars/cortex';
 import type { PersistableSessionManager } from '@senars/memory';
 import type { LMTask } from '@senars/types/llm';
 import type { ConnectionConfig } from '@senars/types/transport';
-import type { EpisodicMemory, LMService, NAR } from '@senars/index';
+import type { EpisodicMemory } from '@senars/memory/episodic';
+import type { LMService } from '@senars/lm/lm-service';
+import type { NAR } from '@senars/nar/core';
 import type { ThreadScope } from '@senars/kernel/thread-scope';
 import type { MettaPort } from './metta-port';
 

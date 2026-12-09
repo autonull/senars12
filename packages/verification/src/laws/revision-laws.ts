@@ -1,5 +1,5 @@
 import { Truth, type TruthValue } from '@senars/kernel/truth';
-import { type DerivationRecord, DerivationStepRecord } from '../record';
+import type { DerivationRecord, DerivationStepRecord } from '../record';
 import type { LawResult } from './types';
 
 /** Law 3: Revision Commutativity */

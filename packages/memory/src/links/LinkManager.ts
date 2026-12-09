@@ -1,6 +1,6 @@
-import { getOrInsert } from '@senars/util/collections';
-import { LINK } from '@senars/constants';
 import type { Term } from '@senars/terms';
+import { getOrInsert } from '@senars/util/collections';
+import { LINK } from '@senars/util/constants';
 import type { RandomSource } from '@senars/util/primitives';
 import { EmbeddingLayer } from './EmbeddingLayer';
 import { Layer } from './Layer';

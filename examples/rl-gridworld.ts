@@ -1,14 +1,14 @@
 /**
  * Pure-System-One RL — a GridWorld driven by the Judgment Manifold alone
- * (no NAR, no RuleProcessor, no NAL). Run: `pnpm tsx examples/rl-gridworld.ts`
+ * (no NAR, no RuleProcessor, no NAL). Run: `pnpm examples:check` (all examples) or `pnpm exec tsx --tsconfig tsconfig.root.json examples/rl-gridworld.ts`
  */
 
-import type { GridWorldState } from '../nar/src/game/GridWorldEnv.js';
-import { GridWorldGame } from '../nar/src/game/impls/GridWorldGame.js';
-import { EmbeddingCache } from '../nar/src/lm/system-one/embedding-cache.js';
-import { createManifold } from '../nar/src/lm/system-one/manifold.js';
-import { ManifoldRLAgent } from '../nar/src/lm/system-one/manifold-rl-agent.js';
-import type { JudgmentHead, JudgmentQuery } from '../nar/src/lm/system-one/types.js';
+import type { GridWorldState } from '@senars/game/GridWorldEnv';
+import { GridWorldGame } from '@senars/game/impls/GridWorldGame';
+import { EmbeddingCache } from '@senars/lm/system-one/embedding-cache';
+import { createManifold } from '@senars/lm/system-one/manifold';
+import { ManifoldRLAgent } from '@senars/lm/system-one/manifold-rl-agent';
+import type { JudgmentHead, JudgmentQuery } from '@senars/lm/system-one/types';
 
 const budget = {
   maxCycles: 100,

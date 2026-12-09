@@ -73,6 +73,7 @@ export const GATE_GROUPS: readonly GateGroup[] = [
       'typecheck',
       'lint',
       'aliases:probe',
+      'vitest-configs:check',
       'env:grammar',
       'primitives:grammar',
       'schema:grammar',
@@ -176,13 +177,47 @@ export const TEST_TIERS: readonly TestTier[] = [
   { name: 'cognitive', command: pnpmRun('test:cognitive') },
   { name: 'conversational', command: pnpmRun('test:conversational') },
   { name: 'demo', command: pnpmRun('test:demo') },
-  { name: 'nar-e2e', command: vitestRun('tests/nar/e2e') },
-  { name: 'obligations', command: vitestRun('tests/obligations') },
-  { name: 'kernel', command: vitestRun('tests/kernel') },
+  { name: 'nar-e2e', command: vitestRun('--config', 'vitest.nar-e2e.config.ts') },
+  { name: 'obligations', command: vitestRun('--config', 'vitest.obligations.config.ts') },
+  { name: 'kernel', command: vitestRun('--config', 'vitest.kernel.config.ts') },
+  { name: 'examples', command: pnpmRun('examples:check') },
+  { name: 'ui-typecheck', command: ['pnpm', '--dir', 'ui', 'typecheck'] },
   { name: 'complexity', command: pnpmRun('complexity:budget') },
   { name: 'integrity', command: pnpmRun('integrity') },
   {
     name: 'bench:rule-dispatch',
     command: ['pnpm', 'exec', 'tsx', '--tsconfig', 'tsconfig.root.json', 'benchmarks/rule-dispatch.ts'],
   },
+];
+
+/**
+ * Vitest tier manifest (TODO16 §1.1/P1) — the single declaration the
+ * per-tier vitest configs are generated from (`pnpm vitest-configs:generate`,
+ * freshness enforced by `pnpm vitest-configs:check` in the check gate group).
+ * The base config (`vitest.config.ts`) holds shared settings; each tier
+ * overlay supplies only its include roots and deltas. A tier joins by
+ * appearing here.
+ */
+export interface VitestTier {
+  readonly name: string;
+  readonly include: readonly string[];
+  readonly pool?: string;
+  readonly isolate?: boolean;
+  readonly env?: Readonly<Record<string, string>>;
+}
+
+export const VITEST_TIERS: readonly VitestTier[] = [
+  { name: 'contracts', include: ['tests/contracts/**/*.test.ts'] },
+  { name: 'integration', include: ['tests/integration/**/*.test.ts'] },
+  { name: 'unit', include: ['tests/unit/**/*.test.ts'] },
+  { name: 'e2e', include: ['tests/e2e/**/*.test.ts'], pool: 'forks', isolate: true },
+  {
+    name: 'cognitive',
+    include: ['tests/cognitive/**/*.test.ts'],
+    env: { LM_PROVIDER: 'mock' },
+  },
+  { name: 'demo', include: ['tests/demo/**/*.test.ts'] },
+  { name: 'nar-e2e', include: ['tests/nar/e2e/**/*.test.ts'] },
+  { name: 'obligations', include: ['tests/obligations/**/*.test.ts'] },
+  { name: 'kernel', include: ['tests/kernel/**/*.test.ts'] },
 ];

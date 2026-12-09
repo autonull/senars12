@@ -32,7 +32,6 @@ graph TD
   cognitive_impls_analyzers["cognitive/impls/analyzers"]
   commands["commands"]
   config["config"]
-  constants["constants"]
   cooperation["cooperation"]
   cortex["cortex"]
   decision["decision"]
@@ -536,7 +535,6 @@ graph TD
   focus --> bag
   focus --> budget
   focus --> config
-  focus --> constants
   focus --> errors
   focus --> game
   focus --> game_impls
@@ -558,7 +556,6 @@ graph TD
   formats_genome --> util
   game --> agent
   game --> config
-  game --> constants
   game --> errors
   game --> focus
   game --> memory
@@ -767,7 +764,6 @@ graph TD
   memory --> bag
   memory --> codec
   memory --> config
-  memory --> constants
   memory --> engine
   memory --> learning
   memory --> log
@@ -778,10 +774,10 @@ graph TD
   memory --> strategies_attention
   memory --> terms
   memory --> terms_impls
+  memory --> terms_kernel-terms
   memory --> types
   memory --> util
   memory --> util_types
-  memory_fold --> constants
   memory_fold --> strategies
   memory_fold --> strategies_attention
   memory_fold --> terms
@@ -790,14 +786,12 @@ graph TD
   memory_fold --> util
   memory_lifecycle --> terms
   memory_lifecycle --> util
-  memory_links --> constants
   memory_links --> terms
   memory_links --> util
   memory_ports --> strategies
   memory_ports --> terms
   memory_ports --> types
   memory_ports --> util
-  memory_pressure --> constants
   memory_pressure --> util
   memory_state --> bag
   memory_state --> errors
@@ -861,6 +855,7 @@ graph TD
   nar --> meta
   nar --> metrics
   nar --> nl
+  nar --> oracles
   nar --> ports
   nar --> proposal
   nar --> query
@@ -963,7 +958,6 @@ graph TD
   reason_strategies --> terms
   reason_strategies --> types
   reflex --> config
-  reflex --> constants
   reflex --> focus
   reflex --> game
   reflex --> lm_system-one

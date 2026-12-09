@@ -6,15 +6,15 @@
  */
 
 import {
-  CompoundTerm,
-  ConstantTerm,
+  type CompoundTerm,
+  type ConstantTerm,
   type Term,
   TermOp,
   termInterner,
   type VariableTerm,
 } from '@senars/terms/kernel-terms/intern';
 import {
-  Atom,
+  type Atom,
   and,
   atom,
   type Clause,
@@ -30,7 +30,7 @@ import {
   isAtom,
   isCompound,
   isQuantified,
-  Literal,
+  type Literal,
   literal,
   not,
   or,

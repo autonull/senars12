@@ -1,12 +1,19 @@
 /**
- * MemoryIndex Abstraction — pluggable index backends for term links, embeddings, and recall.
+ * MemoryIndex port — pluggable index backends for term links, embeddings,
+ * and recall (TODO16 §2/C61 disposition).
  *
- * Part C of W5: abstraction over the existing MemoryIndex with support for
- * SQLite, VectorDB backends (follow-up).
+ * The port + the in-memory implementation are the surviving home for the
+ * former SQLite/VectorDB stub branches: those branches silently returned
+ * the in-memory backend under a false name and are deleted. A durable or
+ * vector backend joins by implementing this port (conformance: the
+ * port-conformance test in tests/unit) — never by a factory branch that
+ * lies about its backend.
  */
 
 import type { Term } from '@senars/terms/index';
+import { type Term as KernelTerm, termToJSON } from '@senars/terms/kernel-terms/intern';
 import type { AssociativeRegistry, RecallHit, RecallOptions } from './associative';
+import { AssociativeRegistry as DefaultAssociativeRegistry } from './associative';
 import type { Concept } from './concept';
 
 /** Index statistics. */
@@ -38,11 +45,11 @@ export interface MemoryIndex {
 /** In-memory backend implementation (default). */
 export class InMemoryIndex implements MemoryIndex {
   private readonly associativeRegistry: AssociativeRegistry;
-  private readonly embeddingVectors = new Map<string, Float32Array>();
+  private readonly embeddingVectors = new Map<string, { term: Term; vector: Float32Array }>();
+  private termLinkCount = 0;
 
   constructor(associativeRegistry?: AssociativeRegistry) {
-    this.associativeRegistry =
-      associativeRegistry ?? new (require('./associative').AssociativeRegistry)();
+    this.associativeRegistry = associativeRegistry ?? new DefaultAssociativeRegistry();
   }
 
   recall(layer: string, term: Term, options?: RecallOptions): RecallHit[] {
@@ -50,35 +57,33 @@ export class InMemoryIndex implements MemoryIndex {
   }
 
   associate(layer: string, from: Term, to: Term, options?: { strength?: number }): boolean {
-    return this.associativeRegistry.associate(layer, from, to, options);
+    const recorded = this.associativeRegistry.associate(layer, from, to, options);
+    if (recorded) this.termLinkCount++;
+    return recorded;
   }
 
   similarity(a: Term, b: Term): number {
-    const vecA = this.embeddingVectors.get(a.toString());
-    const vecB = this.embeddingVectors.get(b.toString());
+    const vecA = this.embeddingVectors.get(embeddingKey(a))?.vector;
+    const vecB = this.embeddingVectors.get(embeddingKey(b))?.vector;
     if (!vecA || !vecB) return 0;
     return cosineSimilarity(vecA, vecB);
   }
 
   nearest(term: Term, k: number): { term: Term; score: number }[] {
-    const queryVec = this.embeddingVectors.get(term.toString());
-    if (!queryVec) return [];
+    const query = this.embeddingVectors.get(embeddingKey(term));
+    if (!query) return [];
 
     const scores: { term: Term; score: number }[] = [];
-    for (const [termStr, vec] of this.embeddingVectors) {
-      if (termStr === term.toString()) continue;
-      if (!vec) continue;
-      scores.push({
-        term: { toString: () => termStr } as Term,
-        score: cosineSimilarity(queryVec, vec),
-      });
+    for (const [key, entry] of this.embeddingVectors) {
+      if (key === embeddingKey(term)) continue;
+      scores.push({ term: entry.term, score: cosineSimilarity(query.vector, entry.vector) });
     }
 
     return scores.sort((a, b) => b.score - a.score).slice(0, k);
   }
 
   setEmbedding(term: Term, vector: Float32Array): void {
-    this.embeddingVectors.set(term.toString(), vector);
+    this.embeddingVectors.set(embeddingKey(term), { term, vector });
   }
 
   async compact(): Promise<void> {
@@ -86,11 +91,13 @@ export class InMemoryIndex implements MemoryIndex {
   }
 
   stats(): IndexStats {
+    let embeddingBytes = 0;
+    for (const entry of this.embeddingVectors.values()) embeddingBytes += entry.vector.byteLength;
     return {
-      termLinks: 0, // TODO: implement link counting
+      termLinks: this.termLinkCount,
       embeddingVectors: this.embeddingVectors.size,
-      layers: this.associativeRegistry.names().length ?? 0,
-      memoryUsage: this.embeddingVectors.size * 4 * 384, // rough estimate
+      layers: this.associativeRegistry.names().length,
+      memoryUsage: embeddingBytes,
     };
   }
 
@@ -98,6 +105,10 @@ export class InMemoryIndex implements MemoryIndex {
     return this.associativeRegistry;
   }
 }
+
+/** Canonical embedding key: interned terms have no `toString`, JSON does. */
+const embeddingKey = (term: Term): string =>
+  JSON.stringify(termToJSON(term as unknown as KernelTerm));
 
 /** Cosine similarity helper. */
 function cosineSimilarity(a: Float32Array, b: Float32Array): number {
@@ -117,21 +128,9 @@ function cosineSimilarity(a: Float32Array, b: Float32Array): number {
   return denom === 0 ? 0 : dot / denom;
 }
 
-/** Factory for creating MemoryIndex instances. */
-export function createMemoryIndex(
-  backend: 'memory' | 'sqlite' | 'vectordb' = 'memory',
-  options?: any
-): MemoryIndex {
-  switch (backend) {
-    case 'memory':
-      return new InMemoryIndex(options?.associativeRegistry);
-    case 'sqlite':
-      // TODO: implement SQLiteIndex
-      return new InMemoryIndex(options?.associativeRegistry);
-    case 'vectordb':
-      // TODO: implement VectorDBIndex
-      return new InMemoryIndex(options?.associativeRegistry);
-    default:
-      return new InMemoryIndex(options?.associativeRegistry);
-  }
+/** Factory for the in-memory backend; other backends implement the port. */
+export function createMemoryIndex(options?: {
+  associativeRegistry?: AssociativeRegistry;
+}): MemoryIndex {
+  return new InMemoryIndex(options?.associativeRegistry);
 }

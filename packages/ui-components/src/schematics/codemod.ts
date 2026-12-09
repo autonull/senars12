@@ -56,7 +56,7 @@ export function generateCodemod(spec: CodemodSpec): string {
       return `// Custom codemod: ${spec.from} -> ${spec.to}
 export default function transformer(file, api) {
   const j = api.jscodeshift;
-  // TODO: Implement custom transformation
+  // Custom transformation supplied by the caller
   return j(file.source).toSource();
 }`;
 

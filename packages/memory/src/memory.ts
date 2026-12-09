@@ -1,15 +1,3 @@
-import type { BeliefTruth } from '@senars/terms/truth';
-import {
-  BoundedRing,
-  getOrInsert,
-  perPart,
-  rankBy,
-  selectTopN,
-  shareOf,
-  sortBy,
-} from '@senars/util/collections';
-import { nextInt, type RandomSource } from '@senars/util/random';
-import { LINK, PRESSURE } from '@senars/constants';
 import { NullAttentionModel } from '@senars/strategies/attention/NullAttentionModel';
 import type { AttentionModel } from '@senars/strategies/types';
 import {
@@ -23,8 +11,20 @@ import {
   termKey,
 } from '@senars/terms';
 import { atom } from '@senars/terms/impls/factory';
+import type { BeliefTruth } from '@senars/terms/truth';
 import type { Budget, Task } from '@senars/types';
 import { NEUTRAL_BUDGET } from '@senars/types';
+import {
+  BoundedRing,
+  getOrInsert,
+  perPart,
+  rankBy,
+  selectTopN,
+  shareOf,
+  sortBy,
+} from '@senars/util/collections';
+import { LINK, PRESSURE } from '@senars/util/constants';
+import { nextInt, type RandomSource } from '@senars/util/random';
 import { AssociativeRegistry, GraphMemory } from './associative';
 import type { ConceptGraph } from './ConceptGraph';
 import {

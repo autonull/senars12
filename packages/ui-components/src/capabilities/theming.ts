@@ -145,16 +145,16 @@ const defaultTokens: DesignTokens = {
   zIndex: { dropdown: 100, modal: 200, popover: 300, tooltip: 400, toast: 500 },
 };
 
-const darkTokens: Partial<DesignTokens> = {
+const darkTokens = {
   colors: {
     background: '#0a0a0a',
     foreground: '#fafafa',
     border: '#262626',
     ring: '#60a5fa',
   },
-};
+} as unknown as Partial<DesignTokens>;
 
-const highContrastTokens: Partial<DesignTokens> = {
+const highContrastTokens = {
   colors: {
     background: '#000000',
     foreground: '#ffffff',
@@ -174,7 +174,7 @@ const highContrastTokens: Partial<DesignTokens> = {
       950: '#ffff00',
     } as any,
   },
-};
+} as unknown as Partial<DesignTokens>;
 
 export const ThemingCapability = createCapability<ThemingConfig, ThemingApi>({
   name: 'theming',
@@ -196,6 +196,16 @@ export const ThemingCapability = createCapability<ThemingConfig, ThemingApi>({
     let currentTheme = config.theme;
     let currentDensity = config.density;
     let mergedTokens = { ...defaultTokens, ...config.tokens };
+    const registeredThemes = new Map<string, ThemeConfig>();
+
+    const resolveThemeTokens = (theme: ThemeConfig): DesignTokens => {
+      const base =
+        theme.extends && theme.extends !== theme.name
+          ? registeredThemes.get(theme.extends)
+          : undefined;
+      const baseTokens = base ? resolveThemeTokens(base) : defaultTokens;
+      return { ...baseTokens, ...theme.tokens } as DesignTokens;
+    };
 
     const applyTheme = (theme: string) => {
       switch (theme) {
@@ -250,11 +260,9 @@ export const ThemingCapability = createCapability<ThemingConfig, ThemingApi>({
       },
       cssVar: (name: string) => `var(--${name})`,
       registerTheme: (theme: ThemeConfig) => {
-        if (theme.extends) {
-          // TODO: Handle theme extension
-        }
+        registeredThemes.set(theme.name, theme);
         if (theme.name === currentTheme) {
-          mergedTokens = { ...mergedTokens, ...theme.tokens };
+          mergedTokens = resolveThemeTokens(theme);
           if (config.cssVars) applyCssVars(mergedTokens);
         }
       },

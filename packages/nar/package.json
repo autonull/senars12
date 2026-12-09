@@ -1,7 +1,6 @@
 {
   "name": "@senars/nar",
   "version": "0.0.0",
-  "private": true,
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
@@ -28,6 +27,7 @@
     "@senars/log": "workspace:*",
     "@senars/memory": "workspace:*",
     "@senars/nl": "workspace:*",
+    "@senars/oracles": "workspace:*",
     "@senars/ports": "workspace:*",
     "@senars/proposal": "workspace:*",
     "@senars/reflex": "workspace:*",

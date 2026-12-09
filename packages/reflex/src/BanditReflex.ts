@@ -6,7 +6,7 @@ import {
   QTable,
   visitConfidence,
 } from '@senars/util/bandit';
-import { SATURATION_COUNT } from '@senars/constants';
+import { SATURATION_COUNT } from '@senars/util/constants';
 import { type ActionProposal, byExpectedValue, type LearningEvent } from './Reflex';
 
 export type { QEntry } from '@senars/util/bandit';

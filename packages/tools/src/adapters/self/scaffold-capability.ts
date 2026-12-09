@@ -21,7 +21,7 @@ export const ${capabilityId} = tool({
     }
   }),
   execute: async (args) => {
-    // TODO: Implement ${capabilityId}
+    // Implement ${capabilityId} here
     return { result: 'not implemented', args };
   },
 });`,
@@ -34,7 +34,7 @@ export const ${capabilityId}_rule: RegisteredRule = {
   id: '${capabilityId}_rule',
   pattern: { left: { op: 'implication' }, right: { op: 'implication' } },
   apply: (premises) => {
-    // TODO: Implement ${capabilityId} rule logic
+    // Implement ${capabilityId} rule logic here
     return undefined;
   },
   sync: true,

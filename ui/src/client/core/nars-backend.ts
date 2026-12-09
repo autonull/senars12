@@ -16,7 +16,7 @@
  */
 
 import type { GraphNodeData } from '@senars/core';
-import { VERIFIER_TRUTH_TABLE } from '@senars/core/verify-derivation';
+import { VERIFIER_TRUTH_TABLE } from '@senars/verification/verify-derivation';
 import { awaitControl } from './control-channel';
 import type {
   BackendCaps,

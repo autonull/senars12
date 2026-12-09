@@ -1,6 +1,6 @@
 /**
  * Hello World — 30-minute SeNARS quickstart.
- * Run: `pnpm tsx examples/hello-world.ts`
+ * Run: `pnpm examples:check` (all examples) or `pnpm exec tsx --tsconfig tsconfig.root.json examples/hello-world.ts`
  *
  * This demonstrates the minimal pipeline: natural language → PerceptionGate → NAL → answer.
  */

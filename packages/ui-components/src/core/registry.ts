@@ -394,32 +394,68 @@ export default function transformer(file, api) {
   }
 
   generateSchematics(): SchematicFiles {
+    const component = this.getAllComponents()[0];
+    const name = component?.name ?? 'MyComponent';
+    const tag = name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
     return {
-      component: `// Component Schematic Generator
-export function generateComponent(spec: ComponentSpec): string {
-  // TODO: Implement
-  return '';
-}`,
-      test: `// Test Schematic Generator
-export function generateTest(component: Component): string {
-  // TODO: Implement
-  return '';
-}`,
-      story: `// Story Schematic Generator
-export function generateStory(component: Component): string {
-  // TODO: Implement
-  return '';
-}`,
-      codemod: `// Codemod Schematic Generator
-export function generateCodemod(from: Component, to: Component): string {
-  // TODO: Implement
-  return '';
-}`,
-      docs: `// Docs Schematic Generator
-export function generateDocs(component: Component): string {
-  // TODO: Implement
-  return '';
-}`,
+      component: `import { LitElement, html } from 'lit';
+import { customElement } from 'lit/decorators.js';
+
+@customElement('${tag}')
+export class ${name}Element extends LitElement {
+  override render() {
+    return html\`<slot></slot>\`;
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    '${tag}': ${name}Element;
+  }
+}
+`,
+      test: `import { describe, expect, it } from 'vitest';
+
+describe('${name}', () => {
+  it('renders its slot content', async () => {
+    const el = document.createElement('${tag}');
+    el.textContent = 'hello';
+    document.body.append(el);
+    await el.updateComplete;
+    expect(el.shadowRoot?.textContent).toContain('hello');
+  });
+});
+`,
+      story: `import type { Meta, StoryObj } from '@storybook/web-components';
+
+export default { title: 'Components/${name}', tags: ['${tag}'] } as Meta;
+
+export const Default: StoryObj = {
+  render: () => '<${tag}>${name}</${tag}>',
+};
+`,
+      codemod: `// Codemod: rename legacy ${name} usages to ${tag}
+export default function transformer(file, api) {
+  const j = api.jscodeshift;
+  return j(file.source)
+    .find(j.JSXElement, { openingElement: { name: { name: '${name}' } } })
+    .replaceWith((path) => {
+      path.node.openingElement.name.name = '${tag}';
+      return path.node;
+    })
+    .toSource();
+}
+`,
+      docs: `# ${name}
+
+\`${tag}\` — generated from the component registry (\`generateSchematics\`).
+
+## Usage
+
+\`\`\`html
+<${tag}>${name}</${tag}>
+\`\`\`
+`,
     };
   }
 

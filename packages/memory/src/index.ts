@@ -56,6 +56,7 @@ export { type KnownLinkLayer, LINK_LAYER } from './links/types';
 export {
   createMemoryIndex,
   type IndexStats,
+  InMemoryIndex,
   type MemoryIndex as MemoryIndexBackend,
 } from './MemoryIndex';
 export { MemoryService } from './MemoryService';

@@ -1,10 +1,10 @@
-import type { ZodSchema, ZodTypeAny } from 'zod';
+import type { ZodTypeAny } from 'zod';
 import type { CapabilitySet } from './types.js';
 
 export interface Capability<TCfg = unknown, TApi = unknown> {
   readonly name: string;
   readonly version: string;
-  readonly configSchema: ZodSchema<TCfg>;
+  readonly configSchema: ZodTypeAny;
   readonly defaultConfig: TCfg;
   readonly api: TApi;
   readonly defaultImpl: CapabilityImpl<TCfg, TApi>;
@@ -27,7 +27,7 @@ export interface CapabilityApiMap {
 export function createCapability<TCfg, TApi>(config: {
   name: string;
   version: string;
-  configSchema: ZodSchema<TCfg>;
+  configSchema: ZodTypeAny;
   defaultConfig: TCfg;
   api: TApi;
   defaultImpl: CapabilityImpl<TCfg, TApi>;

@@ -29,5 +29,18 @@ then). Vite stays app-only. `@senars/bin` joins the publishable set
 ### Negative
 - `tsc` emit over 18 packages is slower than bundlers; accepted —
   correctness of the subpath surface outranks build speed here
+## Amendment (2026-12-09, TODO16 P2 execution)
+The publishable set is the **dependency closure** of the declared roots:
+several roots depend on then-private packages (`@senars/admit` ->
+governance/proposal/rlfp/rules/verification, `@senars/config` ->
+autonomy/bag, ...), and a tarball whose dependencies cannot be
+installed is not publishable. `scripts/lib/publishable.ts` therefore
+declares 79 packages (19 roots + 24 closure members, `private`
+dropped); membership stays closed under dependencies by construction.
+Workspace-internal resolution remains source-form; the dist exports
+form is generated only in the publish staging area
+(`scripts/build-publish.ts`) and verified by the scratch-consumer
+matrix (`scripts/consumer-matrix.ts`). `@senars/ui` stages client
+`src` plus the tsup-built server entry (`ui` `build:server`).
 ## References
 - TODO16 §1.2, P2; `scripts/lib/publishable.ts`; `scripts/verify-exports.ts`

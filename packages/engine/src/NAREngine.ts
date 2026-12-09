@@ -7,7 +7,7 @@ import { errMsg } from '@senars/util/error';
 import { createLogger } from '@senars/util/logger';
 import { MAPPED_NAR_EVENTS, narEventToCognitive } from '@senars/events/bridge';
 import { filterByTerm } from '@senars/memory/term-filter';
-import { NAR } from '@senars/nar/nar/core';
+import { NAR } from '@senars/nar/core';
 import { dispatchNarseseIntent } from '@senars/nl/narsese-intent';
 import { DEFAULT_CONFIG } from '@senars/types/index';
 import { BaseEngine } from './BaseEngine';

@@ -11,7 +11,7 @@
  */
 
 import type { ChatMessage, CognitiveEvent } from '@senars/core';
-import { taskTypeForPunctuation } from '@senars/core/schemas';
+import { taskTypeForPunctuation } from '@senars/schemas/index';
 import { linkMeta } from '../utils/link-catalog';
 import { DEFAULT_COMPOSER_MODE, decomposeForMode, isComposerMode } from './composer-modes';
 import { isFaithfulDecomposition } from './input-decomposition';

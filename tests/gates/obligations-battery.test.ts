@@ -155,18 +155,17 @@ describe('Obligation Battery Gate — 14 Falsification Tests', () => {
   });
 
   // Obligation 4: Contradiction resilience
-  it.skip('Obligation 4: Contradiction resilience — system detects and reports contradictions without crashing - TermFactory API needs fix', () => {
+  it('Obligation 4: Contradiction resilience — system detects and reports contradictions without crashing', () => {
     // Test that contradictory beliefs are detected and handled
-    const factory = TermFactory.getInstance();
-    const termA = factory.constant('A');
-    const termB = factory.constant('B');
+    // Kernel terms via the interner (TermFactory singleton API is gone).
+    const inhAB = termInterner.inheritance(termInterner.constant('A'), termInterner.constant('B'));
+    const negInhAB = termInterner.negation(inhAB);
 
-    const inhAB = factory.inheritance(termA, termB);
-    const negInhAB = factory.negation(inhAB);
-
-    // Both can coexist with policy 'coexist'
+    // Both coexist as distinct interned terms; neither crashes the store.
     expect(inhAB).toBeDefined();
     expect(negInhAB).toBeDefined();
+    expect(negInhAB).not.toBe(inhAB);
+    expect(termInterner.inheritance(termInterner.constant('A'), termInterner.constant('B'))).toBe(inhAB);
   });
 
   // Obligation 5: Derivation replay
@@ -179,14 +178,26 @@ describe('Obligation Battery Gate — 14 Falsification Tests', () => {
   });
 
   // Obligation 6: Scheduler fairness
-  it.skip('Obligation 6: Scheduler fairness — no task kind starved beyond window - loop events need verification', async () => {
-    // Verify that all task kinds get scheduled within a window
-    const { events } = await runLoop(123, 10);
-    const taskKinds = new Set(
-      events.filter((e) => e.type === 'TaskAdmitted').map((e) => (e.payload as any).kind)
-    );
-    // At minimum, belief tasks should be admitted
-    expect(taskKinds.size).toBeGreaterThan(0);
+  it('Obligation 6: Scheduler fairness — no task kind starved beyond window', async () => {
+    // Drive the economy scheduler directly (loop events carry no
+    // TaskAdmitted kind): equal tasks across three bag kinds, 60 picks.
+    const { addTask, createEconomyState, getPickHistory, schedule } = await import('@senars/economy');
+    const core = createEnvCore({ seed: 123, initialTime: 0 as never });
+    let state = createEconomyState();
+    for (const kind of ['belief', 'goal', 'faculty'] as const) {
+      for (let i = 0; i < 3; i++) {
+        state = addTask(state, {
+          ...makeTask(`${kind}-${i}`, `${kind}${i}`, 0),
+          kind,
+        } as never);
+      }
+    }
+    for (let i = 0; i < 60; i++) state = schedule(state, core.rng, core.clock).newState;
+
+    const pickedKinds = new Set(getPickHistory(state).map((pick) => pick.kind));
+    expect(pickedKinds).toContain('belief');
+    expect(pickedKinds).toContain('goal');
+    expect(pickedKinds).toContain('faculty');
   });
 
   // Obligation 7: Sabotage fails

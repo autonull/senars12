@@ -25,6 +25,7 @@
     "@senars/kernel": "workspace:*",
     "@senars/learning": "workspace:*",
     "@senars/mining": "workspace:*",
+    "@senars/rl": "workspace:*",
     "@senars/terms": "workspace:*",
     "@senars/types": "workspace:*",
     "@senars/util": "workspace:*"

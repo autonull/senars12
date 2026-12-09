@@ -1,12 +1,13 @@
 /**
  * Custom head — extend the Judgment Manifold with your own rubric.
- * Run: `pnpm tsx examples/custom-head.ts`
+ * Run: `pnpm examples:check` (all examples) or `pnpm exec tsx --tsconfig tsconfig.root.json examples/custom-head.ts`
  */
 
-import { EmbeddingCache } from '../nar/src/lm/system-one/embedding-cache.js';
-import { createHead, HEAD_SPECS } from '../nar/src/lm/system-one/head-specs.js';
-import { createManifold } from '../nar/src/lm/system-one/manifold.js';
-import type { JudgmentHead, JudgmentQuery } from '../nar/src/lm/system-one/types.js';
+import { EmbeddingCache } from '@senars/lm/system-one/embedding-cache';
+import { HEAD_SPECS } from '@senars/lm/system-one/head-ontology';
+import { createHead } from '@senars/lm/system-one/head-specs';
+import { createManifold } from '@senars/lm/system-one/manifold';
+import type { JudgmentHead, JudgmentQuery } from '@senars/lm/system-one/types';
 
 const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000 });
 await cache.warmup(['hello world']);

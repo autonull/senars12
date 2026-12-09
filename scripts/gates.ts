@@ -33,7 +33,11 @@ if (missing.length > 0) {
 }
 
 const ci = readFileSync(join(ROOT, '.github/workflows/ci.yml'), 'utf8');
-const absent = gates.map((gate) => gate.name).filter((name) => !ci.includes(name));
+// TODO16 P1: CI runs exactly `pnpm verify`, which executes ACTIVE_GATES —
+// delegation to verify counts as coverage for every registered gate.
+const absent = ci.includes('pnpm verify')
+  ? []
+  : gates.map((gate) => gate.name).filter((name) => !ci.includes(name));
 if (absent.length > 0) {
   console.error(`gates: not run by ci.yml — ${absent.join(', ')}`);
   process.exit(1);

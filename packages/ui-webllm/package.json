@@ -24,7 +24,7 @@
   "dependencies": {
     "@ai-sdk/provider": "catalog:",
     "@mlc-ai/web-llm": "catalog:",
-    "senars": "workspace:*"
+    "@senars/util": "workspace:*"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",

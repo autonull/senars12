@@ -8,7 +8,7 @@
 
 import { css, html } from 'lit';
 import { customElement } from 'lit/decorators.js';
-import { Capability } from '../../core/capabilities';
+import type { Capability } from '../../core/capabilities';
 import { eventBus } from '../../core/events';
 import { overlayManager } from '../../core/overlay-manager';
 import { defineSurface, SurfaceComponent } from '../../core/surface';

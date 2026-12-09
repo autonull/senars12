@@ -1,9 +1,9 @@
 import { PriorityBag } from '@senars/bag';
-import { META_FOCUS_DEFAULTS } from '@senars/constants';
 import { SenarsError } from '@senars/errors/senars-error';
 import type { SafeSelfAction } from '@senars/game/Game';
 import type { SelfMetaGameImpl } from '@senars/game/impls/SelfMetaGame';
 import { atom } from '@senars/terms';
+import { META_FOCUS_DEFAULTS } from '@senars/util/constants';
 import { Focus, type FocusOptions, type FocusStepReport } from './Focus';
 import { focusTask } from './task';
 

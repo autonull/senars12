@@ -1,9 +1,5 @@
 import type { Bag, BagItem } from '@senars/bag';
 import { createBag } from '@senars/bag';
-import { type Clock, systemClock } from '@senars/util/clock';
-import { getOrInsert } from '@senars/util/collections';
-import { clamp01 } from '@senars/util/numeric';
-import { FOCUS_DEFAULTS } from '@senars/constants';
 import type { Game } from '@senars/game/Game';
 import type { GateRegistry } from '@senars/governance/gates/GateRegistry';
 import type { NALDerivation } from '@senars/reflex/negotiation-types';
@@ -18,8 +14,12 @@ import {
   isOperation,
   operationNameOf,
 } from '@senars/terms/index';
-import type { RandomSource } from '@senars/util/primitives';
 import type { TermTruth } from '@senars/terms/truth';
+import { type Clock, systemClock } from '@senars/util/clock';
+import { getOrInsert } from '@senars/util/collections';
+import { FOCUS_DEFAULTS } from '@senars/util/constants';
+import { clamp01 } from '@senars/util/numeric';
+import type { RandomSource } from '@senars/util/primitives';
 import { type FocusConcept, type FocusTask, perceptionTasks } from './task';
 
 export type { FocusConcept, FocusTask } from './task';

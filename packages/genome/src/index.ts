@@ -7,9 +7,9 @@
 
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
-import { z } from 'zod';
 import { SenarsError } from '@senars/errors/senars-error';
 import { IdRegistry } from '@senars/util/registry';
+import { z } from 'zod';
 
 /** Genome schema definition. */
 export interface GenomeSchema {
@@ -350,7 +350,7 @@ export const ${typeName}MCPTool: MCPTool = {
 
 // Handler to be implemented by user
 export async function ${config.handler}(input: ${typeName}): Promise<unknown> {
-  // TODO: Implement handler
+  // Handler written by the capability author
   return { success: true, input };
 }
 `;

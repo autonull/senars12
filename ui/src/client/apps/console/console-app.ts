@@ -5,7 +5,7 @@
  * and low-level inspection.
  */
 
-import { type DerivationRecord, mintCognitiveEvent } from '@senars/core/schemas';
+import { type DerivationRecord, mintCognitiveEvent } from '@senars/schemas/index';
 import { css, html, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { FILTER_FACETS } from '../../core/filter-facets';

@@ -9,19 +9,19 @@ import type { Clock } from '@senars/kernel/env';
 import { createDefaultClock } from '@senars/kernel/env';
 import {
   type ConstantTerm,
-  Term,
+  type Term,
   TermOp,
   termInterner,
   type VariableTerm,
 } from '@senars/terms/kernel-terms/intern';
 import {
   type Atom,
-  Clause,
+  type Clause,
   type CNFFormula,
   type Formula,
   freeVariables,
   isAtom,
-  Literal,
+  type Literal,
   type Model,
 } from './ast';
 import { toCNF } from './cnf';

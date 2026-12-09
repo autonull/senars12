@@ -3,7 +3,7 @@
  */
 
 import { clamp01 } from '@senars/util/numeric';
-import { v4 as uuidv4 } from 'uuid';
+import { makeId } from '@senars/util/id';
 import type { z } from 'zod';
 import type { Term } from '@senars/terms/kernel-terms';
 import type { Truth } from '@senars/kernel/truth';
@@ -78,7 +78,7 @@ export interface CreateCandidateOptions {
 /** Create a new candidate. */
 export function createCandidate(options: CreateCandidateOptions): Candidate {
   return {
-    id: uuidv4(),
+    id: makeId(),
     term: termRef(options.term),
     truth: truthRef(options.truth),
     kind: options.kind,
@@ -157,7 +157,7 @@ export interface CreateJudgmentOptions {
 /** Create a new judgment. */
 export function createJudgment(options: CreateJudgmentOptions): Judgment {
   return {
-    id: uuidv4(),
+    id: makeId(),
     candidateId: options.candidateId,
     score: clamp01(options.score),
     confidence: clamp01(options.confidence),
@@ -204,7 +204,7 @@ export function createConsequenceReport(
   options: CreateConsequenceReportOptions
 ): ConsequenceReport {
   return {
-    id: uuidv4(),
+    id: makeId(),
     actionId: options.actionId,
     predicted: options.predicted,
     observed: options.observed,
@@ -247,7 +247,7 @@ export function createConflict(options: CreateConflictOptions): Conflict {
       reason: `${options.type} resolution`,
     }));
   return {
-    id: uuidv4(),
+    id: makeId(),
     candidateIds: options.candidateIds,
     type: options.type,
     severity: clamp01(options.severity),
@@ -311,7 +311,7 @@ export interface CreateDiagnosticOptions {
 /** Create a new diagnostic. */
 export function createDiagnostic(options: CreateDiagnosticOptions): Diagnostic {
   return {
-    id: uuidv4(),
+    id: makeId(),
     type: options.type,
     severity: options.severity,
     description: options.description,
@@ -371,7 +371,7 @@ export interface CreateRepairRequestOptions {
 /** Create a new repair request. */
 export function createRepairRequest(options: CreateRepairRequestOptions): RepairRequest {
   return {
-    id: uuidv4(),
+    id: makeId(),
     diagnosticId: options.diagnosticId,
     strategy: options.strategy,
     targetId: options.targetId,
@@ -465,7 +465,7 @@ export interface CreateVerdictOptions {
 /** Create a new verdict. */
 export function createVerdict(options: CreateVerdictOptions): Verdict {
   return {
-    id: uuidv4(),
+    id: makeId(),
     candidateId: options.candidateId,
     value: options.value,
     confidence: clamp01(options.confidence),
@@ -529,7 +529,7 @@ export interface CreateOutcomeOptions {
 export function createOutcome(options: CreateOutcomeOptions): Outcome {
   const surprise = Math.abs(options.utility - options.expectedUtility);
   return {
-    id: uuidv4(),
+    id: makeId(),
     candidateId: options.candidateId,
     success: options.success,
     utility: options.utility,
@@ -559,7 +559,7 @@ export interface CreateLessonOptions {
 export function createLesson(options: CreateLessonOptions): Lesson {
   const nowTs = now();
   return {
-    id: uuidv4(),
+    id: makeId(),
     outcomeId: options.outcomeId,
     type: options.type,
     content: options.content,
@@ -605,7 +605,7 @@ export interface CreateWorkItemOptions {
 /** Create a new work item. */
 export function createWorkItem(options: CreateWorkItemOptions): WorkItem {
   return {
-    id: uuidv4(),
+    id: makeId(),
     type: options.type,
     candidateId: options.candidateId,
     priority: options.priority ?? 0.5,

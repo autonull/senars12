@@ -11,12 +11,6 @@
  * - episodic: log replay and link/revision/archive projections
  */
 
-import type { Episode, EpisodeType } from '@senars/types/episodic-memory';
-import { EPISODE_TYPES } from '@senars/types/episodic-memory';
-import type { BeliefTruth } from '@senars/terms/truth';
-import { BoundedRing, getOrInsert } from '@senars/util/collections';
-import { nextInt, type RandomSource } from '@senars/util/random';
-import { LINK, PRESSURE } from '@senars/constants';
 import { NullAttentionModel } from '@senars/strategies/attention/NullAttentionModel';
 import type { AttentionModel } from '@senars/strategies/types';
 import {
@@ -29,13 +23,19 @@ import {
   termKey,
 } from '@senars/terms';
 import { atom } from '@senars/terms/impls/factory';
+import type { BeliefTruth } from '@senars/terms/truth';
 import type { Budget, Task } from '@senars/types';
 import { NEUTRAL_BUDGET } from '@senars/types';
+import type { Episode, EpisodeType } from '@senars/types/episodic-memory';
+import { EPISODE_TYPES } from '@senars/types/episodic-memory';
+import { BoundedRing, getOrInsert } from '@senars/util/collections';
+import { LINK, PRESSURE } from '@senars/util/constants';
+import { nextInt, type RandomSource } from '@senars/util/random';
 import { AssociativeRegistry, GraphMemory } from '../associative';
 import type { ConceptGraph } from '../ConceptGraph';
 import {
   type Concept,
-  ConceptConfig,
+  type ConceptConfig,
   type ConceptMergeResult,
   type ConceptTaskType,
   type TaskData,

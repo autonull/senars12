@@ -9,8 +9,8 @@
 
 import type { CognitiveEvent, GraphNodeData } from '@senars/core';
 import { isNarsese } from '@senars/core';
-import type { CognitiveEventOf } from '@senars/core/schemas';
-import { TASK_PUNCTUATION } from '@senars/core/schemas';
+import type { CognitiveEventOf } from '@senars/schemas/index';
+import { TASK_PUNCTUATION } from '@senars/schemas/index';
 import type { TermEdge } from '@senars/terms';
 import { parseTermToEdges, termParser } from '@senars/terms';
 import { asBeliefTruth } from '@senars/terms/truth';

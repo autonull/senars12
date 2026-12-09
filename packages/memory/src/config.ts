@@ -4,7 +4,7 @@
  */
 
 import type { ResolvedBagSlot } from '@senars/bag/registration';
-import { LINK } from '@senars/constants';
+import { LINK } from '@senars/util/constants';
 import type { EmbeddingGenerator } from './embedding';
 import type { ForgettingPolicy } from './lifecycle';
 import type { LinkForgetPolicy } from './links/types';

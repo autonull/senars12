@@ -6,7 +6,7 @@
  */
 
 import { clamp01 } from '@senars/util/numeric';
-import { Confidence, Frequency, type TruthLike, type TruthValue } from '@senars/kernel/types';
+import type { Confidence, Frequency, TruthLike, TruthValue } from '@senars/kernel/types';
 import type { Logic } from './port';
 
 /** Fuzzy truth value extends standard truth with membership degree. */

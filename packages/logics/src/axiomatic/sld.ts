@@ -18,7 +18,7 @@ import {
   type Atom,
   type Clause,
   clause,
-  Formula,
+  type Formula,
   freeVariables,
   isAtom,
   type Literal,

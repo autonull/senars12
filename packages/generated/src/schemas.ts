@@ -166,7 +166,9 @@ export const ARTIFACT_KINDS = [
   "kernel-gates",
   "capability-registry",
   "risk-thresholds",
-  "mission-overlay"
+  "mission-overlay",
+  "head",
+  "doc"
 ] as const;
 export type ARTIFACT_KIND = (typeof ARTIFACT_KINDS)[number];
 
@@ -178,7 +180,8 @@ export const ARTIFACT_PROTECTED_KINDS = [
   "autonomy-mode",
   "kernel-gates",
   "capability-registry",
-  "risk-thresholds"
+  "risk-thresholds",
+  "doc"
 ] as const;
 export type ARTIFACT_PROTECTED_KIND = (typeof ARTIFACT_PROTECTED_KINDS)[number];
 
@@ -428,7 +431,9 @@ export const ARTIFACT_STANDING_MODES = {
   "kernel-gates": "separate",
   "capability-registry": "separate",
   "risk-thresholds": "separate",
-  "mission-overlay": "separate"
+  "mission-overlay": "separate",
+  "head": "separate",
+  "doc": "separate"
 } as const;
 
 export const CHECKER_MANIFESTS = [{"surface":"kernel","checkerId":"external-runner","checkerPaths":[".github/workflows/ci.yml"],"allowedImports":[],"gradedPaths":["packages/kernel/"],"vectorSetDigest":""},{"surface":"logic-verifier","checkerId":"verifier-truth-table","checkerPaths":["src/rules/verifier-truth-table.ts"],"allowedImports":["packages/util/","packages/kernel/src/truth-constants","packages/terms/"],"gradedPaths":["src/logics/"],"vectorSetDigest":""},{"surface":"heads","checkerId":"fit-j","checkerPaths":["docs/fit-j/eval-set.jsonl"],"allowedImports":[],"gradedPaths":["src/lm/system-one/head-training.ts","src/lm/system-one/train.ts"],"vectorSetDigest":"94445617cdfa3f45b97d03ca85c5077b071f9b372a2b9cc24c7475fa77596a6b"},{"surface":"standing","checkerId":"standing-law-tests","checkerPaths":["tests/unit/admit/standing.test.ts"],"allowedImports":["packages/admit/src/standing","packages/kernel/","packages/admit/src/repertoire","packages/schemas/","packages/terms/"],"gradedPaths":[],"vectorSetDigest":""}] as const;
@@ -1398,7 +1403,8 @@ export const MUTATION_CLASSES = {
     "queuePolicy": "drop-oldest",
     "maxEffectAttempts": 3,
     "pendingTtlMs": 3600000,
-    "standingPolicy": "outcome-evidence-v1"
+    "standingPolicy": "outcome-evidence-v1",
+    "policyDsl": "policy/standing-floor-v1"
   },
   "head": {
     "allowedPorts": [
@@ -1426,7 +1432,8 @@ export const MUTATION_CLASSES = {
     "queuePolicy": "refuse-newest",
     "maxEffectAttempts": 3,
     "pendingTtlMs": 86400000,
-    "standingPolicy": "outcome-evidence-v1"
+    "standingPolicy": "outcome-evidence-v1",
+    "policyDsl": "policy/standing-floor-v1"
   },
   "rule": {
     "allowedPorts": [
@@ -1585,7 +1592,8 @@ export const MUTATION_CLASSES = {
     ],
     "queuePolicy": "refuse-newest",
     "maxEffectAttempts": 1,
-    "pendingTtlMs": 604800000
+    "pendingTtlMs": 604800000,
+    "policyDsl": "policy/standing-floor-v1"
   },
   "kernel": {
     "allowedPorts": [

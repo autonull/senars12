@@ -1,7 +1,6 @@
 {
   "name": "@senars/memory",
   "version": "0.0.0",
-  "private": true,
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
@@ -13,12 +12,17 @@
     "check": "tsc --noEmit"
   },
   "dependencies": {
+    "@browser-ai/transformers-js": "3.0.5",
     "@senars/bag": "workspace:*",
+    "@senars/codec": "workspace:*",
     "@senars/config": "workspace:*",
+    "@senars/engine": "workspace:*",
     "@senars/errors": "workspace:*",
     "@senars/log": "workspace:*",
     "@senars/schemas": "workspace:*",
+    "@senars/state": "workspace:*",
     "@senars/strategies": "workspace:*",
+    "@senars/task": "workspace:*",
     "@senars/terms": "workspace:*",
     "@senars/types": "workspace:*",
     "@senars/util": "workspace:*"

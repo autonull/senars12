@@ -96,7 +96,6 @@ function generateExample(component: Component, variant?: string): string {
 
 function generateCodemod(from: Component, to: Component): string {
   return `// Codemod: ${from.name} -> ${to.name}
-// TODO: Implement automated codemod generation
 export default function transformer(file, api) {
   const j = api.jscodeshift;
   return j(file.source)

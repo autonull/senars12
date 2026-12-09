@@ -19,9 +19,9 @@ import type { CognitiveDispatcher, JudgmentManifold } from '@senars/lm/system-on
 import type { Memory } from '@senars/memory';
 import type { EpisodeConsolidator } from '@senars/memory/episode-consolidator';
 import type { ProofMettaProposer } from '@senars/meta/index';
-import type { NARConfig } from '@senars/nar/nar/config';
-import type { NARExecution } from '@senars/nar-execution';
-import type { NARIO } from '@senars/nar-io';
+import type { NARConfig } from '@senars/nar/config';
+import type { NARExecution } from '@senars/nar/nar-execution';
+import type { NARIO } from '@senars/nar/nar-io';
 import type { QueryAPI } from '@senars/query/api';
 import type { RLFPLearner } from '@senars/rlfp';
 import type { RuleProcessor } from '@senars/rules/impls/processor';

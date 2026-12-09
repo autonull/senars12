@@ -1,7 +1,6 @@
 {
   "name": "@senars/lm",
   "version": "0.0.0",
-  "private": true,
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
@@ -13,6 +12,7 @@
     "check": "tsc --noEmit"
   },
   "dependencies": {
+    "@ai-sdk/openai-compatible": "3.0.99",
     "@senars/bag": "workspace:*",
     "@senars/budget": "workspace:*",
     "@senars/capability": "workspace:*",
@@ -34,6 +34,7 @@
     "@senars/terms": "workspace:*",
     "@senars/types": "workspace:*",
     "@senars/util": "workspace:*",
+    "node-llama-cpp": "3.22.4",
     "zod": "^4.6.7"
   }
 }

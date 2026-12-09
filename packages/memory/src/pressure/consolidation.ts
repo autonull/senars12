@@ -1,5 +1,5 @@
 import { shareOf, sortBy } from '@senars/util/collections';
-import { PRESSURE } from '@senars/constants';
+import { PRESSURE } from '@senars/util/constants';
 import type { Concept } from '../concept';
 import type { ConceptWriter, StatisticsView } from '../ports/index';
 

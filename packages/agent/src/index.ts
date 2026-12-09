@@ -75,37 +75,36 @@ export { createSelfMetaGame, createTetrisGame, TetrisGame } from '@senars/game/i
 // Re-export shared types from main index to avoid duplication
 export type {
   AtomicTerm,
-  CognitiveEvent,
   CompoundTerm,
-  Connection,
-  ConnectionConfig,
   CoreConfig,
-  deserializeStamp,
   Hash,
-  NARConfig,
-  NAREventMap,
-  NarEventBus,
-  observeStampId,
-  RLFPConfig,
-  SerializedStamp,
   Source,
   Stamp,
-  serializeStamp,
   Task,
   Term,
   TermSymbol,
   TruthType,
-} from '@senars/index';
+} from '@senars/types/core';
+export type { CognitiveEvent } from '@senars/schemas/cognitive-events';
+export type { Connection, ConnectionConfig } from '@senars/types/transport';
+export type { NARConfig, RLFPConfig } from '@senars/nar/config';
+export type { NAREventMap, NarEventBus } from '@senars/types/events';
+export type {
+  deserializeStamp,
+  observeStampId,
+  SerializedStamp,
+  serializeStamp,
+} from '@senars/terms/index';
 export {
   createBotNAR,
   createMinimalNAR,
   createNAR,
   createTestNAR,
-  isTruthEqual,
-  NAR,
-  readPersistedBoundary,
-  Truth,
-} from '@senars/index';
+} from '@senars/nar/nar-presets';
+export { NAR } from '@senars/nar/core';
+export { isTruthEqual } from '@senars/terms/index';
+export { readPersistedBoundary } from '@senars/state/persisted';
+export { Truth } from '@senars/kernel/truth';
 export { AIKRProcessor, SchedulerAdapter, SchemaInductor } from '@senars/learning/index';
 export { createMockLMService } from '@senars/lm/lm-service';
 export { createEmbeddingCache, EmbeddingCache } from '@senars/lm/system-one/index';
@@ -128,7 +127,7 @@ export {
 } from '@senars/memory/index';
 export { ProposalBag } from '@senars/meta/index';
 export { withinWorkspace } from '@senars/motor/workspace';
-export { NARExecution } from '@senars/nar-execution';
+export { NARExecution } from '@senars/nar/nar-execution';
 export { type PerceivedInterpretation, validateInterpretation } from '@senars/nl/formalizer';
 export { askSafely, DECISION_ASK_TIMEOUT_MS } from '@senars/ports/decision';
 export type { CycleStageEvent, ProposalQueueLimits, StageOverlap } from '@senars/proposal/index';

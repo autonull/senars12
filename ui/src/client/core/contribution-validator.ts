@@ -4,7 +4,7 @@
  * A bad contribution fails loud at registration time.
  */
 
-import { CAPABILITY_IDS, Capability } from './capabilities';
+import { CAPABILITY_IDS, type Capability } from './capabilities';
 import { type Command, registeredCommands } from './commands';
 import { isRegisteredLayoutId } from './layout-ids';
 import { type OverlayDescriptor, overlays } from './overlay-registry';

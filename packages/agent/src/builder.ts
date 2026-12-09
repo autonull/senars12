@@ -25,8 +25,8 @@ import { resolveProfile } from './profiles';
 export type { CapabilityTier, NARProfileName, NARProfileSpec } from './profiles';
 export { NAR_PROFILES, resolveProfile } from './profiles';
 
-import type { NARConfig } from '@senars/nar/nar/config';
-import { NAR } from '@senars/nar/nar/core';
+import type { NARConfig } from '@senars/nar/config';
+import { NAR } from '@senars/nar/core';
 import type { CreateAgentConfig } from './config';
 
 export interface CapabilitySpec {

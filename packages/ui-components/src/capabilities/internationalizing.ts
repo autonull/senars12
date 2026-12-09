@@ -28,7 +28,7 @@ export const InternationalizingCapability = createCapability<I18nConfig, I18nApi
   configSchema: z.object({
     locale: z.string().default('en'),
     fallbackLocale: z.string().default('en'),
-    messages: z.record(z.record(z.string())).default({}),
+    messages: z.record(z.string(), z.record(z.string(), z.string())).default({}),
     pluralization: z.function().optional(),
   }),
   defaultConfig: {
@@ -39,7 +39,9 @@ export const InternationalizingCapability = createCapability<I18nConfig, I18nApi
   api: {} as I18nApi,
   defaultImpl: (config, emit) => {
     const localeSignal = createSignal(config.locale);
-    const directionSignal = createSignal(rtlLocales.has(config.locale) ? 'rtl' : 'ltr');
+    const directionSignal = createSignal<'ltr' | 'rtl'>(
+      rtlLocales.has(config.locale) ? 'rtl' : 'ltr'
+    );
     const messages = new Map<string, Record<string, string>>();
 
     for (const [locale, msgs] of Object.entries(config.messages)) {

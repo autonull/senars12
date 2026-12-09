@@ -1,4 +1,4 @@
-import { html, LitElement } from 'lit';
+import { css, html, LitElement } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import {
   $cognitiveStreamEventCount,
@@ -150,7 +150,7 @@ export class CognitiveMonitor extends LitElement {
     `;
   }
 
-  static override styles = `
+  static override styles = css`
     :host {
       display: block;
       font-family: var(--font-mono, monospace);

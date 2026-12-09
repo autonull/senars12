@@ -6,14 +6,14 @@
  * results for consistency.
  */
 
-import type { Term } from '@senars/terms/kernel-terms/intern';
 import type { TruthValue } from '@senars/kernel/truth';
+import type { Term } from '@senars/terms/kernel-terms/intern';
 import {
   type CrossEngineVerification,
   ReferenceInterpreter,
   verifyCrossEngine,
 } from './interpreter';
-import { type DerivationRecord, DerivationStepRecord } from './record';
+import type { DerivationRecord, DerivationStepRecord } from './record';
 
 /** Engine interface for cross-engine verification. */
 export interface VerificationEngine {

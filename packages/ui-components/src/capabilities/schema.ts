@@ -35,7 +35,7 @@ export const SchemaCapability = createCapability<SchemaConfig, SchemaApi>({
     props: z.any(),
     state: z.any(),
     events: z.any(),
-    derived: z.record(z.function()).default({}),
+    derived: z.record(z.string(), z.function()).default({}),
   }),
   defaultConfig: { props: z.any(), state: z.any(), events: z.any(), derived: {} },
   api: {} as SchemaApi,

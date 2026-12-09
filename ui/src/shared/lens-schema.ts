@@ -3,7 +3,7 @@
  * (The local copy previously drifted; see core/src/lens-schema.ts.)
  */
 
-export type { BuiltinLens, LensSpec, ModulationSpec } from '@senars/core/lens-schema';
+export type { BuiltinLens, LensSpec, ModulationSpec } from '@senars/protocol/lens-schema';
 export {
   BUILTIN_LENS_IDS,
   builtinLensSpecs,
@@ -11,4 +11,4 @@ export {
   LensSpecSchema,
   lensSpecToJsonSchema,
   ModulationSchema,
-} from '@senars/core/lens-schema';
+} from '@senars/protocol/lens-schema';

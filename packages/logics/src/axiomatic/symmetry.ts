@@ -12,7 +12,7 @@ import {
   type VariableTerm,
 } from '@senars/terms/kernel-terms/intern';
 import {
-  Atom,
+  type Atom,
   type Formula,
   isAtom,
   isCompound,

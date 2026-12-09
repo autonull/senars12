@@ -1,7 +1,7 @@
 import {
   IncomingFromServer,
   type IncomingFromServer as IncomingMessage,
-} from '@senars/core/protocol';
+} from '@senars/protocol/index';
 import { getClientProtocolCatalog } from './protocol-defs';
 import { $connectionState, $lastSeqId, atom, setWsClient } from './store';
 import { registerAllSurfaces } from './surface-registration';

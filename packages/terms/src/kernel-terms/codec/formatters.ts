@@ -94,6 +94,17 @@ function getPrecedence(op: TermOp): number {
   return PRECEDENCE[op] ?? 0;
 }
 
+/**
+ * Format a compound-operator argument. The decoder is right-recursive and
+ * precedence-blind, so any compound argument is parenthesized — otherwise
+ * `sequential(product(A,B), C)` would encode as `A * B ; C` and reparse as
+ * `A * (B ; C)`. Atoms/variables never need parens.
+ */
+function formatArg(arg: Term, parentPrec: number): string {
+  const isCompound = arg.op !== TermOp.CONSTANT && arg.op !== TermOp.VARIABLE;
+  return formatTerm(arg, isCompound ? parentPrec + 1000 : parentPrec + 1);
+}
+
 /** Format a term as Narsese using precedence-based parentheses. */
 export function formatTerm(term: Term, parentPrec = 0): string {
   const opPrec = getPrecedence(term.op);
@@ -132,13 +143,13 @@ export function formatTerm(term: Term, parentPrec = 0): string {
         const op = getOperatorSymbol(term.op);
         const left = args![0]!;
         const right = args![1]!;
-        // Binary ops: left needs parens if its prec < op prec, right if <=
-        const leftStr = formatTerm(left, opPrec + 1);
-        const rightStr = formatTerm(right, opPrec + 1);
+        // Binary ops: compound args are parenthesized (see formatArg).
+        const leftStr = formatArg(left, opPrec);
+        const rightStr = formatArg(right, opPrec);
         result = `${leftStr} ${op} ${rightStr}`;
       } else if (NARY_OPS.has(term.op)) {
         const op = getOperatorSymbol(term.op);
-        const parts = args!.map((arg) => formatTerm(arg, opPrec + 1));
+        const parts = args!.map((arg) => formatArg(arg, opPrec));
         result = parts.join(` ${op} `);
       } else {
         // Should not reach here for valid terms

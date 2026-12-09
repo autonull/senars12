@@ -42,12 +42,14 @@
     "check": "pnpm typecheck && pnpm lint && pnpm test:unit"
   },
   "dependencies": {
+    "@hono/node-server": "2.1.11",
+    "@hono/zod-validator": "0.9.1",
+    "@preact/signals": "catalog:",
+    "@senars/ui-contract": "workspace:*",
+    "@tanstack/store": "catalog:",
     "hono": "catalog:",
     "ws": "catalog:",
-    "zod": "catalog:",
-    "@tanstack/store": "catalog:",
-    "@preact/signals": "catalog:",
-    "@senars/ui-contract": "workspace:*"
+    "zod": "catalog:"
   },
   "devDependencies": {
     "typescript": "catalog:",

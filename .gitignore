@@ -75,3 +75,4 @@ clean.sh
 
 # runtime/test snapshot artifacts
 data/snapshots/
+.publish-stage/

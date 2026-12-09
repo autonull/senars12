@@ -1,4 +1,3 @@
-import type { EventBus } from '@senars/events';
 import { BaseComponent } from '@senars/agent/Lifecycle';
 import {
   type AutonomyConfig,
@@ -12,8 +11,12 @@ import { CognitiveController, createDefaultRegistry } from '@senars/cognitive';
 import type { CognitiveParameters } from '@senars/config/cognitive-parameters';
 import { DEFAULT_COGNITIVE_PARAMETERS } from '@senars/config/cognitive-parameters';
 import type { ParameterLedger } from '@senars/config/parameter-ledger';
+import { cachePath } from '@senars/config/paths';
 import { createBootstrapTasks, DriveManager } from '@senars/drives';
+import { isRetryableError } from '@senars/errors';
+import { errMsg } from '@senars/errors/error';
 import { SenarsError } from '@senars/errors/senars-error';
+import type { EventBus } from '@senars/events';
 import { type GameAttachOptions, GameManager } from '@senars/facade/games';
 import {
   askNaturalLanguage,
@@ -37,27 +40,16 @@ import type { FocusBag } from '@senars/focus/FocusBag';
 import type { GameFocus, GameFocusOptions, ReflexBindable } from '@senars/focus/GameFocus';
 import type { ConversationGame } from '@senars/game/impls/ConversationGame';
 import type { SelfMetaGameImpl } from '@senars/game/impls/SelfMetaGame';
+import { createGateRegistry, type GateRegistry } from '@senars/governance/gates/GateRegistry';
+import {
+  createDefaultReasoningBudget,
+  type KernelBudgetGate,
+} from '@senars/governance/gates/KernelBudgetGate';
 import type { SelfMetaGameEvidence } from '@senars/governance/pipeline';
 import { GovernanceResolver } from '@senars/governance/pipeline';
 import { ControlBudgets } from '@senars/kernel/control-budgets';
 import { driveCycles } from '@senars/kernel/cycle-driver';
-import { createGateRegistry, type GateRegistry } from '@senars/governance/gates/GateRegistry';
 import { PUBLIC_SOURCE_TRUST, SHADOW_EVIDENCE_TRUST } from '@senars/kernel/stamp';
-import { VERIFIER_TRUTH_TABLE } from '@senars/rules/verifier-truth-table';
-import { createDefaultReasoningBudget, type KernelBudgetGate } from '@senars/governance/gates/KernelBudgetGate';
-import {
-  createDerivationTopicState,
-  createGateTopicState,
-  flushDerivationFires,
-  flushDerivationRecords,
-  flushGateEvents,
-  replayDerivationFires,
-  replayDerivationRecords,
-  replayGateEvents,
-  readGateEvents,
-  type DerivationTopicState,
-  type GateTopicState,
-} from '@senars/log/topics';
 import { SchemaInductor } from '@senars/learning/schema-induction';
 import type { LMService, SeNARSRegistry } from '@senars/lm';
 import { LMRules, ShadowValidator } from '@senars/lm';
@@ -70,18 +62,37 @@ import type { TraceGradeInput, TraceGradeResult } from '@senars/lm/system-one/tr
 import type { CognitiveDispatcher, JudgmentManifold } from '@senars/lm/system-one/types';
 import { LogStoreStatePersister } from '@senars/log/StatePersister';
 import type { LogStore } from '@senars/log/store';
+import {
+  createDerivationTopicState,
+  createGateTopicState,
+  type DerivationTopicState,
+  flushDerivationFires,
+  flushDerivationRecords,
+  flushGateEvents,
+  type GateTopicState,
+  readGateEvents,
+  replayDerivationFires,
+  replayDerivationRecords,
+  replayGateEvents,
+} from '@senars/log/topics';
 import type { Concept } from '@senars/memory';
 import { Memory } from '@senars/memory';
 import type { EmbeddingGenerator } from '@senars/memory/embedding';
 import type { EpisodeConsolidator } from '@senars/memory/episode-consolidator';
 import type { ProofMettaProposer } from '@senars/meta/index';
 import { MetricsCollector, updateCognitiveStateMetrics } from '@senars/metrics';
-import { NARExecution } from './nar-execution';
-import { NARIO } from './nar-io';
-import { NARLM } from './nar-lm';
 import type { ConflictExplanation, Explanation } from '@senars/nl/explanation';
-import type { Formalizer, PerceivedAdmission, PerceivedInterpretation } from '@senars/nl/formalizer';
+import type {
+  Formalizer,
+  PerceivedAdmission,
+  PerceivedInterpretation,
+} from '@senars/nl/formalizer';
 import type { NLContext } from '@senars/nl/understanding';
+import {
+  createStandardOracleRegistry,
+  ORACLE_OPERATIONS,
+  type OracleOperation,
+} from '@senars/oracles/oracle';
 import { PROPOSAL_LOG_CAPACITY } from '@senars/proposal/lifecycle';
 import { LMProposalProducer } from '@senars/proposal/lm-rule-producer';
 import { type Answer, QueryAPI, ReasoningTrace } from '@senars/query';
@@ -89,6 +100,7 @@ import type { Reflex } from '@senars/reflex/Reflex';
 import type { RLFPLearner } from '@senars/rlfp';
 import { loadBuiltinTable, RuleProcessor, type RuleTableStore } from '@senars/rules';
 import { ProofStreamRing } from '@senars/rules/impls/recorder';
+import { VERIFIER_TRUTH_TABLE } from '@senars/rules/verifier-truth-table';
 import type {
   CognitiveEvent,
   DerivationRecord,
@@ -100,11 +112,18 @@ import type {
 import { ReasoningAboutReasoning } from '@senars/self';
 import { createKernelRewind, type KernelRewind, type RewindReport } from '@senars/state/checkpoint';
 import { StreamReasoner } from '@senars/stream/reasoner';
-import { wireSystemOne } from './system-one-wiring';
 import { TaskManager } from '@senars/task';
 import { rehydrateTask } from '@senars/task/record';
 import type { Term } from '@senars/terms';
-import { fromNarsese, getSubject, termParser, Truth, type TruthType, termsEqual } from '@senars/terms';
+import {
+  fromNarsese,
+  getSubject,
+  Truth,
+  type TruthType,
+  termParser,
+  termsEqual,
+} from '@senars/terms';
+import type { BeliefTruth } from '@senars/terms/truth';
 import type { Tool, ToolResult } from '@senars/tools';
 import { discoverTools, ToolManager } from '@senars/tools';
 import {
@@ -114,17 +133,17 @@ import {
   type Task,
   type TaskType,
 } from '@senars/types';
-import type { RandomSource } from '@senars/util/primitives';
-import { BoundedRing } from '@senars/util/collections';
-import { errMsg } from '@senars/errors/error';
-import { cachePath } from '@senars/config/paths';
-import type { BeliefTruth } from '@senars/terms/truth';
 import type { Episode } from '@senars/types/episodic-memory';
-import { ambientRng } from '@senars/util/random';
+import { BoundedRing, selectTopN } from '@senars/util/collections';
 import { currentIdCount, installIdSource, primeIdCount } from '@senars/util/id';
-import { selectTopN } from '@senars/util/collections';
 import { createLogger } from '@senars/util/logger';
+import type { RandomSource } from '@senars/util/primitives';
+import { ambientRng } from '@senars/util/random';
 import { type NARConfig, resolveRng, rngBoundaryPort, validateNarConfig } from './config';
+import { NARExecution } from './nar-execution';
+import { NARIO } from './nar-io';
+import { NARLM } from './nar-lm';
+import { wireSystemOne } from './system-one-wiring';
 
 /** Bounded derivation-chain ring per AIKR (no I/O on the hot path). */
 const DERIVATION_RING_CAP = 256;
@@ -159,6 +178,8 @@ export class NAR extends BaseComponent {
   /** Phase D (REFACTOR.todo2): bounded hard-negative mining bag — created only when config opts in. */
   #miningBag?: MiningBag;
   #sourceReputation?: import('@senars/kernel/source-reputation').SourceReputation;
+  /** Effect-execution oracle registry (P5): egress kinds perform here post-commit. */
+  readonly #effectOracles = createStandardOracleRegistry();
   /** Phase E: ProofMettaProposer for learning MeTTa rules from proof stream. */
   #proofMettaProposer?: ProofMettaProposer;
   /** Phase E: GovernanceResolver for self-improvement proposals (schema promotion, etc.). */
@@ -380,12 +401,54 @@ export class NAR extends BaseComponent {
         // recomputation coverage). A failing shadow verdict mints no
         // receipt, so floors requiring `shadow` evidence stay fail-closed.
         budgetPort: this.budgetGate,
+        // Stage-5 production binding (TODO16 §1.7/P7): source standing is
+        // the attached source-reputation multiplier (default-neutral 1
+        // when no track record/reputation port is attached — the same
+        // convention SourceReputation uses for unknown sources). Policy
+        // programs resolve from the declared registry by default.
+        standingOf: (source) => this.#sourceReputation?.multiplier(source) ?? 1,
+        // Effect execution (P5/§1.3): every oracle-operation egress kind
+        // performs through the registry post-commit — producers submit,
+        // only the executor performs. Outcomes feed source standing:
+        // done ⇒ confirmed, dead-letter ⇒ contradicted.
+        effectHandlers: Object.fromEntries(
+          ORACLE_OPERATIONS.map((op) => [
+            op,
+            async (effect, proposal) => {
+              const payload = proposal.payload as
+                | { term?: unknown; ruleId?: unknown; name?: unknown }
+                | undefined;
+              const input =
+                typeof payload?.term === 'string'
+                  ? payload.term
+                  : String(payload?.ruleId ?? payload?.name ?? '');
+              const out = await this.#effectOracles.call(op as OracleOperation, {
+                operation: op as OracleOperation,
+                args: [input],
+              });
+              return {
+                effectId: effect.id,
+                ok: out.meta.error === undefined,
+                detail: out.meta.error,
+              };
+            },
+          ])
+        ),
+        effectIsRetryable: isRetryableError,
+        onEffectOutcome: (outcome, proposal) => {
+          this.#sourceReputation?.record(
+            (proposal as { source?: string }).source ?? 'self',
+            outcome.ok ? 'confirmed' : 'contradicted'
+          );
+        },
         trustTable: { ...PUBLIC_SOURCE_TRUST, shadow: SHADOW_EVIDENCE_TRUST },
         shadowValidate: (candidate) => {
           try {
             if (candidate.kind === 'rule') {
               const fn = candidate.proposal.payload.truthFn;
-              return fn in VERIFIER_TRUTH_TABLE.BINARY_TRUTH || fn in VERIFIER_TRUTH_TABLE.UNARY_TRUTH;
+              return (
+                fn in VERIFIER_TRUTH_TABLE.BINARY_TRUTH || fn in VERIFIER_TRUTH_TABLE.UNARY_TRUTH
+              );
             }
             const term = termParser.parse(candidate.term);
             const beliefs = this.memory.listConcepts().flatMap((c) => c.getBeliefs());
@@ -871,7 +934,9 @@ export class NAR extends BaseComponent {
   }
 
   /** Phase E (REFACTOR.todo1): attach the source-reputation track record (trust ceiling). */
-  setSourceReputation(reputation: import('@senars/kernel/source-reputation').SourceReputation): void {
+  setSourceReputation(
+    reputation: import('@senars/kernel/source-reputation').SourceReputation
+  ): void {
     this.#sourceReputation = reputation;
     this.gates.setReputation(reputation);
   }

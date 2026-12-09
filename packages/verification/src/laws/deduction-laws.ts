@@ -1,5 +1,5 @@
 import { Truth } from '@senars/kernel/truth';
-import { type DerivationRecord, DerivationStepRecord } from '../record';
+import type { DerivationRecord, DerivationStepRecord } from '../record';
 import type { LawResult } from './types';
 
 /** Law 6: Deduction Preserves Truth */

@@ -1,7 +1,6 @@
 {
   "name": "@senars/metta",
   "version": "0.0.0",
-  "private": true,
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
@@ -15,6 +14,9 @@
   "dependencies": {
     "@senars/engine": "workspace:*",
     "@senars/errors": "workspace:*",
-    "@senars/util": "workspace:*"
+    "@senars/util": "workspace:*",
+    "effect": "4.2.0",
+    "immutable": "5.2.1",
+    "valibot": "1.5.0"
   }
 }
