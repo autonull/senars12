@@ -1,5 +1,6 @@
 import type { IncomingFromServer } from '@senars/agent';
 import { Agent, NAREngine } from '@senars/agent';
+import { InMemoryEventLog } from '@senars/log';
 import { startAgentUI, type TestServer } from '@senars/ui/server';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
@@ -23,7 +24,7 @@ describe('Agent-as-Kernel: smoke test (real WS + Agent + NAREngine)', () => {
     const narEngine = new NAREngine();
     await narEngine.initialize();
 
-    agent = new Agent({ id: 'smoke-test' });
+    agent = new Agent({ id: 'smoke-test', log: new InMemoryEventLog() });
     agent.registerEngine('nar', narEngine);
     agent.start();
 
@@ -54,8 +55,8 @@ describe('Agent-as-Kernel: smoke test (real WS + Agent + NAREngine)', () => {
         /* already closed */
       }
     }
-    await Promise.race([server.close(), new Promise<void>((resolve) => setTimeout(resolve, 3000))]);
-    agent.stop();
+    await Promise.race([server?.close() ?? Promise.resolve(), new Promise<void>((resolve) => setTimeout(resolve, 3000))]);
+    agent?.stop();
   });
 
   it('boots on an ephemeral port and reports the bound port', () => {

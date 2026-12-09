@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { IncomingFromServer } from '@senars/agent';
 import { Agent, NAREngine } from '@senars/agent';
+import { InMemoryEventLog } from '@senars/log';
 import { startAgentUI } from '@senars/ui/server';
 import { afterAll, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
@@ -9,7 +10,7 @@ import { waitFor } from './fixtures';
 async function makeAgent(): Promise<Agent> {
   const engine = new NAREngine();
   await engine.initialize();
-  const agent = new Agent({ id: `reconnect-${randomUUID()}` });
+  const agent = new Agent({ id: `reconnect-${randomUUID()}`, log: new InMemoryEventLog() });
   agent.registerEngine('nar', engine);
   await agent.start();
   return agent;

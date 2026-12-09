@@ -9,7 +9,7 @@ const drive = (input: string, env: Record<string, string> = {}): Promise<string>
   new Promise((resolve, reject) => {
     const child = spawn(
       process.execPath,
-      ['node_modules/tsx/dist/cli.mjs', 'src/bin/bot/index.ts'],
+      ['node_modules/tsx/dist/cli.mjs', 'packages/bin/src/bot/index.ts'],
       {
         cwd: root,
         timeout: 180_000,

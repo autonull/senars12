@@ -1,5 +1,6 @@
 import type { IncomingFromServer } from '@senars/agent';
 import { Agent } from '@senars/agent';
+import { InMemoryEventLog } from '@senars/log';
 import { startAgentUI, type TestServer } from '@senars/ui/server';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
@@ -19,7 +20,7 @@ describe('Agent-as-Kernel: Metta smoke test (real WS + Agent + MettaEngine)', ()
   const send = (msg: ClientMessage): void => ws.send(JSON.stringify(msg));
 
   beforeAll(async () => {
-    agent = new Agent({ id: 'metta-smoke-test' });
+    agent = new Agent({ id: 'metta-smoke-test', log: new InMemoryEventLog() });
     agent.start();
 
     server = await startAgentUI(agent, { port: 0, bootstrap: false });
@@ -49,8 +50,8 @@ describe('Agent-as-Kernel: Metta smoke test (real WS + Agent + MettaEngine)', ()
         /* already closed */
       }
     }
-    await Promise.race([server.close(), new Promise<void>((resolve) => setTimeout(resolve, 3000))]);
-    agent.stop();
+    await Promise.race([server?.close() ?? Promise.resolve(), new Promise<void>((resolve) => setTimeout(resolve, 3000))]);
+    agent?.stop();
   });
 
   it('boots and reports the bound port', () => {

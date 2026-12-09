@@ -4,7 +4,7 @@ import { cmdFactory } from '@senars/cli';
 import { envStrOr } from '@senars/config';
 import { writeJsonFile } from '@senars/util/fs';
 import { coerce, dispatchSub, setPath } from '../args';
-import { reloadAppConfig } from '../config-legacy';
+import { reloadAppConfig } from '../config-repl';
 import type { BotRuntime } from '../context';
 
 export const s1ConfigCommand = cmdFactory(

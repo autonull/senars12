@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { CognitiveDelta, IncomingFromServer } from '@senars/agent';
 import { Agent, NAREngine } from '@senars/agent';
+import { InMemoryEventLog } from '@senars/log';
 import { startAgentUI } from '@senars/ui/server';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
@@ -18,7 +19,7 @@ describe('Production loop: agent deltas reach the graph', () => {
     const narEngine = new NAREngine();
     await narEngine.initialize();
 
-    agent = new Agent({ id: 'production-loop-test' });
+    agent = new Agent({ id: 'production-loop-test', log: new InMemoryEventLog() });
     agent.registerEngine('nar', narEngine);
     await agent.start();
 
@@ -61,8 +62,8 @@ describe('Production loop: agent deltas reach the graph', () => {
 
   afterAll(async () => {
     if (ws) ws.terminate();
-    await server.close();
-    await agent.stop();
+    await server?.close();
+    await agent?.stop();
   });
 
   it('emits cognitive.delta with probe terms', async () => {

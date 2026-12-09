@@ -73,7 +73,7 @@ async function main(): Promise<void> {
     stampRefs,
     payload: {
       taskType: 'belief',
-      term: '(self.merge.kernel --> governed)',
+      term: '(self_merge_kernel --> governed)',
     },
   };
   console.log(`  Proposal ID: ${proposal.proposalId}`);

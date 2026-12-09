@@ -12,14 +12,15 @@ import {
 } from '@senars/bin/commands/demo/tours';
 
 describe('Tour Registry', () => {
-  it('should have all five tours defined', () => {
+  it('should have all six tours defined', () => {
     const ids = getAllTourIds();
     expect(ids).toContain('imagine');
     expect(ids).toContain('induction');
     expect(ids).toContain('contradiction');
     expect(ids).toContain('drift');
     expect(ids).toContain('observe');
-    expect(ids).toHaveLength(5);
+    expect(ids).toContain('coprocessor');
+    expect(ids).toHaveLength(6);
   });
 
   it('should have valid tour definitions', () => {
