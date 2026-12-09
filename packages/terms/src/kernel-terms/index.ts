@@ -28,6 +28,20 @@ export {
   visitTerm,
 } from './intern';
 export * from './term-internal';
+// Canonical-form machinery (kernel-terms/canonical): the barrel omitted
+// these, so `canonicalEquals`/`createCanonicalIndex` importers got
+// `undefined` at runtime (TODO16 R11 — terms.test.ts).
+export {
+  type CanonicalIndex,
+  type CanonicalOptions,
+  type CanonicalTerm,
+  canonicalEquals,
+  canonicalHash,
+  canonicalString,
+  canonicalize,
+  createCanonicalIndex,
+  type DebrTerm,
+} from './canonical';
 // Re-export canonical functions (from term-internal/canonical via term-internal)
 export {
   escapeConstant,

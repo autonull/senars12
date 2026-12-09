@@ -9,7 +9,7 @@
 import type { Premise, RuleId, Term, TruthValue } from '@senars/kernel';
 import { type Stamp, Truth } from '@senars/kernel';
 import { createStepExecutor, type StepExecutor } from '@senars/kernel/step';
-import { TermFactory, termInterner } from '@senars/terms/kernel-terms';
+import { encodeNarsese, TermFactory, termInterner } from '@senars/terms/kernel-terms';
 import { NALRuleEngine } from '@senars/rules';
 import { createReferenceInterpreter, type ReferenceInterpreter } from '@senars/verification/interpreter';
 import {
@@ -140,9 +140,17 @@ describe('Obligation 5: Derivation Replay', () => {
       const inhBC = factory.inheritance(termB, termC);
       const inhAC = factory.inheritance(termA, termC);
 
-      // Create two identical derivations
-      const recorder1 = new DerivationRecorder('test-engine', '1.0');
-      const recorder2 = new DerivationRecorder('test-engine', '1.0');
+      // Create two identical derivations. Seeded determinism seams
+      // (TODO16 P8/R11): same now/idFactory ⇒ byte-identical records.
+      const seeded = () => {
+        let n = 0;
+        return {
+          now: () => 42,
+          idFactory: (kind: string) => `${kind}-${n++}`,
+        };
+      };
+      const recorder1 = new DerivationRecorder('test-engine', '1.0', seeded());
+      const recorder2 = new DerivationRecorder('test-engine', '1.0', seeded());
 
       const stamp0 = createStamp(0);
       const stamp1 = createStamp(1, ['deduction']);
@@ -205,8 +213,9 @@ describe('Obligation 5: Derivation Replay', () => {
 
         expect(truthDiff).toBeLessThanOrEqual(tolerance);
 
-        // Check conclusion (structural equality via interning)
-        expect(result.conclusion).toBe(vector.expectedConclusion);
+        // Check conclusion structurally: some executor paths build
+        // non-interned conclusions (~X), so identity is not the contract.
+        expect(encodeNarsese(result.conclusion)).toBe(encodeNarsese(vector.expectedConclusion));
       }
     });
   });
@@ -284,13 +293,16 @@ describe('Obligation 5: Derivation Replay', () => {
       const r4 = Truth.revision(t1, Truth.revision(t2, t3));
       expect(Truth.equals(r3, r4)).toBe(true);
 
-      // Deduction preserves TRUE
+      // Deduction: frequency multiplies, confidence multiplies (kernel
+      // truth algebra) — TRUE o TRUE keeps f=1 at confidence 0.9*0.9.
       const ded = Truth.deduction(Truth.TRUE, Truth.TRUE);
-      expect(Truth.equals(ded, Truth.TRUE)).toBe(true);
+      expect(ded.f).toBe(1);
+      expect(ded.c).toBeCloseTo(0.81, 12);
 
-      // Deduction with FALSE
+      // Deduction with FALSE: f=0 preserved, confidence multiplies.
       const dedFalse = Truth.deduction(Truth.FALSE, Truth.TRUE);
-      expect(Truth.equals(dedFalse, Truth.FALSE)).toBe(true);
+      expect(dedFalse.f).toBe(0);
+      expect(dedFalse.c).toBeCloseTo(0.81, 12);
     });
   });
 

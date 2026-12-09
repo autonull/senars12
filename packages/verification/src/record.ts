@@ -115,6 +115,19 @@ export interface DerivationVerificationResult {
   };
 }
 
+/**
+ * Determinism seams for recording (TODO16 P8/R11): a seeded run injects
+ * `now`/`idFactory` so the same seed produces byte-identical records.
+ * Defaults keep the ambient clock/id behavior for unseeded recording.
+ */
+export interface RecorderDeterminism {
+  readonly now?: () => number;
+  readonly idFactory?: (kind: 'step' | 'derivation') => string;
+}
+
+const stepId = (d: RecorderDeterminism | undefined, seq: number): string =>
+  d?.idFactory ? `${d.idFactory('step')}-${seq}` : `${generateId('step')}-${seq}`;
+
 /** Record a derivation step. */
 export function recordStep(
   step: {
@@ -131,12 +144,13 @@ export function recordStep(
     oraclePin?: string;
     meta?: Record<string, unknown>;
   },
-  seq: number
+  seq: number,
+  determinism?: RecorderDeterminism
 ): DerivationStepRecord {
   return {
-    id: `${generateId('step')}-${seq}`,
+    id: stepId(determinism, seq),
     seq,
-    ts: Date.now(),
+    ts: determinism?.now?.() ?? Date.now(),
     ruleId: step.ruleId,
     ruleCategory: step.ruleCategory,
     premiseIds: step.premises.map((p) => p.stamp.id),
@@ -161,7 +175,8 @@ export function createDerivationRecord(
   engine: string,
   engineVersion: string,
   seed: number,
-  oraclePins: string[] = []
+  oraclePins: string[] = [],
+  determinism?: RecorderDeterminism
 ): DerivationRecord {
   const conclusions = steps
     .filter((s) => s.depth === Math.max(...steps.map((s) => s.depth)))
@@ -170,14 +185,14 @@ export function createDerivationRecord(
   const success = conclusions.some((c) => c.truth.f >= goalTruth.f && c.truth.c >= goalTruth.c);
 
   return {
-    id: generateId('derivation'),
+    id: determinism?.idFactory?.('derivation') ?? generateId('derivation'),
     goal,
     goalTruth,
     steps,
     conclusions,
     success,
-    startTs: steps[0]?.ts ?? Date.now(),
-    endTs: Date.now(),
+    startTs: steps[0]?.ts ?? determinism?.now?.() ?? Date.now(),
+    endTs: determinism?.now?.() ?? Date.now(),
     stepCount: steps.length,
     engine,
     engineVersion,
@@ -261,16 +276,18 @@ export class DerivationRecorder {
   private engine: string;
   private engineVersion: string;
   private oraclePins: string[] = [];
+  private readonly determinism?: RecorderDeterminism;
 
-  constructor(engine: string, engineVersion: string) {
+  constructor(engine: string, engineVersion: string, determinism?: RecorderDeterminism) {
     this.engine = engine;
     this.engineVersion = engineVersion;
+    this.determinism = determinism;
   }
 
   /** Record a step. */
   record(step: Omit<DerivationStepRecord, 'id' | 'seq' | 'ts'>): DerivationStepRecord {
     this.seq++;
-    const recorded = recordStep(step, this.seq);
+    const recorded = recordStep(step, this.seq, this.determinism);
     this.steps.push(recorded);
     if (step.oraclePin) this.oraclePins.push(step.oraclePin);
     return recorded;
@@ -290,7 +307,8 @@ export class DerivationRecorder {
       this.engine,
       this.engineVersion,
       seed,
-      this.oraclePins
+      this.oraclePins,
+      this.determinism
     );
     this.steps = [];
     this.seq = 0;

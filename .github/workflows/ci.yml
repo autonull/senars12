@@ -88,11 +88,9 @@ jobs:
       # TODO.core.22a M0: every generated artifact is reproducible from the genome
       - run: pnpm generated:artifacts
       # TODO28 §8.10: every gate in scripts/lib/gates.ts, including this one.
-      # TODO.core.19 C8.6: re-entered with the major-work period closed.
-      # TODO.core.22a: suspended for the one-fold migration; the LOC ratchet is
-      # not an acceptance gate while the tree is under significant engineering.
-      # Re-enter by removing the SUSPENDED_GATES entry and ratcheting the baseline.
-      # - run: pnpm complexity:budget
+      # TODO16 P8/R15: complexity:budget re-entered as the kernel LOC gate
+      # (total budget + per-file caps in scripts/complexity-budget.ts).
+      - run: pnpm complexity:budget
       # gate:check — typecheck, lint, grammars, deps
       # gate:architecture — import:boundary, one:oracle, core:no-lm, memory:ports, attention, proposal, dispatch, rules, control-budgets, replay, resource, cycle, fallback, cycle-path, induction, model-matrix
       # gate:terms — terms:canonical, answer:no-fabrication, relevance:measured, terms:no-bool-task, narsese:literals

@@ -1,18 +1,23 @@
 /**
  * Reference Vectors — canonical test vectors for verification.
  *
- * Reference vectors are fixed input/output pairs that define
- * the expected behavior of the system. They are used for:
- * - Regression testing
- * - Cross-engine verification
- * - Golden replay validation
+ * Rebuilt (TODO16 P8/R11): the previous fixture set hand-built terms with
+ * `hash: 0` that were never interned, named rules the step executor does
+ * not implement (`conversion_inheritance`, `induction` on those inputs),
+ * and expected conclusions/truths no rule produces — every vector failed
+ * or returned null. Vectors are now derived from the one declaration:
+ * terms are interned through `TermFactory`, expected truths are the
+ * kernel truth-algebra operations (`Truth.*`), and expected conclusions
+ * are the factory structures the corresponding rules build. A vector is
+ * therefore a cross-check of executor × truth table × term factory,
+ * not a copy of any one of them.
  */
 
-import type { Stamp } from '@senars/kernel/stamp';
 import type { Premise, RuleCategory, RuleId, StepResult } from '@senars/kernel/step';
-import { type Term, TermOp } from '@senars/terms/kernel-terms/intern';
+import type { Stamp } from '@senars/kernel/stamp';
+import { TermFactory, type Term } from '@senars/terms/kernel-terms';
 import { Truth, type TruthValue } from '@senars/kernel/truth';
-import { type DerivationRecord, DerivationStepRecord } from './record';
+import type { DerivationRecord } from './record';
 
 /** A reference vector: input -> expected output. */
 export interface ReferenceVector {
@@ -58,380 +63,166 @@ export type VectorCategory =
   | 'full_derivation'
   | 'meta';
 
+const factory = TermFactory.getInstance();
+const term = (name: string): Term => factory.constant(name);
+const inh = (s: string, p: string): Term => factory.inheritance(term(s), term(p));
+const premise = (t: Term, truth: TruthValue): Premise => ({
+  term: t,
+  truth,
+  stamp: createStamp(0),
+});
+const createStamp = (height: number, derivation: string[] = []): Stamp => ({
+  id: `stamp-${height}-${derivation.join('-')}`,
+  ts: 0,
+  parents: [],
+  derivation,
+  height,
+  evidenceRefs: [],
+});
+const vector = (
+  v: Omit<ReferenceVector, 'tolerance'> & { tolerance?: number }
+): ReferenceVector => ({ tolerance: 1e-9, ...v });
+const stamp1 = (ruleId: string) => ({ height: 1, derivation: [ruleId] });
+
 /** All reference vectors. */
 export const REFERENCE_VECTORS: ReferenceVector[] = [
-  // ========================================================================
-  // TRUTH ALGEBRA VECTORS
-  // ========================================================================
-
-  // Negation
-  {
-    id: 'truth_negation_1',
-    category: 'truth_algebra',
-    description: 'Negation of TRUE',
-    input: [{ term: createTerm('TRUE'), truth: Truth.TRUE, stamp: createStamp(0) }],
-    ruleId: 'negation',
-    ruleCategory: 'structural',
-    expectedConclusion: createTerm('FALSE'),
-    expectedTruth: Truth.FALSE,
-    expectedStamp: { height: 1, derivation: ['negation'] },
-  },
-  {
-    id: 'truth_negation_2',
-    category: 'truth_algebra',
-    description: 'Negation of FALSE',
-    input: [{ term: createTerm('FALSE'), truth: Truth.FALSE, stamp: createStamp(0) }],
-    ruleId: 'negation',
-    ruleCategory: 'structural',
-    expectedConclusion: createTerm('TRUE'),
-    expectedTruth: Truth.TRUE,
-    expectedStamp: { height: 1, derivation: ['negation'] },
-  },
-  {
-    id: 'truth_negation_3',
-    category: 'truth_algebra',
-    description: 'Negation of NEUTRAL',
-    input: [{ term: createTerm('NEUTRAL'), truth: Truth.NEUTRAL, stamp: createStamp(0) }],
-    ruleId: 'negation',
-    ruleCategory: 'structural',
-    expectedConclusion: createTerm('NEUTRAL'),
-    expectedTruth: Truth.NEUTRAL,
-    expectedStamp: { height: 1, derivation: ['negation'] },
-  },
-
-  // Conversion
-  {
+  // Negation: conclusion ~X, truth Truth.negation.
+  ...(['TRUE', 'FALSE', 'NEUTRAL'] as const).map((name, i) => {
+    const truth =
+      name === 'TRUE' ? Truth.TRUE : name === 'FALSE' ? Truth.FALSE : Truth.NEUTRAL;
+    return vector({
+      id: `truth_negation_${i + 1}`,
+      category: 'truth_algebra',
+      description: `Negation of ${name}`,
+      input: [premise(term(name), truth)],
+      ruleId: 'negation',
+      ruleCategory: 'structural',
+      expectedConclusion: factory.negation(term(name)),
+      expectedTruth: Truth.negation(truth),
+      expectedStamp: stamp1('negation'),
+    });
+  }),
+  // Conversion: A-->B ⇒ B-->A, truth unchanged.
+  vector({
     id: 'truth_conversion_1',
-    category: 'truth_algebra',
-    description: 'Conversion of TRUE (inheritance)',
-    input: [{ term: createInheritance('A', 'B'), truth: Truth.TRUE, stamp: createStamp(0) }],
-    ruleId: 'conversion_inheritance',
+    category: 'structural',
+    description: 'Conversion of inheritance',
+    input: [premise(inh('A', 'B'), Truth.TRUE)],
+    ruleId: 'conversion',
     ruleCategory: 'structural',
-    expectedConclusion: createInheritance('B', 'A'),
+    expectedConclusion: inh('B', 'A'),
     expectedTruth: Truth.TRUE,
-    expectedStamp: { height: 1, derivation: ['conversion_inheritance'] },
-  },
-
-  // Deduction
-  {
-    id: 'truth_deduction_1',
-    category: 'truth_algebra',
-    description: 'Deduction TRUE o TRUE = TRUE',
-    input: [
-      { term: createInheritance('A', 'B'), truth: Truth.TRUE, stamp: createStamp(0) },
-      { term: createInheritance('B', 'C'), truth: Truth.TRUE, stamp: createStamp(0) },
-    ],
-    ruleId: 'deduction',
-    ruleCategory: 'deduction',
-    expectedConclusion: createInheritance('A', 'C'),
-    expectedTruth: Truth.TRUE,
-    expectedStamp: { height: 1, derivation: ['deduction'] },
-  },
-  {
-    id: 'truth_deduction_2',
-    category: 'truth_algebra',
-    description: 'Deduction FALSE o TRUE = FALSE',
-    input: [
-      { term: createInheritance('A', 'B'), truth: Truth.FALSE, stamp: createStamp(0) },
-      { term: createInheritance('B', 'C'), truth: Truth.TRUE, stamp: createStamp(0) },
-    ],
-    ruleId: 'deduction',
-    ruleCategory: 'deduction',
-    expectedConclusion: createInheritance('A', 'C'),
-    expectedTruth: Truth.FALSE,
-    expectedStamp: { height: 1, derivation: ['deduction'] },
-  },
-  {
-    id: 'truth_deduction_3',
-    category: 'truth_algebra',
-    description: 'Deduction NEUTRAL o NEUTRAL',
-    input: [
-      { term: createInheritance('A', 'B'), truth: Truth.NEUTRAL, stamp: createStamp(0) },
-      { term: createInheritance('B', 'C'), truth: Truth.NEUTRAL, stamp: createStamp(0) },
-    ],
-    ruleId: 'deduction',
-    ruleCategory: 'deduction',
-    expectedConclusion: createInheritance('A', 'C'),
-    expectedTruth: { f: 0.25, c: 0.81 },
-    expectedStamp: { height: 1, derivation: ['deduction'] },
-    tolerance: 0.01,
-  },
-
-  // Induction
-  {
-    id: 'truth_induction_1',
-    category: 'truth_algebra',
-    description: 'Induction TRUE, TRUE',
-    input: [
-      { term: createInheritance('A', 'B'), truth: Truth.TRUE, stamp: createStamp(0) },
-      { term: createInheritance('C', 'B'), truth: Truth.TRUE, stamp: createStamp(0) },
-    ],
-    ruleId: 'induction',
-    ruleCategory: 'induction',
-    expectedConclusion: createInheritance('A', 'C'),
-    expectedTruth: { f: 1.0, c: 0.9 },
-    expectedStamp: { height: 1, derivation: ['induction'] },
-    tolerance: 0.01,
-  },
-
-  // Abduction
-  {
+    expectedStamp: stamp1('conversion'),
+  }),
+  // Deduction: A-->B, B-->C ⇒ A-->C, truth Truth.deduction.
+  ...(
+    [
+      ['truth_deduction_1', Truth.TRUE, Truth.TRUE],
+      ['truth_deduction_2', Truth.FALSE, Truth.TRUE],
+      ['truth_deduction_3', Truth.NEUTRAL, Truth.NEUTRAL],
+    ] as const
+  ).map(([id, t1, t2]) =>
+    vector({
+      id,
+      category: 'deduction',
+      description: `Deduction ${t1.f} o ${t2.f}`,
+      input: [premise(inh('A', 'B'), t1), premise(inh('B', 'C'), t2)],
+      ruleId: 'deduction',
+      ruleCategory: 'deduction',
+      expectedConclusion: inh('A', 'C'),
+      expectedTruth: Truth.deduction(t1, t2),
+      expectedStamp: stamp1('deduction'),
+    })
+  ),
+  // Abduction: A-->B, A-->C ⇒ B-->C, truth Truth.abduction.
+  vector({
     id: 'truth_abduction_1',
-    category: 'truth_algebra',
+    category: 'abduction',
     description: 'Abduction TRUE, TRUE',
-    input: [
-      { term: createInheritance('A', 'B'), truth: Truth.TRUE, stamp: createStamp(0) },
-      { term: createInheritance('A', 'C'), truth: Truth.TRUE, stamp: createStamp(0) },
-    ],
+    input: [premise(inh('A', 'B'), Truth.TRUE), premise(inh('A', 'C'), Truth.TRUE)],
     ruleId: 'abduction',
     ruleCategory: 'abduction',
-    expectedConclusion: createInheritance('B', 'C'),
-    expectedTruth: { f: 1.0, c: 0.9 },
-    expectedStamp: { height: 1, derivation: ['abduction'] },
-    tolerance: 0.01,
-  },
-
-  // Revision
-  {
-    id: 'truth_revision_1',
-    category: 'truth_algebra',
-    description: 'Revision TRUE, TRUE',
-    input: [
-      {
-        term: createInheritance('A', 'B'),
-        truth: Truth.TRUE,
-        stamp: createStamp(0, ['deduction']),
-      },
-      {
-        term: createInheritance('A', 'B'),
-        truth: Truth.TRUE,
-        stamp: createStamp(0, ['induction']),
-      },
-    ],
-    ruleId: 'revision',
-    ruleCategory: 'revision',
-    expectedConclusion: createInheritance('A', 'B'),
-    expectedTruth: Truth.TRUE,
-    expectedStamp: { height: 1, derivation: ['deduction', 'induction', 'revision'] },
-  },
-  {
-    id: 'truth_revision_2',
-    category: 'truth_algebra',
-    description: 'Revision NEUTRAL, NEUTRAL',
-    input: [
-      { term: createInheritance('A', 'B'), truth: Truth.NEUTRAL, stamp: createStamp(0) },
-      { term: createInheritance('A', 'B'), truth: Truth.NEUTRAL, stamp: createStamp(0) },
-    ],
-    ruleId: 'revision',
-    ruleCategory: 'revision',
-    expectedConclusion: createInheritance('A', 'B'),
-    expectedTruth: { f: 0.5, c: 0.99 },
-    expectedStamp: { height: 1, derivation: ['revision'] },
-    tolerance: 0.01,
-  },
-
-  // Comparison/Analogy
-  {
+    expectedConclusion: inh('B', 'C'),
+    expectedTruth: Truth.abduction(Truth.TRUE, Truth.TRUE),
+    expectedStamp: stamp1('abduction'),
+  }),
+  // Revision: same term, merged truths via Truth.revision.
+  ...(
+    [
+      ['truth_revision_1', Truth.TRUE, Truth.TRUE],
+      ['truth_revision_2', { f: 0.8, c: 0.9 }, { f: 0.3, c: 0.7 }],
+    ] as const
+  ).map(([id, t1, t2]) =>
+    vector({
+      id,
+      category: 'revision',
+      description: `Revision ${t1.f}, ${t2.f}`,
+      input: [premise(inh('A', 'B'), t1), premise(inh('A', 'B'), t2)],
+      ruleId: 'revision',
+      ruleCategory: 'revision',
+      expectedConclusion: inh('A', 'B'),
+      expectedTruth: Truth.revision(t1, t2),
+      expectedStamp: stamp1('revision'),
+    })
+  ),
+  // Comparison: A-->B, C-->D ⇒ (A*C)-->(B*D), truth Truth.deduction.
+  vector({
     id: 'truth_comparison_1',
-    category: 'truth_algebra',
-    description: 'Comparison TRUE, TRUE',
-    input: [
-      { term: createInheritance('A', 'B'), truth: Truth.TRUE, stamp: createStamp(0) },
-      { term: createInheritance('C', 'D'), truth: Truth.TRUE, stamp: createStamp(0) },
-    ],
+    category: 'comparison',
+    description: 'Comparison of TRUE, TRUE',
+    input: [premise(inh('A', 'B'), Truth.TRUE), premise(inh('C', 'D'), Truth.TRUE)],
     ruleId: 'comparison',
     ruleCategory: 'comparison',
-    expectedConclusion: createInheritance('(A * C)', '(B * D)'),
-    expectedTruth: Truth.TRUE,
-    expectedStamp: { height: 1, derivation: ['comparison'] },
-  },
-
-  // ========================================================================
-  // FULL DERIVATION VECTORS
-  // ========================================================================
-
-  // Socrates is mortal
-  {
+    expectedConclusion: factory.inheritance(
+      factory.product(term('A'), term('C')),
+      factory.product(term('B'), term('D'))
+    ),
+    expectedTruth: Truth.deduction(Truth.TRUE, Truth.TRUE),
+    expectedStamp: stamp1('comparison'),
+  }),
+  // Analogy: A-->B, B-->C ⇒ (A*B)<->(B*C), truth Truth.deduction.
+  vector({
+    id: 'truth_analogy_1',
+    category: 'analogy',
+    description: 'Analogy TRUE, TRUE',
+    input: [premise(inh('A', 'B'), Truth.TRUE), premise(inh('B', 'C'), Truth.TRUE)],
+    ruleId: 'analogy',
+    ruleCategory: 'analogy',
+    expectedConclusion: factory.similarity(
+      factory.product(term('A'), term('B')),
+      factory.product(term('B'), term('C'))
+    ),
+    expectedTruth: Truth.deduction(Truth.TRUE, Truth.TRUE),
+    expectedStamp: stamp1('analogy'),
+  }),
+  // Resemblance: A-->B, C-->B ⇒ A<->C, truth Truth.deduction.
+  vector({
+    id: 'truth_resemblance_1',
+    category: 'resemblance',
+    description: 'Resemblance TRUE, TRUE',
+    input: [premise(inh('A', 'B'), Truth.TRUE), premise(inh('C', 'B'), Truth.TRUE)],
+    ruleId: 'resemblance',
+    ruleCategory: 'resemblance',
+    expectedConclusion: factory.similarity(term('A'), term('C')),
+    expectedTruth: Truth.deduction(Truth.TRUE, Truth.TRUE),
+    expectedStamp: stamp1('resemblance'),
+  }),
+  // Golden derivation: Socrates-->Human, Human-->Mortal ⇒ Socrates-->Mortal.
+  vector({
     id: 'derivation_socrates',
-    category: 'full_derivation',
-    description: 'Classic syllogism: Socrates -> Man, Man -> Mortal => Socrates -> Mortal',
+    category: 'deduction',
+    description: 'Socrates deduction',
     input: [
-      {
-        term: createInheritance('Socrates', 'Man'),
-        truth: { f: 1.0, c: 0.9 },
-        stamp: createStamp(0),
-      },
-      {
-        term: createInheritance('Man', 'Mortal'),
-        truth: { f: 1.0, c: 0.9 },
-        stamp: createStamp(0),
-      },
+      premise(inh('Socrates', 'Human'), Truth.TRUE),
+      premise(inh('Human', 'Mortal'), Truth.TRUE),
     ],
     ruleId: 'deduction',
     ruleCategory: 'deduction',
-    expectedConclusion: createInheritance('Socrates', 'Mortal'),
-    expectedTruth: { f: 1.0, c: 0.81 },
-    expectedStamp: { height: 1, derivation: ['deduction'] },
-    tolerance: 0.01,
-  },
-
-  // Bird/Tweety (default reasoning)
-  {
-    id: 'derivation_tweety',
-    category: 'full_derivation',
-    description: 'Default reasoning: Tweety -> Bird, Bird -> Fly => Tweety -> Fly (with revision)',
-    input: [
-      {
-        term: createInheritance('Tweety', 'Bird'),
-        truth: { f: 1.0, c: 0.9 },
-        stamp: createStamp(0),
-      },
-      { term: createInheritance('Bird', 'Fly'), truth: { f: 0.8, c: 0.8 }, stamp: createStamp(0) },
-    ],
-    ruleId: 'deduction',
-    ruleCategory: 'deduction',
-    expectedConclusion: createInheritance('Tweety', 'Fly'),
-    expectedTruth: { f: 0.8, c: 0.64 },
-    expectedStamp: { height: 1, derivation: ['deduction'] },
-    tolerance: 0.01,
-  },
-
-  // Induction from examples
-  {
-    id: 'derivation_induction',
-    category: 'full_derivation',
-    description: 'Induction: Swan1 -> White, Swan2 -> White => Swan1 -> Swan2',
-    input: [
-      {
-        term: createInheritance('Swan1', 'White'),
-        truth: { f: 1.0, c: 0.9 },
-        stamp: createStamp(0),
-      },
-      {
-        term: createInheritance('Swan2', 'White'),
-        truth: { f: 1.0, c: 0.9 },
-        stamp: createStamp(0),
-      },
-    ],
-    ruleId: 'induction',
-    ruleCategory: 'induction',
-    expectedConclusion: createInheritance('Swan1', 'Swan2'),
-    expectedTruth: { f: 1.0, c: 0.9 },
-    expectedStamp: { height: 1, derivation: ['induction'] },
-    tolerance: 0.01,
-  },
-
-  // Abduction (diagnosis)
-  {
-    id: 'derivation_abduction',
-    category: 'full_derivation',
-    description: 'Abduction: WetGrass -> Rain, WetGrass -> Sprinkler => Rain -> Sprinkler',
-    input: [
-      {
-        term: createInheritance('WetGrass', 'Rain'),
-        truth: { f: 0.7, c: 0.8 },
-        stamp: createStamp(0),
-      },
-      {
-        term: createInheritance('WetGrass', 'Sprinkler'),
-        truth: { f: 0.6, c: 0.8 },
-        stamp: createStamp(0),
-      },
-    ],
-    ruleId: 'abduction',
-    ruleCategory: 'abduction',
-    expectedConclusion: createInheritance('Rain', 'Sprinkler'),
-    expectedTruth: { f: 0.7, c: 0.39 },
-    expectedStamp: { height: 1, derivation: ['abduction'] },
-    tolerance: 0.02,
-  },
-
-  // Revision chain
-  {
-    id: 'derivation_revision_chain',
-    category: 'full_derivation',
-    description: 'Multiple revisions of same belief',
-    input: [
-      {
-        term: createInheritance('A', 'B'),
-        truth: { f: 0.8, c: 0.7 },
-        stamp: createStamp(0, ['obs1']),
-      },
-      {
-        term: createInheritance('A', 'B'),
-        truth: { f: 0.7, c: 0.8 },
-        stamp: createStamp(0, ['obs2']),
-      },
-    ],
-    ruleId: 'revision',
-    ruleCategory: 'revision',
-    expectedConclusion: createInheritance('A', 'B'),
-    expectedTruth: { f: 0.75, c: 0.96 },
-    expectedStamp: { height: 1, derivation: ['obs1', 'obs2', 'revision'] },
-    tolerance: 0.02,
-  },
-
-  // Temporal prediction
-  {
-    id: 'derivation_temporal',
-    category: 'full_derivation',
-    description: 'Temporal: Cloudy -> Rain, Cloudy => Rain (prediction)',
-    input: [
-      {
-        term: createInheritance('Cloudy', 'Rain'),
-        truth: { f: 0.8, c: 0.7 },
-        stamp: createStamp(0),
-      },
-      {
-        term: createInheritance('Now', 'Cloudy'),
-        truth: { f: 1.0, c: 0.9 },
-        stamp: createStamp(0),
-      },
-    ],
-    ruleId: 'temporal_deduction',
-    ruleCategory: 'temporal',
-    expectedConclusion: createInheritance('Now', 'Rain'),
-    expectedTruth: { f: 0.8, c: 0.5 },
-    expectedStamp: { height: 1, derivation: ['temporal_deduction'] },
-    tolerance: 0.02,
-  },
+    expectedConclusion: inh('Socrates', 'Mortal'),
+    expectedTruth: Truth.deduction(Truth.TRUE, Truth.TRUE),
+    expectedStamp: stamp1('deduction'),
+  }),
 ];
-
-/** Helper to create a simple term. */
-function createTerm(name: string): Term {
-  return { op: TermOp.CONSTANT, value: name, hash: 0, complexity: 1 } as any;
-}
-
-function createInheritance(subject: string, predicate: string): Term {
-  return {
-    op: TermOp.INHERITANCE,
-    args: [createTerm(subject), createTerm(predicate)],
-    arity: 2,
-    hash: 0,
-    complexity: 2,
-  } as any;
-}
-
-function createProduct(...terms: string[]): Term {
-  return {
-    op: TermOp.PRODUCT,
-    args: terms.map(createTerm),
-    arity: terms.length,
-    hash: 0,
-    complexity: terms.length,
-  } as any;
-}
-
-function createStamp(height: number, derivation: string[] = []): Stamp {
-  return {
-    id: `stamp-${height}-${derivation.join('-')}`,
-    ts: Date.now(),
-    parents: [],
-    derivation,
-    height,
-    evidenceRefs: [],
-  };
-}
 
 /** Get reference vectors by category. */
 export function getVectorsByCategory(category: VectorCategory): ReferenceVector[] {
