@@ -55,6 +55,8 @@ export interface ModelRuleExecutionEntry {
 export interface RuleProcessorHost {
   getBeliefs(filter?: Record<string, unknown>): Task[];
   getDriveManager(): DriveManager | undefined;
+  /** Optional: constitution refusal for rule conclusions (TODO16 §1.9). Absent ⇒ no refusal. */
+  violatesConstitution?(term: Term): boolean;
   /** Optional: the cycle a rule fire belongs to, stamped onto the fire record. */
   getCycleCount?(): number;
   /** Optional: the run correlation a fire belongs to, stamped onto the fire record (C3.1). */
@@ -401,6 +403,7 @@ export class RuleProcessor {
           this.eventBus?.emit('rule:output-rejected', { ruleId: rule.id, term: result.toString() });
           continue;
         }
+        if (this.#constitutionRefused(result as Term)) continue;
         if (this.isMetaRule(rule)) this.recordMetaDerivation(this.metaDepth.currentDepth + 1);
         const conclusion = termKey(result);
         if (conclusion === p1k || conclusion === p2k) continue;
@@ -533,15 +536,17 @@ export class RuleProcessor {
             ? await modelRule.apply(p1.term, p1.term, ruleContext, opts?.signal)
             : await modelRule.apply(p1.term, effectiveP2.term, ruleContext, opts?.signal);
           const derivedStamp = isSinglePremise ? p1.stamp : deriveStamp(p1, effectiveP2);
-          const result = tasks.map(
-            (task) =>
-              ({
-                term: task.term,
-                truth: task.truth ?? Truth.NEUTRAL,
-                stamp: derivedStamp,
-                priority: modelRule.priority,
-              }) as RuleResult
-          );
+          const result = tasks
+            .filter((task) => !this.#constitutionRefused(task.term))
+            .map(
+              (task) =>
+                ({
+                  term: task.term,
+                  truth: task.truth ?? Truth.NEUTRAL,
+                  stamp: derivedStamp,
+                  priority: modelRule.priority,
+                }) as RuleResult
+            );
           // Record model-backed rule derivations
           for (const r of result) {
             const step = this.recorder.record(modelRule.id, p1, effectiveP2, r);
@@ -572,6 +577,18 @@ export class RuleProcessor {
   #emitDerivationAccepted(step: DerivationStep): void {
     const { timestamp: _timestamp, ...accepted } = step;
     this.eventBus?.emit('derivation:accepted', accepted);
+  }
+
+  /**
+   * Constitution refusal for one rule conclusion (TODO16 §1.9): the
+   * processor-level seam beyond the LMRule `constitutionAware` check, so a
+   * derived task is refused before it is recorded or yielded — the replay
+   * log never carries a conclusion the constitution prohibits.
+   */
+  #constitutionRefused(term: Term): boolean {
+    if (!this.host?.violatesConstitution?.(term)) return false;
+    this.eventBus?.emit('constitution:violation', { term: term.toString() });
+    return true;
   }
 
   private handleRuleError(error: unknown, ruleId: string): void {

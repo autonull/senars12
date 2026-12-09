@@ -1146,6 +1146,10 @@ export const Defs = {
         standingPolicy: 'outcome-evidence-v1',
       },
     } as const,
+    // Constitution clauses (TODO16 §1.9 production source): genome-declared
+    // standing prohibitions, seeded by production composition roots via
+    // `@senars/governance/constitution` → `NARConfig.constitution`.
+    CONSTITUTION_CLAUSES: ['<(*, harm, human)-->forbidden>. %1.0;0.99%'],
     PROPOSAL_SCHEMA_VERSION: 2,
     DURABLE_EVENT_TYPES: [
       'task.admitted',

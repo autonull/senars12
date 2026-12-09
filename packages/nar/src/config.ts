@@ -143,6 +143,13 @@ export interface NARConfig extends CoreConfig {
    * overflow reason.
    */
   controlBudgets?: Partial<Record<BudgetScopeId, number>>;
+  /**
+   * Constitution clauses (Narsese strings) registered at construction via
+   * `setConstitutionNarsese` (TODO16 §1.9 production source — composition
+   * roots pass the genome-declared rows). Absent ⇒ no standing constitution;
+   * `setConstitution` afterwards replaces the registered set.
+   */
+  constitution?: readonly string[];
   /** Injectable event bus; defaults to a fresh `NarEventBus`. */
   eventBus?: NarEventBus;
   /** Disable embedding layer for semantic similarity (saves resources when no embedding model). */

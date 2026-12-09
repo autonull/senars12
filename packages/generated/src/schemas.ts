@@ -1642,6 +1642,8 @@ export const MUTATION_CLASSES = {
   }
 } as const;
 
+export const CONSTITUTION_CLAUSES = ["<(*, harm, human)-->forbidden>. %1.0;0.99%"] as const;
+
 export const PROPOSAL_SCHEMA_VERSION = 2 as const;
 
 // ============================================================================

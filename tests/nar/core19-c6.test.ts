@@ -1,5 +1,6 @@
 import type { NARConfig } from '@senars/agent';
 import { NAR, type PerceivedInterpretation, validateInterpretation } from '@senars/agent';
+import { NAREngine } from '@senars/engine/NAREngine';
 import { createMockLMService } from '@senars/lm';
 import { NarEventBus } from '@senars/nar';
 import { describe, expect, it } from 'vitest';
@@ -376,5 +377,50 @@ describe('CORE.19 C6 — contradiction showcase', () => {
     }
 
     await stop(nar);
+  });
+});
+
+describe('CORE.19 C6 — prose ingress through NAREngine (TODO16 §1.9 follow-up)', () => {
+  it('formalizes prose, admits it, and returns it as a derivation', async () => {
+    const { nar } = buildNar({
+      lmService: createMockLMService({
+        generateObjectFn: (() => taskBatch('(salt --> soluble)')) as never,
+      }),
+    });
+    const engine = new NAREngine(nar);
+    await engine.initialize();
+
+    const derivations = await engine.reason(
+      {
+        correlationId: 'prose-1',
+        text: 'salt dissolves in water',
+        source: 'chat',
+        timestamp: Date.now(),
+      },
+      { working: [], episodic: [], semantic: [] }
+    );
+
+    expect(derivations.some((d) => d.term.includes('salt'))).toBe(true);
+    expect(nar.getBeliefs().some((b) => b.term.toString().includes('salt'))).toBe(true);
+    await engine.shutdown();
+  });
+
+  it('returns no derivations when the formalizer admits nothing', async () => {
+    const { nar } = buildNar();
+    const engine = new NAREngine(nar);
+    await engine.initialize();
+
+    const derivations = await engine.reason(
+      {
+        correlationId: 'prose-2',
+        text: 'birds can fly',
+        source: 'chat',
+        timestamp: Date.now(),
+      },
+      { working: [], episodic: [], semantic: [] }
+    );
+
+    expect(derivations).toEqual([]);
+    await engine.shutdown();
   });
 });

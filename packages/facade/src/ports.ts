@@ -76,6 +76,8 @@ export interface NARFacadePort {
   getExecution(): NARExecution | undefined;
   gates: GateRegistry;
   checkConstitutionViolation(belief: Task): boolean;
+  /** Term-level constitution refusal (TODO16 §1.9 processor/perceive seams). */
+  violatesConstitution?(term: Term): boolean;
   getConstitution(): Task[];
   io: NARIO;
   getPerceptionGate(): KernelPerceptionGate;

@@ -129,8 +129,10 @@ import type { Tool, ToolResult } from '@senars/tools';
 import { discoverTools, ToolManager } from '@senars/tools';
 import {
   ConfigurationError,
+  createTask,
   DEFAULT_CONFIG,
   NarEventBus,
+  NEUTRAL_BUDGET,
   type Task,
   type TaskType,
 } from '@senars/types';
@@ -348,6 +350,9 @@ export class NAR extends BaseComponent {
       input: (text, type, truth) => this.io.input(text, type, truth),
     });
     this.driveManager.setSystemEventBus(this.systemEventBus);
+    // Production constitution source (TODO16 §1.9): config/genome clauses
+    // register through the same refusal the `believe`/`goal` seam enforces.
+    if (config.constitution?.length) this.setConstitutionNarsese(config.constitution);
 
     // Use LogStoreStatePersister when persistence is enabled and LogStore is provided
     if (this.config.persistState && this.config.logStore) {
@@ -692,7 +697,12 @@ export class NAR extends BaseComponent {
     return true;
   }
 
-  private violatesConstitution(term: Term): boolean {
+  /**
+   * Term-level constitution refusal (TODO16 §1.9): the one predicate every
+   * seam shares — `believe`/`goal` admission, the rule processor's
+   * conclusions, and the perceive store half.
+   */
+  violatesConstitution(term: Term): boolean {
     return this._constitution.some(
       (c) => contradicts(term, c.term) || deonticallyOpposes(term, c.term)
     );
@@ -1210,6 +1220,25 @@ export class NAR extends BaseComponent {
       ...b,
       stamp: { ...b.stamp, source: 'CONSTITUTION' as const },
     }));
+  }
+
+  /**
+   * Register constitution clauses from Narsese strings — the production
+   * data source (TODO16 §1.9): `NARConfig.constitution` and composition
+   * roots pass genome-declared rows here. An unparseable clause is refused
+   * on the bus (`constitution:invalid-clause`), never silently dropped.
+   */
+  setConstitutionNarsese(clauses: readonly string[]): void {
+    const tasks: Task[] = [];
+    for (const clause of clauses) {
+      const parsed = termParser.parseTask(clause);
+      if (!parsed?.term) {
+        this.systemEventBus?.emit('constitution:invalid-clause', { clause });
+        continue;
+      }
+      tasks.push(createTask(parsed.term, 'belief', parsed.truth ?? Truth.NEUTRAL, NEUTRAL_BUDGET));
+    }
+    this.setConstitution(tasks);
   }
 
   getConstitution(): Task[] {

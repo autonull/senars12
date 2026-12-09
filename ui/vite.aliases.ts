@@ -2277,6 +2277,8 @@ export const resolveAliases = [
 { find: '@senars/formats/genome/handlers.js', replacement: resolve(root, '../packages/formats/src/genome/handlers.ts') },
 { find: '@senars/game/impls/SelfMetaGame', replacement: resolve(root, '../packages/game/src/impls/SelfMetaGame.ts') },
 { find: '@senars/game/impls/SelfMetaGame.js', replacement: resolve(root, '../packages/game/src/impls/SelfMetaGame.ts') },
+{ find: '@senars/governance/constitution', replacement: resolve(root, '../packages/governance/src/constitution.ts') },
+{ find: '@senars/governance/constitution.js', replacement: resolve(root, '../packages/governance/src/constitution.ts') },
 { find: '@senars/governance/PolicyEngine', replacement: resolve(root, '../packages/governance/src/pipeline.ts') },
 { find: '@senars/governance/PolicyEngine.js', replacement: resolve(root, '../packages/governance/src/pipeline.ts') },
 { find: '@senars/governance/risk-verdict', replacement: resolve(root, '../packages/governance/src/risk-verdict.ts') },

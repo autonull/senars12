@@ -2271,6 +2271,8 @@ export const aliases = [
 { find: '@senars/formats/genome/handlers.js', replacement: path.resolve(import.meta.dirname, './packages/formats/src/genome/handlers.ts') },
 { find: '@senars/game/impls/SelfMetaGame', replacement: path.resolve(import.meta.dirname, './packages/game/src/impls/SelfMetaGame.ts') },
 { find: '@senars/game/impls/SelfMetaGame.js', replacement: path.resolve(import.meta.dirname, './packages/game/src/impls/SelfMetaGame.ts') },
+{ find: '@senars/governance/constitution', replacement: path.resolve(import.meta.dirname, './packages/governance/src/constitution.ts') },
+{ find: '@senars/governance/constitution.js', replacement: path.resolve(import.meta.dirname, './packages/governance/src/constitution.ts') },
 { find: '@senars/governance/PolicyEngine', replacement: path.resolve(import.meta.dirname, './packages/governance/src/pipeline.ts') },
 { find: '@senars/governance/PolicyEngine.js', replacement: path.resolve(import.meta.dirname, './packages/governance/src/pipeline.ts') },
 { find: '@senars/governance/risk-verdict', replacement: path.resolve(import.meta.dirname, './packages/governance/src/risk-verdict.ts') },

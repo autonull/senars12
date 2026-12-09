@@ -3,7 +3,8 @@ import { ExplanationGenerator } from '@senars/nl/explanation';
 import type { Formalizer, PerceivedAdmission, PerceivedInterpretation } from '@senars/nl/formalizer';
 import { createFormalizer, validateInterpretation } from '@senars/nl/formalizer';
 import type { NLContext } from '@senars/nl/understanding';
-import { getArgs, type Term, termsEqual } from '@senars/terms';
+import { TASK_PUNCTUATION } from '@senars/schemas/task';
+import { getArgs, type Term, termParser, termsEqual } from '@senars/terms';
 import type { NARFacadePort } from './ports';
 
 const formalizerCache = new WeakMap<NARFacadePort, Formalizer>();
@@ -30,19 +31,49 @@ export async function perceive(
   ctx?: NLContext
 ): Promise<PerceivedAdmission> {
   const raw = await getFormalizer(nar).nlToFormal(text, ctx);
-  const { interpretation, rejected: invalid } = validateInterpretation(raw);
-  const llm = interpretation.createdBy === 'llm-proposed';
+  const { interpretation: validated, rejected: invalid } = validateInterpretation(raw);
+  const llm = validated.createdBy === 'llm-proposed';
+  // Constitution admission (TODO16 §1.9) runs at two points, because the
+  // gate normalizes candidates (relation subjects flatten to atoms, so a
+  // relation clause cannot match the admitted payload): raw candidates are
+  // refused pre-gate, admitted payloads are refused pre-store. A perceived
+  // task joins memory through the same refusal as an `input` task.
+  const constitutionRejected: { candidateId: string; reason: string }[] = [];
+  const candidates = validated.candidates.filter((candidate) => {
+    const parsed = termParser.parseTask(
+      `${candidate.narsese}${TASK_PUNCTUATION[candidate.taskType]}`
+    );
+    if (!parsed?.term || !nar.violatesConstitution?.(parsed.term)) return true;
+    nar.getSystemEventBus().emit('constitution:violation', { term: parsed.term.toString() });
+    constitutionRejected.push({
+      candidateId: candidate.candidateId,
+      reason: `constitution: ${candidate.narsese}`,
+    });
+    return false;
+  });
+  const interpretation = { ...validated, candidates };
   const { admitted, rejected: gateRejected } = nar
     .getPerceptionGate()
     .admitFormalization(interpretation, llm ? 'LLM_PRIOR' : 'GENERAL', llm ? 'llm' : 'user');
-  for (const task of admitted) nar.io.storeAdmitted(task);
+  const stored: typeof admitted = [];
+  for (const task of admitted) {
+    const term = termParser.parse(task.term);
+    if (term && nar.violatesConstitution?.(term)) {
+      nar.getSystemEventBus().emit('constitution:violation', { term: task.term });
+      constitutionRejected.push({ candidateId: '', reason: `constitution: ${task.term}` });
+      continue;
+    }
+    nar.io.storeAdmitted(task);
+    stored.push(task);
+  }
   return {
     interpretation,
-    admitted,
+    admitted: stored,
     rejected: [
       ...(interpretation.rejection ? [{ candidateId: '', reason: interpretation.rejection }] : []),
       ...invalid,
       ...gateRejected,
+      ...constitutionRejected,
     ],
   };
 }

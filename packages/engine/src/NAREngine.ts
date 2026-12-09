@@ -38,7 +38,7 @@ export class NAREngine extends BaseEngine {
   async reason(stimulus: CognitiveStimulus, context: Context): Promise<Derivation[]> {
     // One router for the whole repo: Narsese of which kind, or prose.
     const intent = dispatchNarseseIntent(stimulus.text);
-    if (!intent) return [];
+    if (!intent) return this.reasonProse(stimulus);
 
     const clean = intent.text;
     const correlationId = stimulus.correlationId;
@@ -74,6 +74,30 @@ export class NAREngine extends BaseEngine {
       return derivations;
     } catch (e) {
       logger.warn('reason failed', { error: errMsg(e) });
+      return [];
+    }
+  }
+
+  /**
+   * Prose ingress (TODO16 §1.9 follow-up): formalize through the one
+   * neuro-symbolic admission path (`NAR.perceive` — firewall-validated,
+   * gate-admitted, constitution-refused), run the admitted tasks, and
+   * return them as derivations. No admissible candidate ⇒ no derivations:
+   * narration stays synthesis-only exactly as before this seam existed.
+   */
+  private async reasonProse(stimulus: CognitiveStimulus): Promise<Derivation[]> {
+    try {
+      const admission = await this.#nar.perceive(stimulus.text);
+      if (admission.admitted.length === 0) return [];
+      await this.#nar.run(3, undefined, stimulus.correlationId);
+      const timestamp = Date.now();
+      return admission.admitted.map((t) => ({
+        term: t.term,
+        ...(t.truth ? { truth: asBeliefTruth(t.truth) } : {}),
+        timestamp,
+      }));
+    } catch (e) {
+      logger.warn('reasonProse failed', { error: errMsg(e) });
       return [];
     }
   }

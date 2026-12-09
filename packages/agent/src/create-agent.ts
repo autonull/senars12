@@ -12,6 +12,7 @@ import { createDelegation, handleDelegationMessage } from '@senars/cooperation/d
 import type { CortexSynthesizeRequest, PromptBuilder } from '@senars/cortex';
 import { createCortexFromLM } from '@senars/cortex';
 import { NAREngine } from '@senars/engine/NAREngine';
+import { DEFAULT_CONSTITUTION_CLAUSES } from '@senars/governance/constitution';
 import type { ToolFeedbackObserver } from '@senars/feedback';
 import { DefaultToolFeedbackObserver } from '@senars/feedback';
 import type { EpisodicMemory } from '@senars/memory/episodic';
@@ -352,7 +353,15 @@ export async function createAgent(config: CreateAgentConfig = {}): Promise<Exten
   if (!narInstance) {
     const { NAR } = await import('@senars/nar/core');
     const { DEFAULT_CONFIG } = await import('@senars/types/index');
-    narInstance = new NAR({ ...DEFAULT_CONFIG, feedbackObserver, metta, logStore });
+    narInstance = new NAR({
+      ...DEFAULT_CONFIG,
+      feedbackObserver,
+      metta,
+      logStore,
+      constitution: config.constitution ?? DEFAULT_CONSTITUTION_CLAUSES,
+    });
+  } else if (config.constitution) {
+    narInstance.setConstitutionNarsese(config.constitution);
   }
 
   // Standing observer (TODO16 §1.3/P5, C55 remainder): tool outcomes are

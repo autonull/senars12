@@ -38,6 +38,12 @@ export interface CreateAgentConfig {
   sessionManager?: PersistableSessionManager;
   /** Phase A (REFACTOR.todo4): per-correlationId scope for ContrastiveMemory isolation. */
   threadScope?: ThreadScope;
+  /**
+   * Constitution clauses (Narsese) seeded at construction. Absent ⇒ the
+   * genome-declared `CONSTITUTION_CLAUSES` (TODO16 §1.9 production source);
+   * an explicit empty array disables the standing constitution.
+   */
+  constitution?: readonly string[];
   /** Transport configuration for multi-agent communication (e.g., WebSocket). */
   transport?: { ws?: { port?: number; host?: string } };
 }
