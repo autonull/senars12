@@ -66,15 +66,6 @@ const aliases = [
     find: '@senars/metrics/prometheus',
     replacement: path.resolve(__dirname, './packages/metrics/src/prometheus.ts'),
   },
-  // UI shell
-  {
-    find: '@senars/ui-shell/framework',
-    replacement: path.resolve(__dirname, './ui-shell/src/framework/index.ts'),
-  },
-  {
-    find: '@senars/ui-shell/core',
-    replacement: path.resolve(__dirname, './ui-shell/src/core/index.ts'),
-  },
   // Memory class
   { find: '@senars/memory/memory', replacement: path.resolve(__dirname, './packages/memory/src/memory.ts') },
   { find: '@senars/memory/Memory', replacement: path.resolve(__dirname, './packages/memory/src/memory.ts') },
@@ -1652,7 +1643,6 @@ const aliases = [
   { find: '@senars/cli/systemone-format', replacement: path.resolve(__dirname, './packages/cli/src/systemone-format.ts') },
   { find: '@senars/cli', replacement: path.resolve(__dirname, './packages/cli/src/index.ts') },
   { find: '@senars/deck', replacement: path.resolve(__dirname, './src/deck/index.ts') },
-  { find: '@senars/ui-shell', replacement: path.resolve(__dirname, './ui-shell/src/index.ts') },
   { find: '@senars/economy/index', replacement: path.resolve(__dirname, './packages/economy/src/index.ts') },
   { find: '@senars/economy/learning/successor-generation', replacement: path.resolve(__dirname, './packages/economy/src/learning/successor-generation.ts') },
   { find: '@senars/economy/learning/successor-proposals', replacement: path.resolve(__dirname, './packages/economy/src/learning/successor-proposals.ts') },
@@ -1688,14 +1678,6 @@ const aliases = [
   {
     find: /^@senars\/ui-contract\/core$/,
     replacement: path.resolve(__dirname, './ui-contract/src/core/index.ts'),
-  },
-  {
-    find: /^@senars\/ui-shell\/framework$/,
-    replacement: path.resolve(__dirname, './ui-shell/src/framework/index.ts'),
-  },
-  {
-    find: /^@senars\/ui-shell\/core$/,
-    replacement: path.resolve(__dirname, './ui-shell/src/core/index.ts'),
   },
   { find: '@senars/agent/index', replacement: path.resolve(__dirname, './packages/agent/src/index.ts') },
   { find: '@senars/agent/builder', replacement: path.resolve(__dirname, './packages/agent/src/builder.ts') },

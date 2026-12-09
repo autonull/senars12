@@ -87,10 +87,6 @@ jobs:
       - run: pnpm schema:drift
       # TODO.core.22a M0: every generated artifact is reproducible from the genome
       - run: pnpm generated:artifacts
-      # TODO.core.22a M0: no new files in legacy packages
-      - run: pnpm no-new-legacy
-      # TODO.core.22a M0: surface/ and bin/ must not import legacy packages
-      - run: pnpm surface-no-legacy
       # TODO28 §8.10: every gate in scripts/lib/gates.ts, including this one.
       # TODO.core.19 C8.6: re-entered with the major-work period closed.
       # TODO.core.22a: suspended for the one-fold migration; the LOC ratchet is
@@ -102,7 +98,6 @@ jobs:
       # gate:terms — terms:canonical, answer:no-fabrication, relevance:measured, terms:no-bool-task, narsese:literals
       # gate:exports — exports:audit, exports:check, exports:barrels
       # gate:e2e — e2e:pipeline, persistence:replay, derivation:verifiable, reward:policy-only, derivation:clean, egress:invariant
-      # gate:legacy — no-new-legacy, surface-no-legacy
       # gate:schema — schema:drift, generated:artifacts, docs:drift
       # gate:tests — test:unit, test:determinism, test:hermetic, test:load-sensitive
       # gate:capability — capability:gate (preservation)

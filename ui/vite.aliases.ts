@@ -3,7 +3,6 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const contractSrc = resolve(root, '../ui-contract/src');
-const shellSrc = resolve(root, '../ui-shell/src');
 const consolidatedSrc = resolve(root, '../src');
 
 /**
@@ -191,9 +190,8 @@ export const resolveAliases = [
   },
   { find: '@senars/schemas/rule-table', replacement: resolve(schemasSrc, 'rule-table.ts') },
   { find: '@senars/schemas/truth', replacement: resolve(schemasSrc, 'truth.ts') },
-  { find: /^@senars\/ui-shell\/framework$/, replacement: resolve(shellSrc, 'framework/index.ts') },
-  { find: /^@senars\/ui-shell\/core$/, replacement: resolve(shellSrc, 'core/index.ts') },
-  { find: '@senars/ui-shell', replacement: resolve(shellSrc, 'index.ts') },
+
+
   {
     find: /^@senars\/ui-contract\/modulation$/,
     replacement: resolve(contractSrc, 'modulation/index.ts'),

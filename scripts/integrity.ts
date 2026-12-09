@@ -242,6 +242,55 @@ export function countLoc(dir: string): number {
   return total;
 }
 
+/**
+ * Workspace membership (TODO16 P4, replaces the legacy-tree gates): every
+ * top-level directory carrying a `package.json` must be a pnpm workspace
+ * member, and every declared member must exist. The deleted root trees
+ * (`autonomy/`, `reflex/`, `lm/`, `nar/`) fail this row on sight — their
+ * capabilities already live in `packages/*`.
+ */
+export function workspaceMembershipViolations(root: string): string[] {
+  const violations: string[] = [];
+  const workspaceDecl = read(join(root, 'pnpm-workspace.yaml'));
+  const members = new Set<string>();
+  let inPackages = false;
+  for (const line of workspaceDecl.split('\n')) {
+    if (/^packages:\s*$/.test(line)) inPackages = true;
+    else if (inPackages && /^\S/.test(line)) inPackages = false;
+    else if (inPackages) {
+      const glob = /^\s*-\s*["']?([^"']+?)["']?\s*$/.exec(line)?.[1];
+      if (!glob) continue;
+      if (glob.endsWith('/*')) {
+        const base = join(root, glob.slice(0, -2));
+        if (existsSync(base)) {
+          for (const entry of readdirSync(base, { withFileTypes: true })) {
+            // A globbed directory without a manifest is not a package
+            // (shared tsconfig bases, report output) — not a member.
+            if (
+              entry.isDirectory() &&
+              !entry.name.startsWith('.') &&
+              existsSync(join(base, entry.name, 'package.json'))
+            )
+              members.add(`${glob.slice(0, -2)}/${entry.name}`);
+          }
+        } else violations.push(`workspace glob "${glob}" base is missing`);
+      } else members.add(glob);
+    }
+  }
+  for (const member of members) {
+    if (!existsSync(join(root, member, 'package.json')))
+      violations.push(`workspace member "${member}" has no package.json`);
+  }
+  for (const entry of readdirSync(root, { withFileTypes: true })) {
+    if (!entry.isDirectory() || entry.name.startsWith('.') || entry.name === 'node_modules')
+      continue;
+    if (existsSync(join(root, entry.name, 'package.json')) && !members.has(entry.name)) {
+      violations.push(`top-level package "${entry.name}/" is not a workspace member`);
+    }
+  }
+  return violations;
+}
+
 /** Scan for reappearing deleted singletons + exported registry instances. */
 export function scanSingletons(files: readonly string[]): { forbidden: string[]; instances: string[] } {
   const forbidden: string[] = [];
@@ -322,6 +371,18 @@ export async function runIntegrity(): Promise<IntegrityReport> {
     value: `${kernelLoc}`,
     target: `≤ ${KERNEL_LOC_BUDGET}`,
     status: kernelLoc <= KERNEL_LOC_BUDGET ? 'pass' : 'fail',
+  });
+
+  // Membership: no package tree outside the workspace (TODO16 P4).
+  const membershipViolations = workspaceMembershipViolations(ROOT);
+  push({
+    metric: 'integrity/workspace-membership',
+    value:
+      membershipViolations.length === 0
+        ? '0 violations'
+        : membershipViolations.slice(0, 3).join('; '),
+    target: '0 violations',
+    status: membershipViolations.length === 0 ? 'pass' : 'fail',
   });
 
   // Singletons: forbidden globals absent below the composition root

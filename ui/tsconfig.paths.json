@@ -51,8 +51,6 @@
       "@senars/ui-contract/*": ["../ui-contract/src/*"],
       "@senars/ui-components": ["../packages/ui-components/src/index.ts"],
       "@senars/ui-components/*": ["../packages/ui-components/src/*"],
-      "@senars/ui-shell": ["../ui-shell/src/index.ts"],
-      "@senars/ui-shell/*": ["../ui-shell/src/*"],
       "@senars/economy": ["../packages/economy/src/index.ts"],
       "@senars/economy/*": ["../packages/economy/src/*"],
       "@senars/generated": ["../packages/generated/src/index.ts"],

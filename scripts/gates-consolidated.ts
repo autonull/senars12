@@ -15,7 +15,6 @@
  *   4. exports — exports:audit, exports:check, exports:barrels
  *   5. e2e — e2e:pipeline, persistence:replay, derivation:verifiable,
  *      reward:policy-only, derivation:clean, egress:invariant
- *   6. legacy — no-new-legacy, surface-no-legacy
  *   7. schema — schema:drift, generated:artifacts, docs:drift
  *   8. tests — test:unit, test:determinism, test:hermetic, test:load-sensitive
  *   9. capability — capability:gate (preservation gate)
@@ -96,11 +95,6 @@ const GATE_GROUPS: GateGroup[] = [
       'egress:invariant',
     ],
     description: 'End-to-end integration milestones',
-  },
-  {
-    name: 'legacy',
-    scripts: ['no-new-legacy', 'surface-no-legacy'],
-    description: 'Legacy package freeze gates',
   },
   {
     name: 'schema',

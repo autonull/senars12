@@ -26,7 +26,6 @@ export const GATES: readonly Gate[] = [
   script('gate:terms'), // terms:canonical, answer:no-fabrication, relevance:measured, terms:no-bool-task, narsese:literals
   script('gate:exports'), // exports:audit, exports:check, exports:barrels
   script('gate:e2e'), // e2e:pipeline, persistence:replay, derivation:verifiable, reward:policy-only, derivation:clean, egress:invariant
-  script('gate:legacy'), // no-new-legacy, surface-no-legacy
   script('gate:schema'), // schema:drift, generated:artifacts, docs:drift
   script('gate:tests'), // test:unit, test:determinism, test:hermetic, test:load-sensitive
   script('gate:capability'), // capability:gate (preservation)
