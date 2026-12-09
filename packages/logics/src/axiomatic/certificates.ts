@@ -11,6 +11,7 @@ import {
   type Atom,
   type Clause,
   type Formula,
+  formulaToString,
   isAtom,
   type Literal,
   type Model,
@@ -203,21 +204,8 @@ export class CertificateVerifier {
       engine: this.certificate.engine,
       timestamp: this.certificate.timestamp,
       stepCount: this.certificate.proof.length,
-      theorem: this.formulaToString(this.certificate.theorem),
+      theorem: formulaToString(this.certificate.theorem),
     };
-  }
-
-  private formulaToString(formula: Formula): string {
-    if (isAtom(formula)) {
-      return `${formula.negated ? '~' : ''}${formula.predicate}(${formula.args
-        .map((a) => {
-          if (a.op === 'var') return a.name;
-          if (a.op === 'const') return a.value;
-          return a.op;
-        })
-        .join(', ')})`;
-    }
-    return 'ComplexFormula';
   }
 }
 
