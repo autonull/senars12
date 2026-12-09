@@ -2,15 +2,15 @@
   "name": "@senars/ui-webllm",
   "version": "0.1.0",
   "type": "module",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
   "files": [
     "dist"
   ],
   "exports": {
     "./webllm": {
-      "types": "./dist/webllm.d.ts",
-      "import": "./dist/webllm.js"
+      "types": "./src/webllm.ts",
+      "import": "./src/webllm.ts"
     }
   },
   "scripts": {

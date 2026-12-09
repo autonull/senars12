@@ -2,43 +2,55 @@
   "name": "@senars/ui-components",
   "version": "0.1.0",
   "type": "module",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
   "files": [
     "dist"
   ],
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
     },
     "./core": {
-      "types": "./dist/core/index.d.ts",
-      "import": "./dist/core/index.js"
+      "types": "./src/core/index.ts",
+      "import": "./src/core/index.ts"
     },
     "./capabilities": {
-      "types": "./dist/capabilities/index.d.ts",
-      "import": "./dist/capabilities/index.js"
+      "types": "./src/capabilities/index.ts",
+      "import": "./src/capabilities/index.ts"
     },
     "./components": {
-      "types": "./dist/components/index.d.ts",
-      "import": "./dist/components/index.js"
+      "types": "./src/components/index.ts",
+      "import": "./src/components/index.ts"
     },
     "./presets": {
-      "types": "./dist/presets/index.d.ts",
-      "import": "./dist/presets/index.js"
+      "types": "./src/presets/index.ts",
+      "import": "./src/presets/index.ts"
     },
     "./contracts": {
-      "types": "./dist/contracts/index.d.ts",
-      "import": "./dist/contracts/index.js"
+      "types": "./src/contracts/index.ts",
+      "import": "./src/contracts/index.ts"
     },
     "./framework": {
-      "types": "./dist/framework/index.d.ts",
-      "import": "./dist/framework/index.js"
+      "types": "./src/framework/index.ts",
+      "import": "./src/framework/index.ts"
+    },
+    "./framework/facet": {
+      "types": "./src/framework/facet.ts",
+      "import": "./src/framework/facet.ts"
+    },
+    "./framework/surface": {
+      "types": "./src/framework/surface.ts",
+      "import": "./src/framework/surface.ts"
+    },
+    "./framework/validator": {
+      "types": "./src/framework/validator.ts",
+      "import": "./src/framework/validator.ts"
     },
     "./schematics": {
-      "types": "./dist/schematics/index.d.ts",
-      "import": "./dist/schematics/index.js"
+      "types": "./src/schematics/index.ts",
+      "import": "./src/schematics/index.ts"
     }
   },
   "scripts": {
