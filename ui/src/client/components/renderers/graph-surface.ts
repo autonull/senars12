@@ -4,9 +4,10 @@
  * mount one renderer element per mode without the shell knowing which tag a
  * graph is — the same discipline that keeps panels out of the shell.
  *
- * `spacegraph-viewport` is registered by the shell (`app-layout`), matching how
- * `s-view` is registered by the view barrel; this module only references the tag
- * so importing the Graph renderer never pulls the 3D/WebGPU stack.
+ * The 3D branch renders `lazy-spacegraph-viewport` (imported here so every host
+ * registers it): the lazy element pulls the real `spacegraph-viewport` on
+ * connect, keeping the 3D/WebGPU stack out of the 2D bundle. `s-view` is
+ * registered by the view barrel, matching how this module references tags.
  */
 
 import { css, html } from 'lit';
@@ -14,13 +15,14 @@ import { customElement } from 'lit/decorators.js';
 import { BaseComponent } from '../../core/base-component';
 import { $graphShape, $viewportMode } from '../../core/store';
 import { GRAPH_VIEW_SPEC } from '../views/graph-view-spec';
+import '../../spacegraph/lazy-spacegraph-viewport';
 import '../graph-viewport';
 
 @customElement('graph-surface')
 export class GraphSurface extends BaseComponent {
   static override styles = css`
     :host { display: flex; flex: 1; min-height: 0; }
-    graph-viewport, spacegraph-viewport, s-view { flex: 1; min-height: 0; }
+    graph-viewport, spacegraph-viewport, lazy-spacegraph-viewport, s-view { flex: 1; min-height: 0; }
   `;
 
   override connectedCallback(): void {
@@ -33,7 +35,7 @@ export class GraphSurface extends BaseComponent {
     if ($graphShape.get() === 'table') {
       return html`<s-view budget="full" .chrome=${false} .spec=${GRAPH_VIEW_SPEC}></s-view>`;
     }
-    if ($viewportMode.get() === '3d') return html`<spacegraph-viewport></spacegraph-viewport>`;
+    if ($viewportMode.get() === '3d') return html`<lazy-spacegraph-viewport></lazy-spacegraph-viewport>`;
     return html`<graph-viewport></graph-viewport>`;
   }
 }

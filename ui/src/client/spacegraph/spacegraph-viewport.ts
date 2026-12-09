@@ -213,8 +213,8 @@ export class SpaceGraphViewport extends BaseComponent {
     });
 
     // Add plugins
-    this.sg.pluginManager.add(minimapPlugin);
-    this.sg.pluginManager.add(lodPlugin);
+    await this.sg.pluginManager.use(minimapPlugin);
+    await this.sg.pluginManager.use(lodPlugin);
     this.sg.render();
 
     // Register interaction callbacks on nodes

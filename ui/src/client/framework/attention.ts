@@ -17,7 +17,7 @@
  * `UiConfig.attention` (§0) so it can be tuned without code changes.
  */
 
-import { type Bag, type BagItem, createBag } from '@senars/util/bag';
+import { type Bag, type BagItem, createBag } from '@senars/bag';
 import type { UiConfig } from '../core/config-schema';
 import type { LoDTier } from '../utils/graph-scaling';
 import { type FocusRef, focusKey } from './coordinates';

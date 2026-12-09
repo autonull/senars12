@@ -1,1 +1,1 @@
-export * from '@senars/ui-components/framework';
+export * from '@senars/ui-components/framework/validator';
