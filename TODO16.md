@@ -7,6 +7,40 @@
 
 ---
 
+## ▶ FRESH SESSION — START HERE (session 5 close-out)
+
+**State**: HEAD `1ad4690b` (session 5 landed). Everything local is done: P0–P9 + P11 closed, R21/R23 closed, consumer matrix fully green. The only remaining item is **P10's registry half**, owner-gated (npm auth). Optional/triggered: P9 24h/7d soaks, conversational full-tier real-LM green, Docker (ADR 0009 trigger = after registry proof).
+
+**Session protocol** (do not re-derive state; do not re-run heavy lanes by default):
+
+1. `git status` clean + `pnpm verify` (fast lane, ~70s) as baseline sanity. Nothing else by default.
+2. Before any heavy lane, check contention: `uptime; free -m`. If load is high or available RAM < ~6GB, use `VERIFY_JOBS=1`; demand-heavy tiers (nar/demo/e2e) flake with SIGKILL/page-crash under an external tenant — rerun the single tier standalone before judging it red.
+3. `pnpm consumer:matrix` / `pnpm publish:build` only when publish/bin code changed (minutes each; the matrix is the publish proof).
+4. `pnpm verify:full` only pre-commit for infra/publish changes or on explicit request — never as a session opener.
+
+**Remaining work, in order**:
+
+1. **P10 registry publish (OWNER, manual — an agent session has no npm credentials)**:
+   - Version decision first: staged tarballs carry source versions (most `0.0.0`, root `0.1.0`). Bump the per-package `package.json` files (+ root) for a real first-release number if wanted, then `pnpm install` (lockfile) — or publish as-is.
+   - `pnpm publish:build` → 84 tarballs in `.publish-stage/tarballs/`.
+   - Authenticate: `npm login` (or `NPM_TOKEN` exported in that one shell).
+   - Publish all (ranges are `*`, so order does not matter for publish; installs resolve afterwards): `for f in .publish-stage/tarballs/*.tgz; do npm publish "$f" --access public; done`
+   - Clean-env proof (acceptance for the P10 checkbox):
+     ```
+     mkdir -p /tmp/opencode/npx-proof && cd /tmp/opencode/npx-proof
+     npx -y senars --version
+     npx -y senars completion --shell bash | head -5
+     npx -y senars --help
+     ```
+     All exit 0 under plain Node → tick P10, append §7 entry, commit docs. Docker follows only after this proof (ADR 0009).
+2. **P9 soaks (triggered only)**: 24h/7d/real-LM rungs per ADR 0012 named triggers; owner instruction required. Harness `scripts/soak.ts`; receipts `docs/soak/<rung>/`.
+3. **Conversational real full-tier green (optional)**: the lane runs today — `LM_PROVIDER=llamacpp-embedded LM_LLAMACPP_MODEL=$PWD/.models/Qwen3.5-0.8B-Q4_0.gguf pnpm test:conversational` (reasoning-answer 3/3, basic-chat 2/3 at 0.8B). Full-tier green needs a stronger model; not a correctness blocker (the mock lane is the gated tier).
+4. **Cloud transports**: `openai-compatible`/cloud providers need credentials absent from session env; the wire contract is proven locally via the open-replica fixture (`scripts/open-replica-fixture-server.ts` + `OPEN_REPLICA_ENDPOINT`).
+
+**Session-end duty**: append a §7 entry (landed / evidence / remaining), refresh the HEAD line above, commit. Evidence artifacts: `docs/soak/*/receipt.json`, `docs/self-hosting/todo16-receipt.json`. Publish staging is gitignored (`.publish-stage/`, `dist-publish/`, per-package `dist/`) — regenerate, never commit.
+
+---
+
 ## 0. Ground truth — verified 2026-12-09
 
 ### 0.1 Green at HEAD + verification worktree (44 files, uncommitted — P0 lands them)
@@ -315,7 +349,7 @@ Exit gate green before next phase. Full test output always (AGENTS.md: never `ta
 - **Exit**: soak manifest merged; integrity PASS post-run.
 
 ### P10 — Access completion
-- [ ] npm publish the 20 (auth = the one manual step). Registry proof: `npx senars` clean-env bin lifecycle. — Session 5 (local shape COMPLETE): publishable set 83→84 (root `senars` facade joined: `private` dropped, 366 stale export entries pruned to real files, bin shim delegates to `@senars/bin`); staged `bin` fields + node shebangs for both bin packages; dead `senars` deps removed from `@senars/ui{,-contract}`/`cli` (full-set install unblocked); `publish:build` 84/84, consumer matrix GREEN (types + runtime 0 hard failures); plain-node scratch bin lifecycle proven from extracted tarballs (root + `@senars/bin` `--help`/`--version`/`completion`, direct-exec via `.bin` link). Remaining = npm auth + publish + registry `npx senars` proof in a clean env (manual; no credentials in session env, `ENEEDAUTH`).
+- [ ] npm publish the 20 (auth = the one manual step). Registry proof: `npx senars` clean-env bin lifecycle. — Session 5 (local shape COMPLETE): publishable set 83→84 (root `senars` facade joined: `private` dropped, 366 stale export entries pruned to real files, bin shim delegates to `@senars/bin`); staged `bin` fields + node shebangs for both bin packages; dead `senars` deps removed from `@senars/ui{,-contract}`/`cli` (full-set install unblocked); `publish:build` 84/84, consumer matrix GREEN (types + runtime 0 hard failures); plain-node scratch bin lifecycle proven from extracted tarballs (root + `@senars/bin` `--help`/`--version`/`completion`, direct-exec via `.bin` link). Remaining = npm auth + publish + registry `npx senars` proof in a clean env (manual; no credentials in session env, `ENEEDAUTH`). Runbook: §0 start-here block.
 - [x] ◆ Docker target defined first (bin vs edge image), then Dockerfile + smoke; or ADR-deferred with named trigger. — ADR 0009: deferred; target = bin image; trigger = P2 consumer-matrix green + registry `npx senars` proof.
 - **Exit**: registry install runs · Docker smoke green or ADR-deferred.
 
@@ -343,7 +377,7 @@ Exit gate green before next phase. Full test output always (AGENTS.md: never `ta
 - **Non-goals**: no new cognitive capability, logics, or faculties; no live federation sync beyond the P6 MCP leg (TODO15 R4 stands); no plugin framework; no bar-lowering on parity/Fit-J without ADR + pre-registration; no UI redesign beyond build/typecheck repair (TODO11 remainders are dispositioned, not expanded).
 - **Honest limit** (unchanged): governance, auditability, continuity, cost — not raw capability vs frontier LLMs.
 
-◆ **Open questions**: P2 build mechanism — RESOLVED by ADR 0010 (per-module `tsc` emit; publishable set = declared 19, bin joins at proof) · P2 `@senars/ui` shape — RESOLVED by ADR 0010 (client `src`, server tsup) · P3 CI trigger model — RESOLVED by ADR 0008 (push/PR signal + dispatch evidence) · P10 Docker target — RESOLVED-deferred by ADR 0009 (bin image, named trigger) · P8 spacegraph source (submodule vs pin — probe decides) — OPEN · P9 soak rung honesty — OPEN (smoke rung merged; highest-completed-rung criterion)
+◆ **Open questions**: P2 build mechanism — RESOLVED by ADR 0010 (per-module `tsc` emit; publishable set = declared 19, bin joins at proof) · P2 `@senars/ui` shape — RESOLVED by ADR 0010 (client `src`, server tsup) · P3 CI trigger model — RESOLVED by ADR 0008 (push/PR signal + dispatch evidence) · P10 Docker target — RESOLVED-deferred by ADR 0009 (bin image, named trigger) · P8 spacegraph source (submodule vs pin) — DISPOSITIONED session 3 (empirical: both sources live — catalog pin via ui-components deps, submodule as externalized `@spacegraphjs/*` runtime; single-source migration is TODO11 WS3 work, non-goal here) · P9 soak rung honesty — RESOLVED by ADR 0012 (criterion = highest completed rung = 1h, receipt merged; 24h/7d/real-LM deferred on named triggers)
 
 ## 7. Progress log (2026-12-09 session)
 
