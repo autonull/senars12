@@ -20,8 +20,12 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { entryTargets, readPackageJson } from './lib/codegen/pkg.ts';
 import { ROOT as root } from './lib/core/root.ts';
+import { PUBLISHABLE_DIRS } from './lib/publishable.ts';
 
-const PACKAGES = ['util', 'core', 'ui'];
+// Coverage = the publishable-set declaration (TODO16 P2). Previously
+// ['util', 'core', 'ui'] resolved against the root, so util/core were
+// silently skipped (missing dirs) and only ui was actually checked.
+const PACKAGES = PUBLISHABLE_DIRS;
 
 function isDirectory(p: string): boolean {
   try {

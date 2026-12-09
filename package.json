@@ -1677,7 +1677,11 @@
     "test:e2e": "VITEST_E2E=1 vitest run --config vitest.e2e.config.ts",
     "grammar:all": "pnpm primitives:grammar && pnpm env:grammar && pnpm schema:grammar",
     "typecheck:all": "pnpm typecheck && pnpm --filter @senars/ui-webllm typecheck && pnpm --filter @senars/observe typecheck",
-    "core:no-cognitive": "tsx --tsconfig tsconfig.root.json scripts/core-no-cognitive.ts"
+    "core:no-cognitive": "tsx --tsconfig tsconfig.root.json scripts/core-no-cognitive.ts",
+    "aliases:probe": "tsx --tsconfig tsconfig.root.json scripts/alias-probe.ts",
+    "verify": "tsx --tsconfig tsconfig.root.json scripts/verify.ts",
+    "verify-derivation": "tsx --tsconfig tsconfig.root.json scripts/verify-derivation.ts",
+    "soak": "tsx --tsconfig tsconfig.root.json scripts/soak.ts"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.99",

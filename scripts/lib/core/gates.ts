@@ -53,3 +53,136 @@ export const SUSPENDED_GATES: readonly string[] = [];
 export const ACTIVE_GATES: readonly Gate[] = GATES.filter(
   (gate) => !SUSPENDED_GATES.includes(gate.name)
 );
+
+/**
+ * Consolidated gate groups (TODO16 §1.5/P1) — moved here from
+ * `scripts/gates-consolidated.ts` so the registry is the single
+ * declaration: consolidated groups, `pnpm verify`, CI steps, and
+ * integrity composition all derive from this file.
+ */
+export interface GateGroup {
+  readonly name: string;
+  readonly scripts: readonly string[];
+  readonly description: string;
+}
+
+export const GATE_GROUPS: readonly GateGroup[] = [
+  {
+    name: 'check',
+    scripts: [
+      'typecheck',
+      'lint',
+      'aliases:probe',
+      'env:grammar',
+      'primitives:grammar',
+      'schema:grammar',
+      'deps:gate',
+      'deps:direction',
+    ],
+    description: 'Static analysis: types, lint, alias probe, grammars, dependencies',
+  },
+  {
+    name: 'architecture',
+    scripts: [
+      'import:boundary',
+      'one:oracle',
+      'core:no-lm',
+      'core:no-cognitive',
+      'memory:ports',
+      'attention:write-surface',
+      'proposal:protocol',
+      'dispatch:no-wildcard',
+      'rules:loaded-data',
+      'control-budgets',
+      'replay:proposal',
+      'resource:policy',
+      'cycle:no-provider',
+      'rule:has-fallback',
+      'gates:one-cycle-path',
+      'induction:inventory',
+      'config:model-matrix',
+    ],
+    description: 'Core architecture invariants',
+  },
+  {
+    name: 'terms',
+    scripts: [
+      'terms:canonical',
+      'answer:no-fabrication',
+      'relevance:measured',
+      'terms:no-bool-task',
+      'narsese:literals',
+    ],
+    description: 'Term system invariants',
+  },
+  {
+    name: 'exports',
+    scripts: ['exports:audit', 'exports:check', 'exports:barrels'],
+    description: 'Export/barrel audits',
+  },
+  {
+    name: 'e2e',
+    scripts: [
+      'e2e:pipeline',
+      'persistence:replay',
+      'derivation:verifiable',
+      'reward:policy-only',
+      'derivation:clean',
+      'egress:invariant',
+    ],
+    description: 'End-to-end integration milestones',
+  },
+  {
+    name: 'schema',
+    scripts: ['schema:drift', 'generated:artifacts', 'docs:drift'],
+    description: 'Schema drift and generated artifacts',
+  },
+  {
+    name: 'tests',
+    scripts: ['test:unit', 'test:determinism', 'test:hermetic', 'test:load-sensitive'],
+    description: 'Test suites (unit, determinism, hermetic, load-sensitive)',
+  },
+  {
+    name: 'capability',
+    scripts: ['capability:gate'],
+    description: 'Capability preservation gate',
+  },
+];
+
+/**
+ * Test tiers `pnpm verify` runs beyond the gate registry (TODO16 §1.5/R19):
+ * every suite joins by declaration here. Entries are argv from repo root.
+ * Known-red until P8 closes it: `test:load-sensitive` (R10, inside the
+ * `tests` gate group) — verify reports it by name, never silently skips.
+ */
+export interface TestTier {
+  readonly name: string;
+  readonly command: readonly string[];
+}
+
+const pnpmRun = (script: string): readonly string[] => ['pnpm', 'run', script];
+const vitestRun = (...dirs: string[]): readonly string[] => [
+  'pnpm',
+  'exec',
+  'vitest',
+  'run',
+  ...dirs,
+];
+
+export const TEST_TIERS: readonly TestTier[] = [
+  { name: 'contracts', command: pnpmRun('test:contracts') },
+  { name: 'integration', command: pnpmRun('test:integration') },
+  { name: 'e2e', command: pnpmRun('test:e2e') },
+  { name: 'cognitive', command: pnpmRun('test:cognitive') },
+  { name: 'conversational', command: pnpmRun('test:conversational') },
+  { name: 'demo', command: pnpmRun('test:demo') },
+  { name: 'nar-e2e', command: vitestRun('tests/nar/e2e') },
+  { name: 'obligations', command: vitestRun('tests/obligations') },
+  { name: 'kernel', command: vitestRun('tests/kernel') },
+  { name: 'complexity', command: pnpmRun('complexity:budget') },
+  { name: 'integrity', command: pnpmRun('integrity') },
+  {
+    name: 'bench:rule-dispatch',
+    command: ['pnpm', 'exec', 'tsx', '--tsconfig', 'tsconfig.root.json', 'benchmarks/rule-dispatch.ts'],
+  },
+];

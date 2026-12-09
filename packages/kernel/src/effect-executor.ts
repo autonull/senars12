@@ -193,13 +193,13 @@ export class EffectExecutor implements EffectExecutorPort {
         this.emit('effect.done', record, outcome.detail);
         return outcome;
       }
-      return this.fail(record, new Error(outcome.detail ?? 'effect failed'));
+      return await this.fail(record, new Error(outcome.detail ?? 'effect failed'));
     } catch (error) {
-      return this.fail(record, error);
+      return await this.fail(record, error);
     }
   }
 
-  private fail(record: EffectRecord, error: unknown): EffectOutcome {
+  private async fail(record: EffectRecord, error: unknown): Promise<EffectOutcome> {
     record.attempts += 1;
     record.lastError = errDetail(error);
     const retryable = this.isRetryable(error) && record.attempts < this.maxAttempts;
@@ -211,7 +211,7 @@ export class EffectExecutor implements EffectExecutorPort {
       this.emit('effect.queued', record);
       // Retry inline via the port path (bounded by attempts above).
       this.claim(record.effect.id, 'executor');
-      return this.perform(record);
+      return await this.perform(record);
     }
     this.emit('effect.failed', record, record.lastError);
     record.state = 'dead';

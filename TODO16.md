@@ -1,7 +1,7 @@
 # TODO16.md — Perfected Architecture & Actionable Plan for TODO16 (v2: Land It, Publish It, Prove It — No Capability Lost)
 
 **Source**: `TODO15.plan.md` v2.9 (S0–S5 complete) + the 2026-12-09 verification audit of HEAD `70f02051`
-**Status**: REVISED PLAN (v2), **architecture complete in TODO15; this plan lands, publishes, and proves it** — plus finishes every leftover TODO15 dispositioned but did not complete. On governed cosign + commit through the S5.3 path (P11), TODO15's deletion criterion fires and `TODO15.plan.md` is deleted.
+**Status**: IN PROGRESS (2026-12-09) — P0, P4 landed; P5 core, P1 registry/probe/verify, P2/P3/P10 ADRs, P8 R11/R14/R15 landed; see §7 progress log for per-phase evidence and remaining work — plus finishes every leftover TODO15 dispositioned but did not complete. On governed cosign + commit through the S5.3 path (P11), TODO15's deletion criterion fires and `TODO15.plan.md` is deleted.
 **Policy** (inherited, unchanged): **no legacy, no backwards compatibility, no shims, no grandfathering**. Breaking changes land directly; replaced implementations are deleted in the same phase. **Every capability survives or grows** (§2 binding matrix — implementations are replaced/repurposed, capabilities are never deleted).
 **Thesis**: TODO15 built one kernel, one loop, many clocks. TODO16 removes the last parallel systems the extraction left behind (alias tables ×4, gate lists ×3, effect paths ×5, HTTP surfaces ×3, legacy trees ×3, graph-engine sources ×2) by making each of them **one declaration with generated consumers** — and then proves the whole system the way TODO15 demanded: one verify command, one publishable artifact set, one soak receipt, one successor authored in-system.
 
@@ -257,33 +257,33 @@ repurposed as (deletion without a named home violates TODO15 R1):
 Exit gate green before next phase. Full test output always (AGENTS.md: never `tail` a test run).
 
 ### P0 — Land the verification repairs
-- [ ] Commit the 44-file worktree in logical groups (e2e fixes / alias fixes / exports reverts / ui shims + spacegraph fixes / regenerated artifacts).
+- [x] Commit the 44-file worktree in logical groups (e2e fixes / alias fixes / exports reverts / ui shims + spacegraph fixes / regenerated artifacts). — Landed 2026-12-09 in 5 commits (`04d2f34c`…`3d5d88a8`); `docs:drift` green post-commit.
 - **Exit**: `git status` clean · `gates:consolidated` green except R10 (tracked to P8) · `docs:drift` ✅.
 
 ### P1 — One declaration: aliases, gates, tiers, verify
-- [ ] Generate the four alias tables from the §1.1 declaration; add the probe gate (every `@senars/*` specifier resolves under vitest, tsc, and vite; probe-verified biting).
-- [ ] Make `scripts/lib/core/gates.ts` registry generate consolidated groups, `pnpm verify`, CI steps, and integrity composition. `pnpm verify` runs every tier incl. demo, conversational, nar/e2e, obligations, kernel, gates (R19); CI runs exactly `pnpm verify`.
+- [ ] Generate the four alias tables from the §1.1 declaration; add the probe gate (every `@senars/*` specifier resolves under vitest, tsc, and vite; probe-verified biting). — Probe landed (`aliases:probe`, in gate:check group) and bit immediately: 95 dangling targets repaired (ui tsconfig regenerated from root transform; dead vitest/tsconfig aliases purged; deck/logics/formats stale exacts removed). Remaining: generation from declaration (probe currently verifies hand copies).
+- [ ] Make `scripts/lib/core/gates.ts` registry generate consolidated groups, `pnpm verify`, CI steps, and integrity composition. `pnpm verify` runs every tier incl. demo, conversational, nar/e2e, obligations, kernel, gates (R19); CI runs exactly `pnpm verify`. — Registry now owns `GATE_GROUPS` + `TEST_TIERS`; consolidated groups import from it; `pnpm verify` (`scripts/verify.ts`) runs gates + all tiers incl. demo/conversational/nar-e2e/obligations/kernel. Remaining: CI runs exactly `pnpm verify` (ci.yml still step-list, kept name-checked by `scripts/gates.ts`).
 - [ ] Generate the 7 vitest configs from the tier manifest + one base.
-- [ ] Wire orphans: `verify-derivation` pnpm script in the replay group; `benchmarks/rule-dispatch.ts` in verify; each `examples/*` dispositioned (golden fixture or deleted-with-mapping) (B5/B8).
+- [ ] Wire orphans: `verify-derivation` pnpm script in the replay group; `benchmarks/rule-dispatch.ts` in verify; each `examples/*` dispositioned (golden fixture or deleted-with-mapping) (B5/B8). — `verify-derivation` pnpm script added; rule-dispatch bench added as verify tier (runs green, ~7µs). Remaining: `examples/*` per-file disposition.
 - **Exit**: clean-checkout `pnpm verify` green except named R10/R11/R12 reds; breaking any generated mapping turns the probe red.
 
 ### P2 — Real publish build
-- [ ] ADR: one library mechanism (§1.2); `@senars/ui` shape decision; wire or delete `ui/tsup.config.ts`.
-- [ ] Emit per-module dist for the 20 publishable packages; flip exports only where emitted files match; `exports:check` coverage generated from the publishable-set declaration.
+- [ ] ADR: one library mechanism (§1.2); `@senars/ui` shape decision; wire or delete `ui/tsup.config.ts`. — ADR 0010 accepted (per-module `tsc` emit; ui client ships `src`, server via tsup at execution). Remaining: emit implementation + tsup wiring/deletion.
+- [ ] Emit per-module dist for the 20 publishable packages; flip exports only where emitted files match; `exports:check` coverage generated from the publishable-set declaration. — Publishable-set declaration landed (`scripts/lib/publishable.ts`, 19 packages); `exports:check` now covers all 19 (was effectively `ui` only). Remaining: dist emit + exports flip + consumer matrix.
 - [ ] Scratch-consumer matrix: pack all 20, install clean, import every declared subpath (runtime + types), run bin-lifecycle against the packed tarball.
 - **Exit**: consumer matrix green · dry-run publishes resolvable targets · mechanism ADR accepted.
 
 ### P3 — CI trigger decision (ADR 0008)
-- [ ] Decide by evidence semantics (§1.10): restore push/PR signal with manual-dispatch retained as the protected evidence run, or reaffirm manual-only. Implement in `ci.yml`; keep `external-runner` minting honest.
+- [ ] Decide by evidence semantics (§1.10): restore push/PR signal with manual-dispatch retained as the protected evidence run, or reaffirm manual-only. Implement in `ci.yml`; keep `external-runner` minting honest. — ADR 0008 accepted + `ci.yml` triggers restored (push/PR signal, dispatch = protected evidence run). Remaining: first green GH run under the new model (exit evidence).
 - **Exit**: ADR 0008 accepted · full gates job green under the new model · integrity evolvability still PASS.
 
 ### P4 — Delete legacy trees (B1 completion)
-- [ ] Symbol-level diff top-level `autonomy/ reflex/ lm/` vs `packages/*`; port any unique symbol with a bench or record its disposition.
-- [ ] Delete the trees (+ `nar/` residue); replace the two legacy gates with the workspace-membership integrity row; regenerate capability inventory + manifest (`deleted-duplicate`, home + deleting commit per row).
+- [x] Symbol-level diff top-level `autonomy/ reflex/ lm/` vs `packages/*`; port any unique symbol with a bench or record its disposition. — Filename-unique ∅ and export-unique ∅ vs `packages/*` (proof in commit `16591140`); nothing to port.
+- [x] Delete the trees (+ `nar/` residue); replace the two legacy gates with the workspace-membership integrity row; regenerate capability inventory + manifest (`deleted-duplicate`, home + deleting commit per row). — Trees deleted; `integrity/workspace-membership` row added (12/12 PASS); legacy gate scripts/baseline/CI steps removed; manifest regenerated. Full `pnpm verify` exit additionally gated by R10 (P8).
 - **Exit**: trees gone · verify + integrity green · coverage 100%.
 
 ### P5 — Effect executor lifecycle (§1.3)
-- [ ] Implement `EffectExecutorPort`: queued→claimed→running→done|failed log events, height leases, `isRetryableError` retries ≤ `maxEffectAttempts`, dead-letter + failure outcome proposal.
+- [x] Implement `EffectExecutorPort`: queued→claimed→running→done|failed log events, height leases, `isRetryableError` retries ≤ `maxEffectAttempts`, dead-letter + failure outcome proposal. — `packages/kernel/src/effect-executor.ts` + 7 deterministic tests (retry/exhaustion/lease-reclaim/replay-identical) landed; retry predicate injected from composition root.
 - [ ] Route oracle calls, LM calls, egress tools (`proc` allowlist, codemod), MeTTa exec through it; migrate `NarEventBus` consumers (41 refs) to live-tail + taxonomy; push-queue → executor queue; ToolFeedbackObserver → standing observer (C55 remainder).
 - **Exit**: crash-mid-effect bench (reclaim/retry/dead-letter→standing) green; scan: no runtime effect outside executor + oracle seam; replay reproduces executor decisions.
 
@@ -299,20 +299,20 @@ Exit gate green before next phase. Full test output always (AGENTS.md: never `ta
 - **Exit**: benches green — DSL refusal, rollback-on-drift restores prior revision, doc tamper refuses.
 
 ### P8 — Known-red ledger to zero (§1.9, §1.4, §1.8)
-- [ ] RL parity root-cause via credit traces; fix mechanism (R10). Obligations/05 vectors regenerated + replay repaired (R11). `terms.test.ts` ported to gate parser path or deleted-with-mapping (R11).
+- [ ] RL parity root-cause via credit traces; fix mechanism (R10). Obligations/05 vectors regenerated + replay repaired (R11). `terms.test.ts` ported to gate parser path or deleted-with-mapping (R11). — R11 done: vectors rebuilt from TermFactory/Truth algebra, recorder determinism seams added, obligations/05 9/9; terms.test.ts ported to codec (36/36) + barrel canonical exports. R10 remains the known-red (see §7).
 - [ ] Unskip-or-delete: format-round-trip ×14, cross-engine ×2 (SLD compat = interface fix + law-test change) (R12).
 - [ ] UI typecheck repaired + gated; `ui-shell` refs purged; spacegraph single-source decided empirically (R13, R16).
-- [ ] `serve http|ws` wired (§1.4); TODO-marker sweep in shipped paths incl. `MemoryIndex` port disposition (R14, C61).
-- [ ] `complexity:budget` re-entered as LOC gate or deleted (R15, B6). TODO11 WS2/WS3/WS4 remainders implemented or superseded-by-TODO15 per item, TODO11 status updated (R19-adjacent).
+- [ ] `serve http|ws` wired (§1.4); TODO-marker sweep in shipped paths incl. `MemoryIndex` port disposition (R14, C61). — serve http/ws wired + subprocess-verified (HTTP 200 / WS open, e2e added). TODO-marker sweep + MemoryIndex disposition still open.
+- [ ] `complexity:budget` re-entered as LOC gate or deleted (R15, B6). TODO11 WS2/WS3/WS4 remainders implemented or superseded-by-TODO15 per item, TODO11 status updated (R19-adjacent). — R15 done: LOC gate (kernel 3872/7926 + per-file caps) re-entered in CI. TODO11 remainders still open.
 - **Exit**: full `pnpm verify` green incl. load-sensitive ×3 consecutive; zero non-env skips; zero TODO markers in shipped source.
 
 ### P9 — Soak ladder (§1.10)
-- [ ] 1h → 24h → 7d unattended seeded runs (mock-LM lane + one real-LM lane), receipts under `docs/soak/<rung>/` (seed, rev, cycles, replay hash). ◆ If 7d is impractical, ADR amends the criterion to the highest completed rung.
+- [ ] 1h → 24h → 7d unattended seeded runs (mock-LM lane + one real-LM lane), receipts under `docs/soak/<rung>/` (seed, rev, cycles, replay hash). ◆ If 7d is impractical, ADR amends the criterion to the highest completed rung. — Harness landed (`scripts/soak.ts`); smoke rung receipt merged (`docs/soak/smoke/receipt.json`, 17 lane runs, 0 failures). 1h+ rungs pending — criterion = highest completed rung.
 - **Exit**: soak manifest merged; integrity PASS post-run.
 
 ### P10 — Access completion
 - [ ] npm publish the 20 (auth = the one manual step). Registry proof: `npx senars` clean-env bin lifecycle.
-- [ ] ◆ Docker target defined first (bin vs edge image), then Dockerfile + smoke; or ADR-deferred with named trigger.
+- [x] ◆ Docker target defined first (bin vs edge image), then Dockerfile + smoke; or ADR-deferred with named trigger. — ADR 0009: deferred; target = bin image; trigger = P2 consumer-matrix green + registry `npx senars` proof.
 - **Exit**: registry install runs · Docker smoke green or ADR-deferred.
 
 ### P11 — Self-hosting completion (TODO15 DoD #6)
@@ -339,4 +339,21 @@ Exit gate green before next phase. Full test output always (AGENTS.md: never `ta
 - **Non-goals**: no new cognitive capability, logics, or faculties; no live federation sync beyond the P6 MCP leg (TODO15 R4 stands); no plugin framework; no bar-lowering on parity/Fit-J without ADR + pre-registration; no UI redesign beyond build/typecheck repair (TODO11 remainders are dispositioned, not expanded).
 - **Honest limit** (unchanged): governance, auditability, continuity, cost — not raw capability vs frontier LLMs.
 
-◆ **Open questions (block their phase)**: P2 build mechanism + publishable set (all 20 vs kernel-first subset) · P2 `@senars/ui` library shape · P3 CI trigger model · P8 spacegraph source (submodule vs pin — probe decides) · P9 soak rung honesty · P10 Docker target.
+◆ **Open questions**: P2 build mechanism — RESOLVED by ADR 0010 (per-module `tsc` emit; publishable set = declared 19, bin joins at proof) · P2 `@senars/ui` shape — RESOLVED by ADR 0010 (client `src`, server tsup) · P3 CI trigger model — RESOLVED by ADR 0008 (push/PR signal + dispatch evidence) · P10 Docker target — RESOLVED-deferred by ADR 0009 (bin image, named trigger) · P8 spacegraph source (submodule vs pin — probe decides) — OPEN · P9 soak rung honesty — OPEN (smoke rung merged; highest-completed-rung criterion)
+
+## 7. Progress log (2026-12-09 session)
+
+Landed (each commit's exit evidence recorded there):
+
+- **P0** — 44-file worktree committed in 5 logical groups; `docs:drift` ✅, `pnpm check` 976/976, `pnpm integrity` PASS at land time.
+- **P4** — root `autonomy/ reflex/ lm/` deleted (symbol proof ∅/∅); legacy gates replaced by `integrity/workspace-membership` (integrity now 12/12 PASS); capability manifest regenerated; dead `@senars/ui-shell` aliases purged (P8/R16 partial).
+- **P5 core** — kernel `EffectExecutor` lifecycle + deterministic tests (7/7). Remaining P5: route oracle/LM/proc/codemod/MeTTa producers + NarEventBus migration (41 refs) through it.
+- **P8 partial** — R11 closed (terms 36/36, obligations/05 9/9, battery green); R14 serve http/ws real + e2e; R15 complexity gate re-entered. Remaining P8: R10 RL parity (known-red in `test:load-sensitive`, ratio 0.22 < 0.60), R12 format/cross-engine skips, R13 ui typecheck (5174 errors, rootDir/layout — alias tables repaired, counts re-probe pending), TODO-marker sweep, TODO11 remainders.
+- **P1 partial** — gate registry is the single declaration for consolidated groups; `pnpm verify` runs gates + all tiers; `aliases:probe` gate repaired 95 dangling targets. Remaining: alias/vitest-config generation, CI = exactly `pnpm verify`, examples disposition.
+- **P2 partial** — ADR 0010 + publishable-set declaration; `exports:check` covers all 19. Remaining: per-module emit, exports flip, scratch-consumer matrix.
+- **P3** — ADR 0008 + CI triggers restored. Remaining: first green GH run evidence.
+- **P9 partial** — soak harness + smoke receipt (`docs/soak/smoke/`, 17/17). Remaining: 1h → 24h → 7d rungs (real-LM lane too).
+- **P10 partial** — ADR 0009 Docker deferral. Remaining: npm publish (auth, manual) + registry proof.
+- **P6, P7, P11** — untouched this session; see §4 for their remaining work. P11 remains the successor-mechanism criterion (propose→judge→cosign→commit; delete `TODO15.plan.md` on success).
+
+Known-red ledger now: R10 only (plus R12/R13 tracked above). `pnpm verify` currently exits red solely at `gate:tests`→`test:load-sensitive`.

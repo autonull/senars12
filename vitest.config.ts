@@ -232,10 +232,6 @@ const aliases = [
   { find: '@senars/agent/index', replacement: path.resolve(__dirname, './packages/agent/src/index.ts') },
   // Governance
   {
-    find: '@senars/governance/artifacts',
-    replacement: path.resolve(__dirname, './packages/governance/src/artifacts.ts'),
-  },
-  {
     find: '@senars/governance/pipeline',
     replacement: path.resolve(__dirname, './packages/governance/src/pipeline.ts'),
   },
@@ -243,10 +239,6 @@ const aliases = [
   {
     find: /^@senars\/tools\/adapters$/,
     replacement: path.resolve(__dirname, './packages/tools/src/adapters/index.ts'),
-  },
-  {
-    find: '@senars/tools/adapters/self/context',
-    replacement: path.resolve(__dirname, './packages/tools/src/adapters/self/context.ts'),
   },
   {
     find: '@senars/tools/adapters/filesystem',
@@ -267,10 +259,6 @@ const aliases = [
   {
     find: '@senars/tools/adapters/scenario-profiles',
     replacement: path.resolve(__dirname, './packages/tools/src/adapters/scenario-profiles.ts'),
-  },
-  {
-    find: '@senars/tools/adapters/self',
-    replacement: path.resolve(__dirname, './packages/tools/src/adapters/self/index.ts'),
   },
   {
     find: '@senars/tools/adapters/codemod',
@@ -368,10 +356,6 @@ const aliases = [
   },
   { find: '@senars/logics/nal/rules/engine', replacement: path.resolve(__dirname, './packages/logics/src/nal/rules/engine.ts') },
   {
-    find: '@senars/logics/nal/rules',
-    replacement: path.resolve(__dirname, './packages/logics/src/nal/rules.ts'),
-  },
-  {
     find: '@senars/logics/nal/interpreter',
     replacement: path.resolve(__dirname, './packages/logics/src/nal/interpreter.ts'),
   },
@@ -382,10 +366,6 @@ const aliases = [
   {
     find: '@senars/logics/nal/temporal',
     replacement: path.resolve(__dirname, './packages/logics/src/nal/temporal.ts'),
-  },
-  {
-    find: '@senars/logics/nal/index',
-    replacement: path.resolve(__dirname, './packages/logics/src/nal/index.ts'),
   },
   {
     find: '@senars/logics/nal/logic',
@@ -505,8 +485,7 @@ const aliases = [
     find: '@senars/verification/verify-derivation',
     replacement: path.resolve(__dirname, './packages/verification/src/verify-derivation.ts'),
   },
-  { find: '@senars/nar/nar-io', replacement: path.resolve(__dirname, './src/nar-io.ts') },
-  { find: '@senars/nar/nar-presets', replacement: path.resolve(__dirname, './src/nar-presets.ts') },
+  { find: '@senars/nar/nar-io', replacement: path.resolve(__dirname, './packages/nar/src/nar-io.ts') },
   {
     find: '@senars/nar/agent/builder',
     replacement: path.resolve(__dirname, './packages/agent/src/builder.ts'),
@@ -816,20 +795,8 @@ const aliases = [
   },
   { find: '@senars/log/store', replacement: path.resolve(__dirname, './packages/log/src/store.ts') },
   {
-    find: '@senars/log/GateEventLedger',
-    replacement: path.resolve(__dirname, './packages/log/src/GateEventLedger.ts'),
-  },
-  {
-    find: '@senars/log/DerivationLedger',
-    replacement: path.resolve(__dirname, './packages/log/src/DerivationLedger.ts'),
-  },
-  {
     find: '@senars/log/replay-compat',
     replacement: path.resolve(__dirname, './packages/log/src/replay-compat.ts'),
-  },
-  {
-    find: '@senars/log/KernelLedger',
-    replacement: path.resolve(__dirname, './packages/log/src/KernelLedger.ts'),
   },
   // Game/impls
   { find: '@senars/game/registry', replacement: path.resolve(__dirname, './packages/game/src/registry.ts') },
@@ -886,10 +853,6 @@ const aliases = [
     replacement: path.resolve(__dirname, './packages/tools/src/adapters/filesystem.ts'),
   },
   {
-    find: '@senars/tools/adapters/self/context',
-    replacement: path.resolve(__dirname, './packages/tools/src/adapters/self/context.ts'),
-  },
-  {
     find: '@senars/tools/adapters/shadow-worktree',
     replacement: path.resolve(__dirname, './packages/tools/src/adapters/shadow-worktree.ts'),
   },
@@ -898,6 +861,10 @@ const aliases = [
     replacement: path.resolve(__dirname, './packages/tools/src/adapters/code-exec.ts'),
   },
   { find: '@senars/tools/schemas', replacement: path.resolve(__dirname, './packages/tools/src/schemas.ts') },
+  {
+    find: '@senars/tools/adapters/self/context',
+    replacement: path.resolve(__dirname, './packages/tools/src/adapters/self/context.ts'),
+  },
   // Agent
   { find: '@senars/agent/builder', replacement: path.resolve(__dirname, './packages/agent/src/builder.ts') },
   {
@@ -1032,16 +999,12 @@ const aliases = [
   },
   { find: '@senars/state/codec', replacement: path.resolve(__dirname, './packages/state/src/codec.ts') },
   // Bag
-  { find: '@senars/bag/Bag', replacement: path.resolve(__dirname, './packages/bag/src/Bag.ts') },
-  { find: '@senars/bag/PriorityBag', replacement: path.resolve(__dirname, './packages/bag/src/Bag.ts') },
   // Nar-*
   { find: '@senars/nar-presets', replacement: path.resolve(__dirname, './packages/nar/src/nar-presets.ts') },
   { find: '@senars/nar-lm', replacement: path.resolve(__dirname, './packages/nar/src/nar-lm.ts') },
   { find: '@senars/nar/nar/config', replacement: path.resolve(__dirname, './packages/nar/src/config.ts') },
   { find: '@senars/nar-execution', replacement: path.resolve(__dirname, './packages/nar/src/nar-execution.ts') },
-  { find: '@senars/nar-lm', replacement: path.resolve(__dirname, './src/nar-lm.ts') },
-  { find: '@senars/nar-io', replacement: path.resolve(__dirname, './src/nar-io.ts') },
-  { find: '@senars/nar-presets', replacement: path.resolve(__dirname, './src/nar-presets.ts') },
+  { find: '@senars/nar-io', replacement: path.resolve(__dirname, './packages/nar/src/nar-io.ts') },
   // Core
   { find: '@senars/core/schemas', replacement: path.resolve(__dirname, './packages/schemas/src/index.ts') },
   {
@@ -1117,7 +1080,6 @@ const aliases = [
     find: '@senars/config/defaults',
     replacement: path.resolve(__dirname, './packages/config/src/defaults.ts'),
   },
-  { find: '@senars/config/nar', replacement: path.resolve(__dirname, './packages/config/src/nar.ts') },
   {
     find: '@senars/config/parameter-table',
     replacement: path.resolve(__dirname, './packages/config/src/parameter-table.ts'),
@@ -1221,7 +1183,6 @@ const aliases = [
   // Regex patterns for exact matches (prevent wildcard capture)
   { find: /^@senars\/lm$/, replacement: path.resolve(__dirname, './packages/lm/src/index.ts') },
   // Special class/export mappings
-  { find: '@senars/bag/PriorityBag', replacement: path.resolve(__dirname, './packages/bag/src/Bag.ts') },
   { find: '@senars/nar-execution', replacement: path.resolve(__dirname, './packages/nar/src/nar-execution.ts') },
   { find: '@senars/strategies/premise/config', replacement: path.resolve(__dirname, './packages/strategies/src/premise/config.ts') },
   { find: '@senars/strategies/premise/prolog-resolution', replacement: path.resolve(__dirname, './packages/strategies/src/premise/prolog-resolution.ts') },
@@ -1242,9 +1203,7 @@ const aliases = [
     find: '@senars/core/protocol',
     replacement: path.resolve(__dirname, './packages/protocol/src/index.ts'),
   },
-  { find: '@senars/nar-lm', replacement: path.resolve(__dirname, './src/nar-lm.ts') },
-  { find: '@senars/nar-io', replacement: path.resolve(__dirname, './src/nar-io.ts') },
-  { find: '@senars/nar-presets', replacement: path.resolve(__dirname, './src/nar-presets.ts') },
+  { find: '@senars/nar-io', replacement: path.resolve(__dirname, './packages/nar/src/nar-io.ts') },
   { find: '@senars/nar/lm', replacement: path.resolve(__dirname, './packages/lm/src/index.ts') },
   { find: '@senars/memory/Memory', replacement: path.resolve(__dirname, './packages/memory/src/memory.ts') },
   {
@@ -1311,7 +1270,6 @@ const aliases = [
   { find: '@senars/kernel/trust', replacement: path.resolve(__dirname, './packages/kernel/src/trust.ts') },
   { find: '@senars/kernel/truth-constants', replacement: path.resolve(__dirname, './packages/kernel/src/truth-constants.ts') },
   { find: '@senars/kernel', replacement: path.resolve(__dirname, './packages/kernel/src/index.ts') },
-  { find: '@senars/logics', replacement: path.resolve(__dirname, './packages/logics/src/index.ts') },
   { find: '@senars/log/index', replacement: path.resolve(__dirname, './packages/log/src/index.ts') },
   { find: '@senars/log/EventLogAdapter', replacement: path.resolve(__dirname, './packages/log/src/EventLogAdapter.ts') },
   { find: '@senars/log/events', replacement: path.resolve(__dirname, './packages/log/src/events.ts') },
@@ -1642,7 +1600,6 @@ const aliases = [
   { find: '@senars/cli/conversation-game', replacement: path.resolve(__dirname, './packages/cli/src/conversation-game.ts') },
   { find: '@senars/cli/systemone-format', replacement: path.resolve(__dirname, './packages/cli/src/systemone-format.ts') },
   { find: '@senars/cli', replacement: path.resolve(__dirname, './packages/cli/src/index.ts') },
-  { find: '@senars/deck', replacement: path.resolve(__dirname, './src/deck/index.ts') },
   { find: '@senars/economy/index', replacement: path.resolve(__dirname, './packages/economy/src/index.ts') },
   { find: '@senars/economy/learning/successor-generation', replacement: path.resolve(__dirname, './packages/economy/src/learning/successor-generation.ts') },
   { find: '@senars/economy/learning/successor-proposals', replacement: path.resolve(__dirname, './packages/economy/src/learning/successor-proposals.ts') },
@@ -1697,20 +1654,17 @@ const aliases = [
   },
   { find: '@senars/lm/index', replacement: path.resolve(__dirname, './packages/lm/src/index.ts') },
   { find: '@senars/kernel/index', replacement: path.resolve(__dirname, './packages/kernel/src/index.ts') },
-  { find: '@senars/logics/index', replacement: path.resolve(__dirname, './packages/logics/src/index.ts') },
   {
     find: '@senars/logic/commands',
     replacement: path.resolve(__dirname, './packages/logic/src/commands.ts'),
   },
   { find: '@senars/logic/parse', replacement: path.resolve(__dirname, './packages/logic/src/parse.ts') },
   { find: '@senars/log/index', replacement: path.resolve(__dirname, './packages/log/src/index.ts') },
-  { find: '@senars/formats/index', replacement: path.resolve(__dirname, './packages/formats/src/index.ts') },
   { find: '@senars/admit/index', replacement: path.resolve(__dirname, './packages/admit/src/index.ts') },
   { find: '@senars/worlds/index', replacement: path.resolve(__dirname, './packages/worlds/src/index.ts') },
   { find: '@senars/mining/index', replacement: path.resolve(__dirname, './packages/mining/src/index.ts') },
   { find: '@senars/surface/index', replacement: path.resolve(__dirname, './packages/surface/src/index.ts') },
   { find: '@senars/cli/index', replacement: path.resolve(__dirname, './packages/cli/src/index.ts') },
-  { find: '@senars/deck/index', replacement: path.resolve(__dirname, './src/deck/index.ts') },
   { find: '@senars/economy/index', replacement: path.resolve(__dirname, './packages/economy/src/index.ts') },
   {
     find: '@senars/generated/index',

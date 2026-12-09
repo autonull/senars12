@@ -1,0 +1,114 @@
+{
+  "rung": "smoke",
+  "startedAt": "2026-12-09T10:10:56.044Z",
+  "endedAt": "2026-12-09T10:11:58.570Z",
+  "rev": "ec27e53623e29cf8105beb9fab6bb1cc9acccf46",
+  "minutes": 1,
+  "cycles": 17,
+  "failures": 0,
+  "detail": [
+    {
+      "cycle": 0,
+      "lane": "test:hermetic",
+      "exitCode": 0,
+      "durationMs": 5552
+    },
+    {
+      "cycle": 0,
+      "lane": "test:determinism",
+      "exitCode": 0,
+      "durationMs": 3974
+    },
+    {
+      "cycle": 1,
+      "lane": "test:hermetic",
+      "exitCode": 0,
+      "durationMs": 3200
+    },
+    {
+      "cycle": 1,
+      "lane": "test:determinism",
+      "exitCode": 0,
+      "durationMs": 3841
+    },
+    {
+      "cycle": 2,
+      "lane": "test:hermetic",
+      "exitCode": 0,
+      "durationMs": 3150
+    },
+    {
+      "cycle": 2,
+      "lane": "test:determinism",
+      "exitCode": 0,
+      "durationMs": 3705
+    },
+    {
+      "cycle": 3,
+      "lane": "test:hermetic",
+      "exitCode": 0,
+      "durationMs": 3120
+    },
+    {
+      "cycle": 3,
+      "lane": "test:determinism",
+      "exitCode": 0,
+      "durationMs": 3799
+    },
+    {
+      "cycle": 4,
+      "lane": "test:hermetic",
+      "exitCode": 0,
+      "durationMs": 3183
+    },
+    {
+      "cycle": 4,
+      "lane": "test:determinism",
+      "exitCode": 0,
+      "durationMs": 4021
+    },
+    {
+      "cycle": 5,
+      "lane": "test:hermetic",
+      "exitCode": 0,
+      "durationMs": 3316
+    },
+    {
+      "cycle": 5,
+      "lane": "test:determinism",
+      "exitCode": 0,
+      "durationMs": 3958
+    },
+    {
+      "cycle": 6,
+      "lane": "test:hermetic",
+      "exitCode": 0,
+      "durationMs": 3255
+    },
+    {
+      "cycle": 6,
+      "lane": "test:determinism",
+      "exitCode": 0,
+      "durationMs": 3923
+    },
+    {
+      "cycle": 7,
+      "lane": "test:hermetic",
+      "exitCode": 0,
+      "durationMs": 3312
+    },
+    {
+      "cycle": 7,
+      "lane": "test:determinism",
+      "exitCode": 0,
+      "durationMs": 3821
+    },
+    {
+      "cycle": 8,
+      "lane": "test:hermetic",
+      "exitCode": 0,
+      "durationMs": 3394
+    }
+  ],
+  "replayHash": "determinism-lane-verdict-per-cycle (see detail.exitCode)"
+}
