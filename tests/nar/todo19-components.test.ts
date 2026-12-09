@@ -121,7 +121,7 @@ describe('Bench 43 — Component Contracts', () => {
   });
 
   it('ParameterTable adopted by SelfMetaGame: knobs actuate, applyKnob switch deleted', () => {
-    const source = readFileSync('src/game/impls/SelfMetaGame.ts', 'utf8');
+    const source = readFileSync('packages/game/src/impls/SelfMetaGame.ts', 'utf8');
     expect(source).toContain('createParameterTable');
     expect(source).not.toMatch(/private applyKnob/);
 

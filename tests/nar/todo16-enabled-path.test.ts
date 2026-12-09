@@ -83,7 +83,7 @@ describe('System One Full Enabled Path Integration', () => {
           heads: {},
           consensus: { criticalityFloor: 'high', fanout: 3, minAgreement: 0.66 },
         },
-        cortex: { provider: 'mock' },
+        cortex: { provider: 'llamacpp-embedded' },
         budgets: {
           maxJudgmentCallsPerCycle: 8,
           maxConsensusPerCycle: 2,

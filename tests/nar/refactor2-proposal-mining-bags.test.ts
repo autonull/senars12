@@ -134,7 +134,7 @@ describe('Bench 89 — MiningBag (AIKR pattern #5)', () => {
 
     let time = 1_000_000;
     const clock = () => time;
-    const decayer = new MiningBag({ capacity: 4, forgetRate: 0.3, clock });
+    const decayer = new MiningBag({ capacity: 4, forgetRate: 0.3, decayRate: 1, clock });
     decayer.admit(negative('stale', 'groundedness', 0.4));
     time += 4000;
     decayer.decay();

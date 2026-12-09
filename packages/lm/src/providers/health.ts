@@ -23,20 +23,12 @@ export async function probeOpenAICompatible(settings?: LMSettings): Promise<bool
   );
 }
 
-const OFFLINE_SAFE_PROVIDERS: readonly LMProviderName[] = [
-  'mock',
-  'webllm',
-  'llamacpp',
-  'llamacpp-embedded',
-];
-
 export async function resolveActiveProvider(): Promise<LMProviderName> {
   const configured = getLmProvider();
-  // H4/X17: hard offline switch — never probe; local/mock resolve immediately.
-  if (getLMSettings().offline) {
-    return OFFLINE_SAFE_PROVIDERS.includes(configured) ? configured : 'mock';
-  }
-  if (configured === 'mock') return 'mock';
+  // H4/X17: hard offline switch — never probe; the configured local provider
+  // resolves as-is (ADR 0013: no silent mock fallback — a probe failure
+  // surfaces at call time instead of being masked by a fake).
+  if (getLMSettings().offline) return configured;
   if (configured === 'webllm') {
     return typeof navigator !== 'undefined' && 'gpu' in navigator ? 'webllm' : 'transformers';
   }
@@ -44,14 +36,9 @@ export async function resolveActiveProvider(): Promise<LMProviderName> {
     if (hasCloudCredentials()) return 'openai-compatible';
     if (await probeOpenAICompatible()) return 'openai-compatible';
     if (await probeEmbeddedLlama()) return 'llamacpp-embedded';
-    return (await probeLlamaCpp()) ? 'llamacpp' : 'mock';
+    return (await probeLlamaCpp()) ? 'llamacpp' : 'transformers';
   }
-  if (configured === 'llamacpp') return (await probeLlamaCpp()) ? 'llamacpp' : 'mock';
-  if (configured === 'llamacpp-embedded')
-    return (await probeEmbeddedLlama()) ? 'llamacpp-embedded' : 'mock';
-  if (configured === 'openai-compatible')
-    return (await probeOpenAICompatible()) ? 'openai-compatible' : 'mock';
-  return hasCloudCredentials() ? configured : 'mock';
+  return configured;
 }
 
 // ---- Health probe & circuit breaker for cloud providers ----

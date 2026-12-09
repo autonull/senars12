@@ -6,6 +6,7 @@
 import type { GridWorldState } from '@senars/game/GridWorldEnv';
 import { GridWorldGame } from '@senars/game/impls/GridWorldGame';
 import { EmbeddingCache } from '@senars/lm/system-one/embedding-cache';
+import { MockEmbeddingGenerator } from '@senars/memory';
 import { createManifold } from '@senars/lm/system-one/manifold';
 import { ManifoldRLAgent } from '@senars/lm/system-one/manifold-rl-agent';
 import type { JudgmentHead, JudgmentQuery } from '@senars/lm/system-one/types';
@@ -26,7 +27,7 @@ const digest = (s: GridWorldState) =>
     distanceToGoal: Math.abs(s.row - GOAL.row) + Math.abs(s.col - GOAL.col),
   });
 
-const cache = new EmbeddingCache({ maxSize: 1000, ttlMs: 60_000 });
+const cache = new EmbeddingCache({ maxSize: 1000, ttlMs: 60_000, generator: new MockEmbeddingGenerator() });
 const manifold = createManifold(cache);
 
 // A hand-specified value head (a trained head from the distillation pipeline slots in here)

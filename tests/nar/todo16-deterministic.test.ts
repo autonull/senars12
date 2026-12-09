@@ -1,3 +1,4 @@
+import { MockEmbeddingGenerator } from '@senars/memory';
 import { EmbeddingCache } from '@senars/lm/system-one/embedding-cache';
 import { createManifold } from '@senars/lm/system-one/manifold';
 import type { JudgmentQuery, ReasoningBudget } from '@senars/lm/system-one/types';
@@ -13,7 +14,7 @@ const budget: ReasoningBudget = {
 
 describe('System One — Deterministic Scoring (R1)', () => {
   it('produces identical results on repeated runs', async () => {
-    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000 });
+    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000, generator: new MockEmbeddingGenerator() });
     await cache.warmup(['ctx']);
     const manifold = createManifold(cache, { abstainThreshold: 0.05 });
 
@@ -74,7 +75,7 @@ describe('System One — Deterministic Scoring (R1)', () => {
   });
 
   it('different inputs produce different scores', async () => {
-    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000 });
+    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000, generator: new MockEmbeddingGenerator() });
     await cache.warmup(['ctx']);
     const manifold = createManifold(cache, { abstainThreshold: 0.05 });
 

@@ -10,7 +10,7 @@
  */
 
 import { createSeNARSRegistry } from '@senars/lm/index';
-import { createLMService } from '@senars/lm/lm-service';
+import { createMockLMService } from '@senars/lm/lm-service';
 import { createNAR } from '@senars/nar-presets';
 import {
   initializeMetaReasoning,
@@ -23,15 +23,13 @@ import { createLogger } from '@senars/util/logger';
 
 const logger = createLogger({ scope: 'self-improvement-litmus' });
 
-// Wiring assertions below are LM-independent; default to the mock provider so
-// this file stays hermetic (avoids downloading real weights). Explicit
-// LM_PROVIDER in the environment still wins.
-if (!process.env.LM_PROVIDER) process.env.LM_PROVIDER = 'mock';
+// Wiring assertions below are LM-independent: the service under test is the
+// injected double (ADR 0013), so this file stays hermetic.
 
 describe('M3 Litmus Test — Autonomous Self-Improvement Loop', () => {
   test('Self-improvement components are wired correctly', async () => {
     const registry = createSeNARSRegistry();
-    const lmService = createLMService();
+    const lmService = createMockLMService();
 
     // Create NAR with cognitive architecture for controller
     const { CognitiveRegistry } = await import('@senars/cognitive/index');
@@ -119,7 +117,7 @@ describe('M3 Litmus Test — Autonomous Self-Improvement Loop', () => {
 
   test('Meta-rules produce goal tasks with proper AST structure', async () => {
     const registry = createSeNARSRegistry();
-    const lmService = createLMService();
+    const lmService = createMockLMService();
 
     const nar = createNAR({
       providerRegistry: registry,
@@ -158,7 +156,7 @@ describe('M3 Litmus Test — Autonomous Self-Improvement Loop', () => {
 
   test('Goal→Tool dispatch works with native AST operations', async () => {
     const registry = createSeNARSRegistry();
-    const lmService = createLMService();
+    const lmService = createMockLMService();
 
     const nar = createNAR({
       providerRegistry: registry,
@@ -203,7 +201,7 @@ describe('M3 Litmus Test — Autonomous Self-Improvement Loop', () => {
 
   test('Observability emission works correctly', async () => {
     const registry = createSeNARSRegistry();
-    const lmService = createLMService();
+    const lmService = createMockLMService();
 
     const nar = createNAR({
       providerRegistry: registry,
@@ -301,7 +299,7 @@ describe('Homeostatic Drive Stimulation', () => {
 
     // Test individual stimulations
     const registry = createSeNARSRegistry();
-    const lmService = createLMService();
+    const lmService = createMockLMService();
     const nar = createNAR({
       providerRegistry: registry,
       lmService,

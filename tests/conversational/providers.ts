@@ -5,11 +5,18 @@ import {
   resolveLMSettings,
 } from '@senars/lm';
 
-export type LMProvider = 'transformers' | 'openai-compatible' | 'mock';
+export type LMProvider = 'transformers' | 'openai-compatible' | 'llamacpp-embedded' | 'llamacpp' | 'mock';
 
+/** Harness label: 'mock' = scripted test double (ADR 0013 — not a runtime provider). */
 export function resolveProvider(): LMProvider {
-  const provider = resolveLMSettings({ provider: 'mock' }).provider;
-  return provider === 'transformers' || provider === 'openai-compatible' ? provider : 'mock';
+  if (!process.env.LM_PROVIDER && !process.env.SENARS_LM_PROVIDER) return 'mock';
+  const provider = resolveLMSettings().provider;
+  return provider === 'transformers' ||
+    provider === 'openai-compatible' ||
+    provider === 'llamacpp-embedded' ||
+    provider === 'llamacpp'
+    ? provider
+    : 'mock';
 }
 
 const PATTERNS: Array<[RegExp, string]> = [

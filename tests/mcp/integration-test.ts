@@ -13,7 +13,7 @@ async function runIntegrationTest() {
   const transport = new StdioClientTransport({
     command: 'pnpm',
     args: ['mcp'],
-    cwd: '/home/me/senars12',
+    cwd: process.cwd(),
   });
 
   const client = new Client({ name: 'test-client', version: '1.0.0' }, { capabilities: {} });

@@ -106,7 +106,6 @@ export { isTruthEqual } from '@senars/terms/index';
 export { readPersistedBoundary } from '@senars/state/persisted';
 export { Truth } from '@senars/kernel/truth';
 export { AIKRProcessor, SchedulerAdapter, SchemaInductor } from '@senars/learning/index';
-export { createMockLMService } from '@senars/lm/lm-service';
 export { createEmbeddingCache, EmbeddingCache } from '@senars/lm/system-one/index';
 export { createLogStore, createLogStoreEventLog, LogStoreEventLog } from '@senars/log/index';
 export { DEFAULT_MEMORY_CONFIG } from '@senars/memory/config';

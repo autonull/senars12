@@ -355,6 +355,8 @@ describe('Bench 96 — Ledger<T> primitive', () => {
       // The test here ensures the ledger import doesn't create new cycles
       const { Ledger: LedgerImport } = await import('@senars/utils');
       expect(LedgerImport).toBeDefined();
-    });
+      // Cold barrel import under full-suite parallel load exceeds the 15s
+      // default test timeout; the subprocess-free import is the whole test.
+    }, 60_000);
   });
 });

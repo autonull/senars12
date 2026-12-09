@@ -16,7 +16,9 @@ const drive = (input: string, env: Record<string, string> = {}): Promise<string>
         killSignal: 'SIGKILL',
         env: {
           ...process.env,
-          LM_PROVIDER: 'mock',
+          LM_PROVIDER: 'llamacpp-embedded',
+          LM_LLAMACPP_MODEL: '.models/Qwen3.5-0.8B-Q4_0.gguf',
+          LM_LLAMACPP_GPU: 'false',
           ...env,
         },
       }
@@ -51,8 +53,8 @@ describe('bot CLI (TODO21 unified entry)', () => {
     'lm/health/doctor/config commands respond',
     async () => {
       const out = await drive('.lm-config\n.health\n.doctor\n.config-show\n.quit\n');
-      expect(out).toContain('provider: mock');
-      expect(out).toContain('lm=mock');
+      expect(out).toContain('provider: llamacpp-embedded');
+      expect(out).toContain('lm=llamacpp-embedded');
       expect(out).toContain('"profile"');
     },
     180_000

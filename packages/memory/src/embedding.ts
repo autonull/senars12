@@ -36,9 +36,8 @@ export type EmbeddingRuntimeSource = () => EmbeddingRuntime;
 
 /**
  * What the core can know with no composition root bound: no provider is
- * configured, so embeddings degrade to the deterministic generator. Guessing
- * `transformers` here would make a bare `new Memory()` pull a second heavy
- * runtime into the process.
+ * configured. The transformers generator loads lazily on first `generate()`,
+ * so a bare `new Memory()` still pulls no runtime into the process.
  */
 export const DEFAULT_EMBEDDING_RUNTIME: EmbeddingRuntime = {
   provider: 'none',
@@ -95,29 +94,18 @@ export class MockEmbeddingGenerator implements EmbeddingGenerator {
 }
 
 /**
- * The transformers (`MiniLM`) provider is the only real embedder *here*; any
- * other posture degrades to the deterministic generator rather than dragging a
- * second heavy runtime into this cycle-path module. The embedded llama.cpp
- * provider has its own real generator, chosen outside the core by
- * `resolveEmbeddingGenerator` (`nar/src/lm/embedding-runtime.ts`) — this module
+ * The transformers (`MiniLM`) generator is the only real embedder *here*. The
+ * embedded llama.cpp provider has its own real generator, chosen outside the
+ * core by `resolveEmbeddingGenerator` (`lm/embedding-runtime`) — this module
  * cannot name it without the core importing the induction layer.
+ * `MockEmbeddingGenerator` above is a test-only double: direct construction
+ * only, never a factory default (ADR 0013).
  */
-export const isMockLM = (runtime: EmbeddingRuntimeSource): boolean =>
-  runtime().provider !== 'transformers';
-
 export function createEmbeddingGenerator(
   runtime: EmbeddingRuntimeSource = () => DEFAULT_EMBEDDING_RUNTIME,
-  config?: Partial<EmbeddingGeneratorConfig> & { useMock?: boolean }
+  config?: Partial<EmbeddingGeneratorConfig>
 ): EmbeddingGenerator {
-  const { useMock = isMockLM(runtime), ...generatorConfig } = config ?? {};
-  if (useMock) {
-    return new MockEmbeddingGenerator(generatorConfig.dimension ?? DEFAULT_EMBEDDING_DIMENSION);
-  }
-  return new TransformersEmbeddingGenerator(
-    runtime,
-    generatorConfig.modelId,
-    generatorConfig.dimension
-  );
+  return new TransformersEmbeddingGenerator(runtime, config?.modelId, config?.dimension);
 }
 
 export { cosine as cosineSimilarity } from '@senars/util/similarity';

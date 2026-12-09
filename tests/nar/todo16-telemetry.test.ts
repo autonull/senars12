@@ -1,3 +1,4 @@
+import { MockEmbeddingGenerator } from '@senars/memory';
 import type { ReasoningBudget } from '@senars/agent';
 import { validateCognitiveEvent } from '@senars/agent';
 import { KernelPerceptionGate } from '@senars/governance/gates/KernelPerceptionGate';
@@ -21,7 +22,7 @@ describe('System One — Telemetry Emission (R2)', () => {
   let gate: KernelPerceptionGate;
 
   beforeEach(async () => {
-    cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000 });
+    cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000, generator: new MockEmbeddingGenerator() });
     await cache.warmup(['ctx']);
     manifold = createManifold(cache, { abstainThreshold: 0.05 });
     gate = new KernelPerceptionGate({

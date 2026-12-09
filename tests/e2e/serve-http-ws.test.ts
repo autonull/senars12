@@ -37,7 +37,15 @@ function spawnServe(kind: 'http' | 'ws', port: number): ChildProcess {
       '--port',
       String(port),
     ],
-    { env: { ...process.env, LM_PROVIDER: 'mock' }, stdio: 'ignore' }
+    {
+      env: {
+        ...process.env,
+        LM_PROVIDER: 'llamacpp-embedded',
+        LM_LLAMACPP_MODEL: '.models/Qwen3.5-0.8B-Q4_0.gguf',
+        LM_LLAMACPP_GPU: 'false',
+      },
+      stdio: 'ignore',
+    }
   );
   children.push(child);
   return child;

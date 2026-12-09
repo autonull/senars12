@@ -26,7 +26,6 @@ export type { MemoryConfig, ResolvedMemoryConfig } from './config';
 export {
   createEmbeddingGenerator,
   type EmbeddingGenerator,
-  isMockLM,
   MockEmbeddingGenerator,
 } from './embedding';
 export type { ConsolidationResult, EpisodeConsolidatorOptions } from './episode-consolidator';

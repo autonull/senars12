@@ -1,3 +1,4 @@
+import { MockEmbeddingGenerator } from '@senars/memory';
 import { mkdtempSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -94,7 +95,7 @@ function randomEpisode(game: GridWorldGame, rng: SeededRNG, maxSteps = 30): numb
 
 describe('System One RL Harness — no NAR in the loop (Bench 20)', () => {
   it('registered oracle head beats random over 50 episodes; untrained heads do not regress below random', async () => {
-    const cache = new EmbeddingCache({ maxSize: 1000, ttlMs: 600_000 });
+    const cache = new EmbeddingCache({ maxSize: 1000, ttlMs: 600_000, generator: new MockEmbeddingGenerator() });
     await cache.warmup(allCells().map(stateDigest));
 
     // Distill tabular Q from the baseline Q-learner
@@ -140,7 +141,7 @@ describe('System One RL Harness — no NAR in the loop (Bench 20)', () => {
   }, 120_000);
 
   it('reward labels are recorded hash-only with inline vectors', async () => {
-    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 600_000 });
+    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 600_000, generator: new MockEmbeddingGenerator() });
     await cache.warmup(['x']);
     const manifold = createManifold(cache, { abstainThreshold: 0.05 });
     const tmp = mkdtempSync(join(tmpdir(), 's1-vectors-'));

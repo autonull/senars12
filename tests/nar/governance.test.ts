@@ -10,7 +10,7 @@ const base = {
   ciResults: { test: true, typecheck: true, lint: true, durationMs: 1000 },
   riskSelfAssessment: 'LOW' as const,
   affectedComponents: ['tools'] as Array<'tools'>,
-  affectedFiles: ['nar/src/tools/sleep.ts'],
+  affectedFiles: ['packages/tools/src/sleep.ts'],
   linesAdded: 10,
   linesRemoved: 5,
   coverageDelta: 0,
@@ -25,14 +25,14 @@ describe('todo7: governance pipeline', () => {
     const high = c.classify({
       ...base,
       proposalId: uuidv4(),
-      affectedFiles: ['nar/src/kernel/KernelRewardGate.ts'],
+      affectedFiles: ['packages/kernel/src/admission.ts'],
     });
     expect(high.risk).toBe('HIGH');
     expect(high.score).toBeGreaterThanOrEqual(50);
     const low = c.classify({
       ...base,
       proposalId: uuidv4(),
-      affectedFiles: ['nar/src/tools/sleep.ts'],
+      affectedFiles: ['packages/tools/src/sleep.ts'],
     });
     expect(low.risk).toBe('LOW');
   });

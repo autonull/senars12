@@ -99,14 +99,14 @@ describe('Bench 26 — Encoder Digest Binding', () => {
     });
     expect(custom).toBeInstanceOf(TransformersEmbeddingGenerator);
     expect(custom.dimension).toBe(768);
-    const mock = createEmbeddingGenerator(transformers, { dimension: 16, useMock: true });
+    const mock = new MockEmbeddingGenerator(16);
     expect(mock).toBeInstanceOf(MockEmbeddingGenerator);
     expect(mock.dimension).toBe(16);
   });
 
-  it('a runtime that is not transformers degrades to the deterministic generator', () => {
+  it('a runtime that is not transformers still builds the real embedder (ADR 0013: no mock posture)', () => {
     expect(createEmbeddingGenerator(() => ({ provider: 'ollama', device: 'cpu' }))).toBeInstanceOf(
-      MockEmbeddingGenerator
+      TransformersEmbeddingGenerator
     );
   });
 });

@@ -1,4 +1,5 @@
 import { createNAR, type NAR } from '@senars/agent';
+import { MockEmbeddingGenerator } from '@senars/memory';
 import type { LMService } from '@senars/lm';
 import { admitTasks, createSystemOneLMRuleAdapter, ProactiveEnricher } from '@senars/lm';
 import { Truth, termParser } from '@senars/terms';
@@ -30,10 +31,11 @@ describe('F5 — §8 dispositions', () => {
     } as unknown as LMService;
 
     nar = createNAR({
+      core: { embeddingGenerator: new MockEmbeddingGenerator() },
       lmService: mockLMService,
       systemOne: {
         enabled: true,
-        cortex: { provider: 'mock' },
+        cortex: { provider: 'llamacpp-embedded' },
         manifold: {
           provider: 'off',
           embeddingCacheSizeMB: 64,

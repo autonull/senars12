@@ -1,3 +1,4 @@
+import { MockEmbeddingGenerator } from '@senars/memory';
 import { KernelPerceptionGate } from '@senars/governance/gates/KernelPerceptionGate';
 import { EmbeddingCache } from '@senars/lm/system-one/embedding-cache';
 import { createManifold } from '@senars/lm/system-one/manifold';
@@ -34,7 +35,7 @@ describe('B8/X20 — KernelPerceptionGate.eventLog is a bounded ring', () => {
 
 describe('B9/X25 — manifold health state machine', () => {
   const makeManifold = async (maxLatencyMs?: number) => {
-    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000 });
+    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000, generator: new MockEmbeddingGenerator() });
     await cache.warmup(['ctx']);
     const pointer = await cache.write('health state machine context');
     return {

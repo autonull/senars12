@@ -25,7 +25,9 @@ describe('Bench 69 — P1: Bag seeded LCG', () => {
     expect(sample(42)).not.toEqual(sample(43));
   });
 
-  it('seeded LCG sampling overhead vs Math.random is within CI-safe tolerance', {
+  // Timing-ratio assertions are load-sensitive: gated to the parity lane
+  // (test:load-sensitive), where contention is bounded — see VITEST_PARITY.
+  it.skipIf(!process.env.VITEST_PARITY)('seeded LCG sampling overhead vs Math.random is within CI-safe tolerance @load-sensitive', {
     timeout: 15000,
   }, () => {
     const timed = (makeRng?: (seed: number) => RandomSource) => {

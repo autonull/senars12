@@ -7,8 +7,10 @@
  * whose `@senars/*` dependencies are private cannot be published, so
  * membership is closed under dependencies (computed 2026-12-09: 19 roots
  * → 79 packages). A package joins by appearing here (and dropping
- * `private`), never by editing consumers. `@senars/bin` joins in the
- * same change that proves `npx senars` (ADR 0010).
+ * `private`), never by editing consumers. `@senars/bin` joined when the
+ * scratch bin-lifecycle proof (TODO16 P10) needed its import closure
+ * staged: cli/health/imagination + bin itself (79 → 83). The registry
+ * `npx senars` shape (root package) is separate P10 remainder.
  */
 export interface PublishablePackage {
   /** Directory relative to the repository root. */
@@ -99,6 +101,10 @@ export const PUBLISHABLE_PACKAGES: readonly PublishablePackage[] = [
   pkg('packages/trace', '@senars/trace'),
   pkg('packages/cooperation', '@senars/cooperation'),
   pkg('packages/resources', '@senars/resources'),
+  pkg('packages/cli', '@senars/cli'),
+  pkg('packages/health', '@senars/health'),
+  pkg('packages/imagination', '@senars/imagination'),
+  pkg('packages/bin', '@senars/bin'),
 ];
 
 /** Directories the export checker must cover (generated from the declaration). */

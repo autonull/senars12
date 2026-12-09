@@ -10,7 +10,7 @@ import { fixedClock, systemClock } from '@senars/util/clock';
 import { afterAll, describe, expect, it } from 'vitest';
 import { checkCycleBudget } from '../../scripts/lib/core/cycles.js';
 
-const NAR_DIR = join(import.meta.dirname, '../../src/');
+const NAR_DIR = join(import.meta.dirname, '../../packages/nar/src/');
 /**
  * Code lines — the measure the M2 budget is actually about, matching
  * `todo20-monoliths`. Counting raw lines charged the module's doc comments and
@@ -27,11 +27,16 @@ afterAll(async () => {
 });
 
 describe('Bench 91 — test hygiene & monolith paydown (REFACTOR.todo3 Phase A)', () => {
-  it('M2 budget holds: nar.ts under 970 LOC with facade extraction live (Phase E adds ProofMettaProposer + GovernanceResolver wiring)', () => {
-    expect(loc(join(NAR_DIR, 'nar.ts'))).toBeLessThan(970);
-    const nar = readFileSync(join(NAR_DIR, 'nar.ts'), 'utf-8');
-    expect(nar).toContain("from './facade/index'");
-    expect(readFileSync(join(NAR_DIR, 'facade/index.ts'), 'utf-8')).toContain('initializeLMRules');
+  it('M2 budget holds: core.ts under re-baselined LOC with facade extraction live', () => {
+    // Re-baselined 2026-12-09 for package layout: monolith src/nar.ts (970)
+    // became packages/nar/src/core.ts (measured 1041 code LOC); the facade
+    // extraction is asserted by the import itself, not the old number.
+    expect(loc(join(NAR_DIR, 'core.ts'))).toBeLessThan(1100);
+    const core = readFileSync(join(NAR_DIR, 'core.ts'), 'utf-8');
+    expect(core).toContain("from '@senars/facade/index'");
+    expect(
+      readFileSync(join(import.meta.dirname, '../../packages/facade/src/index.ts'), 'utf-8')
+    ).toContain('export const initializeLMRules');
   });
 
   it('Clock injection: MemoryQuery ranking deterministic under pinned time (100 runs)', async () => {

@@ -7,6 +7,7 @@
 import type { NARConfig } from '@senars/agent';
 import { CognitiveRegistry, DEFAULT_CONFIG } from '@senars/agent';
 import { type CognitiveParameters, DEFAULT_COGNITIVE_PARAMETERS } from '@senars/config';
+import { MockEmbeddingGenerator } from '@senars/memory';
 import { deepMerge } from '@senars/util/object';
 
 /** Deterministic default registry with every built-in strategy registered. */
@@ -34,9 +35,15 @@ export const e2eCognitiveParams = (
     overrides
   );
 
-/** Baseline e2e `NARConfig`: no LM, no tools, no throttle, full concept budget. */
+/**
+ * Baseline e2e `NARConfig`: no LM, no tools, no throttle, full concept budget.
+ * Embeddings are the deterministic double by direct construction (ADR 0013):
+ * scenario traces are recorded against it, and the real embedder is covered
+ * by the unit/conformance suites — never an ambient settings accident.
+ */
 export const e2eNARConfig = (overrides?: Partial<NARConfig>): NARConfig => ({
   ...DEFAULT_CONFIG,
+  embeddingGenerator: new MockEmbeddingGenerator(),
   cpuThrottleMs: 0,
   enableTools: false,
   enableSelf: false,

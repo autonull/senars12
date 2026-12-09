@@ -2,19 +2,19 @@
 /**
  * Run every active gate in `lib/gates.ts` — the fix for the reason the docs-drift
  * gate sat red for a whole pass of TODO28 without being noticed. A gate listed in
- * `SUSPENDED_GATES` keeps its script and CI entry but is skipped here.
+ * `SUSPENDED_GATES` keeps its script but is skipped here.
  *
  * Gates are run in order and the run stops at the first failure, so the first
- * thing on screen is the thing that broke. `--tier slow` adds the two tiers CI
- * already runs in their own jobs.
+ * thing on screen is the thing that broke. `--tier slow` adds the two slower
+ * tiers on top of the gate tier.
  *
- * The second thing this does is check that every gate it knows about is also
- * run by `ci.yml`. A list that only exists here would fix the "nobody runs the
- * gates" failure mode and leave the "the gate lives only in CI" one — which is
- * how a gate gets skipped by a workflow that is edited without reading the list.
+ * The second thing this does is enforce ADR 0011: GitHub CI is retired and
+ * nothing runs on GitHub — `pnpm verify` (this registry) is the only gate
+ * runner. A workflow file reappearing under `.github/workflows` fails here.
+ * The registry is the single declaration; `pnpm verify` executes it whole.
  */
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseFlags } from '@senars/util/cli';
 import { ACTIVE_GATES, missingGateScripts } from './lib/core/gates.ts';
@@ -32,14 +32,13 @@ if (missing.length > 0) {
   process.exit(1);
 }
 
-const ci = readFileSync(join(ROOT, '.github/workflows/ci.yml'), 'utf8');
-// TODO16 P1: CI runs exactly `pnpm verify`, which executes ACTIVE_GATES —
-// delegation to verify counts as coverage for every registered gate.
-const absent = ci.includes('pnpm verify')
-  ? []
-  : gates.map((gate) => gate.name).filter((name) => !ci.includes(name));
-if (absent.length > 0) {
-  console.error(`gates: not run by ci.yml — ${absent.join(', ')}`);
+// ADR 0011: CI retired — local verify is the only runner. Any workflow
+// file under .github/workflows/ is a regression this check exists to bite.
+const workflowsDir = join(ROOT, '.github/workflows');
+if (existsSync(workflowsDir) && readdirSync(workflowsDir).length > 0) {
+  console.error(
+    `gates: .github/workflows present (${readdirSync(workflowsDir).join(', ')}) — CI is retired (ADR 0011); remove them`
+  );
   process.exit(1);
 }
 

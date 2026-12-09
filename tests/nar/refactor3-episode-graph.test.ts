@@ -70,7 +70,7 @@ describe('Bench 92 — episode graph completeness & MemoryQuery hardening (REFAC
   it('SelfMetaGame drain budget reads `proposals.budget` from config', async () => {
     const { createSelfMetaGame } = await import('@senars/agent');
     const { FocusBag } = await import('@senars/focus');
-    const { createGateRegistry } = await import('@senars/kernel');
+    const { createGateRegistry } = await import('@senars/governance/gates/GateRegistry');
     const game = createSelfMetaGame({
       gates: createGateRegistry(),
       id: 'g',

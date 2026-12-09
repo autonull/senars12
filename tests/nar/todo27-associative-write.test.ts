@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { AssociativeRegistry, LINK_LAYER, LinkLayerMemory, TermLinkStrategy } from '@senars/agent';
+import { AssociativeRegistry, LINK_LAYER, LinkLayerMemory } from '@senars/memory';
+import { TermLinkStrategy } from '@senars/strategies/premise/term-link';
 import { Memory } from '@senars/memory';
 import { Layer } from '@senars/memory/links/Layer';
 import type { Strategy } from '@senars/strategies/types';
@@ -70,7 +71,7 @@ describe('Bench 104 — the associative port is read-write', () => {
   });
 
   it('the embedding layer keeps no document store', () => {
-    const source = readFileSync(join(process.cwd(), 'src/memory/links/EmbeddingLayer.ts'), 'utf8');
+    const source = readFileSync(join(process.cwd(), 'packages/memory/src/links/EmbeddingLayer.ts'), 'utf8');
     expect(source).not.toContain('storedEntries');
     expect(source).not.toContain('StoredEntry');
   });

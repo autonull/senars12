@@ -67,10 +67,9 @@ describe('Bench 87 — EpisodeConsolidator (AIKR pattern #1)', () => {
   it('decay forgets stale candidates', () => {
     let time = 1_000_000;
     const clock = () => time;
-    const c = new EpisodeConsolidator({ capacity: 4, forgetRate: 0.3, clock });
+    const c = new EpisodeConsolidator({ capacity: 4, forgetRate: 0.3, decayRate: 1, clock });
     c.admit(episode('x', 'input', 'stale', {}, 's9'));
-    // Advance time enough for forgetRate * ageSeconds > priority (default priority ~1)
-    // forgetRate = 0.3 per second, need ageSeconds > 1/0.3 ≈ 3.33, so advance by 4000ms
+    // Exponential decay at 1/s crosses the 0.3 forget floor within ~1.3s; 4000ms is ample.
     time += 4000;
     c.decay();
     expect(c.size).toBe(0);

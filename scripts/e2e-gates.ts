@@ -3,9 +3,10 @@
  * seven e2e files and a per-gate `vitest run <paths>` in the manifest would spell
  * every filename twice — once here, once in `scripts/lib/gates.ts`.
  *
- * The map is the whole gate: a gate that is in `ci.yml` and not here is a gate
- * that runs nowhere else, which is the `scripts/lib/gates.ts` failure mode
- * restated one layer down.
+ * The map is the whole gate: a gate in the verify registry
+ * (`scripts/lib/core/gates.ts`) and not here is a gate that runs nowhere
+ * else, which is the `scripts/lib/gates.ts` failure mode restated one
+ * layer down. (GitHub CI is retired, ADR 0011 — verify is the only runner.)
  */
 import { spawnSync } from 'node:child_process';
 

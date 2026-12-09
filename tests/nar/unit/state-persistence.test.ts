@@ -23,10 +23,7 @@ import type { LogStore } from '@senars/log/store';
 import { createLogStore } from '@senars/log/store';
 import { createTestController } from '../fixtures/cognitive';
 
-// Persistence assertions are LM-independent; default to the mock provider so
-// this file stays hermetic (avoids downloading real weights). Explicit
-// LM_PROVIDER in the environment still wins.
-if (!process.env.LM_PROVIDER) process.env.LM_PROVIDER = 'mock';
+// Persistence assertions are LM-independent; no LM provider is resolved here.
 
 const createMockRLFP = (): RLFPLearner =>
   ({

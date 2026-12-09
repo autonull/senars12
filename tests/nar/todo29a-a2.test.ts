@@ -10,7 +10,7 @@
 
 import { LMRule } from '@senars/lm';
 import { CYCLE_PATH_PREFIXES } from '@senars/lm/in-cycle-inventory';
-import { createEmbeddingGenerator, isMockLM, MockEmbeddingGenerator } from '@senars/memory';
+import { createEmbeddingGenerator } from '@senars/memory';
 import type { ModelRule } from '@senars/rules';
 import { loadBuiltinTable } from '@senars/rules/impls/builtin-table';
 import { RuleProcessor } from '@senars/rules/impls/processor';
@@ -28,7 +28,7 @@ import {
 } from '../../scripts/lib/codegen/layer-boundary.js';
 import { ROOT } from '../../scripts/lib/core/root.js';
 
-const at = (source: string, file = `${ROOT}/src/memory/embedding.ts`) =>
+const at = (source: string, file = `${ROOT}/packages/memory/src/embedding.ts`) =>
   coreLayerViolations(file, source);
 
 describe('A2 — the core extension contract is typed in core vocabulary', () => {
@@ -52,33 +52,25 @@ describe('A2 — the core extension contract is typed in core vocabulary', () =>
 });
 
 describe('A2 — the embedding runtime is injected, not read', () => {
-  it('a runtime naming no provider degrades to the deterministic embedder', () => {
-    expect(createEmbeddingGenerator(() => ({ provider: 'none', device: 'cpu' }))).toBeInstanceOf(
-      MockEmbeddingGenerator
-    );
-    expect(createEmbeddingGenerator()).toBeInstanceOf(MockEmbeddingGenerator);
+  it('any runtime builds the real transformers embedder — no mock posture (ADR 0013)', () => {
+    expect(
+      createEmbeddingGenerator(() => ({ provider: 'none', device: 'cpu' })).constructor.name
+    ).toBe('TransformersEmbeddingGenerator');
+    expect(createEmbeddingGenerator().constructor.name).toBe('TransformersEmbeddingGenerator');
   });
 
   it('a runtime naming transformers loads the real embedder', () => {
     const generator = createEmbeddingGenerator(() => ({ provider: 'transformers', device: 'cpu' }));
     expect(generator.constructor.name).toBe('TransformersEmbeddingGenerator');
   });
-
-  it('the provider decision is asked of the runtime, not remembered from a value', () => {
-    let provider = 'none';
-    const runtime = () => ({ provider, device: 'cpu' });
-    expect(isMockLM(runtime)).toBe(true);
-    provider = 'transformers';
-    expect(isMockLM(runtime)).toBe(false);
-  });
 });
 
 describe('A2 — the gate sees both directions and grants no exemption', () => {
   it('a relative import of the layer fails', () => {
-    expect(at("import { getLMSettings } from '../lm/providers';")).toEqual([
+    expect(at("import { getLMSettings } from '../../lm/src/providers';")).toEqual([
       {
-        at: 'src/memory/embedding.ts:1',
-        specifier: '../lm/providers',
+        at: 'packages/memory/src/embedding.ts:1',
+        specifier: '../../lm/src/providers',
         dynamic: false,
       },
     ]);
@@ -86,15 +78,17 @@ describe('A2 — the gate sees both directions and grants no exemption', () => {
 
   it('a workspace subpath of the layer fails, and both spellings resolve alike', () => {
     expect(at("import { LMRule } from '@senars/lm';")).toHaveLength(1);
-    expect(resolveInNar(`${ROOT}/src/rules/x.ts`, '@senars/lm/json')).toBe(`${ROOT}/src/lm/json`);
+    expect(resolveInNar(`${ROOT}/src/rules/x.ts`, '@senars/lm/json')).toBe(
+      `${ROOT}/packages/lm/src/json`
+    );
   });
 
   it('a dynamic import of the layer fails — it is a value edge at runtime', () => {
-    expect(at("const m = await import('../lm/lm-service');")[0]?.dynamic).toBe(true);
+    expect(at("const m = await import('../../lm/src/lm-service');")[0]?.dynamic).toBe(true);
   });
 
   it('a type-only import of the layer fails: a named layer type is the coupling', () => {
-    expect(at("import type { LMService } from '../lm/lm-service';")).toHaveLength(1);
+    expect(at("import type { LMService } from '../../lm/src/lm-service';")).toHaveLength(1);
   });
 
   it('a sibling module and another package are not the layer', () => {
@@ -110,7 +104,7 @@ describe('A2 — the gate sees both directions and grants no exemption', () => {
   it('the layer is exempt — it is not a consumer of itself', () => {
     expect(
       coreLayerViolations(
-        `${ROOT}/src/lm/rule/LMRule.ts`,
+        `${ROOT}/packages/lm/src/rule/LMRule.ts`,
         "import { parseJsonObject } from '../json';"
       )
     ).toEqual([]);

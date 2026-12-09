@@ -1,3 +1,4 @@
+import { MockEmbeddingGenerator } from '@senars/memory';
 import { KernelBudgetGate } from '@senars/governance/gates/KernelBudgetGate';
 import {
   DeterministicManifold,
@@ -30,7 +31,7 @@ const QUERIES: JudgmentQuery[] = [
 ];
 
 const makeCache = () => {
-  const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000 });
+  const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000, generator: new MockEmbeddingGenerator() });
   return cache;
 };
 

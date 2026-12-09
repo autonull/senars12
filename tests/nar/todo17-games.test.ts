@@ -1,3 +1,4 @@
+import { MockEmbeddingGenerator } from '@senars/memory';
 import {
   createGame2048,
   createGridWorldGame,
@@ -180,7 +181,7 @@ describe('TODO17 W7 — Tetris placement cascade (judgeCascade consumer)', () =>
   };
 
   const countingManifold = () => {
-    const cache = createEmbeddingCache({});
+    const cache = createEmbeddingCache({ generator: new MockEmbeddingGenerator() });
     const manifold = createManifold(cache, { abstainThreshold: 0.05 });
     const batchSizes: number[] = [];
     const counting = {

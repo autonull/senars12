@@ -1,4 +1,4 @@
-import { createMockLMService } from '@senars/agent';
+import { createMockLMService } from '@senars/lm';
 import { createConfiguredLMRules } from '@senars/lm';
 import { describe, expect, it } from 'vitest';
 import { appConfigSchema, lmRuleSchema } from '@senars/config/schema';

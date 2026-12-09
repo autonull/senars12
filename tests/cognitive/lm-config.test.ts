@@ -1,9 +1,7 @@
 import {
   configureLM,
-  createSeNARSRegistry,
   getLmProvider,
   getModelChain,
-  getModelForTask,
   resolveActiveProvider,
   resolveLMConfig,
   resolveLMSettings,
@@ -42,12 +40,9 @@ describe('LM settings resolution', () => {
     configureLM({ provider: 'transformers' });
   });
 
-  it('defaults to mock (transformers is explicit opt-in)', () => {
-    expect(resolveLMSettings()).toMatchObject({ provider: 'mock' });
-    expect(resolveLMConfig()).toMatchObject({
-      provider: 'mock',
-      model: 'mock',
-    });
+  it('defaults to the embedded local provider — never a silent mock (ADR 0013)', () => {
+    expect(resolveLMSettings()).toMatchObject({ provider: 'llamacpp-embedded' });
+    expect(resolveLMConfig()).toMatchObject({ provider: 'llamacpp-embedded' });
   });
 
   it("env overrides file config ('ollama' is a deprecated alias for openai-compatible)", () => {
@@ -103,8 +98,8 @@ describe('LM settings resolution', () => {
   });
 
   it('configureLM installs settings used by getLmProvider', () => {
-    configureLM({ provider: 'mock' });
-    expect(getLmProvider()).toBe('mock');
+    configureLM({ provider: 'llamacpp' });
+    expect(getLmProvider()).toBe('llamacpp');
   });
 
   it('derives per-provider default models', () => {
@@ -116,14 +111,14 @@ describe('LM settings resolution', () => {
 
   it('LM_PROFILE presets resolve providers', () => {
     process.env.LM_PROFILE = 'local-private';
-    expect(resolveLMSettings().provider).toBe('mock');
+    expect(resolveLMSettings().provider).toBe('llamacpp-embedded');
     process.env.LM_PROFILE = 'ollama';
     expect(resolveLMSettings().provider).toBe('openai-compatible');
   });
 
   it('cloud-quality profile picks the first provider with credentials', () => {
     process.env.LM_PROFILE = 'cloud-quality';
-    expect(resolveLMSettings().provider).toBe('mock'); // no credentials
+    expect(resolveLMSettings().provider).toBe('llamacpp-embedded'); // no credentials → local default
     process.env.ANTHROPIC_API_KEY = 'sk-test';
     const s = resolveLMSettings();
     expect(s.provider).toBe('anthropic');
@@ -135,7 +130,7 @@ describe('LM settings resolution', () => {
 
   it('auto-detection picks cloud when credentials exist, else local', () => {
     configureLM({});
-    expect(resolveLMSettings().provider).toBe('mock');
+    expect(resolveLMSettings().provider).toBe('llamacpp-embedded');
     process.env.OPENAI_API_KEY = 'sk-test';
     expect(resolveLMSettings()).toMatchObject({
       provider: 'openai',
@@ -146,7 +141,7 @@ describe('LM settings resolution', () => {
   it('explicit LM_PROVIDER wins over profile and auto-detection', () => {
     process.env.LM_PROFILE = 'ollama';
     process.env.LM_PROVIDER = 'mock';
-    expect(resolveLMSettings().provider).toBe('mock');
+    expect(() => resolveLMSettings()).toThrow(/Invalid LM provider "mock"/);
   });
 
   it('routing override composes candidates with the offline failsafe ladder', () => {
@@ -155,7 +150,6 @@ describe('LM settings resolution', () => {
       'cloud:quality',
       'cloud:fast',
       'builtin:compact',
-      'builtin:mock',
     ]);
     setRouting(null);
     expect(getModelChain('openai', 'quality')).toContain('cloud:quality');
@@ -166,7 +160,6 @@ describe('LM settings resolution', () => {
     expect(getModelChain('openai', 'structured')).toEqual([
       'builtin:quality',
       'builtin:compact',
-      'builtin:mock',
     ]);
     setRouting(null);
   });
@@ -176,33 +169,20 @@ describe('LM settings resolution', () => {
     expect(getModelChain('openai', 'fast')).toEqual([
       'builtin:fast',
       'builtin:compact',
-      'builtin:mock',
     ]);
     setRouting(null);
   });
 });
 
 describe('provider registry and task chains', () => {
-  const providerOf = (model: unknown): string | undefined =>
-    (model as { provider?: string }).provider;
-
-  it('mock provider resolves every task to builtin:mock', () => {
-    const registry = createSeNARSRegistry({ provider: 'mock' });
-    for (const task of ['quality', 'fast', 'structured'] as const) {
-      expect(providerOf(getModelForTask(registry, task, { provider: 'mock' }))).toBe('mock');
-    }
+  it('mock is rejected at settings resolution (ADR 0013)', () => {
+    expect(() => resolveLMSettings({ provider: 'mock' })).toThrow(/Invalid LM provider "mock"/);
   });
 
-  it('getModelForTask honors env provider over installed file settings', () => {
-    const registry = createSeNARSRegistry({ provider: 'mock' });
-    process.env.LM_PROVIDER = 'mock';
-    expect(providerOf(getModelForTask(registry, 'quality'))).toBe('mock');
-  });
-
-  it('chains always end in a local/builtin fallback', () => {
+  it('chains end in the builtin fallback — no mock rung (ADR 0013)', () => {
     const chain = getModelChain('anthropic', 'structured');
     expect(chain[0]).toBe('cloud:structured');
-    expect(chain.at(-1)).toBe('builtin:mock');
+    expect(chain.at(-1)).toBe('builtin:compact');
   });
 
   it('transformers chain uses builtin models only', () => {
@@ -211,8 +191,8 @@ describe('provider registry and task chains', () => {
     }
   });
 
-  it('resolveActiveProvider honors explicit mock', async () => {
+  it('resolveActiveProvider rejects the retired mock provider (ADR 0013)', async () => {
     process.env.LM_PROVIDER = 'mock';
-    await expect(resolveActiveProvider()).resolves.toBe('mock');
+    await expect(resolveActiveProvider()).rejects.toThrow(/Invalid LM provider "mock"/);
   });
 });

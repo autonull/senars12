@@ -1,4 +1,5 @@
-import { atom, RuleProcessor, Stamp, TermBuilder, Truth, termsEqual } from '@senars/nar';
+import { RuleProcessor } from '@senars/rules';
+import { atom, Stamp, TermBuilder, Truth, termsEqual } from '@senars/terms';
 import { createTimestamp } from '@senars/types';
 
 describe('Performance benchmarks', () => {

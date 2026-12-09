@@ -22,7 +22,7 @@ import { describe, expect, it } from 'vitest';
 
 /** Create a test stamp. */
 function makeStamp(id: string): Stamp {
-  return { id, ts: Date.now(), parents: [], derivation: [], evidence: 0 };
+  return { id, ts: Date.now(), parents: [], derivation: [], height: 0, evidenceRefs: [] };
 }
 
 /** Create test premises with proper term structure for each truthFn. */

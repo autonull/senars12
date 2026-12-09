@@ -1,3 +1,4 @@
+import { MockEmbeddingGenerator } from '@senars/memory';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -99,7 +100,7 @@ describe('TODO17 Bench 35 — SOTA parity table', () => {
   });
 
   it('(b) latency: local manifold arm decision P50 ≤ 15 ms (von ref)', async () => {
-    const cache = new EmbeddingCache({ maxSize: 1000, ttlMs: 60_000 });
+    const cache = new EmbeddingCache({ maxSize: 1000, ttlMs: 60_000, generator: new MockEmbeddingGenerator() });
     await cache.warmup(['state']);
     const manifold = createManifold(cache, { abstainThreshold: 0.05 });
     const reflex = new ManifoldReflex(
@@ -148,7 +149,7 @@ describe('TODO17 Bench 35 — SOTA parity table', () => {
   });
 
   it('(d) structure: exactly one batched judgment call per decision (one-prefill parity)', async () => {
-    const cache = new EmbeddingCache({ maxSize: 1000, ttlMs: 60_000 });
+    const cache = new EmbeddingCache({ maxSize: 1000, ttlMs: 60_000, generator: new MockEmbeddingGenerator() });
     await cache.warmup(['state']);
     const counts = { calls: 0 };
     const manifold = countingManifold(createManifold(cache, { abstainThreshold: 0.05 }), counts);

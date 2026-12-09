@@ -256,7 +256,7 @@ export const Defs = {
       {
         surface: 'kernel',
         checkerId: 'external-runner',
-        checkerPaths: ['.github/workflows/ci.yml'],
+        checkerPaths: ['scripts/verify.ts'],
         allowedImports: [],
         gradedPaths: ['packages/kernel/'],
         vectorSetDigest: '',

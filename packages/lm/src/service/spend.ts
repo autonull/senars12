@@ -57,7 +57,7 @@ export class SpendLedger {
       throw new LMUnavailableError(
         withHint(
           `Spend cap reached for provider '${provider}': $${spentUsd.toFixed(4)} >= LM_MAX_SPEND_USD=$${capUsd}. ` +
-            `Raise LM_MAX_SPEND_USD, switch to a local provider (LM_PROVIDER=mock|transformers), or set LM_OFFLINE=1.`,
+            `Raise LM_MAX_SPEND_USD, switch to a local provider (LM_PROVIDER=llamacpp-embedded with a GGUF model, or transformers), or set LM_OFFLINE=1.`,
           provider
         ),
         provider,

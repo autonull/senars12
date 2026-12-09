@@ -93,6 +93,8 @@ export interface ContrastiveMemoryConfig {
   decayRate?: number;
   /** Base forget rate for exemplars (per second). Defaults to 0. */
   forgetRate?: number;
+  /** Injected clock for deterministic decay (default wall clock). */
+  clock?: () => number;
 }
 
 export interface RubricExemplarStats {
@@ -126,6 +128,7 @@ export class ContrastiveMemory {
   readonly #zeroShotScale: number;
   readonly #decayRate: number;
   readonly #forgetRate: number;
+  readonly #clock?: () => number;
   /** Phase C: per-rubric exemplar bags (priority eviction, decay, 40/60 caps). */
   readonly #rubrics = new Map<string, RubricState>();
   #calibrations = new Map<string, InfoNCECalibration>();
@@ -136,6 +139,7 @@ export class ContrastiveMemory {
     this.#zeroShotScale = config.scale ?? 10;
     this.#decayRate = config.decayRate ?? 0;
     this.#forgetRate = config.forgetRate ?? 0;
+    this.#clock = config.clock;
   }
 
   /** Add exemplar texts (embedded via the shared cache) under a rubric; returns added count. */
@@ -291,7 +295,6 @@ export class ContrastiveMemory {
    */
   decay(rate?: number): void {
     const decayRate = rate ?? this.#decayRate;
-    const forgetRate = rate !== undefined ? rate : this.#forgetRate;
     for (const state of this.#rubrics.values()) {
       state.pos.decayRateValue = decayRate;
       state.neg.decayRateValue = decayRate;
@@ -343,16 +346,19 @@ export class ContrastiveMemory {
         capacity: posCap,
         decayRate: this.#decayRate,
         forgetRate: this.#forgetRate,
+        ...(this.#clock ? { clock: this.#clock } : {}),
       });
       const neg = createBag<ExemplarItem>({
         capacity: negCap,
         decayRate: this.#decayRate,
         forgetRate: this.#forgetRate,
+        ...(this.#clock ? { clock: this.#clock } : {}),
       });
       const pending = createBag<ExemplarItem>({
         capacity: 64,
         decayRate: this.#decayRate,
         forgetRate: this.#forgetRate,
+        ...(this.#clock ? { clock: this.#clock } : {}),
       });
       // Phase C: the second AIKRProcessor instantiation — pending judgments
       // promote into the exemplar bags under pressure (flywheel closure).

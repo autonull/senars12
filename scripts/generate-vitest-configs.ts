@@ -10,15 +10,12 @@ import { join } from 'node:path';
 import { VITEST_TIERS, type VitestTier } from './lib/core/gates.ts';
 import { ROOT } from './lib/core/root.ts';
 
-const rootOf = (glob: string): string => {
-  const parts = glob.split('/');
-  const i = parts.findIndex((p) => p.includes('*'));
-  return i === -1 ? glob : parts.slice(0, i).join('/');
-};
-
 export const renderVitestConfig = (tier: VitestTier): string => {
+  // Excludes are the other tiers' include globs verbatim — root-ifying
+  // them (`tests/nar/**`) would also exclude sibling tiers nested in
+  // the same tree (`tests/nar/e2e/**` under the `nar` tier's root).
   const others = VITEST_TIERS.filter((t) => t.name !== tier.name).map((t) =>
-    t.include.map((g) => `**/${rootOf(g)}/**`)
+    t.include.map((g) => `**/${g}`)
   );
   const excludes = [...new Set(others.flat())].sort();
   const lines = [

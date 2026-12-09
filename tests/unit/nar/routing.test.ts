@@ -70,12 +70,10 @@ describe('getModelChain (routing from config)', () => {
       'cloud:quality',
       'llamacpp:quality',
       'builtin:compact',
-      'builtin:mock',
     ]);
     expect(getModelChain('anthropic', 'fast')).toEqual([
       'builtin:quality',
       'builtin:compact',
-      'builtin:mock',
     ]);
   });
 
@@ -86,7 +84,7 @@ describe('getModelChain (routing from config)', () => {
       candidates: ['cloud:quality', 'llamacpp:quality'],
       objectives: { structured: { offlineOnly: true } },
     });
-    expect(getModelChain('anthropic', 'structured')).toEqual(['builtin:compact', 'builtin:mock']);
+    expect(getModelChain('anthropic', 'structured')).toEqual(['builtin:compact']);
   });
 
   it('demoted candidates sink to the back of the chain', () => {
@@ -97,12 +95,7 @@ describe('getModelChain (routing from config)', () => {
       'llamacpp:quality',
       'cloud:quality',
       'builtin:compact',
-      'builtin:mock',
     ]);
-  });
-
-  it('falls back to the default provider chains without routing config', () => {
-    expect(getModelChain('mock', 'quality')).toEqual(['builtin:mock']);
   });
 
   it('has a rung for every tier the model factory registers, on every provider', () => {
@@ -115,7 +108,6 @@ describe('getModelChain (routing from config)', () => {
     // configured `compactModel`.
     for (const provider of [
       'transformers',
-      'mock',
       'llamacpp',
       'llamacpp-embedded',
       'anthropic',
@@ -135,7 +127,6 @@ describe('getModelChain (routing from config)', () => {
     expect(getModelChain('anthropic', 'compact')).toEqual([
       'cloud:compact',
       'builtin:compact',
-      'builtin:mock',
     ]);
   });
 
@@ -144,7 +135,7 @@ describe('getModelChain (routing from config)', () => {
       candidates: ['cloud:compact', 'llamacpp:compact'],
       objectives: { compact: { offlineOnly: true } },
     });
-    expect(getModelChain('anthropic', 'compact')).toEqual(['builtin:compact', 'builtin:mock']);
+    expect(getModelChain('anthropic', 'compact')).toEqual(['builtin:compact']);
   });
 });
 

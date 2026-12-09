@@ -35,6 +35,7 @@ const runDriver = (bin: string): Promise<string> =>
           LANE_BIN: bin,
           LM_PROVIDER: process.env.LM_PROVIDER ?? 'llamacpp-embedded',
           LM_LLAMACPP_MODEL: process.env.LM_LLAMACPP_MODEL ?? '.models/Qwen3.5-0.8B-Q4_0.gguf',
+          LM_LLAMACPP_GPU: process.env.LM_LLAMACPP_GPU ?? 'auto',
           EPISODIC_MEMORY_PATH: '.cache/e2e-episodes',
         },
       },

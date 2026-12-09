@@ -1,3 +1,4 @@
+import { MockEmbeddingGenerator } from '@senars/memory';
 import type { ReasoningBudget } from '@senars/agent';
 import { EmbeddingCache } from '@senars/lm/system-one/embedding-cache';
 import { createManifold } from '@senars/lm/system-one/manifold';
@@ -16,7 +17,7 @@ describe('System One — Zero-Copy Batching (Bench 2)', () => {
   };
 
   beforeEach(async () => {
-    cache = new EmbeddingCache({ maxSize: 1000, ttlMs: 60_000 });
+    cache = new EmbeddingCache({ maxSize: 1000, ttlMs: 60_000, generator: new MockEmbeddingGenerator() });
     manifold = createManifold(cache, { maxBatchSize: 64, maxLatencyMs: 50 });
     await cache.warmup(['test context for embedding']);
   });
@@ -61,7 +62,7 @@ describe('System One — Zero-Copy Batching (Bench 2)', () => {
   });
 
   it('cache eviction works under memory pressure', async () => {
-    const smallCache = new EmbeddingCache({ maxSize: 5, ttlMs: 60_000 });
+    const smallCache = new EmbeddingCache({ maxSize: 5, ttlMs: 60_000, generator: new MockEmbeddingGenerator() });
     const manifold2 = createManifold(smallCache, { maxBatchSize: 10, maxLatencyMs: 50 });
 
     for (let i = 0; i < 10; i++) {

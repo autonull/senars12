@@ -1,3 +1,4 @@
+import { MockEmbeddingGenerator } from '@senars/memory';
 import type { ReasoningBudget } from '@senars/agent';
 import { EmbeddingCache } from '@senars/lm/system-one/embedding-cache';
 import { createManifold } from '@senars/lm/system-one/manifold';
@@ -16,7 +17,7 @@ describe('System One — Adversarial Monotonicity (Bench 8)', () => {
   };
 
   beforeEach(async () => {
-    cache = new EmbeddingCache({ maxSize: 1000, ttlMs: 60_000 });
+    cache = new EmbeddingCache({ maxSize: 1000, ttlMs: 60_000, generator: new MockEmbeddingGenerator() });
     manifold = createManifold(cache, { maxBatchSize: 64, maxLatencyMs: 50 });
     await cache.warmup(['baseline context']);
   });

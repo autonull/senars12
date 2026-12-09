@@ -86,7 +86,6 @@ export const PROVIDER_CIRCUIT_DEFAULTS: Partial<
   'llamacpp-embedded': { failureThreshold: 10, resetTimeoutMs: 15_000, successThreshold: 3 },
   transformers: { failureThreshold: 20, resetTimeoutMs: 5_000, successThreshold: 5 },
   webllm: { failureThreshold: 20, resetTimeoutMs: 5_000, successThreshold: 5 },
-  mock: { failureThreshold: 100, resetTimeoutMs: 1_000, successThreshold: 10 },
 };
 
 /** A provider's breaker state, plus when it was last probed and how that went. */

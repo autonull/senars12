@@ -1,10 +1,6 @@
 import type { NARConfig } from '@senars/agent';
-import {
-  createMockLMService,
-  NAR,
-  type PerceivedInterpretation,
-  validateInterpretation,
-} from '@senars/agent';
+import { NAR, type PerceivedInterpretation, validateInterpretation } from '@senars/agent';
+import { createMockLMService } from '@senars/lm';
 import { NarEventBus } from '@senars/nar';
 import { describe, expect, it } from 'vitest';
 import { e2eNARConfig } from '../e2e/fixtures';

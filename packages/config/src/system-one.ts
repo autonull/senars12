@@ -164,7 +164,6 @@ export const systemOneSchema = z.object({
           'llamacpp-embedded',
           'transformers',
           'webllm',
-          'mock',
         ])
         .default(systemOneDefaults.cortex.provider),
       /** H2/X16: per-domain model binding — Cortex candidates route through this id. */

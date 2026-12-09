@@ -1,13 +1,13 @@
 /**
  * F3: System One on/off measurement — token-reduction (LM calls/spend) and
- * cycle-latency deltas over a synthetic utterance workload. Defaults to the
- * offline-deterministic mock leg (CI-safe); real-provider legs use a local
- * model (`LM_PROVIDER=llamacpp-embedded LM_LLAMACPP_MODEL=.models/*.gguf
- * pnpm bench:system-one`) and enable the System One Cortex so LM calls flow.
+ * cycle-latency deltas over a synthetic utterance workload. Real provider
+ * only (ADR 0013): defaults to embedded llama.cpp over the local GGUF
+ * (`.models/Qwen3.5-0.8B-Q4_0.gguf`); the enabled leg turns the System One
+ * Cortex on, the other off — same provider, the variable is System One.
  *
  * Usage:
- *   pnpm bench:system-one                       # mock leg → .reports/system-one-onoff.{json,md}
- *   LM_PROVIDER=llamacpp-embedded ... pnpm bench:system-one   # real leg (overwrites the report)
+ *   pnpm bench:system-one                       # embedded leg → .reports/system-one-onoff.{json,md}
+ *   LM_PROVIDER=anthropic ... pnpm bench:system-one   # cloud leg (overwrites per-provider report)
  */
 
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -53,15 +53,18 @@ interface LegResult {
   translationAccepted: number;
 }
 
-const PROVIDER = process.env.LM_PROVIDER ?? 'mock';
+const PROVIDER = process.env.LM_PROVIDER ?? 'llamacpp-embedded';
+if (PROVIDER === 'llamacpp-embedded' && !process.env.LM_LLAMACPP_MODEL) {
+  process.env.LM_LLAMACPP_MODEL = '.models/Qwen3.5-0.8B-Q4_0.gguf';
+}
 
 async function runLeg(enabled: boolean): Promise<LegResult> {
   const nar = createNAR({
     systemOne: {
       enabled,
-      // Real-provider legs enable the Cortex so token-reduction is measurable;
-      // the mock leg keeps the cortex off (zero-LM baseline).
-      cortex: enabled && PROVIDER !== 'mock' ? { provider: PROVIDER as 'llamacpp' } : undefined,
+      // The enabled leg runs the Cortex so token-reduction is measurable
+      // against the same real provider (ADR 0013: no mock leg).
+      cortex: enabled ? { provider: PROVIDER as 'llamacpp' } : undefined,
     },
     maxConcepts: 2000,
   });
@@ -128,7 +131,8 @@ async function runLeg(enabled: boolean): Promise<LegResult> {
   const translationStart = performance.now();
   let translationAccepted = 0;
   for (const utterance of UTTERANCES) {
-    const term = termParser.parse(`"${utterance}"`);
+    // Quoted-string atoms reject ':' (parser-peggy); '_' per its own guidance.
+    const term = termParser.parse(`"${utterance.replace(/:/g, '_')}"`);
     if (!term) continue;
     const tasks = await rule.apply(term);
     translationAccepted += tasks.length;
@@ -189,7 +193,7 @@ const report = {
 
 const dir = join(process.cwd(), '.reports');
 await mkdir(dir, { recursive: true });
-const suffix = PROVIDER === 'mock' ? '' : `-${PROVIDER}`;
+const suffix = PROVIDER === 'llamacpp-embedded' ? '' : `-${PROVIDER}`;
 await writeFile(join(dir, `system-one-onoff${suffix}.json`), JSON.stringify(report, null, 2));
 const md = [
   '# System One on/off measurement (F3)',

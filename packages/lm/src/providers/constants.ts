@@ -7,7 +7,6 @@ export const LM_PROVIDER_NAMES = [
   'openai',
   'openai-compatible',
   'webllm',
-  'mock',
 ] as const;
 
 export type LMProviderName = (typeof LM_PROVIDER_NAMES)[number];

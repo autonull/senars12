@@ -188,6 +188,15 @@ export const TEST_TIERS: readonly TestTier[] = [
     name: 'bench:rule-dispatch',
     command: ['pnpm', 'exec', 'tsx', '--tsconfig', 'tsconfig.root.json', 'benchmarks/rule-dispatch.ts'],
   },
+  { name: 'nar', command: vitestRun('--config', 'vitest.nar.config.ts') },
+  { name: 'observe', command: vitestRun('--config', 'vitest.observe.config.ts') },
+  { name: 'suites', command: vitestRun('--config', 'vitest.suites.config.ts') },
+  { name: 'mcp', command: pnpmRun('mcptest') },
+  { name: 'bench:system-one', command: pnpmRun('bench:system-one') },
+  {
+    name: 'arcade',
+    command: ['pnpm', 'run', 'arcade', '--', '--games', 'snake,tictactoe', '--arms', 'heuristic,random', '--episodes', '2'],
+  },
 ];
 
 /**
@@ -214,10 +223,46 @@ export const VITEST_TIERS: readonly VitestTier[] = [
   {
     name: 'cognitive',
     include: ['tests/cognitive/**/*.test.ts'],
-    env: { LM_PROVIDER: 'mock' },
   },
   { name: 'demo', include: ['tests/demo/**/*.test.ts'] },
   { name: 'nar-e2e', include: ['tests/nar/e2e/**/*.test.ts'] },
   { name: 'obligations', include: ['tests/obligations/**/*.test.ts'] },
   { name: 'kernel', include: ['tests/kernel/**/*.test.ts'] },
+  // ADR 0011: the deleted workflows' NAR lanes, now local. Full top-level
+  // NAR suites included (R20 closed 2026-12-09: stale-layout conformance
+  // files ported); nar-e2e stays its own tier via generator excludes.
+  {
+    name: 'nar',
+    include: [
+      'tests/nar/*.test.ts',
+      'tests/nar/bag/**/*.test.ts',
+      'tests/nar/focus-game-reflex/**/*.test.ts',
+      'tests/nar/framework/**/*.test.ts',
+      'tests/nar/integration/**/*.test.ts',
+      'tests/nar/property/**/*.test.ts',
+      'tests/nar/rl/**/*.test.ts',
+      'tests/nar/unit/**/*.test.ts',
+    ],
+  },
+  { name: 'observe', include: ['tests/observe/**/*.test.ts'] },
+  // Pre-tier topic suites (R22 audit 2026-12-09): dirs that ran nowhere in
+  // verify until tiered here. Demos/D1 deleted-with-mapping (retired APIs;
+  // scenario covered by gated hello-world + nar-e2e pipeline).
+  {
+    name: 'suites',
+    include: [
+      'tests/admit/**/*.test.ts',
+      'tests/benchmark/**/*.test.ts',
+      'tests/cli/**/*.test.ts',
+      'tests/config/**/*.test.ts',
+      'tests/faculties/**/*.test.ts',
+      'tests/formats/**/*.test.ts',
+      'tests/generated/**/*.test.ts',
+      'tests/io/**/*.test.ts',
+      'tests/logic/**/*.test.ts',
+      'tests/logics/**/*.test.ts',
+      'tests/loop/**/*.test.ts',
+      'tests/package-exports.test.ts',
+    ],
+  },
 ];

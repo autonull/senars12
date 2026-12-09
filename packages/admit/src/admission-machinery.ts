@@ -247,7 +247,7 @@ export class AdmissionMachinery {
     if (result.passed) {
       proposal.status = 'approved';
       proposal.approvedAt = this.clock.now();
-      // In a real system, this would be set by the external runner
+      // The local verify battery is the external runner (ADR 0011)
       proposal.approvedBy = 'external-runner';
     }
 

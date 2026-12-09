@@ -1,3 +1,4 @@
+import { MockEmbeddingGenerator } from '@senars/memory';
 import type { ReasoningBudget } from '@senars/agent';
 import { PriorityBag } from '@senars/bag';
 import { KernelBudgetGate } from '@senars/governance/gates/KernelBudgetGate';
@@ -71,7 +72,7 @@ describe('System One — Provisional Stamps (Bench 5)', () => {
   });
 
   it('validated hypotheses are admitted with Truth stamps', async () => {
-    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000 });
+    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000, generator: new MockEmbeddingGenerator() });
     await cache.warmup(['ctx']);
     const manifold = createManifold(cache, { abstainThreshold: 0.05 });
     const dispatcher = new SystemOneDispatcher(
@@ -101,7 +102,7 @@ describe('System One — Provisional Stamps (Bench 5)', () => {
   });
 
   it('ranked candidates sort by truth frequency descending', async () => {
-    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000 });
+    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000, generator: new MockEmbeddingGenerator() });
     await cache.warmup(['ctx']);
     const manifold = createManifold(cache, { abstainThreshold: 0.05 });
     const dispatcher = new SystemOneDispatcher(
@@ -133,13 +134,13 @@ describe('System One — Provisional Stamps (Bench 5)', () => {
     let clockTime = 0;
     const bag = new PriorityBag<{ id: string; priority: number }>({
       capacity: 10,
-      decayRate: 0,
-      forgetRate: 0.1, // per second (was 0.0001/ms = 0.1/s)
+      decayRate: 0.1, // exponential, per second
+      forgetRate: 0.1, // priority floor (decayed below → forgotten)
       clock: () => clockTime,
     });
     bag.add({ id: stamp.stamp.id, priority: stamp.confidence(stamp.createdAt) });
     // Advance clock by 500ms per decay call, 200 times = 100s total
-    // forgetRate = 0.1/s, so after 100s: forget = 10, priority 0.1 -> 0
+    // exp decay at 0.1/s over 100s → ×e^-10 ≈ 0, below the 0.1 floor → forgotten
     for (let i = 0; i < 200; i++) {
       clockTime += 500;
       bag.decay();
@@ -170,7 +171,7 @@ describe('System One — Provisional Stamps (Bench 5)', () => {
   });
 
   it('failing Tier 1 falls back to provisional admission, not crash', async () => {
-    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000 });
+    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000, generator: new MockEmbeddingGenerator() });
     await cache.warmup(['ctx']);
     const failingManifold: JudgmentManifold = {
       async judgeBatch() {

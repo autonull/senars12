@@ -65,9 +65,9 @@ describe('CORE.19 C2.4 — adjust-budget / adjust-provider', () => {
 
     handleReasoningAdjustProvider(ctx as never, {
       type: 'reasoning.adjust-provider',
-      provider: 'mock',
+      provider: 'llamacpp-embedded',
     });
-    expect(selectProvider).toHaveBeenCalledWith('mock');
+    expect(selectProvider).toHaveBeenCalledWith('llamacpp-embedded');
     expect(frames[0]).toMatchObject({ ok: true });
 
     handleReasoningAdjustProvider(ctx as never, {
@@ -82,7 +82,7 @@ describe('CORE.19 C2.4 — adjust-budget / adjust-provider', () => {
     const { ctx, frames } = fakeCtx({});
     handleReasoningAdjustProvider(ctx as never, {
       type: 'reasoning.adjust-provider',
-      provider: 'mock',
+      provider: 'llamacpp-embedded',
     });
     expect(frames[0]).toMatchObject({ ok: false });
   });

@@ -4,9 +4,10 @@
  * A kernel-class proposal may commit only with external-runner evidence:
  * the law battery greener and replay equivalence, minted as typed stamps
  * the stage-3 trust floor checks (`requiredEvidenceKinds`). The runner is
- * the seam the immutable CI environment (manual-dispatch `ci.yml`, S5.2)
- * fulfills in production; here the battery is injectable so the composition
- * is testable without a CI round-trip.
+ * the seam the local verify battery fulfills (GitHub CI retired, ADR 0011:
+ * `pnpm verify` / `scripts/first-self-merge.ts` mint the stamps outside the
+ * kernel process); here the battery is injectable so the composition is
+ * testable without a full verify round-trip.
  */
 import { createHash } from 'node:crypto';
 import { createRootStamp, type Stamp } from '@senars/kernel/stamp';

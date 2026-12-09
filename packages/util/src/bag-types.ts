@@ -155,6 +155,8 @@ export interface AikrBagOptions {
   pressureThreshold?: number;
   /** Priority floor below which decayed items are forgotten (bag forgetRate). */
   forgetRate?: number;
+  /** Exponential priority decay per second (bag decayRate; default 0 = no time decay). */
+  decayRate?: number;
   /** Default items examined per pass (default 4). */
   budget?: number;
   /** Injected randomness for sampling (default ambientRng). */

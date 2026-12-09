@@ -7,10 +7,10 @@ import {
   Concept,
   createTaskWeight,
   RuleProcessor,
-  Stamp,
   TermBuilder,
   Truth,
 } from '@senars/index';
+import { Stamp } from '@senars/terms';
 import { createGateRegistry } from '@senars/governance/gates/GateRegistry';
 import { KernelBudgetGate } from '@senars/governance/gates/KernelBudgetGate';
 import { KernelRewardGate } from '@senars/governance/gates/KernelRewardGate';

@@ -1,5 +1,6 @@
 import { deserialize, Memory, repair, serialize, validate } from '@senars/memory';
-import { createTaskWeight, Stamp, TermBuilder, Truth } from '@senars/nar';
+import { Stamp, TermBuilder, Truth } from '@senars/terms';
+import { createTaskWeight } from '@senars/types';
 import { describe, expect, it } from 'vitest';
 
 describe('Phase 5.4: Memory Serialization', () => {

@@ -107,12 +107,14 @@ export const embeddedLlamaConfigured = (): boolean => {
 };
 
 /** Speed-first local default: embedded llama.cpp when a GGUF is present, else the
- *  external llama-server when configured, else mock (symbolic fallbacks cover cognition).
- *  transformers.js is explicit opt-in only (LM_PROVIDER=transformers) — never the default. */
+ *  external llama-server when configured, else embedded llama.cpp as the local
+ *  posture — generation then fails loudly with the missing-GGUF error. Never a
+ *  silent fake (ADR 0013: the old `mock` default is retired). transformers.js
+ *  is explicit opt-in only (LM_PROVIDER=transformers) — never the default. */
 export const defaultLocalProvider = (): LMProviderName => {
   if (embeddedLlamaConfigured()) return 'llamacpp-embedded';
   if (envStr('LM_LLAMACPP_HOST')) return 'llamacpp';
-  return 'mock';
+  return 'llamacpp-embedded';
 };
 
 /** The env var a cloud provider's key lives in, or `undefined` for a local provider. */
@@ -235,8 +237,6 @@ export const defaultModelFor = (provider: ResolvedProvider): string => {
       return 'default';
     case 'webllm':
       return 'llama-3.2-3b-instruct';
-    case 'mock':
-      return 'mock';
   }
 };
 

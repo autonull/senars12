@@ -1,3 +1,4 @@
+import { MockEmbeddingGenerator } from '@senars/memory';
 import type { ReasoningBudget } from '@senars/agent';
 import { createJudgmentDelegation, JudgmentDelegationPeer } from '@senars/cooperation/delegation';
 import { KernelBudgetGate } from '@senars/governance/gates/KernelBudgetGate';
@@ -48,7 +49,7 @@ const makeProposition = (over: Partial<JudgmentProposition> = {}): JudgmentPropo
 
 describe('System One — AIKR Resource Accounting (Bench 12)', () => {
   it('every manifold proposition reports a valid ResourceCost', async () => {
-    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000 });
+    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000, generator: new MockEmbeddingGenerator() });
     await cache.warmup(['ctx']);
     const manifold = createManifold(cache, { abstainThreshold: 0.05 });
     const pointer = await cache.write('resource accounting context');
@@ -98,7 +99,7 @@ describe('System One — AIKR Resource Accounting (Bench 12)', () => {
   });
 
   it('judgment delegation round-trips and re-enters at PEER_AGENT quality', async () => {
-    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000 });
+    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000, generator: new MockEmbeddingGenerator() });
     await cache.warmup(['ctx']);
     const manifold = createManifold(cache, { abstainThreshold: 0.05 });
     const peer = new JudgmentDelegationPeer(manifold, budget, cache);
@@ -132,7 +133,7 @@ describe('System One — AIKR Resource Accounting (Bench 12)', () => {
   });
 
   it('untrusted HTTP results are seeded at the LLM_PRIOR ceiling (0.5)', async () => {
-    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000 });
+    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000, generator: new MockEmbeddingGenerator() });
     await cache.warmup(['ctx']);
     const manifold = createManifold(cache, { abstainThreshold: 0.05 });
     const response = await handleSystemOneRequest(
@@ -174,7 +175,7 @@ describe('System One — AIKR Resource Accounting (Bench 12)', () => {
 
   it('hash-pinned runtime fails closed on digest mismatch', async () => {
     const pinned = `sha256:${'a'.repeat(64)}`;
-    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000 });
+    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000, generator: new MockEmbeddingGenerator() });
     await cache.warmup(['ctx']);
     const inner = createTier1Manifold(cache, { modelDigest: pinned as never });
 

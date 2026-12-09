@@ -1,4 +1,6 @@
-import { Concept, createTaskWeight, Memory, Stamp, TermBuilder, Truth } from '@senars/nar';
+import { Concept, Memory } from '@senars/memory';
+import { Stamp, TermBuilder, Truth } from '@senars/terms';
+import { createTaskWeight } from '@senars/types';
 import fc from 'fast-check';
 
 const f32 = (x: number) => Math.fround(x);

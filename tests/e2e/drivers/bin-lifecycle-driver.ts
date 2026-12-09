@@ -58,9 +58,18 @@ if (health.status !== 'healthy') {
 }
 
 const deltas: string[] = [];
-const gen = ctx.agent.chat('<cat --> mammal>.');
-for await (const ev of gen) {
-  if (ev.kind === 'text-delta' && ev.text) deltas.push(ev.text);
+// CPU generation is slow under machine contention and the chat path has no
+// token cap: bound it with an abort signal so a wedged generation fails the
+// lane in bounded time instead of hanging to the harness timeout.
+const controller = new AbortController();
+const capTimer = setTimeout(() => controller.abort(), 120_000);
+try {
+  const gen = ctx.agent.chat('<cat --> mammal>.', { signal: controller.signal });
+  for await (const ev of gen) {
+    if (ev.kind === 'text-delta' && ev.text) deltas.push(ev.text);
+  }
+} finally {
+  clearTimeout(capTimer);
 }
 const response = deltas.join('');
 if (response.length === 0 || !response.includes('cat')) {

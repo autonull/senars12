@@ -1,4 +1,5 @@
 import { createNAR, type NAR } from '@senars/agent';
+import { MockEmbeddingGenerator } from '@senars/memory';
 import type { CognitiveContext, LMService, ReasoningBudget, SynthesisQuery } from '@senars/lm';
 import { createLMServiceCortex } from '@senars/lm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -28,10 +29,11 @@ describe('Bench 16 — Cortex Ladder', () => {
     } as unknown as LMService;
 
     nar = createNAR({
+      core: { embeddingGenerator: new MockEmbeddingGenerator() },
       lmService: mockLMService,
       systemOne: {
         enabled: true,
-        cortex: { provider: 'mock' },
+        cortex: { provider: 'llamacpp-embedded' },
         manifold: {
           provider: 'off',
           embeddingCacheSizeMB: 64,
@@ -208,10 +210,11 @@ describe('Bench 16 — Cortex Ladder', () => {
     } as unknown as LMService;
 
     const failingNar = createNAR({
+      core: { embeddingGenerator: new MockEmbeddingGenerator() },
       lmService: failingLMService,
       systemOne: {
         enabled: true,
-        cortex: { provider: 'mock' },
+        cortex: { provider: 'llamacpp-embedded' },
         manifold: {
           provider: 'off',
           embeddingCacheSizeMB: 64,

@@ -1,3 +1,4 @@
+import { MockEmbeddingGenerator } from '@senars/memory';
 import type { ReasoningBudget } from '@senars/agent';
 import { PriorityBag } from '@senars/bag';
 import { KernelRewardGate } from '@senars/governance/gates/KernelRewardGate';
@@ -58,7 +59,7 @@ describe('System One — Teleological Purity (Bench 3)', () => {
   });
 
   it('teleological judgment transduces to goal-side proposals only — belief bag untouched', async () => {
-    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000 });
+    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000, generator: new MockEmbeddingGenerator() });
     await cache.warmup(['ctx']);
     const manifold = createManifold(cache, { abstainThreshold: 0.05 });
 
@@ -98,6 +99,7 @@ describe('System One — Teleological Purity (Bench 3)', () => {
       maxConcepts: 10000,
       maxDerivationsPerStep: 1000,
       maxDerivationDepth: 20,
+      embeddingGenerator: new MockEmbeddingGenerator(),
     });
     const calls: string[] = [];
     nar.tools.register({

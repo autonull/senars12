@@ -181,7 +181,9 @@ for (const pkg of PUBLISHABLE_PACKAGES) {
           declarationMap: false,
           emitDeclarationOnly: false,
           allowImportingTsExtensions: false,
-          rewriteRelativeImportExtensions: true,
+          // Plain-node-safe emit: the tsx runtime helper this option injects
+          // strips .js at runtime and breaks dynamic imports under node.
+          rewriteRelativeImportExtensions: false,
           rootDir: relPrefix,
           outDir: './dist-emit',
           tsBuildInfoFile: './dist-emit/tsconfig.publish.tsbuildinfo',
@@ -229,6 +231,9 @@ for (const pkg of PUBLISHABLE_PACKAGES) {
     // with the modules that import them.
     for (const asset of walk(srcDir, ['.json', '.cjs'])) {
       const rel = relative(srcDir, asset);
+      // A nested src/package.json (tsx dev scope, e.g. @senars/cli) must not
+      // ship in dist/: it hijacks self-reference resolution to .ts sources.
+      if (rel === 'package.json') continue;
       mkdirSync(join(distDir, dirname(rel)), { recursive: true });
       cpSync(asset, join(distDir, rel));
     }

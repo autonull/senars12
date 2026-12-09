@@ -56,7 +56,7 @@ export class SemanticFold {
         capacity: config.semanticLinkCapacity,
         similarityThreshold: 0.8, // LINK.SEMANTIC_MIN_SIMILARITY
         maxLinksPerConcept: 20,
-        generator: config.embeddingGenerator ?? new MockEmbeddingGenerator(),
+        generator: config.embeddingGenerator ?? createEmbeddingGenerator(),
       });
       this.#linkManager.setLayer('embedding', embeddingLayer);
     }
@@ -353,7 +353,7 @@ export class SemanticFold {
 
 // Type imports
 import { nextInt, type RandomSource } from '@senars/util/random';
-import { MockEmbeddingGenerator } from '../embedding';
+import { createEmbeddingGenerator } from '../embedding';
 import { EmbeddingLayer } from '../links/EmbeddingLayer';
 import type { MemoryHealth, MemoryStatistics, StorePressure } from '../ports/index';
 import { selectSimilar } from '../similarity';

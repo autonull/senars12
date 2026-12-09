@@ -1,4 +1,4 @@
-import { createMockLMService } from '@senars/agent';
+import { createMockLMService } from '@senars/lm';
 import { createCompactionPromptBuilder } from '@senars/agent/compaction';
 import { describe, expect, it } from 'vitest';
 

@@ -4,16 +4,12 @@
  */
 
 import { createNAR } from '@senars/nar';
-import type { NAR } from '../../../src';
-import { DEFAULT_NAR_CORE_CONFIG } from '../../../src/config';
 
 describe('SeNARSCLI Command Handlers', () => {
-  let nar: NAR;
+  let nar: ReturnType<typeof createNAR>;
 
   beforeEach(() => {
-    nar = createNAR({
-      ...DEFAULT_NAR_CORE_CONFIG,
-    });
+    nar = createNAR({});
   });
 
   describe('.help command', () => {

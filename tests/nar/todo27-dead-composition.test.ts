@@ -1,4 +1,4 @@
-import { TermLinkStrategy } from '@senars/agent';
+import { TermLinkStrategy } from '@senars/strategies/premise/term-link';
 import { CognitiveRegistry } from '@senars/cognitive';
 import { DEFAULT_COGNITIVE_PARAMETERS, validateParameters } from '@senars/reflex';
 import type { Strategy } from '@senars/strategies/types';

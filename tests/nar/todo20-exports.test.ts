@@ -58,8 +58,10 @@ describe('Bench 67 — A2 API docs', () => {
 });
 
 describe('Bench 67 — A4 deprecation lifecycle', () => {
-  it('live deprecations carry the @deprecated since tag', () => {
-    const schema = readFileSync(join(ROOT, 'src/config/schema.ts'), 'utf-8');
-    expect(schema).toMatch(/@deprecated since [\d.]+ — /);
+  it('no untagged @deprecated remains in the config schema (lifecycle rule)', () => {
+    // Post-extraction there are no live deprecations; the guard bites the day
+    // one is added without its since-tag (same grep-guard pattern as D18/D21).
+    const schema = readFileSync(join(ROOT, 'packages/config/src/schema.ts'), 'utf-8');
+    expect(schema.match(/@deprecated(?! since [\d.]+ — )/g) ?? []).toEqual([]);
   });
 });

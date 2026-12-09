@@ -3,8 +3,8 @@ import {
   canonicalJson,
   configDigest,
   type RuleGraph,
-  TermLinkStrategy,
 } from '@senars/agent';
+import { TermLinkStrategy } from '@senars/strategies/premise/term-link';
 import { CognitiveRegistry } from '@senars/cognitive';
 import type { LMRule } from '@senars/lm/LMRule';
 import { Memory } from '@senars/memory';

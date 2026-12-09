@@ -32,6 +32,8 @@ export interface AgentFromEnvOptions {
    * cycle trace flow into the build; absent ⇒ one is created and returned.
    */
   instance?: RuntimeInstance;
+  /** Injected LM service (composition roots/tests). Absent ⇒ created from settings. */
+  lmService?: ReturnType<typeof createLMService>;
 }
 
 export interface AgentFromEnvResult {
@@ -82,7 +84,7 @@ export async function createAgentFromEnv(
     configureLM(appConfig.lm);
   }
   const registry = createSeNARSRegistry();
-  const lmService = createLMService();
+  const lmService = options?.lmService ?? createLMService();
   if (options?.onModelDownloadProgress) {
     lmService.setProgressCallback(options.onModelDownloadProgress);
   }

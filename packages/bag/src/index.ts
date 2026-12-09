@@ -54,6 +54,7 @@ export const createAikrBag = <T extends BagItem>(
   createBag<T>({
     capacity: options.capacity,
     forgetRate: options.forgetRate,
+    decayRate: options.decayRate,
     rng: options.rng,
     ...(options.clock ? { clock: options.clock } : {}),
     ...(options.id ? { id: options.id } : {}),

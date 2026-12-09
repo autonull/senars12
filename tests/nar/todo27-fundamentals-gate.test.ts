@@ -24,12 +24,14 @@ const REPO = join(__dirname, '../..');
 const SCENARIOS = 7;
 
 const run = (): string => {
+  const env = { ...process.env };
+  delete env.LM_PROVIDER;
   try {
     return execFileSync('pnpm', ['bench:fundamentals:mock'], {
       cwd: REPO,
       encoding: 'utf8',
       timeout: 300_000,
-      env: { ...process.env, LM_PROVIDER: 'mock' },
+      env,
     });
   } catch (error) {
     // The script exits non-zero when a scenario fails; the output is the finding.

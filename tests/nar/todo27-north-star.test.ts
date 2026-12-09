@@ -23,18 +23,18 @@ import { describe, expect, it } from 'vitest';
  * be argued rather than appended.
  */
 const CONSTRUCTION_SITES: Record<string, string> = {
-  'cognitive/impls/registrations.ts': 'the catalogue — every built-in registration',
-  'cognitive/impls/composition.ts': 'tier-2 composition, driven by a resolved spec',
-  'reason/strategy-algebra.ts': 'the derivation expression algebra (D4)',
+  'cognitive/src/impls/registrations.ts': 'the catalogue — every built-in registration',
+  'cognitive/src/impls/composition.ts': 'tier-2 composition, driven by a resolved spec',
+  'reason/src/strategy-algebra.ts': 'the derivation expression algebra (D4)',
   // The three below are not strategy *slots*. They are private samplers for
   // components that own their whole strategy stack and never consult the
   // cognitive registry — so there is no slot to declare them in, and the
   // instance is not a resolved built-in. §7.2 removed the one construction
   // that *was* a bypass (`registerRuleGraph`); these three are the remainder,
   // recorded rather than hidden.
-  'learning/aikr-processor.ts': 'AIKR’s own default sampler — injected, never a registry slot',
-  'learning/schema-induction.ts': 'schema induction’s own default sampler, as above',
-  'lm/system-one/contrastive.ts': 'contrastive memory’s own default sampler, as above',
+  'learning/src/aikr-processor.ts': 'AIKR’s own default sampler — injected, never a registry slot',
+  'learning/src/schema-induction.ts': 'schema induction’s own default sampler, as above',
+  'lm/src/system-one/contrastive.ts': 'contrastive memory’s own default sampler, as above',
 };
 
 /**
@@ -44,7 +44,7 @@ const CONSTRUCTION_SITES: Record<string, string> = {
  */
 const SUBSTRATE_DEFAULTS = new Set(['NullAttentionModel']);
 
-const ROOT = join(__dirname, '..', '..', 'src');
+const PKG_ROOT = join(__dirname, '..', '..', 'packages');
 
 const sources = (dir: string): string[] =>
   readdirSync(dir).flatMap((entry) => {
@@ -52,10 +52,22 @@ const sources = (dir: string): string[] =>
     return statSync(path).isDirectory() ? sources(path) : path.endsWith('.ts') ? [path] : [];
   });
 
-const relative = (path: string): string => path.slice(ROOT.length + 1);
+const relative = (path: string): string => path.slice(PKG_ROOT.length + 1);
+
+const packageSrcRoots = readdirSync(PKG_ROOT)
+  .map((name) => join(PKG_ROOT, name, 'src'))
+  .filter((dir) => {
+    try {
+      return statSync(dir).isDirectory();
+    } catch {
+      return false;
+    }
+  });
 
 describe('Bench 109 — nothing outside the catalogue constructs a strategy', () => {
-  const files = sources(ROOT).filter((path) => !relative(path).startsWith('strategies/'));
+  const files = packageSrcRoots
+    .flatMap(sources)
+    .filter((path) => !relative(path).startsWith('strategies/src/'));
 
   it('finds the tree it is meant to be asserting about', () => {
     expect(files.length).toBeGreaterThan(100);
@@ -78,9 +90,8 @@ describe('Bench 109 — nothing outside the catalogue constructs a strategy', ()
       .filter(
         (path) =>
           !CONSTRUCTION_SITES[relative(path)] &&
-          relative(path) !== 'memory/memory.ts' &&
-          relative(path) !== 'memory/fold-memory.ts' &&
-          !relative(path).startsWith('memory/fold/')
+          relative(path) !== 'memory/src/memory.ts' &&
+          !relative(path).startsWith('memory/src/fold/')
       )
       .filter((path) => /strategies\/attention\/(?!types)/.test(readFileSync(path, 'utf8')))
       .map(relative);
@@ -96,7 +107,7 @@ describe('Bench 109 — nothing outside the catalogue constructs a strategy', ()
     // implementation names instead, so the next one is caught by construction
     // rather than by a reviewer noticing a missing suffix.
     const names = new Set<string>();
-    for (const path of sources(join(ROOT, 'strategies'))) {
+    for (const path of sources(join(PKG_ROOT, 'strategies', 'src'))) {
       const source = readFileSync(path, 'utf8');
       for (const match of source.matchAll(/export class (\w+)/g)) {
         const name = match[1] ?? '';

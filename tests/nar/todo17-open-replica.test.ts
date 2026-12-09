@@ -1,3 +1,4 @@
+import { MockEmbeddingGenerator } from '@senars/memory';
 import type { JudgmentQuery, ReasoningBudget } from '@senars/lm';
 import { canonicalState, createOpenSystemOneManifold, EmbeddingCache, seedTruth } from '@senars/lm';
 import { describe, expect, it } from 'vitest';
@@ -32,7 +33,7 @@ const fixtureFetch: typeof fetch = async (_url, init) => {
   return new Response(JSON.stringify({ model: 'kev:1.0', answers }), { status: 200 });
 };
 
-const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000 });
+const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000, generator: new MockEmbeddingGenerator() });
 
 const manifoldWith = (fetchImpl: typeof fetch) =>
   createOpenSystemOneManifold({

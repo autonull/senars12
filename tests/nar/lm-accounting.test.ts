@@ -1,4 +1,5 @@
-import { createLMService } from '@senars/lm/lm-service';
+import { LMService } from '@senars/lm/lm-service';
+import { fakeRegistry } from './helpers/fake-registry';
 import { ProviderRuntime } from '@senars/lm/provider-runtime';
 import { CallAccounting, textCodec } from '@senars/lm/service/accounting';
 import { describe, expect, it } from 'vitest';
@@ -167,7 +168,7 @@ describe('LM call accounting', () => {
 
 describe('LM service call paths', () => {
   it('every awaited call path bills spend and records stats through the one envelope', async () => {
-    const service = createLMService();
+    const service = new LMService(fakeRegistry());
     const chunks: string[] = [];
     await service.generateText('account the text path');
     for await (const chunk of service.stream('account the stream path')) chunks.push(chunk);
@@ -181,7 +182,7 @@ describe('LM service call paths', () => {
   });
 
   it('a repeated prompt is served from the cache without a second transport call', async () => {
-    const service = createLMService();
+    const service = new LMService(fakeRegistry());
     await service.generateText('cache me');
     const before = service.getStats().totalCalls;
     await service.generateText('cache me');

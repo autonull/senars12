@@ -137,6 +137,7 @@ export class MiningBag extends AikrShell<
     super({
       capacity: options.capacity ?? 128,
       forgetRate: options.forgetRate,
+      decayRate: options.decayRate,
       rng: options.rng,
       clock: options.clock,
       budget: options.budget ?? MINING_BUDGET,

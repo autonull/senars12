@@ -9,7 +9,8 @@
 
 import { ConceptGraph } from '@senars/memory/ConceptGraph';
 import { Layer } from '@senars/memory/links/Layer';
-import { Concept, Stamp, TermBuilder, Truth } from '@senars/nar';
+import { Concept } from '@senars/memory';
+import { Stamp, TermBuilder, Truth } from '@senars/terms';
 import { fixedClock } from '@senars/util/clock';
 import { describe, expect, it } from 'vitest';
 

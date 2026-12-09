@@ -1,3 +1,4 @@
+import { MockEmbeddingGenerator } from '@senars/memory';
 import { DeterministicManifold, Tier3SymbolicManifold } from '@senars/lm/system-one/dispatcher';
 import { createEmbeddingCache } from '@senars/lm/system-one/embedding-cache';
 import { createManifold } from '@senars/lm/system-one/manifold';
@@ -46,7 +47,7 @@ describe('System One — Per-Tier SLO Contract Tests (R9) @load-sensitive', () =
   });
 
   it('Tier 1 (Manifold) p99 ≤ 33ms', async () => {
-    const cache = createEmbeddingCache({ maxSize: 100 });
+    const cache = createEmbeddingCache({ maxSize: 100, generator: new MockEmbeddingGenerator() });
     // Warm up the cache
     await cache.warmup(['test context']);
     const contextPointer = await cache.write('test context');

@@ -43,6 +43,7 @@ export class CLIConnection extends BaseConnection {
   private readonly commands: Map<string, CLICommand>;
   private readonly cmdQueue: BoundedRing<() => Promise<void>>;
   private cmdRunning = false;
+  private readonly queueIdleResolvers: Array<() => void> = [];
 
   constructor(config: ConnectionConfig, deps: ConnectionDeps) {
     super(config, deps);
@@ -91,7 +92,10 @@ export class CLIConnection extends BaseConnection {
       });
 
       this.rl.on('close', () => {
-        this.setState('disconnected');
+        // Drain queued commands before reporting disconnect: piped input
+        // (EOF right behind the last line) must not drop still-queued
+        // commands when an async handler outlives the final newline.
+        void this.waitForQueueIdle().then(() => this.setState('disconnected'));
       });
 
       // Named so it can be taken back off the process: an anonymous handler here
@@ -154,10 +158,18 @@ export class CLIConnection extends BaseConnection {
     }
   }
 
+  private waitForQueueIdle(): Promise<void> {
+    if (!this.cmdRunning && this.cmdQueue.size() === 0) return Promise.resolve();
+    return new Promise<void>((resolve) => {
+      this.queueIdleResolvers.push(resolve);
+    });
+  }
+
   private processQueue(): void {
     if (this.cmdQueue.size() === 0) {
       this.cmdRunning = false;
       this.rl?.prompt();
+      for (const resolve of this.queueIdleResolvers.splice(0)) resolve();
       return;
     }
     this.cmdRunning = true;

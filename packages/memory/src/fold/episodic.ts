@@ -34,7 +34,7 @@ import {
 } from '../concept';
 import { DEFAULT_MEMORY_CONFIG, type MemoryConfig, type ResolvedMemoryConfig } from '../config';
 import type { EpisodicMemory } from '../EpisodicMemory';
-import { type EmbeddingGenerator, MockEmbeddingGenerator } from '../embedding';
+import type { EmbeddingGenerator } from '../embedding';
 import type { Focus } from '../focus';
 import type { MemoryHealth } from '../health';
 import { Archive, Forgetting } from '../lifecycle';

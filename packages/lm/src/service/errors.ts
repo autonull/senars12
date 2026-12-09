@@ -6,14 +6,13 @@ import { withRetry as utilWithRetry } from '@senars/util/retry';
 /** H6/X14: provider-specific remediation hints appended to LM failures. */
 const LADDER_HINTS: Partial<Record<string, string>> = {
   'openai-compatible':
-    "start the OpenAI-compatible server ('ollama serve' for a local daemon) or set LM_PROVIDER=mock",
+    "start the OpenAI-compatible server ('ollama serve' for a local daemon)",
   'llamacpp-embedded': "fetch a GGUF model first ('pnpm exec tsx scripts/fetch-model.ts')",
-  llamacpp: 'start llama-server or set LM_PROVIDER=mock',
+  llamacpp: 'start llama-server',
   transformers: 'check the model cache dir / network for the model download',
   webllm: 'requires WebGPU (browser context only)',
   anthropic: 'set ANTHROPIC_API_KEY or fall back to a local provider',
   openai: 'set OPENAI_API_KEY or fall back to a local provider',
-  mock: 'LM_PROVIDER=mock is always available — check MockLMConfig',
 };
 
 export const withHint = (message: string, provider?: string): string => {

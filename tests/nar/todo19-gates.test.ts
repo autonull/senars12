@@ -1,6 +1,6 @@
 import { GameFocus } from '@senars/focus/GameFocus';
 import { createArcadeRegistry } from '@senars/game/index';
-import { createGateRegistry } from '@senars/kernel/index';
+import { createGateRegistry } from '@senars/governance/gates/GateRegistry';
 import { NAR } from '@senars/nar';
 import { describe, expect, it } from 'vitest';
 

@@ -1,4 +1,4 @@
-import { Stamp } from '@senars/nar';
+import { Stamp } from '@senars/terms';
 import { DEPTH_MAX } from '@senars/types';
 
 describe('Stamp', () => {

@@ -9,7 +9,7 @@ import { createHash } from 'crypto';
 import type { BudgetResource, BudgetSlice } from '@senars/budget/budget';
 import { SenarsError } from '@senars/errors/senars-error';
 import type { TimestampMs, UUID } from '@senars/generated/schemas';
-import { MockEmbeddingGenerator } from '@senars/memory/embedding';
+import { createEmbeddingGenerator } from '@senars/memory/embedding';
 import { FunctionRegistry } from '@senars/util/registry';
 import { registerEmbeddingOracles } from './embedding';
 import { registerGbnfOracles } from './gbnf';
@@ -460,8 +460,8 @@ export function createStandardOracleRegistry(
   // Always register embedding/gbnf/learned-head oracles (they work with or without LM);
   // dep-gated groups (distillation/cascade/credit/imagination) register via their
   // register*Oracles functions from composition roots that hold the deps.
-  const mockEmbedder = new MockEmbeddingGenerator();
-  registerEmbeddingOracles(registry, mockEmbedder, undefined, undefined, undefined, undefined, pinStore);
+  const embedder = createEmbeddingGenerator();
+  registerEmbeddingOracles(registry, embedder, undefined, undefined, undefined, undefined, pinStore);
   registerGbnfOracles(registry, lmService?.hasModel() ? (lmService as any) : undefined, undefined, pinStore);
   registerLearnedHeadOracles(registry, pinStore);
 

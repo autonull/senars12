@@ -4,20 +4,24 @@ import { startAgentUI } from '@senars/ui/server';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
 import { createAgentFromEnv } from '@senars/bin/lib/lifecycle';
+import { createMockLMService } from '@senars/lm';
 import { waitFor } from './fixtures';
 
-describe('Production loop with real LMService (LM_PROVIDER=mock via AI SDK)', () => {
+// Injected double (ADR 0013): the agent substrate is real; only the LM is
+// doubled — in-process embedded generation segfaults vitest workers.
+describe('Production loop with injected mock LMService (real agent substrate)', () => {
   let server: Awaited<ReturnType<typeof startAgentUI>>;
   let agent: Awaited<ReturnType<typeof createAgentFromEnv>>['agent'];
   let ws: WebSocket;
   const received: IncomingFromServer[] = [];
-  const origLmProvider = process.env.LM_PROVIDER;
 
   beforeAll(async () => {
-    process.env.LM_PROVIDER = 'mock';
     process.env.EPISODIC_MEMORY_PATH = '.cache/e2e-real-lm';
 
-    const ctx = await createAgentFromEnv({ narConfig: { maxConcepts: 50 } });
+    const ctx = await createAgentFromEnv({
+      narConfig: { maxConcepts: 50 },
+      lmService: createMockLMService(),
+    });
     agent = ctx.agent;
 
     const ui = await startAgentUI(agent, { port: 0 });
@@ -44,10 +48,9 @@ describe('Production loop with real LMService (LM_PROVIDER=mock via AI SDK)', ()
     if (ws) ws.terminate();
     await server.close();
     await agent.stop();
-    process.env.LM_PROVIDER = origLmProvider;
   });
 
-  it('sends NL input and receives chat response via real LMService + cortex (AI SDK integration)', async () => {
+  it('sends NL input and receives chat response via injected LMService', async () => {
     ws.send(
       JSON.stringify({ type: 'chat.user', content: 'What is a cat?', messageId: randomUUID() })
     );
@@ -61,7 +64,7 @@ describe('Production loop with real LMService (LM_PROVIDER=mock via AI SDK)', ()
     const msg = complete as IncomingFromServer & { content: string };
     expect(msg.content).toBeDefined();
     expect(msg.content.length).toBeGreaterThan(0);
-    // The mock LM's generateText returns "Mock response: <prompt>"
+    // The injected double's generateText returns "Mock response: <prompt>"
     expect(msg.content).toContain('Mock response');
   }, 60000);
 

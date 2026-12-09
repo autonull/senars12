@@ -1,8 +1,7 @@
-process.env.LM_PROVIDER = 'mock';
-
 import type { ExtendedAgent } from '@senars/agent/index';
 import { createAgent } from '@senars/agent/index';
 import { LMService, LMUnavailableError } from '@senars/lm/lm-service';
+import { fakeRegistry } from './helpers/fake-registry';
 import type { ConsolidatorDeps } from '@senars/memory/retrieval-verified';
 import { consolidateEpisodes } from '@senars/memory/retrieval-verified';
 import type { Episode } from '@senars/types/episodic-memory';
@@ -44,15 +43,18 @@ describe('Bench 37 — Async Honesty', () => {
   });
 
   it('D5 — stream throws LMUnavailableError when no model resolves', async () => {
-    const service = new LMService({} as never);
+    const service = new LMService({
+      languageModel: () => {
+        throw new LMUnavailableError('no model available', 'fake', 'quality');
+      },
+    } as never);
     await expect(async () => {
       for await (const _chunk of service.stream('hi')) void _chunk;
     }).rejects.toThrow(LMUnavailableError);
   });
 
   it('D5 — stream records spend for the served provider', async () => {
-    const service = new LMService((await import('@senars/lm/index')).createSeNARSRegistry());
-    if (!service.hasModel()) return; // no provider in this environment — skip
+    const service = new LMService(fakeRegistry());
     let chunks = 0;
     for await (const _chunk of service.stream('Say anything.')) chunks++;
     expect(chunks).toBeGreaterThan(0);

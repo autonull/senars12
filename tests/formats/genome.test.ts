@@ -14,8 +14,8 @@ import { join } from 'path';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 const ROOT = join(__dirname, '..', '..');
-const GENOME = join(ROOT, 'src', 'formats', 'genome.ts');
-const GENERATED = join(ROOT, 'src', 'generated', 'schemas.ts');
+const GENOME = join(ROOT, 'packages', 'formats', 'src', 'genome', 'index.ts');
+const GENERATED = join(ROOT, 'packages', 'generated', 'src', 'schemas.ts');
 
 describe('Schema Genome Generator', () => {
   beforeAll(() => {

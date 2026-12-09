@@ -32,7 +32,7 @@ describe('Bench 15 — Live Ingress Calibration', () => {
       lmService: mockLMService,
       systemOne: {
         enabled: true,
-        cortex: { provider: 'mock' },
+        cortex: { provider: 'llamacpp-embedded' },
         manifold: {
           provider: 'off',
           embeddingCacheSizeMB: 64,

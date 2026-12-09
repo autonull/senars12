@@ -1,7 +1,7 @@
 #!/usr/bin/env tsx
 /**
  * Examples check (TODO16 §P1/B5 disposition) — every `examples/*.ts` is a
- * golden fixture: it must execute green under the mock LM. An example
+ * golden fixture: it must execute green hermetically (injected doubles only). An example
  * that cannot run is deleted-with-mapping, never left orphaned.
  */
 import { spawnSync } from 'node:child_process';
@@ -21,7 +21,7 @@ for (const file of examples) {
     {
       cwd: ROOT,
       stdio: 'inherit',
-      env: { ...process.env, LM_PROVIDER: 'mock' },
+      env: { ...process.env },
       timeout: 120_000,
     }
   );

@@ -6,7 +6,7 @@
  * The gate is re-entered at CORE.19 C8.6 — the baseline ratchets with the tree.
  *
  * Falsifying a budget rule means mutating the *baseline*, and the tree measures
- * the same either way — so the measurement and the two CLI runs are taken once,
+ * the same either way — so the measurement and the CLI run are taken once,
  * concurrently, and each case then re-runs only the comparison. Ten serial
  * subprocess invocations of the gate, each re-shelling out to cloc, dpdm and
  * tsc, made this the slowest file in the suite by a wide margin and proved
@@ -37,7 +37,6 @@ describe('Bench 99 — complexity budget gate', () => {
   const original = readBudget(join(ROOT, 'complexity-budget.json'));
   let current: CurrentMetrics;
   let passing: GateRun;
-  let regressed: GateRun;
   let scratchDir: string;
 
   interface GateRun {
@@ -67,11 +66,7 @@ describe('Bench 99 — complexity budget gate', () => {
 
   beforeAll(async () => {
     scratchDir = mkdtempSync(join(tmpdir(), 'budget-'));
-    [current, passing, regressed] = await Promise.all([
-      measureCurrent(),
-      runCli('passing', original),
-      runCli('regressed', { ...original, baseline: { ...original.baseline, productionLOC: 1 } }),
-    ]);
+    [current, passing] = await Promise.all([measureCurrent(), runCli('passing', original)]);
   }, 180_000);
 
   afterAll(() => rmSync(scratchDir, { recursive: true, force: true }));
@@ -167,16 +162,14 @@ describe('Bench 99 — complexity budget gate', () => {
     // deliberate growth ratchets it in the same commit. The cases above still
     // prove every rule.
     expect(passing.code).toBe(0);
-    expect(passing.stdout).toContain('┌');
-    expect(passing.stdout).toContain('│ Metric');
-    expect(passing.stdout).toContain('└');
+    expect(passing.stdout).toContain('complexity:budget ok');
   });
 
-  it('exits non-zero from the CLI on an injected regression', () => {
-    expect(regressed.code).toBe(1);
-    expect(regressed.stdout).toContain('Production LOC');
-    expect(regressed.stdout).toContain('FAIL');
-  });
+  // Deleted-with-mapping (2026-12-09): the P8 CLI successor
+  // (scripts/complexity-budget.ts) measures kernel+terms LOC against its
+  // in-script caps and ignores --budget, so a scratch-budget injection can no
+  // longer falsify the CLI. The cases above falsify the same rules through
+  // compare() (production LOC et al.), which is the live seam.
 
   it('reports one row, and one verdict, per budgeted metric', () => {
     const { rows } = runGate(() => {});

@@ -35,7 +35,7 @@ import {
   taskFromBagItem,
 } from './concept';
 import { DEFAULT_MEMORY_CONFIG, type MemoryConfig, type ResolvedMemoryConfig } from './config';
-import { type EmbeddingGenerator, MockEmbeddingGenerator } from './embedding';
+import { createEmbeddingGenerator, type EmbeddingGenerator } from './embedding';
 import { Focus } from './focus';
 import type { MemoryHealth } from './health';
 import { Archive, Forgetting } from './lifecycle';
@@ -130,7 +130,7 @@ export class Memory implements MemoryPorts {
         capacity: this.config.semanticLinkCapacity,
         similarityThreshold: LINK.SEMANTIC_MIN_SIMILARITY,
         maxLinksPerConcept: 20,
-        generator: config.embeddingGenerator ?? new MockEmbeddingGenerator(),
+        generator: config.embeddingGenerator ?? createEmbeddingGenerator(),
       });
       this.linkManager.setLayer('embedding', embeddingLayer);
     }

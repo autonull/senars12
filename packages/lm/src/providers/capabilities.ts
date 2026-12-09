@@ -55,7 +55,6 @@ export const MODEL_CAPABILITIES: Record<string, ModelCapability> = {
   'builtin:quality': { ...localCap, latencyClass: 'slow' },
   'builtin:fast': { ...localCap, latencyClass: 'fast' },
   'builtin:compact': { ...localCap, latencyClass: 'fast', contextTokens: 8_192 },
-  'builtin:mock': { ...localCap, latencyClass: 'fast', contextTokens: 1_024 },
   'webllm:quality': { ...webllmCap, latencyClass: 'medium' },
   'webllm:fast': { ...webllmCap, latencyClass: 'fast' },
 };

@@ -26,12 +26,6 @@ const CHAINS: Record<LMProviderName, Record<LMTask, SeNARSModelId[]>> = {
     structured: ['builtin:structured'],
     compact: ['builtin:compact'],
   },
-  mock: {
-    quality: ['builtin:mock'],
-    fast: ['builtin:mock'],
-    structured: ['builtin:mock'],
-    compact: ['builtin:mock'],
-  },
   llamacpp: {
     // Explicit provider: authoritative, no silent CPU fallback rungs.
     quality: ['llamacpp:quality'],
@@ -47,28 +41,28 @@ const CHAINS: Record<LMProviderName, Record<LMTask, SeNARSModelId[]>> = {
     compact: ['llamacpp-embedded:compact'],
   },
   anthropic: {
-    quality: ['cloud:quality', 'builtin:quality', 'builtin:mock'],
-    fast: ['cloud:fast', 'builtin:compact', 'builtin:mock'],
-    structured: ['cloud:structured', 'builtin:compact', 'builtin:mock'],
-    compact: ['cloud:compact', 'builtin:compact', 'builtin:mock'],
+    quality: ['cloud:quality', 'builtin:quality'],
+    fast: ['cloud:fast', 'builtin:compact'],
+    structured: ['cloud:structured', 'builtin:compact'],
+    compact: ['cloud:compact', 'builtin:compact'],
   },
   openai: {
-    quality: ['cloud:quality', 'builtin:quality', 'builtin:mock'],
-    fast: ['cloud:fast', 'builtin:compact', 'builtin:mock'],
-    structured: ['cloud:structured', 'builtin:compact', 'builtin:mock'],
-    compact: ['cloud:compact', 'builtin:compact', 'builtin:mock'],
+    quality: ['cloud:quality', 'builtin:quality'],
+    fast: ['cloud:fast', 'builtin:compact'],
+    structured: ['cloud:structured', 'builtin:compact'],
+    compact: ['cloud:compact', 'builtin:compact'],
   },
   'openai-compatible': {
-    quality: ['cloud:quality', 'builtin:quality', 'builtin:mock'],
-    fast: ['cloud:fast', 'builtin:compact', 'builtin:mock'],
-    structured: ['cloud:structured', 'builtin:compact', 'builtin:mock'],
-    compact: ['cloud:compact', 'builtin:compact', 'builtin:mock'],
+    quality: ['cloud:quality', 'builtin:quality'],
+    fast: ['cloud:fast', 'builtin:compact'],
+    structured: ['cloud:structured', 'builtin:compact'],
+    compact: ['cloud:compact', 'builtin:compact'],
   },
   webllm: {
-    quality: ['webllm:quality', 'builtin:quality', 'builtin:compact', 'builtin:mock'],
-    fast: ['webllm:fast', 'builtin:compact', 'builtin:mock'],
-    structured: ['webllm:quality', 'builtin:compact', 'builtin:mock'],
-    compact: ['webllm:compact', 'builtin:compact', 'builtin:mock'],
+    quality: ['webllm:quality', 'builtin:quality', 'builtin:compact'],
+    fast: ['webllm:fast', 'builtin:compact'],
+    structured: ['webllm:quality', 'builtin:compact'],
+    compact: ['webllm:compact', 'builtin:compact'],
   },
 };
 
@@ -77,10 +71,6 @@ export function getModelChain(
   task: LMTask,
   rt: ProviderRuntime = getProviderRuntime()
 ): SeNARSModelId[] {
-  // Mock provider is the test/offline posture: configured routing candidates
-  // must not bypass it (a stale senars.config.json would otherwise route a
-  // mock lane onto builtin transformers models with minutes-long cold loads).
-  if (provider === 'mock') return CHAINS.mock[task];
   const policy = rt.routing;
   const c = policy?.candidates;
   if (c?.length) {
@@ -91,7 +81,7 @@ export function getModelChain(
     const ordered = [...c].sort(
       (a, b) => Number(rt.demotions.has(a)) - Number(rt.demotions.has(b))
     );
-    const candidates = [...ordered, 'builtin:compact', 'builtin:mock'].filter(
+    const candidates = [...ordered, 'builtin:compact'].filter(
       (id) =>
         !(offlineOnly && !id.startsWith('builtin:')) &&
         !(maxLatencyMs !== undefined && latencyClassOf(id) === 'slow')
@@ -100,7 +90,14 @@ export function getModelChain(
   }
   // AI SDK may suffix provider names (e.g. 'llamacpp.chat') — normalize to the base key.
   const base = (provider.split('.')[0] ?? provider) as LMProviderName;
-  return CHAINS[base]?.[task] ?? CHAINS[getLmProvider()]?.[task] ?? CHAINS.mock[task];
+  const chain = CHAINS[base]?.[task] ?? CHAINS[getLmProvider()]?.[task];
+  if (!chain) {
+    throw new SenarsError(
+      `No model chain for provider "${provider}" (task "${task}"). Configure a supported LM_PROVIDER (ADR 0013: no mock rung).`,
+      'VALIDATION_ERROR'
+    );
+  }
+  return chain;
 }
 
 export function getModelForTask(

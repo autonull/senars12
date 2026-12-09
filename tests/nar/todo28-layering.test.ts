@@ -118,7 +118,7 @@ describe('TODO28 — the repository contains the shapes the gate must survive', 
     readFileSync(join(process.cwd(), relativePath), 'utf-8');
 
   it('nar generates its own package name as scaffold text, and the gate does not flag it', () => {
-    const source = repoFile('src/tools/adapters/test-gen.ts');
+    const source = repoFile('packages/tools/src/adapters/test-gen.ts');
     // The test-gen tool's actual imports (first 10 lines) should not reference @senars/nar/tools/schemas
     // The generated test content string in the file does contain it, but that's expected
     const actualImports = source.split('\n').slice(0, 10).join('\n');
@@ -130,7 +130,7 @@ describe('TODO28 — the repository contains the shapes the gate must survive', 
     const violations: string[] = [];
     // Known acceptable violations: io/bridge imports agent for bindAgentToConnection
     const acceptableViolations = new Set([
-      '/home/me/senars12/src/io/bridge/ConnectionBinder.ts -> @senars/agent',
+      '/home/me/senars12/packages/io/src/bridge/ConnectionBinder.ts -> @senars/agent',
     ]);
     for (const pkg of ['util', 'io', 'lm', 'agent'] as const) {
       const walk = (dir: string): string[] =>
@@ -139,7 +139,7 @@ describe('TODO28 — the repository contains the shapes the gate must survive', 
           if (statSync(path).isDirectory()) return walk(path);
           return path.endsWith('.ts') ? [path] : [];
         });
-      const pkgDir = join(process.cwd(), 'src', pkg);
+      const pkgDir = join(process.cwd(), 'packages', pkg, 'src');
       if (!existsSync(pkgDir)) continue;
       for (const file of walk(pkgDir)) {
         for (const edge of importEdges(readFileSync(file, 'utf-8'))) {

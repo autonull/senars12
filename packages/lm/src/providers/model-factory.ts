@@ -170,7 +170,6 @@ export function createSeNARSRegistry(settings?: LMSettings) {
           getBuiltinProgressCallback()
         ),
         compact: localModel(builtinCompact, s, getBuiltinProgressCallback()),
-        mock: mockModel(),
       },
     }),
   });

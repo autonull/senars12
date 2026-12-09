@@ -9,7 +9,7 @@
  * Usage:
  *   LM_PROVIDER=auto pnpm exec tsx scripts/fundamentals-bench.ts
  *   LM_PROVIDER=ollama LM_FAST_MODEL=qwen2.5:3b pnpm exec tsx scripts/fundamentals-bench.ts
- *   LM_PROVIDER=mock pnpm exec tsx scripts/fundamentals-bench.ts  # CI
+ *   SENARS_BENCH_MOCK=1 pnpm exec tsx scripts/fundamentals-bench.ts  # deterministic double lane (CI)
  */
 
 import { strict as assert } from 'node:assert';
@@ -61,7 +61,7 @@ interface BenchConfig {
 
 function loadConfig(): BenchConfig {
   return {
-    provider: process.env.LM_PROVIDER ?? 'auto',
+    provider: process.env.SENARS_BENCH_MOCK ? 'mock' : (process.env.LM_PROVIDER ?? 'auto'),
     fastModel: process.env.LM_FAST_MODEL ?? 'HuggingFaceTB/SmolLM2-360M-Instruct',
     qualityModel: process.env.LM_MODEL ?? 'onnx-community/Qwen2.5-1.5B-Instruct',
     maxCyclesPerScenario: parseInt(process.env.MAX_CYCLES ?? '20', 10),
@@ -599,7 +599,7 @@ async function main() {
 
   if (config.provider === 'mock') {
     logger.info('  Using mock LM provider for deterministic CI');
-    registry = createSeNARSRegistry();
+    registry = createSeNARSRegistry({ provider: 'transformers' });
     lmService = createMockLMService({
       generateObjectFn: (async (prompt: string, _schema: unknown) => {
         // Match only the actual input (the prompt embeds few-shot examples
@@ -767,7 +767,7 @@ async function main() {
 
   if (!lmService.hasModel()) {
     logger.error('❌ No model available. Check LM_PROVIDER and model configuration.');
-    logger.info('   Quick fix: LM_PROVIDER=mock (for CI) or ensure transformers.js models cached');
+    logger.info('   Quick fix: SENARS_BENCH_MOCK=1 (for CI) or ensure transformers.js models cached');
     process.exit(1);
   }
   logger.info(`✅ LM Service ready: provider=${lmService.provider}, model=${lmService.model}`);

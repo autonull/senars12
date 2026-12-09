@@ -1,17 +1,9 @@
-import {
-  atom,
-  createMinimalNAR,
-  createTask,
-  Memory,
-  PriorityBag,
-  RuleProcessor,
-  Stamp,
-  TermBuilder,
-  Truth,
-  termsEqual,
-} from '@senars/nar';
-import { fromNarsese, serializeTerm } from '@senars/terms';
-import { createTimestamp } from '@senars/types';
+import { Memory } from '@senars/memory';
+import { createMinimalNAR } from '@senars/nar';
+import { RuleProcessor } from '@senars/rules';
+import { atom, fromNarsese, serializeTerm, Stamp, TermBuilder, Truth, termsEqual } from '@senars/terms';
+import { createTask, createTimestamp } from '@senars/types';
+import { PriorityBag } from '@senars/bag';
 
 function time(name: string, iterations: number, fn: (i: number) => void): number {
   for (let i = 0; i < Math.min(100, iterations); i++) fn(i);

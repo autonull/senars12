@@ -316,9 +316,9 @@ export async function printBanner(
 ): Promise<void> {
   console.log(`\n${rt.profile.name} — CLI-first bot. Type .help for commands, or just chat!`);
   console.log(
-    `LM: ${lmConfig.provider} ${lmConfig.model}${
+    `LM: ${lmConfig.provider} ${lmConfig.model ?? 'local-model'}${
       lmConfig.provider === 'llamacpp-embedded'
-        ? ` (gpu=${lmConfig.llamacppGpu ?? 'auto'}:${gpuSummary()})`
+        ? ` (gpu=${lmConfig.llamacppGpu ?? 'auto'}:${await gpuSummary()})`
         : ''
     }`
   );

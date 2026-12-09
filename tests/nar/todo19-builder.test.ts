@@ -85,7 +85,7 @@ describe('Bench 41 — Assembly Integrity', () => {
   });
 
   it('grep-guard — entry points build via NARBuilder; no bespoke RecordingReflex in arcade', () => {
-    const lifecycle = readFileSync('src/bin/lib/lifecycle.ts', 'utf8');
+    const lifecycle = readFileSync('packages/bin/src/lib/lifecycle.ts', 'utf8');
     expect(lifecycle).toContain('NARBuilder');
     expect(lifecycle).not.toContain('SeNARSFactory.createDefault');
     expect(lifecycle).not.toMatch(/\bcreateAgent\(/);

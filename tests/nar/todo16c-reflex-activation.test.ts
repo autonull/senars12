@@ -1,3 +1,4 @@
+import { MockEmbeddingGenerator } from '@senars/memory';
 import type { ReasoningBudget } from '@senars/agent';
 import { GameFocus } from '@senars/focus/GameFocus';
 import type { Perception } from '@senars/game/Game';
@@ -23,7 +24,7 @@ describe('System One — Semantic Reflex Activation (Bench 18)', () => {
   const actions = ['0', '1', '2', '3'];
 
   it('warm prefetch table serves manifold-sourced proposals distinct from the incumbent', async () => {
-    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000 });
+    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000, generator: new MockEmbeddingGenerator() });
     await cache.warmup(['ctx']);
     const manifold = createManifold(cache, { abstainThreshold: 0.05 });
     const incumbent = new EpsilonGreedyReflex('bandit-fallback', { numArms: 4, epsilon: 0 });
@@ -44,7 +45,7 @@ describe('System One — Semantic Reflex Activation (Bench 18)', () => {
   });
 
   it('cold table falls back exactly to the incumbent proposals', async () => {
-    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000 });
+    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000, generator: new MockEmbeddingGenerator() });
     const manifold = createManifold(cache, { abstainThreshold: 0.05 });
     const incumbent = new EpsilonGreedyReflex('bandit-fallback', { numArms: 4, epsilon: 0 });
     const reflex = new ManifoldReflex(incumbent);
@@ -56,7 +57,7 @@ describe('System One — Semantic Reflex Activation (Bench 18)', () => {
   });
 
   it('prefetch is consumed once — no stale-row serving', async () => {
-    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000 });
+    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000, generator: new MockEmbeddingGenerator() });
     await cache.warmup(['ctx']);
     const manifold = createManifold(cache, { abstainThreshold: 0.05 });
     const incumbent = new EpsilonGreedyReflex('bandit-fallback', { numArms: 4, epsilon: 0 });
@@ -92,7 +93,7 @@ describe('System One — Semantic Reflex Activation (Bench 18)', () => {
     };
     focus.bindReflex(spyReflex as never);
 
-    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000 });
+    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000, generator: new MockEmbeddingGenerator() });
     await cache.warmup(['ctx']);
     focus.setReflexPrefetchContext({
       manifold: createManifold(cache, { abstainThreshold: 0.05 }),

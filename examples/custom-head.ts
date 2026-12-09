@@ -4,12 +4,13 @@
  */
 
 import { EmbeddingCache } from '@senars/lm/system-one/embedding-cache';
+import { MockEmbeddingGenerator } from '@senars/memory';
 import { HEAD_SPECS } from '@senars/lm/system-one/head-ontology';
 import { createHead } from '@senars/lm/system-one/head-specs';
 import { createManifold } from '@senars/lm/system-one/manifold';
 import type { JudgmentHead, JudgmentQuery } from '@senars/lm/system-one/types';
 
-const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000 });
+const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000, generator: new MockEmbeddingGenerator() });
 await cache.warmup(['hello world']);
 const pointer = await cache.write('hello world');
 const manifold = createManifold(cache);

@@ -15,33 +15,42 @@ import {
   type EmbeddingRuntime,
   type EmbeddingRuntimeSource,
 } from '@senars/memory/embedding';
+import { embeddedLlamaConfigured } from './env-config';
 import { detectDevice, getLMSettings } from './providers';
 import { LlamaCppEmbeddingGenerator } from './providers/embedded-embedding';
 
 export const embeddingRuntime = (): EmbeddingRuntime => {
-  const settings = getLMSettings();
-  return {
-    provider: settings.provider,
-    device: detectDevice(),
-    dtype: settings.dtype,
-    quantized: settings.quantized,
-    cacheDir: settings.cacheDir,
-  };
+  try {
+    const settings = getLMSettings();
+    return {
+      provider: settings.provider,
+      device: detectDevice(),
+      dtype: settings.dtype,
+      quantized: settings.quantized,
+      cacheDir: settings.cacheDir,
+    };
+  } catch {
+    // No provider configured (ADR 0013): embeddings ride the default runtime
+    // (transformers generator, lazy) — a settings read must not throw here.
+    return { provider: 'none', device: 'cpu', dtype: 'fp32' };
+  }
 };
 
 /**
  * Pick the real embedder for the active provider. The core cannot: naming the
  * embedded llama.cpp generator would make `memory/` import the induction layer.
- * A `llamacpp-embedded` deployment embeds with the loaded GGUF (no mock); every
- * other posture rides `createEmbeddingGenerator`, which is transformers-or-mock.
+ * A `llamacpp-embedded` deployment embeds with the loaded GGUF; every other
+ * posture rides `createEmbeddingGenerator` (transformers). No mock posture
+ * anywhere (ADR 0013): `MockEmbeddingGenerator` is a test-only double.
  */
 export const resolveEmbeddingGenerator = (
   runtime: EmbeddingRuntimeSource = embeddingRuntime,
-  config?: Partial<EmbeddingGeneratorConfig> & { useMock?: boolean }
+  config?: Partial<EmbeddingGeneratorConfig>
 ): EmbeddingGenerator => {
-  if (config?.useMock || runtime().provider !== 'llamacpp-embedded') {
+  const modelPath = getLMSettings().llamacppModelPath;
+  const ggufConfigured = Boolean(modelPath) || embeddedLlamaConfigured();
+  if (runtime().provider !== 'llamacpp-embedded' || !ggufConfigured) {
     return createEmbeddingGenerator(runtime, config);
   }
-  const modelPath = getLMSettings().llamacppModelPath;
   return new LlamaCppEmbeddingGenerator(modelPath ? basename(modelPath) : 'llamacpp-embedded');
 };

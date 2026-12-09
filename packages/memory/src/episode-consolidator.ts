@@ -119,6 +119,7 @@ export class EpisodeConsolidator extends AikrShell<
     super({
       capacity: options.capacity ?? 256,
       forgetRate: options.forgetRate,
+      decayRate: options.decayRate,
       rng: options.rng,
       clock: options.clock,
       pressureThreshold: options.pressureThreshold,

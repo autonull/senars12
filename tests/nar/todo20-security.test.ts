@@ -12,7 +12,8 @@ import { Registry } from '@senars/tools/impls/Registry';
 import type { ToolSchema } from '@senars/tools/types';
 import { describe, expect, it } from 'vitest';
 
-const NAR_SRC = join(import.meta.dirname, '../../src');
+const ROOT = join(import.meta.dirname, '../..');
+const TOOL_SRC_ROOTS = [join(ROOT, 'packages/tools/src'), join(ROOT, 'packages/io/src')];
 
 const walk = (dir: string): string[] =>
   readdirSync(dir).flatMap((entry) => {
@@ -29,7 +30,7 @@ const execTool = (
 
 describe('Bench 68 — S1: tool input validation', () => {
   it('every tool inputSchema is a strict zod object (no unknown-key pass-through)', () => {
-    const offenders = walk(NAR_SRC)
+    const offenders = TOOL_SRC_ROOTS.flatMap((root) => walk(root))
       .filter((f) => f.endsWith('.ts'))
       .filter((f) => readFileSync(f, 'utf-8').includes('inputSchema: z.object('));
     expect(offenders).toEqual([]);
@@ -116,7 +117,7 @@ describe('Bench 68 — S3: WASI sandbox', () => {
 
 describe('Bench 68 — S4: LM response sanitization', () => {
   it('strips toolChoice from local-model params (middleware present)', () => {
-    const source = readFileSync(join(NAR_SRC, 'lm/providers/model-factory.ts'), 'utf-8');
+    const source = readFileSync(join(ROOT, 'packages/lm/src/providers/model-factory.ts'), 'utf-8');
     expect(source).toContain('toolChoice: undefined');
   });
 
@@ -140,7 +141,7 @@ describe('Bench 68 — S4: LM response sanitization', () => {
   });
 
   it('generateText/stream paths wire the cap (LMService grep-guard)', () => {
-    const source = readFileSync(join(NAR_SRC, 'lm/service/LMService.ts'), 'utf-8');
+    const source = readFileSync(join(ROOT, 'packages/lm/src/service/LMService.ts'), 'utf-8');
     expect(source).toContain('enforceLMOutputSize');
     expect(source).toContain('LMOutputTooLargeError');
   });

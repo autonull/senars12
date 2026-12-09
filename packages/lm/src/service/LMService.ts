@@ -30,7 +30,6 @@ const PROVIDER_ALIASES: Readonly<Record<string, LMProviderName>> = Object.freeze
   'transformers-js': 'transformers',
   ollama: 'openai-compatible',
   llamacpp: 'llamacpp',
-  mock: 'mock',
   webllm: 'webllm',
 });
 
@@ -44,7 +43,6 @@ type ObjectOptions = LMGenerateOptions;
  */
 const REGISTRY_KEY: Readonly<Record<LMProviderName, string>> = Object.freeze({
   transformers: 'builtin',
-  mock: 'builtin',
   anthropic: 'cloud',
   openai: 'cloud',
   'openai-compatible': 'cloud',

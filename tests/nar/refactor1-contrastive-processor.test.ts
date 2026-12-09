@@ -56,7 +56,8 @@ describe('Bench 83 — ContrastiveMemory as AIKR process', () => {
   });
 
   it('decay erodes stale exemplar priority and forgets below the floor', async () => {
-    const memory = new ContrastiveMemory({ maxPerRubric: 4 });
+    let now = 0;
+    const memory = new ContrastiveMemory({ maxPerRubric: 4, forgetRate: 0.3, clock: () => now });
     for (let i = 0; i < 80; i++)
       memory.observeJudgment('domain', directional(`fill-${i}`), {
         label: 'pos',
@@ -64,6 +65,7 @@ describe('Bench 83 — ContrastiveMemory as AIKR process', () => {
       });
     await memory.maintainIfPressured({ budget: 4 });
     const before = memory.stats().domain!.positives;
+    now += 10_000; // 10s at 0.99/s → ×e^-9.9, below the 0.3 forget floor
     memory.decay(0.99);
     const after = memory.stats().domain!.positives;
     expect(after).toBeLessThan(before);

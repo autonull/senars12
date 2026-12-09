@@ -10,6 +10,7 @@ import { createArcadeRegistry, registerReasoningGames } from '@senars/game/regis
 import { trainHead } from '@senars/lm/system-one/train';
 import type { ActionProposal, LearningEvent, Reflex } from '@senars/reflex/Reflex';
 import { describe, expect, it } from 'vitest';
+import { VITEST_TIERS } from '../../scripts/lib/core/gates.js';
 
 /**
  * Bench 46 — Domain Deployment (TODO19 Phase D)
@@ -130,6 +131,7 @@ describe('Bench 46 — Domain Deployment', () => {
     };
     const unit = pkg.scripts['test:unit'];
     const slow = pkg.scripts['test:load-sensitive'];
+    const unitTier = VITEST_TIERS.find((t) => t.name === 'unit');
     for (const suite of [
       'todo16-slo',
       'parity-restoration',
@@ -137,8 +139,9 @@ describe('Bench 46 — Domain Deployment', () => {
       'todo17b-failclosed',
       'budgetgate-verification',
     ]) {
-      expect(unit).toContain(suite);
       expect(slow).toContain(suite);
+      expect(unit).not.toContain(suite);
+      expect(unitTier?.include.join(' ')).not.toContain(suite);
     }
   });
 });

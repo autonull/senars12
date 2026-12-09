@@ -1,3 +1,4 @@
+import { MockEmbeddingGenerator } from '@senars/memory';
 import type { ReasoningBudget } from '@senars/agent';
 import type { Perception } from '@senars/game/Game';
 import { ActionGateTransducer } from '@senars/lm/system-one/action-transducer';
@@ -55,6 +56,7 @@ describe('System One — Teleological Transduction (Bench 11)', () => {
       maxConcepts: 10000,
       maxDerivationsPerStep: 1000,
       maxDerivationDepth: 20,
+      embeddingGenerator: new MockEmbeddingGenerator(),
     });
     const calls: Array<Record<string, unknown>> = [];
     nar.tools.register({
@@ -131,7 +133,7 @@ describe('System One — Semantic Reflex (ManifoldReflex)', () => {
   const actions = ['left', 'right'];
 
   it('serves proposals from the prefetch table', async () => {
-    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000 });
+    const cache = new EmbeddingCache({ maxSize: 100, ttlMs: 60_000, generator: new MockEmbeddingGenerator() });
     await cache.warmup(['ctx']);
     const manifold = createManifold(cache, { abstainThreshold: 0.05 });
     const fallback = new EpsilonGreedyReflex('bandit-fallback', { numArms: 10, epsilon: 0 });
