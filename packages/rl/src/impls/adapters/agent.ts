@@ -63,18 +63,9 @@ export class NativeSenarsAgent {
     return raw;
   }
 
-  /** Whether a first visit credits the step when there is no earlier pair to credit. */
+  /** Whether a non-TD step credits its pair immediately (TD steps always do). */
   protected creditFirstVisit(): boolean {
     return true;
-  }
-
-  /**
-   * Whether the terminal reward is also attributed to the pair that earned it.
-   * The delayed scheme below only ever credits the previous pair, so an
-   * environment whose terminal signal is its only reward needs this.
-   */
-  protected creditTerminalPair(): boolean {
-    return false;
   }
 
   /** Run a single step: perceive → reason → act → learn */
@@ -99,32 +90,26 @@ export class NativeSenarsAgent {
     // 4. Environment step
     const result = env.step(action);
 
-    // 5. Learn: update value beliefs with reward
+    // 5. Learn: credit this step's pair immediately, TD-style against the
+    // post-step state. (R10: crediting the previous pair one step later —
+    // with the current step's terminal flag as its `done` — zeroed the
+    // bootstrap into goal-adjacent states on every successful episode and
+    // teleported credit across episode boundaries.)
     const actionTerm = operationTerm(actionName);
     const reward = this.rewardForTruth(result.reward);
 
-    if (this.useTDLearning && this.lastState !== null && this.lastAction !== null) {
+    if (this.useTDLearning) {
+      const nextStateTerm = TermBuilder.atom(this.getStateId(env));
       await this.rewardAdapter.processRewardTD(
-        this.lastState,
-        this.lastAction,
-        this.lastReward,
         stateTerm,
+        actionTerm,
+        reward,
+        nextStateTerm,
         this.getAvailableActions(env),
         result.terminal
       );
     } else if (this.creditFirstVisit()) {
       await this.rewardAdapter.processReward(stateTerm, actionTerm, reward);
-    }
-
-    if (result.terminal && this.creditTerminalPair()) {
-      await this.rewardAdapter.processRewardTD(
-        stateTerm,
-        actionTerm,
-        reward,
-        stateTerm,
-        this.getAvailableActions(env),
-        true
-      );
     }
 
     // Store current for next TD update
@@ -148,6 +133,11 @@ export class NativeSenarsAgent {
   /** Run an episode */
   async runEpisode(env: any, maxSteps: number): Promise<number> {
     this.selector.onEpisodeStart();
+    this.lastState = null;
+    this.lastAction = null;
+    this.lastStateId = null;
+    this.lastActionIdx = null;
+    this.lastReward = 0;
     env.reset();
     let totalReward = 0;
     let stateId = this.getInitialStateId(env);
@@ -277,15 +267,6 @@ export class GridWorldNativeAgent extends NativeSenarsAgent {
   /** GridWorld pays in [-0.01, 1]; NAL truth is [0, 1]. */
   protected override rewardForTruth(raw: number): number {
     return (raw + 0.01) / 1.01;
-  }
-
-  /** Delayed TD only: a first visit has no earlier pair to credit. */
-  protected override creditFirstVisit(): boolean {
-    return false;
-  }
-
-  protected override creditTerminalPair(): boolean {
-    return true;
   }
 
   override getAvailableActions(env: any): Term[] {

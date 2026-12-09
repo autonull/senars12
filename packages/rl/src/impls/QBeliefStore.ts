@@ -1,11 +1,11 @@
+import type { DriveManager } from '@senars/drives/impls/DriveManager';
+import type { NAR } from '@senars/nar/nar/core';
+import { atom, type Term, TermBuilder, TermSet, Truth, termKey } from '@senars/terms';
 import { maxScore } from '@senars/util/collections';
 import { LruCache } from '@senars/util/lru-cache';
 import { clamp01, lerp, nearlyEqual } from '@senars/util/numeric';
 import type { RandomSource } from '@senars/util/random';
 import { ambientRng, nextInt } from '@senars/util/random';
-import type { DriveManager } from '@senars/drives/impls/DriveManager';
-import { atom, type Term, TermBuilder, TermSet, Truth, termKey } from '@senars/terms';
-import type { NAR } from '@senars/nar/nar/core';
 
 /**
  * Stores state-action value beliefs in NAR memory using native Product/Inheritance form
@@ -43,13 +43,32 @@ export class QBeliefStore {
    * a value belief cannot be filed under a state that merely serializes alike.
    */
   private readonly stateActions: LruCache<string, TermSet>;
+  /**
+   * Authored values (assignment semantics). The NAR belief is the epistemic
+   * projection of these: derivation cycles revise stored beliefs, so reading
+   * policy values back from concepts lets inference wash authored Q-values
+   * toward derived truths (R10: a goal belief f=1 decayed to f≈0.08 within
+   * one episode of run cycles, inverting the greedy action at goal-adjacent
+   * states). Writes update both; reads prefer authored, falling back to the
+   * concept belief (backfilled) for values believed outside this store.
+   */
+  private readonly authored: LruCache<string, Map<string, Truth>>;
   private readonly rng: RandomSource;
 
   constructor(nar: NAR, rng: RandomSource = ambientRng, options: QBeliefStoreOptions = {}) {
     this.nar = nar;
     this.rng = rng;
-    this.stateActions = new LruCache({ maxSize: options.capacity ?? DEFAULT_QBELIEF_CAPACITY });
+    const capacity = options.capacity ?? DEFAULT_QBELIEF_CAPACITY;
+    this.stateActions = new LruCache({ maxSize: capacity });
+    this.authored = new LruCache({ maxSize: capacity });
     this.driveManager = nar.getDriveManager?.();
+  }
+
+  private setAuthored(state: Term, action: Term, truth: Truth): void {
+    const stateKey = termKey(state);
+    const byAction = this.authored.get(stateKey) ?? new Map<string, Truth>();
+    byAction.set(termKey(action), truth);
+    this.authored.set(stateKey, byAction);
   }
 
   private indexValueBelief(state: Term, action: Term): void {
@@ -62,6 +81,9 @@ export class QBeliefStore {
   /** Get value belief for state-action pair */
   getValue(state: Term, action: Term): Truth | null {
     this.stateActions.get(termKey(state)); // recency: a read marks the state live
+    const authored = this.authored.get(termKey(state))?.get(termKey(action));
+    if (authored) return authored;
+
     const product = TermBuilder.product(state, action);
     const valueTerm = TermBuilder.inheritance(product, this.predictsRewardAtom);
     if (!valueTerm) return null;
@@ -69,7 +91,9 @@ export class QBeliefStore {
     if (!concept) return null;
 
     const beliefs = concept.getBeliefs();
-    return beliefs[0]?.truth ?? null;
+    const truth = beliefs[0]?.truth ?? null;
+    if (truth) this.setAuthored(state, action, truth);
+    return truth;
   }
 
   /** Value-belief term for a (state, action) pair, or null if unbuildable. */
@@ -85,10 +109,9 @@ export class QBeliefStore {
     this.indexValueBelief(state, action);
 
     const current = this.getValue(state, action);
-    await this.nar.believe(
-      valueTerm,
-      current ? Truth.revision(Truth.create(current.f, current.c), evidence) : evidence
-    );
+    const next = current ? Truth.revision(Truth.create(current.f, current.c), evidence) : evidence;
+    this.setAuthored(state, action, next);
+    await this.nar.believe(valueTerm, next);
   }
 
   /** Write a value belief by assignment, encoding expectation `expectation`. */
@@ -104,7 +127,9 @@ export class QBeliefStore {
 
     const clamped = clamp01(expectation);
     const frequency = clamp01((clamped - 0.5) / confidence + 0.5);
-    await this.nar.believe(valueTerm, Truth.create(frequency, confidence));
+    const truth = Truth.create(frequency, confidence);
+    this.setAuthored(state, action, truth);
+    await this.nar.believe(valueTerm, truth);
   }
 
   /** Update value belief using Truth.revision with immediate reward */

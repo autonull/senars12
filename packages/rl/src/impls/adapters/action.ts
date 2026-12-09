@@ -1,14 +1,8 @@
-import { BoundedRing, maxBy } from '@senars/util/collections';
-import { ambientRng, nextInt, type RandomSource, rngFrom } from '@senars/util/random';
-import { mean } from '@senars/util/numeric';
-
-/** Simulated annealing schedule. */
-function anneal(temp: number, iter: number, coolingRate = 0.995): number {
-  return temp * coolingRate ** iter;
-}
-
 import type { NAR } from '@senars/agent';
 import { operationNameOf, operationTerm, type Term, TermBuilder, Truth } from '@senars/terms';
+import { BoundedRing, maxBy } from '@senars/util/collections';
+import { anneal, mean } from '@senars/util/numeric';
+import { ambientRng, nextInt, type RandomSource, rngFrom } from '@senars/util/random';
 import type { QBeliefStore } from '../QBeliefStore';
 
 /**
