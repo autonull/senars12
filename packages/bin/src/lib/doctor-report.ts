@@ -27,6 +27,7 @@ import {
   getRoutingMatrix,
   loadDiagnosticConfig,
   probeEmbedded,
+  probeLMAvailability,
   probeLMProvider,
   probeOllama,
   readPersistedState,
@@ -98,7 +99,7 @@ const main = async (): Promise<void> => {
     lm: {
       provider: lmConfig.provider,
       model: settings.model ?? 'default',
-      available: Boolean(settings.provider !== 'mock'),
+      available: await probeLMAvailability(settings),
       tiers: {},
       cloudCredentials: Boolean(cloudApiKey()),
       offlineCapable: true,

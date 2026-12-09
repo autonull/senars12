@@ -15,6 +15,7 @@ import {
   getRoutingInfo,
   getRoutingMatrix,
   probeEmbedded,
+  probeLMAvailability,
   probeOllama,
 } from '../../lib/diagnostics';
 
@@ -49,7 +50,7 @@ export const sections = createCommandModule(
         const output: Record<string, unknown> = {
           provider: settings.provider,
           model: settings.model ?? 'default',
-          lmAvailable: settings.provider !== 'mock',
+          lmAvailable: await probeLMAvailability(settings),
           cloudCredentials: Boolean(cloudApiKey()),
         };
 

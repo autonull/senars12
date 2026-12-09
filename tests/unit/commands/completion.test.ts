@@ -36,6 +36,7 @@ describe('command manifest (R23/R21)', () => {
   it('registers only real commands', () => {
     expect(commandManifest.map((e) => e.name)).toEqual([
       'run',
+      'bot',
       'serve',
       'logic',
       'demo',

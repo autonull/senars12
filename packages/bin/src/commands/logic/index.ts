@@ -22,6 +22,7 @@ import {
 } from '@senars/logic/commands';
 import type { CommandResult } from '@senars/logic/verdict';
 import type { Formula } from '@senars/logics/axiomatic/ast';
+import { parseFlags } from '@senars/util/cli';
 import type { CommandModule } from '../../lib/cli';
 import type { CommonFlags } from '../../lib/cli-utils';
 import { type HelpSection, runCLI, standardSections } from '../../lib/cli-utils';
@@ -52,12 +53,12 @@ export const sections: HelpSection[] = [
     ],
   },
   standardSections.examples([
-    'senars logic prove "<a,b>" "<a>"',
-    'senars logic model \'{"type":"atom","name":"p"}\'',
-    'senars logic counterexample \'{"type":"and","args":[{"type":"atom","name":"p"},{"type":"atom","name":"q"}]}\'',
-    'senars logic check \'{"ok":true,"certificate":"..."}\'',
-    'senars logic convert "<a,b>" --to json',
-    'senars logic convert \'{"type":"atom","name":"p"}\' --to narsese',
+    'senars logic prove "parent(john, mary). parent(mary, ann). ancestor(X, Y) :- parent(X, Y). ancestor(X, Y) :- parent(X, Z), ancestor(Z, Y)." "ancestor(john, ann)"',
+    'senars logic model \'{"predicate":"P","args":[],"negated":false}\'',
+    'senars logic counterexample \'{"predicate":"P","args":[],"negated":false}\'',
+    'senars logic check certificate.json',
+    'senars logic convert "cat --> animal" --to json',
+    'senars logic convert "parent(john, X)" --to prolog',
   ]),
 ];
 
@@ -87,7 +88,7 @@ const settle = (result: CommandResult): void => {
   emit(result);
 };
 
-export async function main(flags: CommonFlags, positional: string[]): Promise<void> {
+export async function main(_flags: CommonFlags, positional: string[]): Promise<void> {
   const [command, first, ...remaining] = positional;
   const rest = remaining.join(' ');
 
@@ -109,7 +110,7 @@ export async function main(flags: CommonFlags, positional: string[]): Promise<vo
       settle(check(certificateOf(first)));
       break;
     case 'convert':
-      settle(convert(first ?? '', flags.str('--to', 'json') as ConvertTarget));
+      settle(convert(first ?? '', parseFlags().str('--to', 'json') as ConvertTarget));
       break;
     default:
       console.error('usage: senars logic <prove|model|counterexample|check|convert> ...');

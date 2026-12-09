@@ -110,6 +110,7 @@ export {
   MODEL_CAPABILITIES,
   pickBestModel,
   pickModel,
+  probeCloudProvider,
   probeOpenAICompatible,
   recordProviderCall,
   resetDemotions,

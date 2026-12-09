@@ -8,6 +8,7 @@ import { reflexesOf } from '@senars/cli/conversation-game';
 import { DialogueCapture } from '@senars/dialogue';
 import { cachePath } from '@senars/config';
 import { SourceReputation } from '@senars/kernel';
+import { providerKey } from '@senars/kernel/reputation-keys';
 import { computeEvidenceId } from '@senars/lm/system-one/distill';
 import { evaluateQuery } from '@senars/lm/system-one/head-ontology';
 import { createMeTTa, parseMeTTa } from '@senars/metta';

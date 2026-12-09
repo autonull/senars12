@@ -24,6 +24,7 @@ export interface CommandManifestEntry {
 /** All top-level commands. Order determines help display order. */
 export const commandManifest: CommandManifestEntry[] = [
   { name: 'run', modulePath: './commands/run.js', description: 'Run agent with profile (default)' },
+  { name: 'bot', modulePath: './commands/bot.js', description: 'Interactive agent REPL (chat)' },
   {
     name: 'serve',
     modulePath: './commands/serve/index.js',

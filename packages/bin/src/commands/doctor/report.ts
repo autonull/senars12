@@ -20,6 +20,7 @@ import {
   getRoutingMatrix,
   loadDiagnosticConfig,
   probeEmbedded,
+  probeLMAvailability,
   probeLMProvider,
   probeOllama,
   readPersistedState,
@@ -117,7 +118,7 @@ export async function main(flags: CommonFlags): Promise<void> {
     lm: {
       provider: lmConfig.provider,
       model: settings.model ?? 'default',
-      available: settings.provider !== 'mock',
+      available: await probeLMAvailability(settings),
       cloudCredentials: Boolean(cloudApiKey()),
       settings: {
         provider: settings.provider,

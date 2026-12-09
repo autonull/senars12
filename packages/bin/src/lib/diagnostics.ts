@@ -10,9 +10,13 @@ import { runHealthChecks } from '@senars/health/index';
 import {
   cloudApiKey,
   endpointPath,
+  type LMSettings,
+  probeCloudProvider,
   probeEmbeddedLlama,
   probeJson,
+  probeLlamaCpp,
   probeModelsEndpoint,
+  probeOpenAICompatible,
   resolveLMSettings,
 } from '@senars/lm/index';
 import { DEFAULT_NAR_STATE_PATH, readPersistedBoundary } from '@senars/state/index';
@@ -120,6 +124,28 @@ export async function probeOllama(host?: string): Promise<string> {
  */
 export async function probeEmbedded(): Promise<{ available: boolean; detail: string }> {
   return probeEmbeddedLlama();
+}
+
+/** Honest LM availability for doctor surfaces: probed per configured provider,
+ * never inferred from the provider name alone. */
+export async function probeLMAvailability(settings: LMSettings): Promise<boolean> {
+  switch (settings.provider) {
+    case 'llamacpp-embedded':
+      return (await probeEmbedded()).available;
+    case 'anthropic':
+    case 'openai':
+      return probeCloudProvider(settings);
+    case 'openai-compatible':
+      return probeOpenAICompatible(settings);
+    case 'llamacpp':
+      return probeLlamaCpp();
+    case 'transformers':
+      return Boolean(settings.model);
+    case 'webllm':
+      return typeof navigator !== 'undefined' && 'gpu' in navigator;
+    default:
+      return false;
+  }
 }
 
 /**
