@@ -1,0 +1,342 @@
+# TODO16.md — Perfected Architecture & Actionable Plan for TODO16 (v2: Land It, Publish It, Prove It — No Capability Lost)
+
+**Source**: `TODO15.plan.md` v2.9 (S0–S5 complete) + the 2026-12-09 verification audit of HEAD `70f02051`
+**Status**: REVISED PLAN (v2), **architecture complete in TODO15; this plan lands, publishes, and proves it** — plus finishes every leftover TODO15 dispositioned but did not complete. On governed cosign + commit through the S5.3 path (P11), TODO15's deletion criterion fires and `TODO15.plan.md` is deleted.
+**Policy** (inherited, unchanged): **no legacy, no backwards compatibility, no shims, no grandfathering**. Breaking changes land directly; replaced implementations are deleted in the same phase. **Every capability survives or grows** (§2 binding matrix — implementations are replaced/repurposed, capabilities are never deleted).
+**Thesis**: TODO15 built one kernel, one loop, many clocks. TODO16 removes the last parallel systems the extraction left behind (alias tables ×4, gate lists ×3, effect paths ×5, HTTP surfaces ×3, legacy trees ×3, graph-engine sources ×2) by making each of them **one declaration with generated consumers** — and then proves the whole system the way TODO15 demanded: one verify command, one publishable artifact set, one soak receipt, one successor authored in-system.
+
+---
+
+## 0. Ground truth — verified 2026-12-09
+
+### 0.1 Green at HEAD + verification worktree (44 files, uncommitted — P0 lands them)
+
+```
+pnpm check              PASS  typecheck + lint + exports:audit + unit 976/976 (133 files)
+pnpm integrity          PASS  11/11 §4 metrics (coverage missing=0, singletons 0,
+                              kernel-cognitive 0, cells 6/6, replay identical,
+                              self-merge receipts ≥1, checker manifests disjoint)
+pnpm test:e2e           PASS  19/19 files, 85 tests      pnpm test:integration PASS 49 tests
+pnpm test:contracts     PASS  9 tests                    pnpm test:cognitive   PASS 19 tests
+pnpm test:demo          PASS  73 tests (Playwright arcade tour 5/5)
+tests/nar/e2e           PASS  86 tests (2 env-gated skips)
+pnpm fit_j              PASS  reflex corr 0.818 acc 0.923 · groundedness corr 0.808 acc 1.000
+scripts/first-self-merge.ts PASS  battery → kernel proposal → pendingCosign → human cosign →
+                              commit rev 1 → genesis replay verified → receipt persisted
+cells:gate · capability:gate · obligations/totality/schema-drift/cross-engine/
+import-boundary/capability-preservation/format-round-trip gate tests   PASS
+```
+
+### 0.2 Known-red ledger (every row owned by a phase in §4)
+
+| # | Red / gap | Evidence | Phase |
+|---|---|---|---|
+| R1 | Verification repairs uncommitted; `docs:drift` red vs HEAD | 44 modified files; regeneration stable | P0 |
+| R2 | Parallel declaration systems drifted for weeks undetected | 4 alias tables, 2,825 lines (`vitest.config.ts` 1933, `tsconfig.paths.json` 297, `ui/vite.aliases.ts` 258, `ui/tsconfig.paths.json` 270) + `packages/vite-config/base.ts`; 3 gate-list homes (`scripts/lib/core/gates.ts` registry, `gates-consolidated` groups, `ci.yml` steps, integrity subprocess composition); 7 vitest configs | P1 |
+| R3 | Publish build fictional: tsdown emits single-entry `index.mjs/.d.mts`, declared per-module `./dist/*.js` never existed; `exports:check` covers 3 of 20 publishable packages (`scripts/verify-exports.ts:24`) | 18 packages' exports reverted `dist→src` in worktree | P2 |
+| R4 | CI manual-dispatch only; ADR 0007 revisit condition (S5.3 proven) fired, decision still owed | `.github/workflows/ci.yml`, `docs/adr/0007-ci-triggers.md` | P3 |
+| R5 | Legacy trees present: `autonomy/` 7 ts, `reflex/` 13, `lm/` 129, `nar/` 0 tracked files | Filename-unique vs `packages/*` = ∅ (salvage done by extraction) | P4 |
+| R6 | `EffectExecutorPort` zero implementers; no claim/lease/retry/dead-letter lifecycle | Port: `packages/kernel/src/admission.ts:106`; minting: `packages/proposal/src/lifecycle.ts:618`; `maxEffectAttempts` declared in genome rows, consumed nowhere | P5 |
+| R7 | Notification fragmentation unfinished | `NarEventBus` 41 refs, `emitDomainEvent` 13, `Signal` 6, `subscribeLog` 2, push-queue unmirrored | P5 |
+| R8 | Federation transport leg + full-boot cells (S3.3 remainder) | Live coprocessor MCP sync absent; cells boot stubs | P6 |
+| R9 | No loaded row declares `policyDsl`; A/B+auto-rollback ◐ unwired; heads have no revert store | `TODO15.plan.md:15,369,382` | P7 |
+| R10 | RL parity red: gridworld seed pass 45% (bar 67%), bimodal collapse ≈ −0.32 on 11/20 seeds | `pnpm test:load-sensitive` FAIL (plan-tracked since S1.4) | P8 |
+| R11 | `tests/obligations/05-derivation-replay.test.ts` 3 failures; `tests/kernel/terms.test.ts` 21 failures | Byte-identical records / reference vectors / truth laws; parser-API drift | P8 |
+| R12 | Skips inside green gates | `format-round-trip` 14× "needs fix"; `cross-engine-agreement` 2× (SLD/kernel-term compat, model finder) | P8 |
+| R13 | `pnpm --dir ui typecheck` red at HEAD | Stale `../src/*` paths + `rootDir` violations; not wired into any gate | P8 |
+| R14 | Stub surface advertised as real | `senars serve http|ws` = `createStubModule` (`packages/bin/src/commands/serve/`); `serve mcp` is real. TODO markers in shipped paths (genome handler, `MemoryIndex` index backends, ui-components placeholders) | P8 |
+| R15 | `complexity:budget` disabled (`echo disabled && exit 0`, CI step commented) | B6 never re-entered | P8 |
+| R16 | Two SpaceGraph engine sources declared | Submodule gitlink `ui/spacegraphjs7` (1 tracked entry, de facto source via aliases) vs catalog pin `spacegraphjs: github:...#main` (`pnpm-workspace.yaml`); 4 dead `ui-shell` alias refs to a deleted tree | P8 |
+| R17 | Week-unattended S4 exit criterion never evidenced | `TODO15.plan.md:388`; no soak artifact in repo | P9 |
+| R18 | npm publish (auth) + Docker (no target) + registry proof absent | Dry-run only; `npx senars` proven via `pnpm exec`, not registry | P10 |
+| R19 | Suites outside any single command | demo, conversational, `tests/nar/e2e` (15 files), obligations, `tests/kernel/`, `tests/gates/*` — CI runs 7 gate tests as individual steps | P1 |
+
+---
+
+## 1. Perfected architecture — the TODO16 delta
+
+TODO15's architecture (§1.1–1.11) stands unchanged. TODO16 adds the **completion layer**: every place
+where the extracted system still carries a parallel hand-maintained copy collapses to one declaration
+with generated consumers, and every TODO15 vocabulary item that had no executing home gets one.
+
+### 1.1 One declaration, generated consumers (extends TODO15 D2/D9)
+
+| Concept | Single declaration | Generated consumers |
+|---|---|---|
+| Vocabularies, class/trust/budget tables | Genome defs (unchanged) | `packages/generated`, schema drift gate |
+| Module resolution | Package `exports` + one legacy-shim table (`@senars/core/*` etc., scheduled for deletion as importers migrate) | `vitest.config.ts` aliases, `tsconfig.paths.json`, `ui/vite.aliases.ts`, `ui/tsconfig.paths.json` |
+| Gates | `scripts/lib/core/gates.ts` registry (`ACTIVE_GATES`, already CI-coverage-checked by `scripts/gates.ts`) | `gates:consolidated` groups, `pnpm verify`, `ci.yml` steps, `pnpm integrity` subprocess composition |
+| Test tiers | Tier manifest (tier → include globs, env, timeouts) | The 7 vitest configs + `pnpm verify` tier list |
+| Publish shape | Publishable-set declaration (20 packages) + one build mechanism (§1.2) | Per-package `exports` dist targets, `exports:check` coverage list, consumer matrix |
+
+Rule: a hand-edited copy of any row above is a defect class, not a style choice. The alias probe
+(P1) is to module resolution what `core:no-cognitive` is to the kernel boundary: probe-verified,
+hard-fail.
+
+### 1.2 Publish build DAG
+
+Workspace-internal resolution stays source-form (`exports → ./src/*.ts`, the repo norm for all
+non-publishable packages). Publish form is generated exactly once:
+
+- **Libraries** (19 of 20): one mechanism — per-module emit preserving `src/` structure (`.js` + `.d.ts`
+  per module), chosen once by ADR (tsdown entry-glob vs `tsc` emit with sibling path types). No
+  per-package improvisation; the mechanism, not each package, is reviewed.
+- **`@senars/ui`**: an application, not a library. Client entries ship `src` (decision by ADR);
+  the server entry builds via the existing `ui/tsup.config.ts` — wired into its `build` script or
+  the config is deleted. Vite remains app-only.
+- **Checker manifest** (TODO15 §1.9 extended): the scratch-consumer matrix — every declared subpath
+  of every packed tarball imports at runtime and typechecks — is the independent verifier for the
+  publish surface. `exports:check` coverage = the publishable set, generated from the same declaration.
+
+### 1.3 Effect execution — completing TODO15 §1.2
+
+The intent/effect split was architecturally enforced at admission but never executed downstream.
+TODO16 gives `pendingEffects` their lifecycle; every external call joins the one path:
+
+```
+admit (pure) ──mint──▶ pendingEffects[] ──▶ executor ──▶ outcome proposal (evidence stamp)
+                         queued → claimed → running → done | failed
+                         lease: height-based expiry (deterministic, instance-local)
+                         retry: isRetryableError only, ≤ row maxEffectAttempts
+                         exhaustion: dead-letter event + failure outcome → standing (§1.7)
+```
+
+Executor homes repurposed, not invented: loop `act` handling (C53), `proc`/`codemod` adapters (C45),
+the LM-producer pump (C13), oracle invocation path (C26). Producers submit; only the executor
+performs. Scan invariant: no `fetch`/spawn/oracle call in the runtime path outside executor +
+oracle seam (subsumes `one:oracle`, now baseline-zero by construction for new code).
+
+### 1.4 Transport completion — one serving surface
+
+`serve mcp` is real; `serve http|ws` are stubs stop-advertising a capability that already exists
+in two other shapes. Completion, not invention:
+
+- **HTTP**: `senars serve http` mounts the existing UI server (`@senars/ui/server`) — the same
+  `startAgentUI` the e2e suites prove — behind the TransportPort (C56). The edge worker web UI
+  (`packages/bin/src/lib/edge-web-ui.ts`) becomes an adapter over the same per-instance status
+  port (measurement/health facets, C57), not a parallel server with its own fetch.
+- **WS**: `senars serve ws` mounts the io `ConnectionManager` (instance-owned since C36).
+- Stub registrations deleted; `--web-ui` on the edge command keeps working through the same adapter.
+
+### 1.5 Verification architecture — one registry, one command
+
+`scripts/lib/core/gates.ts` already is a gate registry with a CI-coverage check (`scripts/gates.ts`
+fails if a registered gate is missing from `ci.yml` or `package.json`). TODO16 makes it the single
+source: consolidated groups, `pnpm verify`, CI steps, and integrity's subprocess gates are all
+generated views of it. `pnpm verify` runs every tier (unit, contracts, integration, e2e, cognitive,
+demo, conversational, nar/e2e, obligations, kernel, gates) — the suites in R19 join by declaration,
+not by remembering a step. Known-reds (R10, R11, R12) print by name until P8 zeroes them; a suite
+absent from the registry is itself a gate failure (capability-preservation enforces the same rule
+for code, now for tests).
+
+### 1.6 Federation completion
+
+The bundle exchange works in-process (S3.3 cell). TODO16 moves it across processes: coprocessor
+sync over `transport.mcp` with peer credential ingress (`peer:<fingerprint>` envelopes, §1.11),
+two-process `.sbook` import under sandboxed tier + cosign, and the merge-convergence bench scaled
+to conflicting same-artifact edits (standing+seq resolution, never arrival order). Profile cells
+graduate from stub boots to full NAR-boot golden tasks.
+
+### 1.7 Policy & validation-tier completion
+
+Stage-5 DSL evaluates but no row declares `policyDsl`: P7 lands the first rows as protected
+artifacts, binding `resolvePolicy` + standing context at production boundaries (the machinery is
+done; the data is the work). A/B champion/challenger + auto-rollback (`packages/admit/src/policies.ts`,
+C17) wire into the heads/knobs tier against standing thresholds; heads adopt `RevisionHistory`
+(S2d disposition). Generated docs become `doc`-class artifacts (C62): digest-pinned outputs,
+drift = standing evidence.
+
+### 1.8 Graph engine — one source behind the adapter
+
+SpaceGraphJS is consumed through the existing `adapter-3d`/viewport seam. One engine source:
+the submodule-pinned `ui/spacegraphjs7` tree (de facto source of every alias today). The catalog
+github pin is removed unless a consumer actually resolves it — the P1 alias probe decides
+empirically which declaration is load-bearing. Dead `ui-shell` alias refs (4) are purged; the
+capability already survives in `@senars/ui-components` framework (TODO11 WS2 Framework 7/7).
+
+### 1.9 Learning-loop honesty machinery
+
+Failing suites are diagnostic instruments, not embarrassments to threshold-tune:
+
+- **RL parity (R10)**: the bimodal seed collapse (≈−0.32 on 11/20 seeds) is a credit-pipeline
+  trace problem — instrument via the existing credit pipeline (C58/C33) until failing seeds explain
+  themselves, then fix the mechanism. Bar moves only by ADR + pre-registration (Fit-J discipline).
+- **Obligations/05 + reference vectors (R11)**: vectors re-derived from the genome truth tables
+  (one declaration, §1.1) instead of hand-maintained fixtures; byte-identical replay is then a
+  property of the derivation, checked against those vectors.
+- **`tests/kernel/terms.test.ts` (R11)**: assertions ported onto the same parser/serializer the
+  `terms:canonical` gate exercises — resurrect by unification with the gate machinery, or delete
+  with the mapping recorded. No orphan test API.
+- **Format/cross-engine skips (R12)**: SLD↔kernel-term compatibility is an interface fix with a
+  law-test change in the same commit (TODO15 R2); model-finder and round-trip gaps implement or
+  delete-with-mapping. Zero unexplained skips is the exit state.
+
+### 1.10 Evidence runners — CI and soak as artifact producers
+
+CI stops being a ritual and becomes what S5.2 needs it to be: an evidence source. ADR 0008 (P3)
+decides the trigger model *by its evidence semantics* — if automatic triggers return, the protected
+run that mints `external-runner` stamps remains the manual-dispatch job, and push/PR runs are
+signal, not evidence. The soak ladder (P9) reuses the hermetic/determinism seeded machinery (C12/C64)
+to produce receipted unattended runs on the fold — same log, same replay hash, longer clock.
+
+---
+
+## 2. Capability preservation — survive or grow (binding)
+
+TODO15 §0.1 (C1–C64) and §0.2 (B1–B10) remain binding and carry by reference; the capability
+inventory gate still blocks at <100%. The table below is the **TODO16 delta**: every capability
+TODO16 touches, its surviving home, and how it grows. No row deletes a capability; rows that delete
+an *implementation* name the home the capability grows into.
+
+| Capabilities | Disposition in TODO16 | Home / growth | Phase |
+|---|---|---|---|
+| C1 gates-as-stages · C2 budgets · C11 lifecycle/queues · C16 cosign/runner · C19 sandbox/DSL · C22 risk-verdict · C23 ingress routing · C49 resource contracts | **Survive + grow**: stages gain their executing half | Effect executor lifecycle (§1.3); first real `policyDsl` rows as protected artifacts; production `resolvePolicy`/`standingOf` binding | P5, P7 |
+| C4 step recorder · C6 truth tables · C7 stamps | **Survive**: frozen machinery (R2) | Reference vectors re-derived from genome tables; obligations/05 repaired against them | P8 |
+| C14 proposal replay · C8 log impl · C9 replay/snapshots · C10 ledger topics/views · C59 checkpoints | **Survive + grow** | Executor lifecycle events join the same log (claims/leases/dead-letters are fold events, replayable); soak receipts are log-slice artifacts | P5, P9 |
+| C15 repertoire/fold · C21 books/`.sbook` · C24 protected rows · C50 cooperation→federation | **Survive + grow** | Two-process bundle exchange; merge-convergence at conflict scale | P6 |
+| C17 RUNGS/A-B/rollback · C18 autonomy dial · C33 economy/aging · C34 drives · C35 reputation · C58 miners · C20 curriculum | **Survive + grow** | A/B champion/challenger wired to standing thresholds (rollback-on-drift); parity failure instrumented through credit traces, then fixed | P7, P8 |
+| C13 LM producer · C25 faculties/manifests · C26 oracle ops · C27 self tools · C28 self bundle · C37 MeTTa seam · C45 codemod/proc adapters | **Survive + complete** | All become effect producers behind the one executor (§1.3); oracle-as-effect stops being a descriptor and becomes the path | P5 |
+| C29 system-one/heads · C60 eval/imagination/nl/decision/task (brier, scenarios, formalizer, classifiers) | **Survive** | Heads adopt `RevisionHistory` revert store; brier feeds calibration law (already); scenario generators feed shadow tier (already) | P7 |
+| C3 cycle/clock driver · C12 cycle-trace telemetry · C36 slash/CLI/transports · C38 observe/shadow · C44 PinStore · C46 portal tables · C48 deck→auditor/lenses · C52 facade→composition root · C53 loop/engine · C56 transport consolidation | **Survive + grow** | `serve http|ws` wired to ui-server/io (§1.4) — advertised surface becomes real; MCP coprocessor leg live | P6, P8 |
+| C55 live notification · C57 measurement | **Survive, unified** | One mechanism: log live-tail = state; domain-event taxonomy = notification-only (never state); push-queue empties into executor queue; ToolFeedbackObserver → standing observer | P5 |
+| C5 terms (parser/codec/unify/canonical) · C30 NAL · C31 axiomatic/fuzzy · C32 projections · C47 genome codegen | **Survive frozen** (R2: ports/moves only) | `terms.test.ts` ported onto the canonical gate's parser path; SLD compat fixed at the interface with law-test change | P8 |
+| C39 UI packages · C62 docs generation | **Survive + grow** | UI typecheck repaired and gated; docs digest-pinned `doc`-class artifacts; spacegraph single-source (§1.8) | P7, P8 |
+| C40 gate/capability machinery · C41 benches/demos · C42 genome · C43 kernel machinery · C51 agent/thread/cortex · C54 metacognition-as-views · C63 config/env | **Survive, unified** | Gate registry becomes the single declaration for verify/CI/integrity (§1.5); demos + arcade + `verify-derivation` wired into verify (B5 completed); `senars demo` tours remain the executable DoD scenes | P1 |
+| C61 population engines (bag/memory/focus/strategies/reason/learning/dialogue/game/worlds/metta/rl/tools/plugins/util/errors) | **Survive untouched** except codemods (R5) | `MemoryIndex` grows a real port: conformance bench + in-memory impl survives; SQLite/VectorDB TODO branches become optional index adapters behind the port or are deleted with the port as their home — no stub branches | P8 |
+| C64 test tiers as architecture | **Survive + grow** | Tier manifest + `pnpm verify` (§1.5); obligations suite is the coverage verifier, now including 05's repaired vectors | P1, P8 |
+| B1 legacy packages · B10 deprecated aliases | **Implementations deleted, capabilities already home** | Symbol-proof, then `autonomy/ reflex/ lm/` deleted; `no-new-legacy`/`surface-no-legacy` repurposed into one workspace-membership integrity row; `@senars/core/*` shims declared once (§1.1) then codemod-deleted | P1, P4 |
+| B2 zero-ref modules · B3 quarantined tests · B4 skipped tests | **Survive by disposition** | Zero-ref re-audit (every module has a caller or a deletion row); R11/R12 carry the remaining test repairs; zero `M0 quarantine` markers already true | P8 |
+| B5 orphan scripts · B8 examples/benchmarks/type pkgs · B7 capability manifest · B9 archive wisdom (fail-closed facets, determinism protocol, quorum) | **Survive** | `arcade` wired via demo suite ✓; `verify-derivation` gains a `pnpm` script in the replay gate group; examples dispositioned per-file as golden fixtures (hello-world already docs-derived) or deleted-with-mapping; `rule-dispatch` bench runs in verify; type packages scoped by the publish build (P2); manifest stays the single inventory (regenerated at P4); fail-closed/quarantine semantics exercised by P5 crash bench + P9 soak | P1, P2, P4 |
+| B6 complexity budget | **Survive re-entered** | `complexity:budget` becomes the kernel+terms LOC gate fed by the integrity simplicity metric (kernel 3872 ≤ 7926 today) with per-file caps; or the script is deleted — a disabled gate is not a disposition | P8 |
+
+**New capabilities surfaced by the verification audit** (no TODO15 row; each survives/grows here):
+
+| # | Capability | Disposition | Phase |
+|---|---|---|---|
+| N1 | Module-alias infrastructure (4 tables, 2,825 lines) | Generated from §1.1 declaration + probe gate | P1 |
+| N2 | Publish/distribution pipeline | Real per-module build + consumer-matrix checker (§1.2) | P2, P10 |
+| N3 | `senars serve http|ws` advertised commands | Wired to existing servers (§1.4) — capability grows from stub to real | P8 |
+| N4 | Edge-worker web UI (`senars edge run --web-ui`) | Survives as TransportPort adapter over measurement/status ports (§1.4) | P8 |
+| N5 | Conversational runner + scenarios | Survives; wired into `pnpm verify` as the companion cell tier | P1 |
+| N6 | SpaceGraphJS engine (submodule tree) | Single source behind adapter-3d port; duplicate pin removed (§1.8) | P8 |
+| N7 | RL parity experiment suite | Survives; mechanism fixed via credit traces (§1.9) | P8 |
+| N8 | CI as evidence runner | Trigger model decided by evidence semantics, ADR 0008 (§1.10) | P3 |
+| N9 | Soak/unattended harness | Grows from hermetic seeded runs; receipted ladder (§1.10) | P9 |
+| N10 | `ui-shell` (deleted tree, live alias refs) | Capability already home in ui-components; refs purged | P8 |
+| N11 | Gate registry (`ACTIVE_GATES`) | Repurposed from CI-check helper to the single verification declaration (§1.5) | P1 |
+
+---
+
+## 3. Unification & repurposing register
+
+Every duplicate family in the final architecture, its one home, and what its mechanism is
+repurposed as (deletion without a named home violates TODO15 R1):
+
+| Duplicate family | One home | Mechanism repurposed as |
+|---|---|---|
+| Alias tables ×4 (2,825 lines) | §1.1 declaration → generated tables | `exports:audit` machinery generates the tables; probe gate is the enforcement |
+| Gate lists ×3 (registry, consolidated groups, CI steps) + integrity subprocesses | `scripts/lib/core/gates.ts` registry | The registry's existing CI-coverage check becomes the generator for all four consumers |
+| Vitest configs ×7 | Tier manifest + one base | Tier overlay files generated; per-tier env/timeouts live in the manifest |
+| Legacy trees `autonomy/ reflex/ lm/` + `nar/` residue | `packages/{autonomy,reflex,lm}` (already extracted) | `no-new-legacy`/`surface-no-legacy` scripts → workspace-membership integrity row; trees deleted after symbol proof |
+| Effect paths ×5 (loop `act`, oracle calls, LM pumps, proc/codemod adapters, push-queue) | `EffectExecutorPort` lifecycle (§1.3) | Push-queue becomes the executor claim queue; proc adapter becomes the allowlisted executor impl |
+| Notification ×4 (`NarEventBus`, `Signal`, `emitDomainEvent`, `subscribeLog`) | Log live-tail (state) + domain taxonomy (notification-only) | `NarEventBus` consumers migrate; bus vocabulary survives as the taxonomy, never as state |
+| HTTP serving ×3 (ui-server, edge-web-ui, serve stub) · WS ×2 (io, serve stub) | TransportPort adapters (§1.4) | Edge web UI → status adapter; serve commands → thin mounts of the same servers |
+| SpaceGraph sources ×2 (submodule, catalog pin) | Submodule behind adapter-3d port | Adapter layer (TODO11 WS3) is the port; pin removed once probe proves it load-free |
+| Lens-schema copies (protocol pkg, ui re-export, `@senars/core` shim) | `packages/protocol` | Shim survives only inside the §1.1 legacy-shim declaration until codemod deletion |
+| Build systems ×4 (tsdown, vite, tsup, turbo) | One library mechanism (§1.2); vite = apps only | Turbo orchestrates only; tsup either wired (ui-server lib) or deleted |
+| Test-vector sources (obligations fixtures, transcribed verifier table, terms tests) | Genome truth tables | Vectors regenerated from the declaration; suites become checkers, not copies |
+| Stub commands (`serve http|ws`) | ui-server / io | Help text and registration survive; stub bodies replaced by mounts |
+| `complexity:budget` (disabled) | Integrity simplicity metric | Becomes the LOC gate's data source with per-file caps (B6) |
+| Hermetic/determinism seeded runs | Soak harness (P9) | Seeds + replay-hash machinery reused at soak scale |
+| Demo tours + arcade casts | DoD scenes (§5) | Recorded casts are the executable acceptance evidence, regenerated by `pnpm verify` demo tier |
+
+---
+
+## 4. Phases
+
+Exit gate green before next phase. Full test output always (AGENTS.md: never `tail` a test run).
+
+### P0 — Land the verification repairs
+- [ ] Commit the 44-file worktree in logical groups (e2e fixes / alias fixes / exports reverts / ui shims + spacegraph fixes / regenerated artifacts).
+- **Exit**: `git status` clean · `gates:consolidated` green except R10 (tracked to P8) · `docs:drift` ✅.
+
+### P1 — One declaration: aliases, gates, tiers, verify
+- [ ] Generate the four alias tables from the §1.1 declaration; add the probe gate (every `@senars/*` specifier resolves under vitest, tsc, and vite; probe-verified biting).
+- [ ] Make `scripts/lib/core/gates.ts` registry generate consolidated groups, `pnpm verify`, CI steps, and integrity composition. `pnpm verify` runs every tier incl. demo, conversational, nar/e2e, obligations, kernel, gates (R19); CI runs exactly `pnpm verify`.
+- [ ] Generate the 7 vitest configs from the tier manifest + one base.
+- [ ] Wire orphans: `verify-derivation` pnpm script in the replay group; `benchmarks/rule-dispatch.ts` in verify; each `examples/*` dispositioned (golden fixture or deleted-with-mapping) (B5/B8).
+- **Exit**: clean-checkout `pnpm verify` green except named R10/R11/R12 reds; breaking any generated mapping turns the probe red.
+
+### P2 — Real publish build
+- [ ] ADR: one library mechanism (§1.2); `@senars/ui` shape decision; wire or delete `ui/tsup.config.ts`.
+- [ ] Emit per-module dist for the 20 publishable packages; flip exports only where emitted files match; `exports:check` coverage generated from the publishable-set declaration.
+- [ ] Scratch-consumer matrix: pack all 20, install clean, import every declared subpath (runtime + types), run bin-lifecycle against the packed tarball.
+- **Exit**: consumer matrix green · dry-run publishes resolvable targets · mechanism ADR accepted.
+
+### P3 — CI trigger decision (ADR 0008)
+- [ ] Decide by evidence semantics (§1.10): restore push/PR signal with manual-dispatch retained as the protected evidence run, or reaffirm manual-only. Implement in `ci.yml`; keep `external-runner` minting honest.
+- **Exit**: ADR 0008 accepted · full gates job green under the new model · integrity evolvability still PASS.
+
+### P4 — Delete legacy trees (B1 completion)
+- [ ] Symbol-level diff top-level `autonomy/ reflex/ lm/` vs `packages/*`; port any unique symbol with a bench or record its disposition.
+- [ ] Delete the trees (+ `nar/` residue); replace the two legacy gates with the workspace-membership integrity row; regenerate capability inventory + manifest (`deleted-duplicate`, home + deleting commit per row).
+- **Exit**: trees gone · verify + integrity green · coverage 100%.
+
+### P5 — Effect executor lifecycle (§1.3)
+- [ ] Implement `EffectExecutorPort`: queued→claimed→running→done|failed log events, height leases, `isRetryableError` retries ≤ `maxEffectAttempts`, dead-letter + failure outcome proposal.
+- [ ] Route oracle calls, LM calls, egress tools (`proc` allowlist, codemod), MeTTa exec through it; migrate `NarEventBus` consumers (41 refs) to live-tail + taxonomy; push-queue → executor queue; ToolFeedbackObserver → standing observer (C55 remainder).
+- **Exit**: crash-mid-effect bench (reclaim/retry/dead-letter→standing) green; scan: no runtime effect outside executor + oracle seam; replay reproduces executor decisions.
+
+### P6 — Federation transport + full-boot cells
+- [ ] Two-process coprocessor MCP sync (credentialed peer envelopes, `.sbook` exchange, sandboxed import + cosign).
+- [ ] Full NAR-boot golden task per profile cell; conflict-scale merge-convergence bench.
+- **Exit**: 6/6 cells real-boot green · MCP round-trip cast recorded via the existing tour machinery.
+
+### P7 — Policy rows, A/B tier, doc artifacts
+- [ ] First `policyDsl` rows as protected artifacts; production `resolvePolicy` + standing binding.
+- [ ] A/B champion/challenger + auto-rollback wired to standing thresholds; heads on `RevisionHistory`.
+- [ ] Docs as digest-pinned `doc`-class artifacts (C62).
+- **Exit**: benches green — DSL refusal, rollback-on-drift restores prior revision, doc tamper refuses.
+
+### P8 — Known-red ledger to zero (§1.9, §1.4, §1.8)
+- [ ] RL parity root-cause via credit traces; fix mechanism (R10). Obligations/05 vectors regenerated + replay repaired (R11). `terms.test.ts` ported to gate parser path or deleted-with-mapping (R11).
+- [ ] Unskip-or-delete: format-round-trip ×14, cross-engine ×2 (SLD compat = interface fix + law-test change) (R12).
+- [ ] UI typecheck repaired + gated; `ui-shell` refs purged; spacegraph single-source decided empirically (R13, R16).
+- [ ] `serve http|ws` wired (§1.4); TODO-marker sweep in shipped paths incl. `MemoryIndex` port disposition (R14, C61).
+- [ ] `complexity:budget` re-entered as LOC gate or deleted (R15, B6). TODO11 WS2/WS3/WS4 remainders implemented or superseded-by-TODO15 per item, TODO11 status updated (R19-adjacent).
+- **Exit**: full `pnpm verify` green incl. load-sensitive ×3 consecutive; zero non-env skips; zero TODO markers in shipped source.
+
+### P9 — Soak ladder (§1.10)
+- [ ] 1h → 24h → 7d unattended seeded runs (mock-LM lane + one real-LM lane), receipts under `docs/soak/<rung>/` (seed, rev, cycles, replay hash). ◆ If 7d is impractical, ADR amends the criterion to the highest completed rung.
+- **Exit**: soak manifest merged; integrity PASS post-run.
+
+### P10 — Access completion
+- [ ] npm publish the 20 (auth = the one manual step). Registry proof: `npx senars` clean-env bin lifecycle.
+- [ ] ◆ Docker target defined first (bin vs edge image), then Dockerfile + smoke; or ADR-deferred with named trigger.
+- **Exit**: registry install runs · Docker smoke green or ADR-deferred.
+
+### P11 — Self-hosting completion (TODO15 DoD #6)
+- [ ] Propose TODO16 in-system (`/self-propose-plan`) → judge → cosign → commit via S5.3 path; receipt persisted.
+- [ ] On success delete `TODO15.plan.md` (inventory records the commit). On refusal, record and revise — the criterion is the mechanism.
+- **Exit**: successor receipt in log lineage; evolvability count increments.
+
+---
+
+## 5. Definition of done — executable demo
+
+1. Clean clone → `pnpm install && pnpm verify` → every tier green, zero unexplained skips, known-red ledger empty; breaking one generated alias or gate registration turns the probe red.
+2. `npm pack` all 20 → scratch install → every declared subpath imports (runtime + types); `npx senars` from the registry boots the bin lifecycle.
+3. Kill an executor mid-effect → lease expires → retry or dead-letter → standing revised; genesis replay reproduces the decision from the log alone.
+4. Two processes exchange a `.sbook` over MCP → sandboxed import → one artifact promoted via shadow tier; merge digest identical under both arrival orders.
+5. Standing drift on a head crosses threshold → auto-rollback admitted, prior revision active; a tampered doc refuses at the drift gate; a `policyDsl`-false proposal refuses at stage 5.
+6. `pnpm integrity` prints §4 zeros; `senars serve http|ws` serve real traffic; legacy trees and dead alias refs gone; CI runs under ADR 0008's model.
+7. Soak manifest at its rung merged with replay-verified hash; load-sensitive parity green ×3.
+8. TODO16 proposed in-system, cosigned, committed (P11 receipt); `TODO15.plan.md` deleted. One kernel. One loop. Many clocks. No legacy — and no parallel declarations.
+
+## 6. Risks, non-goals, open questions
+
+- **Risks**: alias-generation rewrite touches every config (probe gate before/after); publish mechanism chosen wrong (decide once, ADR, consumer matrix as the net); RL root-cause may implicate frozen engines (R2 restraint: semantic change only with law-test change); legacy symbol-diff surfaces a genuinely unique capability (port with bench — that's P4 working as intended, not a slip); soak duration vs solo capacity (ladder + honest amendment).
+- **Non-goals**: no new cognitive capability, logics, or faculties; no live federation sync beyond the P6 MCP leg (TODO15 R4 stands); no plugin framework; no bar-lowering on parity/Fit-J without ADR + pre-registration; no UI redesign beyond build/typecheck repair (TODO11 remainders are dispositioned, not expanded).
+- **Honest limit** (unchanged): governance, auditability, continuity, cost — not raw capability vs frontier LLMs.
+
+◆ **Open questions (block their phase)**: P2 build mechanism + publishable set (all 20 vs kernel-first subset) · P2 `@senars/ui` library shape · P3 CI trigger model · P8 spacegraph source (submodule vs pin — probe decides) · P9 soak rung honesty · P10 Docker target.

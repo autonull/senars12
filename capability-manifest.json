@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-08T13:22:05.100Z",
+  "generatedAt": "2026-12-09T00:07:20.593Z",
   "capabilities": [
     {
       "id": "faculty.grounding",
@@ -1339,13 +1339,13 @@
         }
       ],
       "sources": [
-        "src/game/registry.ts",
+        "packages/game/src/registry.ts",
         "src/game/impls/SnakeGame.ts"
       ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "805bd50282a7b289"
+      "hash": "10f4bdba0e2ad184"
     },
     {
       "id": "game.tetris",
@@ -1368,13 +1368,13 @@
         }
       ],
       "sources": [
-        "src/game/registry.ts",
+        "packages/game/src/registry.ts",
         "src/game/impls/TetrisGame.ts"
       ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "83dc232087d5f7e4"
+      "hash": "3c8edcbfaa4eb0a2"
     },
     {
       "id": "game.2048",
@@ -1397,13 +1397,13 @@
         }
       ],
       "sources": [
-        "src/game/registry.ts",
+        "packages/game/src/registry.ts",
         "src/game/impls/2048Game.ts"
       ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "324c86df168ec3b3"
+      "hash": "3f37046a3f6f6d08"
     },
     {
       "id": "game.tictactoe",
@@ -1426,13 +1426,13 @@
         }
       ],
       "sources": [
-        "src/game/registry.ts",
+        "packages/game/src/registry.ts",
         "src/game/impls/TictactoeGame.ts"
       ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "04b3e8d4b9191cd8"
+      "hash": "1c6dfad19b31687d"
     },
     {
       "id": "game.gridworld",
@@ -1455,13 +1455,13 @@
         }
       ],
       "sources": [
-        "src/game/registry.ts",
+        "packages/game/src/registry.ts",
         "src/game/impls/GridworldGame.ts"
       ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "2f13b8895f697aa3"
+      "hash": "749a9bda2028445f"
     },
     {
       "id": "game.bandit",
@@ -1484,13 +1484,13 @@
         }
       ],
       "sources": [
-        "src/game/registry.ts",
+        "packages/game/src/registry.ts",
         "src/game/impls/BanditGame.ts"
       ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "20c76262579d9590"
+      "hash": "83224a376f5f6293"
     },
     {
       "id": "game.catch",
@@ -1513,13 +1513,13 @@
         }
       ],
       "sources": [
-        "src/game/registry.ts",
+        "packages/game/src/registry.ts",
         "src/game/impls/CatchGame.ts"
       ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "7153ee9805cc465c"
+      "hash": "1f072efc9513543f"
     },
     {
       "id": "game.arithmetic",
@@ -1542,13 +1542,13 @@
         }
       ],
       "sources": [
-        "src/game/registry.ts",
+        "packages/game/src/registry.ts",
         "src/game/impls/ArithmeticGame.ts"
       ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "6c529b8cae384a31"
+      "hash": "3f6bf263d8cb541e"
     },
     {
       "id": "game.rps",
@@ -1571,13 +1571,13 @@
         }
       ],
       "sources": [
-        "src/game/registry.ts",
+        "packages/game/src/registry.ts",
         "src/game/impls/RpsGame.ts"
       ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "4bbc36c732bb2a50"
+      "hash": "fe9012ad83fc0245"
     },
     {
       "id": "game.reasoning:conversation",
@@ -1600,13 +1600,13 @@
         }
       ],
       "sources": [
-        "src/game/registry.ts",
+        "packages/game/src/registry.ts",
         "src/game/impls/ReasoningGameGame.ts"
       ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "c93ede755e20df13"
+      "hash": "1a8f7ca873f8fd55"
     },
     {
       "id": "game.reasoning:tool-use",
@@ -1629,13 +1629,13 @@
         }
       ],
       "sources": [
-        "src/game/registry.ts",
+        "packages/game/src/registry.ts",
         "src/game/impls/ReasoningGameGame.ts"
       ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "87bb32b24695ebc2"
+      "hash": "6d7bee63ba057f3c"
     },
     {
       "id": "game.reasoning:research",
@@ -1658,13 +1658,13 @@
         }
       ],
       "sources": [
-        "src/game/registry.ts",
+        "packages/game/src/registry.ts",
         "src/game/impls/ReasoningGameGame.ts"
       ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "c708c9fac1af3c9c"
+      "hash": "231203d90270de17"
     },
     {
       "id": "game.conversation",
@@ -1687,13 +1687,13 @@
         }
       ],
       "sources": [
-        "src/game/registry.ts",
+        "packages/game/src/registry.ts",
         "src/game/impls/ConversationGame.ts"
       ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "96512b00532940b8"
+      "hash": "ce2af588c72025f4"
     },
     {
       "id": "game.metagame",
@@ -1716,13 +1716,13 @@
         }
       ],
       "sources": [
-        "src/game/registry.ts",
+        "packages/game/src/registry.ts",
         "src/game/impls/MetagameGame.ts"
       ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "8472910422313601"
+      "hash": "4aa56900206b6b97"
     },
     {
       "id": "rl.epsilon-greedy",
@@ -1745,7 +1745,7 @@
         }
       ],
       "sources": [
-        "src/rl/baselines/index.ts"
+        "packages/rl/src/baselines/index.ts"
       ],
       "dependsOn": [
         "game.bandit",
@@ -1753,7 +1753,7 @@
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "3262710377df48d0"
+      "hash": "c89851dfaf3b8d68"
     },
     {
       "id": "rl.ucb1",
@@ -1776,7 +1776,7 @@
         }
       ],
       "sources": [
-        "src/rl/baselines/index.ts"
+        "packages/rl/src/baselines/index.ts"
       ],
       "dependsOn": [
         "game.bandit",
@@ -1784,7 +1784,7 @@
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "1c2f961a91487d26"
+      "hash": "5f6df366b6ee50af"
     },
     {
       "id": "rl.q-learning",
@@ -1807,7 +1807,7 @@
         }
       ],
       "sources": [
-        "src/rl/baselines/index.ts"
+        "packages/rl/src/baselines/index.ts"
       ],
       "dependsOn": [
         "game.bandit",
@@ -1815,7 +1815,7 @@
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "11881c2a23553f8e"
+      "hash": "6996920f8391cb20"
     },
     {
       "id": "rl.sarsa",
@@ -1838,7 +1838,7 @@
         }
       ],
       "sources": [
-        "src/rl/baselines/index.ts"
+        "packages/rl/src/baselines/index.ts"
       ],
       "dependsOn": [
         "game.bandit",
@@ -1846,7 +1846,7 @@
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "52478f41c97e69ca"
+      "hash": "1be4b3ac53294821"
     },
     {
       "id": "analyzer.capabilities",
@@ -2753,8 +2753,8 @@
         }
       ],
       "sources": [
-        "src/learning/schema-induction.ts",
-        "src/mining/schema-mining.ts"
+        "packages/learning/src/schema-induction.ts",
+        "packages/mining/src/schema-mining.ts"
       ],
       "dependsOn": [
         "memory.index",
@@ -2762,7 +2762,7 @@
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "d25b9749a7d2d9c1"
+      "hash": "680062eb1000bc54"
     },
     {
       "id": "transport.cli",
@@ -4407,13 +4407,13 @@
         }
       ],
       "sources": [
-        "src/game/registry.ts",
+        "packages/game/src/registry.ts",
         "src/game/impls/SnakeGame.ts"
       ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "805bd50282a7b289"
+      "hash": "10f4bdba0e2ad184"
     },
     "game.tetris": {
       "id": "game.tetris",
@@ -4436,13 +4436,13 @@
         }
       ],
       "sources": [
-        "src/game/registry.ts",
+        "packages/game/src/registry.ts",
         "src/game/impls/TetrisGame.ts"
       ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "83dc232087d5f7e4"
+      "hash": "3c8edcbfaa4eb0a2"
     },
     "game.2048": {
       "id": "game.2048",
@@ -4465,13 +4465,13 @@
         }
       ],
       "sources": [
-        "src/game/registry.ts",
+        "packages/game/src/registry.ts",
         "src/game/impls/2048Game.ts"
       ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "324c86df168ec3b3"
+      "hash": "3f37046a3f6f6d08"
     },
     "game.tictactoe": {
       "id": "game.tictactoe",
@@ -4494,13 +4494,13 @@
         }
       ],
       "sources": [
-        "src/game/registry.ts",
+        "packages/game/src/registry.ts",
         "src/game/impls/TictactoeGame.ts"
       ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "04b3e8d4b9191cd8"
+      "hash": "1c6dfad19b31687d"
     },
     "game.gridworld": {
       "id": "game.gridworld",
@@ -4523,13 +4523,13 @@
         }
       ],
       "sources": [
-        "src/game/registry.ts",
+        "packages/game/src/registry.ts",
         "src/game/impls/GridworldGame.ts"
       ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "2f13b8895f697aa3"
+      "hash": "749a9bda2028445f"
     },
     "game.bandit": {
       "id": "game.bandit",
@@ -4552,13 +4552,13 @@
         }
       ],
       "sources": [
-        "src/game/registry.ts",
+        "packages/game/src/registry.ts",
         "src/game/impls/BanditGame.ts"
       ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "20c76262579d9590"
+      "hash": "83224a376f5f6293"
     },
     "game.catch": {
       "id": "game.catch",
@@ -4581,13 +4581,13 @@
         }
       ],
       "sources": [
-        "src/game/registry.ts",
+        "packages/game/src/registry.ts",
         "src/game/impls/CatchGame.ts"
       ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "7153ee9805cc465c"
+      "hash": "1f072efc9513543f"
     },
     "game.arithmetic": {
       "id": "game.arithmetic",
@@ -4610,13 +4610,13 @@
         }
       ],
       "sources": [
-        "src/game/registry.ts",
+        "packages/game/src/registry.ts",
         "src/game/impls/ArithmeticGame.ts"
       ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "6c529b8cae384a31"
+      "hash": "3f6bf263d8cb541e"
     },
     "game.rps": {
       "id": "game.rps",
@@ -4639,13 +4639,13 @@
         }
       ],
       "sources": [
-        "src/game/registry.ts",
+        "packages/game/src/registry.ts",
         "src/game/impls/RpsGame.ts"
       ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "4bbc36c732bb2a50"
+      "hash": "fe9012ad83fc0245"
     },
     "game.reasoning:conversation": {
       "id": "game.reasoning:conversation",
@@ -4668,13 +4668,13 @@
         }
       ],
       "sources": [
-        "src/game/registry.ts",
+        "packages/game/src/registry.ts",
         "src/game/impls/ReasoningGameGame.ts"
       ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "c93ede755e20df13"
+      "hash": "1a8f7ca873f8fd55"
     },
     "game.reasoning:tool-use": {
       "id": "game.reasoning:tool-use",
@@ -4697,13 +4697,13 @@
         }
       ],
       "sources": [
-        "src/game/registry.ts",
+        "packages/game/src/registry.ts",
         "src/game/impls/ReasoningGameGame.ts"
       ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "87bb32b24695ebc2"
+      "hash": "6d7bee63ba057f3c"
     },
     "game.reasoning:research": {
       "id": "game.reasoning:research",
@@ -4726,13 +4726,13 @@
         }
       ],
       "sources": [
-        "src/game/registry.ts",
+        "packages/game/src/registry.ts",
         "src/game/impls/ReasoningGameGame.ts"
       ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "c708c9fac1af3c9c"
+      "hash": "231203d90270de17"
     },
     "game.conversation": {
       "id": "game.conversation",
@@ -4755,13 +4755,13 @@
         }
       ],
       "sources": [
-        "src/game/registry.ts",
+        "packages/game/src/registry.ts",
         "src/game/impls/ConversationGame.ts"
       ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "96512b00532940b8"
+      "hash": "ce2af588c72025f4"
     },
     "game.metagame": {
       "id": "game.metagame",
@@ -4784,13 +4784,13 @@
         }
       ],
       "sources": [
-        "src/game/registry.ts",
+        "packages/game/src/registry.ts",
         "src/game/impls/MetagameGame.ts"
       ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "8472910422313601"
+      "hash": "4aa56900206b6b97"
     },
     "rl.epsilon-greedy": {
       "id": "rl.epsilon-greedy",
@@ -4813,7 +4813,7 @@
         }
       ],
       "sources": [
-        "src/rl/baselines/index.ts"
+        "packages/rl/src/baselines/index.ts"
       ],
       "dependsOn": [
         "game.bandit",
@@ -4821,7 +4821,7 @@
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "3262710377df48d0"
+      "hash": "c89851dfaf3b8d68"
     },
     "rl.ucb1": {
       "id": "rl.ucb1",
@@ -4844,7 +4844,7 @@
         }
       ],
       "sources": [
-        "src/rl/baselines/index.ts"
+        "packages/rl/src/baselines/index.ts"
       ],
       "dependsOn": [
         "game.bandit",
@@ -4852,7 +4852,7 @@
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "1c2f961a91487d26"
+      "hash": "5f6df366b6ee50af"
     },
     "rl.q-learning": {
       "id": "rl.q-learning",
@@ -4875,7 +4875,7 @@
         }
       ],
       "sources": [
-        "src/rl/baselines/index.ts"
+        "packages/rl/src/baselines/index.ts"
       ],
       "dependsOn": [
         "game.bandit",
@@ -4883,7 +4883,7 @@
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "11881c2a23553f8e"
+      "hash": "6996920f8391cb20"
     },
     "rl.sarsa": {
       "id": "rl.sarsa",
@@ -4906,7 +4906,7 @@
         }
       ],
       "sources": [
-        "src/rl/baselines/index.ts"
+        "packages/rl/src/baselines/index.ts"
       ],
       "dependsOn": [
         "game.bandit",
@@ -4914,7 +4914,7 @@
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "52478f41c97e69ca"
+      "hash": "1be4b3ac53294821"
     },
     "analyzer.capabilities": {
       "id": "analyzer.capabilities",
@@ -5821,8 +5821,8 @@
         }
       ],
       "sources": [
-        "src/learning/schema-induction.ts",
-        "src/mining/schema-mining.ts"
+        "packages/learning/src/schema-induction.ts",
+        "packages/mining/src/schema-mining.ts"
       ],
       "dependsOn": [
         "memory.index",
@@ -5830,7 +5830,7 @@
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "d25b9749a7d2d9c1"
+      "hash": "680062eb1000bc54"
     },
     "transport.cli": {
       "id": "transport.cli",
