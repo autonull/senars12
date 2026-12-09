@@ -83,6 +83,3 @@ const handlersOut = join(__dirname, '..', '..', '..', 'admit', 'src', 'projectio
 mkdirSync(dirname(handlersOut), { recursive: true });
 writeFileSync(handlersOut, generateProjectionHandlersFile());
 console.log('Generated:', handlersOut);
-
-// JSON Schema generation placeholder
-// writeJsonSchemas();

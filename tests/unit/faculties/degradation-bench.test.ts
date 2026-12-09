@@ -65,7 +65,12 @@ describe('degradation bench', () => {
       ...failSpec('abduction', fallbackCalls),
       fallback: async () => {
         fallbackCalls.n++;
-        return { faculty: 'abduction' as never, result: 'degraded', confidence: 0.5, durationMs: 0 };
+        return {
+          faculty: 'abduction' as never,
+          result: 'degraded',
+          confidence: 0.5,
+          durationMs: 0,
+        };
       },
     });
     const oracles = new OracleRegistry();
@@ -81,7 +86,11 @@ describe('degradation bench', () => {
       ],
     });
 
-    const output = await engine.invoke({ faculty: 'inference', primary: term });
+    const output = await engine.invoke({
+      faculty: 'inference',
+      primary: term,
+      context: { metadata: { z3Script: '(check-sat)' } },
+    });
     expect(output.result).toBe('degraded');
     expect(output.oracleMeta?.degradedFrom).toBe('m-inference');
     expect(oracleCalls.n).toBe(1); // degrade hop is local — no second oracle attempt
@@ -96,9 +105,13 @@ describe('degradation bench', () => {
     oracles.register(countingOracle({ n: 0 }));
     const engine = new FacultyEngine({ registry, oracles, telemetry: false });
 
-    await expect(engine.invoke({ faculty: 'inference', primary: term })).rejects.toThrow(
-      'oracle down'
-    );
+    await expect(
+      engine.invoke({
+        faculty: 'inference',
+        primary: term,
+        context: { metadata: { z3Script: '(check-sat)' } },
+      })
+    ).rejects.toThrow('oracle down');
     expect(fallbackCalls.n).toBe(1);
   });
 
@@ -110,9 +123,13 @@ describe('degradation bench', () => {
     oracles.register(countingOracle(oracleCalls));
     const engine = new FacultyEngine({ registry, oracles, telemetry: false, manifests: [] });
 
-    await expect(engine.invoke({ faculty: 'inference', primary: term })).rejects.toThrow(
-      /No faculty manifest provides/
-    );
+    await expect(
+      engine.invoke({
+        faculty: 'inference',
+        primary: term,
+        context: { metadata: { z3Script: '(check-sat)' } },
+      })
+    ).rejects.toThrow(/No faculty manifest provides/);
     expect(oracleCalls.n).toBe(0);
   });
 
@@ -129,9 +146,13 @@ describe('degradation bench', () => {
       enableFallback: false,
     });
 
-    await expect(engine.invoke({ faculty: 'inference', primary: term })).rejects.toThrow(
-      'oracle down'
-    );
+    await expect(
+      engine.invoke({
+        faculty: 'inference',
+        primary: term,
+        context: { metadata: { z3Script: '(check-sat)' } },
+      })
+    ).rejects.toThrow('oracle down');
     expect(fallbackCalls.n).toBe(0);
   });
 });

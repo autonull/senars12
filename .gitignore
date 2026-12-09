@@ -77,3 +77,6 @@ clean.sh
 # runtime/test snapshot artifacts
 data/snapshots/
 .publish-stage/
+# publish-build scratch (scripts/build-publish.ts emits then deletes)
+**/dist-emit/
+**/tsconfig.publish.json

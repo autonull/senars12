@@ -373,17 +373,23 @@ export class RepairLoop {
     anomaly: Anomaly,
     timestamp: number
   ): Promise<RepairResult> {
-    // Use faculty engine to verify premises
+    // Use faculty engine to verify premises: verified only on real,
+    // non-fallback conclusions — an empty/fallback result is not verification.
     try {
-      await facultyEngine.invoke({
+      const result = await facultyEngine.invoke({
         faculty: 'inference',
         primary: (anomaly.suggestedRepairs[0] ?? { op: 'atom', name: 'true' }) as unknown as Term,
         context: { metadata: { inferenceType: 'deduction' } } as FacultyContext,
       } as FacultyInput);
+      const conclusions = (result.result as { conclusions?: unknown[] } | undefined)?.conclusions;
+      const verified =
+        !result.fallbackUsed && Array.isArray(conclusions) && conclusions.length > 0;
       return {
         action,
-        success: true,
-        outcome: 'Premises verified',
+        success: verified,
+        outcome: verified
+          ? 'Premises verified'
+          : 'Premise verification failed: no conclusions (fallback or empty inference result)',
         newAnomalies: [],
         timestamp,
       };

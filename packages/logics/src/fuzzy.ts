@@ -290,12 +290,6 @@ export function parseFuzzyTruth(s: string): FuzzyTruth | null {
 export const FUZZY_LOGIC: Logic<FuzzyTruth> = {
   id: 'fuzzy',
   version: '1.0.0',
-  codec: {
-    encode: (t: FuzzyTruth) => formatFuzzyTruth(t),
-    decode: (s: string) => parseFuzzyTruth(s),
-  },
-  expect: (t: FuzzyTruth) => t.membership,
-  conf: (t: FuzzyTruth) => 1 - t.uncertainty,
   contradicts: (a: FuzzyTruth, b: FuzzyTruth) => {
     // Contradiction if membership values are far apart with low uncertainty
     return (

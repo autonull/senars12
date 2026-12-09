@@ -432,27 +432,36 @@ export class FacultyEngine {
     return templates[spec.name] ?? `Process: ${primaryStr}`;
   }
 
-  /** Build Z3 script. */
+  /** Engine-faculty program from invocation metadata — never fabricated. */
+  private metadataProgram(input: FacultyInput, spec: FacultySpec, key: string): string {
+    const program = input.context?.metadata?.[key];
+    if (typeof program !== 'string' || program.length === 0) {
+      throw new SenarsError(
+        `Faculty ${spec.name} (${spec.oracleOperation}) requires context.metadata.${key} (program/script supplied by the caller)`,
+        'OPERATION_ERROR'
+      );
+    }
+    return program;
+  }
+
+  /** Build Z3 script from caller-supplied metadata. */
   private buildZ3Script(input: FacultyInput, spec: FacultySpec): string {
-    // Simplified - would generate proper SMT-LIB based on faculty
-    return `(set-logic QF_UF)\n(assert true)\n(check-sat)\n(get-model)`;
+    return this.metadataProgram(input, spec, 'z3Script');
   }
 
-  /** Build Clingo program. */
+  /** Build Clingo program from caller-supplied metadata. */
   private buildClingoProgram(input: FacultyInput, spec: FacultySpec): string {
-    // Simplified - would generate proper ASP based on faculty
-    return `plan(1..10).\n:- not goal.`;
+    return this.metadataProgram(input, spec, 'clingoProgram');
   }
 
-  /** Build Prolog program. */
+  /** Build Prolog program from caller-supplied metadata. */
   private buildPrologProgram(input: FacultyInput, spec: FacultySpec): string {
-    // Simplified - would generate proper Prolog based on faculty
-    return `parent(john, mary).\nparent(mary, ann).\nancestor(X, Y) :- parent(X, Y).\nancestor(X, Y) :- parent(X, Z), ancestor(Z, Y).`;
+    return this.metadataProgram(input, spec, 'prologProgram');
   }
 
-  /** Build Prolog query. */
+  /** Build Prolog query from caller-supplied metadata. */
   private buildPrologQuery(input: FacultyInput, spec: FacultySpec): string {
-    return `ancestor(john, ann).`;
+    return this.metadataProgram(input, spec, 'prologQuery');
   }
 
   /** Parse oracle output into faculty output. */
@@ -461,17 +470,22 @@ export class FacultyEngine {
     spec: FacultySpec,
     oracleArgs: unknown[]
   ): FacultyOutput<T> {
-    // This would be faculty-specific parsing
-    // For now, return a basic structure
+    // Confidence: the oracle value's own claim when present, else neutral 0.5
+    // (unknown) — never an invented evidence strength.
+    const claimed = (oracleOutput.value as { confidence?: unknown } | null)?.confidence;
+    const confidence =
+      typeof claimed === 'number' && Number.isFinite(claimed)
+        ? Math.min(1, Math.max(0, claimed))
+        : 0.5;
     return {
       faculty: spec.name,
       result: oracleOutput.value as T,
-      confidence: 0.8,
+      confidence,
       evidence: [
         {
           source: 'oracle',
           description: `Oracle ${spec.oracleOperation} result`,
-          strength: 0.8,
+          strength: confidence,
           oracleCallId: oracleOutput.meta.callId,
         },
       ],

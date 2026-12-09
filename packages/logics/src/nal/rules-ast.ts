@@ -6,7 +6,7 @@
  */
 
 import type { Stamp } from '@senars/kernel/stamp';
-import { type Term, TermOp, termInterner } from '@senars/terms/kernel-terms/intern';
+import { type Term, TermOp } from '@senars/terms/kernel-terms/intern';
 import type { TruthValue } from '@senars/kernel/types';
 import type { ConclusionAST, ConditionAST, Premise, RuleAST, StepResult, TermRef } from '../port';
 
@@ -444,26 +444,3 @@ export function verifyRuleTableAST(): {
   return { complete: missing.length === 0 && duplicates.length === 0, missing, duplicates };
 }
 
-/** NAL Logic implementation of the Logic port. */
-export const NAL_LOGIC = {
-  id: 'nal',
-  version: '1.0.0',
-  codec: {
-    encode: (term: NALTerm) => termInterner.format(term),
-    decode: (s: string) => termInterner.parse(s),
-  },
-  expect: (term: NALTerm) => {
-    // Expectation is computed from truth, not term alone
-    // This is a placeholder - actual expectation needs truth value
-    return 0.5;
-  },
-  conf: (term: NALTerm) => 0.9,
-  contradicts: (a: NALTerm, b: NALTerm) => {
-    // Check if one is negation of the other
-    if (a.op === TermOp.NEGATION && a.args[0] === b) return true;
-    if (b.op === TermOp.NEGATION && b.args[0] === a) return true;
-    return false;
-  },
-  policy: 'coexist' as const,
-  rules: NAL_RULES_AST,
-} as const;

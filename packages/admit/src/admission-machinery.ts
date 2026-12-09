@@ -410,9 +410,15 @@ export function createAdmissionMachinery(
 /** Default external runner (runs CI in shadow worktree). */
 export class DefaultExternalRunner implements ExternalRunner {
   private shadowManager: ShadowWorktreeManager;
+  private clock: Clock;
+  private history = new Map<
+    string,
+    { passed: boolean; reason: string; timestamp: TimestampMs }[]
+  >();
 
-  constructor(shadowManager: ShadowWorktreeManager) {
+  constructor(shadowManager: ShadowWorktreeManager, clock?: Clock) {
     this.shadowManager = shadowManager;
+    this.clock = clock ?? createDefaultClock();
   }
 
   async validate(
@@ -421,16 +427,21 @@ export class DefaultExternalRunner implements ExternalRunner {
     // Re-run tests in the worktree to validate
     const worktreePath = this.shadowManager.getWorktreePath(proposal.worktreeId);
     if (!worktreePath) {
-      return { passed: false, reason: 'Worktree not found', evidence: {} };
+      const result = { passed: false, reason: 'Worktree not found', evidence: {} };
+      this.record(proposal.id, result.passed, result.reason);
+      return result;
     }
 
     const testResult = await this.shadowManager.runTestsInWorktree(worktreePath);
+    const passed = testResult.success;
+    const reason = passed
+      ? 'All tests passed'
+      : `Tests failed: ${testResult.failed}/${testResult.total}`;
+    this.record(proposal.id, passed, reason);
 
     return {
-      passed: testResult.success,
-      reason: testResult.success
-        ? 'All tests passed'
-        : `Tests failed: ${testResult.failed}/${testResult.total}`,
+      passed,
+      reason,
       evidence: {
         testPassed: testResult.testPassed,
         typecheckPassed: testResult.typecheckPassed,
@@ -442,11 +453,16 @@ export class DefaultExternalRunner implements ExternalRunner {
     };
   }
 
+  private record(proposalId: string, passed: boolean, reason: string): void {
+    const entries = this.history.get(proposalId) ?? [];
+    entries.push({ passed, reason, timestamp: this.clock.now() });
+    this.history.set(proposalId, entries);
+  }
+
   async getHistory(
     proposalId: string
   ): Promise<{ passed: boolean; reason: string; timestamp: TimestampMs }[]> {
-    // In a real implementation, this would query a persistent log
-    return [];
+    return [...(this.history.get(proposalId) ?? [])];
   }
 }
 

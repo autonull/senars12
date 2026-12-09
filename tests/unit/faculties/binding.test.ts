@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FacultyEngine } from '@senars/faculties/engine';
-import {
-  degradeChain,
-  resolveBinding,
-  type FacultyManifest,
-} from '@senars/faculties/manifest';
+import { degradeChain, resolveBinding, type FacultyManifest } from '@senars/faculties/manifest';
 import { FacultyRegistry, type FacultySpec } from '@senars/faculties/specs';
 import { termFactory } from '@senars/terms/kernel-terms';
 import { OracleRegistry, type Oracle } from '@senars/oracles/oracle';
@@ -45,9 +41,9 @@ describe('resolveBinding', () => {
 
   it('refuses unbound capabilities loudly', () => {
     expect(() => resolveBinding('inference', [])).toThrow(/No faculty manifest provides/);
-    expect(() => resolveBinding('inference', [manifest({ id: 'x', provides: 'abduction' })])).toThrow(
-      /No faculty manifest provides/
-    );
+    expect(() =>
+      resolveBinding('inference', [manifest({ id: 'x', provides: 'abduction' })])
+    ).toThrow(/No faculty manifest provides/);
   });
 
   it('degradeChain follows degradeTo and stops at cycles', () => {
@@ -94,6 +90,17 @@ const failingOracle = (): Oracle => ({
 describe('FacultyEngine binding + degradation', () => {
   const term = termFactory.variable('a');
 
+  it('engine faculties refuse without a caller-supplied program (no fabricated script)', async () => {
+    const registry = new FacultyRegistry();
+    registry.register(spec('inference', async () => null));
+    const oracles = new OracleRegistry();
+    oracles.register(failingOracle());
+    const engine = new FacultyEngine({ registry, oracles, telemetry: false });
+    await expect(engine.invoke({ faculty: 'inference', primary: term })).rejects.toThrow(
+      /requires context\.metadata\.z3Script/
+    );
+  });
+
   it('degrades along degradeTo when the chosen faculty fallback yields nothing', async () => {
     const registry = new FacultyRegistry();
     registry.register(spec('inference', async () => null));
@@ -118,7 +125,11 @@ describe('FacultyEngine binding + degradation', () => {
       ],
     });
 
-    const output = await engine.invoke({ faculty: 'inference', primary: term });
+    const output = await engine.invoke({
+      faculty: 'inference',
+      primary: term,
+      context: { metadata: { z3Script: '(check-sat)' } },
+    });
     expect(output.result).toBe('degraded');
     expect(output.fallbackUsed).toBe(true);
     expect(output.oracleMeta?.manifestId).toBe('core:abduction');
@@ -145,7 +156,11 @@ describe('FacultyEngine binding + degradation', () => {
     oracles.register(failingOracle());
     const engine = new FacultyEngine({ registry, oracles, telemetry: false });
 
-    const output = await engine.invoke({ faculty: 'inference', primary: term });
+    const output = await engine.invoke({
+      faculty: 'inference',
+      primary: term,
+      context: { metadata: { z3Script: '(check-sat)' } },
+    });
     expect(output.result).toBe('symbolic');
     expect(output.oracleMeta?.manifestId).toBe('core:inference');
     expect(output.oracleMeta?.degradedFrom).toBeUndefined();
@@ -157,8 +172,12 @@ describe('FacultyEngine binding + degradation', () => {
     const oracles = new OracleRegistry();
     oracles.register(failingOracle());
     const engine = new FacultyEngine({ registry, oracles, telemetry: false, manifests: [] });
-    await expect(engine.invoke({ faculty: 'inference', primary: term })).rejects.toThrow(
-      /No faculty manifest provides/
-    );
+    await expect(
+      engine.invoke({
+        faculty: 'inference',
+        primary: term,
+        context: { metadata: { z3Script: '(check-sat)' } },
+      })
+    ).rejects.toThrow(/No faculty manifest provides/);
   });
 });

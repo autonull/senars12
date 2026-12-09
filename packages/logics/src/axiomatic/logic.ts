@@ -20,7 +20,6 @@ import type {
   ConclusionAST,
   ConditionAST,
   Logic,
-  LogicCodec,
   Premise,
   RuleAST,
   StepResult,
@@ -47,110 +46,6 @@ import { ModelFinder, type ModelResult } from './models';
 import { MUSExtractor } from './mus';
 import { type SLDConfig, SLDResolver, type SLDResult, type Substitution } from './sld';
 import { SymmetryDetector } from './symmetry';
-
-/** Axiomatic formula codec. */
-const AXIOMATIC_CODEC: LogicCodec<Formula> = {
-  encode: (f: Formula) => formulaToString(f),
-  decode: (s: string) => {
-    try {
-      return parseFormula(s);
-    } catch {
-      return null;
-    }
-  },
-};
-
-/** Axiomatic truth codec. */
-const AXIOMATIC_TRUTH_CODEC: LogicCodec<TruthValue> = {
-  encode: (t: TruthValue) => `${t.f},${t.c}`,
-  decode: (s: string) => {
-    const parts = s.split(',');
-    if (parts.length !== 2) return null;
-    const f = parseFloat(parts[0]!);
-    const c = parseFloat(parts[1]!);
-    if (isNaN(f) || isNaN(c)) return null;
-    return { f, c };
-  },
-};
-
-/** Convert formula to string. */
-function formulaToString(f: Formula): string {
-  if (isAtom(f)) {
-    const args = f.args.map((a) => termToString(a)).join(', ');
-    return `${f.predicate}(${args})${f.negated ? ' (negated)' : ''}`;
-  }
-  if ('quantifier' in f) {
-    return `${f.quantifier} ${f.variables.map((v) => v.name).join(', ')}. ${formulaToString(f.body)}`;
-  }
-  const left = formulaToString(f.left!);
-  const right = formulaToString(f.right!);
-  const conn = connectiveToString(f.connective);
-  return `(${left} ${conn} ${right})`;
-}
-
-/** Convert term to string. */
-function termToString(t: AxiomaticTerm): string {
-  if (t.op === TermOp.CONSTANT) return (t as ConstantTerm).value;
-  if (t.op === TermOp.VARIABLE) return `?${(t as VariableTerm).name}`;
-  const ct = t as CompoundTerm;
-  return `${ct.op}(${ct.args.map(termToString).join(', ')})`;
-}
-
-/** Convert connective to string. */
-function connectiveToString(c: Connective): string {
-  switch (c) {
-    case Connective.AND:
-      return 'AND';
-    case Connective.OR:
-      return 'OR';
-    case Connective.IMPLIES:
-      return '->';
-    case Connective.IFF:
-      return '<->';
-    case Connective.NOT:
-      return 'NOT';
-    case Connective.FORALL:
-      return 'FORALL';
-    case Connective.EXISTS:
-      return 'EXISTS';
-  }
-}
-
-/** Parse formula from string (simplified). */
-function parseFormula(s: string): Formula | null {
-  // Simplified parser - real implementation would be more robust
-  s = s.trim();
-  if (s.startsWith('(') && s.endsWith(')')) {
-    s = s.slice(1, -1);
-  }
-  // This is a placeholder - real implementation needed
-  return null;
-}
-
-/** Evaluate axiomatic expectation. */
-function axiomaticExpect(formula: Formula): number {
-  // Expectation based on formula structure
-  if (isAtom(formula)) return 0.5;
-  if ('connective' in formula && formula.connective === Connective.IMPLIES) return 0.7;
-  if ('connective' in formula && formula.connective === Connective.IFF) return 0.8;
-  return 0.5;
-}
-
-/** Evaluate axiomatic confidence. */
-function axiomaticConf(formula: Formula): number {
-  // Confidence based on formula complexity
-  let complexity = 0;
-  function countComplexity(f: Formula) {
-    complexity++;
-    if (!isAtom(f)) {
-      if ('left' in f && f.left) countComplexity(f.left);
-      if ('right' in f && f.right) countComplexity(f.right);
-      if ('body' in f && f.body) countComplexity(f.body);
-    }
-  }
-  countComplexity(formula);
-  return Math.max(0.1, 1 - complexity * 0.05);
-}
 
 /** Check if two axiomatic formulas contradict. */
 function axiomaticContradicts(a: Formula, b: Formula): boolean {
@@ -312,9 +207,6 @@ const AXIOMATIC_RULES_AST: readonly RuleAST<Formula>[] = [
 export const AXIOMATIC_LOGIC: Logic<Formula> = {
   id: 'axiomatic',
   version: '1.0.0',
-  codec: AXIOMATIC_CODEC,
-  expect: axiomaticExpect,
-  conf: axiomaticConf,
   contradicts: axiomaticContradicts,
   policy: 'report',
   rules: AXIOMATIC_RULES_AST,

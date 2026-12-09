@@ -82,32 +82,20 @@ export interface StepResult<T> {
   readonly truthFn: string;
 }
 
-/** Logic port interface. */
+/** Logic port interface. Expectation/confidence rank truths, not bare terms —
+ * their home is kernel `Truth` (`Truth.expectation`, truth components); term
+ * codecs live on the term interner. */
 export interface Logic<T> {
   /** Unique logic identifier. */
   readonly id: string;
   /** Logic version. */
   readonly version: string;
-  /** Codec for serialization. */
-  readonly codec: LogicCodec<T>;
-  /** Compute expectation (for ranking). */
-  readonly expect: (t: T) => number;
-  /** Compute confidence. */
-  readonly conf: (t: T) => number;
   /** Check if two terms contradict. */
   readonly contradicts: (a: T, b: T) => boolean;
   /** Coexistence policy for conflicting beliefs. */
   readonly policy: 'coexist' | 'report';
   /** All inference rules as formula-ASTs. */
   readonly rules: readonly RuleAST<T>[];
-}
-
-/** Codec for logic serialization/deserialization (string-based). */
-export interface LogicCodec<T> {
-  /** Serialize to string. */
-  readonly encode: (t: T) => string;
-  /** Deserialize from string. */
-  readonly decode: (s: string) => T | null;
 }
 
 /** Logic registry for managing multiple logics. */

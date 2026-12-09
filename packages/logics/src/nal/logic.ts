@@ -12,7 +12,6 @@ import type {
   ConclusionAST,
   ConditionAST,
   Logic,
-  LogicCodec,
   Premise,
   RuleAST,
   StepResult,
@@ -21,49 +20,9 @@ import type {
 import { NALInterpreter } from './interpreter';
 import { NAL_RULES_AST, type NALPremise, type NALStepResult, type NALTerm } from './rules-ast';
 
-/** NAL term codec. */
-const NAL_CODEC: LogicCodec<Term> = {
-  encode: (t: Term) => t.toString(),
-  decode: (s: string) => {
-    try {
-      return termInterner.parse(s);
-    } catch {
-      return null;
-    }
-  },
-};
-
-/** NAL truth codec. */
-const NAL_TRUTH_CODEC: LogicCodec<TruthValue> = {
-  encode: (t: TruthValue) => `${t.f},${t.c}`,
-  decode: (s: string) => {
-    const parts = s.split(',');
-    if (parts.length !== 2) return null;
-    const f = parseFloat(parts[0]!);
-    const c = parseFloat(parts[1]!);
-    if (isNaN(f) || isNaN(c)) return null;
-    return { f, c };
-  },
-};
-
 /** Create NAL premise from term and truth. */
 function createPremise(term: NALTerm, truth: TruthValue, stamp: Stamp, role?: string): NALPremise {
   return { term, truth, stamp, role };
-}
-
-/** Evaluate NAL expectation (frequency). */
-function nalExpect(term: NALTerm): number {
-  // Expectation is the frequency component of truth
-  // This is a simplified version; real implementation would use term structure
-  return 0.5;
-}
-
-/** Evaluate NAL confidence. */
-function nalConf(term: NALTerm): number {
-  // Confidence based on term type and complexity
-  if (term.op === TermOp.CONSTANT) return 0.5;
-  if (term.op === TermOp.VARIABLE) return 0.3;
-  return 0.7;
 }
 
 /** Check if two NAL terms contradict. */
@@ -78,9 +37,6 @@ function nalContradicts(a: NALTerm, b: NALTerm): boolean {
 export const NAL_LOGIC: Logic<Term> = {
   id: 'nal',
   version: '1.0.0',
-  codec: NAL_CODEC,
-  expect: nalExpect,
-  conf: nalConf,
   contradicts: nalContradicts,
   policy: 'coexist',
   rules: NAL_RULES_AST,
