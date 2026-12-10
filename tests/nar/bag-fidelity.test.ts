@@ -59,7 +59,7 @@ const sortedIds = (bag: Bag<TestItem>): string[] => bag.toArray().map((i) => i.i
 describe('Bag fidelity tests @load-sensitive', () => {
   describe('Distribution fidelity (TV-distance ≤ 0.02 @ 50k samples)', () => {
     it('samples match the priority distribution', () => {
-      const bag = makeBag();
+      const bag = seededBag(42);
       populate(bag, { a: 0.1, b: 0.3, c: 0.6 });
 
       const samples = 50000;
@@ -69,7 +69,7 @@ describe('Bag fidelity tests @load-sensitive', () => {
     });
 
     it('Chi-squared test for distribution fidelity', () => {
-      const bag = makeBag();
+      const bag = seededBag(42);
       const priorities = { a: 0.2, b: 0.3, c: 0.5 };
       populate(bag, priorities);
 

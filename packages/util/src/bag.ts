@@ -68,6 +68,7 @@ export class PriorityBag<T extends BagItem> implements Bag<T> {
   #sampleCacheVersion = 0;
   #prefixSums: number[] | null = null;
   #prefixSumItems: T[] | null = null;
+  #positiveCount = 0;
 
   // Incremental tracking for O(1) eviction
   #minPriorityEntry: InternalEntry<T> | null = null;
@@ -210,7 +211,8 @@ export class PriorityBag<T extends BagItem> implements Bag<T> {
     if (!entry) return false;
 
     entry._currentPriority = priority;
-    entry.priority = priority; // Also update the base priority
+    entry.priority = priority;
+    entry._item.priority = priority;
     this.#version++;
     this.#invalidateCache();
     this.#updateTracking(entry);
@@ -285,6 +287,8 @@ export class PriorityBag<T extends BagItem> implements Bag<T> {
       const ageSeconds = (now - entry._lastAccessedAt) / 1000;
       if (this.#decayRate > 0) {
         entry._currentPriority *= Math.exp(-this.#decayRate * ageSeconds);
+        entry.priority = entry._currentPriority;
+        entry._item.priority = entry._currentPriority;
       }
       if (this.#forgetRate > 0 && entry._currentPriority < this.#forgetRate) {
         // Mark for removal by setting priority very low
@@ -315,7 +319,7 @@ export class PriorityBag<T extends BagItem> implements Bag<T> {
   }
 
   sample(count: number): T[] {
-    if (count <= 0) return [];
+    if (!(count > 0)) return [];
     if (this.#items.size === 0) return [];
 
     // Build prefix sums for weighted sampling
@@ -330,8 +334,10 @@ export class PriorityBag<T extends BagItem> implements Bag<T> {
 
     const n = prefixItems.length;
     const totalWeight = prefixSums[n - 1] ?? 0;
+    if (totalWeight <= 0) return prefixItems.slice(0, count);
 
-    for (let i = 0; i < count && results.length < n; i++) {
+    const wanted = Math.min(count, this.#positiveCount);
+    while (results.length < wanted) {
       const target = this.#rng() * totalWeight;
       let idx = 0;
       // Binary search on prefix sums
@@ -413,6 +419,7 @@ export class PriorityBag<T extends BagItem> implements Bag<T> {
     this.#sampleCacheVersion = 0;
     this.#prefixSums = null;
     this.#prefixSumItems = null;
+    this.#positiveCount = 0;
   }
 
   #ensureSorted(): T[] {
@@ -430,10 +437,12 @@ export class PriorityBag<T extends BagItem> implements Bag<T> {
     this.#prefixSumItems = sorted;
     this.#prefixSums = new Array(sorted.length);
     let sum = 0;
+    this.#positiveCount = 0;
     for (let i = 0; i < sorted.length; i++) {
       const item = sorted[i];
       if (item) {
         sum += item.priority;
+        if (item.priority > 0) this.#positiveCount++;
         this.#prefixSums[i] = sum;
       }
     }

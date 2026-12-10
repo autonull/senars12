@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { mintCognitiveEvent } from '@senars/core/schemas';
+import { mintCognitiveEvent } from '@senars/schemas';
 import type { TestControl } from '../framework/utils/test-control';
 import { GENERATED_VISUAL_CELLS } from './generated-cells';
 

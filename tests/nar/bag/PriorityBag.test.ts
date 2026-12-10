@@ -56,6 +56,44 @@ describe('PriorityBag', () => {
     expect(afterDecay).toBeDefined();
   });
 
+  it('reflects updatePriority on the held item and in sample weights', () => {
+    const bag = new PriorityBag<{ id: string; priority: number }>({
+      capacity: 4,
+      rng: () => 0.99,
+    });
+    bag.add({ id: 'a', priority: 0.1 });
+    bag.add({ id: 'b', priority: 0.1 });
+    bag.updatePriority('a', 0.9);
+    expect(bag.get('a')?.priority).toBe(0.9);
+    expect(bag.sample(1)[0]?.id).toBe('b');
+  });
+
+  it('reflects decay on the held item', () => {
+    let now = 1000;
+    const bag = new PriorityBag<{ id: string; priority: number }>({
+      capacity: 4,
+      decayRate: 1,
+      clock: () => now,
+    });
+    bag.add({ id: 'a', priority: 1 });
+    now = 2000;
+    bag.decay();
+    expect(bag.get('a')?.priority).toBeCloseTo(Math.exp(-1));
+  });
+
+  it('sample(count) returns distinct items even when draws collide', () => {
+    const rolls = [0.1, 0.1, 0.5, 0.9];
+    let draw = 0;
+    const bag = new PriorityBag<{ id: string; priority: number }>({
+      capacity: 4,
+      rng: () => rolls[Math.min(draw++, rolls.length - 1)]!,
+    });
+    for (const id of ['a', 'b', 'c']) bag.add({ id, priority: 1 });
+    const sampled = bag.sample(3);
+    expect(sampled).toHaveLength(3);
+    expect(new Set(sampled.map((item) => item.id))).toEqual(new Set(['a', 'b', 'c']));
+  });
+
   it('should remove items by id', () => {
     const bag = new PriorityBag<{ id: string; priority: number }>({
       capacity: 10,

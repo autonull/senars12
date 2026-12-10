@@ -48,10 +48,8 @@ export function createCoverageConceptTools(deps: CoverageConceptDeps = {}): Tool
         if (deps.memory && lowCoverageFiles.length > 0) {
           try {
             // Dynamic imports keep NAR types out of the tool-adapter module graph.
-            // @ts-expect-error - dynamic import resolution
-            const { TermBuilder } = await import('../terms/index');
-            // @ts-expect-error - dynamic import resolution
-            const { Truth } = await import('../terms/impls/Truth');
+            const { TermBuilder } = await import('@senars/terms/index');
+            const { Truth } = await import('@senars/terms/impls/Truth');
             const { createGateRegistry } = await import('@senars/governance/gates');
             const admit = createGateRegistry().getPerceptionGate();
 

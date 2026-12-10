@@ -1,5 +1,5 @@
 import type { ChatMessage, CognitiveEvent, GraphNodeData } from '@senars/core';
-import { mintCognitiveEvent } from '@senars/core/schemas';
+import { mintCognitiveEvent } from '@senars/schemas';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { mettaBackend } from '../../src/client/core/metta-backend';
 import { narsBackend } from '../../src/client/core/nars-backend';

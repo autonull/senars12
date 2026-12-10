@@ -7,9 +7,10 @@ test.describe('Temporal Gate: timeline scrubber and revision history', () => {
 
     const initialCount = await testApi.getGraphNodeCount();
 
-    // Type a sentence to create a node with occurrenceTime
+    // Type a statement to create a node with occurrenceTime. Parseable
+    // Narsese is admitted without an LM; an NL sentence is not (LM: None here).
     const textarea = page.locator('senars-composer[placement="docked"] textarea');
-    await textarea.fill('the cat is black');
+    await textarea.fill('<zxcat --> black>.');
     const sendBtn = page.locator('senars-composer[placement="docked"] .send-btn');
     await sendBtn.click();
 
@@ -44,9 +45,9 @@ test.describe('Temporal Gate: timeline scrubber and revision history', () => {
 
     const initialCount = await testApi.getGraphNodeCount();
 
-    // Create a node first
+    // Create a node first (parseable Narsese admitted without an LM, as above)
     const textarea = page.locator('senars-composer[placement="docked"] textarea');
-    await textarea.fill('the dog is brown');
+    await textarea.fill('<zxdog --> brown>.');
     const sendBtn = page.locator('senars-composer[placement="docked"] .send-btn');
     await sendBtn.click();
     await expect.poll(() => testApi.getGraphNodeCount()).toBeGreaterThan(initialCount);
