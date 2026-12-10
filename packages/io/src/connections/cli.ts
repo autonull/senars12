@@ -71,14 +71,26 @@ export class CLIConnection extends BaseConnection {
         },
       });
 
+      // Piped-at-once input (scripts/spawned tests) can deliver lines
+      // before this handler attaches: readline buffers them and replays
+      // on attach, but input arriving with EOF in the same tick can be
+      // lost at 'close'. Count what this handler actually sees; the
+      // close handler reports the gap loudly instead of dropping input
+      // silently (U4b iii).
+      let sawLine = false;
       this.rl.on('line', async (line) => {
+        sawLine = true;
         const trimmed = line.trim();
         if (!trimmed) {
           this.rl?.prompt();
           return;
         }
 
-        if (trimmed.startsWith('.')) {
+
+        // Dot commands (`.help`) and slash commands (`/exit`, `/quit`)
+        // both route to the command queue; everything else is chat.
+        // `/exit` previously fell through to chat and never quit (U4b i).
+        if (trimmed.startsWith('.') || trimmed.startsWith('/')) {
           const rest = trimmed.slice(1);
           this.cmdQueue.push(async () => {
             await this.tryCommand(rest);
@@ -95,6 +107,13 @@ export class CLIConnection extends BaseConnection {
         // Drain queued commands before reporting disconnect: piped input
         // (EOF right behind the last line) must not drop still-queued
         // commands when an async handler outlives the final newline.
+        // Input that never reached 'line' (pre-attach EOF) is reported,
+        // not silently dropped (U4b iii).
+        if (!sawLine && !process.stdin.isTTY) {
+          this.logger.warn(
+            'CLI closed with no input lines received — piped input written before the REPL attached may have been lost; the bot is interactive-first (type after the banner)'
+          );
+        }
         void this.waitForQueueIdle().then(() => this.setState('disconnected'));
       });
 

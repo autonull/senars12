@@ -477,14 +477,13 @@ export class DefaultHumanApproval implements HumanApproval {
   }
 
   async request(proposal: AdmissionProposal): Promise<{ approved: boolean; feedback?: string }> {
-    // In a real implementation, this would notify a human and wait
-    // For now, return a simulated response
+    // No human has responded yet: pending is not approval. The only path
+    // to an affirmative decision is an explicit recordApproval() call.
     const approval = this.approvals.get(proposal.id);
     if (approval) {
       return { approved: approval.approved, feedback: approval.feedback };
     }
 
-    // Simulate pending approval
     return { approved: false, feedback: 'Awaiting human review' };
   }
 

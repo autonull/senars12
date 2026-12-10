@@ -206,6 +206,19 @@ export class GovernanceResolver {
     return this.adaptations;
   }
 
+  /**
+   * Ledger probe (TODO16 A7): is this adaptation id real? True for any
+   * recorded adaptation (including compensating restore records) and
+   * for ids on the current derivation chain. This is the resolver
+   * composition roots inject into capability registration.
+   */
+  hasAdaptation(adaptationId: string): boolean {
+    return (
+      this.adaptations.some((a) => a.adaptationId === adaptationId) ||
+      this.derivationChain.includes(adaptationId)
+    );
+  }
+
   /** Restore to a previous adaptation (undo). */
   restore(adaptationId: string): AdaptationRecord | null {
     const idx = this.adaptations.findIndex((a) => a.adaptationId === adaptationId);

@@ -11,6 +11,9 @@
  * (`pnpm consumer:matrix`) is the verifier for the staged tarballs.
  *
  * Usage: pnpm publish:build [--package <name>]  (one package, for iteration)
+ * Single-instance (TODO16 A5): `.publish-stage/publish-build.lock` refuses
+ * a concurrent run fast, naming the live pid; a killed run's stale lock
+ * and per-package scratch are taken over/cleaned by the next run.
  */
 import { spawnSync } from 'node:child_process';
 import {
@@ -27,6 +30,14 @@ import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { PUBLISHABLE_PACKAGES } from './lib/publishable.ts';
 import { tsconfigPaths } from './lib/aliases.ts';
 import { ROOT } from './lib/core/root.ts';
+import {
+  PUBLISH_AUTHOR,
+  PUBLISH_KEYWORDS,
+  PUBLISH_LICENSE,
+  PUBLISH_REPOSITORY_URL,
+  publishDescription,
+  publishReadme,
+} from './lib/publish-metadata.ts';
 
 const posix = (p: string): string => p.split(sep).join('/');
 const only = process.argv.includes('--package')
@@ -102,6 +113,42 @@ const stageRoot = join(ROOT, '.publish-stage');
 const tarballDir = join(stageRoot, 'tarballs');
 mkdirSync(tarballDir, { recursive: true });
 
+// Single-instance lock (TODO16 A5): a timed-out build's orphan once raced
+// a second run on `.publish-stage`. A live holder refuses fast naming its
+// pid; a dead holder's lock is stale (kill -9 leaves it) and is taken over.
+const lockPath = join(stageRoot, 'publish-build.lock');
+const readLock = (): { pid: number; startedAt: string } | undefined => {
+  try {
+    const parsed = JSON.parse(readFileSync(lockPath, 'utf8')) as { pid?: unknown; startedAt?: unknown };
+    return typeof parsed.pid === 'number'
+      ? { pid: parsed.pid, startedAt: String(parsed.startedAt ?? '?') }
+      : undefined;
+  } catch {
+    return undefined;
+  }
+};
+const lockHolderAlive = (pid: number): boolean => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === 'EPERM';
+  }
+};
+const existingLock = readLock();
+if (existingLock && existingLock.pid !== process.pid && lockHolderAlive(existingLock.pid)) {
+  console.error(
+    `publish:build refused — another build is running (pid ${existingLock.pid}, started ${existingLock.startedAt}); wait for it or stop it`
+  );
+  process.exit(1);
+}
+if (existingLock) console.log(`publish:build — taking over stale lock from pid ${existingLock.pid}`);
+writeFileSync(lockPath, JSON.stringify({ pid: process.pid, startedAt: new Date().toISOString() }));
+const releaseLock = (): void => {
+  if (readLock()?.pid === process.pid) rmSync(lockPath, { force: true });
+};
+process.on('exit', releaseLock);
+
 for (const pkg of PUBLISHABLE_PACKAGES) {
   if (only && pkg.name !== only) continue;
   const pkgDir = join(ROOT, pkg.dir);
@@ -114,11 +161,25 @@ for (const pkg of PUBLISHABLE_PACKAGES) {
     ...((manifest.dependencies as Record<string, string>) ?? {}),
     ...((manifest.peerDependencies as Record<string, string>) ?? {}),
   };
+  // Metadata from the single publish declaration (TODO16 A6/U8): staged
+  // tarballs carry description/license/repository/author/keywords even
+  // though workspace manifests stay bare.
+  const description = publishDescription(
+    pkg.name,
+    pkg.dir,
+    ROOT,
+    typeof manifest.description === 'string' ? manifest.description : undefined
+  );
   const stagedManifest: Record<string, unknown> = {
     name: manifest.name,
     version: manifest.version ?? '0.1.0',
-    ...(manifest.description ? { description: manifest.description } : {}),
-    ...(manifest.license ? { license: manifest.license } : {}),
+    description,
+    license: typeof manifest.license === 'string' ? manifest.license : PUBLISH_LICENSE,
+    author: manifest.author ?? PUBLISH_AUTHOR,
+    repository: { type: 'git', url: PUBLISH_REPOSITORY_URL, directory: pkg.dir },
+    homepage: PUBLISH_REPOSITORY_URL.replace(/\.git$/, ''),
+    bugs: { url: `${PUBLISH_REPOSITORY_URL.replace(/\.git$/, '')}/issues` },
+    keywords: [...PUBLISH_KEYWORDS],
     type: 'module',
     files: ['dist'],
     dependencies: Object.fromEntries(Object.entries(deps).map(([k, v]) => [k, stagedDep(v)])),
@@ -176,6 +237,11 @@ for (const pkg of PUBLISHABLE_PACKAGES) {
         v.map((target) => relPrefix + target.slice(2)),
       ])
     );
+    // Start clean even if a killed earlier run left scratch behind,
+    // and always clean up on the way out (continue paths included).
+    rmSync(publishTsconfig, { force: true });
+    rmSync(join(pkgDir, 'dist-emit'), { recursive: true, force: true });
+    try {
     writeFileSync(
       publishTsconfig,
       JSON.stringify({
@@ -202,7 +268,6 @@ for (const pkg of PUBLISHABLE_PACKAGES) {
       cwd: pkgDir,
       encoding: 'utf8',
     });
-    rmSync(publishTsconfig, { force: true });
     const emitRoot = join(pkgDir, 'dist-emit', pkg.dir, 'src');
     const ownErrors = (tsc.stdout + tsc.stderr)
       .split('\n')
@@ -231,7 +296,17 @@ for (const pkg of PUBLISHABLE_PACKAGES) {
     rmSync(distDir, { recursive: true, force: true });
     mkdirSync(distDir, { recursive: true });
     cpSync(emitRoot, distDir, { recursive: true });
-    rmSync(join(pkgDir, 'dist-emit'), { recursive: true, force: true });
+    } finally {
+      rmSync(publishTsconfig, { force: true });
+      rmSync(join(pkgDir, 'dist-emit'), { recursive: true, force: true });
+    }
+    // Package-root data assets read relative to the package root at
+    // runtime (e.g. @senars/observe's programs.json) ship at the staged
+    // package root, mirroring the source layout.
+    for (const asset of walk(pkgDir, ['.json'])) {
+      const rel = relative(pkgDir, asset);
+      if (rel === 'programs.json') cpSync(asset, join(stageDir, rel));
+    }
     // JSON assets and CJS companions (e.g. peggy-generated.cjs) travel
     // with the modules that import them.
     for (const asset of walk(srcDir, ['.json', '.cjs'])) {
@@ -273,7 +348,26 @@ for (const pkg of PUBLISHABLE_PACKAGES) {
   if (pkg.name === '@senars/bin') stagedManifest.bin = { senars: './dist/senars.js' };
   if (pkg.name === 'senars') stagedManifest.bin = { senars: './dist/bin/senars.js' };
 
-  if (existsSync(join(pkgDir, 'README.md'))) cpSync(join(pkgDir, 'README.md'), join(stageDir, 'README.md'));
+  if (existsSync(join(pkgDir, 'README.md'))) {
+    cpSync(join(pkgDir, 'README.md'), join(stageDir, 'README.md'));
+  } else {
+    writeFileSync(
+      join(stageDir, 'README.md'),
+      publishReadme({
+        name: pkg.name,
+        dir: pkg.dir,
+        description,
+        exports: Object.keys((stagedManifest.exports as Record<string, unknown>) ?? {}),
+      })
+    );
+  }
+  if (existsSync(join(ROOT, 'LICENSE'))) cpSync(join(ROOT, 'LICENSE'), join(stageDir, 'LICENSE'));
+  stagedManifest.files = [
+    ...(stagedManifest.files as string[]),
+    'README.md',
+    'LICENSE',
+    ...(existsSync(join(stageDir, 'programs.json')) ? ['programs.json'] : []),
+  ];
   writeFileSync(join(stageDir, 'package.json'), JSON.stringify(stagedManifest, null, 2) + '\n');
 
   const pack = spawnSync('npm', ['pack', '--silent', '--pack-destination', tarballDir], {

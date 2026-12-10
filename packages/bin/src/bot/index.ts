@@ -14,6 +14,7 @@ import { AuthManager } from '@senars/io';
 import { type Flags, parseFlags } from '@senars/util/cli';
 import { ensureDir } from '@senars/util/fs';
 import { createLogger } from '@senars/util/logger';
+import { probeLMAvailability } from '../lib/diagnostics';
 import { runDoctor } from '../lib/doctor-report';
 import { readAuthConfig } from '../lib/env-config';
 import { runEntrypointIfMain } from '../lib/fatal-error';
@@ -92,10 +93,20 @@ async function runNonInteractive(flags: Flags): Promise<boolean> {
 async function main(): Promise<void> {
   if (await runNonInteractive(parseFlags())) return;
 
+  // Fail fast with guidance instead of stalling silently while LM
+  // probing runs during wiring (U4b ii): if the configured provider
+  // cannot answer, say so before the long build, in the U2 wording.
+  const { resolveLMSettings } = await import('@senars/lm');
+  if (!(await probeLMAvailability(resolveLMSettings()))) {
+    console.warn(
+      'Warning: no LM is available for the configured provider. Set LM_API_KEY or LM_ENDPOINT, set LM_LLAMACPP_MODEL, or run `pnpm fetch:model` (.models/*.gguf is auto-discovered). Chat will still start; generation-dependent replies may fail until a model is reachable.'
+    );
+  }
+
   await ensureDir('.cache/sessions').catch(() => undefined);
   const wired = await createAgentFromEnv();
   const { agent, sessionManager, profile } = wired;
-  const { resolveLMConfig, resolveLMSettings } = await import('@senars/lm');
+  const { resolveLMConfig } = await import('@senars/lm');
   const lmConfig = resolveLMConfig();
   const settings = resolveLMSettings();
   const { nar, lmService, episodicMemory } = wired;

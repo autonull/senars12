@@ -465,6 +465,15 @@ export function createStandardOracleRegistry(
   registerGbnfOracles(registry, lmService?.hasModel() ? (lmService as any) : undefined, undefined, pinStore);
   registerLearnedHeadOracles(registry, pinStore);
 
+  // Tau-Prolog is a portable WASM engine with no LM/native dependency, and
+  // the inference faculty's only operation — the standard registry is the
+  // FacultyEngine default, so it registers here or inference can never run
+  // (TODO16 A3). z3/clingo stay in createEngineOracleRegistry: no faculty
+  // spec binds them today.
+  const tauProlog = createTauPrologOracle({});
+  if (pinStore) tauProlog.setPinStore(pinStore);
+  registry.register(tauProlog);
+
   return registry;
 }
 

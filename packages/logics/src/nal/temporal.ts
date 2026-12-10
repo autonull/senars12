@@ -286,8 +286,10 @@ export function createTemporalTerm(op: TemporalOp, ...args: Term[]): Term {
 }
 
 function createRetrospection(antecedent: Term, consequent: Term): Term {
-  // Using a compound term with custom operator
-  return termInterner.compound(TermOp.PREDICTION, antecedent, consequent); // Placeholder
+  // TermOp has no retrospection kind: PREDICTION(antecedent, consequent)
+  // is the encoding, distinguished by the TemporalOp construction path
+  // (the retrospection inference rule swaps its sequential premises).
+  return termInterner.compound(TermOp.PREDICTION, antecedent, consequent);
 }
 
 export function isTemporal(term: Term): boolean {

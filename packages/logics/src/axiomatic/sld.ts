@@ -365,10 +365,8 @@ export function createSLDResolver(clauses: Clause[], config?: Partial<SLDConfig>
   return new SLDResolver(clauses, config);
 }
 
-/** Parse a simple rule string into a clause. */
+/** Parse a simple rule string ("p(X) :- q(X), r(X).") into a clause. */
 export function parseRule(rule: string): Clause | null {
-  // Simple parser for rules like "p(X) :- q(X), r(X)."
-  // This is a placeholder - real implementation would be more robust
   const match = /^(\w+)\(([^)]*)\)\s*:-\s*([^.]+)\./.exec(rule.trim());
   if (!match) return null;
 

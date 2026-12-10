@@ -65,21 +65,37 @@ export interface CapabilityOntologyEntry {
   readonly execute: (args: Record<string, unknown>) => unknown | Promise<unknown>;
 }
 
+/**
+ * Ledger probe for derivationChain adaptation ids (TODO16 A7): injected
+ * by composition roots from the governance ledger
+ * (`GovernanceResolver.hasAdaptation`). Capability never imports
+ * governance; it only asks "is this adaptation real?".
+ */
+export type AdaptationIdResolver = (adaptationId: string) => boolean;
+
 export interface CapabilityOntologyOptions {
   allowedMutations?: string[];
   sandbox?: <T>(fn: () => Promise<T>) => Promise<T>;
+  /**
+   * Seeded from the governance adaptation ledger. Fail-closed: with no
+   * resolver, any non-empty derivationChain is refused — ids are never
+   * admitted on free-form say-so.
+   */
+  adaptationResolver?: AdaptationIdResolver;
 }
 
 export class CapabilityOntology {
   private readonly space: CapabilitySpace;
   private readonly entries = new Map<string, CapabilityOntologyEntry>();
   private readonly typeIndex = new Map<CapabilityType, Set<string>>();
+  private readonly adaptationResolver?: AdaptationIdResolver;
 
   constructor(options: CapabilityOntologyOptions = {}) {
     this.space = new CapabilitySpace({
       allowedMutations: options.allowedMutations,
       sandbox: options.sandbox,
     });
+    this.adaptationResolver = options.adaptationResolver;
   }
 
   /** Register a capability in the ontology. */
@@ -98,14 +114,26 @@ export class CapabilityOntology {
       }
     }
 
-    // Validate provenance chain integrity (no orphan adaptations)
+    // Validate provenance chain integrity (no orphan adaptations): every
+    // id must resolve is against the governance ledger via the injected
+    // resolver — fail-closed when none is configured (TODO16 A7).
     if (entry.provenance.derivationChain) {
       for (const adaptationId of entry.provenance.derivationChain) {
-        // In a full implementation, this would check against a governance ledger
-        // For now, we accept any non-empty string as a valid adaptation reference
         if (!adaptationId || typeof adaptationId !== 'string') {
           throw new SenarsError(
             `Invalid adaptationId in derivationChain for capability '${entry.id}'`,
+            'VALIDATION_ERROR'
+          );
+        }
+        if (!this.adaptationResolver) {
+          throw new SenarsError(
+            `derivationChain for capability '${entry.id}' cannot be validated: no adaptation resolver configured (seed one from the governance ledger)`,
+            'VALIDATION_ERROR'
+          );
+        }
+        if (!this.adaptationResolver(adaptationId)) {
+          throw new SenarsError(
+            `Unknown adaptationId '${adaptationId}' in derivationChain for capability '${entry.id}'`,
             'VALIDATION_ERROR'
           );
         }

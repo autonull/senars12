@@ -28,6 +28,7 @@ import { createLMGenerateObjectOracle, type LMOracleService } from '@senars/orac
 import type { OracleOutput } from '@senars/oracles/oracle';
 import type { OraclePinStore } from '@senars/oracles/pins';
 import type { Term } from '@senars/terms/kernel-terms';
+import { TermOp, findSubterms } from '@senars/terms/kernel-terms/intern';
 import { mapToRecord } from '@senars/util/collections';
 import { errMsg } from '@senars/util/error';
 import { createLogger } from '@senars/util/logger';
@@ -906,17 +907,40 @@ Provide scores 0-1 for each criterion.
   }
 
   /** Check if proposal aligns with goal. */
-  private alignsWith(proposal: Term | Task | string, goal: Task): boolean {
-    const propStr = proposal.toString();
-    const goalStr = goal.term.toString();
-    return propStr.includes(goalStr) || goalStr.includes(propStr);
+  /**
+   * Term-level relation (TODO16 A10): true iff `small` is `big` itself
+   * or a subterm of it. Interned terms make equality exact; the legacy
+   * string-inclusion heuristic credited substring accidents ("cat"
+   * inside "catalog") — measured and removed (cascade-supports.test).
+   */
+  private termContains(big: Term, small: Term): boolean {
+    // Kernel terms are interned: identity (equivalently, hash) is equality.
+    // (`termsEqual` in impls/accessors speaks the other Term dialect —
+    // kind/symbol — and must not be used here.)
+    if (big === small || big.hash === small.hash) return true;
+    if (big.op === TermOp.CONSTANT || big.op === TermOp.VARIABLE) return false;
+    // Strict subterms only: findSubterms also visits `big` itself, which
+    // the equality check above already settled.
+    return findSubterms(big, (t) => t.hash === small.hash && t !== big).length > 0;
   }
 
-  /** Check if belief supports proposal. */
+  /** Proposal term when it is one; Task unwraps to its term, strings parse-or-null. */
+  private proposalTerm(proposal: Term | Task | string): Term | undefined {
+    if (typeof proposal === 'string') return undefined;
+    return 'term' in proposal ? (proposal as Task).term : (proposal as Term);
+  }
+
+  private alignsWith(proposal: Term | Task | string, goal: Task): boolean {
+    const propTerm = this.proposalTerm(proposal);
+    if (!propTerm) return false;
+    return this.termContains(propTerm, goal.term) || this.termContains(goal.term, propTerm);
+  }
+
+  /** Check if belief supports proposal (term-level, TODO16 A10). */
   private supports(proposal: Term | Task | string, belief: Task): boolean {
-    const propStr = proposal.toString();
-    const beliefStr = belief.term.toString();
-    return propStr.includes(beliefStr) || beliefStr.includes(propStr);
+    const propTerm = this.proposalTerm(proposal);
+    if (!propTerm) return false;
+    return this.termContains(propTerm, belief.term) || this.termContains(belief.term, propTerm);
   }
 
   /** Record judgment outcome for calibration. */

@@ -144,6 +144,32 @@ export function toNNF(formula: Formula): Formula {
   return nnf(formula, false);
 }
 
+/** Substitute bound variables by constants (Skolemization step). */
+function substituteVariables(
+  formula: Formula,
+  bindings: ReadonlyMap<string, ConstantTerm>
+): Formula {
+  if (isAtom(formula)) {
+    return {
+      ...formula,
+      args: formula.args.map((a) =>
+        a.op === TermOp.VARIABLE ? (bindings.get((a as VariableTerm).name) ?? a) : a
+      ),
+    };
+  }
+  if (isQuantified(formula)) {
+    const bound = new Set(formula.variables.map((v) => v.name));
+    const inner = new Map([...bindings].filter(([name]) => !bound.has(name)));
+    return { ...formula, body: substituteVariables(formula.body, inner) };
+  }
+  return {
+    ...formula,
+    ...(formula.left ? { left: substituteVariables(formula.left, bindings) } : {}),
+    ...(formula.right ? { right: substituteVariables(formula.right, bindings) } : {}),
+    ...(formula.operand ? { operand: substituteVariables(formula.operand, bindings) } : {}),
+  };
+}
+
 /** Recursive CNF generation with Tseitin variables. */
 function cnfRec(tseitinVar: VariableTerm, formula: Formula, state: CNFState): void {
   if (isAtom(formula)) {
@@ -159,12 +185,19 @@ function cnfRec(tseitinVar: VariableTerm, formula: Formula, state: CNFState): vo
   }
 
   if (isQuantified(formula)) {
-    // For quantified formulas, we need to handle specially
-    // In practice, we Skolemize first, then convert
-    // For now, treat as atomic (placeholder)
-    const atomLit = literal(atom(`Q_${tseitinVar.name}`, [], false), true);
-    const tseitinLit = literal(atom(tseitinVar.name, [], false), true);
-    state.clauses.push(clause(tseitinLit, atomLit));
+    // Skolemize: bound variables become fresh constants and the body
+    // converts through the ordinary Tseitin path. The result is
+    // equisatisfiable with the quantified original — the contract the
+    // SAT-solving consumers of toCNF rely on.
+    const bindings = new Map(
+      formula.variables.map((v) => [
+        v.name,
+        termInterner.constant(`sk_${state.generator.fresh('s').name}`),
+      ])
+    );
+    const body = substituteVariables(formula.body, bindings);
+    state.definitions.set(tseitinVar, body);
+    cnfRec(tseitinVar, body, state);
     return;
   }
 

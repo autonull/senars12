@@ -35,6 +35,27 @@ describe('normalizeNarsese — canonical input is parse-preserving and idempoten
     });
   }
 
+  // TODO16 A8: unparenthesized compound subjects in statement position
+  // parse to the canonical parenthesized term; the corpus above stays
+  // byte-unchanged (normalize output for canonical input is identity
+  // on the forms it already emitted).
+  it('parses the compound-subject deviant to the canonical term', () => {
+    const deviant = termOf('<a & b --> c>');
+    const canonical = termOf('<(a & b) --> c>');
+    expect(termsEqual(deviant, canonical)).toBe(true);
+    expect(deviant.toString()).toBe(canonical.toString());
+  });
+
+  it('keeps the bare conjunction statement a conjunction', () => {
+    expect(termsEqual(termOf('<a & b>'), termOf('(a & b)'))).toBe(true);
+  });
+
+  it('normalizes the deviant parse-preservingly and idempotently', () => {
+    const n = normalizeNarsese('<a & b --> c>');
+    expect(termsEqual(termOf(n), termOf('<(a & b) --> c>'))).toBe(true);
+    expect(normalizeNarsese(n)).toBe(n);
+  });
+
   it('does not flatten relation subjects into atoms', () => {
     expect(normalizeNarsese('<(*, harm, self) --> good>')).not.toContain('_harm');
     expect(termOf(normalizeNarsese('<(*, harm, self) --> good>')).toString()).toBe(

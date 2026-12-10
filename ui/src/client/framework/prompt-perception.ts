@@ -279,10 +279,10 @@ function splitSentences(text: string): string[] {
     .filter((s) => s.length > 0);
 }
 
-/** Convert natural language to Narsese (placeholder for System-1 LM call). */
+/** Convert natural language to Narsese by pattern heuristics (no LM call). */
 function naturalLanguageToNarsese(sentence: string): string {
-  // This would call the LM in reality
-  // For now, simple heuristic conversion
+  // Pattern heuristic only: questions, goals and "X is a Y" shapes below;
+  // anything else falls through to a bare atom.
   const lower = sentence.toLowerCase().trim();
   const trimmed = sentence.trim();
 

@@ -290,8 +290,10 @@ export class GeneratedMCPServer {
   private registerGeneratedTools(): void {
     for (const schema of this.genome.getAll()) {
       if (schema.mcpTool) {
-        // The actual tool would be loaded from generated files
-        // For now, register a placeholder that validates against schema
+        // No implementation is loaded for genome-declared tools: the
+        // handler validates arguments and records a log reference, then
+        // reports that nothing was executed — it never claims success
+        // for work that did not happen.
         this.registerTool({
           name: schema.mcpTool.name,
           description: schema.mcpTool.description,
@@ -305,7 +307,8 @@ export class GeneratedMCPServer {
               };
             }
 
-            // Store as log reference
+            // Store as log reference for audit, then refuse honestly:
+            // arguments validated, but no tool implementation exists here.
             const logRef = `${this.config.logRefPrefix}:${schema.id}:${Date.now()}`;
             this.logReferences.set(logRef, result.data);
 
@@ -313,9 +316,10 @@ export class GeneratedMCPServer {
               content: [
                 {
                   type: 'text',
-                  text: JSON.stringify({ success: true, logRef, data: result.data }),
+                  text: `Tool '${schema.mcpTool?.name}' was validated and logged (${logRef}) but not executed: no implementation is loaded for this generated tool.`,
                 },
               ],
+              isError: true,
             };
           },
         });

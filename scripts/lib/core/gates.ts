@@ -34,6 +34,7 @@ export const GATES: readonly Gate[] = [
   // tests are the default verify lane; the `tests` GATE_GROUP remains for
   // the manual `pnpm gate:tests` command.)
   script('gate:capability', 'gate', true), // capability:gate (preservation)
+  script('honesty:scan', 'gate', true), // shipped-src fabrication-marker census (TODO16 A2)
   // Phase 3: individual gate jobs
   script('gate:obligations-battery'),
   script('gate:totality-liveness'),
@@ -214,6 +215,9 @@ export const TEST_TIERS: readonly TestTier[] = [
   { name: 'observe', command: vitestRun('--config', 'vitest.observe.config.ts') },
   { name: 'suites', command: vitestRun('--config', 'vitest.suites.config.ts') },
   { name: 'mcp', command: pnpmRun('mcptest') },
+  // Clean-env tarball journey + manifest-enumerated smokes (TODO16 U5/U6):
+  // full-lane evidence — needs staged tarballs and a plain-node runtime.
+  { name: 'user-journey', command: pnpmRun('user:journey'), full: true, exclusive: true },
   { name: 'bench:system-one', command: pnpmRun('bench:system-one'), bench: true, exclusive: true },
   {
     name: 'arcade',

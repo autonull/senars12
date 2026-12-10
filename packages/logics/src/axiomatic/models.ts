@@ -342,51 +342,62 @@ export class ModelFinder {
 
   /** Check if a model satisfies a formula. */
   static checkModel(model: Model, formula: Formula): boolean {
-    function evalFormula(f: Formula): boolean {
+    // Interpretation tuples are arrays in a Set: key them by value, not
+    // reference — `Set.has(freshArray)` can never hit.
+    const interpKeys = new Map<string, Set<string>>();
+    for (const [predicate, tuples] of model.interpretation) {
+      interpKeys.set(predicate, new Set([...tuples].map((t) => JSON.stringify(t))));
+    }
+
+    function evalFormula(f: Formula, env: Map<string, string>): boolean {
       if (isAtom(f)) {
-        const predInterp = model.interpretation.get(f.predicate);
+        const predInterp = interpKeys.get(f.predicate);
         if (!predInterp) return false;
         const tuple = f.args.map((a) =>
-          a.op === TermOp.CONSTANT ? (a as ConstantTerm).value : '?'
+          a.op === TermOp.CONSTANT
+            ? (a as ConstantTerm).value
+            : a.op === TermOp.VARIABLE
+              ? (env.get((a as VariableTerm).name) ?? '?')
+              : '?'
         );
-        return predInterp.has(tuple);
+        return predInterp.has(JSON.stringify(tuple));
       }
 
       if ('quantifier' in f) {
         const qf = f as { quantifier: string; variables: VariableTerm[]; body: Formula };
-        if (qf.quantifier === '∀') {
-          // For simplicity, check all domain elements
-          for (const d of model.domain) {
-            // Would need proper variable substitution
-            // Placeholder: return true
-          }
-          return true;
-        } else {
-          // ∃
-          return true; // Placeholder
-        }
+        const bindFrom = (index: number, acc: Map<string, string>): boolean => {
+          const variable = qf.variables[index];
+          if (!variable) return evalFormula(qf.body, acc);
+          const results = model.domain.map((d) => {
+            const next = new Map(acc);
+            next.set(variable.name, d.value);
+            return bindFrom(index + 1, next);
+          });
+          return qf.quantifier === '∀' ? results.every(Boolean) : results.some(Boolean);
+        };
+        return bindFrom(0, env);
       }
 
       if ('connective' in f) {
         const cf = f as { connective: string; left?: Formula; right?: Formula; operand?: Formula };
         switch (cf.connective) {
           case '&':
-            return evalFormula(cf.left!) && evalFormula(cf.right!);
+            return evalFormula(cf.left!, env) && evalFormula(cf.right!, env);
           case '|':
-            return evalFormula(cf.left!) || evalFormula(cf.right!);
+            return evalFormula(cf.left!, env) || evalFormula(cf.right!, env);
           case '~':
-            return !evalFormula(cf.operand!);
+            return !evalFormula(cf.operand!, env);
           case '==>':
-            return !evalFormula(cf.left!) || evalFormula(cf.right!);
+            return !evalFormula(cf.left!, env) || evalFormula(cf.right!, env);
           case '<=>':
-            return evalFormula(cf.left!) === evalFormula(cf.right!);
+            return evalFormula(cf.left!, env) === evalFormula(cf.right!, env);
         }
       }
 
       return false;
     }
 
-    return evalFormula(formula);
+    return evalFormula(formula, new Map());
   }
 }
 

@@ -17,7 +17,7 @@
  */
 export type BodyPatch = (
   body: Record<string, unknown>,
-  input: RequestInfo | URL
+  input: string | URL | Request
 ) => boolean | void | Promise<boolean | void>;
 
 /**

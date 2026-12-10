@@ -77,13 +77,11 @@ export class TauPrologOracle extends PinnedOracle<TauPrologInput, TauPrologResul
     const [program, query, options] = input.args;
     const timeoutMs = options?.timeoutMs ?? this.defaultTimeoutMs;
     const maxSolutions = options?.maxSolutions ?? this.defaultMaxSolutions;
-    const includeStats = options?.stats ?? false;
 
-    // Dynamically import tau-prolog to avoid requiring it as a dependency
-    let pl: any;
-    try {
-      pl = await import('tau-prolog');
-    } catch {
+    // Dynamically import tau-prolog to avoid requiring it as a dependency.
+    // It is CJS: the session factory lives on the default export.
+    const pl: any = ((await import('tau-prolog').catch(() => null)) as any)?.default;
+    if (!pl?.create) {
       throw new SenarsError(
         'tau-prolog not installed. Install with: pnpm add tau-prolog',
         'OPERATION_ERROR',
@@ -93,137 +91,95 @@ export class TauPrologOracle extends PinnedOracle<TauPrologInput, TauPrologResul
 
     const startTs = Date.now();
     const session = pl.create(1000); // 1000ms limit per query
+    const solutions: TauPrologSolution[] = [];
 
-    return new Promise((resolve, reject) => {
-      const timeout = setTimeout(() => {
-        reject(
-          new SenarsError(`Tau Prolog query timeout after ${timeoutMs}ms`, 'TIMEOUT', {
-            timeoutMs,
-            elapsedMs: Date.now() - startTs,
-          })
-        );
-      }, timeoutMs);
-
-      session.consult(program, {
-        success: () => {
-          session.query(query, {
-            success: (goal: any) => {
-              const solution: TauPrologSolution = {
-                bindings: {},
-                number: this.stats.successfulCalls + 1,
-              };
-
-              // Extract variable bindings
-              for (const [key, value] of goal.substitution.links) {
-                solution.bindings[key.id] = this.termToJS(value);
+    // tau-prolog 0.3.4 callback API: consult defaults to file loading, so
+    // inline programs must opt out with `file: false`; answers arrive one
+    // per session.answer() call until fail/limit.
+    const run = (async (): Promise<void> => {
+      await new Promise<void>((resolveRun, rejectRun) =>
+        session.consult(program, {
+          file: false,
+          success: () => resolveRun(),
+          error: (err: any) => rejectRun(new Error(err?.message ?? String(err))),
+        })
+      );
+      const goal = query.trim().endsWith('.') ? query.trim() : `${query.trim()}.`;
+      await new Promise<void>((resolveRun, rejectRun) =>
+        session.query(goal, {
+          success: () => resolveRun(),
+          error: (err: any) => rejectRun(new Error(err?.message ?? String(err))),
+        })
+      );
+      await new Promise<void>((resolveRun) => {
+        const next = (): void =>
+          session.answer({
+            success: (answer: any) => {
+              const bindings: Record<string, unknown> = {};
+              for (const [key, value] of Object.entries(answer.links ?? {})) {
+                bindings[key] = this.termToJS(value);
               }
-
-              // Check if we have enough solutions
-              if (this.stats.successfulCalls >= maxSolutions) {
-                clearTimeout(timeout);
-                resolve({
-                  success: true,
-                  solutions: [solution],
-                  durationMs: Date.now() - startTs,
-                });
-                return;
-              }
-
-              // Continue for more solutions
-              session.answer(goal, {
-                success: (nextGoal: any) => {
-                  const nextSolution: TauPrologSolution = {
-                    bindings: {},
-                    number: this.stats.successfulCalls + 2,
-                  };
-                  for (const [key, value] of nextGoal.substitution.links) {
-                    nextSolution.bindings[key.id] = this.termToJS(value);
-                  }
-                  // This is simplified - in practice you'd loop
-                },
-                error: (err: any) => {
-                  clearTimeout(timeout);
-                  resolve({
-                    success: true,
-                    solutions: [solution],
-                    durationMs: Date.now() - startTs,
-                  });
-                },
-                fail: () => {
-                  clearTimeout(timeout);
-                  resolve({
-                    success: true,
-                    solutions: [solution],
-                    durationMs: Date.now() - startTs,
-                  });
-                },
-                limit: () => {
-                  clearTimeout(timeout);
-                  resolve({
-                    success: true,
-                    solutions: [solution],
-                    durationMs: Date.now() - startTs,
-                  });
-                },
-              });
+              solutions.push({ bindings, number: solutions.length + 1 });
+              if (solutions.length >= maxSolutions) resolveRun();
+              else next();
             },
-            error: (err: any) => {
-              clearTimeout(timeout);
-              resolve({
-                success: false,
-                solutions: [],
-                error: err?.message ?? String(err),
-                durationMs: Date.now() - startTs,
-              });
-            },
-            fail: () => {
-              clearTimeout(timeout);
-              resolve({
-                success: false,
-                solutions: [],
-                error: 'Query failed',
-                durationMs: Date.now() - startTs,
-              });
-            },
-            limit: () => {
-              clearTimeout(timeout);
-              resolve({
-                success: false,
-                solutions: [],
-                error: 'Query limit exceeded',
-                durationMs: Date.now() - startTs,
-              });
-            },
+            fail: () => resolveRun(),
+            error: () => resolveRun(),
+            limit: () => resolveRun(),
           });
-        },
-        error: (err: any) => {
-          clearTimeout(timeout);
-          resolve({
-            success: false,
-            solutions: [],
-            error: err?.message ?? String(err),
-            durationMs: Date.now() - startTs,
-          });
-        },
+        next();
       });
+    })();
+
+    let timer: NodeJS.Timeout | undefined;
+    const timedOut = new Promise<never>((_, rejectRun) => {
+      timer = setTimeout(
+        () =>
+          rejectRun(
+            new SenarsError(`Tau Prolog query timeout after ${timeoutMs}ms`, 'TIMEOUT', {
+              timeoutMs,
+              elapsedMs: Date.now() - startTs,
+            })
+          ),
+        timeoutMs
+      );
     });
+
+    try {
+      await Promise.race([run, timedOut]);
+      return {
+        success: solutions.length > 0,
+        solutions,
+        ...(solutions.length === 0 ? { error: 'Query failed: no solutions' } : {}),
+        durationMs: Date.now() - startTs,
+      };
+    } catch (error) {
+      if (error instanceof SenarsError && error.code === 'TIMEOUT') throw error;
+      return {
+        success: false,
+        solutions,
+        error: error instanceof Error ? error.message : String(error),
+        durationMs: Date.now() - startTs,
+      };
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
   }
 
   private termToJS(term: any): unknown {
-    if (term instanceof term.constructor.Term) {
-      if (term.constructor.name === 'Var') {
-        return { type: 'var', name: term.id };
-      } else if (term.constructor.name === 'Num') {
-        return term.value;
-      } else if (term.constructor.name === 'Term') {
-        return {
-          type: 'compound',
-          name: term.id,
-          args: term.args.map((arg: any) => this.termToJS(arg)),
-        };
-      }
+    const kind = term?.constructor?.name;
+    if (kind === 'Var') return { type: 'var', name: term.id };
+    if (kind === 'Num') return term.value;
+    if (kind === 'Term') {
+      // A 0-arity Term is a prolog atom, not a compound application.
+      if (!term.args || term.args.length === 0) return term.id;
+      return {
+        type: 'compound',
+        name: term.id,
+        args: term.args.map((arg: any) => this.termToJS(arg)),
+      };
     }
-    return term;
+    return term?.id ?? term;
   }
 
   protected override budgetFallback(error: string): TauPrologResult {

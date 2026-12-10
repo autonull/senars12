@@ -249,8 +249,11 @@ export const DIMACS_CODEC: NalCodec = {
   },
 
   decode(input) {
-    // DIMACS doesn't natively encode truth values or NAL terms
-    // This is a placeholder for compatibility
+    // DIMACS carries only CNF clauses (plus a truth comment on encode);
+    // the original NAL term cannot be reconstructed, so this codec is
+    // encode-only: decode reports null — undecodable — rather than
+    // inventing a belief the clauses do not determine.
+    void input;
     return null;
   },
 

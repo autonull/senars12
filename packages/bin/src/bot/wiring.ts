@@ -90,7 +90,8 @@ export async function buildRuntimeState(wired: AgentFromEnvResult): Promise<{
   const sourceReputation = new SourceReputation({ path: DEFAULT_REPUTATION_PATH });
   nar.setSourceReputation(sourceReputation);
 
-  // Conversation game (attached later, but we need a placeholder for enrich)
+  // Conversation game attaches after this state is built; enrich built
+  // here against null is rebuilt by attachGameAndRebuild once attached.
   const conversationGame: AttachedGame | null = null;
   const enrich = buildEnrich(wired, conversationGame, trace);
 
@@ -249,13 +250,36 @@ export function setupCLIConnection(
 
   cli.onStateChange((state) => {
     if (state === 'disconnected') {
-      sessionManager
-        .snapshot()
-        .then(() => sessionManager.close())
-        .then(() => rt.wired.agent.stop())
-        .then(() => rt.cm.shutdownAll())
-        .then(() => process.exit(0))
-        .catch(() => process.exit(1));
+      // Bounded shutdown (U4b i): every step is raced against a timeout
+      // and the process always exits — lingering timers/connections in
+      // one subsystem must not strand the user at a dead prompt needing
+      // Ctrl-D. The losing step's promise is still observed (no unhandled
+      // rejection) but never waited on.
+      const step = async (label: string, run: () => Promise<unknown>): Promise<void> => {
+        let timer: NodeJS.Timeout | undefined;
+        try {
+          await Promise.race([
+            run(),
+            new Promise<never>((_, rejectStep) => {
+              timer = setTimeout(
+                () => rejectStep(new Error(`${label} timed out after 5s`)),
+                5000
+              );
+            }),
+          ]);
+        } catch (error) {
+          logger.warn(`Bot shutdown step '${label}' failed: ${(error as Error).message}`);
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+      };
+      void (async () => {
+        await step('session snapshot', () => sessionManager.snapshot());
+        await step('session close', () => sessionManager.close());
+        await step('agent stop', () => rt.wired.agent.stop());
+        await step('connections shutdown', () => rt.cm.shutdownAll());
+        process.exit(0);
+      })();
     }
   });
 

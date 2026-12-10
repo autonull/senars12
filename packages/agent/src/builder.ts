@@ -339,7 +339,10 @@ export class NARBuilder extends BaseBuilder<WiredNAR, BuilderStepRecord> {
     let capabilityOntology: import('@senars/capability/ontology').CapabilityOntology | undefined;
     if (this.capabilityOntologyEnabled) {
       const { createCapabilityOntology } = await import('@senars/capability/ontology');
-      capabilityOntology = createCapabilityOntology();
+      // Derivation ids resolve against this NAR's governance ledger (A7).
+      capabilityOntology = createCapabilityOntology({
+        adaptationResolver: (id) => nar.getGovernanceResolver().hasAdaptation(id),
+      });
       // Register all tools from NAR's ToolManager
       const tools = nar.listTools();
       for (const tool of tools) {

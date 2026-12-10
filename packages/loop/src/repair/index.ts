@@ -15,6 +15,7 @@ import {
 import type { FacultyContext, FacultyInput, FacultyOutput } from '@senars/faculties/specs';
 import type { Clock } from '@senars/kernel/env';
 import type { Term } from '@senars/terms/kernel-terms';
+import { termInterner } from '@senars/terms/kernel-terms/intern';
 import type { Truth } from '@senars/kernel/truth';
 import type { Task, TimestampMs } from '@senars/kernel/types';
 import { createLogger } from '@senars/util/logger';
@@ -373,12 +374,26 @@ export class RepairLoop {
     anomaly: Anomaly,
     timestamp: number
   ): Promise<RepairResult> {
-    // Use faculty engine to verify premises: verified only on real,
-    // non-fallback conclusions — an empty/fallback result is not verification.
+    // Verify the conclusion against the premises through the inference
+    // faculty: real kernel terms only (seeded params win, else the
+    // context beliefs), and verified only on real, non-fallback
+    // conclusions — an empty/fallback result is not verification.
     try {
+      const premises = premiseTerms(action, context, anomaly);
+      const conclusion = conclusionTerm(action, premises);
+      if (!conclusion || premises.length === 0) {
+        return {
+          action,
+          success: false,
+          outcome: 'Premise verification failed: no premises or conclusion to verify',
+          newAnomalies: [],
+          timestamp,
+        };
+      }
       const result = await facultyEngine.invoke({
         faculty: 'inference',
-        primary: (anomaly.suggestedRepairs[0] ?? { op: 'atom', name: 'true' }) as unknown as Term,
+        primary: conclusion,
+        secondary: premises.length === 1 ? premises[0] : termInterner.conjunction(...premises),
         context: { metadata: { inferenceType: 'deduction' } } as FacultyContext,
       } as FacultyInput);
       const conclusions = (result.result as { conclusions?: unknown[] } | undefined)?.conclusions;
@@ -388,16 +403,18 @@ export class RepairLoop {
         action,
         success: verified,
         outcome: verified
-          ? 'Premises verified'
-          : 'Premise verification failed: no conclusions (fallback or empty inference result)',
+          ? `Premises verified (${conclusions!.length} conclusion(s) derived)`
+          : result.fallbackUsed
+            ? 'Premise verification failed: inference faculty refused or fell back (no derivation produced)'
+            : 'Premise verification failed: conclusion is not derivable from the premises',
         newAnomalies: [],
         timestamp,
       };
-    } catch {
+    } catch (error) {
       return {
         action,
         success: false,
-        outcome: 'Premise verification failed',
+        outcome: `Premise verification failed: ${errMsg(error)}`,
         newAnomalies: [],
         timestamp,
       };
@@ -412,7 +429,7 @@ export class RepairLoop {
     try {
       const result = await facultyEngine.invoke({
         faculty: 'retrieve.rerank',
-        primary: { op: 'atom', name: String(action.params.query) } as unknown as Term,
+        primary: termInterner.constant(String(action.params.query ?? '')),
         context: { maxResults: 5 } as FacultyContext,
       } as FacultyInput);
       return {
@@ -452,6 +469,35 @@ export class RepairLoop {
     return order[actual] >= order[required];
   }
 }
+
+/** Structural kernel-term check for action params (no casts on faith). */
+const isTermLike = (value: unknown): value is Term =>
+  !!value &&
+  typeof value === 'object' &&
+  typeof (value as Term).op === 'string' &&
+  typeof (value as Term).hash === 'number';
+
+/** Premise terms: seeded action params win, else the context beliefs. */
+const premiseTerms = (
+  action: RepairAction,
+  context: RepairContext,
+  anomaly: Anomaly
+): Term[] => {
+  const seeded = action.params.premises;
+  if (Array.isArray(seeded)) {
+    const terms = seeded.filter(isTermLike);
+    if (terms.length > 0) return terms;
+  }
+  const beliefs = context.beliefs.length > 0 ? context.beliefs : anomaly.context.beliefs;
+  return beliefs.map((task) => task.term).filter(isTermLike);
+};
+
+/** Conclusion term: seeded params win, else the first premise is re-derived. */
+const conclusionTerm = (action: RepairAction, premises: Term[]): Term | undefined => {
+  if (isTermLike(action.params.conclusion)) return action.params.conclusion;
+  if (isTermLike(action.params.goal)) return action.params.goal;
+  return premises[0];
+};
 
 /** Create a RepairLoop instance. */
 export function createRepairLoop(config: RepairLoopConfig): RepairLoop {

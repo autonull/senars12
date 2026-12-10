@@ -170,8 +170,9 @@ export class LMOracle extends PinnedOracle<LMInput, LMOutput> {
   private extractTokens(
     value: string | object | AsyncIterable<string>
   ): { prompt: number; completion: number; total: number } | undefined {
-    // Token extraction would require access to usage from the AI SDK
-    // This is a placeholder - actual implementation would track usage
+    // The AI SDK surfaces above do not report usage counts here, so no
+    // token accounting is claimed — undefined, never invented numbers.
+    void value;
     return undefined;
   }
 

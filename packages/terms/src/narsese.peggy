@@ -137,14 +137,37 @@ Statement
   / ParenthesizedStatement
 
 AngleBracketStatement
-  = "<" _ subject:Term _ op:InfixOperator _? _ predicate:Term _ ">" {
+  = "<" _ subject:CompoundSubject _ op:InfixOperator _? _ predicate:Term _ ">" {
+      return options.termFactory.create(operatorKind(op.trim()), [subject, predicate]);
+    }
+  / "<" _ subject:Term _ op:InfixOperator _? _ predicate:Term _ ">" {
       return options.termFactory.create(operatorKind(op.trim()), [subject, predicate]);
     }
 
 ParenthesizedStatement
-  = "(" _ subject:Term _ op:InfixOperator _? _ predicate:Term _ ")" {
+  = "(" _ subject:CompoundSubject _ op:InfixOperator _? _ predicate:Term _ ")" {
       return options.termFactory.create(operatorKind(op.trim()), [subject, predicate]);
     }
+  / "(" _ subject:Term _ op:InfixOperator _? _ predicate:Term _ ")" {
+      return options.termFactory.create(operatorKind(op.trim()), [subject, predicate]);
+    }
+
+// Unparenthesized compound subject (TODO16 A8): `<a & b --> c>` reads as
+// `<(a & b) --> c>`. Left-associative fold over `&`/`|` (and legacy
+// spellings); the fold only commits when an infix operator follows, so
+// plain `<a & b>` still parses as the conjunction statement itself.
+CompoundSubject
+  = head:Term _ body:(_ op:CompoundOperator _ term:Term { return { op, term }; })+ {
+      return body.reduce(
+        (subject, { op, term }) =>
+          options.termFactory.create(operatorKind(op.trim()), [subject, term]),
+        head
+      );
+    }
+
+// "&" must not eat the "&|" parallel or "&/" sequence operators: the
+// lookahead keeps those infix readings intact (`(a&/b)` is a sequence).
+CompoundOperator = "&&" / "||" / "&" ![|/] { return "&"; } / "|" { return "|"; }
 
 // The two rules are the same token list read at two syntactic positions: after
 // a compound's opening paren, and between two terms. Trailing `,` is the

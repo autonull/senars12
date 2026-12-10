@@ -607,6 +607,7 @@ export class AppraisalMetricsCollector {
   private contractViolations = 0;
   private contractChecks = 0;
   private beliefsStart = 0;
+  private beliefsCurrent = 0;
   private goalsAchieved = 0;
   private goalsTotal = 0;
   private contradictions = 0;
@@ -618,7 +619,8 @@ export class AppraisalMetricsCollector {
   /** Start a new iteration. */
   startIteration(beliefsCount: number): void {
     this.iteration++;
-    this.beliefsStart = beliefsCount;
+    if (this.iteration === 1) this.beliefsStart = beliefsCount;
+    this.beliefsCurrent = beliefsCount;
     this.uniqueTasks.clear();
   }
 
@@ -682,7 +684,7 @@ export class AppraisalMetricsCollector {
       contractViolationRate:
         this.contractChecks > 0 ? this.contractViolations / this.contractChecks : 0,
       beliefGrowthRate:
-        this.iteration > 1 ? (this.beliefsStart - this.beliefsStart) / this.iteration : 0, // Placeholder
+        this.iteration > 1 ? (this.beliefsCurrent - this.beliefsStart) / this.iteration : 0,
       goalAchievementRate: this.goalsTotal > 0 ? this.goalsAchieved / this.goalsTotal : 0,
       contradictionRate: this.totalTasks > 0 ? this.contradictions / this.totalTasks : 0,
       uniqueTasksRatio: this.totalTasks > 0 ? this.uniqueTasks.size / this.totalTasks : 0,
@@ -700,6 +702,7 @@ export class AppraisalMetricsCollector {
     this.contractViolations = 0;
     this.contractChecks = 0;
     this.beliefsStart = 0;
+    this.beliefsCurrent = 0;
     this.goalsAchieved = 0;
     this.goalsTotal = 0;
     this.contradictions = 0;

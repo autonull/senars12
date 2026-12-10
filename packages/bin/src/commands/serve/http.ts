@@ -14,6 +14,8 @@ import type { CommandModule } from '../../lib/cli';
 import type { CommonFlags, HelpSection } from '../../lib/cli-utils';
 import { runCLI, standardSections } from '../../lib/cli-utils';
 import { runEntrypoint } from '../../lib/fatal-error';
+import { resolveLMSettings } from '@senars/lm';
+import { probeLMAvailability } from '../../lib/diagnostics';
 import { createAgentFromEnv } from '../../lib/lifecycle';
 
 const logger = createLogger({ scope: 'serve:http' });
@@ -39,6 +41,16 @@ export async function main(_flags: CommonFlags): Promise<void> {
   const argv = parseFlags();
   const port = argv.num('--port', 8767);
   const host = argv.str('--host');
+
+  // Honest serving (U7): an agent profile without a reachable LM still
+  // serves HTTP/UI, but chat/generation legs will fail — warn U2-style
+  // up front instead of half-serving silently.
+  const profile = argv.str('--profile', '');
+  if (profile === 'agent' && !(await probeLMAvailability(resolveLMSettings()))) {
+    console.warn(
+      'Warning: profile "agent" requires LM but none is available. Set LM_API_KEY or LM_ENDPOINT, set LM_LLAMACPP_MODEL, or run `pnpm fetch:model` (.models/*.gguf is auto-discovered). The HTTP/UI server will start; generation-dependent features will fail until a model is reachable.'
+    );
+  }
 
   const { agent, sessionManager } = await createAgentFromEnv();
   await sessionManager.restore();

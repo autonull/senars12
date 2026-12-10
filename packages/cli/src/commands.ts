@@ -106,6 +106,9 @@ export function buildCommands(
   return [
     cmd('help', 'Show help', () => REPL_HELP),
     cmd('quit', 'Exit the REPL', () => QUIT_SENTINEL),
+    // `/exit` is the documented spelling (bot --help, U4b): it must reach
+    // the quit path, not fall through to the chat handler.
+    cmd('exit', 'Exit the REPL', () => QUIT_SENTINEL),
     cmd('stats', 'Show NAR and LM statistics', () => formatCombinedStats(nar, lmService)),
     cmd('beliefs', 'Show current beliefs', () => formatBeliefs(nar)),
     cmd('concepts', 'Show active concepts', () => formatConcepts(nar)),

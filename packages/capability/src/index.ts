@@ -1,5 +1,6 @@
 export {
   CapabilityOntology,
+  type AdaptationIdResolver,
   type CapabilityOntologyEntry,
   type CapabilitySchema,
   type CapabilityType,

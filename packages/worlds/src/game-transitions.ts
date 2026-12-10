@@ -337,6 +337,9 @@ function rpsTransition(
   const props = entity.properties as GameEntityProps;
   props.set('perception', perception);
   props.set('gameState', gameState);
+  props.set('rpsRounds', ((props.get('rpsRounds') as number) ?? 0) + 1);
+  if (outcome.reward > 0)
+    props.set('rpsWins', ((props.get('rpsWins') as number) ?? 0) + 1);
 
   return {
     ...state,
@@ -345,7 +348,7 @@ function rpsTransition(
   };
 }
 
-/** RPS reward (winrate: +1 win, 0 draw, -1 loss). */
+/** RPS reward: winrate over rounds played (accumulated in the transition). */
 function rpsReward(
   state: HabitatState,
   action: HabitatAction,
@@ -354,9 +357,8 @@ function rpsReward(
 ): number {
   const entity = nextState.entities.get(config.id)!;
   const props = entity.properties as GameEntityProps;
-  const gameState = props.get('gameState') as RPSState;
-  // The reward is already computed in step()
-  return 0; // placeholder - actual reward comes from game step
+  const rounds = (props.get('rpsRounds') as number) ?? 0;
+  return rounds > 0 ? flooredRatio((props.get('rpsWins') as number) ?? 0, rounds) : 0;
 }
 
 /** Snake transition. */

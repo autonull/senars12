@@ -341,6 +341,7 @@ graph TD
   bin_commands_serve --> config
   bin_commands_serve --> dialogue
   bin_commands_serve --> io
+  bin_commands_serve --> lm
   bin_commands_serve --> util
   bin_commands_systemone --> bin_lib
   bin_commands_systemone --> cli
@@ -516,6 +517,7 @@ graph TD
   faculties --> lm
   faculties --> oracles
   faculties --> terms
+  faculties --> terms_kernel-terms
   faculties --> util
   faculties_judgment --> config
   faculties_judgment --> errors
@@ -523,6 +525,7 @@ graph TD
   faculties_judgment --> lm_system-one
   faculties_judgment --> oracles
   faculties_judgment --> terms
+  faculties_judgment --> terms_kernel-terms
   faculties_judgment --> util
   feedback --> types
   feedback --> util
@@ -754,6 +757,7 @@ graph TD
   loop_repair --> faculties_judgment
   loop_repair --> kernel
   loop_repair --> terms
+  loop_repair --> terms_kernel-terms
   loop_repair --> util
   memory --> bag
   memory --> codec

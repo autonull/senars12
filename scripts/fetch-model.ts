@@ -74,6 +74,9 @@ for (const { uri, fileName } of targets) {
     console.error(
       `fetch failed for ${uri}: ${error instanceof Error ? error.message : String(error)}`
     );
+    console.error(
+      'Remedy: check network access to huggingface.co and retry `pnpm fetch:model` — a partial download is re-verified (`verify: true`) and resumed by filename, so re-running is safe. Offline alternative: download the .gguf manually into `.models/` (auto-discovered) or set LM_LLAMACPP_MODEL=<path>.'
+    );
   }
 }
 

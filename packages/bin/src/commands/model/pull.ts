@@ -64,7 +64,12 @@ export const sections = createCommandModule(
               result = { success: false, model, provider: 'ollama', error: err };
             }
           } catch (e) {
-            result = { success: false, model, provider: 'ollama', error: String(e) };
+            result = {
+              success: false,
+              model,
+              provider: 'ollama',
+              error: `${String(e)} — is ollama running? Start it (https://ollama.com) or use the embedded path: set LM_LLAMACPP_MODEL or run \`pnpm fetch:model\``,
+            };
           }
         } else {
           result = { success: false, model, provider, error: `Unknown provider: ${provider}` };

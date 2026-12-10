@@ -7,8 +7,8 @@ export function verifyBudgetConservation(records: DerivationRecord[]): LawResult
   let counterexample: unknown;
 
   for (const record of records) {
-    // Check that total steps don't exceed a reasonable budget
-    // This is a placeholder - actual budget tracking would be in the meta field
+    // Total steps must not exceed the budget: the record's meta budget
+    // when declared, else the default derivation budget below.
     const totalSteps = record.steps.length;
     const maxBudget = (record.meta?.budget as number) ?? 1000;
     if (totalSteps > maxBudget) {

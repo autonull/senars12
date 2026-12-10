@@ -48,10 +48,14 @@ export const sections = createCommandModule(
               const data = await response.json();
               output.providers.ollama = data.models?.map((m: { name: string }) => m.name) ?? [];
             } else {
-              output.providers.ollama = { error: 'unreachable' };
+              output.providers.ollama = {
+                error: 'unreachable — is ollama running? Start it (https://ollama.com)',
+              };
             }
           } catch {
-            output.providers.ollama = { error: 'unreachable' };
+            output.providers.ollama = {
+              error: 'unreachable — is ollama running? Start it (https://ollama.com)',
+            };
           }
         }
 

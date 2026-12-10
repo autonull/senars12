@@ -10,7 +10,7 @@ export const coreCommands: CommandDefinition[] = [
     description: 'Show help information',
     usage: '/help [command]',
     execute: async () => {
-      return 'Commands:\n  (term). add belief\n  (term)? ask question\n  /run [n] run inference steps\n  /stats show statistics\n  /clear clear memory\n  /quit exit';
+      return 'Commands:\n  (term). add belief\n  (term)? ask question\n  /run [n] run inference steps\n  /stats show statistics\n  /clear clear memory\n  /quit exit\n  /exit exit';
     },
   },
   {
@@ -52,7 +52,7 @@ export const coreCommands: CommandDefinition[] = [
   },
   {
     name: '/quit',
-    aliases: ['.quit'],
+    aliases: ['.quit', '/exit', '.exit'],
     description: 'Exit the CLI / disconnect',
     usage: '/quit',
     execute: async () => {

@@ -362,4 +362,44 @@ describe('E3 — CapabilityOntology provenance and registration', () => {
     ontology.registerBuiltin('metta', 's1', 'skill', schema, () => 1);
     expect(ontology.getSpace().names()).toContain('metta:s1');
   });
+
+  // TODO16 A7: derivationChain ids validate against the governance ledger.
+  it('refuses unknown derivationChain ids, admits ledger ids', () => {
+    const ledger = new GovernanceResolver();
+    const { adaptationId } = ledger.resolve(
+      {
+        proposalId: uuidv4(),
+        kind: 'knob-tune',
+        riskTier: 'low',
+        payload: { knob: 'maxDerivationsPerStep', value: 50 },
+        rewardDomain: 'self-patch-score',
+      },
+      'observe-only'
+    );
+    const ontology = createCapabilityOntology({
+      adaptationResolver: (id) => ledger.hasAdaptation(id),
+    });
+    const learned = (id: string, chain: readonly string[]) =>
+      ontology.registerLearned(id, 'skill', id, schema, () => 1, 1, [], 'low', chain, undefined, undefined);
+
+    expect(() => learned('skill:unknown', ['no-such-adaptation'])).toThrow(/Unknown adaptationId/);
+    learned('skill:known', [adaptationId]);
+    expect(ontology.has('skill:known')).toBe(true);
+  });
+
+  it('fails closed: a derivationChain without a resolver is refused', () => {
+    const ontology = createCapabilityOntology();
+    expect(() =>
+      ontology.registerLearned(
+        'skill:orphan', 'skill', 'skill:orphan', schema, () => 1, 1, [], 'low',
+        ['anything'], undefined, undefined
+      )
+    ).toThrow(/cannot be validated/);
+    // Empty chain (no provenance claim) stays admissible.
+    ontology.registerLearned(
+      'skill:plain', 'skill', 'skill:plain', schema, () => 1, 1, [], 'low',
+      [], undefined, undefined
+    );
+    expect(ontology.has('skill:plain')).toBe(true);
+  });
 });
