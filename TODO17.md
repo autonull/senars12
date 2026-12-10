@@ -1,7 +1,7 @@
 # TODO17.md — Cleanup, Dogfood, Clarify (v2: One Declaration, One Session Substrate, Proved By Use)
 
 **Source**: `TODO16.md` sessions 1–15 (complete except P10, DEFERRED by owner s14) + session-14/15 freshness evidence
-**Status**: DRAFT v3 — not yet started. Owner-gated items (publish, soaks) remain deferred until owner directs.
+**Status**: DRAFT v4 — not yet started. Owner-gated items (publish, soaks) remain deferred until owner directs.
 **Policy** (inherited, unchanged): **no legacy, no backwards compatibility, no shims, no grandfathering**. Breaking changes land directly; replaced implementations are deleted in the same phase. **Every capability survives or grows** (§2 binding — implementations are replaced/repurposed, never silently dropped).
 **Thesis**: TODO16 proved the system against its own executable spec on this machine. TODO17 removes the last parallel copies that proof still carries — scenario definitions ×3 (observe programs, journey legs, spawned CLI tests), session evidence ×3 formats (observe bundles, soak/self-hosting receipts, hand-typed journal prose), census knowledge that lives only in session memory — by collapsing each to **one declaration with generated consumers** and turning the one-off censuses into permanent gates. It then replaces self-certification with **use**: real bot/agent sessions dogfooded through the existing `@senars/observe` substrate, recorded as bundles, replayed, drift-checked — where every failure found becomes a spawned test, a fix, or a deleted advertisement. Cleanup is census-driven; expansion is dogfood-evidence-driven. Nothing lands on intuition. **Usability is the acceptance criterion, architecture is only the means**: a unification that generates no new user-visible truth (a task completed, an error understood, a first run that succeeds) is deferred, however elegant — P3 sessions are never blocked waiting for §1 perfection.
 
@@ -18,7 +18,7 @@
 3. `pnpm verify:full` only pre-commit for infra/publish/dogfood-harness changes, or on explicit request.
 4. Every cleanup batch: census first (evidence), deletion/migration second, `pnpm verify` exit 0 before the next batch. Never big-bang.
 5. Every dogfood failure: spawned reproduction (observe bundle replay counts) → failing test → fix, in that order. Unit-green alone never closes a dogfood finding (TODO16 P13 lesson).
-6. **Use before perfection**: P3 session set 1 runs on the current substrate as soon as its programs exist (P2 minimal slice) — full scenario migration (P2 journey/spawned convergence) and P6 ratchets follow evidence from real sessions, never precede them indefinitely.
+6. **Use before perfection (execution order overrides phase numbers)**: P0 (light) → P2-minimal-slice → P3 set 1 → P3 sets 2–3 interleaved with P1 batches → P4 → P5 → P6 (incl. P2-migration completion) → P7. Full scenario migration, proof-ref gate machinery, and integrity ratchet rows are Tier-3 hardening: they follow evidence from real sessions, never precede it (§4 header).
 
 **Owner-gated, do not start without owner direction**: P10 npm publish + version bump (DEFERRED s14), soak ladder beyond 1h (EXCLUDED s11), Docker image (ADR 0009 trigger = registry proof).
 
@@ -54,6 +54,8 @@ Dogfood substrate already in-tree (no new harness to invent):
 
 TODO16's architecture (§1.1–1.10) stands unchanged. TODO17 applies its own rule — one declaration, generated consumers — to the three places the TODO16 completion layer did not reach: **scenarios, session evidence, and census knowledge**.
 
+**Priority tiers** (applied to every mechanism below; tiers sequence the work, they do not lower the §5 bar): **Tier 1 — critical path**: minimal validators/programs, one recorded bot session, help-only first-run evidence, sampled capability execution by hand. **Tier 2 — opportunistic convergence**: migrate a journey leg / spawned test / census area *when a fix touches it*; permanent gates (`refs:scan`, retired-spec markers) land with the first batch that needs them. **Tier 3 — hardening**: bulk scenario migration + reconciliation check, generated journal headers, capability proof-ref gate machinery, integrity ratchet rows, full zero-ref sweep. Everything in Tier 3 is retained — it is sequenced after the evidence that shapes it.
+
 ### 1.1 One session-scenario declaration (extends TODO16 §1.1)
 
 `ScenarioSpec` (`@senars/tools` adapters: `inject[]` + `success_criteria` + validators) is already the one vocabulary for "run this surface under these inputs, judge by these criteria." Today it has exactly one consumer (observe runner over in-process NAR), while two other scenario lists are hand-maintained in parallel: journey legs hardcoded in `scripts/user-journey.ts` (bot banner/chat/`/exit`, serve boot, smokes) and spawned assertions scattered through `tests/cli/*`. That is the §1.1 defect class again.
@@ -62,10 +64,10 @@ TODO17 extends the declaration once and generates all three consumers:
 
 - **Vocabulary grows, home does not move**: add surface kinds (`bot-repl`, `serve-http`, `cli-oneshot`, `library-snippet`) and validators (`clean_exit`, `output_contains`, `response_answers` (grounded-keyword class, cf. conversational harness), `http_status`) to the existing validator registry in `@senars/tools`. Existing in-process inject events (belief streams, questions, resource pressure) stay as-is.
 - **Programs are the declaration**: bot/serve/CLI programs join `observe/programs.json` (or its successor data home if the shape outgrows it — one home only). Lane field gains the values each consumer needs (`hermetic` | `live` | `tarball`): the same bot-chat program runs in-process (observe test), from tarballs (journey), and spawned in vitest (CLI test) — three executors, one declaration, because in-process vs plain-Node-from-tarball genuinely execute differently. Executors are thin: resolve inputs → drive surface → collect `ScenarioResult` → run shared validators.
-- **Journey legs migrate, assertions do not weaken**: each current `check(...)` in `user-journey.ts` becomes a program criterion (banner→`output_contains`, chat→`response_answers` + no-handler-error, `/exit`→`clean_exit` with stdin open, serve→`http_status:200` + `/health`). The manifest-enumerated `--help` smokes are already generated from `commandManifest` (TODO16 U6) and stay generated. A leg with no program equivalent at migration time is a recorded exception with an owner phase — never silently dropped.
-- **Spawned CLI tests consume programs where the surface matches** (bot REPL, run-command warnings, doctor states): the test spawns, the program judges. Hand-written expectations that duplicate a criterion are deleted in the same commit.
+- **Journey legs migrate, assertions do not weaken**: each current `check(...)` in `user-journey.ts` becomes a program criterion (banner→`output_contains`, chat→`response_answers` + no-handler-error, `/exit`→`clean_exit` with stdin open, serve→`http_status:200` + `/health`). Migration is **opportunistic first** (a leg migrates when a P3 fix touches its surface), bulk completion is Tier 3 (P6). The manifest-enumerated `--help` smokes are already generated from `commandManifest` (TODO16 U6) and stay generated. A leg with no program equivalent at migration time is a recorded exception with an owner phase — never silently dropped.
+- **Spawned CLI tests consume programs where the surface matches** (bot REPL, run-command warnings, doctor states): the test spawns, the program judges. Hand-written expectations that duplicate a criterion are deleted in the same commit. Until a test migrates it remains authoritative for its surface — convergence never leaves a surface with neither.
 
-Rule (unchanged, now covering scenarios): a hand-copied scenario list is a defect. Probe: program count vs journey leg count vs `tests/cli` spawned-spec count are reconciled by a check in the journey/observe tier — a new bot leg born in only one consumer fails the check naming the missing declaration.
+Rule (unchanged, now covering scenarios): a hand-copied scenario list is a defect. Probe (Tier 3, lands in P6 with bulk migration): program count vs journey leg count vs `tests/cli` spawned-spec count reconciled by a check in the journey/observe tier — a new bot leg born in only one consumer fails the check naming the missing declaration. Until then the §6 journal records the counts per session (manual reconciliation, same evidence).
 
 ### 1.2 One recording substrate — every surface is a session source
 
@@ -83,11 +85,11 @@ Three evidence formats coexist today: observe bundles (manifest+hashes), receipt
 session (bot/serve/cli/library) ──record──▶ bundle (manifest, marks, digests)
         ──judge──▶ verdict (ScenarioResult + validator scores, run/verdict)
         ──promote──▶ receipt (docs/dogfood/<program>/receipt.json: runId, digest, rev, criteria)
-        ──cite──▶ journal entry header (generated: runId/digest/exit) + human annotation (appended, never edited into the header)
+        ──cite──▶ journal entry header (runId/digest/exit pasted verbatim from verdict — permanent; generation is a Tier-3 convenience) + human annotation (appended, never edited into the header)
         ──link──▶ capability row proof ref (§1.5) / failing-test reproduction (§1.2)
 ```
 
-Historical receipts stay readable as-is (they are records, not code); new dogfood evidence is born in the pipeline. Hand-typed results in §5 headers are prohibited from P3 on: numbers in journal headers are generated or pasted from a verdict, and spot-checkable against the bundle.
+Historical receipts stay readable as-is (they are records, not code); new dogfood evidence is born in the pipeline. Hand-typed results in §5 headers are prohibited from P3 on: numbers in journal headers are pasted verbatim from a verdict (generation Tier 3), and spot-checkable against the bundle.
 
 ### 1.4 Censuses become permanent gates (cleanup machinery, not session memory)
 
@@ -99,7 +101,7 @@ Sessions 13–15 each ran ad-hoc censuses (shim importers, orphan suites, script
 
 ### 1.5 Capability truth as a generated consumer
 
-`capability:gate` today proves the inventory didn't change (Added 0 / Modified 0) — it does not prove inventory rows are *true*. TODO17 adds a `proof` field per row, **generated** from the one declarations: scenario programs (§1.1), `commandManifest` enumeration (P4), gate registrations. Kinds: `program:<name>`, `journey`, `spawned:<test>`, `gate:<name>`. The gate verifies: every row has a proof ref that resolves; every program/manifest entry is claimed by ≥1 row (no orphan capability, no unproven advertisement). P4 then *executes* a seeded rotating sample of rows end-to-end per session and records results — execution sampling rotates deterministically (seed in §5), so coverage accumulates without a heroically long gate.
+`capability:gate` today proves the inventory didn't change (Added 0 / Modified 0) — it does not prove inventory rows are *true*. TODO17 adds a `proof` field per row, **generated** from the one declarations: scenario programs (§1.1), `commandManifest` enumeration (P4), gate registrations. Kinds: `program:<name>`, `journey`, `spawned:<test>`, `gate:<name>`. The gate verifies: every row has a proof ref that resolves; every program/manifest entry is claimed by ≥1 row (no orphan capability, no unproven advertisement). P4 then *executes* a seeded rotating sample of rows end-to-end per session and records results — execution sampling rotates deterministically (seed in §5), so coverage accumulates without a heroically long gate. **Sampling starts by hand in P3/P4 sessions (Tier 1)**: sampled rows and outcomes are journaled before any proof-ref machinery exists; the gate-field generation (Tier 3, P6) encodes what sampling already proved, never the reverse.
 
 ### 1.6 Maintainability ratchets in one integrity receipt
 
@@ -159,10 +161,12 @@ TODO16 §2 (C1–C64, N1–N11) remains binding. The table below is the **TODO17
 
 ## 4. Phases
 
-### P0 — Baseline freeze + cleanup census (do first, one session)
+**Execution order (numeric order groups work; it does not sequence it):** P0-light → P2-minimal-slice → P3 set 1 → P3 sets 2–3 interleaved with P1 batches (fixes land where dogfood touches) → P4 → P5 → P6 (bulk migration completion + ratchets) → P7. Tier assignments per §1: Tier 1 = P2-minimal + P3 set 1 + hand sampling; Tier 2 = P1 batches + opportunistic migration + first permanent gates; Tier 3 = P6 bulk/hardening items. The §5 bar is assessed at close regardless of tier order.
+
+### P0 — Baseline freeze + targeted census (light; first, one session)
 
 - [ ] Record the s15-state baseline in §6 progress log: `git status` clean, `VERIFY_JOBS=1 pnpm verify` exit 0, `honesty:scan`, `aliases:probe`, `capability:gate` outputs. Any red is dispositioned (fixed or ledgered) before cleanup — cleanup on a red tree makes attribution impossible.
-- [ ] **Zero-ref census over shipped `packages/*/src`** (method: TODO16 s13/s15 import-graph censuses): non-exported modules with no importer, rooted at package entrypoints + tests + scripts. Output: deletion candidate list with per-file importer counts → becomes `refs:scan` allowlist seed (P6 promotes the census to a gate; P0 is its first run).
+- [ ] **Zero-ref census, scoped first pass** (method: TODO16 s13/s15 import-graph censuses): dogfood-adjacent packages first (`bin`, `lm`, `agent`, `nar`, `observe`, `tools`, `cli`) — non-exported modules with no importer, rooted at entrypoints + tests + scripts. Full sweep over all `packages/*/src` is Tier 3 (P6) unless P3 evidence pulls an area forward. Output: deletion candidates with importer counts → `refs:scan` allowlist seed.
 - [ ] **Flake-surface census**: absolute-count assertions on process-wide singletons (todo27 class, fixed s15 — sweep for siblings), shared mutable module state, order-coupled fixtures; plus the s14 `config:model-matrix` in-lane empty-output failure (reproduce or record mechanism hypothesis with evidence). Output: fix list in the flake registry (§6), each item reproduced or marked monitor-only with reason.
 - [ ] **Stale-reference census**: shipped comments/docs/help naming deleted specs or old homes (retired-spec list seed for §1.4 markers).
 - **Exit**: census tables in §6; every candidate evidenced or struck with reason. No code changes in P0 except baseline log + registry seeds.
@@ -177,21 +181,21 @@ Order = census findings, highest dead-surface first. Each batch independently co
 - [ ] **Batch D — remaining shim surface (only behind spawned proof)**: the ~10 `.js` tsconfig-path shims kept in TODO16 s13 exist because tsx-run scripts (`arcade`, `terms-canonical`) resolve subpaths that are not package exports. Either declare subpaths in owning packages + migrate scripts (spawned run per script), or record the blocking evidence and keep. `@senars/nar`/`@senars/bin` root shims + SpaceGraph/lit patterns stay unless a spawned proof covers the replacement.
 - **Exit**: zero-ref census re-run = 0 candidates (or survivors named with importers); `refs:scan` + retired-spec markers green in fast lane; `pnpm verify` exit 0; diff deletion-dominant.
 
-### P2 — One scenario declaration + recording substrate (§1.1–1.3 mechanics)
+### P2 — One scenario declaration + recording substrate (§1.1–1.3 mechanics; minimal slice first, bulk migration Tier 3 → P6)
 
 - [ ] **Extend the validator registry** (`@senars/tools`): `clean_exit`, `output_contains`, `response_answers`, `http_status` validators + surface kinds (`bot-repl`, `serve-http`, `cli-oneshot`, `library-snippet`) in `ScenarioSpec`. Existing criteria semantics unchanged; existing 18 programs re-validate green.
 - [ ] **Bot/serve/CLI programs declared**: bot-chat (banner→answer→`/exit`, stdin-open), bot no-model loud failure, serve-http boot+chat+health, `run` warning legs (no-model/model), doctor states — as programs with per-surface criteria. Prove bot/serve sessions emit recordable events at the composition root; add emission at that one seam if absent (no per-transport recorders).
-- [ ] **Journey migration**: each `user-journey.ts` leg becomes a program (`lane: tarball`) executed by a thin tarball executor reusing shared validators; leg count and assertion strength reconciled in a table (old leg → program criterion). Manifest-enumerated helps unchanged (already generated). Exceptions (legs with no program home) recorded with owner phase.
+- [ ] **Journey migration (opportunistic)**: a `user-journey.ts` leg becomes a program (`lane: tarball`, thin executor, shared validators) when a P3/P1 fix touches its surface; leg count/assertion strength reconciled per migrated leg in a running table (old leg → program criterion). Bulk completion + reconciliation check are Tier 3 (P6). Manifest-enumerated helps unchanged (already generated). Exceptions recorded with owner phase.
 - [ ] **Spawned-test convergence**: `tests/cli/{bot-command,run-command,no-model-legs,repl-pipe,logic-command}` consume the same programs for matching surfaces; duplicated hand expectations deleted same-commit. Test count may drop; assertion strength may not.
 - [ ] **Evidence pipeline**: dogfood receipts (`docs/dogfood/<program>/receipt.json` via verdict promotion), journal-header generator (runId/digest/exit from verdict; human annotation separate field/section), reconciliation check (program↔journey↔spawned counts) wired into journey/observe tier.
-- **Exit**: bot program records→replays with identical digest ×2 consecutive; journey 117-equivalent legs green from programs; spawned cli tier green on programs; receipt + generated journal header produced for one program end-to-end (spawned proof).
-- **Minimal slice first**: the bot-chat + first-run programs and record/replay proof land *before* journey/spawned migration completes, so P3 set 1 can run early (protocol item 6). Migration debt is tracked as P2 remaining items, never as a reason to delay first use.
+- **Exit**: bot program records→replays with identical digest ×2 consecutive; journey legs green (migrated legs via programs, unmigrated legs unchanged); spawned cli tier green; receipt + verdict-pasted journal header produced for one program end-to-end (spawned proof).
+- **Minimal slice first (Tier 1, the only P2 work blocking P3)**: bot-chat + first-run programs, minimal validators (`clean_exit`, `output_contains`, `http_status`, `response_answers` only as needed), record→replay→drift proof via existing `observeRecord`/`Recorder`, one receipt. Everything else in P2 is Tier 2/3 and must not delay P3 set 1 (protocol item 6). Migration debt is tracked in §6, never as a reason to delay first use.
 
 ### P3 — Actual usage / dogfooding sessions (the point of TODO17)
 
 Bounded, journaled sessions — not soaks. Task list written before starting; outcomes recorded in §6 with bundle/receipt refs (§1.3 headers generated). No silent skips.
 
-- [ ] **Session set 1 — first-run journey as a stranger (help-only rule)**: empty local state, both model legs (discovered `.models/` present / absent): install-from-source → `doctor check` → `fetch:model` guidance → `senars bot` chat → `senars logic` prove/convert → `senars serve http`. The operator may use **only** `--help` text, README, and program-declared hints — any knowledge needed beyond those is logged as a usability defect (missing hint, wrong example, silent stall), not supplied from memory. Per-leg walls recorded (time-to-banner, time-to-first-answer, serve boot) as the first latency-budget measurements (§1.7). Verbatim outputs in journal; surprises enter the P2 funnel.
+- [ ] **Session set 1 — first-run journey as a stranger (help-only rule)**: empty local state, both model legs (discovered `.models/` present / absent): install-from-source → `doctor check` → `fetch:model` guidance → `senars bot` chat → `senars logic` prove/convert → `senars serve http`. The operator may use **only** `--help` text, README, and program-declared hints — any knowledge needed beyond those is logged as a usability defect (missing hint, wrong example, silent stall), not supplied from memory. Per-leg walls recorded (time-to-banner, time-to-first-answer, serve boot) as the first latency-budget measurements (§1.7). Execution reuses the existing `tests/cli/*` spawned scenarios as scripts (run manually under the help-only constraint — new evidence without new harness); verbatim outputs in journal; surprises enter the P2 funnel.
 - [ ] **Session set 2 — real work tasks**: multi-turn bot conversations (follow-ups, corrections, constitution-refusal probe), one `senars run` profile session, one hand-driven federation exchange, one `self-merge:first`. Record exercised-vs-skipped advertised capabilities and why.
 - [ ] **Session set 3 — adversarial**: malformed Narsese, oversized input, model loss mid-session, SIGINT/SIGTERM mid-reply, corrupted log segment replay. Loud-failure spawned assertions per leg.
 - [ ] **Funnel discipline**: every failure → bundle replay as failing spawned test → fix → program criterion added. Failures closed without the spawned test are reopened. Model-variance failures (small local models, cf. s12 Qwen nondeterminism) are recorded as such with the model named — not silently re-run until green.
@@ -224,6 +228,7 @@ No speculative features. Entry ticket: a P3 journal entry showing a real task bl
 - [ ] **Integrity rows landed**: zero-ref count, retired-spec hits, flake-registry staleness, skip-env audit as §4-style integrity metrics via registry composition.
 - [ ] **Flake registry current**: every entry reproduced-fixed or monitor-only with reason; s14 model-matrix in-lane failure dispositioned by reproduction (harness timeout/output-capture fix) or 3-strike graduation to a fix.
 - [ ] **Gate census**: every P0/P1 ad-hoc method now exists as a named gate (refs:scan, retired-spec markers, reconciliation check) — list in §6 with fast/full lane placement.
+- [ ] **Bulk scenario migration completion (Tier 3)**: remaining journey legs + spawned CLI tests migrated to programs per §1.1; reconciliation check lands (program↔journey↔spawned counts); generated journal headers replace paste-verbatim if volume justifies; capability proof-ref gate machinery encodes the hand-sampled rows from P4. Each item here is retained work from P2/P4, sequenced last — not optional, not first.
 - **Exit**: `pnpm integrity` shows tightened zeros; `verify:full` run with all reds dispositioned in §6 (standalone evidence per red, s14 standard).
 
 ### P7 — Publish readiness re-check (owner-gated trigger only)
@@ -239,8 +244,8 @@ Mirrors TODO16 P10 runbook; **start only on owner direction** (deferred s14).
 
 1. Clean tree → `pnpm verify` exit 0 **and** one `verify:full` with every red dispositioned in §6 with standalone evidence. No unexplained in-lane failures carried silently.
 2. Cleanup census re-run (via landed gates, not ad-hoc): zero zero-ref internal modules, zero retired-spec hits, zero reproduced flake items unfixed, zero non-env skips. Gate outputs recorded.
-3. One scenario declaration (§1.1) demonstrably generates: observe bot/serve programs, journey tarball legs (assertion-reconciled table), and spawned CLI tests — reconciliation check green.
-4. Three dogfood session sets journaled (§6) with generated headers + receipt refs; every failure has a spawned replay test (green) or owner-visible accepted-risk note; ≥1 full record→replay→drift loop over a real bot session with identical digests ×2.
+3. One scenario declaration (§1.1) demonstrably generates: observe bot/serve programs, journey tarball legs (assertion-reconciled table), and spawned CLI tests — reconciliation check green. (Assessed at close; Tier-1/2 evidence precedes the machinery, per §4 execution order.)
+4. Three dogfood session sets journaled (§6) with verdict-pasted headers (generated headers only if P6 landed them) + receipt refs; every failure has a spawned replay test (green) or owner-visible accepted-risk note; ≥1 full record→replay→drift loop over a real bot session with identical digests ×2.
 5. Advertised-surface audit complete: every command/export has a resolving proof ref and sampled execution has begun; zero stub advertisements; `pnpm user:journey` green.
 6. Ratchets (§1.6) tightened to achieved reality or explicitly waived with reason; integrity receipt shows the new zeros.
 7. P5: every entered expansion landed-with-evidence or struck with journal evidence. P10: unchanged unless owner triggers P7 — recorded either way.
@@ -256,8 +261,9 @@ Mirrors TODO16 P10 runbook; **start only on owner direction** (deferred s14).
 
 ## 7. Progress log
 
-Append per session: landed / evidence (command + exit + counts) / remaining. Journal headers for dogfood runs are generated per §1.3 once P2 lands; until then paste verdict outputs verbatim.
+Append per session: landed / evidence (command + exit + counts) / remaining. Journal headers for dogfood runs are pasted verbatim from verdicts per §1.3 (generation is Tier-3 convenience in P6).
 
 - **Drafted v1** (TODO16 s15 HEAD `5523f784`): phases P0–P7; no code changed.
 - **Revised to v2 architecture** (same HEAD): added §1 perfected architecture (one scenario declaration, one recording substrate, one evidence pipeline, censuses-as-gates, capability proof refs, unified integrity receipt), §2 capability register (D1–D5), §3 unification register; phases refactored onto those mechanisms (P2 = declaration+substrate, P4 = proof refs + audit, P6 = ratchets in integrity). No code changed.
 - **Expanded to v3 usability focus** (same HEAD, post-commit v2 `c816da99`): added §1.7 usability architecture (task-first journeys, help-is-executed-documentation, error-legibility standard, latency budgets from measurement, cold-start lane), help-only first-run rule + timing in P3 set 1, help-examples + error-legibility audits in P4, usability acceptance as DoD item 8, and the use-before-perfection sequencing rule (protocol item 6, P2 minimal slice). No code changed.
+- **Revised to v4 efficiency sequencing** (same HEAD, post-v3 `c541036f`): all v2/v3 architecture mechanisms retained; execution reordered Tier 1 (P2-minimal → P3 set 1, hand sampling, reuse of existing `tests/cli` scenarios as help-only scripts) → Tier 2 (P1 batches interleaved with P3 sets 2–3, opportunistic migration, first permanent gates) → Tier 3 (P6: bulk migration + reconciliation check, proof-ref machinery, integrity ratchets, full zero-ref sweep, generated journal headers). P0 zero-ref census scoped to dogfood-adjacent packages first. Phase numbers preserved; §4 execution-order block overrides numeric sequence. No code changed.
