@@ -86,9 +86,9 @@ Entry: **owner direction** + a fresh screenshot pass at that HEAD. Bounded batch
 
 86 screenshot cells churn per layout change. Candidate shape: legibility/smoke/behavioral specs become the gate; screenshots run on-demand for layout batches. **Trigger**: owner direction (any layout batch that refreshes >10 baselines is the recurring-cost evidence). **Acceptance**: Tier-0 lane composition unchanged or explicitly re ratified; no surface loses *behavioral* proof.
 
-### R5 — SpaceGraph single-source migration (trigger-gated)
+### R5 — SpaceGraph single-source migration — **DONE S2** (owner-directed: use latest upstream)
 
-**Trigger**: P3-style UI breakage evidence attributable to the dual source (TODO11 WS3 / TODO16 dual-source disposition). **Acceptance**: single source serving 2D/3D viewports, visual cells green/updated, Tier-0 exit 0. No entry ticket, no start.
+Was trigger-gated (dual source: vendored pin + `github:autonull/spacegraphjs#main` tarball dep). Owner directed single-sourcing on latest `github.com/autonull/spacegraphjs7` (actively developed). Landed: submodule pin `eed8851e` → **`d67c12d8`** (255 upstream commits); pure-TS packages (`renderer`, `kernel`, `adapter`, `spacegraph-renderer`) source-aliased via pattern shims, Solid-`.tsx` packages (`shared` root/icons/menu/popover, `toolbar`, `overlays`, `export`) resolve to upstream-built dist (our esbuild cannot compile Solid JSX — `jsxDEV`); pure-TS shared subpaths (`types`, `i18n`) source-aliased; alias-generator index-root bug fixed (`rel === 'index'` root emission, both sites); dead tarball dep removed from `ui-components` (string-only usage; lockfile −51 lines). Evidence: boot probe clean (86 nodes, 0 real errors), `build:test` 0, ui typecheck 0, 3D visual cell passed at new upstream (targeted), 7 lab/studio baselines refreshed targeted (actuals inspected; chrome diff = S14 menu simplification), final `VERIFY_JOBS=1 pnpm verify` exit 0. `ui-components` own typecheck was already red pre-change (39 errors, unchanged, non-gated). Residual: warm-state churn on lab/dashboard/telemetry/3D cells across re-runs (priority floats, layout jitter) — see §5.
 
 ### R6 — Stronger embedded-model lanes (trigger-gated)
 
@@ -126,7 +126,9 @@ P7 publish runbook incl. TODO16 P10 + Docker (ADR 0009), tarball lane, complete 
 - Cose overlaps a few derivation-rect pairs by ~half width; toolbar zoom-% lags `cy.zoom` (S14, pre-existing).
 - Lab preset-mode **Fit** select is inert (lab forces `fit` policy for presets) — pre-existing, session-local only.
 - Visual suite full-run determinism evidence is S13-grade (full pass) + S14 partial (54/0) — see TODO17 S14 evidence tables.
+- Lab/dashboard/telemetry/3D cells carry warm-state-sensitive values (derivation priority floats, layout jitter): targeted re-runs can differ run-to-run (first 3D pass at new upstream, re-run diff) — masking/tiering is R4's scope.
 
 ## 6. Progress log
 
 - **Session 1 (2026-12-10)** — draft only, no code change: remaining work collected from TODO17 §8 tail + S14 residuals into R1–R8; cloud leg deferred by owner; UI refinement and visual-tiering named as trigger/candidate items; execution tiers + brittleness rules codified from TODO17 S1–S14 lessons. TODO17 is COMPLETE except stood-down P7 (now §2 stood-down list).
+- **Session 2 (2026-12-10)** — R5 executed (owner-directed): SpaceGraphJS single-sourced on latest upstream `d67c12d8` (pin +255 commits), source/dist alias split by TSX content, generator root-alias bug fixed, dead tarball dep removed, 7 lab/studio baselines refreshed (actuals inspected). Boot probe clean, `build:test` + ui typecheck 0, final `VERIFY_JOBS=1 pnpm verify` exit 0. Warm-state cell churn recorded §5 (R4 scope).
