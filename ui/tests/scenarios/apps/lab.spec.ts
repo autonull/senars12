@@ -37,9 +37,9 @@ test('lab composer mounts the requested composition @app @lab', async ({ page })
   await expect(page.locator('select[aria-label="Layout"]')).toHaveValue('h');
   await expect(page.locator('select[aria-label="Lens"]')).toHaveValue('belief');
 
-  // Composer uses auto-generated area names (a, b, c...)
-  await expect(page.locator('section[data-area="a"] ask-surface')).toBeVisible({ timeout: 10000 });
-  await expect(page.locator('section[data-area="b"] graph-surface')).toBeVisible({
+  // Composer uses auto-generated area names (a0, a1, ...)
+  await expect(page.locator('section[data-area="a0"] ask-surface')).toBeVisible({ timeout: 10000 });
+  await expect(page.locator('section[data-area="a1"] graph-surface')).toBeVisible({
     timeout: 10000,
   });
 });

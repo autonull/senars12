@@ -18,7 +18,16 @@ test.describe('Temporal Gate: timeline scrubber and revision history', () => {
 
     // The scrubber is an overlay, not a standing panel: summon it through the
     // shell's overlay test seam (the deleted workspace-hud was its old door).
+    // The timeline descriptor is reasoning-gated (default composition is
+    // language-only), so enable that capability first — the same seam the
+    // composition affordances use.
     await page.evaluate(() => {
+      (
+        (window as Record<string, unknown>).__testApi as {
+          capabilities?: { enable?: (id: string) => void };
+          overlays?: { open?: (id: string) => void };
+        }
+      ).capabilities?.enable?.('reasoning');
       (
         (window as Record<string, unknown>).__testApi as {
           overlays?: { open?: (id: string) => void };

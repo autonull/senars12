@@ -68,6 +68,16 @@ describe('app-layout inspector wiring (0.4)', () => {
     expect(floating?.shadowRoot?.querySelector('.composer')).not.toBeNull();
   });
 
+  it('shows the legible empty state before any node exists (U4)', async () => {
+    const el = await mount();
+    const overlay = el.shadowRoot?.querySelector('.empty-overlay');
+    expect(overlay).not.toBeNull();
+    const emptyState = overlay?.querySelector('s-empty-state');
+    expect(emptyState?.getAttribute('heading')).toBe('SeNARS Cognitive HUD');
+    expect(emptyState?.getAttribute('description')).toContain('Send a message');
+    expect(overlay?.querySelector('s-button')?.textContent).toContain('Send a message');
+  });
+
   it('pins and unpins the top overlay through the pin command (§4.5)', async () => {
     await mount();
     expect(dispatchCommand('overlay.palette')).toBe(true);

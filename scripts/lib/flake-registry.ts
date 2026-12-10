@@ -35,7 +35,7 @@ export const FLAKE_REGISTRY: readonly FlakeEntry[] = [
     mechanism:
       's14 in-lane empty-output failure under verify:full load; standalone green ×3 since (s14, TODO17 P0 ×2). Hypothesis: gates-consolidated spawnSync had no maxBuffer and discarded signal/error, so a load-killed child surfaced as empty output.',
     disposition: 'monitor-only',
-    note: 'TODO17: spawnSync hardened (16MB maxBuffer + exit/signal/error on failure lines). 3-strike graduation to a fix task in P6; registry name asserted loosely (file-level) because the failure is harness-level. TODO17 S6: remaining captured-stdout spawnSync gate sites generalized to 16MB maxBuffer (integrity runPnpm, typecheck-packages, schema-drift genome); inherit/ignore sites audited clean. Still monitor-only: no reproduction since hardening.',
+    note: 'TODO17: spawnSync hardened (16MB maxBuffer + exit/signal/error on failure lines). 3-strike graduation to a fix task in P6; registry name asserted loosely (file-level) because the failure is harness-level. TODO17 S6: remaining captured-stdout spawnSync gate sites generalized to 16MB maxBuffer (integrity runPnpm, typecheck-packages, schema-drift genome); inherit/ignore sites audited clean. Still monitor-only: no reproduction since hardening. TODO17 S10 (2026-12-10): dated keep-monitor decision — 7 fast-lane verify runs since S6 hardening (S6 final + S10 baseline/U1/R1×2/U2×2), zero model-matrix failures in-lane; 3-strike clock not advanced. No load-lane runs to chase it (owner direction).',
   },
   {
     file: 'tests/nar/rl/parity/cognitive-advantage.test.ts',
@@ -59,7 +59,7 @@ export const FLAKE_REGISTRY: readonly FlakeEntry[] = [
     mechanism:
       'TODO17 verify:full run 1 in-lane FAIL; standalone green immediately after (×2). Hypothesis: term-interner singleton state shared across files in-lane (todo27 class) interacts with n-ary intersection interning; unreproduced standalone.',
     disposition: 'monitor-only',
-    note: 'Monitor: reproduce in-lane before fixing; 3-strike graduation to a fix task (P6). TODO17 S5: interner-epoch mechanism confirmed in the sibling canonical-form case (next entry) — identity is termKey-structural, and this file’s own toBe sites are 1-arg folds that return the caller’s object (probe-verified). Combined run with every clearTerms() suite green (105/105) plus a regression test clearing the interner mid-file. Its original in-lane assertion was never captured; stays monitor-only.',
+    note: 'Monitor: reproduce in-lane before fixing; 3-strike graduation to a fix task (P6). TODO17 S5: interner-epoch mechanism confirmed in the sibling canonical-form case (next entry) — identity is termKey-structural, and this file’s own toBe sites are 1-arg folds that return the caller’s object (probe-verified). Combined run with every clearTerms() suite green (105/105) plus a regression test clearing the interner mid-file. Its original in-lane assertion was never captured; stays monitor-only. TODO17 S10 (2026-12-10): dated keep-monitor decision — zero in-lane failures across the same 7 post-S6-hardening verify runs (tier:nar green throughout); mechanism sites remain probe-verified safe. No load-lane runs to chase it (owner direction).',
   },
   {
     file: 'tests/nar/canonical-form.test.ts',

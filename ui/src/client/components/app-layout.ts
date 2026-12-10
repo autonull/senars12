@@ -212,12 +212,11 @@ export class AppLayout extends BaseComponent {
 
   override render() {
     const panels = $panels.get();
-    const searchPanel = panels.get('search');
-    const chatPanel = panels.get('chat');
-    const lensDesignerPanel = panels.get('lens-designer');
     const hasNodes = $graphNodes.get().size > 0 || $workspaceGraph.get().blocks.size > 0;
     const notebook = $activeRenderer.get() === 'notebook';
-    const anyPanelOpen = searchPanel?.open || chatPanel?.open || lensDesignerPanel?.open;
+    const anyPanelOpen = ['search', 'chat', 'lens-designer', 'split'].some(
+      (id) => panels.get(id)?.open
+    );
 
     return html`
       <div class="top-area">
@@ -229,9 +228,9 @@ export class AppLayout extends BaseComponent {
 
       <div class="body-area">
         ${
-          searchPanel?.open || chatPanel?.open || lensDesignerPanel?.open
+          anyPanelOpen
             ? html`
-          <div class="panel-right" style=${anyPanelOpen ? `width:360px` : 'width:0;overflow:hidden;'}>
+          <div class="panel-right" style="width:360px">
             <panel-dock></panel-dock>
           </div>
         `

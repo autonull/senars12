@@ -1,5 +1,6 @@
 import { css, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
+import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
 import { BaseComponent } from '../core/base-component';
 import { $panels, type PanelTab, panelTabs, togglePanel } from '../core/index';
 import { type PanelKind, panelDef, panelSurface, panelSurfaces } from '../core/panel-defs';
@@ -56,8 +57,10 @@ export class PanelDock extends BaseComponent {
 
   override connectedCallback() {
     super.connectedCallback();
+    // watch re-renders on toggle; watchWith keeps activeTab synced (it does
+    // not itself request an update).
     this.watch($panels);
-    this.syncActiveTab();
+    this.watchWith($panels, () => this.syncActiveTab());
   }
 
   private syncActiveTab() {
@@ -121,12 +124,14 @@ export class PanelDock extends BaseComponent {
     const panel = panels.get(tabId);
     if (!panel) return html``;
 
-    // Try unified surface registry first, fall back to legacy panelDef
+    // Try unified surface registry first, fall back to legacy panelDef.
+    // Dynamic tag names require staticHtml — plain html throws
+    // "Bindings in tag names are not supported" at render (U4 finding).
     const surface = panelSurface(tabId);
     const def = surface ? surface : panelDef(tabId as PanelKind);
     if (def) {
       const component = 'component' in def ? (def as any).component : (def as any).tag;
-      return html`<${component}></${component}>`;
+      return staticHtml`<${unsafeStatic(component)}></${unsafeStatic(component)}>`;
     }
     return html``;
   }
