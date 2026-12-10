@@ -1,6 +1,7 @@
 import type { Flags } from '@senars/util/cli';
 import { promoteRunBatch } from '../promote/index.js';
 import { fail } from './helpers.js';
+import { observeCommandMeta } from './meta.js';
 
 async function cmdPromoteBatch(flags: Flags): Promise<number> {
   const runsStr = flags.str('--runs', '') || flags.str('-r', '');
@@ -31,8 +32,6 @@ async function cmdPromoteBatch(flags: Flags): Promise<number> {
 }
 
 export const promoteBatchCommand = {
-  name: 'promote-batch',
-  description: 'Promote multiple runs to regression fixtures',
-  usage: 'senars observe promote-batch --runs <id1,id2,...>',
+  ...observeCommandMeta('promote-batch'),
   execute: cmdPromoteBatch,
 };

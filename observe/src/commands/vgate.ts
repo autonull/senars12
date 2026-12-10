@@ -9,6 +9,7 @@ import { getObserveProgram, type ScenarioProfile } from '../programs.js';
 import { type ObserveRunResult, observeRun } from '../run/index.js';
 import { readRepairTask } from '../task.js';
 import { applySurfaceOptions, fail } from './helpers.js';
+import { observeCommandMeta } from './meta.js';
 
 /**
  * V1: Deterministic Replay Gate
@@ -459,10 +460,7 @@ async function loadBaselines(
 }
 
 export const vgateCommand = {
-  name: 'vgate',
-  description: 'Run validation gates (V1-V5)',
-  usage:
-    'senars observe vgate <replay|promote|perf|drift|audit|all> [--capture-baseline] [--threshold <ratio>] [options]',
+  ...observeCommandMeta('vgate'),
   execute: async (flags: Flags, { deps }: { deps: any }): Promise<number> => {
     const subcommand = flags.positional[0] || 'all';
 

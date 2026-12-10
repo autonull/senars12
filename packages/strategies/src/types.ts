@@ -47,6 +47,8 @@ export interface DerivationContext {
   cpuThrottleMs: number;
   singlePremiseEnabled: boolean;
   signal?: AbortSignal;
+  /** Epoch ms after which derivation must stop; absent means unbounded (streaming `run`). */
+  deadlineMs?: number;
 }
 
 export interface DerivationStrategy extends WithMetadata {

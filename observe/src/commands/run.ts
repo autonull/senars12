@@ -3,6 +3,7 @@ import { getObserveProgram, listObservePrograms, type ScenarioProfile } from '..
 import { type ObserveRunResult, observeRun } from '../run/index.js';
 import { runLiveWithTour } from '../tour-controller.js';
 import { applySurfaceOptions, fail, publishRun } from './helpers.js';
+import { observeCommandMeta } from './meta.js';
 
 async function runAllPrograms(flags: Flags, deps: any): Promise<number> {
   console.log('Running all observe programs...');
@@ -121,10 +122,7 @@ async function runLiveWithTourCommand(flags: Flags, deps: any): Promise<number> 
 }
 
 export const runCommand = {
-  name: 'run',
-  description: 'Run a program with observation (use --program all for all programs)',
-  usage:
-    'senars observe run --program <id|all> [--seed <n>] [--live] [--surfaces console,ui] [--ui-url <url>] [--publish] [--watch] [--live-tour]',
+  ...observeCommandMeta('run'),
   execute: async (flags: Flags, { deps }: { deps: any }): Promise<number> => {
     const programId = flags.str('--program', '') || flags.str('-p', '');
     if (!programId) return fail('Error: --program required');

@@ -3,6 +3,7 @@ import type { Flags } from '@senars/util/cli';
 import { findBundle } from '../bundle.js';
 import { replayCast } from '../replay.js';
 import { fail, requireBundle, serveBundle } from './helpers.js';
+import { observeCommandMeta } from './meta.js';
 
 async function cmdReplay(flags: Flags): Promise<number> {
   const runId = flags.positional.shift();
@@ -22,8 +23,6 @@ async function cmdReplay(flags: Flags): Promise<number> {
 }
 
 export const replayCommand = {
-  name: 'replay',
-  description: 'Replay console cast or serve video',
-  usage: 'senars observe replay <runId> [--speed 1x|2x|4x] [--serve] [--port <n>]',
+  ...observeCommandMeta('replay'),
   execute: cmdReplay,
 };

@@ -56,7 +56,7 @@ describe('senars bot CLI (spawned)', () => {
     }
     // Converged onto the shared bot-chat program criteria (TODO17 §1.1) for
     // the transcript-level assertions; response_answers grounding is owned
-    // by the dogfood/journey executor (this test's fixed 8s chat window is
+    // by the spawned-test/journey executor (this test's fixed 8s chat window is
     // not a grounding oracle — model variance stays journaled there).
     const program = await getSpawnedProgram('bot-chat');
     expect(program, 'bot-chat program declared').toBeDefined();

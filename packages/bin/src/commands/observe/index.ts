@@ -1,4 +1,4 @@
-import { getCommands } from '@senars/observe/commands';
+import { observeCommandMetas } from '@senars/observe/commands/meta';
 import type { CommandModule, CommonFlags } from '../lib/cli';
 
 // Heavy observe graphs (CLI, DI container) load inside main() only, so
@@ -31,9 +31,8 @@ function createObserveSubcommand(name: string, description: string, usage: strin
 }
 
 const observeSubcommands = new Map<string, CommandModule>();
-const commands = getCommands();
-for (const [name, cmd] of commands) {
-  observeSubcommands.set(name, createObserveSubcommand(name, cmd.description, cmd.usage));
+for (const cmd of observeCommandMetas) {
+  observeSubcommands.set(cmd.name, createObserveSubcommand(cmd.name, cmd.description, cmd.usage));
 }
 
 export const observeModule: CommandModule = {

@@ -19,13 +19,20 @@ export class DefaultDerivation extends Strategy implements DerivationStrategy {
     ctx: DerivationContext
   ): AsyncGenerator<Task> {
     const p1 = toRuleInput(primary);
+    // The cycle deadline is checked between pairs and between yields: a
+    // concept whose pairs all derive nothing never reaches the cycle's own
+    // check, so without this the step bound was advisory (TODO17 S4).
+    const outOfTime = () => ctx.deadlineMs !== undefined && Date.now() > ctx.deadlineMs;
 
     if (secondaries.length > 0) {
       for (const secondary of secondaries) {
-        if (ctx.signal?.aborted) return;
+        if (ctx.signal?.aborted || outOfTime()) return;
         const p2 = toRuleInput(secondary);
 
-        for (const result of processor.processSync(p1, p2)) yield createDerivedTask(result);
+        for (const result of processor.processSync(p1, p2)) {
+          if (outOfTime()) return;
+          yield createDerivedTask(result);
+        }
         processor.stageModelRuleWork(p1, p2);
       }
     } else if (ctx.singlePremiseEnabled) {

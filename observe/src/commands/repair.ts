@@ -5,6 +5,7 @@ import { getLogger } from '../logger.js';
 import { applyPatchesToTask, generateRepairPatches } from '../repair-gen.js';
 import { verifyTask } from '../verify.js';
 import { fail } from './helpers.js';
+import { observeCommandMeta } from './meta.js';
 
 const logger = getLogger('ObserveRepair');
 
@@ -131,9 +132,6 @@ async function applyPatchInWorktree(worktreePath: string, patch: any): Promise<v
 }
 
 export const repairCommand = {
-  name: 'repair',
-  description: 'Execute repair in shadow worktree',
-  usage:
-    'senars observe repair --task <file> [--worktree-id <id>] [--auto-promote] [--skip-verify]',
+  ...observeCommandMeta('repair'),
   execute: cmdRepair,
 };

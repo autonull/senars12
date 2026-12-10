@@ -1,7 +1,7 @@
 {
   "generatedBy": "scripts/capability-inventory.ts — DO NOT EDIT (regenerate: pnpm capability:inventory --out docs/capability-inventory.json)",
-  "sourceFiles": 1221,
-  "exportedSymbols": 6216,
+  "sourceFiles": 1222,
+  "exportedSymbols": 6211,
   "faculties": [
     "grounding",
     "inference",
@@ -149,7 +149,6 @@
     "deps-gate.ts",
     "dispatch-no-wildcard.ts",
     "docs-api.ts",
-    "dogfood.ts",
     "e2e-gates.ts",
     "env-grammar.ts",
     "examples-check.ts",
@@ -186,6 +185,7 @@
     "rl-parity.ts",
     "rule-fallback.ts",
     "rules-loaded-data.ts",
+    "scenario-reconcile.ts",
     "schema-drift.ts",
     "schema-grammar.ts",
     "self-improve-demo.ts",
@@ -231,7 +231,7 @@
     "packages/nl/src/firewall.ts:127 export const defaultFirewall = new SymbolicFirewall();",
     "packages/task/src/input.ts:79 export const inputProcessor = new InputProcessor();",
     "packages/terms/src/impls/parser-peggy.ts:194 export const termParser = new TermParser();",
-    "packages/terms/src/kernel-terms/intern.ts:179 export const termInterner = new TermInterner();",
+    "packages/terms/src/kernel-terms/intern.ts:174 export const termInterner = new TermInterner();",
     "packages/terms/src/kernel-terms/term-internal/variable.ts:46 export const variableGenerator = new VariableGenerator();",
     "packages/terms/src/operators.ts:57 export const COMMUTATIVE_OPS = new Set<OperatorKey>();",
     "packages/terms/src/operators.ts:58 export const NARY_OPS = new Set<OperatorKey>();"

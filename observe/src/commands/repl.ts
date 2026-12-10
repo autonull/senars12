@@ -3,6 +3,7 @@ import { createInterface } from 'node:readline/promises';
 import type { Flags } from '@senars/util/cli';
 import { findBundle, readBundle } from '../bundle.js';
 import { fail, requireBundle } from './helpers.js';
+import { observeCommandMeta } from './meta.js';
 
 async function cmdRepl(flags: Flags): Promise<number> {
   const runId = flags.positional.shift();
@@ -255,8 +256,6 @@ function filterEvents(events: any[], type: string, field: string, value: string)
 }
 
 export const replCommand = {
-  name: 'repl',
-  description: 'REPL for bundle inspection',
-  usage: 'senars observe repl <runId>',
+  ...observeCommandMeta('repl'),
   execute: cmdRepl,
 };

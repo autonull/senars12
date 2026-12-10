@@ -1,10 +1,11 @@
 import { promises as fs, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { governanceArtifactRegistry } from '../governance-registry.js';
 import type { Flags } from '@senars/util/cli';
 import { findBundle, Paths, readBundle } from '../bundle.js';
+import { governanceArtifactRegistry } from '../governance-registry.js';
 import { loadLedger } from '../parameter-ledger.js';
 import { fail, requireBundle } from './helpers.js';
+import { observeCommandMeta } from './meta.js';
 
 async function cmdView(flags: Flags): Promise<number> {
   const runId = flags.positional.shift();
@@ -351,8 +352,6 @@ function loadLedgerSync(): { entries: any[]; version: number } {
 }
 
 export const viewCommand = {
-  name: 'view',
-  description: 'Interactive dashboard for a run bundle',
-  usage: 'senars observe view <runId> [--port <n>] [--open]',
+  ...observeCommandMeta('view'),
   execute: cmdView,
 };

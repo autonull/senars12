@@ -11,6 +11,7 @@ import {
 import { getObserveProgram, listObservePrograms, type ScenarioProfile } from '../programs.js';
 import { type ObserveRunResult, observeRun } from '../run/index.js';
 import { fail } from './helpers.js';
+import { observeCommandMeta } from './meta.js';
 
 const DEFAULT_DIR = '.cache/observe/nightly';
 interface NightlyOptions {
@@ -115,9 +116,6 @@ async function cmdNightly(flags: Flags, { deps }: { deps: any }): Promise<number
 }
 
 export const nightlyCommand = {
-  name: 'nightly',
-  description: 'Run every program across seeds and compare against the performance baseline',
-  usage:
-    'senars observe nightly [--seeds <n>] [--programs <id,...>] [--quick] [--threshold <ratio>] [--update-baseline]',
+  ...observeCommandMeta('nightly'),
   execute: cmdNightly,
 };

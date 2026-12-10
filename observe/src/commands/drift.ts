@@ -1,6 +1,7 @@
 import type { Flags } from '@senars/util/cli';
 import { runDriftGate } from '../drift.js';
 import { fail } from './helpers.js';
+import { observeCommandMeta } from './meta.js';
 
 async function cmdDrift(flags: Flags): Promise<number> {
   const runId = flags.positional.shift();
@@ -27,8 +28,6 @@ async function cmdDrift(flags: Flags): Promise<number> {
 }
 
 export const driftCommand = {
-  name: 'drift',
-  description: 'Check for drift against baseline',
-  usage: 'senars observe drift <runId>',
+  ...observeCommandMeta('drift'),
   execute: cmdDrift,
 };

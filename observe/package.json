@@ -65,6 +65,10 @@
       "types": "./src/commands/index.ts",
       "import": "./src/commands/index.ts"
     },
+    "./commands/meta": {
+      "types": "./src/commands/meta.ts",
+      "import": "./src/commands/meta.ts"
+    },
     "./tour": {
       "types": "./src/tour.ts",
       "import": "./src/tour.ts"

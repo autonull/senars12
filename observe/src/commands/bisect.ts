@@ -2,6 +2,7 @@ import type { Flags } from '@senars/util/cli';
 import { bisect, bisectByRepairTask, replayRepairTask } from '../bisect.js';
 import type { ScenarioProfile } from '../programs.js';
 import { fail } from './helpers.js';
+import { observeCommandMeta } from './meta.js';
 
 async function cmdBisect(flags: Flags): Promise<number> {
   const programId = flags.str('--program', '');
@@ -54,15 +55,11 @@ async function cmdReplayTask(flags: Flags): Promise<number> {
 }
 
 export const bisectCommand = {
-  name: 'bisect',
-  description: 'Bisect regression (supports --task-signature for repair task bisect)',
-  usage: 'senars observe bisect --program <id> --good <sha> --bad <sha> [--task-signature <sig>]',
+  ...observeCommandMeta('bisect'),
   execute: cmdBisect,
 };
 
 export const replayTaskCommand = {
-  name: 'replay-task',
-  description: 'Replay a repair task at a specific commit',
-  usage: 'senars observe replay-task --task <id> --commit <sha>',
+  ...observeCommandMeta('replay-task'),
   execute: cmdReplayTask,
 };

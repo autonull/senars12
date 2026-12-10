@@ -4,6 +4,7 @@ import { findBundle, readBundle } from '../bundle.js';
 import { getLogger } from '../logger.js';
 import { promoteRun } from '../promote/index.js';
 import { fail } from './helpers.js';
+import { observeCommandMeta } from './meta.js';
 
 const logger = getLogger('ObservePromote');
 
@@ -50,8 +51,6 @@ async function cmdPromote(flags: Flags): Promise<number> {
 }
 
 export const promoteCommand = {
-  name: 'promote',
-  description: 'Promote verified fix to regression fixture (respects risk tier)',
-  usage: 'senars observe promote <runId> [--task <file>] [--force]',
+  ...observeCommandMeta('promote'),
   execute: cmdPromote,
 };

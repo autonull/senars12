@@ -1,6 +1,7 @@
 import type { Flags } from '@senars/util/cli';
 import { observeRecord } from '../run/index.js';
 import { fail } from './helpers.js';
+import { observeCommandMeta } from './meta.js';
 
 async function cmdRecord(flags: Flags): Promise<number> {
   const command = flags.str('--command', '') || flags.str('-c', '');
@@ -21,9 +22,6 @@ async function cmdRecord(flags: Flags): Promise<number> {
 }
 
 export const recordCommand = {
-  name: 'record',
-  description: 'Record any command (debugging/education)',
-  usage:
-    'senars observe record --command <cmd> --name <name> [--surfaces console,ui] [--ui-url <url>] [--live]',
+  ...observeCommandMeta('record'),
   execute: cmdRecord,
 };

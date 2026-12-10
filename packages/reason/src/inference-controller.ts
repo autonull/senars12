@@ -2,7 +2,6 @@
  * Inference Controller - Orchestrates task sampling, secondary selection, and rule firing
  */
 
-import { sleep } from '@senars/util/async';
 import type { InferenceConfig as CognitiveInferenceConfig } from '@senars/config/cognitive-parameters';
 import { type ControlBudgetPort, UNBUDGETED } from '@senars/kernel/control-budgets';
 import type { MemoryView } from '@senars/memory/view';
@@ -15,6 +14,7 @@ import type {
 } from '@senars/strategies';
 import type { Strategy } from '@senars/strategies/types';
 import type { Task } from '@senars/types';
+import { sleep } from '@senars/util/async';
 import { createCircularDetector, exceedsDepthLimit } from './inference-utils';
 
 /**
@@ -124,6 +124,7 @@ export class InferenceController {
       cpuThrottleMs: paceMs,
       singlePremiseEnabled: this.config.singlePremiseLMRules ?? true,
       signal,
+      deadlineMs,
     };
     const onDerivation = this.config.onDerivation;
 

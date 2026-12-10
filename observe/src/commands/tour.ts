@@ -3,6 +3,7 @@ import type { Flags } from '@senars/util/cli';
 import { Paths } from '../bundle.js';
 import { generateTour, renderTourMarkdown, saveTour, saveTourMarkdown } from '../tour.js';
 import { fail } from './helpers.js';
+import { observeCommandMeta } from './meta.js';
 
 async function cmdTour(flags: Flags): Promise<number> {
   const runId = flags.positional.shift();
@@ -33,8 +34,6 @@ async function cmdTour(flags: Flags): Promise<number> {
 }
 
 export const tourCommand = {
-  name: 'tour',
-  description: 'Generate narrative tour from run',
-  usage: 'senars observe tour <runId> [--format json|markdown] [--output <path>]',
+  ...observeCommandMeta('tour'),
   execute: cmdTour,
 };

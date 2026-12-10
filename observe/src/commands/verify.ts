@@ -1,6 +1,7 @@
 import type { Flags } from '@senars/util/cli';
 import { verifyTask } from '../verify.js';
 import { fail } from './helpers.js';
+import { observeCommandMeta } from './meta.js';
 
 async function cmdVerify(flags: Flags): Promise<number> {
   const taskPath = flags.str('--task', '');
@@ -17,8 +18,6 @@ async function cmdVerify(flags: Flags): Promise<number> {
 }
 
 export const verifyCommand = {
-  name: 'verify',
-  description: 'Verify a repair task in shadow worktree',
-  usage: 'senars observe verify --task <file> --worktree <path>',
+  ...observeCommandMeta('verify'),
   execute: cmdVerify,
 };

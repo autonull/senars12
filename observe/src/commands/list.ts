@@ -1,6 +1,7 @@
 import type { Flags } from '@senars/util/cli';
 import { getLogger } from '../logger.js';
 import { getObserveProgram, listObservePrograms } from '../programs.js';
+import { observeCommandMeta } from './meta.js';
 
 const logger = getLogger('CmdList');
 
@@ -20,8 +21,6 @@ async function cmdList(_flags: Flags): Promise<number> {
 }
 
 export const listCommand = {
-  name: 'list',
-  description: 'List available observe programs',
-  usage: 'senars observe list',
+  ...observeCommandMeta('list'),
   execute: cmdList,
 };

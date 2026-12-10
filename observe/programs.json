@@ -953,7 +953,7 @@
     },
     {
       "name": "serve-ws-boot",
-      "description": "Serve task: WebSocket server boots and announces listening (tarball/dogfood lane)",
+      "description": "Serve task: WebSocket server boots and announces listening (tarball/spawned-test lane)",
       "surface": "serve-http",
       "command": [
         "serve",

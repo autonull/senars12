@@ -2,6 +2,7 @@ import type { Flags } from '@senars/util/cli';
 import { getObserveProgram, type ScenarioProfile } from '../programs.js';
 import { type ObserveRunResult, observeRunBatch, renderBatchSummaryReport } from '../run/index.js';
 import { applySurfaceOptions, fail } from './helpers.js';
+import { observeCommandMeta } from './meta.js';
 
 async function cmdBatch(flags: Flags, { deps }: { deps: any }): Promise<number> {
   const programsStr = flags.str('--programs', '') || flags.str('-p', '');
@@ -50,9 +51,6 @@ async function cmdBatch(flags: Flags, { deps }: { deps: any }): Promise<number> 
 }
 
 export const batchCommand = {
-  name: 'batch',
-  description: 'Run multiple programs in batch',
-  usage:
-    'senars observe batch --programs <id1,id2,...> [--parallel <N>] [--live] [--surfaces console,ui] [--ui-url <url>] [--json]',
+  ...observeCommandMeta('batch'),
   execute: cmdBatch,
 };

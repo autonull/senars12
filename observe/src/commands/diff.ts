@@ -1,6 +1,7 @@
 import type { Flags } from '@senars/util/cli';
 import { diffRuns } from '../diff.js';
 import { fail } from './helpers.js';
+import { observeCommandMeta } from './meta.js';
 
 async function cmdDiff(flags: Flags): Promise<number> {
   const runA = flags.positional.shift();
@@ -28,8 +29,6 @@ async function cmdDiff(flags: Flags): Promise<number> {
 }
 
 export const diffCommand = {
-  name: 'diff',
-  description: 'Compare two runs',
-  usage: 'senars observe diff <runA> <runB>',
+  ...observeCommandMeta('diff'),
   execute: cmdDiff,
 };

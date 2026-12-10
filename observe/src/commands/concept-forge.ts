@@ -3,6 +3,7 @@ import { createInterface } from 'node:readline/promises';
 import type { Flags } from '@senars/util/cli';
 import { type ConceptForgeResult, forgeConcepts, recordSelection } from '../concept-forge.js';
 import { fail } from './helpers.js';
+import { observeCommandMeta } from './meta.js';
 
 async function cmdConceptForge(flags: Flags): Promise<number> {
   const text = flags.positional.join(' ') || flags.str('--text', '');
@@ -82,8 +83,6 @@ function printInterpretations(result: ConceptForgeResult): void {
 }
 
 export const conceptForgeCommand = {
-  name: 'concept-forge',
-  description: 'Resolve ambiguous NL to Narsese interpretations (human-in-the-loop)',
-  usage: 'senars observe concept-forge --text "<text>" [--interactive]',
+  ...observeCommandMeta('concept-forge'),
   execute: cmdConceptForge,
 };

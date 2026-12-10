@@ -147,7 +147,7 @@ for (const entry of commandManifest) {
   expectExit0(`senars ${entry.name} --help`, [entry.name, '--help']);
 }
 // Non-help smokes are shared programs (TODO17 §1.1 bulk migration, P6): the
-// same declaration drives dogfood (tsx source), spawned tests, and this
+// same declaration drives spawned tests (tsx source) and this
 // tarball lane (plain node) — one declaration, three executors.
 const runProgramLeg = async (name: string, label: string, env?: Record<string, string>): Promise<void> => {
   const program = await getSpawnedProgram(name);
@@ -203,7 +203,7 @@ const botEnv = {
   LM_LLAMACPP_MODEL: join(ROOT, '.models/Qwen3.5-0.8B-Q4_0.gguf'),
 };
 // Bot leg migrated to the shared bot-chat program (TODO17 §1.1): the same
-// declaration drives dogfood (tsx source) and this tarball lane (plain node).
+// declaration drives spawned tests (tsx source) and this tarball lane (plain node).
 // Old hand checks → criteria: banner=output_contains, no-handler-error=
 // output_not_contains, answer=response_answers, /exit=clean_exit.
 const botProgram = await getSpawnedProgram('bot-chat');
@@ -216,12 +216,12 @@ if (existsSync(botEnv.LM_LLAMACPP_MODEL) && botProgram) {
   const c = run.result.criteria_results;
   check('bot banner', c.output_contains === true, `program=bot-chat walls=${JSON.stringify(run.walls)}`);
   // Original-strength assertions only (banner / no-handler-crash / exit):
-  // answer grounding (response_answers) is owned by the dogfood bot-chat
+  // answer grounding (response_answers) is owned by the bot-command bot-chat
   // program, where small-model variance is journaled per run (TODO17 P3).
   check(
     'bot chat line answered without handler crash',
     c.output_not_contains === true,
-    `not_contains=${String(c.output_not_contains)} answers=${String(c.response_answers)} (dogfood-owned)`
+    `not_contains=${String(c.output_not_contains)} answers=${String(c.response_answers)} (bot-command-owned)`
   );
   check('bot /exit terminates (stdin open)', c.clean_exit === true, `exit=${String(run.result.exitCode)}`);
 } else {

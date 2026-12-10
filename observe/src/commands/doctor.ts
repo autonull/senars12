@@ -5,6 +5,7 @@ import { Paths } from '../bundle.js';
 import { getLogger } from '../logger.js';
 import { listObservePrograms, SCENARIO_PROFILES } from '../programs.js';
 import { fail } from './helpers.js';
+import { observeCommandMeta } from './meta.js';
 
 const logger = getLogger('ObserveDoctor');
 
@@ -155,8 +156,6 @@ async function cmdDoctor(flags: Flags, { deps }: { deps: any }): Promise<number>
 }
 
 export const doctorCommand = {
-  name: 'doctor',
-  description: 'Diagnose observation system health',
-  usage: 'senars observe doctor [--check ci] [--verbose]',
+  ...observeCommandMeta('doctor'),
   execute: cmdDoctor,
 };

@@ -4,6 +4,7 @@ import { runChecks } from '../checks.js';
 import { getObserveProgram } from '../programs.js';
 import { reviewBundle } from '../review.js';
 import { fail, requireBundle } from './helpers.js';
+import { observeCommandMeta } from './meta.js';
 
 async function cmdReview(flags: Flags): Promise<number> {
   const runId = flags.positional.shift();
@@ -28,8 +29,6 @@ async function cmdReview(flags: Flags): Promise<number> {
 }
 
 export const reviewCommand = {
-  name: 'review',
-  description: 'Review a run bundle',
-  usage: 'senars observe review <runId>',
+  ...observeCommandMeta('review'),
   execute: cmdReview,
 };

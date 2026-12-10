@@ -3,25 +3,23 @@
  * the in-process observe runner and the tarball journey, consumes programs
  * declared in `observe/programs.json`. It spawns the surface, records the
  * session through the one Recorder substrate, judges with the one tools
- * validator registry, and promotes a dogfood receipt.
+ * validator registry, and returns the verdict (consumers are tests).
  */
-import { spawn, type ChildProcess } from 'node:child_process';
-import { createHash } from 'crypto';
+import { type ChildProcess, spawn } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { evaluateScenario, scenarioPassed, type ScenarioResult } from '@senars/tools/adapters';
 import { EventBus } from '@senars/events';
+import { evaluateScenario, type ScenarioResult, scenarioPassed } from '@senars/tools/adapters';
 import { Paths, writeBundle } from '../bundle.js';
 import { runChecks } from '../checks.js';
 import type { SpawnedProgram } from '../programs.js';
 import { createRecorder } from '../recorders.js';
-import { generateId, type CheckResult, type Manifest, type Verdict } from '../schema.js';
+import { type CheckResult, generateId, type Manifest, type Verdict } from '../schema.js';
 import { updateManifest } from './manifest-update.js';
 import { createVerdict } from './verdict.js';
 
 export interface SpawnedRunOptions {
   bundleDir?: string;
-  receiptDir?: string;
   cwd?: string;
   env?: Record<string, string | undefined>;
   /** Tarball lane: plain-Node senars entry instead of tsx-from-source. */
@@ -38,7 +36,6 @@ export interface SpawnedRunResult {
   verdict: Verdict;
   walls: Record<string, number>;
   passed: boolean;
-  receiptPath?: string;
 }
 
 const FULL_ARGV = new Set(['pnpm', 'node', 'npx']);
@@ -241,7 +238,6 @@ export async function runSpawnedProgram(
   const runId = generateId();
   const bundleDir = opts.bundleDir ?? join(Paths.cacheObservations, runId);
   await fs.mkdir(bundleDir, { recursive: true });
-  const startedAt = new Date().toISOString();
   const timeoutMs = program.observe.timeoutMs ?? 300_000;
 
   const bus = new EventBus();
@@ -292,42 +288,19 @@ export async function runSpawnedProgram(
     result
   );
   await writeBundle({ bundleDir, manifest });
-  const checks = await runChecks(
-    bundleDir,
-    program as unknown as Parameters<typeof runChecks>[1]
-  );
+  const checks = await runChecks(bundleDir, program as unknown as Parameters<typeof runChecks>[1]);
   const verdict = await createVerdict(bundleDir, program as never, checks, runId, false);
   await writeBundle({ bundleDir, manifest, verdict });
 
-  let receiptPath: string | undefined;
-  if (opts.receiptDir) {
-    await fs.mkdir(opts.receiptDir, { recursive: true });
-    receiptPath = join(opts.receiptDir, 'receipt.json');
-    await fs.writeFile(
-      receiptPath,
-      JSON.stringify(
-        {
-          program: program.name,
-          surface: program.surface,
-          runId,
-          digest: eventDigest,
-          outputDigest: createHash('sha256').update(outcome.output).digest('hex'),
-          rev: manifest.gitSha,
-          exitCode: outcome.exitCode,
-          httpStatus: outcome.httpStatus,
-          durationMs,
-          walls: outcome.walls,
-          criteria: result.criteria_results,
-          passed,
-          startedAt,
-          endedAt: new Date().toISOString(),
-          bundleDir,
-        },
-        null,
-        2
-      ) + '\n'
-    );
-  }
-
-  return { runId, bundleDir, manifest, eventDigest, result, checks, verdict, walls: outcome.walls, passed, receiptPath };
+  return {
+    runId,
+    bundleDir,
+    manifest,
+    eventDigest,
+    result,
+    checks,
+    verdict,
+    walls: outcome.walls,
+    passed,
+  };
 }

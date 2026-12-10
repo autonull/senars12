@@ -5,6 +5,7 @@ import { execa } from 'execa';
 import { findBundle, Paths } from '../bundle.js';
 import { createGifFromFrames } from '../export.js';
 import { fail, requireBundle } from './helpers.js';
+import { observeCommandMeta } from './meta.js';
 
 async function cmdExport(flags: Flags): Promise<number> {
   const runId = flags.positional.shift();
@@ -157,9 +158,6 @@ function formatBytes(bytes: number): string {
 }
 
 export const exportCommand = {
-  name: 'export',
-  description: 'Export bundle to GIF/webm/cast/report/mermaid',
-  usage:
-    'senars observe export <runId> --format <gif|webm|cast|report|mermaid> [--output <path>] [--scope @senars/*] [--external] [--threshold 10000] [--direction TB|LR]',
+  ...observeCommandMeta('export'),
   execute: cmdExport,
 };

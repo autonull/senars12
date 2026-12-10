@@ -1,9 +1,9 @@
 /**
  * Scenario reconciliation (TODO17 §1.1 probe, P6) — the one-declaration rule
  * as a permanent gate: every spawned program in `observe/programs.json` is
- * consumed by the tarball journey and/or a spawned CLI test (dogfood alone
- * does not count), every `tests/cli` file is classified spawned-vs-unit
- * with a reason, and hand-written journey assertions are ratcheted.
+ * consumed by the tarball journey and/or a spawned CLI test, every
+ * `tests/cli` file is classified spawned-vs-unit with a reason, and
+ * hand-written journey assertions are ratcheted.
  * A new bot/serve/CLI leg born in only one consumer fails here, naming the
  * missing declaration.
  */
@@ -40,7 +40,7 @@ export const CLI_TEST_CLASSIFICATION: Record<string, { kind: 'spawned' | 'unit';
   'bot-command.test.ts': {
     kind: 'spawned',
     reason:
-      'bot-chat program criteria on the captured transcript; interactive pacing stays here and answer grounding is dogfood-owned (fixed 8s window is not a grounding oracle, TODO17 s1)',
+      'bot-chat program criteria on the captured transcript; interactive pacing stays here and live answer grounding is excluded by design (fixed 8s window is not a grounding oracle, TODO17 s1)',
   },
   'irc-connection.test.ts': {
     kind: 'unit',
@@ -66,6 +66,11 @@ export const CLI_TEST_CLASSIFICATION: Record<string, { kind: 'spawned' | 'unit';
   'run-command.test.ts': {
     kind: 'spawned',
     reason: 'run-no-model-warning, run-with-model-no-warning programs',
+  },
+  'spawned-programs.test.ts': {
+    kind: 'spawned',
+    reason:
+      'every declared spawned program except bot-chat (owned by bot-command.test.ts) spawned and judged by shared criteria; claims via listSpawnedPrograms()',
   },
 };
 
@@ -134,6 +139,9 @@ export function reconcileScenarios(root: string): ScenarioReconciliationResult {
     }
     const text = readFileSync(join(cliDir, file), 'utf8');
     const quoted = consumerPrograms(text);
+    // A file enumerating the declaration claims every program it enumerates
+    // (spawned-programs.test.ts asserts its manifest equals the declared set).
+    if (text.includes('listSpawnedPrograms()')) for (const n of programNames) quoted.add(n);
     cliQuotedByFile.set(file, quoted);
     if (entry.kind === 'spawned') {
       cliSpawnedFiles++;
@@ -155,13 +163,13 @@ export function reconcileScenarios(root: string): ScenarioReconciliationResult {
     }
   }
 
-  // Orphan programs: claimed by journey or a spawned CLI test, never dogfood alone.
+  // Orphan programs: claimed by journey or a spawned CLI test.
   for (const name of programNames) {
     const inJourney = journeyQuoted.has(name);
     const inCli = [...cliQuotedByFile.values()].some((q) => q.has(name));
     if (!inJourney && !inCli) {
       violations.push(
-        `program ${name} has no journey or spawned-test consumer (dogfood alone does not count): wire a consumer or delete the declaration`
+        `program ${name} has no journey or spawned-test consumer: wire a consumer or delete the declaration`
       );
     }
   }

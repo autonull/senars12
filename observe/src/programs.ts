@@ -45,7 +45,7 @@ export interface SpawnedProgramSpec {
   stdin?: string[];
   httpPath?: string;
   env?: Record<string, string>;
-  /** Declared model need (TODO17 P6): dogfood/journey consumers skip or guard honestly when absent. */
+  /** Declared model need (TODO17 P6): spawned-test/journey consumers skip or guard honestly when absent. */
   requiresModel?: boolean;
   success_criteria: ScenarioSpec['success_criteria'];
   observe: {

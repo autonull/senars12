@@ -1,6 +1,7 @@
 import { startMetricsServer, stopMetricsServer } from '@senars/metrics';
 import type { Flags } from '@senars/util/cli';
 import { fail } from './helpers.js';
+import { observeCommandMeta } from './meta.js';
 // Import observe metrics to register them with the shared Prometheus registry
 import '@senars/observe/metrics';
 
@@ -71,9 +72,6 @@ async function cmdMetrics(flags: Flags): Promise<number> {
 }
 
 export const metricsCommand = {
-  name: 'metrics',
-  description: 'Manage Prometheus metrics HTTP server',
-  usage:
-    'senars observe metrics <start|stop|status> [--port <port>] [--host <host>] [--path <path>]',
+  ...observeCommandMeta('metrics'),
   execute: cmdMetrics,
 };
