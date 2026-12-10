@@ -120,6 +120,19 @@ const VIEW_FIXTURES: Record<string, unknown> = {
       },
     ],
   },
+  table: {
+    kind: 'table',
+    columns: [
+      { id: 'term', label: 'Term' },
+      { id: 'nodeType', label: 'Type' },
+      { id: 'priority', label: 'Priority' },
+      { id: 'confidence', label: 'Confidence' },
+    ],
+    rows: [
+      { id: 'robin-bird', term: '(robin --> bird)', nodeType: 'nar:concept', priority: 0.9, confidence: 0.81 },
+      { id: 'bird-animal', term: '(bird --> animal)', nodeType: 'nar:concept', priority: 0.9, confidence: 0.9 },
+    ],
+  },
   text: {
     kind: 'text',
     lines: ['robin is a bird,', 'bird is an animal,', 'therefore robin is an animal.'],
@@ -773,7 +786,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     id: 'graph-belief-bootstrap',
     group: 'Renderers',
     title: 'Graph renderer — bootstrap',
-    surface: 'renderer:graph',
+    surface: 'renderer:graph-2d',
     hash: '#panels=none',
   },
   {
@@ -782,6 +795,14 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     title: 'Notebook renderer — bootstrap',
     surface: 'renderer:notebook',
     hash: '#panels=none&renderer=notebook',
+  },
+  {
+    id: 'renderer-graph-3d-bootstrap',
+    group: 'Renderers',
+    title: '3D graph renderer — bootstrap',
+    surface: 'renderer:graph-3d',
+    scenario: 'basic-derivation',
+    hash: '#panels=none&renderer=graph-3d',
   },
 
   // Graph states and lenses.
@@ -977,6 +998,14 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     prepare: mountView('tree'),
   },
   {
+    id: 'view-table',
+    group: 'Views',
+    title: 'View — table',
+    surface: 'view:table',
+    hash: '#panels=none',
+    prepare: mountView('table'),
+  },
+  {
     id: 'view-text',
     group: 'Views',
     title: 'View — text',
@@ -1106,6 +1135,24 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     surface: 'overlay:palette',
     hash: '#panels=none',
     prepare: openOverlay('palette'),
+  },
+  {
+    id: 'overlay-display',
+    group: 'Overlays',
+    title: 'Display popover',
+    surface: 'overlay:display',
+    hash: '#panels=none',
+    prepare: async ({ page }) => {
+      await page.evaluate(() => {
+        const api = (window as Record<string, unknown>).__testApi as {
+          capabilities?: { enable?: (id: string) => void };
+          overlays?: { open?: (id: string) => void };
+        };
+        api?.capabilities?.enable?.('uiControl');
+        api?.overlays?.open?.('display');
+      });
+      await page.waitForTimeout(300);
+    },
   },
   {
     id: 'overlay-telemetry',
@@ -1254,6 +1301,13 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     title: 'Search panel',
     surface: 'panel:search',
     hash: '#panels=search',
+  },
+  {
+    id: 'panel-split',
+    group: 'Panels',
+    title: 'Split panel',
+    surface: 'panel:split',
+    hash: '#panels=split',
   },
 
   // Selection.

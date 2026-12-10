@@ -51,6 +51,7 @@ import { applyDelta, clearNodeStyles } from '../utils/adapter-2d';
 import { layoutConversationThread } from '../utils/graph-layout';
 import {
   FIT_PADDING,
+  type GraphFit,
   getLoDTier,
   LOD_TRANSITION,
   labelCutoff,
@@ -93,6 +94,10 @@ type CyElement = { id(): string };
 const blockRefOf = (node: CyElement): string | undefined =>
   resolveBlockRef($workspaceGraph.get(), narsBackend, node.id());
 
+/** One-line label clipped to a rect/node budget; the full term stays in data for popovers. */
+const shortLabel = (label: string, maxChars: number): string =>
+  label.length > maxChars ? `${label.slice(0, maxChars - 1)}…` : label;
+
 const CHAT_NODE_STYLE = {
   shape: 'round-rectangle',
   'border-color': theme.colors.accentCyan,
@@ -113,6 +118,11 @@ export class GraphViewport extends BaseComponent {
       width: 100%;
       height: 100%;
       position: relative;
+      background-image: radial-gradient(
+        ellipse 90% 70% at 50% 42%,
+        rgba(76, 201, 240, 0.07),
+        transparent 65%
+      );
     }
     #cy-container:focus-visible {
       outline: 2px solid var(--colors-semantic-accent-cyan);
@@ -334,7 +344,7 @@ export class GraphViewport extends BaseComponent {
 
     this.cy.on('render', () => this.renderHtmlLabels());
     // After any layout, settle into the legible zoom window and re-center (§G.2).
-    this.cy.on('layoutstop', this.settleView);
+    this.cy.on('layoutstop', () => this.settleView());
     // A host that sizes after init (grid cell, split pane) would otherwise leave
     // the content fit to the wrong box — re-fit on every real resize.
     this.#resizeObserver = new ResizeObserver(
@@ -483,10 +493,17 @@ export class GraphViewport extends BaseComponent {
       ${meta?.truncated ? html`<div class="warning">▼ ${meta.totalHidden} lower-priority concepts hidden</div>` : ''}
       ${this.hiddenBodies > 0 ? html`<div class="warning budget">▼ ${this.hiddenBodies} node bodies over budget — zoom for detail</div>` : ''}
       ${Array.from(this.htmlLabels.values()).map(
-        (
-          d
-        ) => html`<div class="html-label block-label" style="left:${d.x}px;top:${d.y}px" data-tier=${d.tier}>
-            <s-node-body .ref=${d.id} .tier=${d.tier} .depth=${this.embedDepth + 1}></s-node-body>
+        (d) => html`<div
+            class="html-label block-label"
+            style="left:${d.x}px;top:${d.y}px;width:${d.width}px;height:${d.height}px"
+            data-tier=${d.tier}
+          >
+            <s-node-body
+              style="width:100%;height:100%"
+              .ref=${d.id}
+              .tier=${d.tier}
+              .depth=${this.embedDepth + 1}
+            ></s-node-body>
           </div>`
       )}
       ${
@@ -540,7 +557,7 @@ export class GraphViewport extends BaseComponent {
     });
   };
 
-  private fitGraph = () => this.settleView();
+  private fitGraph = () => this.settleView('fit');
 
   /** Elements eligible to fit against: visible, and admitted by the active layer. */
   private visibleElements(cy: Core) {
@@ -556,17 +573,21 @@ export class GraphViewport extends BaseComponent {
    * and never settles tiny), and re-apply the label LOD for the resulting zoom.
    * Runs after every layout, on `Fit`, and whenever the policy changes.
    */
-  private settleView = () => {
+  private settleView = (policy: GraphFit = $graphFit.get()) => {
     if (!this.cy) return;
     const cy = this.cy;
     const eles = this.visibleElements(cy);
     if (eles.empty()) cy.fit(undefined, FIT_PADDING);
     else cy.fit(eles, FIT_PADDING);
     const count = eles.nodes().length || cy.nodes().length;
-    const zoom = settleZoom(cy.zoom(), count, cy.width() * cy.height(), $graphFit.get());
+    const zoom = settleZoom(cy.zoom(), count, cy.width() * cy.height(), policy);
     if (Math.abs(zoom - cy.zoom()) > 1e-3) {
       cy.zoom({ level: zoom, renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } });
     }
+    // A legible lift zooms around the viewport centre, which can strand the
+    // content offscreen when the layout spread is asymmetric — re-centre on
+    // the fitted content so the lift only crops symmetrically.
+    if (!eles.empty()) cy.center(eles);
     this.applyLOD(cy.zoom());
   };
 
@@ -681,7 +702,7 @@ export class GraphViewport extends BaseComponent {
         if (isWorkspace) {
           // Workspace nodes: manage label visibility and HTML body via tier
           const showLabel = tier === 'label' || tier === 'card';
-          node.style('label', showLabel ? (node.data('label') ?? '') : '');
+          node.style('label', showLabel ? shortLabel(String(node.data('label') ?? ''), 26) : '');
           // Toggle html-enabled class for card/full tiers
           if (showsHtmlBody(zoom, importance, true)) {
             if (!node.hasClass('html-enabled')) node.addClass('html-enabled');
@@ -692,7 +713,7 @@ export class GraphViewport extends BaseComponent {
           // Engine nodes: glyph → label only
           const show =
             !node.hasClass('html-enabled') && showsLabel(importance, zoom) && importance >= cutoff;
-          node.style('label', show ? (node.data('label') ?? '') : '');
+          node.style('label', show ? shortLabel(String(node.data('label') ?? ''), 30) : '');
         }
       }
       cy.edges().style('width', zoom >= this.LOD_EDGE_THIN_ZOOM ? 1.5 : 0.5);
@@ -711,7 +732,8 @@ export class GraphViewport extends BaseComponent {
           color: theme.colors.textPrimary,
           'text-outline-width': 2,
           'text-outline-color': theme.colors.void,
-          'font-size': '11px',
+          'font-size': '12px',
+          'min-zoomed-font-size': '9px',
           'font-family': 'JetBrains Mono, monospace',
           'transition-property': LOD_TRANSITION.property,
           'transition-duration': LOD_TRANSITION.duration,
@@ -782,8 +804,8 @@ export class GraphViewport extends BaseComponent {
           'background-opacity': 0.12,
           'border-color': theme.colors.accentCyan,
           'border-width': 1.5,
-          width: 256,
-          height: 224,
+          width: 192,
+          height: 64,
           padding: '8px',
           opacity: 1,
         },

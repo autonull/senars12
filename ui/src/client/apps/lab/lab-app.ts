@@ -308,6 +308,11 @@ export class LabSurface extends BaseComponent {
             if (this.compose) {
               this.spec = this.compositionToSpec(e.detail);
               globalThis.history?.replaceState(null, '', compositionToSearch(e.detail));
+            } else {
+              // Preset mode: controls stay live for the session (the URL keeps
+              // the preset id, so a reload restores the preset as authored).
+              this.composition = e.detail;
+              this.applyGlobals();
             }
           }}
         ></composer-controls>

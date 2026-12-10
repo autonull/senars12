@@ -145,6 +145,9 @@ for (const cell of VISUAL_CELLS) {
         description: `${renderErrors} unrendered view(s)`,
       });
     }
+    // A view-adapter miss is a rendering defect, never a baseline: fail here so
+    // an error screenshot cannot be enshrined (or masked by the pixel budget).
+    expect(renderErrors, 'unrendered view(s): No view adapter for this shape').toBe(0);
 
     await expect(page).toHaveScreenshot(`${cell.id}.png`, {
       mask: (cell.mask ?? []).map((selector) => page.locator(selector)),

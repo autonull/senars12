@@ -78,8 +78,10 @@ describe('graph scaling — legible zoom window (G.2, T.4)', () => {
     const area = VIEWPORTS.desktop;
     const tiny = 0.1;
     const floor = zoomFloor(8, area);
-    // `legible` enforces the legibility floor — lifts illegible fit so nodes remain readable.
-    expect(settleZoom(tiny, 8, area, 'legible')).toBe(floor);
+    // `legible` lifts a near-legible fit to the floor (small centred crop)…
+    expect(settleZoom(floor * 0.8, 8, area, 'legible')).toBe(floor);
+    // …but a fit far below the floor shows the whole graph as an overview.
+    expect(settleZoom(tiny, 8, area, 'legible')).toBe(tiny);
     expect(isLegible(nodeSize(0.5, 8, area), floor)).toBe(true);
     // `fit` only caps at ceiling, obeys the raw fit zoom even if illegible.
     expect(settleZoom(tiny, 8, area, 'fit')).toBe(tiny);

@@ -71,10 +71,10 @@ export function clampZoom(zoom: number, count: number, area: number): number {
 }
 
 /**
- * How a viewport settles after a fit. `legible` lifts the zoom to the node
- * legibility floor, so a sparse graph never reads as specks; `fit` only caps at
- * the ceiling, so a graph embedded in a small cell (the Lab wall) shows *all* of
- * its content rather than a legible crop.
+ * How a viewport settles after a fit. `legible` lifts a near-legible fit to the
+ * node legibility floor (small centred crop), while a far-below-floor fit shows
+ * the whole graph as an overview; `fit` only caps at the ceiling, so a graph
+ * embedded in a small cell (the Lab wall) shows *all* of its content.
  */
 export type GraphFit = 'legible' | 'fit';
 
@@ -82,9 +82,11 @@ export type GraphFit = 'legible' | 'fit';
 export function settleZoom(zoom: number, count: number, area: number, fit: GraphFit): number {
   if (fit === 'fit') return Math.min(zoom, ZOOM.max);
   const floor = zoomFloor(count, area);
-  // Legible policy: enforce the legibility floor as a minimum zoom.
-  // If the fit zoom is below the floor, lift it to the floor so nodes remain readable.
-  return Math.max(floor, Math.min(zoom, ZOOM.max));
+  // Legible policy: lift a near-legible fit to the floor (a small, centred crop
+  // buys readable nodes), but a fit far below the floor shows the whole graph
+  // as an overview instead of stranding most of it offscreen (S14 redesign:
+  // labels stay readable via min-zoomed-font-size, detail arrives on zoom).
+  return zoom >= floor * 0.75 ? Math.max(floor, Math.min(zoom, ZOOM.max)) : zoom;
 }
 
 /** The on-screen size of a node of the given world size at a zoom. */

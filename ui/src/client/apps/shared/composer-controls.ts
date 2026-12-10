@@ -14,7 +14,6 @@ import { FILTER_FACETS } from '../../core/filter-facets';
 import { GRAPH_LAYER_FACETS } from '../../core/graph-layer-defs';
 import type { Cell, Composition, Globals, LayoutId } from '../../framework/composition';
 import { LAYOUT_IDS } from '../../framework/layout';
-import { VIEWPORT_MODES } from '../../kernel/index';
 import { LENS_FACETS } from '../../utils/lens-catalog';
 import { FILTER_ALL } from './config-sync';
 import './toolbar-select';
@@ -40,11 +39,15 @@ const LAYOUT_OPTIONS = LAYOUT_IDS.map((id) => ({ value: id, label: id.toUpperCas
 const LENS_OPTIONS = labels(LENS_FACETS);
 const LAYER_OPTIONS = labels(GRAPH_LAYER_FACETS);
 const FILTER_OPTIONS = labels(FILTER_FACETS);
-const SHAPE_OPTIONS = [
-  { value: 'graph', label: 'Graph' },
-  { value: 'table', label: 'Table' },
+const RENDERER_OPTIONS = [
+  { value: 'graph-2d', label: 'Graph 2D' },
+  { value: 'graph-3d', label: 'Graph 3D' },
+  { value: 'notebook', label: 'Notebook' },
 ];
-const MODE_OPTIONS = VIEWPORT_MODES.map((m) => ({ value: m, label: m.toUpperCase() }));
+
+/** The renderer a shape/mode pair selects (applyGlobals' inverse mapping). */
+const rendererOf = (globals: Globals): string =>
+  globals.shape === 'table' ? 'notebook' : globals.mode === '3d' ? 'graph-3d' : 'graph-2d';
 const FIT_OPTIONS = [
   { value: 'legible', label: 'Legible' },
   { value: 'fit', label: 'Fit' },
@@ -69,8 +72,10 @@ export class ComposerControls extends BaseComponent {
     }
     .chips {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      overflow-x: auto;
       gap: 4px;
+      padding-bottom: 2px;
     }
     .chip {
       border: 1px solid var(--colors-semantic-border-subtle);
@@ -185,11 +190,11 @@ export class ComposerControls extends BaseComponent {
               ${this.select('Layer', globals.layer ?? 'both', LAYER_OPTIONS, (e) =>
                 this.setGlobals({ layer: e.detail.value })
               )}
-              ${this.select('Shape', globals.shape ?? 'graph', SHAPE_OPTIONS, (e) =>
-                this.setGlobals({ shape: e.detail.value as Globals['shape'] })
-              )}
-              ${this.select('Mode', globals.mode ?? '2d', MODE_OPTIONS, (e) =>
-                this.setGlobals({ mode: e.detail.value as Globals['mode'] })
+              ${this.select('Renderer', rendererOf(globals), RENDERER_OPTIONS, (e) =>
+                this.setGlobals({
+                  shape: (e.detail.value === 'notebook' ? 'table' : 'graph') as Globals['shape'],
+                  mode: (e.detail.value === 'graph-3d' ? '3d' : '2d') as Globals['mode'],
+                })
               )}
               ${this.select('Fit', globals.fit ?? 'legible', FIT_OPTIONS, (e) =>
                 this.setGlobals({ fit: e.detail.value as Globals['fit'] })
@@ -212,7 +217,7 @@ export class ComposerControls extends BaseComponent {
         }
       </div>
       ${
-        this.surfaces.length
+        this.surfaces.length && this.showActions
           ? html`
             <div class="controls">
               <div class="chips">

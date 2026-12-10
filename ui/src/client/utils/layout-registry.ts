@@ -133,9 +133,10 @@ layoutRegistry.register({
     const area = cy.width() * cy.height();
     const density = densityFactor(count, area);
     // Density-aware parameters: denser graphs need more repulsion, longer edges, less gravity
-    const nodeRepulsion = Math.round(8000 * density);
-    const idealEdgeLength = Math.round(120 * density);
-    const gravity = clamp(0.25 / density, 0.05, 0.5);
+    const nodeRepulsion = Math.round(10000 * density);
+    const nodeOverlap = Math.round(4000 * density);
+    const idealEdgeLength = Math.round(130 * density);
+    const gravity = clamp(0.35 / density, 0.08, 0.5);
     const padding = Math.round(NODE_GUTTER * (1 + density * 0.5));
     return {
       name: 'cose',
@@ -144,6 +145,7 @@ layoutRegistry.register({
       fit: (opts?.fit as boolean) ?? false,
       padding,
       nodeRepulsion: () => nodeRepulsion,
+      nodeOverlap,
       idealEdgeLength: () => idealEdgeLength,
       gravity,
       ...opts,
@@ -163,7 +165,7 @@ layoutRegistry.register({
     fit: (opts?.fit as boolean) ?? false,
     padding: NODE_GUTTER,
     concentric: (node: { data: (key: string) => number }) => node.data('priority') ?? 0,
-    levelWidth: () => 2,
+    levelWidth: () => 3,
     ...opts,
   }),
   surface: 'radial-layout',
@@ -180,7 +182,7 @@ layoutRegistry.register({
     fit: (opts?.fit as boolean) ?? false,
     padding: NODE_GUTTER,
     directed: true,
-    spacingFactor: 1.5,
+    spacingFactor: 2.25,
     ...opts,
   }),
   surface: 'hierarchical-layout',
@@ -210,7 +212,7 @@ layoutRegistry.register({
     concentric: (node: any) => {
       return node.data('priority') ?? node.data('confidence') ?? 0;
     },
-    levelWidth: () => 1,
+    levelWidth: () => 2,
     ...opts,
   }),
   surface: 'radial-layout',
