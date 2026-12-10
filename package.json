@@ -230,7 +230,9 @@
     "verify-derivation": "tsx --tsconfig tsconfig.root.json scripts/verify-derivation.ts",
     "soak": "tsx --tsconfig tsconfig.root.json scripts/soak.ts",
     "dogfood": "tsx --tsconfig tsconfig.root.json scripts/dogfood.ts",
-    "refs:scan": "tsx --tsconfig tsconfig.root.json scripts/refs-scan.ts"
+    "refs:scan": "tsx --tsconfig tsconfig.root.json scripts/refs-scan.ts",
+    "scenario:reconcile": "tsx --tsconfig tsconfig.root.json scripts/scenario-reconcile.ts",
+    "journal:header": "tsx --tsconfig tsconfig.root.json scripts/journal-header.ts"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.99",

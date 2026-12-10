@@ -1,0 +1,21 @@
+{
+  "program": "fetch-model-offline",
+  "surface": "cli-oneshot",
+  "runId": "01M9G7FRJR42FK503ZT0NV02V6",
+  "digest": "73f17a0a8b3f558f192343bf8fae31bb4c95d2e411463358706f21f979e0121e",
+  "outputDigest": "3cbcaf4e293ba2a7288c9f4dbac29f1523d3100ea70a3a9ef8005933ba393cea",
+  "rev": "0c9d5771f08476bf4787c3f033290a41c91ed273",
+  "exitCode": 1,
+  "durationMs": 896,
+  "walls": {
+    "durationMs": 896
+  },
+  "criteria": {
+    "output_contains": true,
+    "duration_ms_max": true
+  },
+  "passed": true,
+  "startedAt": "2026-12-10T14:59:59.193Z",
+  "endedAt": "2026-12-10T15:00:00.093Z",
+  "bundleDir": "/home/me/senars12/.cache/observations/01M9G7FRJR42FK503ZT0NV02V6"
+}

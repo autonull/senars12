@@ -1,0 +1,21 @@
+{
+  "program": "logic-prove-help",
+  "surface": "cli-oneshot",
+  "runId": "01M9G7GX0WB9SRBN30SBBMT1VQ",
+  "digest": "9c09e6fa854a7fa567d936ce2c492c80148d1242be1c119bcdce21431f370eec",
+  "outputDigest": "8a7824e333e85a06f3194616c489ed75aa17ac88148147734a69df59aeff9ab1",
+  "rev": "0c9d5771f08476bf4787c3f033290a41c91ed273",
+  "exitCode": 0,
+  "durationMs": 1525,
+  "walls": {
+    "durationMs": 1525
+  },
+  "criteria": {
+    "clean_exit": true,
+    "duration_ms_max": true
+  },
+  "passed": true,
+  "startedAt": "2026-12-10T15:00:36.508Z",
+  "endedAt": "2026-12-10T15:00:38.038Z",
+  "bundleDir": "/home/me/senars12/.cache/observations/01M9G7GX0WB9SRBN30SBBMT1VQ"
+}

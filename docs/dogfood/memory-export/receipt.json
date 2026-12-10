@@ -1,0 +1,21 @@
+{
+  "program": "memory-export",
+  "surface": "cli-oneshot",
+  "runId": "01M9G7FECKXK9TGR8HWTMCSDP4",
+  "digest": "8c735425ffeece8824d53db0470a1048915dd31bc24686f87828c285b7a75cfa",
+  "outputDigest": "183b0b67f363075fee7a72f8fac2edf332fa4ce2a7960c2b2bf9eea2daba811b",
+  "rev": "0c9d5771f08476bf4787c3f033290a41c91ed273",
+  "exitCode": 0,
+  "durationMs": 2325,
+  "walls": {
+    "durationMs": 2325
+  },
+  "criteria": {
+    "clean_exit": true,
+    "duration_ms_max": true
+  },
+  "passed": true,
+  "startedAt": "2026-12-10T14:59:48.755Z",
+  "endedAt": "2026-12-10T14:59:51.088Z",
+  "bundleDir": "/home/me/senars12/.cache/observations/01M9G7FECKXK9TGR8HWTMCSDP4"
+}

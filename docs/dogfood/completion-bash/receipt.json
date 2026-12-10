@@ -1,0 +1,22 @@
+{
+  "program": "completion-bash",
+  "surface": "cli-oneshot",
+  "runId": "01M9G7GDPZP0B57J9ZCY22GJ64",
+  "digest": "e6aea2cd190842a08bba9ad3457e7ff5ecc7eecbb0d32be8f4e7bf7c97fbbae3",
+  "outputDigest": "45ebb5c458c68493171df618b3381ea7a3933fa5a414b96965c19737dd913c1d",
+  "rev": "0c9d5771f08476bf4787c3f033290a41c91ed273",
+  "exitCode": 0,
+  "durationMs": 1522,
+  "walls": {
+    "durationMs": 1522
+  },
+  "criteria": {
+    "clean_exit": true,
+    "output_contains": true,
+    "duration_ms_max": true
+  },
+  "passed": true,
+  "startedAt": "2026-12-10T15:00:20.832Z",
+  "endedAt": "2026-12-10T15:00:22.363Z",
+  "bundleDir": "/home/me/senars12/.cache/observations/01M9G7GDPZP0B57J9ZCY22GJ64"
+}

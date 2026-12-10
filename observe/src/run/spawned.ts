@@ -206,12 +206,18 @@ async function driveServe(
   child.stderr?.on('data', (d: Buffer) => (output += d.toString()));
   let port = 0;
   while (Date.now() - started < timeoutMs && !port) {
-    port = Number(output.match(/localhost:(\d{2,5})\b/)?.[1] ?? 0);
+    port = Number(output.match(/(?:localhost|127\.0\.0\.1|0\.0\.0\.0):(\d{2,5})\b/)?.[1] ?? 0);
+    // Boot announced without a usable port (ws/mcp print the requested
+    // --port 0 literally, mcp stdio announces no port): stop waiting,
+    // the boot line is the evidence. Signatures are exact so early
+    // startup logs mentioning "started" cannot cut the http port wait.
+    if (!port && /(?:listening on \S+:0\b|started on stdio|started on \w+ at \S+:0\/)/.test(output))
+      break;
     if (!port) await sleep(200);
   }
   const walls: Record<string, number> = { serveBootMs: Date.now() - started };
   let httpStatus: number | undefined;
-  if (port) {
+  if (port && program.httpPath) {
     const res = await fetch(`http://localhost:${port}${program.httpPath ?? '/health'}`).catch(
       () => undefined
     );

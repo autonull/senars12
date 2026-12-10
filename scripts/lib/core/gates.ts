@@ -36,6 +36,7 @@ export const GATES: readonly Gate[] = [
   script('gate:capability', 'gate', true), // capability:gate (preservation)
   script('honesty:scan', 'gate', true), // shipped-src fabrication-marker census (TODO16 A2)
   script('refs:scan', 'gate', true), // zero-ref modules + script reachability + flake registry + skip audit (TODO17 §1.4)
+  script('scenario:reconcile', 'gate', true), // program ↔ journey ↔ spawned-test reconciliation (TODO17 §1.1/P6)
   // Phase 3: individual gate jobs
   script('gate:obligations-battery'),
   script('gate:totality-liveness'),
@@ -87,6 +88,7 @@ export const GATE_GROUPS: readonly GateGroup[] = [
       'deps:gate',
       'deps:direction',
       'refs:scan',
+      'scenario:reconcile',
     ],
     description: 'Static analysis: types, lint, alias probe, grammars, dependencies',
   },

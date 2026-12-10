@@ -4,7 +4,7 @@
  */
 
 import { cpus } from 'node:os';
-import { cloudApiKey, resolveLMConfig, resolveLMSettings } from '@senars/lm';
+import { cloudApiKey, resolveLMConfig, resolveLMSettings } from '@senars/lm/env-config';
 import { jsonMode, parseFlags } from '@senars/util/cli';
 import { keyedBy, mapValues } from '@senars/util/collections';
 import { errMsg } from '@senars/util/error';

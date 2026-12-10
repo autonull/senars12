@@ -45,6 +45,8 @@ export interface SpawnedProgramSpec {
   stdin?: string[];
   httpPath?: string;
   env?: Record<string, string>;
+  /** Declared model need (TODO17 P6): dogfood/journey consumers skip or guard honestly when absent. */
+  requiresModel?: boolean;
   success_criteria: ScenarioSpec['success_criteria'];
   observe: {
     surfaces: ('console' | 'ui')[];
@@ -122,6 +124,7 @@ export async function listSpawnedPrograms(): Promise<SpawnedProgram[]> {
     stdin: spec.stdin,
     httpPath: spec.httpPath,
     env: spec.env,
+    requiresModel: spec.requiresModel,
     observe: spec.observe,
   }));
 }

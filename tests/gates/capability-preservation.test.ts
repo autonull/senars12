@@ -12,6 +12,7 @@ import {
   buildCapabilityManifest,
   PreservationGateResult,
   runPreservationGate,
+  verifyProofs,
 } from '@senars/scripts/capability-manifest-core';
 import { describe, expect, it } from 'vitest';
 
@@ -127,6 +128,14 @@ describe('Capability Preservation Gate', () => {
       expect(typeof cap.active).toBe('boolean');
       expect(cap.hash).toBeDefined();
     }
+  });
+
+  it('should have resolving generated proof refs for every capability (TODO17 §1.5)', () => {
+    for (const cap of manifest.capabilities) {
+      expect(cap.proof, cap.id).toBeDefined();
+      expect(cap.proof.length, cap.id).toBeGreaterThan(0);
+    }
+    expect(verifyProofs(manifest)).toEqual([]);
   });
 
   it('should detect missing capabilities when manifest changes', async () => {

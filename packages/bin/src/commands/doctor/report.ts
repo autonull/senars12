@@ -2,7 +2,7 @@
  * `senars doctor report` — Generate comprehensive diagnostic report.
  */
 
-import { cloudApiKey, resolveLMConfig, resolveLMSettings } from '@senars/lm';
+import { cloudApiKey, resolveLMConfig, resolveLMSettings } from '@senars/lm/env-config';
 import { jsonMode, parseFlags } from '@senars/util/cli';
 import { errMsg } from '@senars/util/error';
 import { formatBytes } from '@senars/util/format';

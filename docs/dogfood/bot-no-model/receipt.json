@@ -1,22 +1,23 @@
 {
   "program": "bot-no-model",
   "surface": "bot-repl",
-  "runId": "01M9FTRN147RPGXAQHR7NHMYF6",
-  "digest": "741c7f96c1dd227bd206a49f46844337031b9bdc2f6638eb7c90f31bcdc07e10",
-  "outputDigest": "2c5896ecbc342c410edd3898c00c4a8765bf9c9e2e9450740d94d8bea19aea12",
-  "rev": "937c8e7700273f5306608a62aafc80da86686788",
+  "runId": "01M9G7EMCH4TV7VXNN9KA310SS",
+  "digest": "8080eeb7938bac823ebffb9dd7c47fcc7525745a357a55e0d28f7998393c92fe",
+  "outputDigest": "61d24123ece13a87122cc4c061487978b848200dfa1ab8b0584e675e07d0a3f7",
+  "rev": "0c9d5771f08476bf4787c3f033290a41c91ed273",
   "exitCode": 0,
-  "durationMs": 3659,
+  "durationMs": 3006,
   "walls": {
-    "durationMs": 3659,
-    "timeToFirstOutputMs": 3389
+    "durationMs": 3006,
+    "timeToFirstOutputMs": 2467
   },
   "criteria": {
     "clean_exit": true,
-    "output_contains": true
+    "output_contains": true,
+    "duration_ms_max": true
   },
   "passed": true,
-  "startedAt": "2026-12-10T11:17:38.980Z",
-  "endedAt": "2026-12-10T11:17:42.656Z",
-  "bundleDir": "/home/me/senars12/.cache/observations/01M9FTRN147RPGXAQHR7NHMYF6"
+  "startedAt": "2026-12-10T14:59:22.129Z",
+  "endedAt": "2026-12-10T14:59:25.143Z",
+  "bundleDir": "/home/me/senars12/.cache/observations/01M9G7EMCH4TV7VXNN9KA310SS"
 }

@@ -7,10 +7,54 @@
 
 import { createHash } from 'node:crypto';
 import { promises as fs } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import type { FacultySpec } from '@senars/faculties/specs';
 import type { OracleOperation } from '@senars/oracles/oracle';
+import { GATE_GROUPS, GATES } from './lib/core/gates.ts';
+
+/** Real source file per oracle provider (TODO17 P6: the previous
+ * `src/oracles/engines/<provider>.ts` template named files that do not
+ * exist — only engines/ programs live there). */
+const ORACLE_SOURCE_BY_PROVIDER: Record<string, string> = {
+  lm: 'packages/oracles/src/lm.ts',
+  retrieval: 'packages/oracles/src/retrieval.ts',
+  z3: 'packages/oracles/src/engines/z3.ts',
+  clingo: 'packages/oracles/src/engines/clingo.ts',
+  minisat: 'packages/oracles/src/engines/minisat.ts',
+  'tau-prolog': 'packages/oracles/src/engines/tau-prolog.ts',
+  metta: 'packages/oracles/src/engines/metta.ts',
+  custom: 'packages/oracles/src/OracleSpec.ts',
+  formalization: 'packages/oracles/src/formalization.ts',
+  embedding: 'packages/oracles/src/embedding.ts',
+  distillation: 'packages/oracles/src/distillation.ts',
+  gbnf: 'packages/oracles/src/gbnf.ts',
+  learnedHead: 'packages/oracles/src/learned-head.ts',
+  cascade: 'packages/oracles/src/cascade-gates.ts',
+  creditAssignment: 'packages/oracles/src/credit-assignment.ts',
+  imagination: 'packages/oracles/src/imagination.ts',
+};
+
+const SELF_MOD_OP_SOURCE: Record<string, string> = {
+  tuneKnob: 'tune-knob',
+  switchStrategy: 'switch-strategy',
+  shadowRun: 'shadow-run',
+  scaffoldCapability: 'scaffold-capability',
+  registerTool: 'register-tool',
+  registerRule: 'register-rule',
+  applyFix: 'apply-fix',
+};
+
+/** Real transport homes (serve commands in bin; surface cli/mcp in surface). */
+const TRANSPORT_SOURCE: Record<string, string> = {
+  cli: 'packages/surface/src/cli/repl.ts',
+  http: 'packages/bin/src/commands/serve/http.ts',
+  ws: 'packages/bin/src/commands/serve/ws.ts',
+  irc: 'packages/bin/src/bot/connections.ts',
+  mcp: 'packages/surface/src/mcp/server.ts',
+  stdio: 'packages/bin/src/lib/mcp/transports.ts',
+};
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(__dirname, '..');
@@ -74,6 +118,9 @@ export interface CapabilityManifestEntry {
   since: string;
   /** Whether this capability is active. */
   active: boolean;
+  /** Generated proof refs (TODO17 §1.5): `spawned:<test>`, `program:<name>`,
+   * `gate:<name>`, or `journey` — every ref must resolve (capability:gate). */
+  proof: string[];
   /** Content hash for integrity. */
   hash: string;
 }
@@ -145,6 +192,7 @@ export function extractFacultyCapabilities(
       dependsOn: spec.oracleOperation ? [`oracle.${spec.oracleOperation}`] : [],
       since: '0.1.0',
       active: true,
+      proof: [],
     };
 
     capabilities.push({ ...entry, hash: hashEntry(entry) });
@@ -293,13 +341,17 @@ export function extractOracleCapabilities(
       tests,
       sources:
         info.provider === 'self-mod'
-          ? [`src/tools/adapters/self/${op.split('.')[2]}.ts`, `src/oracles/oracle.ts`]
+          ? [
+              `packages/tools/src/adapters/self/${SELF_MOD_OP_SOURCE[op.split('.')[2]!] ?? op.split('.')[2]}.ts`,
+              'packages/oracles/src/oracle.ts',
+            ]
           : info.provider === 'transport'
-            ? [`src/surface/transports/${op.split('.')[1]}.ts`, `src/oracles/oracle.ts`]
-            : [`src/oracles/engines/${info.provider}.ts`, `src/oracles/oracle.ts`],
+            ? [TRANSPORT_SOURCE[op.split('.')[1]!]!, 'packages/oracles/src/oracle.ts']
+            : [ORACLE_SOURCE_BY_PROVIDER[info.provider] ?? 'packages/oracles/src/oracle.ts', 'packages/oracles/src/oracle.ts'],
       dependsOn: [],
       since: '0.1.0',
       active: true,
+      proof: [],
     };
 
     capabilities.push({ ...entry, hash: hashEntry(entry) });
@@ -316,7 +368,7 @@ function findBehavioralTests(facultyName: string): BehavioralTest[] {
       {
         path: 'tests/e2e/belief-import-export.test.ts',
         suite: 'Belief Import/Export',
-        case: 'grounding round-trips',
+        case: 'imports Narsese beliefs and exports them back',
         verifies: 'Perceptual grounding produces stable referents',
       },
       {
@@ -330,7 +382,7 @@ function findBehavioralTests(facultyName: string): BehavioralTest[] {
       {
         path: 'tests/logic/verdict.test.ts',
         suite: 'Logic verdict',
-        case: 'proves a simple inheritance chain',
+        case: 'proves a goal and returns a re-checkable certificate',
         verifies: 'SLD resolution derives correct conclusions',
       },
     ],
@@ -349,7 +401,7 @@ function findBehavioralTests(facultyName: string): BehavioralTest[] {
       {
         path: 'tests/unit/nar/weighted-sample.test.ts',
         suite: 'Weighted sampling',
-        case: 'samples proportionally to weights',
+        case: 'favours heavy items across many draws',
         verifies: 'Planning selects actions by utility',
       },
     ],
@@ -368,7 +420,7 @@ function findOracleBehavioralTests(operation: OracleOperation): BehavioralTest[]
       {
         path: 'tests/logic/verdict.test.ts',
         suite: 'Logic verdict',
-        case: 'proves a simple inheritance chain',
+        case: 'proves a goal and returns a re-checkable certificate',
         verifies: 'Tau Prolog resolves SLD proofs correctly',
       },
     ],
@@ -562,7 +614,7 @@ export function extractGameCapabilities(): CapabilityManifestEntry[] {
         {
           path: 'tests/nar/game-registry.test.ts',
           suite: 'GameRegistry',
-          case: `same seed ⇒ identical episode for every registered game (${game.id})`,
+          case: 'same seed ⇒ identical episode for every registered game',
           verifies: `Game ${game.name} produces deterministic replay from seed`,
         },
         {
@@ -574,11 +626,12 @@ export function extractGameCapabilities(): CapabilityManifestEntry[] {
       ],
       sources: [
         'packages/game/src/registry.ts',
-        `src/game/impls/${game.id.includes(':') ? 'ReasoningGame' : game.id.charAt(0).toUpperCase() + game.id.slice(1)}Game.ts`,
+        `packages/game/src/impls/${GAME_IMPL_SOURCE[game.id] ?? 'ReasoningGame'}.ts`,
       ],
       dependsOn: [],
       since: '0.1.0',
       active: true,
+      proof: [],
     };
     capabilities.push({ ...entry, hash: hashEntry(entry) });
   }
@@ -626,12 +679,27 @@ export function extractRLBaselineCapabilities(): CapabilityManifestEntry[] {
       dependsOn: ['game.bandit', 'game.gridworld'],
       since: '0.1.0',
       active: true,
+      proof: [],
     };
     capabilities.push({ ...entry, hash: hashEntry(entry) });
   }
 
   return capabilities;
 }
+
+const GAME_IMPL_SOURCE: Record<string, string> = {
+  snake: 'SnakeGame',
+  tetris: 'TetrisGame',
+  '2048': 'Game2048',
+  tictactoe: 'TicTacToe',
+  gridworld: 'GridWorldGame',
+  bandit: 'BanditGame',
+  catch: 'CatchGame',
+  arithmetic: 'ArithmeticGame',
+  rps: 'RPSGame',
+  conversation: 'ConversationGame',
+  metagame: 'MetaGame',
+};
 
 /** Extract capabilities from cognitive analyzers. */
 export function extractAnalyzerCapabilities(): CapabilityManifestEntry[] {
@@ -695,10 +763,11 @@ export function extractAnalyzerCapabilities(): CapabilityManifestEntry[] {
           verifies: `${analyzer.name} integrates with cognitive advantage measurement`,
         },
       ],
-      sources: [`src/cognitive/impls/analyzers/${analyzer.id}.ts`],
+      sources: [`packages/cognitive/src/impls/analyzers/${analyzer.id}.ts`],
       dependsOn: [],
       since: '0.1.0',
       active: true,
+      proof: [],
     };
     capabilities.push({ ...entry, hash: hashEntry(entry) });
   }
@@ -755,10 +824,11 @@ export function extractSelfModCapabilities(): CapabilityManifestEntry[] {
           verifies: `Self-mod ${tool.name} is gated by validation layers`,
         },
       ],
-      sources: [`src/tools/adapters/self/${tool.id}.ts`],
+      sources: [`packages/tools/src/adapters/self/${tool.id}.ts`],
       dependsOn: ['tool.registry'],
       since: '0.1.0',
       active: true,
+      proof: [],
     };
     capabilities.push({ ...entry, hash: hashEntry(entry) });
   }
@@ -823,11 +893,12 @@ export function extractFocusCapabilities(): CapabilityManifestEntry[] {
         },
       ],
       sources: [
-        `src/focus/${cap.id === 'focus-bag' ? 'FocusBag' : cap.id === 'focus-tree' ? 'FocusTree' : cap.id === 'focus-scheduler' ? 'focus-scheduler' : cap.id === 'game-focus' ? 'GameFocus' : cap.id === 'meta-focus' ? 'MetaFocus' : cap.id === 'schema-store' ? 'schema-store' : cap.id === 'belief-seeding' ? 'belief-seeding' : cap.id === 'episode-schemas' ? 'episode-schemas' : cap.id === 'nal-ab' ? 'nal-ab' : 'Focus'}.ts`,
+        `packages/focus/src/${cap.id === 'focus-bag' ? 'FocusBag' : cap.id === 'focus-tree' ? 'FocusTree' : cap.id === 'focus-scheduler' ? 'focus-scheduler' : cap.id === 'game-focus' ? 'GameFocus' : cap.id === 'meta-focus' ? 'MetaFocus' : cap.id === 'schema-store' ? 'schema-store' : cap.id === 'belief-seeding' ? 'belief-seeding' : cap.id === 'episode-schemas' ? 'episode-schemas' : cap.id === 'nal-ab' ? 'nal-ab' : 'Focus'}.ts`,
       ],
       dependsOn: ['memory.index'],
       since: '0.1.0',
       active: true,
+      proof: [],
     };
     capabilities.push({ ...entry, hash: hashEntry(entry) });
   }
@@ -896,10 +967,11 @@ export function extractNLCapabilities(): CapabilityManifestEntry[] {
       owner: 'nl-engine',
       behavior: cap.description,
       tests: [],
-      sources: [`src/nl/${cap.id}.ts`],
+      sources: [`packages/nl/src/${cap.id}.ts`],
       dependsOn: [],
       since: '0.1.0',
       active: true,
+      proof: [],
     };
     capabilities.push({ ...entry, hash: hashEntry(entry) });
   }
@@ -934,6 +1006,7 @@ export function extractSchemaInductionCapabilities(): CapabilityManifestEntry[] 
     dependsOn: ['memory.index', 'oracle.lm.generateText'],
     since: '0.1.0',
     active: true,
+      proof: [],
   };
   return [{ ...entry, hash: hashEntry(entry) }];
 }
@@ -991,6 +1064,7 @@ export function extractSchemaCapabilities(): CapabilityManifestEntry[] {
       dependsOn: [],
       since: '0.1.0',
       active: true,
+      proof: [],
     };
     capabilities.push({ ...entry, hash: hashEntry(entry) });
   }
@@ -1027,10 +1101,11 @@ export function extractTransportCapabilities(): CapabilityManifestEntry[] {
       owner: 'surface-transports',
       behavior: transport.description,
       tests: [],
-      sources: [`src/surface/transports/${transport.id}.ts`],
+      sources: [TRANSPORT_SOURCE[transport.id]!],
       dependsOn: [],
       since: '0.1.0',
       active: true,
+      proof: [],
     };
     capabilities.push({ ...entry, hash: hashEntry(entry) });
   }
@@ -1069,10 +1144,11 @@ export function extractPremiseCapabilities(): CapabilityManifestEntry[] {
       owner: 'premise-strategies',
       behavior: premise.description,
       tests: [],
-      sources: [`src/strategies/premise/${premise.id}.ts`],
+      sources: [`packages/strategies/src/premise/${premise.id === 'selection' ? 'selection-strategies' : premise.id}.ts`],
       dependsOn: [],
       since: '0.1.0',
       active: true,
+      proof: [],
     };
     capabilities.push({ ...entry, hash: hashEntry(entry) });
   }
@@ -1134,16 +1210,164 @@ export function extractMemoryIndexCapabilities(): CapabilityManifestEntry[] {
         },
       ],
       sources: [
-        `src/memory/${index.id === 'memory-index' ? 'memory-index' : index.id === 'causal-index' ? 'CausalIndex' : index.id === 'episodic-memory' ? 'EpisodicMemory' : index.id === 'concept-graph' ? 'ConceptGraph' : index.id === 'associative' ? 'associative' : index.id === 'fold-memory' ? 'fold-memory' : 'focus'}.ts`,
+        `packages/memory/src/${index.id === 'memory-index' ? 'memory-index' : index.id === 'causal-index' ? 'CausalIndex' : index.id === 'episodic-memory' ? 'EpisodicMemory' : index.id === 'concept-graph' ? 'ConceptGraph' : index.id === 'associative' ? 'associative' : index.id === 'fold-memory' ? 'fold/index' : 'focus'}.ts`,
       ],
       dependsOn: [],
       since: '0.1.0',
       active: true,
+      proof: [],
     };
     capabilities.push({ ...entry, hash: hashEntry(entry) });
   }
 
   return capabilities;
+}
+
+
+/** Exported symbols (length ≥ 6) of a source file, for the proof census. */
+function exportedSymbolsOf(absPath: string): string[] {
+  if (!existsSync(absPath)) return [];
+  const text = readFileSync(absPath, 'utf8');
+  const syms = [
+    ...text.matchAll(/^export\s+(?:declare\s+)?(?:const|function|class|interface|type|enum)\s+(\w+)/gm),
+  ].map((m) => m[1]!);
+  for (const m of text.matchAll(/export\s*\{([^}]+)\}/g)) {
+    for (const part of m[1]!.split(',')) {
+      const name = part.trim().split(/\s+as\s+/).pop()?.trim();
+      if (name && /^\w+$/.test(name)) syms.push(name);
+    }
+  }
+  return syms.filter((s) => s.length >= 6);
+}
+
+function testFilesUnder(dir: string): string[] {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const full = join(dir, e.name);
+    if (e.isDirectory()) return testFilesUnder(full);
+    return e.name.endsWith('.test.ts') ? [full] : [];
+  });
+}
+
+/**
+ * Generated proof refs (TODO17 §1.5), assigned centrally at build time:
+ *  - `spawned:<test>` from the row's behavioral tests, plus a symbol census
+ *    (test files referencing ≥1 exported symbol of the row's sources);
+ *  - `program:<name>` by surface claim: cli-oneshot/bot-repl programs prove
+ *    the CLI transport rows, named serve programs prove their transports;
+ *  - `gate:schema` for schema rows (the schema gate validates them).
+ * Hand-sampled rows from P4 were the input; the census encodes them.
+ */
+async function generateProofs(entries: CapabilityManifestEntry[]): Promise<void> {
+  const rel = (abs: string): string => relative(REPO_ROOT, abs).split(sep).join('/');
+  const testTexts = new Map<string, string>();
+  for (const abs of [
+    ...testFilesUnder(join(REPO_ROOT, 'tests')),
+    ...testFilesUnder(join(REPO_ROOT, 'observe/tests')),
+  ]) {
+    testTexts.set(rel(abs), readFileSync(abs, 'utf8'));
+  }
+  const hitsBySource = new Map<string, string[]>();
+  const hitsForSource = (source: string): string[] => {
+    const cached = hitsBySource.get(source);
+    if (cached) return cached;
+    const hits = new Set<string>();
+    for (const sym of exportedSymbolsOf(join(REPO_ROOT, source))) {
+      const re = new RegExp(`\\b${sym.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`);
+      for (const [path, text] of testTexts) {
+        if (re.test(text)) hits.add(path);
+      }
+      if (hits.size >= 4) break;
+    }
+    const sorted = [...hits].sort().slice(0, 4);
+    hitsBySource.set(source, sorted);
+    return sorted;
+  };
+
+  const programsDoc = JSON.parse(readFileSync(join(REPO_ROOT, 'observe/programs.json'), 'utf8')) as {
+    spawnedPrograms: Array<{ name: string; surface?: string }>;
+  };
+  const SERVE_PROGRAM_CLAIMS: Record<string, string[]> = {
+    'transport.http': ['serve-http-health', 'serve-agent-no-lm-warning'],
+    'oracle.transport.http': ['serve-http-health', 'serve-agent-no-lm-warning'],
+    'transport.ws': ['serve-ws-boot'],
+    'oracle.transport.ws': ['serve-ws-boot'],
+    'transport.mcp': ['serve-mcp-boot'],
+    'oracle.transport.mcp': ['serve-mcp-boot'],
+    'transport.stdio': ['serve-mcp-boot'],
+    'oracle.transport.stdio': ['serve-mcp-boot'],
+  };
+  const programProofsFor = (id: string): string[] => {
+    const refs = new Set<string>(SERVE_PROGRAM_CLAIMS[id] ?? []);
+    if (id === 'transport.cli' || id === 'oracle.transport.cli') {
+      for (const prog of programsDoc.spawnedPrograms) {
+        if (prog.surface === 'cli-oneshot' || prog.surface === 'bot-repl') refs.add(prog.name);
+      }
+    }
+    return [...refs].sort().map((n) => `program:${n}`);
+  };
+
+  for (const entry of entries) {
+    const refs = new Set<string>();
+    for (const t of entry.tests) refs.add(`spawned:${t.path}`);
+    for (const source of entry.sources) {
+      for (const path of hitsForSource(source)) refs.add(`spawned:${path}`);
+    }
+    for (const r of programProofsFor(entry.id)) refs.add(r);
+    if (entry.id.startsWith('schema.')) refs.add('gate:schema');
+    entry.proof = [...refs].sort();
+  }
+}
+
+/**
+ * Proof-ref verification (TODO17 §1.5): every row carries ≥1 ref, every ref
+ * resolves (test file exists, program declared, gate registered, journey
+ * script present), every source path exists, and every spawned program is
+ * claimed by ≥1 row (no orphan declaration).
+ */
+export function verifyProofs(manifest: CapabilityManifest): string[] {
+  const violations: string[] = [];
+  const gateNames = new Set([...GATES.map((g) => g.name), ...GATE_GROUPS.map((g) => g.name)]);
+  const programsDoc = JSON.parse(readFileSync(join(REPO_ROOT, 'observe/programs.json'), 'utf8')) as {
+    spawnedPrograms: Array<{ name: string }>;
+    programs: Array<{ name: string }>;
+  };
+  const spawnedNames = programsDoc.spawnedPrograms.map((p) => p.name);
+  const allProgramNames = new Set([...spawnedNames, ...programsDoc.programs.map((p) => p.name)]);
+  const claimedPrograms = new Set<string>();
+  for (const cap of manifest.capabilities) {
+    for (const s of cap.sources) {
+      if (!existsSync(join(REPO_ROOT, s))) violations.push(`${cap.id}: source does not exist: ${s}`);
+    }
+    if (!cap.proof || cap.proof.length === 0) violations.push(`${cap.id}: no proof ref`);
+    for (const ref of cap.proof ?? []) {
+      if (ref.startsWith('spawned:')) {
+        if (!existsSync(join(REPO_ROOT, ref.slice('spawned:'.length)))) {
+          violations.push(`${cap.id}: proof does not resolve: ${ref}`);
+        }
+      } else if (ref.startsWith('program:')) {
+        const name = ref.slice('program:'.length);
+        claimedPrograms.add(name);
+        if (!allProgramNames.has(name)) violations.push(`${cap.id}: proof does not resolve: ${ref}`);
+      } else if (ref.startsWith('gate:')) {
+        if (!gateNames.has(ref.slice('gate:'.length))) {
+          violations.push(`${cap.id}: proof does not resolve: ${ref}`);
+        }
+      } else if (ref === 'journey') {
+        if (!existsSync(join(REPO_ROOT, 'scripts/user-journey.ts'))) {
+          violations.push(`${cap.id}: proof does not resolve: ${ref}`);
+        }
+      } else {
+        violations.push(`${cap.id}: unknown proof kind: ${ref}`);
+      }
+    }
+  }
+  for (const name of spawnedNames) {
+    if (!claimedPrograms.has(name)) {
+      violations.push(`orphan program ${name}: claimed by no capability row`);
+    }
+  }
+  return violations;
 }
 
 /** Build the capability manifest from all registries. */
@@ -1180,6 +1404,13 @@ export async function buildCapabilityManifest(): Promise<CapabilityManifest> {
     ...premiseCapabilities,
     ...memoryIndexCapabilities,
   ];
+
+  await generateProofs(allCapabilities);
+  for (const cap of allCapabilities) {
+    const { hash, ...rest } = cap;
+    void hash;
+    cap.hash = hashEntry(rest);
+  }
 
   const byId: Record<string, CapabilityManifestEntry> = {};
   for (const cap of allCapabilities) {
@@ -1275,6 +1506,9 @@ export async function preservationGateCLI(): Promise<void> {
   console.log(`  Missing: ${result.missing.length}`);
   console.log(`  Added: ${result.added.length}`);
   console.log(`  Modified: ${result.modified.length}`);
+  const proofViolations = verifyProofs(current);
+  const proven = current.capabilities.filter((c) => (c.proof ?? []).length > 0).length;
+  console.log(`  Proof refs: ${proven}/${current.capabilities.length} rows proven, ${proofViolations.length} violation(s)`);
 
   if (result.missing.length > 0) {
     console.log('\nMissing capabilities (require disposition):');
@@ -1283,7 +1517,14 @@ export async function preservationGateCLI(): Promise<void> {
     }
   }
 
-  if (!result.pass) {
+  if (proofViolations.length > 0) {
+    console.log('\nProof-ref violations (require a real proof or de-advertisement):');
+    for (const v of proofViolations.slice(0, 40)) {
+      console.log(`  - ${v}`);
+    }
+  }
+
+  if (!result.pass || proofViolations.length > 0) {
     process.exit(1);
   }
 }

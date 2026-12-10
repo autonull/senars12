@@ -1,0 +1,22 @@
+{
+  "program": "serve-ws-boot",
+  "surface": "serve-http",
+  "runId": "01M9G7G0EDFQA81WH9GC8JGRRK",
+  "digest": "d06b4bdb7c6c0420c2b8eba2113fecad7083728360e9b028a74e8851bcfb45e1",
+  "outputDigest": "7ddec6e1c07fbb2a583d3d07f3d8373a9a1c47086408df75f1f068beaf6067a4",
+  "rev": "0c9d5771f08476bf4787c3f033290a41c91ed273",
+  "exitCode": 1,
+  "durationMs": 2611,
+  "walls": {
+    "serveBootMs": 2604,
+    "durationMs": 2611
+  },
+  "criteria": {
+    "output_contains": true,
+    "duration_ms_max": true
+  },
+  "passed": true,
+  "startedAt": "2026-12-10T15:00:07.246Z",
+  "endedAt": "2026-12-10T15:00:09.862Z",
+  "bundleDir": "/home/me/senars12/.cache/observations/01M9G7G0EDFQA81WH9GC8JGRRK"
+}

@@ -1,0 +1,21 @@
+{
+  "program": "logic-convert-help",
+  "surface": "cli-oneshot",
+  "runId": "01M9G7GYGPCCAHY3ZPWFA8SP85",
+  "digest": "89261f6f0c3820cf99553087ac10b4f6247dd90b7a56afa196893216d9e9b34a",
+  "outputDigest": "8a7824e333e85a06f3194616c489ed75aa17ac88148147734a69df59aeff9ab1",
+  "rev": "0c9d5771f08476bf4787c3f033290a41c91ed273",
+  "exitCode": 0,
+  "durationMs": 1598,
+  "walls": {
+    "durationMs": 1598
+  },
+  "criteria": {
+    "clean_exit": true,
+    "duration_ms_max": true
+  },
+  "passed": true,
+  "startedAt": "2026-12-10T15:00:38.038Z",
+  "endedAt": "2026-12-10T15:00:39.645Z",
+  "bundleDir": "/home/me/senars12/.cache/observations/01M9G7GYGPCCAHY3ZPWFA8SP85"
+}

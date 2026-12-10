@@ -2,7 +2,8 @@
  * `senars doctor status` — Quick system status overview.
  */
 
-import { cloudApiKey, getRoutingLogStatus, resolveLMConfig, resolveLMSettings } from '@senars/lm';
+import { cloudApiKey, resolveLMConfig, resolveLMSettings } from '@senars/lm/env-config';
+import { getRoutingLogStatus } from '@senars/lm/providers/routing';
 import { loadConfig } from '@senars/config/index';
 import type { CommandModule } from '../../lib/cli';
 import type { CommonFlags } from '../../lib/cli-utils';

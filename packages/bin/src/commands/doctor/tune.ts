@@ -3,7 +3,7 @@
  */
 
 import { DEFAULT_COGNITIVE_PARAMETERS } from '@senars/config';
-import { resolveLMSettings } from '@senars/lm';
+import { resolveLMSettings } from '@senars/lm/env-config';
 import { RLFPLearner } from '@senars/rlfp';
 import { clamp, finiteOr } from '@senars/util/numeric';
 import type { CommandModule } from '../../lib/cli';

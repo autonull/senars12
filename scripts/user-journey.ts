@@ -7,14 +7,17 @@
  *   store symlinked for externals — the matrix's offline stand-in) →
  *   plain-node `.bin/senars` under Node (no tsx):
  *
- *   U6: every `commandManifest` entry's `--help` exits 0, plus the
- *       non-destructive subcommand smokes (demo list, config list,
- *       doctor check|status, model list, logic prove|convert,
- *       observe list). New commands join automatically via the manifest.
- *   U5: root `--help`/`--version`, `doctor check`, `logic prove`
- *       example, `bot` banner + `.help` + chat line + `/exit`,
- *       `serve http` 200, `completion`, and the library snippets from
- *       the publish declaration run against the install.
+ *   U6: every `commandManifest` entry's `--help` exits 0 (generated from
+ *       the manifest), plus the non-destructive subcommand smokes as
+ *       shared scenario programs (TODO17 §1.1). New commands join the
+ *       help loop automatically via the manifest.
+ *   U5: root `--help`/`--version`, `logic prove` example, `bot` banner +
+ *       `.help` + chat line + `/exit`, `serve http` 200 (+ ws/mcp boots),
+ *       `completion` — all program legs judged by the one validator
+ *       registry. Hand checks remain only where they are not scenarios:
+ *       tarball metadata assertions and the library snippets generated
+ *       from the publish declaration (classified in
+ *       scripts/lib/scenario-reconciliation.ts).
  *
  * Exits non-zero listing every failed leg. Run: `pnpm user:journey`
  * (builds tarballs first when none are staged).
@@ -143,30 +146,45 @@ console.log('\nU6 — every-command smoke (manifest-enumerated):');
 for (const entry of commandManifest) {
   expectExit0(`senars ${entry.name} --help`, [entry.name, '--help']);
 }
-for (const [label, args] of [
-  ['senars demo list', ['demo', 'list']],
-  ['senars config list', ['config', 'list']],
-  ['senars doctor check', ['doctor', 'check']],
-  ['senars doctor status', ['doctor', 'status']],
-  ['senars model list', ['model', 'list']],
-  ['senars logic prove --help', ['logic', 'prove', '--help']],
-  ['senars logic convert --help', ['logic', 'convert', '--help']],
-  ['senars observe list', ['observe', 'list']],
+// Non-help smokes are shared programs (TODO17 §1.1 bulk migration, P6): the
+// same declaration drives dogfood (tsx source), spawned tests, and this
+// tarball lane (plain node) — one declaration, three executors.
+const runProgramLeg = async (name: string, label: string, env?: Record<string, string>): Promise<void> => {
+  const program = await getSpawnedProgram(name);
+  if (!program) {
+    check(label, false, `program ${name} missing`);
+    return;
+  }
+  const run = await runSpawnedProgram(program, { cwd: scratch, env, senarsBin });
+  check(
+    label,
+    run.passed,
+    run.passed
+      ? `program=${name} walls=${JSON.stringify(run.walls)}`
+      : `program=${name} criteria=${JSON.stringify(run.result.criteria_results)} exit=${run.result.exitCode}`
+  );
+};
+for (const [name, label] of [
+  ['demo-list', 'senars demo list'],
+  ['config-list', 'senars config list'],
+  ['doctor-guidance', 'senars doctor check'],
+  ['doctor-status', 'senars doctor status'],
+  ['model-list', 'senars model list'],
+  ['logic-prove-help', 'senars logic prove --help'],
+  ['logic-convert-help', 'senars logic convert --help'],
+  ['observe-list', 'senars observe list'],
 ] as const) {
-  expectExit0(label, [...args]);
+  await runProgramLeg(name, label);
 }
 
 // ---- 3. U5 journey legs ---------------------------------------------------
 console.log('\nU5 — clean-env journey:');
-expectExit0('senars --help', ['--help'], 'Commands');
-expectExit0('senars --version', ['--version']);
-expectExit0('senars doctor check', ['doctor', 'check']);
-expectExit0('senars completion (head)', ['completion', '--shell', 'bash'], 'senars');
-expectExit0('senars logic prove example', [
-  'logic', 'prove',
-  'parent(john, mary). parent(mary, ann). ancestor(X, Y) :- parent(X, Y). ancestor(X, Y) :- parent(X, Z), ancestor(Z, Y).',
-  'ancestor(john, ann)',
-]);
+// Program legs (bulk migration): doctor check is the U6 doctor-guidance leg
+// above (the former duplicate U5 hand leg is removed, strength preserved).
+await runProgramLeg('root-help', 'senars --help');
+await runProgramLeg('root-version', 'senars --version');
+await runProgramLeg('completion-bash', 'senars completion (head)');
+await runProgramLeg('logic-help-example', 'senars logic prove example');
 
 // Library snippets from the publish declaration run against the install.
 for (const name of ['senars', '@senars/nar', '@senars/agent', '@senars/lm']) {
@@ -207,7 +225,19 @@ if (existsSync(botEnv.LM_LLAMACPP_MODEL) && botProgram) {
   );
   check('bot /exit terminates (stdin open)', c.clean_exit === true, `exit=${String(run.result.exitCode)}`);
 } else {
-  check('bot banner (skipped: no local model)', true, 'model absent');
+  // No local model: the bot-no-model cold-start program is the leg (loud
+  // warning + fetch:model remedy, hermetic via discovery-disable env).
+  const noModelProgram = await getSpawnedProgram('bot-no-model');
+  if (!noModelProgram) {
+    check('bot banner (skipped: no local model)', false, 'program bot-no-model missing');
+  } else {
+    const run = await runSpawnedProgram(noModelProgram, { cwd: scratch, senarsBin });
+    check(
+      'bot banner (skipped: no local model)',
+      run.passed,
+      `program=bot-no-model walls=${JSON.stringify(run.walls)} criteria=${JSON.stringify(run.result.criteria_results)}`
+    );
+  }
 }
 
 // Serve leg migrated to the shared serve-http-health program (TODO17 §1.1).
@@ -232,6 +262,11 @@ if (existsSync(botEnv.LM_LLAMACPP_MODEL) && botProgram) {
     );
   }
 }
+
+// Serve ws/mcp boot legs (programs; boot announcement is the criterion —
+// ws/mcp print the requested --port 0, so no port fetch is claimed).
+await runProgramLeg('serve-ws-boot', 'serve ws boots');
+await runProgramLeg('serve-mcp-boot', 'serve mcp boots (stdio)');
 
 // ---- summary -------------------------------------------------------------
 const failed = results.filter((r) => !r.ok);

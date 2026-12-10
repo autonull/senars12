@@ -30,6 +30,8 @@ export interface ScenarioSuccessCriteria {
   output_not_contains?: string[];
   response_answers?: string[];
   http_status?: number;
+  /** Spawned-surface wall budget (TODO17 §1.7/P6): total duration_ms ceiling, set from measurements. */
+  duration_ms_max?: number;
 }
 
 /** Surface a scenario drives; in-process is the original NAR runner. */
@@ -223,6 +225,19 @@ export const validators: ScenarioValidator[] = [
         passed,
         score: passed ? 1.0 : 0.0,
         details: `http status ${result.httpStatus} (expected ${expected})`,
+      };
+    },
+  },
+  {
+    name: 'duration_ms_max',
+    criteriaKey: 'duration_ms_max',
+    validate(result: ScenarioResult, spec: ScenarioSpec) {
+      const budget = spec.success_criteria.duration_ms_max ?? Number.POSITIVE_INFINITY;
+      const passed = result.duration_ms <= budget;
+      return {
+        passed,
+        score: passed ? 1.0 : Math.max(0, budget / Math.max(1, result.duration_ms)),
+        details: `duration ${result.duration_ms}ms (budget: ${budget}ms)`,
       };
     },
   },

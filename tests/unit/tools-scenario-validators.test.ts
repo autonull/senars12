@@ -107,4 +107,10 @@ describe('spawned-surface validators', () => {
     expect(evaluateScenario(result({ httpStatus: 200 }), spec({ http_status: 200 })).http_status).toBe(true);
     expect(evaluateScenario(result({ httpStatus: 404 }), spec({ http_status: 200 })).http_status).toBe(false);
   });
+
+  it('duration_ms_max enforces the measured wall budget (TODO17 §1.7)', () => {
+    expect(evaluateScenario(result({ duration_ms: 4500 }), spec({ duration_ms_max: 60000 })).duration_ms_max).toBe(true);
+    expect(evaluateScenario(result({ duration_ms: 90000 }), spec({ duration_ms_max: 60000 })).duration_ms_max).toBe(false);
+    expect(evaluateScenario(result({ duration_ms: 60000 }), spec({ duration_ms_max: 60000 })).duration_ms_max).toBe(true);
+  });
 });

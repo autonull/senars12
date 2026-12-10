@@ -1,0 +1,22 @@
+{
+  "program": "root-help",
+  "surface": "cli-oneshot",
+  "runId": "01M9G7GAKMHQHWQW0JG6W14XQ4",
+  "digest": "9f40409a99de63c4d38298ca73a4047aa2cb7163f5a12e63b48146a1ab473b9e",
+  "outputDigest": "696d631b53c00fe366864322c69fdcc8b4d4f420de4338bf7e01916c63816be9",
+  "rev": "0c9d5771f08476bf4787c3f033290a41c91ed273",
+  "exitCode": 0,
+  "durationMs": 1584,
+  "walls": {
+    "durationMs": 1584
+  },
+  "criteria": {
+    "clean_exit": true,
+    "output_contains": true,
+    "duration_ms_max": true
+  },
+  "passed": true,
+  "startedAt": "2026-12-10T15:00:17.652Z",
+  "endedAt": "2026-12-10T15:00:19.243Z",
+  "bundleDir": "/home/me/senars12/.cache/observations/01M9G7GAKMHQHWQW0JG6W14XQ4"
+}

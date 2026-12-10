@@ -1,0 +1,21 @@
+{
+  "program": "model-list-no-ollama",
+  "surface": "cli-oneshot",
+  "runId": "01M9G7FNKPG9240MNPXSXKZ5HV",
+  "digest": "044b7fd1397695217584cfb2be3d66757ad428b1a3ad68e428319bc4df2c3c92",
+  "outputDigest": "4d651a97c727a73e456108a81a8f7988e42953744af2a67c7fb24578b358398f",
+  "rev": "0c9d5771f08476bf4787c3f033290a41c91ed273",
+  "exitCode": 0,
+  "durationMs": 3036,
+  "walls": {
+    "durationMs": 3036
+  },
+  "criteria": {
+    "output_contains": true,
+    "duration_ms_max": true
+  },
+  "passed": true,
+  "startedAt": "2026-12-10T14:59:56.150Z",
+  "endedAt": "2026-12-10T14:59:59.192Z",
+  "bundleDir": "/home/me/senars12/.cache/observations/01M9G7FNKPG9240MNPXSXKZ5HV"
+}

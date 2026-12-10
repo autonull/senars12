@@ -2,39 +2,32 @@
  * TODO17 P4 funnel — help-examples audit legs. `doctor status --verbose`,
  * `doctor report --full`, and `memory export` are all `--help` examples that
  * crashed at runtime (LM_TASKS imported from the wrong root; nar.concepts
- * dereferenced on a NAR that exposes nar.memory). Spawned so the examples
- * stay executable.
+ * dereferenced on a NAR that exposes nar.memory). Converged onto the shared
+ * programs (TODO17 §1.1 bulk migration): programs judge, tests spawn.
  */
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import { describe, expect, it } from 'vitest';
+import { getSpawnedProgram } from '@senars/observe/programs';
+import { runSpawnedProgram } from '@senars/observe/run';
 
-const execFileAsync = promisify(execFile);
-
-async function senars(args: string[]): Promise<{ code: number; stdout: string; stderr: string }> {
-  try {
-    const { stdout, stderr } = await execFileAsync('pnpm', ['senars', ...args], { timeout: 180_000 });
-    return { code: 0, stdout, stderr };
-  } catch (error) {
-    const e = error as { code?: number; stdout?: string; stderr?: string };
-    return { code: e.code ?? 1, stdout: e.stdout ?? '', stderr: e.stderr ?? '' };
-  }
+async function runProgram(name: string) {
+  const program = await getSpawnedProgram(name);
+  expect(program, `${name} program declared`).toBeDefined();
+  return runSpawnedProgram(program!);
 }
 
 describe('doctor/memory help examples (spawned)', () => {
   it('doctor status --verbose exits clean', async () => {
-    const { code, stdout, stderr } = await senars(['doctor', 'status', '--verbose']);
-    expect(code, stdout + stderr).toBe(0);
+    const run = await runProgram('doctor-status-verbose');
+    expect(run.passed, JSON.stringify(run.result.criteria_results)).toBe(true);
   }, 240_000);
 
   it('doctor report --full exits clean', async () => {
-    const { code, stdout, stderr } = await senars(['doctor', 'report', '--full']);
-    expect(code, stdout + stderr).toBe(0);
-    expect(stdout + stderr).toContain('concepts');
+    const run = await runProgram('doctor-report-full');
+    expect(run.passed, JSON.stringify(run.result.criteria_results)).toBe(true);
   }, 240_000);
 
   it('memory export exits clean', async () => {
-    const { code, stdout, stderr } = await senars(['memory', 'export']);
-    expect(code, stdout + stderr).toBe(0);
+    const run = await runProgram('memory-export');
+    expect(run.passed, JSON.stringify(run.result.criteria_results)).toBe(true);
   }, 240_000);
 });

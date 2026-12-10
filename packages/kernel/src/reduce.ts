@@ -284,8 +284,18 @@ export function createReducer(): Reducer {
   rule(
     'distribution_conjunction_over_disjunction',
     60,
-    (t) =>
-      t.op === TermOp.CONJUNCTION && (getArgs(t) ?? []).some((a) => a.op === TermOp.DISJUNCTION),
+    (t) => {
+      if (t.op !== TermOp.CONJUNCTION) return false;
+      const args = getArgs(t) ?? [];
+      // Require a non-disjunction factor and a binary disjunction: an
+      // all-disjunction conjunction is already CNF (otherArg would be
+      // undefined and distribution would crash — found TODO17 P6).
+      return (
+        args.some((a) => a.op === TermOp.DISJUNCTION) &&
+        args.some((a) => a.op !== TermOp.DISJUNCTION) &&
+        args.filter((a) => a.op === TermOp.DISJUNCTION).every((a) => (getArgs(a) ?? []).length === 2)
+      );
+    },
     (t) => {
       const args = getArgs(t)!;
       const disjArg = args.find((a) => a.op === TermOp.DISJUNCTION)!;
@@ -304,8 +314,15 @@ export function createReducer(): Reducer {
   rule(
     'distribution_disjunction_over_conjunction',
     60,
-    (t) =>
-      t.op === TermOp.DISJUNCTION && (getArgs(t) ?? []).some((a) => a.op === TermOp.CONJUNCTION),
+    (t) => {
+      if (t.op !== TermOp.DISJUNCTION) return false;
+      const args = getArgs(t) ?? [];
+      return (
+        args.some((a) => a.op === TermOp.CONJUNCTION) &&
+        args.some((a) => a.op !== TermOp.CONJUNCTION) &&
+        args.filter((a) => a.op === TermOp.CONJUNCTION).every((a) => (getArgs(a) ?? []).length === 2)
+      );
+    },
     (t) => {
       const args = getArgs(t)!;
       const conjArg = args.find((a) => a.op === TermOp.CONJUNCTION)!;

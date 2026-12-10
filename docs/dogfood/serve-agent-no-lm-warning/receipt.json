@@ -1,0 +1,23 @@
+{
+  "program": "serve-agent-no-lm-warning",
+  "surface": "serve-http",
+  "runId": "01M9G7FSEXH34DFJDZ6BHMY94K",
+  "digest": "74ebf8ecd908b255ea304dde30dc36049dfcbd86fcd743996d3d1eac0ddef188",
+  "outputDigest": "30559621f05850ffbc40e51c713844cb4017de9cd01531e71a64e1c89236e889",
+  "rev": "0c9d5771f08476bf4787c3f033290a41c91ed273",
+  "exitCode": 1,
+  "httpStatus": 200,
+  "durationMs": 3623,
+  "walls": {
+    "serveBootMs": 3604,
+    "durationMs": 3623
+  },
+  "criteria": {
+    "output_contains": true,
+    "duration_ms_max": true
+  },
+  "passed": true,
+  "startedAt": "2026-12-10T15:00:00.094Z",
+  "endedAt": "2026-12-10T15:00:03.725Z",
+  "bundleDir": "/home/me/senars12/.cache/observations/01M9G7FSEXH34DFJDZ6BHMY94K"
+}

@@ -1,0 +1,21 @@
+{
+  "program": "doctor-status-verbose",
+  "surface": "cli-oneshot",
+  "runId": "01M9G7F5GF3EGFH7V6WHWYQ7QN",
+  "digest": "e00ea5da2a7ee6083b40aed292eb7696e54532ac42fbb1d5070a17bb7ae00d74",
+  "outputDigest": "e871a65d2bcc69aa513711c4d42cc84e4212074593f7c926fce2976c477066aa",
+  "rev": "0c9d5771f08476bf4787c3f033290a41c91ed273",
+  "exitCode": 0,
+  "durationMs": 4331,
+  "walls": {
+    "durationMs": 4331
+  },
+  "criteria": {
+    "clean_exit": true,
+    "duration_ms_max": true
+  },
+  "passed": true,
+  "startedAt": "2026-12-10T14:59:39.663Z",
+  "endedAt": "2026-12-10T14:59:43.999Z",
+  "bundleDir": "/home/me/senars12/.cache/observations/01M9G7F5GF3EGFH7V6WHWYQ7QN"
+}

@@ -586,6 +586,7 @@
   "spawnedPrograms": [
     {
       "name": "bot-chat",
+      "requiresModel": true,
       "description": "First-run bot task: banner, .help surface, one chat answer, clean /exit with stdin open (TODO17 §1.7)",
       "surface": "bot-repl",
       "command": ["bot"],
@@ -606,6 +607,7 @@
       "stdin": ["/exit"],
       "env": { "SENARS_DISABLE_MODEL_DISCOVERY": "1", "LM_PROVIDER": "llamacpp-embedded" },
       "success_criteria": {
+        "duration_ms_max": 60000,
         "clean_exit": true,
         "output_contains": ["no LM is available", "pnpm fetch:model", "CLI-first bot"]
       },
@@ -613,11 +615,15 @@
     },
     {
       "name": "serve-http-health",
+      "requiresModel": true,
       "description": "Serve task: boot from --port 0, /health answers 200, clean shutdown on SIGTERM",
       "surface": "serve-http",
       "command": ["serve", "http", "--port", "0"],
       "httpPath": "/health",
-      "success_criteria": { "http_status": 200 },
+      "success_criteria": {
+        "duration_ms_max": 120000,
+        "http_status": 200
+      },
       "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "live", "timeoutMs": 180000 }
     },
     {
@@ -627,7 +633,10 @@
       "command": ["run", "--profile", "agent"],
       "stdin": [],
       "env": { "SENARS_DISABLE_MODEL_DISCOVERY": "1", "LM_PROVIDER": "llamacpp-embedded" },
-      "success_criteria": { "output_contains": ["none is available", "pnpm fetch:model"] },
+      "success_criteria": {
+        "duration_ms_max": 60000,
+        "output_contains": ["none is available", "pnpm fetch:model"]
+      },
       "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "hermetic", "timeoutMs": 180000 }
     },
     {
@@ -636,7 +645,10 @@
       "surface": "cli-oneshot",
       "command": ["doctor", "check"],
       "stdin": [],
-      "success_criteria": { "clean_exit": true, "output_contains": ["\"offlineCapable\": true", "\"embeddedLlama\""] },
+      "success_criteria": {
+        "duration_ms_max": 60000,
+        "clean_exit": true, "output_contains": ["\"offlineCapable\": true", "\"embeddedLlama\""]
+      },
       "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "hermetic", "timeoutMs": 120000 }
     },
     {
@@ -645,7 +657,10 @@
       "surface": "cli-oneshot",
       "command": ["logic", "prove", "parent(john, mary). parent(mary, ann). ancestor(X, Y) :- parent(X, Y). ancestor(X, Y) :- parent(X, Z), ancestor(Z, Y).", "ancestor(john, ann)"],
       "stdin": [],
-      "success_criteria": { "clean_exit": true, "output_contains": ["\"status\": \"proved\""] },
+      "success_criteria": {
+        "duration_ms_max": 60000,
+        "clean_exit": true, "output_contains": ["\"status\": \"proved\""]
+      },
       "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "hermetic", "timeoutMs": 120000 }
     },
     {
@@ -655,8 +670,563 @@
       "command": ["model", "pull", "qwen2.5:7b"],
       "stdin": [],
       "env": { "OLLAMA_HOST": "http://127.0.0.1:9" },
-      "success_criteria": { "output_contains": ["is ollama running"], "output_not_contains": ["at Object."] },
+      "success_criteria": {
+        "duration_ms_max": 60000,
+        "output_contains": ["is ollama running"], "output_not_contains": ["at Object."]
+      },
       "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "hermetic", "timeoutMs": 180000 }
+    },
+    {
+      "name": "doctor-status-verbose",
+      "description": "Doctor task: status --verbose exits clean (help-example leg, TODO17 P4)",
+      "surface": "cli-oneshot",
+      "command": [
+        "doctor",
+        "status",
+        "--verbose"
+      ],
+      "success_criteria": {
+        "duration_ms_max": 60000,
+        "clean_exit": true
+      },
+      "observe": {
+        "surfaces": [
+          "console"
+        ],
+        "keyframeMarks": [],
+        "maxFrames": 12,
+        "lane": "hermetic",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "name": "doctor-report-full",
+      "description": "Doctor task: report --full exits clean and lists concepts (help-example leg)",
+      "surface": "cli-oneshot",
+      "command": [
+        "doctor",
+        "report",
+        "--full"
+      ],
+      "success_criteria": {
+        "duration_ms_max": 60000,
+        "clean_exit": true,
+        "output_contains": [
+          "concepts"
+        ]
+      },
+      "observe": {
+        "surfaces": [
+          "console"
+        ],
+        "keyframeMarks": [],
+        "maxFrames": 12,
+        "lane": "hermetic",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "name": "memory-export",
+      "description": "Memory task: export exits clean (help-example leg)",
+      "surface": "cli-oneshot",
+      "command": [
+        "memory",
+        "export"
+      ],
+      "success_criteria": {
+        "duration_ms_max": 60000,
+        "clean_exit": true
+      },
+      "observe": {
+        "surfaces": [
+          "console"
+        ],
+        "keyframeMarks": [],
+        "maxFrames": 12,
+        "lane": "hermetic",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "name": "logic-convert",
+      "description": "Logic task: convert parses Narsese to JSON (help-example leg)",
+      "surface": "cli-oneshot",
+      "command": [
+        "logic",
+        "convert",
+        "cat --> animal",
+        "--to",
+        "json"
+      ],
+      "success_criteria": {
+        "duration_ms_max": 60000,
+        "clean_exit": true,
+        "output_contains": [
+          "\"ok\": true",
+          "cat"
+        ]
+      },
+      "observe": {
+        "surfaces": [
+          "console"
+        ],
+        "keyframeMarks": [],
+        "maxFrames": 12,
+        "lane": "hermetic",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "name": "logic-check-missing",
+      "description": "Error-legibility task: logic check on a missing file names the remedy, no stack trace (P4)",
+      "surface": "cli-oneshot",
+      "command": [
+        "logic",
+        "check",
+        "certificate.json"
+      ],
+      "success_criteria": {
+        "duration_ms_max": 60000,
+        "output_contains": [
+          "cannot read certificate file",
+          "remedy:"
+        ],
+        "output_not_contains": [
+          "at Object."
+        ]
+      },
+      "observe": {
+        "surfaces": [
+          "console"
+        ],
+        "keyframeMarks": [],
+        "maxFrames": 12,
+        "lane": "hermetic",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "name": "model-remove-no-ollama",
+      "description": "Cold-start task: model remove against a closed ollama port names the remedy",
+      "surface": "cli-oneshot",
+      "command": [
+        "model",
+        "remove",
+        "qwen2.5:7b",
+        "--yes"
+      ],
+      "env": {
+        "OLLAMA_HOST": "http://127.0.0.1:9"
+      },
+      "success_criteria": {
+        "duration_ms_max": 60000,
+        "output_contains": [
+          "is ollama running"
+        ]
+      },
+      "observe": {
+        "surfaces": [
+          "console"
+        ],
+        "keyframeMarks": [],
+        "maxFrames": 12,
+        "lane": "hermetic",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "name": "model-list-no-ollama",
+      "description": "Cold-start task: model list against a closed ollama port names the remedy",
+      "surface": "cli-oneshot",
+      "command": [
+        "model",
+        "list"
+      ],
+      "env": {
+        "OLLAMA_HOST": "http://127.0.0.1:9"
+      },
+      "success_criteria": {
+        "duration_ms_max": 60000,
+        "output_contains": [
+          "is ollama running"
+        ]
+      },
+      "observe": {
+        "surfaces": [
+          "console"
+        ],
+        "keyframeMarks": [],
+        "maxFrames": 12,
+        "lane": "hermetic",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "name": "fetch-model-offline",
+      "description": "Cold-start task: fetch:model against an offline uri names the remedy (dev-script surface, pnpm argv)",
+      "surface": "cli-oneshot",
+      "command": [
+        "pnpm",
+        "exec",
+        "tsx",
+        "--tsconfig",
+        "tsconfig.root.json",
+        "scripts/fetch-model.ts",
+        "--model=file:///nonexistent/nope.gguf"
+      ],
+      "success_criteria": {
+        "duration_ms_max": 60000,
+        "output_contains": [
+          "Remedy:",
+          "pnpm fetch:model"
+        ]
+      },
+      "observe": {
+        "surfaces": [
+          "console"
+        ],
+        "keyframeMarks": [],
+        "maxFrames": 12,
+        "lane": "hermetic",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "name": "serve-agent-no-lm-warning",
+      "description": "Serve task: profile agent without LM warns with remedy before serving (cold-start leg; no-LM serve answers no /health 200 — measured TODO17 s2)",
+      "surface": "serve-http",
+      "command": [
+        "serve",
+        "http",
+        "--profile",
+        "agent",
+        "--port",
+        "0"
+      ],
+      "httpPath": "/health",
+      "env": {
+        "LM_PROVIDER": "openai",
+        "OPENAI_API_KEY": ""
+      },
+      "success_criteria": {
+        "duration_ms_max": 120000,
+        "output_contains": [
+          "requires LM but none is available",
+          "pnpm fetch:model"
+        ]
+      },
+      "observe": {
+        "surfaces": [
+          "console"
+        ],
+        "keyframeMarks": [],
+        "maxFrames": 12,
+        "lane": "hermetic",
+        "timeoutMs": 180000
+      }
+    },
+    {
+      "name": "run-with-model-no-warning",
+      "description": "Run task: no missing-LM warning when a local model is discovered (equipped leg)",
+      "surface": "cli-oneshot",
+      "command": [
+        "run",
+        "--profile",
+        "agent"
+      ],
+      "requiresModel": true,
+      "success_criteria": {
+        "duration_ms_max": 60000,
+        "output_not_contains": [
+          "none is available"
+        ]
+      },
+      "observe": {
+        "surfaces": [
+          "console"
+        ],
+        "keyframeMarks": [],
+        "maxFrames": 12,
+        "lane": "hermetic",
+        "timeoutMs": 180000
+      }
+    },
+    {
+      "name": "serve-ws-boot",
+      "description": "Serve task: WebSocket server boots and announces listening (tarball/dogfood lane)",
+      "surface": "serve-http",
+      "command": [
+        "serve",
+        "ws",
+        "--port",
+        "0"
+      ],
+      "success_criteria": {
+        "duration_ms_max": 120000,
+        "output_contains": [
+          "WebSocket server listening"
+        ]
+      },
+      "observe": {
+        "surfaces": [
+          "console"
+        ],
+        "keyframeMarks": [],
+        "maxFrames": 12,
+        "lane": "hermetic",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "name": "serve-mcp-boot",
+      "description": "Serve task: MCP server boots on stdio and announces start",
+      "surface": "serve-http",
+      "command": [
+        "serve",
+        "mcp"
+      ],
+      "success_criteria": {
+        "duration_ms_max": 180000,
+        "output_contains": [
+          "MCP Server started on stdio"
+        ]
+      },
+      "observe": {
+        "surfaces": [
+          "console"
+        ],
+        "keyframeMarks": [],
+        "maxFrames": 12,
+        "lane": "hermetic",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "name": "root-help",
+      "description": "First-run task: root --help lists commands (journey U5 leg)",
+      "surface": "cli-oneshot",
+      "command": [
+        "--help"
+      ],
+      "success_criteria": {
+        "duration_ms_max": 60000,
+        "clean_exit": true,
+        "output_contains": [
+          "Commands"
+        ]
+      },
+      "observe": {
+        "surfaces": [
+          "console"
+        ],
+        "keyframeMarks": [],
+        "maxFrames": 12,
+        "lane": "hermetic",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "name": "root-version",
+      "description": "First-run task: root --version exits clean (journey U5 leg)",
+      "surface": "cli-oneshot",
+      "command": [
+        "--version"
+      ],
+      "success_criteria": {
+        "duration_ms_max": 60000,
+        "clean_exit": true
+      },
+      "observe": {
+        "surfaces": [
+          "console"
+        ],
+        "keyframeMarks": [],
+        "maxFrames": 12,
+        "lane": "hermetic",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "name": "completion-bash",
+      "description": "First-run task: bash completion script generates (journey U5 leg)",
+      "surface": "cli-oneshot",
+      "command": [
+        "completion",
+        "--shell",
+        "bash"
+      ],
+      "success_criteria": {
+        "duration_ms_max": 60000,
+        "clean_exit": true,
+        "output_contains": [
+          "senars"
+        ]
+      },
+      "observe": {
+        "surfaces": [
+          "console"
+        ],
+        "keyframeMarks": [],
+        "maxFrames": 12,
+        "lane": "hermetic",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "name": "demo-list",
+      "description": "Smoke task: demo list exits clean (journey U6 leg)",
+      "surface": "cli-oneshot",
+      "command": [
+        "demo",
+        "list"
+      ],
+      "success_criteria": {
+        "duration_ms_max": 60000,
+        "clean_exit": true
+      },
+      "observe": {
+        "surfaces": [
+          "console"
+        ],
+        "keyframeMarks": [],
+        "maxFrames": 12,
+        "lane": "hermetic",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "name": "config-list",
+      "description": "Smoke task: config list exits clean (journey U6 leg)",
+      "surface": "cli-oneshot",
+      "command": [
+        "config",
+        "list"
+      ],
+      "success_criteria": {
+        "duration_ms_max": 60000,
+        "clean_exit": true
+      },
+      "observe": {
+        "surfaces": [
+          "console"
+        ],
+        "keyframeMarks": [],
+        "maxFrames": 12,
+        "lane": "hermetic",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "name": "doctor-status",
+      "description": "Doctor task: doctor status exits clean (journey U6 leg)",
+      "surface": "cli-oneshot",
+      "command": [
+        "doctor",
+        "status"
+      ],
+      "success_criteria": {
+        "duration_ms_max": 60000,
+        "clean_exit": true
+      },
+      "observe": {
+        "surfaces": [
+          "console"
+        ],
+        "keyframeMarks": [],
+        "maxFrames": 12,
+        "lane": "hermetic",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "name": "model-list",
+      "description": "Model task: model list exits clean in ambient env (journey U6 leg)",
+      "surface": "cli-oneshot",
+      "command": [
+        "model",
+        "list"
+      ],
+      "success_criteria": {
+        "duration_ms_max": 60000,
+        "clean_exit": true
+      },
+      "observe": {
+        "surfaces": [
+          "console"
+        ],
+        "keyframeMarks": [],
+        "maxFrames": 12,
+        "lane": "hermetic",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "name": "observe-list",
+      "description": "Observe task: observe list exits clean (journey U6 leg)",
+      "surface": "cli-oneshot",
+      "command": [
+        "observe",
+        "list"
+      ],
+      "success_criteria": {
+        "duration_ms_max": 60000,
+        "clean_exit": true
+      },
+      "observe": {
+        "surfaces": [
+          "console"
+        ],
+        "keyframeMarks": [],
+        "maxFrames": 12,
+        "lane": "hermetic",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "name": "logic-prove-help",
+      "description": "Smoke task: logic prove --help exits clean (journey U6 leg)",
+      "surface": "cli-oneshot",
+      "command": [
+        "logic",
+        "prove",
+        "--help"
+      ],
+      "success_criteria": {
+        "duration_ms_max": 60000,
+        "clean_exit": true
+      },
+      "observe": {
+        "surfaces": [
+          "console"
+        ],
+        "keyframeMarks": [],
+        "maxFrames": 12,
+        "lane": "hermetic",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "name": "logic-convert-help",
+      "description": "Smoke task: logic convert --help exits clean (journey U6 leg)",
+      "surface": "cli-oneshot",
+      "command": [
+        "logic",
+        "convert",
+        "--help"
+      ],
+      "success_criteria": {
+        "duration_ms_max": 60000,
+        "clean_exit": true
+      },
+      "observe": {
+        "surfaces": [
+          "console"
+        ],
+        "keyframeMarks": [],
+        "maxFrames": 12,
+        "lane": "hermetic",
+        "timeoutMs": 60000
+      }
     }
   ]
 }

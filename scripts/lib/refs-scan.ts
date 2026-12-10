@@ -25,6 +25,17 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
+function walkHtml(dir: string, out: string[] = []): string[] {
+  if (!existsSync(dir)) return out;
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    if (e.name === 'node_modules' || e.name === 'dist') continue;
+    const full = join(dir, e.name);
+    if (e.isDirectory()) walkHtml(full, out);
+    else if (e.name.endsWith('.html')) out.push(full);
+  }
+  return out;
+}
+
 const ENTRY = /(^|\/)(index|main|senars|cli|entry|entry-standalone)\.(ts|tsx)$/;
 const STORY = /\.stories\./;
 const SPEC = /(?:from|import|require\(|export\s+from|import\()\s*['"]([^'"]+)['"]|modulePath:\s*['"]([^'"]+)['"]/g;
@@ -33,33 +44,15 @@ const SPEC = /(?:from|import|require\(|export\s+from|import\()\s*['"]([^'"]+)['"
  * Zero-ref survivors that stay by decision, not by oversight. Each entry
  * names why the module is unreachable-by-import yet retained, and the owner
  * phase that dispositions it. `refs:scan` fails when an entry goes stale
- * (starts being imported, or vanishes) so the list cannot rot.
+ * (starts being imported, or vanishes) so the list cannot rot. Empty since
+ * TODO17 P6: all 24 s1 survivors were wired to consumers/tests or reached
+ * by HTML/config roots the scanner now covers.
  */
 export const ZERO_REF_ALLOWLIST: Record<string, string> = {
-  'packages/bag/src/fenwick.ts': 'publishable subpath, no importer since extraction — P6 bulk disposition',
-  'packages/governance/src/proposal-router.ts': 'publishable subpath beside proposal-router-port — P6 bulk disposition',
-  'packages/kernel/src/reduce.ts': 'publishable subpath (619L), kernelOutwardImports still cite it — P6 bulk disposition',
-  'packages/log/src/compact.ts': 'publishable subpath, no importer — P6 bulk disposition',
-  'packages/log/src/mine.ts': 'publishable subpath, no importer (also inventory zeroReferenceModules) — P6 bulk disposition',
-  'packages/logics/src/nal/laws.ts': 'publishable subpath, laws superseded by verification laws — P6 bulk disposition',
-  'packages/logics/src/nal/temporal.ts': 'publishable subpath, no importer — P6 bulk disposition',
-  'packages/mining/src/learn.ts': 'publishable subpath, no importer — P6 bulk disposition',
-  'packages/oracles/src/OracleSpec.ts': 'publishable subpath (686L), oracle ops live in oracle.ts — P6 bulk disposition',
-  'packages/schemas/src/budget-types.ts': 'publishable subpath (12L), no importer — P6 bulk disposition',
-  'packages/schemas/src/nar-events.ts': 'publishable subpath, no importer — P6 bulk disposition',
-  'packages/schemas/src/proposal-events.ts': 'publishable subpath, no importer — P6 bulk disposition',
-  'packages/surface/src/mcp/generated-server.ts': 'publishable subpath (667L), honest-refusal surface with no consumer — P6 bulk disposition',
-  'packages/types/src/capability.ts': 'publishable subpath (17L), no importer — P6 bulk disposition',
-  'ui/src/client/apps/ask/main-v2.ts': 'ui app entry candidate beside main — P6 bulk disposition',
-  'ui/src/client/components/composer-focus.ts': 'ui client module, no importer — P6 bulk disposition',
-  'ui/src/client/components/lazy-graph-viewport.ts': 'ui client module, no importer — P6 bulk disposition',
-  'ui/src/client/components/workspace-hud.ts': 'ui client module, no importer — P6 bulk disposition',
-  'ui/src/client/core/design-catalog.ts': 'ui client module, no importer — P6 bulk disposition',
-  'ui/src/client/core/shape-registry.ts': 'ui client module, no importer — P6 bulk disposition',
-  'ui/src/client/framework/arrangement-registry.ts': 'ui client module, no importer — P6 bulk disposition',
-  'ui/src/client/framework/focus-kind-registry.ts': 'ui client module, no importer — P6 bulk disposition',
-  'ui/src/client/shims/node-builtins.ts': 'ui shim consumed by bundler config, not imports — P6 bulk disposition',
-  'ui/src/client/utils/token-utils.ts': 'ui client module, no importer — P6 bulk disposition',
+  // Empty (TODO17 P6): every former survivor is wired — imported by a
+  // consumer or a behavioral test, reached by an HTML entry, or named by
+  // bundler config (refs-scan importer roots cover ui/**). New zero-ref
+  // modules fail the gate; keep this list empty by wiring or deleting.
 };
 
 export interface RefsScanResult {
@@ -123,7 +116,10 @@ export function scanRefs(root: string): RefsScanResult {
   const importerFiles = [
     ...walk(packagesDir),
     ...walk(join(root, 'observe')),
-    ...walk(join(root, 'ui/src')),
+    // Whole ui tree (src + scripts + tests + vite configs): token-utils is
+    // imported by ui/scripts and ui/tests, the node-builtins shim is named
+    // by ui/vite.config.ts — ui/src-only roots false-flagged both (TODO17 s2).
+    ...walk(join(root, 'ui')),
     ...walk(join(root, 'scripts')),
     ...walk(join(root, 'tests')),
     ...readdirSync(root).filter(isCode).map((f) => join(root, f)),
@@ -147,6 +143,24 @@ export function scanRefs(root: string): RefsScanResult {
       for (const s of specs) {
         for (const hit of resolveSpec(s, file)) if (hit !== file) imported.add(hit);
       }
+    }
+    // Config path refs: resolve(__dirname, '<path>') in vite configs names
+    // shipped files by path string (node-builtins shim), not by import.
+    for (const m of text.matchAll(/resolve\(__dirname,\s*['"]([^'"]+)['"]\)/g)) {
+      const spec = m[1]!.startsWith('.') ? m[1]! : `./${m[1]!}`;
+      for (const hit of resolveSpec(spec, file)) if (hit !== file) imported.add(hit);
+    }
+  }
+
+  // HTML entry refs: <script src> / <link href> in ui html entries name
+  // entry modules (ask/main-v2.ts) that no import statement reaches.
+  const htmlFiles = walkHtml(join(root, 'ui/src'));
+  for (const file of htmlFiles) {
+    const text = readFileSync(file, 'utf8');
+    for (const m of text.matchAll(/(?:src|href)="([^"]+)"/g)) {
+      const spec = m[1]!;
+      if (!spec.startsWith('.')) continue;
+      for (const hit of resolveSpec(spec, file)) if (hit !== file) imported.add(hit);
     }
   }
 

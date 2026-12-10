@@ -1,0 +1,21 @@
+{
+  "program": "observe-list",
+  "surface": "cli-oneshot",
+  "runId": "01M9G7GTHSQKP4PS6QFH96MGD1",
+  "digest": "325519150c61c7253da69ab47d2aedb3a568a41458a3c71868cbf98ca8e0a027",
+  "outputDigest": "578940ff2aaa8e88f77f4280b90bc4da43f4452f130ee4b4714bc889859431af",
+  "rev": "0c9d5771f08476bf4787c3f033290a41c91ed273",
+  "exitCode": 0,
+  "durationMs": 2522,
+  "walls": {
+    "durationMs": 2522
+  },
+  "criteria": {
+    "clean_exit": true,
+    "duration_ms_max": true
+  },
+  "passed": true,
+  "startedAt": "2026-12-10T15:00:33.978Z",
+  "endedAt": "2026-12-10T15:00:36.508Z",
+  "bundleDir": "/home/me/senars12/.cache/observations/01M9G7GTHSQKP4PS6QFH96MGD1"
+}

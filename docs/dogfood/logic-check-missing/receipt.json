@@ -1,0 +1,22 @@
+{
+  "program": "logic-check-missing",
+  "surface": "cli-oneshot",
+  "runId": "01M9G7FJ5A3KRXCV6753HGRKHG",
+  "digest": "7fee26f655a27a25eadb41a668ad4e2bc1c7c4cd7db4bf795405b54adcaaf4ae",
+  "outputDigest": "6206c3742fa4c86762209059b3b4b12dc2e895024c2259cf9b251e1d04341cc9",
+  "rev": "0c9d5771f08476bf4787c3f033290a41c91ed273",
+  "exitCode": 2,
+  "durationMs": 1568,
+  "walls": {
+    "durationMs": 1568
+  },
+  "criteria": {
+    "output_contains": true,
+    "output_not_contains": true,
+    "duration_ms_max": true
+  },
+  "passed": true,
+  "startedAt": "2026-12-10T14:59:52.618Z",
+  "endedAt": "2026-12-10T14:59:54.194Z",
+  "bundleDir": "/home/me/senars12/.cache/observations/01M9G7FJ5A3KRXCV6753HGRKHG"
+}

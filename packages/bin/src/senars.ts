@@ -11,7 +11,7 @@
  */
 
 import { commandManifest } from './commands/manifest';
-import { dispatch, getCommand, registerCommand } from './lib/cli';
+import { dispatch, registerCommand } from './lib/cli';
 import {
   type HelpSection,
   parseCommonFlags,
@@ -21,7 +21,12 @@ import {
 import { listProfiles } from '@senars/profiles/index';
 import { runEntrypointIfMain } from './lib/fatal-error';
 
-/** Build help sections dynamically from profile registry and command manifest. */
+/**
+ * Build help sections from the profile registry and the command manifest.
+ * Manifest-only by design (TODO17 P6 profiler): root help must not import
+ * every command module — that eager graph cost ~2.2s of every CLI launch,
+ * including `--help` itself (strobe exp_3f99aa + node --cpu-prof).
+ */
 async function buildRootHelpSections(): Promise<HelpSection[]> {
   const profileInfos = listProfiles().map((p) => ({
     id: p.id,
@@ -29,25 +34,9 @@ async function buildRootHelpSections(): Promise<HelpSection[]> {
     description: p.description,
   }));
 
-  // Build command lines from manifest + registered subcommands
-  const commandLines: string[] = [];
-  for (const entry of commandManifest) {
-    const mod = getCommand(entry.name);
-    const desc = mod?.sections[0]?.lines[0]?.replace(/^ {2}/, '') ?? entry.description;
-    commandLines.push(`  ${entry.name.padEnd(20)} ${desc}`);
-  }
-
-  // Add subcommands for known groups
-  const subcommandGroups = ['serve', 'doctor', 'config', 'memory', 'model', 'demo'];
-  for (const group of subcommandGroups) {
-    const mod = getCommand(group);
-    if (mod?.subcommands) {
-      for (const [name, subMod] of mod.subcommands) {
-        const desc = subMod.sections[0]?.lines[0]?.replace(/^ {2}/, '') ?? '';
-        commandLines.push(`  ${group} ${name.padEnd(18)} ${desc}`);
-      }
-    }
-  }
+  const commandLines: string[] = commandManifest.map(
+    (entry) => `  ${entry.name.padEnd(20)} ${entry.description}`
+  );
 
   return [
     standardSections.usage('senars', 'SeNARS'),
@@ -84,39 +73,26 @@ async function runAgentMode(profileKind: string): Promise<void> {
   await runModule.main(flags);
 }
 
-/** Register all commands from manifest. */
-async function registerAllCommands(): Promise<void> {
-  // Resolve module paths relative to this file's directory
-  const baseDir = import.meta.dirname;
-  const resolvedManifest = commandManifest.map((entry) => ({
-    ...entry,
-    resolvedPath: new URL(entry.modulePath, `file://${baseDir}/`).href,
-  }));
-
-  // Import all command modules in parallel
-  const imports: any[] = [];
-  for (const entry of resolvedManifest) {
-    const mod = await import(entry.resolvedPath);
-    imports.push(mod);
-  }
-
-  // Register top-level commands
-  for (let i = 0; i < resolvedManifest.length; i++) {
-    const entry = resolvedManifest[i];
-    const module = imports[i];
-    // Find the exported CommandModule (usually named *Module)
-    const moduleKey = Object.keys(module).find((k) => k.endsWith('Module')) ?? 'default';
-    const commandModule = module[moduleKey];
-    if (commandModule) {
-      registerCommand(entry.name, commandModule);
-    }
+/**
+ * Load and register exactly one top-level command module, on demand.
+ * Group modules register their own subcommands as a side effect of their
+ * index import, so dispatch sees the same registry the eager version built
+ * — for the one group the user actually invoked.
+ */
+async function loadCommand(name: string): Promise<void> {
+  const entry = commandManifest.find((e) => e.name === name);
+  if (!entry) return;
+  const resolvedPath = new URL(entry.modulePath, `file://${import.meta.dirname}/`).href;
+  const module = await import(resolvedPath);
+  const moduleKey = Object.keys(module).find((k) => k.endsWith('Module')) ?? 'default';
+  const commandModule = module[moduleKey];
+  if (commandModule) {
+    registerCommand(entry.name, commandModule);
   }
 }
 
 /** Main entry point. */
 export async function main(): Promise<void> {
-  await registerAllCommands();
-
   const argv = process.argv.slice(2);
   const cleanArgv = argv[0] === '--' ? argv.slice(1) : argv;
 
@@ -149,7 +125,9 @@ export async function main(): Promise<void> {
     return;
   }
 
-  // Dispatch to registered command (handles subcommand --help/--version internally)
+  // Load only the invoked command's module, then dispatch (handles
+  // subcommand --help/--version internally).
+  await loadCommand(cleanArgv[0]);
   await dispatch(cleanArgv);
 }
 
