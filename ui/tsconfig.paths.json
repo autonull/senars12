@@ -8,9 +8,6 @@
       "@senars/agent": [
         "../packages/agent/src/index.ts"
       ],
-      "@senars/agent/createCognitiveThread": [
-        "../packages/agent/src/cognitive-thread.ts"
-      ],
       "@senars/autonomy": [
         "../packages/autonomy/src/index.ts"
       ],
@@ -19,9 +16,6 @@
       ],
       "@senars/bin": [
         "../packages/bin/src"
-      ],
-      "@senars/bin/lib": [
-        "../packages/bin/src/lib"
       ],
       "@senars/bridge": [
         "../packages/bridge/src/index.ts"
@@ -44,35 +38,14 @@
       "@senars/commands": [
         "../packages/commands/src/index.ts"
       ],
-      "@senars/commands/CommandRegistry": [
-        "../packages/commands/src/registry.ts"
-      ],
       "@senars/config": [
         "../packages/config/src/index.ts"
-      ],
-      "@senars/constants": [
-        "../packages/util/src/constants.ts"
       ],
       "@senars/cooperation": [
         "../packages/cooperation/src/index.ts"
       ],
       "@senars/core": [
         "../src/index.ts"
-      ],
-      "@senars/core/budget": [
-        "../packages/budget/src/index.ts"
-      ],
-      "@senars/core/lens-schema": [
-        "../packages/protocol/src/lens-schema.ts"
-      ],
-      "@senars/core/protocol": [
-        "../packages/protocol/src/index.ts"
-      ],
-      "@senars/core/schemas": [
-        "../packages/schemas/src/index.ts"
-      ],
-      "@senars/core/verify-derivation": [
-        "../packages/verification/src/verify-derivation.ts"
       ],
       "@senars/cortex": [
         "../packages/cortex/src/index.ts"
@@ -128,9 +101,6 @@
       "@senars/game": [
         "../packages/game/src/index.ts"
       ],
-      "@senars/game/createGridWorldGame": [
-        "../packages/game/src/impls/GridWorldGame.ts"
-      ],
       "@senars/generated": [
         "../packages/generated/src/index.ts"
       ],
@@ -140,17 +110,11 @@
       "@senars/governance": [
         "../packages/governance/src/index.ts"
       ],
-      "@senars/governance/PolicyEngine": [
-        "../packages/governance/src/pipeline.ts"
-      ],
       "@senars/health": [
         "../packages/health/src/index.ts"
       ],
       "@senars/imagination": [
         "../packages/imagination/src/index.ts"
-      ],
-      "@senars/index": [
-        "../src/index.ts"
       ],
       "@senars/io": [
         "../packages/io/src/index.ts"
@@ -158,44 +122,11 @@
       "@senars/kernel": [
         "../packages/kernel/src/index.ts"
       ],
-      "@senars/kernel/gate-base": [
-        "../packages/governance/src/gates/gate-base.ts"
-      ],
-      "@senars/kernel/GateRegistry": [
-        "../packages/governance/src/gates/GateRegistry.ts"
-      ],
-      "@senars/kernel/interfaces": [
-        "../packages/governance/src/gates/interfaces.ts"
-      ],
-      "@senars/kernel/KernelActionGate": [
-        "../packages/governance/src/gates/KernelActionGate.ts"
-      ],
-      "@senars/kernel/KernelBudgetGate": [
-        "../packages/governance/src/gates/KernelBudgetGate.ts"
-      ],
-      "@senars/kernel/KernelPerceptionGate": [
-        "../packages/governance/src/gates/KernelPerceptionGate.ts"
-      ],
-      "@senars/kernel/KernelRewardGate": [
-        "../packages/governance/src/gates/KernelRewardGate.ts"
-      ],
-      "@senars/kernel/terms": [
-        "../packages/terms/src/kernel-terms/index.ts"
-      ],
-      "@senars/kernel/terms/codec/narsese": [
-        "../packages/terms/src/kernel-terms/codec/narsese.ts"
-      ],
-      "@senars/kernel/terms/intern": [
-        "../packages/terms/src/kernel-terms/intern.ts"
-      ],
       "@senars/learning": [
         "../packages/learning/src/index.ts"
       ],
       "@senars/lm": [
         "../packages/lm/src/index.ts"
-      ],
-      "@senars/lm/system-one": [
-        "../packages/lm/src/system-one"
       ],
       "@senars/log": [
         "../packages/log/src/index.ts"
@@ -209,9 +140,6 @@
       "@senars/memory": [
         "../packages/memory/src/index.ts"
       ],
-      "@senars/memory/Memory": [
-        "../packages/memory/src/memory.ts"
-      ],
       "@senars/meta": [
         "../packages/meta/src/index.ts"
       ],
@@ -219,9 +147,6 @@
         "../packages/metrics/src/index.ts"
       ],
       "@senars/metta": [
-        "../packages/metta/src/index.ts"
-      ],
-      "@senars/metta-runtime": [
         "../packages/metta/src/index.ts"
       ],
       "@senars/mining": [
@@ -232,132 +157,6 @@
       ],
       "@senars/nar": [
         "../src/index.ts"
-      ],
-      "@senars/nar-execution": [
-        "../packages/nar/src/nar-execution.ts"
-      ],
-      "@senars/nar-io": [
-        "../packages/nar/src/nar-io.ts"
-      ],
-      "@senars/nar-lm": [
-        "../packages/nar/src/nar-lm.ts"
-      ],
-      "@senars/nar-presets": [
-        "../packages/nar/src/nar-presets.ts"
-      ],
-      "@senars/nar/agent/builder": [
-        "../packages/agent/src/builder.ts"
-      ],
-      "@senars/nar/agent/compaction": [
-        "../packages/agent/src/compaction.ts"
-      ],
-      "@senars/nar/agent/index": [
-        "../packages/agent/src/index.ts"
-      ],
-      "@senars/nar/bag": [
-        "../packages/bag/src/index.ts"
-      ],
-      "@senars/nar/capability/ontology": [
-        "../packages/capability/src/ontology.ts"
-      ],
-      "@senars/nar/capability/space": [
-        "../packages/capability/src/space.ts"
-      ],
-      "@senars/nar/cognitive": [
-        "../packages/cognitive/src/index.ts"
-      ],
-      "@senars/nar/cognitive/impls/CognitiveRegistry": [
-        "../packages/cognitive/src/impls/CognitiveRegistry.ts"
-      ],
-      "@senars/nar/cooperation/delegation": [
-        "../packages/cooperation/src/delegation.ts"
-      ],
-      "@senars/nar/decision/index": [
-        "../packages/decision/src/index.ts"
-      ],
-      "@senars/nar/drives": [
-        "../packages/drives/src/index.ts"
-      ],
-      "@senars/nar/errors/index": [
-        "../packages/errors/src/index.ts"
-      ],
-      "@senars/nar/game": [
-        "../packages/game/src/index.ts"
-      ],
-      "@senars/nar/lm": [
-        "../packages/lm/src/index.ts"
-      ],
-      "@senars/nar/memory/links": [
-        "../packages/memory/src/links/index.ts"
-      ],
-      "@senars/nar/memory/memory": [
-        "../packages/memory/src/memory.ts"
-      ],
-      "@senars/nar/metrics": [
-        "../packages/metrics/src/index.ts"
-      ],
-      "@senars/nar/metrics/prometheus": [
-        "../packages/metrics/src/prometheus.ts"
-      ],
-      "@senars/nar/nar/config": [
-        "../packages/nar/src/config.ts"
-      ],
-      "@senars/nar/nar/core": [
-        "../packages/nar/src/core.ts"
-      ],
-      "@senars/nar/nl": [
-        "../packages/nl/src/index.ts"
-      ],
-      "@senars/nar/query": [
-        "../packages/query/src/index.ts"
-      ],
-      "@senars/nar/reason": [
-        "../packages/reason/src/index.ts"
-      ],
-      "@senars/nar/reflex": [
-        "../packages/reflex/src/index.ts"
-      ],
-      "@senars/nar/rlfp": [
-        "../packages/rlfp/src/index.ts"
-      ],
-      "@senars/nar/rules": [
-        "../packages/rules/src/index.ts"
-      ],
-      "@senars/nar/rules/extended/comparison-ext": [
-        "../packages/rules/src/extended/comparison-ext.ts"
-      ],
-      "@senars/nar/rules/impls/registration": [
-        "../packages/rules/src/impls/registration.ts"
-      ],
-      "@senars/nar/rules/impls/rule-builder": [
-        "../packages/rules/src/impls/rule-builder.ts"
-      ],
-      "@senars/nar/task/input": [
-        "../packages/task/src/input.ts"
-      ],
-      "@senars/nar/terms": [
-        "../packages/terms/src/index.ts"
-      ],
-      "@senars/nar/terms/index": [
-        "../packages/terms/src/index.ts"
-      ],
-      "@senars/nar/terms/operators": [
-        "../packages/terms/src/operators.ts"
-      ],
-      "@senars/nar/tools": [
-        "../packages/tools/src/index.ts"
-      ],
-      "@senars/nar/tools/adapters/filesystem": [
-        "../packages/tools/src/adapters/filesystem.ts"
-      ],
-      "@senars/nar/tools/adapters/self/context": [
-        "../packages/tools/src/adapters/self/context.ts"
-      ],
-      "@senars/nar/tools/impls/Registry": [
-        "../packages/tools/src/impls/Registry.ts"
-      ],
-      "@senars/nar/tools/schemas": [
-        "../packages/tools/src/schemas.ts"
       ],
       "@senars/nl": [
         "../packages/nl/src/index.ts"
@@ -425,18 +224,6 @@
       "@senars/schemas": [
         "../packages/schemas/src/index.ts"
       ],
-      "@senars/schemas/cognitive-events/mintCognitiveEvent": [
-        "../packages/schemas/src/cognitive-events.ts"
-      ],
-      "@senars/schemas/cognitive-events/validateCognitiveEvent": [
-        "../packages/schemas/src/cognitive-events.ts"
-      ],
-      "@senars/schemas/lens-schema": [
-        "../packages/protocol/src/lens-schema.ts"
-      ],
-      "@senars/scripts/lib": [
-        "../scripts/lib"
-      ],
       "@senars/self": [
         "../packages/self/src/index.ts"
       ],
@@ -451,9 +238,6 @@
       ],
       "@senars/surface": [
         "../packages/surface/src/index.ts"
-      ],
-      "@senars/system-one-wiring": [
-        "../packages/nar/src/system-one-wiring.ts"
       ],
       "@senars/task": [
         "../packages/task/src/index.ts"
@@ -476,17 +260,8 @@
       "@senars/trace": [
         "../packages/trace/src/index.ts"
       ],
-      "@senars/transport": [
-        "../packages/io/src/index.ts"
-      ],
       "@senars/types": [
         "../packages/types/src/index.ts"
-      ],
-      "@senars/types/primitives": [
-        "../packages/util/src/primitives.ts"
-      ],
-      "@senars/types/truth": [
-        "../packages/terms/src/truth.ts"
       ],
       "@senars/ui": [
         "../ui/src/index.ts"
@@ -500,47 +275,8 @@
       "@senars/ui-server": [
         "../packages/ui-server/src/index.ts"
       ],
-      "@senars/ui/framework": [
-        "../ui/src/client/framework/index.ts"
-      ],
-      "@senars/ui/scenarios": [
-        "../ui/src/server/scenarios.ts"
-      ],
       "@senars/util": [
         "../packages/util/src/index.ts"
-      ],
-      "@senars/util/errors": [
-        "../packages/util/src/error.ts"
-      ],
-      "@senars/util/event-bus": [
-        "../packages/events/src/event-bus.ts"
-      ],
-      "@senars/util/events": [
-        "../packages/events/src/signal.ts"
-      ],
-      "@senars/util/memory": [
-        "../packages/memory/src/in-memory-session-manager.ts"
-      ],
-      "@senars/util/memory/in-memory-session-manager": [
-        "../packages/memory/src/in-memory-session-manager.ts"
-      ],
-      "@senars/util/types/cognitive": [
-        "../packages/types/src/cognitive.ts"
-      ],
-      "@senars/util/types/memory": [
-        "../packages/types/src/memory.ts"
-      ],
-      "@senars/util/types/transport": [
-        "../packages/types/src/transport.ts"
-      ],
-      "@senars/util/utils/unify": [
-        "../packages/util/src/unify.ts"
-      ],
-      "@senars/utils": [
-        "../packages/util/src/index.ts"
-      ],
-      "@senars/utils/similarity": [
-        "../packages/util/src/similarity.ts"
       ],
       "@senars/verification": [
         "../packages/verification/src/index.ts"
@@ -808,27 +544,6 @@
       ],
       "@senars/ui/*": [
         "../ui/src/*"
-      ],
-      "@senars/core/*": [
-        "../src/*"
-      ],
-      "@senars/kernel/terms/*": [
-        "../packages/terms/src/kernel-terms/*"
-      ],
-      "@senars/nar/nar/*": [
-        "../packages/nar/src/*"
-      ],
-      "@senars/metta-runtime/*": [
-        "../packages/metta/src/*"
-      ],
-      "@senars/transport/*": [
-        "../packages/io/src/*"
-      ],
-      "@senars/utils/*": [
-        "../packages/util/src/*"
-      ],
-      "@senars/core/schemas/*": [
-        "../packages/schemas/src/*"
       ],
       "@senars/bin/lib/*": [
         "../packages/bin/src/lib/*"

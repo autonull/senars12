@@ -1,5 +1,5 @@
 import { createAgent, DEFAULT_CONFIG, NAR } from '@senars/agent';
-import { createMettaPort } from '@senars/metta-runtime';
+import { createMettaPort } from '@senars/metta';
 import { describe, expect, it } from 'vitest';
 
 /**

@@ -1,5 +1,5 @@
-import type { Connection, IOMessage } from '@senars/transport';
-import { resolveReplyTarget } from '@senars/transport';
+import type { Connection, IOMessage } from '@senars/io';
+import { resolveReplyTarget } from '@senars/io';
 
 class FakeConn implements Partial<Connection> {
   state = 'connected' as const;

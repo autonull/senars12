@@ -9,7 +9,7 @@ import {
   RuleProcessor,
   TermBuilder,
   Truth,
-} from '@senars/index';
+} from '@senars/core';
 import { Stamp } from '@senars/terms';
 import { createGateRegistry } from '@senars/governance/gates/GateRegistry';
 import { KernelBudgetGate } from '@senars/governance/gates/KernelBudgetGate';

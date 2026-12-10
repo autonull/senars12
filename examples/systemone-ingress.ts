@@ -4,7 +4,7 @@
  */
 
 import { createNAR } from '@senars/nar/nar-presets';
-import type { TermTruth } from '@senars/util/types/cognitive';
+import type { TermTruth } from '@senars/types/cognitive';
 
 const nar = createNAR({
   systemOne: { enabled: true },

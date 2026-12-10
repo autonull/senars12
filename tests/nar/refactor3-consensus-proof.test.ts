@@ -1,5 +1,5 @@
 import type { ContradictionEvent } from '@senars/agent';
-import { createMeTTa, parseMeTTa } from '@senars/metta-runtime';
+import { createMeTTa, parseMeTTa } from '@senars/metta';
 import { NarEventBus } from '@senars/nar';
 import type { ActionProposal, NALDerivation } from '@senars/reflex';
 import { MettaProposer, NalVetoArbitration, Negotiator, WeightedQuorum } from '@senars/reflex';

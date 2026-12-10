@@ -15,7 +15,7 @@ import {
   Truth,
   termParser,
 } from '@senars/nar';
-import { NARExecution } from '@senars/nar-execution';
+import { NARExecution } from '@senars/nar/nar-execution';
 import type { RLFPLearner } from '@senars/reflex';
 import { operationNameOf } from '@senars/terms/index';
 import { ToolManager } from '@senars/tools';

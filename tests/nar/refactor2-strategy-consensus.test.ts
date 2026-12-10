@@ -25,7 +25,7 @@ import { KernelPerceptionGate } from '@senars/governance/gates/KernelPerceptionG
 import type { JudgmentManifold, JudgmentProposition } from '@senars/lm';
 import { EmbeddingCache, SystemOneIngressJudge } from '@senars/lm';
 import { MetricsCollector } from '@senars/metrics';
-import { createMeTTa, parseMeTTa } from '@senars/metta-runtime';
+import { createMeTTa, parseMeTTa } from '@senars/metta';
 import {
   DEFAULT_COGNITIVE_PARAMETERS,
   MettaProposer,

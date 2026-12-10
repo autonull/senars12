@@ -11,7 +11,7 @@
 
 import { createSeNARSRegistry } from '@senars/lm/index';
 import { createMockLMService } from '@senars/lm/lm-service';
-import { createNAR } from '@senars/nar-presets';
+import { createNAR } from '@senars/nar/nar-presets';
 import {
   initializeMetaReasoning,
   META_REASONING_BELIEFS,
@@ -179,7 +179,7 @@ describe('M3 Litmus Test — Autonomous Self-Improvement Loop', () => {
 
     // Test the goal→tool dispatch by directly invoking the tool executor
     // with a native AST operation term
-    const { TermBuilder, atom, Truth, createTask } = await import('@senars/index');
+    const { TermBuilder, atom, Truth, createTask } = await import('@senars/core');
 
     // Build an operation term: switch_strategy(focused, derivation)
     const opTerm = operationTerm('switch_strategy', { strategy: 'focused', mode: 'derivation' });
@@ -293,7 +293,7 @@ describe('Meta-Reasoning AIKR Bounds Enforcement', () => {
 
 describe('Homeostatic Drive Stimulation', () => {
   test('Drive stimulation events are connected', async () => {
-    const { createNAR } = await import('@senars/index');
+    const { createNAR } = await import('@senars/core');
     const { createSeNARSRegistry } = await import('@senars/lm/index');
     const { createLMService } = await import('@senars/lm/lm-service');
 

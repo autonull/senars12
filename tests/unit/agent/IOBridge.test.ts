@@ -4,7 +4,7 @@ import { createMockLMService } from '@senars/lm';
 import { InMemorySessionManager, JsonlSessionManager } from '@senars/memory';
 import { EpisodicMemory } from '@senars/memory/EpisodicMemory';
 import { createTestNAR } from '@senars/nar';
-import type { Connection, IOMessage } from '@senars/transport';
+import type { Connection, IOMessage } from '@senars/io';
 import {
   AuthManager,
   bindAgentToConnection,
@@ -19,7 +19,7 @@ import {
   MessageRouter,
   originExtractor,
   resolveSessionKey,
-} from '@senars/transport';
+} from '@senars/io';
 import type { CommandContext } from '@senars/commands/types';
 import type { Logger } from '@senars/util/logger';
 import { mkdtempSync } from 'fs';

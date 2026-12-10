@@ -3,7 +3,7 @@ import {
   structuralEqual,
   Unifier,
   type UnifierDialect,
-} from '@senars/util/utils/unify';
+} from '@senars/util/unify';
 import { describe, expect, it } from 'vitest';
 
 type T = { v?: string; tag: string; kids: T[] };

@@ -8,7 +8,7 @@ import { EGraph } from '@senars/metta/engine/egraph';
 import {
   InMemorySessionManager,
   SessionStore,
-} from '@senars/util/memory/in-memory-session-manager';
+} from '@senars/memory/in-memory-session-manager';
 import { pushCapped } from '@senars/util/collections/ring-buffer';
 import { describe, expect, it } from 'vitest';
 

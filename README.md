@@ -178,7 +178,7 @@ scope cannot spend `memoryOps` under a `cycle-budget` reason, and the spend summ
 (`BUDGET_TYPES` maps each dimension to its event-level name).
 
 ```typescript
-import { budgetAffords, budgetRefusal, chargeBudget } from '@senars/core/budget';
+import { budgetAffords, budgetRefusal, chargeBudget } from '@senars/budget';
 
 // The grant test, the refusal reason and the accumulation, once each.
 if (budgetAffords(budget, 'llmCalls', cost)) chargeBudget(budget, 'llmCalls', cost);
@@ -226,7 +226,7 @@ for (const r of records) {
 
 ### Source Quality & Grounding
 
-The single source-quality table is `SOURCE_QUALITY_CONFIDENCE` (`@senars/core/schemas/truth`), consumed by the PerceptionGate and System One seeding (`seedTruth`):
+The single source-quality table is `SOURCE_QUALITY_CONFIDENCE` (`@senars/schemas/truth`), consumed by the PerceptionGate and System One seeding (`seedTruth`):
 
 | Source Type              | Quality   | Truth Confidence |
 | ------------------------ | --------- | ---------------- |

@@ -204,7 +204,7 @@ describe('[Phase 1] Operation Operator Misuse', () => {
   });
 
   it('removed meta-rule stubs no longer exist in the export (TODO17b D18)', async () => {
-    const { NALExtendedRules } = await import('@senars/index');
+    const { NALExtendedRules } = await import('@senars/core');
     const rules = NALExtendedRules as Record<string, unknown>;
     expect(rules['operationExecution']).toBeUndefined();
     expect(rules['goalExecution']).toBeUndefined();

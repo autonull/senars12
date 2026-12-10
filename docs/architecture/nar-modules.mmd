@@ -109,7 +109,6 @@ graph TD
   motor["motor"]
   nar["nar"]
   nar_kernel["nar/kernel"]
-  nar_nar["nar/nar"]
   nl["nl"]
   nl_prompts["nl/prompts"]
   observability_metrics["observability/metrics"]
@@ -164,7 +163,6 @@ graph TD
   types["types"]
   util["util"]
   util_collections["util/collections"]
-  util_types["util/types"]
   verification["verification"]
   verification_laws["verification/laws"]
   worlds["worlds"]
@@ -430,7 +428,7 @@ graph TD
   cognitive_impls_analyzers --> types
   cognitive_impls_analyzers --> util
   commands --> memory
-  commands --> nar_nar
+  commands --> nar
   commands --> proposal
   commands --> schemas
   commands --> self
@@ -594,7 +592,7 @@ graph TD
   imagination --> terms
   imagination --> terms_impls
   imagination --> types
-  imagination_impls --> nar_nar
+  imagination_impls --> nar
   imagination_impls --> schemas
   imagination_impls --> terms
   imagination_impls --> terms_impls
@@ -631,7 +629,7 @@ graph TD
   learning --> bag
   learning --> errors
   learning --> focus
-  learning --> kernel
+  learning --> governance_gates
   learning --> memory
   learning --> ports
   learning --> reflex
@@ -775,7 +773,6 @@ graph TD
   memory --> terms_kernel-terms
   memory --> types
   memory --> util
-  memory --> util_types
   memory_fold --> strategies
   memory_fold --> strategies_attention
   memory_fold --> terms
@@ -877,14 +874,14 @@ graph TD
   nl --> lm
   nl --> lm_context
   nl --> lm_rule-templates
-  nl --> nar_nar
+  nl --> nar
   nl --> schemas
   nl --> terms
   nl --> types
   nl --> util
   nl_prompts --> terms
   nl_prompts --> util
-  observability_metrics --> kernel
+  observability_metrics --> governance_gates
   observability_metrics --> otel
   observability_metrics --> schemas
   oracles --> admit
@@ -980,7 +977,7 @@ graph TD
   rl_baselines --> util
   rl_impls --> drives_impls
   rl_impls --> errors
-  rl_impls --> nar_nar
+  rl_impls --> nar
   rl_impls --> terms
   rl_impls --> util
   rl_impls_adapters --> agent
@@ -1063,7 +1060,7 @@ graph TD
   strategies_sampling --> memory
   strategies_sampling --> terms
   strategies_sampling --> util
-  stream --> kernel
+  stream --> governance_gates
   stream --> terms_impls
   stream --> types
   stream --> util
@@ -1075,7 +1072,7 @@ graph TD
   surface_mcp --> profiles
   surface_mcp --> util
   surface_mcp --> worlds
-  task --> kernel
+  task --> governance_gates
   task --> memory
   task --> schemas
   task --> terms

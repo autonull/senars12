@@ -1,7 +1,7 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp';
-import { MCPConnection } from '@senars/transport';
+import { MCPConnection } from '@senars/io';
 import { describe, expect, it } from 'vitest';
 
 describe('MCPConnection (in-memory transport)', () => {

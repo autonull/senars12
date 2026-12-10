@@ -353,7 +353,7 @@ describe('Bench 96 — Ledger<T> primitive', () => {
     it('rule-builders → rule-templates chain is broken', async () => {
       // This is verified by running `pnpm deps:gate` and checking the count
       // The test here ensures the ledger import doesn't create new cycles
-      const { Ledger: LedgerImport } = await import('@senars/utils');
+      const { Ledger: LedgerImport } = await import('@senars/util');
       expect(LedgerImport).toBeDefined();
       // Cold barrel import under full-suite parallel load exceeds the 15s
       // default test timeout; the subprocess-free import is the whole test.

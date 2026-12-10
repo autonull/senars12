@@ -3,7 +3,7 @@ import { DEFAULT_COGNITIVE_PARAMETERS } from '@senars/config/cognitive-parameter
 import { createSeNARSRegistry } from '@senars/lm/index';
 import { createLMService } from '@senars/lm/lm-service';
 import type { NAR } from '@senars/nar';
-import { createNAR } from '@senars/nar-presets';
+import { createNAR } from '@senars/nar/nar-presets';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 
 describe('CognitiveController accessors', () => {

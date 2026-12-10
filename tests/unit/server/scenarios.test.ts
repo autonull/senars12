@@ -1,4 +1,4 @@
-import { loadScenario, SCENARIOS, scenarioById, scenarioIds } from '@senars/ui/scenarios';
+import { loadScenario, SCENARIOS, scenarioById, scenarioIds } from '@senars/ui/server/scenarios';
 import { describe, expect, it, vi } from 'vitest';
 
 describe('scenario catalog', () => {

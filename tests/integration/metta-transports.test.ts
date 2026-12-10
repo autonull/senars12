@@ -1,6 +1,6 @@
 import type { CognitiveEvent } from '@senars/agent';
 import { createAgent, createTestNAR } from '@senars/agent';
-import { CLIConnection, WSConnection } from '@senars/transport';
+import { CLIConnection, WSConnection } from '@senars/io';
 import type { ConnectionConfig, ConnectionDeps } from '@senars/types/transport';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 

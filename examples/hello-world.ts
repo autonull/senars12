@@ -4,7 +4,7 @@
  *
  * This demonstrates the minimal pipeline: natural language → PerceptionGate → NAL → answer.
  */
-import { createNAR } from '@senars/nar-presets';
+import { createNAR } from '@senars/nar/nar-presets';
 import { Truth, termParser } from '@senars/terms';
 
 async function main() {

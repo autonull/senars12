@@ -1,5 +1,5 @@
 import { createNAR, type NAR } from '@senars/nar';
-import type { SeNARSOptions } from '@senars/nar-presets';
+import type { SeNARSOptions } from '@senars/nar/nar-presets';
 import { afterEach, describe, expect, test } from 'vitest';
 
 const created: NAR[] = [];

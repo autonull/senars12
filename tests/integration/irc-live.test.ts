@@ -8,7 +8,7 @@ import { InMemorySessionManager } from '@senars/memory';
 import { EpisodicMemory } from '@senars/memory/EpisodicMemory';
 import type { NAR } from '@senars/nar';
 import { createTestNAR } from '@senars/nar';
-import { bindAgentToConnection, CommandRegistry, IRCConnection } from '@senars/transport';
+import { bindAgentToConnection, CommandRegistry, IRCConnection } from '@senars/io';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 class MockIRCServer {

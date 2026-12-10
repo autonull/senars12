@@ -6,7 +6,7 @@
  */
 
 import { handleMetricsRequest } from '@senars/metrics';
-import { HTTPConnection } from '@senars/transport';
+import { HTTPConnection } from '@senars/io';
 import { silentLogger } from '@senars/util/logger';
 import { afterEach, describe, expect, it } from 'vitest';
 

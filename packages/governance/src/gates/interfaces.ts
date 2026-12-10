@@ -76,7 +76,7 @@ export interface IDriveManager {
   getAllStates(): import('@senars/drives/types').DriveState[];
   getMaxIntensity(): number;
   getUrgency(): number;
-  setSystemEventBus(bus: import('@senars/util/event-bus').EventBus): void;
+  setSystemEventBus(bus: import('@senars/events/event-bus').EventBus): void;
 }
 
 export interface IBudgetGate extends GateEventLog<BudgetExhaustedEvent> {

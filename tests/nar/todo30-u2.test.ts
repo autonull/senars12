@@ -6,7 +6,7 @@
  * asserted here rather than eyeballed.
  */
 
-import { createNAR } from '@senars/nar-presets';
+import { createNAR } from '@senars/nar/nar-presets';
 import { byRelevance, RELEVANCE_EXACT, relevanceScore } from '@senars/query/index';
 import { type Term, Truth, termParser } from '@senars/terms/index';
 import { describe, expect, it } from 'vitest';

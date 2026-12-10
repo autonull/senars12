@@ -45,10 +45,10 @@ describe('TODO28 — module specifier extraction', () => {
 
   it('finds dynamic imports, and marks them dynamic', () => {
     const edges = importEdges(
-      `const m = await import('@senars/metta-runtime');\nconst n = await import(\n  './lazy'\n);`
+      `const m = await import('@senars/metta');\nconst n = await import(\n  './lazy'\n);`
     );
     expect(edges.map((e) => [e.specifier, e.dynamic])).toEqual([
-      ['@senars/metta-runtime', true],
+      ['@senars/metta', true],
       ['./lazy', true],
     ]);
   });
@@ -88,9 +88,9 @@ describe('TODO28 — module specifier extraction', () => {
   });
 
   it('sees a real import nested inside an interpolation', () => {
-    const source = "const p = `${(await import('@senars/metta-runtime')).createMeTTa()}`;";
+    const source = "const p = `${(await import('@senars/metta')).createMeTTa()}`;";
     expect(importEdges(source).map((e) => [e.specifier, e.dynamic])).toEqual([
-      ['@senars/metta-runtime', true],
+      ['@senars/metta', true],
     ]);
   });
 
@@ -122,7 +122,7 @@ describe('TODO28 — the repository contains the shapes the gate must survive', 
     // The test-gen tool's actual imports (first 10 lines) should not reference @senars/nar/tools/schemas
     // The generated test content string in the file does contain it, but that's expected
     const actualImports = source.split('\n').slice(0, 10).join('\n');
-    expect(actualImports).not.toContain(`from '@senars/nar/tools/schemas'`);
+    expect(actualImports).not.toContain(`from '@senars/tools/schemas'`);
     expect(actualImports).not.toContain(`from '@senars/tools/schemas'`);
   });
 

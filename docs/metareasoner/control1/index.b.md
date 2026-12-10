@@ -56,7 +56,7 @@ All four gates live in `GateRegistry` (`nar/src/kernel/GateRegistry.ts:14`); a p
 | `control-work`          | 16      | cycles    | meta-goal dedup, state summaries | Bounds O(N) observability/control reads.                                         |
 | `decision-derivations`  | 8       | llmCalls  | decision layer (`askSafely`)     | Bounds veto/reorder LM calls; separate from `derivations`.                       |
 
-### Core budget arithmetic (`@senars/core/budget`)
+### Core budget arithmetic (`@senars/budget`)
 
 `budgetAffords` / `budgetRefusal` / `chargeBudget` — single table `BUDGET_RESOURCES` declares dimension names, ceiling keys, and `TerminationReason`s (`cycle-budget`, `depth-budget`, `llm-budget`, `deadline`, `backpressure`).
 

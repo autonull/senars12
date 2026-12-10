@@ -13,7 +13,7 @@
  */
 
 import { systemOneDefaults, systemOneSchema } from '@senars/config';
-import { createNAR } from '@senars/nar-presets';
+import { createNAR } from '@senars/nar/nar-presets';
 import type { DecisionResult } from '@senars/ports/decision';
 import { NO_DECISION_PORT } from '@senars/ports/decision';
 import { Truth, termKey } from '@senars/terms';

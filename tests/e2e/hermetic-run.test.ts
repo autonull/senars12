@@ -70,7 +70,7 @@ describe('TODO28 §7.3 — hermetic seeded run', () => {
   it('the id source is scoped to the NAR and restored on dispose', async () => {
     const { NAR } = await import('@senars/agent');
     const { e2eNARConfig } = await import('./fixtures');
-    const { makeId } = await import('@senars/utils');
+    const { makeId } = await import('@senars/util');
     const AMBIENT_UUID =
       '00000000-0000-4000-8000-00000000ffff' as `${string}-${string}-${string}-${string}-${string}`;
     const restoreAmbient = vi.spyOn(crypto, 'randomUUID').mockReturnValue(AMBIENT_UUID);
@@ -118,7 +118,7 @@ describe('CORE.19 C8.4 — new loops draw no ambient entropy', () => {
     const { NAR } = await import('@senars/agent');
     const { e2eNARConfig } = await import('./fixtures');
     const { Truth } = await import('@senars/agent');
-    const { SeededRNG, fixedClock } = await import('@senars/utils');
+    const { SeededRNG, fixedClock } = await import('@senars/util');
     const rng = new SeededRNG(2025);
     const nar = new NAR(
       e2eNARConfig({
@@ -151,7 +151,7 @@ describe('CORE.19 C8.4 — new loops draw no ambient entropy', () => {
     // "a test that cannot reach them cannot gate them" note deferred.
     const { NAR } = await import('@senars/agent');
     const { e2eNARConfig } = await import('./fixtures');
-    const { SeededRNG, fixedClock } = await import('@senars/utils');
+    const { SeededRNG, fixedClock } = await import('@senars/util');
     const rng = new SeededRNG(99);
     const nar = new NAR(
       e2eNARConfig({
@@ -202,7 +202,7 @@ describe('CORE.19 C8.4 — new loops draw no ambient entropy', () => {
     const { join } = await import('node:path');
     const { NAR } = await import('@senars/agent');
     const { e2eNARConfig } = await import('./fixtures');
-    const { SeededRNG, fixedClock } = await import('@senars/utils');
+    const { SeededRNG, fixedClock } = await import('@senars/util');
     const logStore = createInMemoryLogStore();
     const make = (): InstanceType<typeof NAR> => {
       const rng = new SeededRNG(7);

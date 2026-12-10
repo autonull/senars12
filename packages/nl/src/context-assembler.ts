@@ -4,7 +4,7 @@ import { flooredRatio, safeRatio } from '@senars/util/numeric';
 import { overlapCount, tokenizeWords } from '@senars/util/text';
 
 import { estimateTokens } from '@senars/lm/context/context-budget';
-import type { NAR } from '@senars/nar/nar/core';
+import type { NAR } from '@senars/nar/core';
 import { termKey } from '@senars/terms';
 import type { TranslationCache, TranslationCacheEntry } from './cache';
 import type { NLContext } from './understanding';

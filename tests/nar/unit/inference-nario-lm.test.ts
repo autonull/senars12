@@ -10,8 +10,8 @@
 
 import { createGateRegistry } from '@senars/governance/gates/GateRegistry';
 import { TaskManager, TermBuilder, Truth } from '@senars/nar';
-import { NARIO } from '@senars/nar-io';
-import { NARLM } from '@senars/nar-lm';
+import { NARIO } from '@senars/nar/nar-io';
+import { NARLM } from '@senars/nar/nar-lm';
 import type { InferenceController } from '@senars/reason/inference-controller';
 import { createTask } from '@senars/types/index';
 import { beforeEach, describe, expect, it } from 'vitest';

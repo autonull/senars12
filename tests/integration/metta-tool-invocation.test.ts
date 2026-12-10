@@ -1,4 +1,4 @@
-import { bootstrapStdLib, clearOps, MettaEngine } from '@senars/metta-runtime';
+import { bootstrapStdLib, clearOps, MettaEngine } from '@senars/metta';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 describe('MeTTa engine tool invocation', () => {

@@ -7,7 +7,7 @@ import {
   isExhausted,
   pressure,
   remainingAll,
-} from '@senars/core/budget';
+} from '@senars/budget';
 import { cosine, cosineNormalized, jaccard, normalize } from '@senars/util/similarity';
 import { describe, expect, it } from 'vitest';
 

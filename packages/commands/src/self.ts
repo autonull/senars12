@@ -1,4 +1,4 @@
-import type { NAR } from '@senars/nar/nar/core';
+import type { NAR } from '@senars/nar/core';
 import { ProposalLifecycle } from '@senars/proposal/lifecycle';
 import { resolvePolicyProgram } from '@senars/proposal/policy-dsl';
 import { type ContentProposal, PROPOSAL_SCHEMA_VERSION } from '@senars/schemas/proposal';

@@ -2,7 +2,7 @@ import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { SOURCE_QUALITY_CONFIDENCE } from '@senars/agent';
 import { createAgent } from '@senars/agent/index';
-import { createNAR } from '@senars/nar-presets';
+import { createNAR } from '@senars/nar/nar-presets';
 import { Truth } from '@senars/terms';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 

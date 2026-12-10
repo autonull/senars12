@@ -2,7 +2,7 @@
  * NAR Metrics Integration — hooks into NAR components to emit metrics.
  */
 
-import type { KernelGate } from '@senars/kernel/gate-base';
+import type { KernelGate } from '@senars/governance/gates/gate-base';
 import { withSpan } from '@senars/otel';
 import type { CognitiveEvent } from '@senars/schemas/cognitive-events';
 import {

@@ -15,7 +15,7 @@ import {
   TermBuilder,
   Truth,
 } from '@senars/nar';
-import { NARExecution } from '@senars/nar-execution';
+import { NARExecution } from '@senars/nar/nar-execution';
 import type { RLFPLearner } from '@senars/rlfp';
 import { EventBus } from '@senars/events/event-bus';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';

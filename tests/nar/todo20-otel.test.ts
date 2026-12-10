@@ -9,7 +9,7 @@ import { getMetricsAsJson } from '@senars/metrics';
 import { Truth } from '@senars/nar';
 import { emitEvent, initOtel, shutdownOtel, withSpan } from '@senars/otel';
 import { Negotiator } from '@senars/reflex';
-import { HTTPConnection } from '@senars/transport';
+import { HTTPConnection } from '@senars/io';
 import { afterAll, describe, expect, it } from 'vitest';
 import { CollectingProcessor } from '../helpers/otel';
 

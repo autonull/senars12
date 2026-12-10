@@ -1,4 +1,4 @@
-import type { SessionManager } from '@senars/util/types/memory';
+import type { SessionManager } from '@senars/types/memory';
 
 /**
  * How much recent context an utterance is given. One window for both tiers it is
@@ -29,7 +29,7 @@ export interface MemoryQuery {
 }
 
 export type { Episode } from '@senars/types/episodic-memory';
-export type { ConversationSession, SessionManager } from '@senars/util/types/memory';
+export type { ConversationSession, SessionManager } from '@senars/types/memory';
 
 export interface PersistableSessionManager extends SessionManager {
   restore(): Promise<void>;

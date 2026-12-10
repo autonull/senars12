@@ -7,7 +7,7 @@
  * closed.
  */
 
-import { BaseConnection } from '@senars/transport';
+import { BaseConnection } from '@senars/io';
 import type { ConnectionConfig, ConnectionState } from '@senars/types/transport';
 import { Logger } from '@senars/util/logger';
 import { describe, expect, it } from 'vitest';

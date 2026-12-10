@@ -1,7 +1,7 @@
 # The proposal protocol
 
 **Status:** implemented 2026-10-01 · **Owner:** `nar/src/proposal/lifecycle.ts` ·
-**Contract:** `@senars/core/schemas` → `proposal.ts` · **Gate:** `pnpm proposal:protocol`
+**Contract:** `@senars/schemas` → `proposal.ts` · **Gate:** `pnpm proposal:protocol`
 
 The seam between the closed reasoner and the out-of-band induction layer. A
 proposal is a **request to a gate**, never a write: it reaches state only through

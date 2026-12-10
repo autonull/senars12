@@ -4,7 +4,7 @@
  * A regex over raw source cannot tell an import from the same text inside a
  * template literal or a comment, and this repository contains both:
  * `nar/src/tools/adapters/test-gen.ts` emits
- * `import { XSchema } from '@senars/nar/tools/schemas'` as *generated text*,
+ * `import { XSchema } from '@senars/tools/schemas'` as *generated text*,
  * and half a dozen files name their own package in a doc comment. A gate built
  * on the naive regex reports those, and a gate that cries wolf is a gate people
  * stop reading.

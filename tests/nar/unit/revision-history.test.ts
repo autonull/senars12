@@ -1,5 +1,5 @@
 import { createTaskWeight, Memory, TermBuilder, Truth, termParser } from '@senars/nar';
-import { createMinimalNAR } from '@senars/nar-presets';
+import { createMinimalNAR } from '@senars/nar/nar-presets';
 import { describe, expect, it } from 'vitest';
 
 describe('Pillar 1: revision history', () => {
