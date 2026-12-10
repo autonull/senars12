@@ -78,6 +78,19 @@ export class CLIConnection extends BaseConnection {
       // close handler reports the gap loudly instead of dropping input
       // silently (U4b iii).
       let sawLine = false;
+      // One serial queue for chat and commands alike: a blind-piped
+      // `question\n/exit\n` must answer the question before /exit quits
+      // (R1 first-run defect — chat used to race the command queue).
+      const enqueue = (run: () => Promise<void>) => {
+        this.cmdQueue.push(async () => {
+          try {
+            await run();
+          } finally {
+            this.processQueue();
+          }
+        });
+        if (!this.cmdRunning) this.processQueue();
+      };
       this.rl.on('line', async (line) => {
         sawLine = true;
         const trimmed = line.trim();
@@ -87,20 +100,17 @@ export class CLIConnection extends BaseConnection {
         }
 
 
-        // Dot commands (`.help`) and slash commands (`/exit`, `/quit`)
-        // both route to the command queue; everything else is chat.
-        // `/exit` previously fell through to chat and never quit (U4b i).
+        // Dot commands (`.help`) and slash commands (`/exit`, `/quit`) are
+        // commands; everything else is chat. Both go through the one serial
+        // queue above. (`/exit` previously fell through to chat and never
+        // quit — U4b i.)
         if (trimmed.startsWith('.') || trimmed.startsWith('/')) {
           const rest = trimmed.slice(1);
-          this.cmdQueue.push(async () => {
-            await this.tryCommand(rest);
-            this.processQueue();
-          });
-          if (!this.cmdRunning) this.processQueue();
+          enqueue(() => this.tryCommand(rest));
           return;
         }
 
-        this.handleMessage(this.createMessage('local-user', trimmed));
+        enqueue(() => this.handleMessage(this.createMessage('local-user', trimmed)));
       });
 
       this.rl.on('close', () => {
@@ -146,11 +156,9 @@ export class CLIConnection extends BaseConnection {
     }
   }
 
-  protected override handleMessage = (message: IOMessage): void => {
+  protected override handleMessage = async (message: IOMessage): Promise<void> => {
     const handlers = this.messageHandlers.receivers();
-    void Promise.allSettled(handlers.map((h) => h(message))).then((results) =>
-      this.accountHandlerResults(results)
-    );
+    this.accountHandlerResults(await Promise.allSettled(handlers.map((h) => h(message))));
   };
 
   private async tryCommand(rest: string): Promise<void> {

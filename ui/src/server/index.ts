@@ -1093,6 +1093,7 @@ function createServerWithProjection(
 
 export interface StartUIOptions {
   port?: number;
+  host?: string;
   bootstrap?: boolean;
 }
 
@@ -1110,7 +1111,7 @@ export async function startUI(agent?: Agent, opts: StartUIOptions = {}): Promise
       agent,
       dev?.middleware
     );
-    const host = envBool('CI') ? '0.0.0.0' : 'localhost';
+    const host = opts.host ?? (envBool('CI') ? '0.0.0.0' : 'localhost');
     server.listen({ port, host, reusePort: true }, () => {
       const addr = server.address();
       const actualPort = addr && typeof addr === 'object' ? addr.port : port;

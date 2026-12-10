@@ -27,7 +27,7 @@ export const sections: HelpSection[] = [
     title: 'Options',
     lines: [
       '--port <number>       HTTP port (default: 8767)',
-      '--host <address>      Bind address (default: 0.0.0.0)',
+      '--host <address>      Bind address (default: localhost, or 0.0.0.0 in CI)',
       '-p, --profile <kind>  Profile: logic | coprocessor | agent | device',
       '--web-ui              Enable Web UI (this command always serves the UI)',
     ],
@@ -60,7 +60,7 @@ export async function main(_flags: CommonFlags): Promise<void> {
   await sessionManager.restore();
 
   const { startAgentUI } = await import('@senars/ui/server');
-  const server = await startAgentUI(agent as never, { port });
+  const server = await startAgentUI(agent as never, { port, ...(host ? { host } : {}) });
   const actualPort = server.address().port;
   logger.info(
     `SeNARS HTTP/UI server at http://${host ?? 'localhost'}:${actualPort} (requested :${port})`

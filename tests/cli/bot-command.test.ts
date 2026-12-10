@@ -42,7 +42,23 @@ describe('senars bot CLI (spawned)', () => {
       // never sent chat). The synthetic LM may answer with anything —
       // what must not appear is the handler crash.
       child.stdin?.write('What is 2+2?\n');
-      await new Promise((resolve) => setTimeout(resolve, 8000));
+      // Lines process serially (R1 queue fix): /exit queues behind the chat
+      // reply, so wait for a completion marker instead of a fixed window.
+      // (The old fixed 8s sleep passed only because /exit raced ahead and
+      // killed the still-running generation.)
+      const doneStart = Date.now();
+      const completions = [
+        '2 + 2 = 4',
+        '2+2 is 4',
+        'two plus two equals four',
+        'sum of two 2s is 4',
+        'is **4**',
+        'falling back to grounded verbalization',
+      ];
+      while (!completions.some((n) => out.includes(n))) {
+        if (Date.now() - doneStart > 240_000) throw new Error('timeout waiting for chat completion');
+        await new Promise((resolve) => setTimeout(resolve, 200));
+      }
       child.stdin?.write('/exit\n');
       // stdin deliberately left open (no end()): /exit alone must bring
       // the process down (bounded shutdown, U4b i).
@@ -56,7 +72,7 @@ describe('senars bot CLI (spawned)', () => {
     }
     // Converged onto the shared bot-chat program criteria (TODO17 §1.1) for
     // the transcript-level assertions; response_answers grounding is owned
-    // by the spawned-test/journey executor (this test's fixed 8s chat window is
+    // by the spawned-test/journey executor (this test's completion wait is
     // not a grounding oracle — model variance stays journaled there).
     const program = await getSpawnedProgram('bot-chat');
     expect(program, 'bot-chat program declared').toBeDefined();
@@ -82,5 +98,52 @@ describe('senars bot CLI (spawned)', () => {
       }
     );
     expect(scenarioPassed(criteria), JSON.stringify(criteria)).toBe(true);
+  }, 300_000);
+
+  it('blind-piped chat line is processed before /exit (stdin queue serializes)', async () => {
+    // R1 first-run defect: `printf 'question\n/exit\n' | senars bot` dropped
+    // the question — /exit raced through the command queue and quit while
+    // chat handling was still in flight. Lines must process in order.
+    const env = {
+      ...process.env,
+      SENARS_DISABLE_MODEL_DISCOVERY: '1',
+      LM_PROVIDER: 'llamacpp-embedded',
+    };
+    const child = spawn('pnpm', ['senars', 'bot'], { env });
+    let out = '';
+    child.stdout?.on('data', (d) => {
+      out += String(d);
+    });
+    child.stderr?.on('data', (d) => {
+      out += String(d);
+    });
+    try {
+      // Wait for the banner (REPL attached), then deliver both lines at
+      // once: EOF-before-attach is the separate U4b iii loss path.
+      const bannerStart = Date.now();
+      while (!out.includes('CLI-first bot')) {
+        if (Date.now() - bannerStart > 60_000) throw new Error('timeout waiting for banner');
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      child.stdin?.end('What is 2+2?\n/exit\n');
+      await Promise.race([
+        new Promise<void>((resolve) => child.on('close', () => resolve())),
+        new Promise<void>((resolve) => setTimeout(resolve, 120_000)),
+      ]);
+      expect(child.exitCode).toBe(0);
+      // Chat-processing markers (handler echo, answer, or verbalization
+      // fallback) must land before /exit's Goodbye — pre-fix, Goodbye won
+      // the race and the question never surfaced at all.
+      const doneAt = Math.max(
+        out.indexOf('What is 2+2?'),
+        out.indexOf('2 + 2 = 4'),
+        out.indexOf('falling back to grounded verbalization')
+      );
+      const goodbyeAt = out.indexOf('Goodbye!');
+      expect(doneAt, out.slice(-2000)).toBeGreaterThan(-1);
+      expect(goodbyeAt).toBeGreaterThan(doneAt);
+    } finally {
+      child.kill('SIGKILL');
+    }
   }, 180_000);
 });
