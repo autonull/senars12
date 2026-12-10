@@ -61,7 +61,6 @@
     "test:conversational": "NODE_NO_WARNINGS=1 tsx --tsconfig tsconfig.root.json tests/conversational/runner.ts",
     "lint": "biome lint . --diagnostic-level=error",
     "lint:fix": "biome check --write .",
-    "deps:check": "dpdm --circular --warning false src/ core/src/ nar/src/ io/src/ metta/src/",
     "deps:gate": "tsx --tsconfig tsconfig.root.json scripts/deps-gate.ts",
     "import:boundary": "tsx --tsconfig tsconfig.root.json scripts/import-boundary.ts",
     "one:oracle": "tsx --tsconfig tsconfig.root.json scripts/one-oracle.ts",

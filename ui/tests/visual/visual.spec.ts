@@ -26,6 +26,42 @@ for (const cell of VISUAL_CELLS) {
     await page.goto(`/${cell.hash ?? ''}`);
     await page.reload();
 
+    // Node-count stability does not imply rendered stability: HTML bodies,
+    // LoD tiers and fit zoom settle after the count (graph-narrow's pan
+    // drifted run-to-run). Wait until sizes + viewport + body budget stop
+    // changing; callers re-fit after this so bounds are final.
+    const waitViewStable = async () => {
+      await page.waitForFunction(
+        () => {
+          const api = (window as Record<string, unknown>).__testApi as {
+            graph?: {
+              getRenderedNodeSizes?: () => Array<{ id: string; size: number }>;
+              getViewport?: () => { zoom: number; pan: { x: number; y: number } } | null;
+              getHtmlBodyBudget?: () => { mounted: number; hidden: number };
+            };
+          };
+          const w = window as unknown as { __viewHash?: string; __viewStable?: number };
+          const sizes = api?.graph?.getRenderedNodeSizes?.();
+          const view = api?.graph?.getViewport?.();
+          const hash = JSON.stringify([
+            sizes?.map((s) => [s.id, Math.round(s.size * 100) / 100]) ?? null,
+            view
+              ? [
+                  Math.round(view.zoom * 1000) / 1000,
+                  Math.round(view.pan.x * 10) / 10,
+                  Math.round(view.pan.y * 10) / 10,
+                ]
+              : null,
+            api?.graph?.getHtmlBodyBudget?.() ?? null,
+          ]);
+          w.__viewStable = w.__viewHash === hash ? (w.__viewStable ?? 0) + 1 : 0;
+          w.__viewHash = hash;
+          return (w.__viewStable ?? 0) >= 4;
+        },
+        { polling: 100, timeout: 15000 }
+      );
+    };
+
     const settle = async (layout?: string) => {
       // Ready when the active renderer has data: the graph renderer exposes a
       // cytoscape count, the notebook/3D renderers only the shared store.
@@ -75,12 +111,29 @@ for (const cell of VISUAL_CELLS) {
       );
       await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r(null))));
       await page.waitForTimeout(500);
+      // Re-fit once at settled bounds: the first fit can precede late HTML
+      // body measurement, shifting pan between runs (graph-narrow).
+      await waitViewStable();
+      await page.evaluate(
+        (name) =>
+          (
+            (window as Record<string, unknown>).__testApi as {
+              graph?: { setLayout?: (n: string) => void };
+            }
+          )?.graph?.setLayout?.(name),
+        layout ?? cell.layout ?? 'breadthfirst'
+      );
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r(null))));
+      await page.waitForTimeout(500);
+      await waitViewStable();
     };
 
     const ctx: VisualContext = { page, control: testControl, settle };
     await settle();
     await cell.prepare?.(ctx);
     await page.waitForTimeout(500);
+
+    await waitViewStable();
 
     // Flag a tile whose page rendered a view-host error, so the gallery can hold
     // it back instead of shipping a broken screenshot. `getByText` pierces shadow

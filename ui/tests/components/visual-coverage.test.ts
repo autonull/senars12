@@ -17,11 +17,16 @@ import { VISUAL_CELLS } from '../visual/matrix';
  * an explicit gap. The ledger must shrink to empty as coverage lands — a newly
  * registered overlay/renderer/layout/shape with no cell turns this red.
  */
+// view:table — the shape is registered (s-view table adapter), but its only
+// mount was graph-surface's table branch, unreachable since $graphShape
+// became derived from $activeRenderer (S13). Restore-or-retire is an owner
+// product call; until then the gap stays declared, never silently dropped.
 const KNOWN_GAPS = new Set([
   'renderer:graph-2d',
   'renderer:graph-3d',
   'panel:split',
   'overlay:display',
+  'view:table',
 ]);
 
 const requiredSurfaces = (): string[] => [

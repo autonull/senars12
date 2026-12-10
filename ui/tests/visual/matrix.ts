@@ -793,22 +793,12 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     hash: '#panels=none',
   },
   {
-    id: 'graph-table',
-    group: 'Graph',
-    title: 'Graph as table — concepts',
+    id: 'notebook-derivations',
+    group: 'Notebook',
+    title: 'Notebook — derivations',
     scenario: 'basic-derivation',
-    surface: 'view:table',
-    hash: '#panels=none',
-    prepare: async ({ page }) => {
-      await page.evaluate(() => {
-        (
-          (window as Record<string, unknown>).__testApi as {
-            store?: { setState?: (path: string, value: unknown) => void };
-          }
-        )?.store?.setState?.('graphShape', 'table');
-      });
-      await page.waitForTimeout(200);
-    },
+    surface: 'renderer:notebook',
+    hash: '#panels=none&renderer=notebook',
   },
   {
     id: 'graph-goal-lens',
