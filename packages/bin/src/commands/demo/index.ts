@@ -1,25 +1,12 @@
 /**
  * `senars demo` — Demo commands (imagine, record, edit, diff, replay, list, create).
+ *
+ * Light group module (TODO17 S3): subcommand modules are lazy-loaded by
+ * the router from the manifest's subcommand paths — importing this index
+ * pulls no subcommand graph.
  */
 
 import type { CommandModule } from '../../lib/cli';
-import { registerCommand } from '../../lib/cli';
-import { demoCreateModule } from './create';
-import { demoDiffModule } from './diff';
-import { demoEditModule } from './edit';
-import { demoImagineModule } from './imagine';
-import { demoListModule } from './list';
-import { demoRecordModule } from './record';
-import { demoReplayModule } from './replay';
-
-// Register demo subcommands
-registerCommand('demo imagine', demoImagineModule);
-registerCommand('demo record', demoRecordModule);
-registerCommand('demo edit', demoEditModule);
-registerCommand('demo diff', demoDiffModule);
-registerCommand('demo replay', demoReplayModule);
-registerCommand('demo list', demoListModule);
-registerCommand('demo create', demoCreateModule);
 
 export const demoModule: CommandModule = {
   main: async () => {
@@ -44,13 +31,5 @@ export const demoModule: CommandModule = {
       ],
     },
   ],
-  subcommands: new Map([
-    ['imagine', demoImagineModule],
-    ['record', demoRecordModule],
-    ['edit', demoEditModule],
-    ['diff', demoDiffModule],
-    ['replay', demoReplayModule],
-    ['list', demoListModule],
-    ['create', demoCreateModule],
-  ]),
+  subcommands: new Map(), // populated by router lazy loading
 };

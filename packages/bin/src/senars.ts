@@ -11,7 +11,7 @@
  */
 
 import { commandManifest } from './commands/manifest';
-import { dispatch, registerCommand } from './lib/cli';
+import { dispatch, registerCommand, registerSubcommand } from './lib/cli';
 import {
   type HelpSection,
   parseCommonFlags,
@@ -79,15 +79,28 @@ async function runAgentMode(profileKind: string): Promise<void> {
  * index import, so dispatch sees the same registry the eager version built
  * — for the one group the user actually invoked.
  */
-async function loadCommand(name: string): Promise<void> {
+async function loadCommand(name: string, subcommand?: string): Promise<void> {
   const entry = commandManifest.find((e) => e.name === name);
   if (!entry) return;
-  const resolvedPath = new URL(entry.modulePath, `file://${import.meta.dirname}/`).href;
-  const module = await import(resolvedPath);
-  const moduleKey = Object.keys(module).find((k) => k.endsWith('Module')) ?? 'default';
-  const commandModule = module[moduleKey];
+  const importModule = async (modulePath: string): Promise<unknown> => {
+    const resolvedPath = new URL(modulePath, `file://${import.meta.dirname}/`).href;
+    const module: Record<string, unknown> = await import(resolvedPath);
+    const moduleKey = Object.keys(module).find((k) => k.endsWith('Module')) ?? 'default';
+    return module[moduleKey];
+  };
+  const commandModule = await importModule(entry.modulePath);
   if (commandModule) {
-    registerCommand(entry.name, commandModule);
+    registerCommand(entry.name, commandModule as never);
+  }
+  // Lazy group subcommand (manifest-declared): import only the invoked
+  // subcommand's module, never its siblings (TODO17 S3 serve loading).
+  const subPath = subcommand ? entry.subcommands?.[subcommand] : undefined;
+  if (subPath && commandModule) {
+    const subModule = await importModule(subPath);
+    if (subModule) {
+      registerSubcommand(entry.name, subcommand, subModule as never);
+      registerCommand(`${entry.name} ${subcommand}`, subModule as never);
+    }
   }
 }
 
@@ -127,7 +140,7 @@ export async function main(): Promise<void> {
 
   // Load only the invoked command's module, then dispatch (handles
   // subcommand --help/--version internally).
-  await loadCommand(cleanArgv[0]);
+  await loadCommand(cleanArgv[0], cleanArgv[1]);
   await dispatch(cleanArgv);
 }
 

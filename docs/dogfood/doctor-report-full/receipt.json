@@ -1,14 +1,14 @@
 {
   "program": "doctor-report-full",
   "surface": "cli-oneshot",
-  "runId": "01M9G7F9R13S1RQYZCGHWFK8WX",
-  "digest": "8f1c6c8716ad75f5e9acf137a1914c7b26ad408667eb77ef4f859aec5681a8b8",
-  "outputDigest": "1a07a3369897a9a42b3bac373860d750d9ba4b714fc8e9ba401af775a4dfdb3b",
-  "rev": "0c9d5771f08476bf4787c3f033290a41c91ed273",
+  "runId": "01M9GC1DR7MH0P10TVQ3S8GYYT",
+  "digest": "003c01693a15695c4ade617a569afb2a08a22bb17d8cb1315239d05913024581",
+  "outputDigest": "f5e822006cbd6ab39e0cb9868360e786ad95850e0a0b3cda1ba4886c899218cf",
+  "rev": "4d856160e3186c83e275fae77cad6ab3710075e1",
   "exitCode": 0,
-  "durationMs": 4748,
+  "durationMs": 4641,
   "walls": {
-    "durationMs": 4748
+    "durationMs": 4641
   },
   "criteria": {
     "clean_exit": true,
@@ -16,7 +16,7 @@
     "duration_ms_max": true
   },
   "passed": true,
-  "startedAt": "2026-12-10T14:59:44.001Z",
-  "endedAt": "2026-12-10T14:59:48.755Z",
-  "bundleDir": "/home/me/senars12/.cache/observations/01M9G7F9R13S1RQYZCGHWFK8WX"
+  "startedAt": "2026-12-10T16:19:32.312Z",
+  "endedAt": "2026-12-10T16:19:37.026Z",
+  "bundleDir": "/home/me/senars12/.cache/observations/01M9GC1DR7MH0P10TVQ3S8GYYT"
 }

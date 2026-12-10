@@ -129,13 +129,15 @@ export const NAL_LAWS: readonly (BinaryLawCase | UnaryLawCase)[] = [
     },
   },
 
-  // Deduction with TRUE preserves truth: ded(TRUE, TRUE) = TRUE (frequency)
+  // Deduction with TRUE preserves frequency: ded(TRUE, TRUE).f = 1
+  // (confidence is c1*c2 = 0.81, so full equality with TRUE never held —
+  // the law is about frequency, as named; TODO17 S3 predicate fix)
   {
     name: 'deduction_preserves_true_frequency',
     arity: 2,
     fn: (t1: TruthValue, t2: TruthValue) => Truth.deduction(t1, t2),
     gen: () => [Truth.TRUE, Truth.TRUE],
-    check: (r1: TruthValue | null, r2: TruthValue | null) => truthEqual(r1, Truth.TRUE),
+    check: (r1: TruthValue | null) => r1 !== null && Math.abs(r1.f - 1) < 1e-9,
   },
 
   // Deduction with FALSE yields frequency 0
@@ -223,23 +225,25 @@ export const NAL_LAWS: readonly (BinaryLawCase | UnaryLawCase)[] = [
     },
   },
 
-  // Induction/Abduction symmetry with same premises
+  // Induction/Abduction swap symmetry: ind(A, B) = abd(B, A) exactly.
+  // (Same-premises confidence equality was false: ind.c squashes f2*c1*c2,
+  // abd.c squashes f1*c1*c2 — equal only when f1 = f2; TODO17 S3 fix)
   {
-    name: 'induction_abduction_same_premises',
+    name: 'induction_abduction_swap_symmetry',
     arity: 2,
     fn: (t1: TruthValue, t2: TruthValue) => Truth.induction(t1, t2),
     gen: genTwoTruths,
     check: (r1: TruthValue | null, r2: TruthValue | null) => {
       const [t1, t2] = genTwoTruths();
       const ind = Truth.induction(t1, t2);
-      const abd = Truth.abduction(t1, t2);
-      // With same premises, induction takes predicate of second, abduction takes predicate of first
-      // They differ in frequency but have same confidence structure
-      return Math.abs(ind.c - abd.c) < 1e-9;
+      const abd = Truth.abduction(t2, t1);
+      return truthEqual(ind, abd);
     },
   },
 
-  // Detachment: det(ded(A, B), A) = B (approximately)
+  // Detachment after deduction recovers the detaching premise's frequency:
+  // det(ded(A, B), A).f = A.f, since detachment(t1, t2).f = t2.f.
+  // (The former B.f assertion transposed the premises; TODO17 S3 fix)
   {
     name: 'detachment_deduction',
     arity: 2,
@@ -249,8 +253,7 @@ export const NAL_LAWS: readonly (BinaryLawCase | UnaryLawCase)[] = [
       const [t1, t2] = genTwoTruths();
       const ded = Truth.deduction(t1, t2);
       const det = Truth.detachment(ded, t1);
-      // Detachment should recover the second premise's frequency
-      return Math.abs(det.f - t2.f) < 1e-9;
+      return Math.abs(det.f - t1.f) < 1e-9;
     },
   },
 
@@ -277,9 +280,14 @@ export const NAL_LAWS: readonly (BinaryLawCase | UnaryLawCase)[] = [
   },
 ];
 
-/** OpenNARS reference vectors for truth operations.
+/** Reference vectors for truth operations.
  *
- * These are known input/output pairs from OpenNARS used for cross-validation.
+ * Input/output pairs for cross-validation. Non-weakening operations
+ * (deduction, revision, analogy, …) follow OpenNARS formulas exactly.
+ * Induction/abduction confidences use this system's weakening squash
+ * `c / (1 + 10c)` (kernel WEAKENING_FACTOR), not OpenNARS' default squash —
+ * the former expectations (0.473684 / 0.195122) implied two different squash
+ * constants and matched no formula (TODO17 S3 correction).
  * Format: [f1, c1, f2, c2] -> [f_out, c_out]
  */
 export const OPENNARS_REFERENCE_VECTORS: Readonly<Record<string, readonly number[]>> = {
@@ -289,16 +297,16 @@ export const OPENNARS_REFERENCE_VECTORS: Readonly<Record<string, readonly number
   'deduction:0.5,0.9,0.5,0.9': [0.25, 0.81],
   'deduction:0.8,0.9,0.6,0.9': [0.48, 0.81],
 
-  // Induction
-  'induction:1,0.9,1,0.9': [1.0, 0.473684], // softSquash(1*0.9*0.9) = 0.81/1.81
-  'induction:0.5,0.9,0.5,0.9': [0.5, 0.195122], // softSquash(0.5*0.9*0.9)
+  // Induction: c = weakenSquash(f2*c1*c2), weakenSquash(x) = x/(1+10x)
+  'induction:1,0.9,1,0.9': [1.0, 0.089011], // weakenSquash(0.81) = 0.81/9.1
+  'induction:0.5,0.9,0.5,0.9': [0.5, 0.080198], // weakenSquash(0.405) = 0.405/5.05
 
-  // Abduction
-  'abduction:1,0.9,1,0.9': [1.0, 0.473684],
-  'abduction:0.5,0.9,0.5,0.9': [0.5, 0.195122],
+  // Abduction: c = weakenSquash(f1*c1*c2)
+  'abduction:1,0.9,1,0.9': [1.0, 0.089011],
+  'abduction:0.5,0.9,0.5,0.9': [0.5, 0.080198],
 
-  // Revision
-  'revision:0.8,0.7,0.7,0.8': [0.75, 0.908], // Weighted by confidence
+  // Revision: confidence-weighted mean, c = w2c(c2w(c1)+c2w(c2))
+  'revision:0.8,0.7,0.7,0.8': [0.736842, 0.863636], // w1=7/3, w2=4: f=4.667/6.333, c=6.333/7.333
   'revision:1,0.9,0,0.9': [0.5, 0.947368],
   'revision:0.5,0.5,0.5,0.5': [0.5, 0.666667],
 

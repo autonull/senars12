@@ -1,21 +1,21 @@
 {
   "program": "memory-export",
   "surface": "cli-oneshot",
-  "runId": "01M9G7FECKXK9TGR8HWTMCSDP4",
-  "digest": "8c735425ffeece8824d53db0470a1048915dd31bc24686f87828c285b7a75cfa",
-  "outputDigest": "183b0b67f363075fee7a72f8fac2edf332fa4ce2a7960c2b2bf9eea2daba811b",
-  "rev": "0c9d5771f08476bf4787c3f033290a41c91ed273",
+  "runId": "01M9GC1JGCH8Y2K906TQV9M48X",
+  "digest": "dd4363bd0d117fbc17198a7f55589dc046d61fc708a67b0e383611eb9581dc8a",
+  "outputDigest": "908248379b0c65570fc88780a73ba3967c71a703f5a1a35289652d6c481a7585",
+  "rev": "4d856160e3186c83e275fae77cad6ab3710075e1",
   "exitCode": 0,
-  "durationMs": 2325,
+  "durationMs": 2357,
   "walls": {
-    "durationMs": 2325
+    "durationMs": 2357
   },
   "criteria": {
     "clean_exit": true,
     "duration_ms_max": true
   },
   "passed": true,
-  "startedAt": "2026-12-10T14:59:48.755Z",
-  "endedAt": "2026-12-10T14:59:51.088Z",
-  "bundleDir": "/home/me/senars12/.cache/observations/01M9G7FECKXK9TGR8HWTMCSDP4"
+  "startedAt": "2026-12-10T16:19:37.100Z",
+  "endedAt": "2026-12-10T16:19:39.489Z",
+  "bundleDir": "/home/me/senars12/.cache/observations/01M9GC1JGCH8Y2K906TQV9M48X"
 }

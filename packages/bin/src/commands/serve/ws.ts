@@ -10,14 +10,13 @@
 import { parseFlags } from '@senars/util/cli';
 import { createLogger } from '@senars/util/logger';
 import { setupGracefulShutdown } from '@senars/util/shutdown';
-import { AuthManager, ConnectionManager } from '@senars/io';
 import type { CommandModule } from '../../lib/cli';
 import type { CommonFlags, HelpSection } from '../../lib/cli-utils';
 import { runCLI, standardSections } from '../../lib/cli-utils';
 import { runEntrypoint } from '../../lib/fatal-error';
-import { createAgentFromEnv } from '../../lib/lifecycle';
-import { createBindTo, registerConnectionFactories } from '../../bot/connections';
-import { createRemoteRegistry } from '../../bot/wiring';
+
+// Heavy graphs (io, lifecycle/agent, bot wiring) load inside main() only,
+// so `senars serve ws --help` pays no transport/agent cost (TODO17 S3).
 
 const logger = createLogger({ scope: 'serve:ws' });
 
@@ -39,6 +38,11 @@ export const sections: HelpSection[] = [
 ];
 
 export async function main(_flags: CommonFlags): Promise<void> {
+  const { AuthManager, ConnectionManager } = await import('@senars/io');
+  const { createAgentFromEnv } = await import('../../lib/lifecycle');
+  const { createBindTo, createConnectionFactories, registerConnectionFactories } =
+    await import('../../bot/connections');
+  const { createRemoteRegistry } = await import('../../bot/wiring');
   const argv = parseFlags();
   const port = argv.num('--port', 8768);
   const host = argv.str('--host');
@@ -47,7 +51,6 @@ export async function main(_flags: CommonFlags): Promise<void> {
   await sessionManager.restore();
 
   const cm = new ConnectionManager();
-  const { createConnectionFactories } = await import('../../bot/connections');
   registerConnectionFactories(cm, createConnectionFactories(logger));
 
   const auth = new AuthManager();

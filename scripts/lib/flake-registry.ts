@@ -38,6 +38,22 @@ export const FLAKE_REGISTRY: readonly FlakeEntry[] = [
     note: 'TODO17: spawnSync hardened (16MB maxBuffer + exit/signal/error on failure lines). 3-strike graduation to a fix task in P6; registry name asserted loosely (file-level) because the failure is harness-level.',
   },
   {
+    file: 'tests/nar/rl/parity/cognitive-advantage.test.ts',
+    name: 'SeNARS adapts when optimal arm changes (non-stationary)',
+    mechanism:
+      'Same unseeded Math.random() arm-starvation class as the Batch-B entry above, in the sibling non-stationary test: reproduced in-lane at TODO17 S3 baseline (tier:nar run 2: arm 1 Q-value null at the value-belief assertion).',
+    disposition: 'fixed',
+    note: 'TODO17 S3: deterministic first-pull coverage per arm before stochastic selection (same mechanism as Batch B); verified standalone + tier:nar rerun.',
+  },
+  {
+    file: 'tests/nar/property/narsese-roundtrip.test.ts',
+    name: 'reads back as itself',
+    mechanism:
+      'TODO17 S3 baseline verify: 1 in-lane tier:nar failure inside the unseeded fast-check round-trip property (line 95); standalone green ×26 and green in the tier:nar rerun — load/timeout vs rare counterexample undetermined (counterexample text not captured in run 1).',
+    disposition: 'monitor-only',
+    note: 'Monitor: next in-lane occurrence must capture the fast-check counterexample before disposition; 3-strike graduation to a fix task.',
+  },
+  {
     file: 'tests/nar/unit/term-identity.test.ts',
     name: 'an intersection of n-ary terms keeps arguments that print alike',
     mechanism:

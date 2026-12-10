@@ -144,6 +144,14 @@ export function scanRefs(root: string): RefsScanResult {
         for (const hit of resolveSpec(s, file)) if (hit !== file) imported.add(hit);
       }
     }
+    // Manifest lazy-subcommand paths (plain quoted './commands/*.js' values,
+    // no modulePath: prefix) root their modules the same way (TODO17 S3).
+    if (basename(file) === 'manifest.ts') {
+      for (const m of text.matchAll(/['"](\.\/commands\/[^'"]+\.js)['"]/g)) {
+        const s = resolve(dirname(file), '..', m[1]!);
+        for (const hit of resolveSpec(s, file)) if (hit !== file) imported.add(hit);
+      }
+    }
     // Config path refs: resolve(__dirname, '<path>') in vite configs names
     // shipped files by path string (node-builtins shim), not by import.
     for (const m of text.matchAll(/resolve\(__dirname,\s*['"]([^'"]+)['"]\)/g)) {

@@ -1,17 +1,12 @@
 /**
  * `senars memory` — Memory management commands (inspect, export, import).
+ *
+ * Light group module (TODO17 S3): subcommand modules are lazy-loaded by
+ * the router from the manifest's subcommand paths — importing this index
+ * pulls no subcommand graph.
  */
 
 import type { CommandModule } from '../../lib/cli';
-import { registerCommand } from '../../lib/cli';
-import { memoryExportModule } from './export';
-import { memoryImportModule } from './import';
-import { memoryInspectModule } from './inspect';
-
-// Register memory subcommands
-registerCommand('memory inspect', memoryInspectModule);
-registerCommand('memory export', memoryExportModule);
-registerCommand('memory import', memoryImportModule);
 
 export const memoryModule: CommandModule = {
   main: async () => {
@@ -32,9 +27,5 @@ export const memoryModule: CommandModule = {
       ],
     },
   ],
-  subcommands: new Map([
-    ['inspect', memoryInspectModule],
-    ['export', memoryExportModule],
-    ['import', memoryImportModule],
-  ]),
+  subcommands: new Map(), // populated by router lazy loading
 };

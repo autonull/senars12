@@ -1,8 +1,9 @@
 /**
  * Oracle Spec Table — declarative oracle configurations.
  *
- * All 18 oracles defined as data, not code. New oracle = 1 spec entry.
- * Auto-generates configs, validation, and docs.
+ * Provider-variant config templates as data, keyed by spec id; every
+ * entry's `operation` is a declared gateway operation (oracle.ts).
+ * New oracle = 1 spec entry. Auto-generates configs and validation.
  */
 
 import { z } from 'zod';
@@ -14,6 +15,7 @@ import {
   unitInterval,
 } from '@senars/config/boundary';
 import { SenarsError } from '@senars/errors/senars-error';
+import type { OracleOperation } from './oracle';
 
 export type OracleProvider =
   | 'openai'
@@ -25,26 +27,13 @@ export type OracleProvider =
   | 'tau-prolog'
   | 'custom';
 
-export type OracleOperation =
-  | 'lm.generateText'
-  | 'lm.embed'
-  | 'lm.classify'
-  | 'engine.z3'
-  | 'engine.clingo'
-  | 'engine.minisat'
-  | 'engine.tau-prolog'
-  | 'retrieval.semantic'
-  | 'retrieval.keyword'
-  | 'formalization.narsese'
-  | 'formalization.prolog'
-  | 'distillation.train'
-  | 'distillation.predict'
-  | 'gbnf.generate'
-  | 'credit-assignment.evaluate'
-  | 'cascade-gates.execute'
-  | 'learned-head.predict'
-  | 'imagination.simulate'
-  | 'lemma-promotion.score';
+// One operation vocabulary (TODO17 S3): the gateway list in oracle.ts is the
+// single declaration; spec entries name declared operations only. The S2
+// tripwire pinned 13 legacy names with no declared entry — each is remapped
+// to its nearest declared operation at its spec entry below, and the
+// fictional 'lemma-promotion.score' spec (no gateway operation exists) is
+// deleted rather than remapped.
+export type { OracleOperation } from './oracle';
 
 export interface OracleSpec {
   /** Unique operation identifier (e.g., 'lm.generateText') */
@@ -142,6 +131,7 @@ const RetrievalInput = z
   .object({
     query: nonEmpty,
     topK: positiveInt.optional(),
+    mode: z.enum(['vector', 'keyword', 'hybrid']).optional(),
     filter: z.record(z.string(), z.unknown()).optional(),
   })
   .strict();
@@ -331,27 +321,6 @@ const ImaginationOutput = z
   })
   .strict();
 
-/** Input schema for lemma promotion score. */
-const LemmaPromotionInput = z
-  .object({
-    lemma: nonEmpty,
-    evidence: z.array(
-      z.object({
-        premise: nonEmpty,
-        weight: unitInterval,
-      })
-    ),
-  })
-  .strict();
-
-/** Output schema for lemma promotion score. */
-const LemmaPromotionOutput = z
-  .object({
-    score: unitInterval,
-    shouldPromote: z.boolean(),
-  })
-  .strict();
-
 /** Input schema for engine clingo. */
 const ClingoInput = z
   .object({
@@ -432,7 +401,7 @@ export const ORACLE_SPECS: Record<string, OracleSpec> = {
     offlineCapable: true,
   },
   'lm.embed': {
-    operation: 'lm.embed',
+    operation: 'embedding.generate',
     provider: 'openai',
     name: 'LM Embeddings',
     description: 'Generate embeddings using OpenAI',
@@ -445,7 +414,7 @@ export const ORACLE_SPECS: Record<string, OracleSpec> = {
     offlineCapable: false,
   },
   'lm.embed.llamacpp': {
-    operation: 'lm.embed',
+    operation: 'embedding.generate',
     provider: 'llamacpp',
     name: 'LM Embeddings (llama.cpp)',
     description: 'Generate embeddings using local llama.cpp',
@@ -506,31 +475,31 @@ export const ORACLE_SPECS: Record<string, OracleSpec> = {
     offlineCapable: true,
   },
   'retrieval.semantic': {
-    operation: 'retrieval.semantic',
+    operation: 'retrieval.query',
     provider: 'custom',
     name: 'Semantic Retrieval',
     description: 'Retrieve relevant documents using semantic similarity',
     inputSchema: RetrievalInput,
     outputSchema: RetrievalOutput,
-    defaultConfig: { topK: 10 },
+    defaultConfig: { topK: 10, mode: 'vector' },
     costMilli: 0,
     maxLatencyMs: 5000,
     offlineCapable: true,
   },
   'retrieval.keyword': {
-    operation: 'retrieval.keyword',
+    operation: 'retrieval.query',
     provider: 'custom',
     name: 'Keyword Retrieval',
     description: 'Retrieve relevant documents using keyword matching',
     inputSchema: RetrievalInput,
     outputSchema: RetrievalOutput,
-    defaultConfig: { topK: 10 },
+    defaultConfig: { topK: 10, mode: 'keyword' },
     costMilli: 0,
     maxLatencyMs: 1000,
     offlineCapable: true,
   },
   'formalization.narsese': {
-    operation: 'formalization.narsese',
+    operation: 'formalization.nlToFormal',
     provider: 'custom',
     name: 'Narsese Formalization',
     description: 'Convert natural language to Narsese',
@@ -542,7 +511,7 @@ export const ORACLE_SPECS: Record<string, OracleSpec> = {
     offlineCapable: true,
   },
   'formalization.prolog': {
-    operation: 'formalization.prolog',
+    operation: 'formalization.nlToFormal',
     provider: 'custom',
     name: 'Prolog Formalization',
     description: 'Convert natural language to Prolog',
@@ -554,7 +523,7 @@ export const ORACLE_SPECS: Record<string, OracleSpec> = {
     offlineCapable: true,
   },
   'distillation.train': {
-    operation: 'distillation.train',
+    operation: 'distillation.fitCalibration',
     provider: 'custom',
     name: 'Distillation Training',
     description: 'Train a distilled model from teacher predictions',
@@ -566,7 +535,7 @@ export const ORACLE_SPECS: Record<string, OracleSpec> = {
     offlineCapable: true,
   },
   'distillation.predict': {
-    operation: 'distillation.predict',
+    operation: 'learnedHead.evaluate',
     provider: 'custom',
     name: 'Distillation Prediction',
     description: 'Run inference with a distilled model',
@@ -578,7 +547,7 @@ export const ORACLE_SPECS: Record<string, OracleSpec> = {
     offlineCapable: true,
   },
   'gbnf.generate': {
-    operation: 'gbnf.generate',
+    operation: 'gbnf.generateGrammar',
     provider: 'custom',
     name: 'GBNF Grammar Generation',
     description: 'Generate text constrained by a GBNF grammar',
@@ -590,7 +559,7 @@ export const ORACLE_SPECS: Record<string, OracleSpec> = {
     offlineCapable: true,
   },
   'credit-assignment.evaluate': {
-    operation: 'credit-assignment.evaluate',
+    operation: 'creditAssignment.mcReturn',
     provider: 'custom',
     name: 'Credit Assignment Evaluation',
     description: 'Evaluate credit assignment for a derivation',
@@ -602,7 +571,7 @@ export const ORACLE_SPECS: Record<string, OracleSpec> = {
     offlineCapable: true,
   },
   'cascade-gates.execute': {
-    operation: 'cascade-gates.execute',
+    operation: 'cascade.groundedness',
     provider: 'custom',
     name: 'Cascade Gates Execution',
     description: 'Execute a cascade of gates for decision making',
@@ -614,7 +583,7 @@ export const ORACLE_SPECS: Record<string, OracleSpec> = {
     offlineCapable: true,
   },
   'learned-head.predict': {
-    operation: 'learned-head.predict',
+    operation: 'learnedHead.evaluate',
     provider: 'custom',
     name: 'Learned Head Prediction',
     description: 'Run prediction with a learned head',
@@ -626,7 +595,7 @@ export const ORACLE_SPECS: Record<string, OracleSpec> = {
     offlineCapable: true,
   },
   'imagination.simulate': {
-    operation: 'imagination.simulate',
+    operation: 'imagination.run',
     provider: 'custom',
     name: 'Imagination Simulation',
     description: 'Simulate future trajectories using imagination',
@@ -637,18 +606,9 @@ export const ORACLE_SPECS: Record<string, OracleSpec> = {
     maxLatencyMs: 30000,
     offlineCapable: true,
   },
-  'lemma-promotion.score': {
-    operation: 'lemma-promotion.score',
-    provider: 'custom',
-    name: 'Lemma Promotion Scoring',
-    description: 'Score a lemma for promotion to belief',
-    inputSchema: LemmaPromotionInput,
-    outputSchema: LemmaPromotionOutput,
-    defaultConfig: {},
-    costMilli: 0,
-    maxLatencyMs: 1000,
-    offlineCapable: true,
-  },
+  // No 'lemma-promotion.score' spec: no declared gateway operation exists
+  // for lemma scoring (LemmaPromotionManager.promote is internal, not
+  // oracle-callable); the S2 fictional entry was deleted in S3, not remapped.
 };
 
 /** Create a validated oracle config from a spec with optional overrides. */

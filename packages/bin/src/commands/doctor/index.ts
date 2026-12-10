@@ -1,21 +1,12 @@
 /**
  * `senars doctor` — Health check and diagnostic commands.
+ *
+ * Light group module (TODO17 S3): subcommand modules are lazy-loaded by
+ * the router from the manifest's subcommand paths — importing this index
+ * pulls no subcommand graph.
  */
 
 import type { CommandModule } from '../../lib/cli';
-import { registerCommand } from '../../lib/cli';
-import { doctorBenchModule } from './bench';
-import { doctorCheckModule } from './check';
-import { doctorReportModule } from './report';
-import { doctorStatusModule } from './status';
-import { doctorTuneModule } from './tune';
-
-// Register doctor subcommands
-registerCommand('doctor check', doctorCheckModule);
-registerCommand('doctor status', doctorStatusModule);
-registerCommand('doctor report', doctorReportModule);
-registerCommand('doctor tune', doctorTuneModule);
-registerCommand('doctor bench', doctorBenchModule);
 
 export const doctorModule: CommandModule = {
   main: async () => {
@@ -38,11 +29,5 @@ export const doctorModule: CommandModule = {
       ],
     },
   ],
-  subcommands: new Map([
-    ['check', doctorCheckModule],
-    ['status', doctorStatusModule],
-    ['report', doctorReportModule],
-    ['tune', doctorTuneModule],
-    ['bench', doctorBenchModule],
-  ]),
+  subcommands: new Map(), // populated by router lazy loading
 };

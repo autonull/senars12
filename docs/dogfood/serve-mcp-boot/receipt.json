@@ -1,22 +1,22 @@
 {
   "program": "serve-mcp-boot",
   "surface": "serve-http",
-  "runId": "01M9G7G306FF7Q5732E0Z707Q3",
-  "digest": "3e279928022305b02a9d5a13e77433cbb066508ac90edc0e85f0673ca692417a",
-  "outputDigest": "b6c870bac059ea1e3ea43847817b41a703211064e9dbc1a08a2ae52e923904ca",
-  "rev": "0c9d5771f08476bf4787c3f033290a41c91ed273",
+  "runId": "01M9GBQQP5SN3QBTFVF0QEB6VQ",
+  "digest": "1d4d1dd65cfd36888ae6e8ba4a8c08f0e2cd562a2e0e251919c1d973e2cf16d6",
+  "outputDigest": "806b280ec431dfd7570d6d2e19470ab59deff560f73068707a9819bbb29eb03e",
+  "rev": "4d856160e3186c83e275fae77cad6ab3710075e1",
   "exitCode": -1,
-  "durationMs": 7603,
+  "durationMs": 7605,
   "walls": {
-    "serveBootMs": 2603,
-    "durationMs": 7603
+    "serveBootMs": 2604,
+    "durationMs": 7605
   },
   "criteria": {
     "output_contains": true,
     "duration_ms_max": true
   },
   "passed": true,
-  "startedAt": "2026-12-10T15:00:09.862Z",
-  "endedAt": "2026-12-10T15:00:17.652Z",
-  "bundleDir": "/home/me/senars12/.cache/observations/01M9G7G306FF7Q5732E0Z707Q3"
+  "startedAt": "2026-12-10T16:14:14.726Z",
+  "endedAt": "2026-12-10T16:14:22.338Z",
+  "bundleDir": "/home/me/senars12/.cache/observations/01M9GBQQP5SN3QBTFVF0QEB6VQ"
 }

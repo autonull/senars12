@@ -14,9 +14,10 @@ import type { CommandModule } from '../../lib/cli';
 import type { CommonFlags, HelpSection } from '../../lib/cli-utils';
 import { runCLI, standardSections } from '../../lib/cli-utils';
 import { runEntrypoint } from '../../lib/fatal-error';
-import { resolveLMSettings } from '@senars/lm';
-import { probeLMAvailability } from '../../lib/diagnostics';
-import { createAgentFromEnv } from '../../lib/lifecycle';
+
+// Heavy graphs (LM root, lifecycle/agent) load inside main() only, so
+// `senars serve http --help` pays no agent-graph cost (TODO17 S3 pattern).
+
 
 const logger = createLogger({ scope: 'serve:http' });
 
@@ -38,6 +39,9 @@ export const sections: HelpSection[] = [
 ];
 
 export async function main(_flags: CommonFlags): Promise<void> {
+  const { resolveLMSettings } = await import('@senars/lm');
+  const { probeLMAvailability } = await import('../../lib/diagnostics');
+  const { createAgentFromEnv } = await import('../../lib/lifecycle');
   const argv = parseFlags();
   const port = argv.num('--port', 8767);
   const host = argv.str('--host');

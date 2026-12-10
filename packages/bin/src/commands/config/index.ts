@@ -1,19 +1,12 @@
 /**
  * `senars config` — Configuration commands (validate, get, set, list).
+ *
+ * Light group module (TODO17 S3): subcommand modules are lazy-loaded by
+ * the router from the manifest's subcommand paths — importing this index
+ * pulls no subcommand graph.
  */
 
 import type { CommandModule } from '../../lib/cli';
-import { registerCommand } from '../../lib/cli';
-import { configGetModule } from './get';
-import { configListModule } from './list';
-import { configSetModule } from './set';
-import { configValidateModule } from './validate';
-
-// Register config subcommands
-registerCommand('config validate', configValidateModule);
-registerCommand('config get', configGetModule);
-registerCommand('config set', configSetModule);
-registerCommand('config list', configListModule);
 
 export const configModule: CommandModule = {
   main: async () => {
@@ -35,10 +28,5 @@ export const configModule: CommandModule = {
       ],
     },
   ],
-  subcommands: new Map([
-    ['validate', configValidateModule],
-    ['get', configGetModule],
-    ['set', configSetModule],
-    ['list', configListModule],
-  ]),
+  subcommands: new Map(), // populated by router lazy loading
 };

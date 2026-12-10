@@ -1,10 +1,10 @@
 /**
  * NAL laws + temporal operators (TODO17 P6 wiring) — the algebraic law
  * checks and Allen relations exercised against the kernel Truth engine.
- * The three failing law checks and five failing reference vectors are
- * pinned by name as known specification defects in laws.ts (r1 equals r2
- * in their counterexamples — the check predicates, not nondeterminism);
- * fixing either side must update this tripwire consciously.
+ * The S2 tripwire pinned three false law predicates and five arithmetically
+ * wrong vector expectations in laws.ts; S3 fixed both at the source (true
+ * identities, formula-derived vectors), so this test now requires zero
+ * failures — any regression here is a real defect, not a pin to update.
  */
 import { Truth } from '@senars/kernel/truth';
 import { termInterner } from '@senars/terms/kernel-terms/intern';
@@ -20,29 +20,19 @@ import {
 import { describe, expect, it } from 'vitest';
 
 describe('NAL laws', () => {
-  it('runs all law checks; exactly the three known specification defects fail', () => {
+  it('runs all law checks; all hold', () => {
     const results = verifyLaws(Truth);
     expect(results.length).toBeGreaterThan(0);
     const failing = results.filter((r) => !r.holds).map((r) => r.law).sort();
-    expect(failing).toEqual([
-      'deduction_preserves_true_frequency',
-      'detachment_deduction',
-      'induction_abduction_same_premises',
-    ]);
+    expect(failing).toEqual([]);
   });
 
-  it('reference vectors: exactly the five known mismatches fail', () => {
+  it('reference vectors: all hold', () => {
     const { vectors, summary } = runVerification(Truth);
     const failing = vectors.filter((r) => !r.holds).map((r) => r.law).sort();
-    expect(failing).toEqual([
-      'ref_vector_abduction:0.5,0.9,0.5,0.9',
-      'ref_vector_abduction:1,0.9,1,0.9',
-      'ref_vector_induction:0.5,0.9,0.5,0.9',
-      'ref_vector_induction:1,0.9,1,0.9',
-      'ref_vector_revision:0.8,0.7,0.7,0.8',
-    ]);
-    expect(summary.failed).toBe(8);
-    expect(summary.passed).toBe(summary.total - 8);
+    expect(failing).toEqual([]);
+    expect(summary.failed).toBe(0);
+    expect(summary.passed).toBe(summary.total);
   });
 });
 

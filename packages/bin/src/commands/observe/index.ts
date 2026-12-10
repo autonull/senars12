@@ -1,10 +1,11 @@
-import { observeCLI } from '@senars/observe/cli';
 import { getCommands } from '@senars/observe/commands';
-import { createObserveContainer } from '@senars/observe/di-module';
-import { ObserveTokens } from '@senars/observe/di-tokens';
 import type { CommandModule, CommonFlags } from '../lib/cli';
 
+// Heavy observe graphs (CLI, DI container) load inside main() only, so
+// `senars observe --help` pays no runtime cost (TODO17 S3 pattern).
 async function createDeps() {
+  const { createObserveContainer } = await import('@senars/observe/di-module');
+  const { ObserveTokens } = await import('@senars/observe/di-tokens');
   const container = await createObserveContainer();
   return container.resolve(ObserveTokens.ObserveDeps);
 }
@@ -21,6 +22,7 @@ function createObserveSubcommand(name: string, description: string, usage: strin
       const observeIndex = argv.indexOf('observe');
       const subcommandArgv = observeIndex >= 0 ? argv.slice(observeIndex + 1) : argv;
 
+      const { observeCLI } = await import('@senars/observe/cli');
       const deps = await createDeps();
       const exitCode = await observeCLI(subcommandArgv, { deps });
       process.exitCode = exitCode;

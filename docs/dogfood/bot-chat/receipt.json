@@ -1,24 +1,24 @@
 {
   "program": "bot-chat",
   "surface": "bot-repl",
-  "runId": "01M9G7C9M017YDQB6T7TEBSHVF",
-  "digest": "a78c61629676e2e8f72ebad7c4e0db92806d31eae9ece27267dfbc29b275fb61",
-  "outputDigest": "3e049093761c12c6231a524ff113adbd91168c4c02eb6771812c972413546a2a",
-  "rev": "0c9d5771f08476bf4787c3f033290a41c91ed273",
+  "runId": "01M9GC2826Y0TFB29HWJMSVNSS",
+  "digest": "4b211085ee208cb0795bac39d618cdb1b349fc575ede7fed60d057d16b0977e4",
+  "outputDigest": "a09e5dfc67ce8729feb513aea587a28ef32d84412486fc919ce5852926b0d278",
+  "rev": "4d856160e3186c83e275fae77cad6ab3710075e1",
   "exitCode": 0,
-  "durationMs": 76533,
+  "durationMs": 253121,
   "walls": {
-    "durationMs": 76533,
-    "timeToFirstOutputMs": 3963
+    "durationMs": 253121,
+    "timeToFirstOutputMs": 3463
   },
   "criteria": {
     "clean_exit": true,
     "output_contains": true,
     "output_not_contains": true,
-    "response_answers": true
+    "response_answers": false
   },
-  "passed": true,
-  "startedAt": "2026-12-10T14:58:05.570Z",
-  "endedAt": "2026-12-10T14:59:22.128Z",
-  "bundleDir": "/home/me/senars12/.cache/observations/01M9G7C9M017YDQB6T7TEBSHVF"
+  "passed": false,
+  "startedAt": "2026-12-10T16:19:59.174Z",
+  "endedAt": "2026-12-10T16:24:12.339Z",
+  "bundleDir": "/home/me/senars12/.cache/observations/01M9GC2826Y0TFB29HWJMSVNSS"
 }

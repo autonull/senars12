@@ -1,17 +1,12 @@
 /**
  * `senars model` — Model management commands (list, pull, remove).
+ *
+ * Light group module (TODO17 S3): subcommand modules are lazy-loaded by
+ * the router from the manifest's subcommand paths — importing this index
+ * pulls no subcommand graph.
  */
 
 import type { CommandModule } from '../../lib/cli';
-import { registerCommand } from '../../lib/cli';
-import { modelListModule } from './list';
-import { modelPullModule } from './pull';
-import { modelRemoveModule } from './remove';
-
-// Register model subcommands
-registerCommand('model list', modelListModule);
-registerCommand('model pull', modelPullModule);
-registerCommand('model remove', modelRemoveModule);
 
 export const modelModule: CommandModule = {
   main: async () => {
@@ -32,9 +27,5 @@ export const modelModule: CommandModule = {
       ],
     },
   ],
-  subcommands: new Map([
-    ['list', modelListModule],
-    ['pull', modelPullModule],
-    ['remove', modelRemoveModule],
-  ]),
+  subcommands: new Map(), // populated by router lazy loading
 };

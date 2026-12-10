@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-10T14:34:45.460Z",
+  "generatedAt": "2026-12-10T15:46:55.214Z",
   "capabilities": [
     {
       "id": "faculty.grounding",
@@ -767,9 +767,10 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/loop/contracts/schemas.test.ts",
+        "spawned:tests/unit/oracles/oracle-spec.test.ts"
       ],
-      "hash": "e77cd1ef67990f6f"
+      "hash": "129c5b14135c2eaa"
     },
     {
       "id": "oracle.formalization.nlToFormal",
@@ -4774,9 +4775,10 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/loop/contracts/schemas.test.ts",
+        "spawned:tests/unit/oracles/oracle-spec.test.ts"
       ],
-      "hash": "e77cd1ef67990f6f"
+      "hash": "129c5b14135c2eaa"
     },
     "oracle.formalization.nlToFormal": {
       "id": "oracle.formalization.nlToFormal",

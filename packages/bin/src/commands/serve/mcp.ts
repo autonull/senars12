@@ -6,8 +6,6 @@
  * all operate on the same cognitive core.
  */
 
-import { envStr } from '@senars/config/env';
-import { DialogueCapture } from '@senars/dialogue';
 import { parseFlags } from '@senars/util/cli';
 import { createLogger } from '@senars/util/logger';
 import { setupGracefulShutdown } from '@senars/util/shutdown';
@@ -15,26 +13,10 @@ import type { CommandModule } from '../../lib/cli';
 import type { CommonFlags, HelpSection } from '../../lib/cli-utils';
 import { runCLI, standardSections } from '../../lib/cli-utils';
 import { runEntrypoint } from '../../lib/fatal-error';
-import { createAgentFromEnv } from '../../lib/lifecycle';
-import {
-  createFederationContext,
-  JobManager,
-  registerDialogueTools,
-  registerFederationTools,
-  registerMCPPrompts,
-  registerMCPResources,
-  registerNARTools,
-  registerObserveTools,
-} from '../../lib/mcp';
-import {
-  createMcpServer,
-  getHttpPort,
-  getTransportType,
-  HttpGuard,
-  startHttp,
-  startSse,
-  startStdio,
-} from '../../lib/mcp/transports';
+
+// Heavy graphs (dialogue, lifecycle/agent, MCP tool registration,
+// transports) load inside main() only, so `senars serve mcp --help`
+// pays no server-graph cost (TODO17 S3 pattern).
 
 const logger = createLogger({ scope: 'serve:mcp' });
 
@@ -73,6 +55,21 @@ export const sections: HelpSection[] = [
 ];
 
 export async function main(flags: CommonFlags): Promise<void> {
+  const { envStr } = await import('@senars/config/env');
+  const { DialogueCapture } = await import('@senars/dialogue');
+  const { createAgentFromEnv } = await import('../../lib/lifecycle');
+  const {
+    createFederationContext,
+    JobManager,
+    registerDialogueTools,
+    registerFederationTools,
+    registerMCPPrompts,
+    registerMCPResources,
+    registerNARTools,
+    registerObserveTools,
+  } = await import('../../lib/mcp');
+  const { createMcpServer, getHttpPort, getTransportType, HttpGuard, startHttp, startSse, startStdio } =
+    await import('../../lib/mcp/transports');
   const argv = parseFlags();
   const transportType = getTransportType(argv);
   const port = getHttpPort(argv);

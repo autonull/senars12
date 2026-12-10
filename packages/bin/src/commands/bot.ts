@@ -6,7 +6,6 @@
  * same chat path as `pnpm bot` in a checkout.
  */
 
-import { main as botMain } from '../bot/index.js';
 import type { CommandModule } from '../lib/cli';
 import type { HelpSection } from '../lib/cli-utils';
 import { standardSections } from '../lib/cli-utils';
@@ -22,6 +21,9 @@ export const sections: HelpSection[] = [
 
 export const botModule: CommandModule = {
   main: async () => {
+    // Lazy: the bot runtime graph loads only when bot actually runs, so
+    // `senars bot --help` pays no runtime cost (TODO17 S3 pattern).
+    const { main: botMain } = await import('../bot/index.js');
     // Bot main re-parses process.argv and treats ANY positional as one-shot
     // Narsese (`isOneShot`); via the manifest the dispatch token `bot` would
     // be eaten as input. Strip exactly that token for the call.

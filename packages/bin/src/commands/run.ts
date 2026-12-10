@@ -2,18 +2,14 @@
  * `senars run` — Run agent with profile (default command).
  */
 
-import { AUTONOMY_MODES } from '@senars/autonomy';
 import { createLogger } from '@senars/util/logger';
 import type { CommandModule } from '../lib/cli';
 import type { CommonFlags, HelpSection } from '../lib/cli-utils';
 import { runCLI, standardSections } from '../lib/cli-utils';
-import { resolveLMSettings } from '@senars/lm/index';
-import { getProfile } from '@senars/profiles/index';
-import { probeLMAvailability } from '../lib/diagnostics';
-import { maybeStartWebUI } from '../lib/entrypoint-base';
-import { readAppEnvConfig } from '../lib/env-config';
 import { runEntrypoint } from '../lib/fatal-error';
-import { createAgentFromEnv, runAgent } from '../lib/lifecycle';
+
+// Heavy graphs (autonomy, LM root, profiles, lifecycle/agent) load inside
+// main() only, so `senars run --help` pays no agent-graph cost (TODO17 S3).
 
 export const sections: HelpSection[] = [
   standardSections.usage('senars run', 'Run agent with profile (default)'),
@@ -41,6 +37,13 @@ export const sections: HelpSection[] = [
 ];
 
 export async function main(flags: CommonFlags): Promise<void> {
+  const { AUTONOMY_MODES } = await import('@senars/autonomy');
+  const { resolveLMSettings } = await import('@senars/lm/index');
+  const { getProfile } = await import('@senars/profiles/index');
+  const { probeLMAvailability } = await import('../lib/diagnostics');
+  const { maybeStartWebUI } = await import('../lib/entrypoint-base');
+  const { readAppEnvConfig } = await import('../lib/env-config');
+  const { createAgentFromEnv, runAgent } = await import('../lib/lifecycle');
   const profile = getProfile(flags.profile ?? 'agent');
 
   if (!profile) {

@@ -236,7 +236,7 @@ export const validators: ScenarioValidator[] = [
       const passed = result.duration_ms <= budget;
       return {
         passed,
-        score: passed ? 1.0 : Math.max(0, budget / Math.max(1, result.duration_ms)),
+        score: passed ? 1.0 : Math.max(0, flooredRatio(budget, result.duration_ms)),
         details: `duration ${result.duration_ms}ms (budget: ${budget}ms)`,
       };
     },
