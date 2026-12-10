@@ -110,10 +110,13 @@ describe('Bench 101 — resolution, memoization, telemetry', () => {
   it('a singleton keeps the state it accumulated across resolutions', () => {
     const r = registry();
     const graph = r.get<RuleGraph>('lm-rule', 'lm-graph');
-    graph.learnFromDerivation(atom('cat'), atom('animal'));
+    // The graph singleton is process-wide across registries, so assert the
+    // delta from a unique probe pair — never an absolute edge count.
+    const before = graph.getGraphStats().edges;
+    graph.learnFromDerivation(atom('accumulation_probe_source'), atom('accumulation_probe_target'));
     const again = r.get<RuleGraph>('lm-rule', 'lm-graph');
     expect(again).toBe(graph);
-    expect(again.getGraphStats().edges).toBe(1);
+    expect(again.getGraphStats().edges).toBe(before + 1);
   });
 
   it('config changes the premise a strategy offers, not just its identity', () => {

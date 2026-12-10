@@ -151,6 +151,7 @@
     "bench:cycle": "tsx --tsconfig tsconfig.root.json scripts/cycle-bench.ts",
     "bench:manifold": "tsx --tsconfig tsconfig.root.json scripts/manifold-bench.ts",
     "arcade": "tsx --tsconfig tsconfig.root.json scripts/arcade.ts",
+    "self-merge:first": "tsx --tsconfig tsconfig.root.json scripts/first-self-merge.ts",
     "arcade:replay": "tsx --tsconfig tsconfig.root.json scripts/arcade-replay.ts",
     "demo:arcade": "pnpm run senars demo arcade",
     "demo:d1": "tsx --tsconfig tsconfig.root.json scripts/demo-d1-mission-intake.ts",
