@@ -19,6 +19,7 @@ import {
   probeOpenAICompatible,
   resolveLMSettings,
 } from '@senars/lm/index';
+import { LM_TASKS } from '@senars/types/llm';
 import { DEFAULT_NAR_STATE_PATH, readPersistedBoundary } from '@senars/state/index';
 import { mettaPort } from './metta';
 
@@ -238,7 +239,7 @@ export async function runDerivationBenchmarks(
  * Get routing matrix for all LM tasks.
  */
 export async function getRoutingMatrix(): Promise<Record<string, string[]>> {
-  const { LM_TASKS, getModelChain, resolveLMConfig } = await import('@senars/lm');
+  const { getModelChain, resolveLMConfig } = await import('@senars/lm');
   const lmConfig = resolveLMConfig();
   const matrix: Record<string, string[]> = {};
   for (const task of LM_TASKS) {

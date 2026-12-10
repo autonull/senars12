@@ -17,48 +17,26 @@ import type { TermTruth } from '@senars/terms/truth';
 
 export const scenarioLogger = createLogger({ scope: 'ScenarioGen' });
 
-export interface ScenarioInjectEvent {
-  type: 'belief_stream' | 'question' | 'resource_pressure' | 'goal';
-  pattern?: string;
-  interval?: number;
-  maxDerivationsPerStep?: number;
-  narsese?: string;
-  truth?: TermTruth;
-  priority?: number;
-}
-
-export interface ScenarioSuccessCriteria {
-  no_crash?: boolean;
-  contradiction_detected_within?: number;
-  response_latency_p95?: number;
-  min_derivations?: number;
-  specific_belief_derived?: string;
-}
-
-export interface ScenarioSpec {
-  name: string;
-  description: string;
-  duration_steps: number;
-  inject: ScenarioInjectEvent[];
-  success_criteria: ScenarioSuccessCriteria;
-  metadata: {
-    seed: string;
-    generated_at: string;
-    profile: ScenarioProfile;
-  };
-}
-
-export interface ScenarioResult {
-  success: boolean;
-  scenario_name: string;
-  steps_executed: number;
-  duration_ms: number;
-  criteria_results: Record<string, boolean | number>;
-  cognitive_events: number;
-  contradictions_detected: number;
-  derived_beliefs: string[];
-  error?: string;
-}
+import {
+  evaluateScenario,
+  validators,
+  type ScenarioInjectEvent,
+  type ScenarioResult,
+  type ScenarioSpec,
+  type ScenarioSuccessCriteria,
+  type ScenarioSurface,
+} from './scenario-validators';
+export {
+  evaluateScenario,
+  scenarioPassed,
+  validators,
+  type ScenarioInjectEvent,
+  type ScenarioResult,
+  type ScenarioSpec,
+  type ScenarioSuccessCriteria,
+  type ScenarioSurface,
+  type ScenarioValidator,
+} from './scenario-validators';
 
 export interface ScenarioRunnerDeps {
   workspaceRoot?: string;
@@ -69,86 +47,12 @@ export interface ScenarioRunnerDeps {
   lmService?: ILMService;
 }
 
-interface ScenarioValidator {
-  name: string;
-
-  validate(
-    result: ScenarioResult,
-    spec: ScenarioSpec
-  ): { passed: boolean; score: number; details: string };
-}
-
-export const validators: ScenarioValidator[] = [
-  {
-    name: 'no_crash',
-    validate(result: ScenarioResult, _spec: ScenarioSpec) {
-      return {
-        passed: result.success,
-        score: result.success ? 1.0 : 0.0,
-        details: result.success ? 'No crash' : `Crashed: ${result.error}`,
-      };
-    },
-  },
-  {
-    name: 'contradiction_detected',
-    validate(result: ScenarioResult, spec: ScenarioSpec) {
-      const threshold = spec.success_criteria.contradiction_detected_within ?? 10;
-      const passed = result.contradictions_detected > 0 && result.steps_executed <= threshold;
-      return {
-        passed,
-        score: passed ? 1.0 : 0.5,
-        details: passed
-          ? `Contradiction detected at step ${result.steps_executed}`
-          : `No contradiction within ${threshold} steps`,
-      };
-    },
-  },
-  {
-    name: 'latency_p95',
-    validate(result: ScenarioResult, spec: ScenarioSpec) {
-      const threshold = spec.success_criteria.response_latency_p95 ?? 100;
-      const avgLatency = flooredRatio(result.duration_ms, result.steps_executed);
-      const passed = avgLatency <= threshold;
-      return {
-        passed,
-        score: passed ? 1.0 : Math.max(0, 1 - avgLatency / (threshold * 2)),
-        details: `Avg latency ${formatDuration(avgLatency)} (threshold: ${threshold}ms)`,
-      };
-    },
-  },
-  {
-    name: 'min_derivations',
-    validate(result: ScenarioResult, spec: ScenarioSpec) {
-      const threshold = spec.success_criteria.min_derivations ?? 1;
-      const passed = result.derived_beliefs.length >= threshold;
-      return {
-        passed,
-        score: passed ? 1.0 : result.derived_beliefs.length / threshold,
-        details: `${result.derived_beliefs.length}/${threshold} derivations`,
-      };
-    },
-  },
-  {
-    name: 'specific_belief',
-    validate(result: ScenarioResult, spec: ScenarioSpec) {
-      const target = spec.success_criteria.specific_belief_derived;
-      if (!target) return { passed: true, score: 1.0, details: 'No specific belief required' };
-      const passed = result.derived_beliefs.some((b) => b.includes(target));
-      return {
-        passed,
-        score: passed ? 1.0 : 0.0,
-        details: passed ? `Derived ${target}` : `Missing ${target}`,
-      };
-    },
-  },
-];
-
 export function calculateScenarioReward(result: ScenarioResult, spec: ScenarioSpec): number {
   let totalScore = 0;
   let totalWeight = 0;
 
   for (const validator of validators) {
-    const weight = spec.success_criteria[validator.name as keyof ScenarioSuccessCriteria] ? 1 : 0;
+    const weight = spec.success_criteria[validator.criteriaKey] !== undefined ? 1 : 0;
     if (weight === 0) continue;
     const validation = validator.validate(result, spec);
     totalScore += validation.score * weight;
@@ -217,6 +121,8 @@ export async function runScenario(nar: any, spec: ScenarioSpec): Promise<Scenari
   const elapsed = stopwatch();
   let cognitiveEvents = 0;
   let contradictionsDetected = 0;
+  let currentStep = 0;
+  let firstContradictionStep: number | undefined;
   const derivedBeliefs: string[] = [];
 
   const eventHandler = (eventType: string, payload: any) => {
@@ -226,6 +132,7 @@ export async function runScenario(nar: any, spec: ScenarioSpec): Promise<Scenari
     if (eventType === 'contradiction') {
       const contradiction = payload as ContradictionEvent;
       contradictionsDetected++;
+      if (firstContradictionStep === undefined) firstContradictionStep = currentStep;
       if (contradiction.term) {
         derivedBeliefs.push(contradiction.term.toString());
       }
@@ -345,6 +252,7 @@ export async function runScenario(nar: any, spec: ScenarioSpec): Promise<Scenari
     for (let step = 0; step < stepsToRun; step++) {
       await nar.run(1);
       stepsExecuted++;
+      currentStep = stepsExecuted;
 
       // Inject belief streams at their intervals
       for (const bs of beliefStreams) {
@@ -364,22 +272,20 @@ export async function runScenario(nar: any, spec: ScenarioSpec): Promise<Scenari
     const duration = elapsed();
 
     // Compute criteria results by running validators
-    const criteriaResults: Record<string, boolean | number> = {};
-    for (const validator of validators) {
-      const weight = spec.success_criteria[validator.name as keyof ScenarioSuccessCriteria] ? 1 : 0;
-      if (weight === 0) continue;
-      const validation = validator.validate(
-        {
-          success: true,
-          contradictions_detected: contradictionsDetected,
-          steps_executed: stepsExecuted,
-          duration_ms: duration,
-          derived_beliefs: derivedBeliefs,
-        } as ScenarioResult,
-        spec
-      );
-      criteriaResults[validator.name] = validation.passed;
-    }
+    const criteriaResults = evaluateScenario(
+      {
+        success: true,
+        scenario_name: spec.name,
+        contradictions_detected: contradictionsDetected,
+        steps_executed: stepsExecuted,
+        duration_ms: duration,
+        derived_beliefs: derivedBeliefs,
+        cognitive_events: cognitiveEvents,
+        criteria_results: {},
+        firstContradictionStep,
+      },
+      spec
+    );
 
     return {
       success: true,
@@ -390,6 +296,7 @@ export async function runScenario(nar: any, spec: ScenarioSpec): Promise<Scenari
       cognitive_events: cognitiveEvents,
       contradictions_detected: contradictionsDetected,
       derived_beliefs: derivedBeliefs,
+      firstContradictionStep,
     };
   } catch (error) {
     const duration = elapsed();

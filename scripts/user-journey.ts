@@ -19,7 +19,7 @@
  * Exits non-zero listing every failed leg. Run: `pnpm user:journey`
  * (builds tarballs first when none are staged).
  */
-import { spawn, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import {
   existsSync,
   mkdirSync,
@@ -34,6 +34,8 @@ import { PUBLISHABLE_PACKAGES } from './lib/publishable.ts';
 import { publishSnippet } from './lib/publish-metadata.ts';
 import { ROOT } from './lib/core/root.ts';
 import { commandManifest } from '../packages/bin/src/commands/manifest.ts';
+import { getSpawnedProgram } from '@senars/observe/programs';
+import { runSpawnedProgram } from '@senars/observe/run';
 
 const stageRoot = join(ROOT, '.publish-stage');
 const tarballDir = join(stageRoot, 'tarballs');
@@ -182,70 +184,52 @@ const botEnv = {
   LM_PROVIDER: 'llamacpp-embedded',
   LM_LLAMACPP_MODEL: join(ROOT, '.models/Qwen3.5-0.8B-Q4_0.gguf'),
 };
-if (existsSync(botEnv.LM_LLAMACPP_MODEL)) {
-  const child = spawn('node', [senarsBin, 'bot'], { cwd: scratch, env: botEnv });
-  let out = '';
-  child.stdout.on('data', (d) => { out += String(d); });
-  child.stderr.on('data', (d) => { out += String(d); });
-  const waitFor = async (needle: string, ms = 120_000): Promise<boolean> => {
-    const start = Date.now();
-    while (!out.includes(needle)) {
-      if (Date.now() - start > ms) return false;
-      await new Promise((r) => setTimeout(r, 100));
-    }
-    return true;
-  };
-  const banner = await waitFor('CLI-first bot');
-  check('bot banner', banner);
-  if (banner) {
-    child.stdin.write('.help\n');
-    await waitFor('.connect irc');
-    child.stdin.write('What is 2+2?\n');
-    await new Promise((r) => setTimeout(r, 10_000));
-    child.stdin.write('/exit\n');
-    const code = await Promise.race([
-      new Promise((res) => child.on('close', (c) => res(c))),
-      new Promise((res) => setTimeout(() => res('TIMEOUT'), 30_000)),
-    ]);
-    check('bot chat line answered without handler crash', !out.includes('Message handler error') && !out.includes('providerKey is not defined'));
-    check('bot /exit terminates (stdin open)', code !== 'TIMEOUT' && code !== null, `code=${String(code)}`);
-    if (code === 'TIMEOUT') child.kill('SIGKILL');
-  } else {
-    child.kill('SIGKILL');
-  }
+// Bot leg migrated to the shared bot-chat program (TODO17 §1.1): the same
+// declaration drives dogfood (tsx source) and this tarball lane (plain node).
+// Old hand checks → criteria: banner=output_contains, no-handler-error=
+// output_not_contains, answer=response_answers, /exit=clean_exit.
+const botProgram = await getSpawnedProgram('bot-chat');
+if (existsSync(botEnv.LM_LLAMACPP_MODEL) && botProgram) {
+  const run = await runSpawnedProgram(botProgram, {
+    cwd: scratch,
+    env: botEnv,
+    senarsBin,
+  });
+  const c = run.result.criteria_results;
+  check('bot banner', c.output_contains === true, `program=bot-chat walls=${JSON.stringify(run.walls)}`);
+  // Original-strength assertions only (banner / no-handler-crash / exit):
+  // answer grounding (response_answers) is owned by the dogfood bot-chat
+  // program, where small-model variance is journaled per run (TODO17 P3).
+  check(
+    'bot chat line answered without handler crash',
+    c.output_not_contains === true,
+    `not_contains=${String(c.output_not_contains)} answers=${String(c.response_answers)} (dogfood-owned)`
+  );
+  check('bot /exit terminates (stdin open)', c.clean_exit === true, `exit=${String(run.result.exitCode)}`);
 } else {
   check('bot banner (skipped: no local model)', true, 'model absent');
 }
 
-// serve http: 200 on the root route, then kill.
+// Serve leg migrated to the shared serve-http-health program (TODO17 §1.1).
+// /health is the honest boot probe: the built client bundle is not in
+// tarballs (ui ships src-form; Vite dev middleware needs the workspace), so
+// `/` 404s in a clean install while the API/health surface serves — named
+// here, not silently skipped (U6 rule).
 {
-  const child = spawn('node', [senarsBin, 'serve', 'http', '--port', '0'], {
-    cwd: scratch,
-    env: { ...process.env, LM_PROVIDER: 'llamacpp-embedded', LM_LLAMACPP_MODEL: join(ROOT, '.models/Qwen3.5-0.8B-Q4_0.gguf') },
-  });
-  let out = '';
-  child.stdout.on('data', (d) => { out += String(d); });
-  child.stderr.on('data', (d) => { out += String(d); });
-  try {
-    const start = Date.now();
-    let port = 0;
-    while (Date.now() - start < 90_000) {
-      const match = out.match(/localhost:(\d{2,5})\b/);
-      if (match) { port = Number(match[1]); break; }
-      await new Promise((r) => setTimeout(r, 200));
-    }
-    if (!port) {
-      check('serve http boots', false, out.split('\n').filter(Boolean).slice(-2).join(' | ').slice(0, 160));
-    } else {
-      // /health is the honest boot probe: the built client bundle is not
-      // in tarballs (ui ships src-form; Vite dev middleware needs the
-      // workspace), so `/` 404s in a clean install while the API/health
-      // surface serves — named here, not silently skipped (U6 rule).
-      const res = await fetch(`http://localhost:${port}/health`).catch(() => undefined);
-      check('serve http boots + /health 200', res?.status === 200, `status=${res?.status}`);
-    }
-  } finally {
-    child.kill('SIGKILL');
+  const serveProgram = await getSpawnedProgram('serve-http-health');
+  if (!serveProgram) {
+    check('serve http boots + /health 200', false, 'program serve-http-health missing');
+  } else {
+    const run = await runSpawnedProgram(serveProgram, {
+      cwd: scratch,
+      env: { LM_PROVIDER: 'llamacpp-embedded', LM_LLAMACPP_MODEL: join(ROOT, '.models/Qwen3.5-0.8B-Q4_0.gguf') },
+      senarsBin,
+    });
+    check(
+      'serve http boots + /health 200',
+      run.result.criteria_results.http_status === true,
+      `status=${run.result.httpStatus} bootMs=${run.walls.serveBootMs}`
+    );
   }
 }
 

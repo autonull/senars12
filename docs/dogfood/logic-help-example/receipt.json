@@ -1,0 +1,21 @@
+{
+  "program": "logic-help-example",
+  "surface": "cli-oneshot",
+  "runId": "01M9FTS06Z830XZ8NPNE3S3SH6",
+  "digest": "b0b3bd77a793d6f1e9c6083c2f533182a4a991c7c627b75a95a85dbb2ec77680",
+  "outputDigest": "6e4fc798f9bf7d76ab60e3480cdd4d8f18406d7bc4a26eea334226b6e9532e80",
+  "rev": "937c8e7700273f5306608a62aafc80da86686788",
+  "exitCode": 0,
+  "durationMs": 2985,
+  "walls": {
+    "durationMs": 2985
+  },
+  "criteria": {
+    "clean_exit": true,
+    "output_contains": true
+  },
+  "passed": true,
+  "startedAt": "2026-12-10T11:17:50.431Z",
+  "endedAt": "2026-12-10T11:17:53.423Z",
+  "bundleDir": "/home/me/senars12/.cache/observations/01M9FTS06Z830XZ8NPNE3S3SH6"
+}

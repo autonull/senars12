@@ -71,15 +71,6 @@
       "@senars/eval": [
         "./packages/eval/src/index.ts"
       ],
-      "@senars/eval/arcade-trace.js": [
-        "./packages/eval/src/arcade-trace.ts"
-      ],
-      "@senars/eval/brier-harness.js": [
-        "./packages/eval/src/brier-harness.ts"
-      ],
-      "@senars/eval/session-state.js": [
-        "./packages/eval/src/session-state.ts"
-      ],
       "@senars/events": [
         "./packages/events/src/index.ts"
       ],
@@ -94,9 +85,6 @@
       ],
       "@senars/focus": [
         "./packages/focus/src/index.ts"
-      ],
-      "@senars/focus/GameFocus.js": [
-        "./packages/focus/src/GameFocus.ts"
       ],
       "@senars/game": [
         "./packages/game/src/index.ts"
@@ -173,9 +161,6 @@
       "@senars/otel": [
         "./packages/otel/src/index.ts"
       ],
-      "@senars/otel/index.js": [
-        "./packages/otel/src/index.ts"
-      ],
       "@senars/plugins": [
         "./packages/plugins/src/index.ts"
       ],
@@ -199,15 +184,6 @@
       ],
       "@senars/reflex": [
         "./packages/reflex/src/index.ts"
-      ],
-      "@senars/reflex/adapters.js": [
-        "./packages/reflex/src/adapters.ts"
-      ],
-      "@senars/reflex/EpsilonGreedyReflex.js": [
-        "./packages/reflex/src/EpsilonGreedyReflex.ts"
-      ],
-      "@senars/reflex/Reflex.js": [
-        "./packages/reflex/src/Reflex.ts"
       ],
       "@senars/resources": [
         "./packages/resources/src/index.ts"
@@ -247,12 +223,6 @@
       ],
       "@senars/terms": [
         "./packages/terms/src/index.ts"
-      ],
-      "@senars/terms/operators.js": [
-        "./packages/terms/src/operators.ts"
-      ],
-      "@senars/terms/truth.js": [
-        "./packages/terms/src/truth.ts"
       ],
       "@senars/tools": [
         "./packages/tools/src/index.ts"

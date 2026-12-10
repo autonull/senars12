@@ -323,6 +323,31 @@ export async function runIntegrity(): Promise<IntegrityReport> {
     status: preservation.code === 0 ? 'pass' : 'fail',
   });
 
+  // Maintainability ratchets (TODO17 §1.6): zero-ref census, flake registry,
+  // and retired-spec hits — all composed from the gate registry's own runs.
+  const refs = runPnpm(['refs:scan']);
+  push({
+    metric: 'maintainability/zero-ref-modules',
+    value: refs.code === 0 ? '0 unlisted' : refs.output.slice(-200),
+    target: '0 unlisted',
+    status: refs.code === 0 ? 'pass' : 'fail',
+  });
+  push({
+    metric: 'maintainability/flake-registry',
+    value: refs.code === 0 ? 'registry current, skips env-gated' : 'stale registry or un-gated skip',
+    target: 'current',
+    status: refs.code === 0 ? 'pass' : 'fail',
+  });
+
+  // Retired specs: shipped code naming a deleted module fails honesty:scan.
+  const honesty = runPnpm(['honesty:scan']);
+  push({
+    metric: 'maintainability/retired-spec-hits',
+    value: honesty.code === 0 ? '0 hits' : honesty.output.slice(-200),
+    target: '0 hits',
+    status: honesty.code === 0 ? 'pass' : 'fail',
+  });
+
   // Portability: kernel names no cognitive concepts (core:no-cognitive gate).
   const noFaculty = runPnpm(['core:no-cognitive']);
   push({

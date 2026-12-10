@@ -1,0 +1,20 @@
+{
+  "program": "model-pull-no-ollama",
+  "surface": "cli-oneshot",
+  "runId": "01M9FTS34G60FARKJFABB6N4WQ",
+  "digest": "6dee396b985ba4b710274b7ecb32a84dd9a37a9f9c1e6f5b7803786ed5155974",
+  "outputDigest": "381664bbb0d16a1c7c2e4f488ac85b53a8a8afd3627aa6624bb7ca5074490f3c",
+  "rev": "937c8e7700273f5306608a62aafc80da86686788",
+  "exitCode": 1,
+  "durationMs": 3248,
+  "walls": {
+    "durationMs": 3248
+  },
+  "criteria": {
+    "output_contains": true
+  },
+  "passed": true,
+  "startedAt": "2026-12-10T11:17:53.426Z",
+  "endedAt": "2026-12-10T11:17:56.679Z",
+  "bundleDir": "/home/me/senars12/.cache/observations/01M9FTS34G60FARKJFABB6N4WQ"
+}

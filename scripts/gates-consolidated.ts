@@ -33,10 +33,17 @@ function runScript(script: string): { success: boolean; output: string; ms: numb
     cwd: ROOT,
     stdio: 'pipe',
     shell: process.platform === 'win32',
+    // Default 1MB maxBuffer truncates noisy gate output and masks the real
+    // failure (TODO17 flake census: s14 config:model-matrix empty-output).
+    maxBuffer: 16 * 1024 * 1024,
   });
+  const failureDetail =
+    result.status === 0
+      ? ''
+      : `\n[exit=${result.status} signal=${result.signal ?? 'none'} error=${result.error?.message ?? 'none'}]`;
   return {
     success: result.status === 0,
-    output: result.stdout?.toString() ?? result.stderr?.toString() ?? '',
+    output: (result.stdout?.toString() ?? '') + (result.stderr?.toString() ?? '') + failureDetail,
     ms: performance.now() - started,
   };
 }

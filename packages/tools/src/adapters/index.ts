@@ -17,6 +17,7 @@ export type {
   ScenarioResult,
   ScenarioSpec,
   ScenarioSuccessCriteria,
+  ScenarioSurface,
 } from './scenario-gen';
 export { createScenarioGenTools } from './scenario-gen';
 export type { SelfToolsDeps } from './self-tools';
@@ -38,4 +39,12 @@ export {
 export type {
   ScenarioRunnerDeps,
 } from './scenario-execute';
-export { runScenario, generateScenarioSpec, calculateScenarioReward } from './scenario-execute';
+export {
+  runScenario,
+  generateScenarioSpec,
+  calculateScenarioReward,
+  evaluateScenario,
+  scenarioPassed,
+  validators,
+  type ScenarioValidator,
+} from './scenario-execute';

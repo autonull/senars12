@@ -1,0 +1,20 @@
+{
+  "program": "run-no-model-warning",
+  "surface": "cli-oneshot",
+  "runId": "01M9FTRRM0KHYKZQ85PSKNVC75",
+  "digest": "f7adebb38d26f28583d910ef7d684dd2b3e5e429210f0e97ca8e5b3275c9bd38",
+  "outputDigest": "11b600b3ba623dd56783f5ae764e5542d8d6996a73d118baa37cd3faef21a6c6",
+  "rev": "937c8e7700273f5306608a62aafc80da86686788",
+  "exitCode": 0,
+  "durationMs": 3027,
+  "walls": {
+    "durationMs": 3027
+  },
+  "criteria": {
+    "output_contains": true
+  },
+  "passed": true,
+  "startedAt": "2026-12-10T11:17:42.656Z",
+  "endedAt": "2026-12-10T11:17:45.691Z",
+  "bundleDir": "/home/me/senars12/.cache/observations/01M9FTRRM0KHYKZQ85PSKNVC75"
+}

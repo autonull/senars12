@@ -8,7 +8,7 @@ import {
 } from '@senars/util/config-migrate';
 import { deepMerge } from '@senars/util/object';
 import { createLogger } from '@senars/util/logger';
-import { readEnvOverrides } from './index';
+import { readEnvOverrides } from './env';
 import type { AppConfig } from './schema';
 import { appConfigSchema } from './schema';
 

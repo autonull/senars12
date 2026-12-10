@@ -66,6 +66,11 @@ const LINE_MARKERS: readonly (readonly [string, RegExp])[] = [
   ['simulated', /\bsimulated\b/i],
   ['createStub', /\bcreateStub\w*/],
   ['stub-class', /\bclass\s+\w*Stub\w*/],
+  // Retired specs (TODO17 §1.4): deleted modules must not be named by shipped
+  // code — a hit means a resurrection or a stale reference. Deleting phase
+  // per entry: observe/reputation + bin root completion = TODO17 Batch A;
+  // senars-commands = TODO16 s10 placeholder deletion.
+  ['retired-spec', /@senars\/observe\/reputation\b|@senars\/bin\/completion\b|senars-commands\b/],
 ];
 const COMMENT_MARKERS: readonly (readonly [string, RegExp])[] = [
   ['placeholder-comment', /\bplaceholder\b/i],

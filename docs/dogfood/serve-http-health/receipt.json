@@ -1,0 +1,22 @@
+{
+  "program": "serve-http-health",
+  "surface": "serve-http",
+  "runId": "01M9FTSQ8N7TNFFQ21VW0H751J",
+  "digest": "dced74ff7023118cf36264c10f70adc4c8e6514781adafe2cead5fe7e03c507b",
+  "outputDigest": "fe965d5988af63bf0d1f352c17968290756a167d15ca0e4366761455ebe79b87",
+  "rev": "937c8e7700273f5306608a62aafc80da86686788",
+  "exitCode": 1,
+  "httpStatus": 200,
+  "durationMs": 4061,
+  "walls": {
+    "serveBootMs": 4004,
+    "durationMs": 4061
+  },
+  "criteria": {
+    "http_status": true
+  },
+  "passed": true,
+  "startedAt": "2026-12-10T11:18:14.037Z",
+  "endedAt": "2026-12-10T11:18:18.104Z",
+  "bundleDir": "/home/me/senars12/.cache/observations/01M9FTSQ8N7TNFFQ21VW0H751J"
+}

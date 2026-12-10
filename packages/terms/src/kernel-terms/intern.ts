@@ -7,13 +7,8 @@
  */
 
 import type { Confidence, Frequency, TruthLike } from '@senars/kernel/types';
-import {
-  type CompoundTerm,
-  type ConstantTerm,
-  type Term,
-  TermFactory,
-  type VariableTerm,
-} from './term-internal';
+import { TermFactory } from './term-internal/factory';
+import type { CompoundTerm, ConstantTerm, Term, VariableTerm } from './term-internal/types';
 import { formatTerm, fromNarsese } from './term-internal/canonical';
 import { TermOp } from './term-ops';
 
@@ -440,6 +435,10 @@ export function isUnifiable(a: Term, b: Term): boolean {
   return true;
 }
 
-// Re-export shared types (types only; term-internal is the primary export)
-export type { CompoundTerm, ConstantTerm, Term, VariableTerm } from './term-internal';
-export { isAtomic, isCompound, TermFactory, TermOp } from './term-internal';
+// Re-export shared types (types only; term-internal is the primary export).
+// Direct subpaths, not the barrel: the barrel re-exports variable → unify →
+// intern, which closed a runtime cycle (TODO17 P6 deps 2→0).
+export type { CompoundTerm, ConstantTerm, Term, VariableTerm } from './term-internal/types';
+export { isAtomic, isCompound } from './term-internal/compound';
+export { TermFactory } from './term-internal/factory';
+export { TermOp } from './term-ops';

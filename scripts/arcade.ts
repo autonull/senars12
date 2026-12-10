@@ -17,10 +17,10 @@
  * is a `Game` implementation + one GameSpec (name, description, actionLegend).
  */
 
-import { startArcadeTickSpan } from '@senars/eval/arcade-trace.js';
-import { BrierHarness } from '@senars/eval/brier-harness.js';
-import { loadSession } from '@senars/eval/session-state.js';
-import { GameFocus } from '@senars/focus/GameFocus.js';
+import { startArcadeTickSpan } from '@senars/eval/arcade-trace';
+import { BrierHarness } from '@senars/eval/brier-harness';
+import { loadSession } from '@senars/eval/session-state';
+import { GameFocus } from '@senars/focus/GameFocus';
 import type { Game as GameInterface } from '@senars/game/Game.js';
 import { createArcadeRegistry, type Game, SeededRNG } from '@senars/game/index.js';
 import { renderGame } from '@senars/game/render.js';
@@ -32,10 +32,10 @@ import {
   recordingReflex,
   vetoAwareReflex,
   wrapReflex,
-} from '@senars/reflex/adapters.js';
-import { EpsilonGreedyReflex } from '@senars/reflex/EpsilonGreedyReflex.js';
-import type { ActionProposal, Reflex } from '@senars/reflex/Reflex.js';
-import type { TermTruth } from '@senars/terms/truth.js';
+} from '@senars/reflex/adapters';
+import { EpsilonGreedyReflex } from '@senars/reflex/EpsilonGreedyReflex';
+import type { ActionProposal, Reflex } from '@senars/reflex/Reflex';
+import type { TermTruth } from '@senars/terms/truth';
 import { parseFlags } from '@senars/util/cli';
 import { pct } from '@senars/util/format';
 import { clamp01, mean, stdDev } from '@senars/util/numeric';
@@ -228,7 +228,7 @@ async function main(): Promise<void> {
     distill,
   } = parseArgs();
   if (otel) {
-    const { initOtel } = await import('@senars/otel/index.js');
+    const { initOtel } = await import('@senars/otel/index');
     initOtel({
       serviceName: 'senars-arcade',
       otlpEndpoint: process.env.OTEL_EXPORTER_OTLP_ENDPOINT,

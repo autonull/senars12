@@ -7,13 +7,13 @@ import { z } from 'zod';
 
 import {
   calculateScenarioReward,
+  evaluateScenario,
   generateScenarioSpec,
   runScenario,
   type ScenarioGenDeps,
   type ScenarioResult,
   type ScenarioSpec,
   scenarioLogger,
-  validators,
 } from './scenario-execute';
 import { SCENARIO_PROFILES, type ScenarioTemplateProfile } from './scenario-profiles';
 
@@ -23,6 +23,7 @@ export type {
   ScenarioResult,
   ScenarioSpec,
   ScenarioSuccessCriteria,
+  ScenarioSurface,
 } from './scenario-execute';
 
 import { intBetween } from '@senars/config';
@@ -68,14 +69,7 @@ export function createScenarioGenTools(deps: ScenarioGenDeps = {}): ToolSet {
             const result = await runScenario(deps.nar, spec);
             const reward = calculateScenarioReward(result, spec);
 
-            result.criteria_results = validators.reduce(
-              (acc, v) => {
-                const validation = v.validate(result, spec);
-                acc[v.name] = validation.passed;
-                return acc;
-              },
-              {} as Record<string, boolean>
-            );
+            result.criteria_results = evaluateScenario(result, spec);
 
             if (injectEpisodes && deps.episodicMemory) {
               await injectScenarioEpisodes(deps.episodicMemory, result, spec, reward);

@@ -1,0 +1,21 @@
+{
+  "program": "doctor-guidance",
+  "surface": "cli-oneshot",
+  "runId": "01M9FTW2DQVENXGZY4Y2J5EQCK",
+  "digest": "a4e124a3b8901bf739be63d900036ee8293ff6a7202e70361ea1c59c6d48c9f9",
+  "outputDigest": "281ab2a501cda25495cb9db5016a32eca7a7fc1174121bfd9f19ac72038955f2",
+  "rev": "937c8e7700273f5306608a62aafc80da86686788",
+  "exitCode": 0,
+  "durationMs": 4860,
+  "walls": {
+    "durationMs": 4860
+  },
+  "criteria": {
+    "clean_exit": true,
+    "output_contains": true
+  },
+  "passed": true,
+  "startedAt": "2026-12-10T11:19:30.999Z",
+  "endedAt": "2026-12-10T11:19:35.880Z",
+  "bundleDir": "/home/me/senars12/.cache/observations/01M9FTW2DQVENXGZY4Y2J5EQCK"
+}

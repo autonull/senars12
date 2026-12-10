@@ -116,20 +116,10 @@ export const derivedAliases = (): AliasDecl[] => {
  */
 export const SHIM_ALIASES: readonly AliasDecl[] = [
   { spec: '@senars/bin', target: 'packages/bin/src' },
-  { spec: '@senars/eval/arcade-trace.js', target: 'packages/eval/src/arcade-trace.ts' },
-  { spec: '@senars/eval/brier-harness.js', target: 'packages/eval/src/brier-harness.ts' },
-  { spec: '@senars/eval/session-state.js', target: 'packages/eval/src/session-state.ts' },
-  { spec: '@senars/focus/GameFocus.js', target: 'packages/focus/src/GameFocus.ts' },
+  // TODO17 Batch D: the ten `.js` exact shims (arcade/terms-canonical
+  // importers) migrated to package-pattern specs — spawned runs of both
+  // scripts prove resolution without them.
   { spec: '@senars/nar', target: 'src/index.ts' },
-  { spec: '@senars/otel/index.js', target: 'packages/otel/src/index.ts' },
-  {
-    spec: '@senars/reflex/EpsilonGreedyReflex.js',
-    target: 'packages/reflex/src/EpsilonGreedyReflex.ts',
-  },
-  { spec: '@senars/reflex/Reflex.js', target: 'packages/reflex/src/Reflex.ts' },
-  { spec: '@senars/reflex/adapters.js', target: 'packages/reflex/src/adapters.ts' },
-  { spec: '@senars/terms/operators.js', target: 'packages/terms/src/operators.ts' },
-  { spec: '@senars/terms/truth.js', target: 'packages/terms/src/truth.ts' },
   { spec: 'lit/decorators.js', target: 'ui/node_modules/lit/decorators.js' },
   { spec: 'lit/static-html.js', target: 'ui/node_modules/lit/static-html.js' },
   // SpaceGraphJS submodule roots (pattern shims below carry subpaths).

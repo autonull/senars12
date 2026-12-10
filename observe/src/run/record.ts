@@ -8,15 +8,26 @@ import type { Manifest } from '../schema.js';
 
 const logger = getLogger('ObserveRecord');
 
-export async function runCommand(command: string): Promise<void> {
+export async function runCommand(command: string): Promise<{ code: number; output: string }> {
   const { spawn } = await import('node:child_process');
-  const child = spawn(command, { shell: true, stdio: 'inherit' });
-  await new Promise<void>((resolve, reject) => {
-    child.on('exit', (code: number | null) =>
-      code === 0 ? resolve() : reject(new Error(`Command exited with code ${code}`))
-    );
+  // Tee through the parent's stdio (TODO17 §1.2): with stdio:'inherit' the
+  // console recorder's capture missed the child entirely, so recorded
+  // bundles held no transcript of the session they claimed to record.
+  const child = spawn(command, { shell: true, stdio: 'pipe' });
+  let output = '';
+  child.stdout?.on('data', (d: Buffer) => {
+    output += d.toString();
+    process.stdout.write(d);
+  });
+  child.stderr?.on('data', (d: Buffer) => {
+    output += d.toString();
+    process.stderr.write(d);
+  });
+  const code = await new Promise<number>((resolve, reject) => {
+    child.on('exit', (c: number | null) => resolve(c ?? 1));
     child.on('error', reject);
   });
+  return { code, output };
 }
 
 export async function observeRecord(
@@ -41,12 +52,16 @@ export async function observeRecord(
     uiUrl,
   });
 
-  await runCommand(command);
+  const { code } = await runCommand(command);
 
+  // Finalize before judging exit (TODO17 §1.2 funnel): a failing session's
+  // bundle is the reproduction — throwing first used to discard it.
   const { manifest, eventDigest } = await recorder.stop();
   manifest.runId = name;
   manifest.program = {
     name: 'ad-hoc',
+    command,
+    exitCode: code,
     observe: { surfaces, keyframeMarks: [], maxFrames: 100, lane },
   };
   manifest.seed = 'ad-hoc';
@@ -54,6 +69,7 @@ export async function observeRecord(
   manifest.toSeq = recorder.getEventSeq();
 
   await writeAdHocManifest(bundleDir, manifest);
-  logger.info('Ad-hoc recording completed', { runId: name });
+  logger.info('Ad-hoc recording completed', { runId: name, exitCode: code });
+  if (code !== 0) throw new Error(`Command exited with code ${code} (bundle: ${bundleDir})`);
   return { runId: name, bundleDir, manifest };
 }

@@ -22,7 +22,27 @@ export async function collectChat(rt: BotRuntime, input: string, tier: LMTask): 
     let response = '';
     const reputationKeys = narrationKeys();
 
-    for await (const evt of agent.chat(input, { signal: ctl.signal, tier } as never)) {
+    // Bounded turn (TODO17 P3 funnel): agent.chat can stall indefinitely in
+    // the reasoning cycle (observed: nar.run reflex generation under load).
+    // A silent hang is the worst failure shape — race each step and name the
+    // remedy instead (error-legibility standard, §1.7).
+    const TURN_STEP_TIMEOUT_MS = 180_000;
+    const stream = agent.chat(input, { signal: ctl.signal, tier } as never)[Symbol.asyncIterator]();
+    for (;;) {
+      const step = await Promise.race([
+        stream.next(),
+        new Promise<'timeout'>((resolve) => setTimeout(() => resolve('timeout'), TURN_STEP_TIMEOUT_MS)),
+      ]);
+      if (step === 'timeout') {
+        ctl.abort();
+        void stream.return?.().catch(() => undefined);
+        process.stdout.write(
+          `\n[chat timed out after ${TURN_STEP_TIMEOUT_MS / 1000}s with no reply — the reasoning cycle did not settle. Remedy: try again, or run .doctor to check LM availability.]\n`
+        );
+        break;
+      }
+      if (step.done) break;
+      const evt = step.value;
       if (evt.kind === 'text-delta' && evt.text) {
         response += evt.text;
         if (ground.enabled && ground.gate) {
@@ -33,7 +53,12 @@ export async function collectChat(rt: BotRuntime, input: string, tier: LMTask): 
         }
       } else if (evt.kind === 'tool-call') {
         process.stdout.write(`\n[tool:${evt.toolName}]\n`);
-      } else if (evt.kind === 'error' || evt.kind === 'aborted') {
+      } else if (evt.kind === 'error') {
+        process.stdout.write(
+          `\n[chat error: ${evt.error ?? 'unknown error'} — remedy: run .doctor to check LM availability, then retry]\n`
+        );
+        break;
+      } else if (evt.kind === 'aborted') {
         break;
       }
     }

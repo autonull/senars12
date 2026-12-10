@@ -32,7 +32,30 @@ interface ProgramConfig {
     success_criteria: ScenarioSpec['success_criteria'];
     keyframeMarks: string[];
   }>;
+  /** Spawned-surface programs (TODO17 §1.1): one declaration, three executors. */
+  spawnedPrograms?: SpawnedProgramSpec[];
 }
+
+export interface SpawnedProgramSpec {
+  name: string;
+  description: string;
+  surface: Exclude<ScenarioSpec['surface'], undefined | 'in-process'>;
+  /** Senars argv (resolved per lane), or a full argv when argv[0] is pnpm/node. */
+  command: string[];
+  stdin?: string[];
+  httpPath?: string;
+  env?: Record<string, string>;
+  success_criteria: ScenarioSpec['success_criteria'];
+  observe: {
+    surfaces: ('console' | 'ui')[];
+    keyframeMarks: string[];
+    maxFrames: number;
+    lane: 'hermetic' | 'live' | 'tarball';
+    timeoutMs?: number;
+  };
+}
+
+export type SpawnedProgram = ScenarioSpec & SpawnedProgramSpec;
 
 let configCache: ProgramConfig | null = null;
 
@@ -83,6 +106,28 @@ export async function listObservePrograms(): Promise<ObserveProgram[]> {
   return Promise.all(
     SCENARIO_PROFILES.map((p: ScenarioProfile) => getObserveProgram(p, 'default-seed'))
   );
+}
+
+export async function listSpawnedPrograms(): Promise<SpawnedProgram[]> {
+  const config = await loadConfig();
+  return (config.spawnedPrograms ?? []).map((spec) => ({
+    name: spec.name,
+    description: spec.description,
+    duration_steps: 0,
+    inject: [],
+    success_criteria: spec.success_criteria,
+    metadata: { seed: '', generated_at: '', profile: spec.name as unknown as ScenarioProfile },
+    surface: spec.surface,
+    command: spec.command,
+    stdin: spec.stdin,
+    httpPath: spec.httpPath,
+    env: spec.env,
+    observe: spec.observe,
+  }));
+}
+
+export async function getSpawnedProgram(name: string): Promise<SpawnedProgram | undefined> {
+  return (await listSpawnedPrograms()).find((p) => p.name === name);
 }
 
 export type { ScenarioProfile };

@@ -19,7 +19,7 @@
  */
 
 import { TASK_REDUCERS, TERM_REDUCERS } from '@senars/terms';
-import { OPERATORS } from '@senars/terms/operators.js';
+import { OPERATORS } from '@senars/terms/operators';
 import { canonicalFormFailures } from './lib/codegen/terms-canonical.js';
 
 const failures = canonicalFormFailures();

@@ -44,23 +44,29 @@ export const sections = createCommandModule(
         try {
           const data: Record<string, unknown> = {};
 
+          // nar.memory owns concepts (TODO17 P4: nar.concepts does not exist
+          // on the extracted NAR — this leg crashed on every run).
+          const conceptList = nar.memory.listConcepts();
           if (type === 'all' || type === 'concepts') {
-            data.concepts = Array.from(nar.concepts.entries()).map(([term, concept]) => ({
-              term: term.toString(),
-              truth: concept.truth,
+            data.concepts = conceptList.map((concept) => ({
+              term: concept.term.toString(),
               priority: concept.priority,
-              usage: concept.usage,
+              beliefs: concept.getBeliefs().length,
+              goals: concept.getGoals().length,
             }));
           }
 
           if (type === 'all' || type === 'beliefs') {
-            data.beliefs = Array.from(nar.concepts.entries())
-              .filter(([, concept]) => concept.truth.f > 0 || concept.truth.c > 0)
-              .map(([term, concept]) => ({
-                term: term.toString(),
-                frequency: concept.truth.f,
-                confidence: concept.truth.c,
-              }));
+            data.beliefs = conceptList.flatMap((concept) =>
+              concept
+                .getBeliefs()
+                .filter((b) => b.truth && (b.truth.f > 0 || b.truth.c > 0))
+                .map((b) => ({
+                  term: b.term.toString(),
+                  frequency: b.truth!.f,
+                  confidence: b.truth!.c,
+                }))
+            );
           }
 
           if (type === 'all' || type === 'episodes') {

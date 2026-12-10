@@ -582,5 +582,81 @@
         ]
       }
     }
+  ],
+  "spawnedPrograms": [
+    {
+      "name": "bot-chat",
+      "description": "First-run bot task: banner, .help surface, one chat answer, clean /exit with stdin open (TODO17 §1.7)",
+      "surface": "bot-repl",
+      "command": ["bot"],
+      "stdin": [".help", "What is 2+2?", "/exit"],
+      "success_criteria": {
+        "clean_exit": true,
+        "output_contains": ["CLI-first bot", ".connect irc", "Goodbye"],
+        "output_not_contains": ["Message handler error", "providerKey is not defined"],
+        "response_answers": ["two plus two equals four", "2 + 2 = 4", "2+2 is 4"]
+      },
+      "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "live", "timeoutMs": 300000 }
+    },
+    {
+      "name": "bot-no-model",
+      "description": "Cold-start bot task: no model discovered — loud warning naming the fetch:model remedy, banner, clean /exit",
+      "surface": "bot-repl",
+      "command": ["bot"],
+      "stdin": ["/exit"],
+      "env": { "SENARS_DISABLE_MODEL_DISCOVERY": "1", "LM_PROVIDER": "llamacpp-embedded" },
+      "success_criteria": {
+        "clean_exit": true,
+        "output_contains": ["no LM is available", "pnpm fetch:model", "CLI-first bot"]
+      },
+      "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "hermetic", "timeoutMs": 180000 }
+    },
+    {
+      "name": "serve-http-health",
+      "description": "Serve task: boot from --port 0, /health answers 200, clean shutdown on SIGTERM",
+      "surface": "serve-http",
+      "command": ["serve", "http", "--port", "0"],
+      "httpPath": "/health",
+      "success_criteria": { "http_status": 200 },
+      "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "live", "timeoutMs": 180000 }
+    },
+    {
+      "name": "run-no-model-warning",
+      "description": "Run task with discovery disabled: warns none available + fetch:model guidance (no-model-legs pattern)",
+      "surface": "cli-oneshot",
+      "command": ["run", "--profile", "agent"],
+      "stdin": [],
+      "env": { "SENARS_DISABLE_MODEL_DISCOVERY": "1", "LM_PROVIDER": "llamacpp-embedded" },
+      "success_criteria": { "output_contains": ["none is available", "pnpm fetch:model"] },
+      "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "hermetic", "timeoutMs": 180000 }
+    },
+    {
+      "name": "doctor-guidance",
+      "description": "Doctor task from --help alone: doctor check exits clean and reports status",
+      "surface": "cli-oneshot",
+      "command": ["doctor", "check"],
+      "stdin": [],
+      "success_criteria": { "clean_exit": true, "output_contains": ["\"offlineCapable\": true", "\"embeddedLlama\""] },
+      "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "hermetic", "timeoutMs": 120000 }
+    },
+    {
+      "name": "logic-help-example",
+      "description": "Help-is-executed-documentation: the logic prove example from --help proves (TODO16 s11 class)",
+      "surface": "cli-oneshot",
+      "command": ["logic", "prove", "parent(john, mary). parent(mary, ann). ancestor(X, Y) :- parent(X, Y). ancestor(X, Y) :- parent(X, Z), ancestor(Z, Y).", "ancestor(john, ann)"],
+      "stdin": [],
+      "success_criteria": { "clean_exit": true, "output_contains": ["\"status\": \"proved\""] },
+      "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "hermetic", "timeoutMs": 120000 }
+    },
+    {
+      "name": "model-pull-no-ollama",
+      "description": "Error-legibility task: model pull against a closed ollama port names the remedy, no stack trace, non-zero exit is the honest signal (clean_exit judged by executor exitCode>=0 capture; remedy is the criterion)",
+      "surface": "cli-oneshot",
+      "command": ["model", "pull", "qwen2.5:7b"],
+      "stdin": [],
+      "env": { "OLLAMA_HOST": "http://127.0.0.1:9" },
+      "success_criteria": { "output_contains": ["is ollama running"], "output_not_contains": ["at Object."] },
+      "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "hermetic", "timeoutMs": 180000 }
+    }
   ]
 }

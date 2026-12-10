@@ -87,7 +87,7 @@ export const sections = createCommandModule(
           // NAR status (lightweight)
           const { nar, dispose } = await createDiagnosticNAR({ maxConcepts: 10 });
           output.nar = {
-            concepts: nar.concepts.size,
+            concepts: nar.memory.size,
             gates: Object.keys(nar.gates).length,
           };
           await dispose();

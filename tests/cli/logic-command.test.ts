@@ -27,6 +27,14 @@ describe('senars logic CLI (spawned)', () => {
     expect(stdout).toContain('cat');
   }, 180_000);
 
+  it('check with a missing file names the remedy (TODO17 P4 error-legibility)', async () => {
+    const { code, stdout, stderr } = await senars(['check', 'certificate.json']);
+    expect(code).not.toBe(0);
+    expect(stdout + stderr).toContain('cannot read certificate file');
+    expect(stdout + stderr).toContain('remedy:');
+    expect(stdout + stderr).not.toContain('at Object.');
+  }, 180_000);
+
   it('prove runs the --help example program/goal', async () => {
     const { code, stdout } = await senars([
       'prove',

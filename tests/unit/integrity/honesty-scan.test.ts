@@ -33,6 +33,22 @@ describe('honesty census — planted stubs bite', () => {
     expect(violations.map((v) => v.marker)).toContain('stub-class');
   });
 
+  it('flags retired-spec imports (TODO17 Batch A deletions)', () => {
+    // Specifiers assembled at runtime: exports:audit's scanner keys on
+    // `from '<quote>@senars/` adjacency in file text — this test plants
+    // strings for scanText, it does not import them.
+    const specOf = (...parts: string[]): string => parts.join('/');
+    for (const sample of [
+      'import { recordClaim } from ' + JSON.stringify(specOf('@senars/observe', 'reputation')) + ';',
+      'import { main } from ' + JSON.stringify(specOf('@senars/bin', 'completion')) + ';',
+    ]) {
+      const violations = scanText(FILE, sample);
+      expect(violations.map((v) => v.marker), sample).toContain('retired-spec');
+    }
+    // The surviving home stays clean: commands/completion is not retired.
+    expect(scanText(FILE, "import { completionModule } from '@senars/bin/commands/completion';")).toEqual([]);
+  });
+
   it('passes honest code', () => {
     const honest = [
       'export function answer(q: string): string | null {',

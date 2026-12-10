@@ -13,6 +13,8 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { evaluateScenario, scenarioPassed } from '@senars/tools/adapters';
+import { getSpawnedProgram } from '@senars/observe/programs';
 
 const SENARS = join(process.cwd(), 'packages/bin/src/senars.ts');
 const CLOSED_OLLAMA = 'http://127.0.0.1:9';
@@ -28,14 +30,31 @@ const run = (args: string[], env: Record<string, string> = {}) => {
 };
 
 describe('U7 — no-model guidance legs', () => {
-  it('model pull without ollama names the remedy and exits non-zero', () => {
+  it('model pull without ollama names the remedy and exits non-zero', async () => {
     const { status, stdout, stderr } = run(['model', 'pull', 'qwen2.5:7b'], {
       OLLAMA_HOST: CLOSED_OLLAMA,
     });
-    const all = stdout + stderr;
     expect(status).not.toBe(0);
-    expect(all).toContain('is ollama running');
-    expect(all).not.toContain('at Object.');
+    // Converged onto the shared program (TODO17 §1.1): the program judges,
+    // this test only spawns. Remedy + no-stack-trace are its criteria.
+    const program = await getSpawnedProgram('model-pull-no-ollama');
+    expect(program, 'model-pull-no-ollama program declared').toBeDefined();
+    const criteria = evaluateScenario(
+      {
+        success: status === 0,
+        scenario_name: 'model-pull-no-ollama',
+        steps_executed: 0,
+        duration_ms: 0,
+        criteria_results: {},
+        cognitive_events: 0,
+        contradictions_detected: 0,
+        derived_beliefs: [],
+        output: stdout + stderr,
+        exitCode: status ?? 1,
+      },
+      program!
+    );
+    expect(scenarioPassed(criteria), JSON.stringify(criteria)).toBe(true);
   }, 180_000);
 
   it('model remove without ollama names the remedy and exits non-zero', () => {

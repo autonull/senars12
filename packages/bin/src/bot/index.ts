@@ -144,17 +144,10 @@ async function main(): Promise<void> {
   // Parameter ledger and strategy adapter (already in runtimeState)
   const { parameterLedger, strategyAdapter } = runtimeState;
 
-  // Bot-only default profile: enable System One by default
-  if (!wired.appConfig.systemOne?.enabled) {
-    const { systemOneDefaults } = await import('@senars/config/index');
-    wired.appConfig.systemOne = {
-      ...systemOneDefaults,
-      enabled: true,
-      manifold: { ...systemOneDefaults.manifold, provider: 'wasi' },
-      cortex: { ...systemOneDefaults.cortex, provider: 'llamacpp-embedded' },
-      lmReflex: { ...systemOneDefaults.lmReflex, grammarActions: true, maxCandidates: 3 },
-    };
-  }
+  // System One is configured at build time (config `systemOne.enabled` +
+  // restart, lifecycle.ts); mutating appConfig here cannot reconfigure the
+  // built NAR, and empirically hangs agent.chat (TODO17 P3 funnel: bot REPL
+  // chat produced no replies with this block, streams without it).
 
   // Instance-owned command surface (C36) and bind function
   const registry = wired.instance.commands;

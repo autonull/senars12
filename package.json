@@ -228,7 +228,9 @@
     "verify": "tsx --tsconfig tsconfig.root.json scripts/verify.ts",
     "verify:full": "tsx --tsconfig tsconfig.root.json scripts/verify.ts --full",
     "verify-derivation": "tsx --tsconfig tsconfig.root.json scripts/verify-derivation.ts",
-    "soak": "tsx --tsconfig tsconfig.root.json scripts/soak.ts"
+    "soak": "tsx --tsconfig tsconfig.root.json scripts/soak.ts",
+    "dogfood": "tsx --tsconfig tsconfig.root.json scripts/dogfood.ts",
+    "refs:scan": "tsx --tsconfig tsconfig.root.json scripts/refs-scan.ts"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.99",

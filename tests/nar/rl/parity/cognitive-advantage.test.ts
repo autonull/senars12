@@ -613,7 +613,12 @@ describe('RL Parity - Cognitive Advantage Experiments', () => {
           (g) => g.type === 'goal' && operationNameOf(g.term)?.startsWith('pull_arm')
         );
 
-        if (toolGoals.length > 0) {
+        if (step < actions.length) {
+          // Deterministic coverage: pull each arm once before stochastic
+          // selection, so both arms always gain a value belief (TODO17 flake
+          // census: unseeded Math.random() could starve an arm in 30 steps).
+          selectedAction = step;
+        } else if (toolGoals.length > 0) {
           toolGoals.sort((a, b) => b.budget.priority - a.budget.priority);
           const match = toolGoals[0]!.term.toString().match(/pull_arm_(\d+)/);
           if (match) selectedAction = parseInt(match[1]!, 10);

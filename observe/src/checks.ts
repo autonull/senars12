@@ -1,3 +1,4 @@
+import { validators, type ScenarioResult, type ScenarioSpec } from '@senars/tools/adapters';
 import { getLogger } from './logger.js';
 import type { ObserveProgram } from './programs.js';
 import type { CheckContext, CheckKind, CheckResult, Finding, FindingKind } from './schema.js';
@@ -18,43 +19,6 @@ const checkKindToFindingKind: Record<CheckKind, FindingKind> = {
 };
 
 type CheckRunner = (ctx: CheckContext) => { passed: boolean; score: number; details: string };
-type ValidatorCheck = (sr: any, value: any) => { passed: boolean; score: number; details: string };
-
-const validatorChecks: Record<string, ValidatorCheck> = {
-  no_crash: (sr, _) => ({
-    passed: sr?.success ?? false,
-    score: sr?.success ? 1 : 0,
-    details: sr?.success ? 'No crash' : `Crashed: ${sr?.error ?? 'unknown'}`,
-  }),
-  contradiction_detected_within: (sr, v) => {
-    const passed = (sr?.contradictions_detected ?? 0) > 0 && (sr?.steps_executed ?? 0) <= v;
-    return {
-      passed,
-      score: passed ? 1 : 0.5,
-      details: passed
-        ? `Contradiction at step ${sr?.steps_executed}`
-        : `No contradiction within ${v} steps`,
-    };
-  },
-  response_latency_p95: (sr, v) => {
-    const avg = sr?.duration_ms ? sr.duration_ms / (sr.steps_executed || 1) : 0;
-    const passed = avg <= v;
-    return {
-      passed,
-      score: passed ? 1 : Math.max(0, 1 - avg / (v * 2)),
-      details: `Avg latency ${avg.toFixed(1)}ms (threshold: ${v}ms)`,
-    };
-  },
-  min_derivations: (sr, v) => {
-    const count = sr?.derived_beliefs?.length ?? 0;
-    const passed = count >= v;
-    return { passed, score: passed ? 1 : count / v, details: `${count}/${v} derivations` };
-  },
-  specific_belief_derived: (sr, v) => {
-    const passed = (sr?.derived_beliefs ?? []).some((b: string) => b.includes(v));
-    return { passed, score: passed ? 1 : 0, details: passed ? `Derived ${v}` : `Missing ${v}` };
-  },
-};
 
 function makeCheck(
   kind: CheckKind,
@@ -154,13 +118,25 @@ const budgetCheck: CheckRunner = (ctx) => {
 };
 
 function getValidatorDefinitions(program: ObserveProgram): CheckRunner[] {
+  // One validator registry (TODO17 §1.1): tools owns judgment, checks project it.
+  const byCriteriaKey = new Map(validators.map((v) => [v.criteriaKey, v]));
+  const spec = program as unknown as ScenarioSpec;
   return Object.entries(program.success_criteria)
     .filter(([, v]) => v != null)
-    .map(([key, value]) => {
-      const check =
-        validatorChecks[key] ??
-        (() => ({ passed: true, score: 1, details: `Unknown criterion: ${key}` }));
-      return (ctx: CheckContext) => check(ctx.scenarioResult, value);
+    .map(([key]) => {
+      const validator = byCriteriaKey.get(key as keyof ScenarioSpec['success_criteria']);
+      return (ctx: CheckContext) => {
+        if (!validator) return { passed: true, score: 1, details: `Unknown criterion: ${key}` };
+        const result = (ctx.scenarioResult ?? {
+          success: false,
+          contradictions_detected: 0,
+          steps_executed: 0,
+          duration_ms: 0,
+          derived_beliefs: [],
+          error: 'missing scenario result',
+        }) as ScenarioResult;
+        return validator.validate(result, spec);
+      };
     });
 }
 

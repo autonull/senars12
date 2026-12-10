@@ -193,7 +193,7 @@ export async function main(flags: CommonFlags): Promise<void> {
         ),
       };
       output.nar = {
-        concepts: nar.concepts.size,
+        concepts: nar.memory.size,
         gates: Object.keys(nar.gates).length,
         systemOneEnabled:
           (nar as unknown as { systemOne?: { enabled?: boolean } }).systemOne?.enabled ?? false,

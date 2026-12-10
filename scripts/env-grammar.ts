@@ -60,10 +60,6 @@ const RAW_ENV_SITES: readonly { readonly file: string; readonly reason: string }
     reason: 'CLI command reads OLLAMA_HOST for Ollama API endpoint',
   },
   {
-    file: 'src/bin/completion.ts',
-    reason: 'shell completion reads SHELL to detect user shell',
-  },
-  {
     file: 'src/bin/commands/model/list.ts',
     reason: 'CLI command reads API key from env for provider authentication',
   },

@@ -2,6 +2,8 @@ import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { evaluateScenario, scenarioPassed } from '@senars/tools/adapters';
+import { getSpawnedProgram } from '@senars/observe/programs';
 
 /** `senars bot` registration + REPL regression: the bot tree was orphaned
  * (no manifest entry, `pnpm bot` aliased to headless `senars run`) and chat
@@ -52,9 +54,33 @@ describe('senars bot CLI (spawned)', () => {
     } finally {
       child.kill('SIGKILL');
     }
-    expect(out).toContain('CLI-first bot');
-    expect(out).not.toContain('providerKey is not defined');
-    expect(out).not.toContain('Message handler error');
-    expect(out).toContain('Goodbye!');
+    // Converged onto the shared bot-chat program criteria (TODO17 §1.1) for
+    // the transcript-level assertions; response_answers grounding is owned
+    // by the dogfood/journey executor (this test's fixed 8s chat window is
+    // not a grounding oracle — model variance stays journaled there).
+    const program = await getSpawnedProgram('bot-chat');
+    expect(program, 'bot-chat program declared').toBeDefined();
+    const criteria = evaluateScenario(
+      {
+        success: true,
+        scenario_name: 'bot-chat',
+        steps_executed: 0,
+        duration_ms: 0,
+        criteria_results: {},
+        cognitive_events: 0,
+        contradictions_detected: 0,
+        derived_beliefs: [],
+        output: out,
+        exitCode: 0,
+      },
+      {
+        ...program!,
+        success_criteria: {
+          output_contains: program!.success_criteria.output_contains,
+          output_not_contains: program!.success_criteria.output_not_contains,
+        },
+      }
+    );
+    expect(scenarioPassed(criteria), JSON.stringify(criteria)).toBe(true);
   }, 180_000);
 });

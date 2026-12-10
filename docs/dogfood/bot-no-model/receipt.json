@@ -1,0 +1,22 @@
+{
+  "program": "bot-no-model",
+  "surface": "bot-repl",
+  "runId": "01M9FTRN147RPGXAQHR7NHMYF6",
+  "digest": "741c7f96c1dd227bd206a49f46844337031b9bdc2f6638eb7c90f31bcdc07e10",
+  "outputDigest": "2c5896ecbc342c410edd3898c00c4a8765bf9c9e2e9450740d94d8bea19aea12",
+  "rev": "937c8e7700273f5306608a62aafc80da86686788",
+  "exitCode": 0,
+  "durationMs": 3659,
+  "walls": {
+    "durationMs": 3659,
+    "timeToFirstOutputMs": 3389
+  },
+  "criteria": {
+    "clean_exit": true,
+    "output_contains": true
+  },
+  "passed": true,
+  "startedAt": "2026-12-10T11:17:38.980Z",
+  "endedAt": "2026-12-10T11:17:42.656Z",
+  "bundleDir": "/home/me/senars12/.cache/observations/01M9FTRN147RPGXAQHR7NHMYF6"
+}

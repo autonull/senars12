@@ -38,6 +38,7 @@ export {
   renderBatchSummaryReport,
 } from './batch.js';
 export { observeRecord, runCommand } from './record.js';
+export { runSpawnedProgram, resolveCommand, type SpawnedRunOptions, type SpawnedRunResult } from './spawned.js';
 
 export interface ObserveRunOptions {
   program: ObserveProgram;
@@ -107,11 +108,13 @@ export async function observeRun(options: ObserveRunOptions): Promise<ObserveRun
         keyframeMarks: options.program.observe.keyframeMarks,
         maxFrames: options.program.observe.maxFrames,
         lane: options.program.observe.lane,
-        eventBus: new EventBus(),
+        // Record the session's own bus (TODO17 §1.2): an orphan bus left
+        // events.jsonl empty and every event check vacuous.
+        eventBus: nar?.getSystemEventBus?.() ?? new EventBus(),
         uiUrl: options.program.observe.uiUrl,
       });
 
-      const { runScenario } = await import('@senars/tools');
+      const { runScenario } = await import('@senars/tools/adapters');
       const scenarioResult = await runScenario(nar, toScenarioSpec(options.program));
 
       const { manifest, eventDigest } = await recorder.stop();

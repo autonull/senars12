@@ -56,7 +56,9 @@ export const sections: HelpSection[] = [
     'senars logic prove "parent(john, mary). parent(mary, ann). ancestor(X, Y) :- parent(X, Y). ancestor(X, Y) :- parent(X, Z), ancestor(Z, Y)." "ancestor(john, ann)"',
     'senars logic model \'{"predicate":"P","args":[],"negated":false}\'',
     'senars logic counterexample \'{"predicate":"P","args":[],"negated":false}\'',
-    'senars logic check certificate.json',
+    // No `check` example line: a certificate is prove's multi-hundred-byte
+    // JSON output — there is no short literal that executes (TODO17 P4
+    // help-examples audit removed the fictional `check certificate.json`).
     'senars logic convert "cat --> animal" --to json',
     'senars logic convert "parent(john, X)" --to prolog',
   ]),
@@ -79,9 +81,21 @@ const formulaOf = (json: string | undefined): Formula => {
 };
 
 const certificateOf = (input: string | undefined): string => {
-  if (!input) process.exit(2);
+  if (!input) {
+    console.error(
+      'usage: senars logic check <certificate-json-or-file> — pass the certificate JSON printed by `senars logic prove`, inline or as a file path'
+    );
+    process.exit(2);
+  }
   if (input.trim().startsWith('{')) return input;
-  return readFileSync(input, 'utf8');
+  try {
+    return readFileSync(input, 'utf8');
+  } catch (error) {
+    console.error(
+      `cannot read certificate file '${input}': ${error instanceof Error ? error.message : String(error)} — remedy: pass inline certificate JSON starting with '{' (the certificate field of a 'senars logic prove' verdict), or a path to a file containing it`
+    );
+    process.exit(2);
+  }
 };
 
 const settle = (result: CommandResult): void => {

@@ -1,0 +1,24 @@
+{
+  "program": "bot-chat",
+  "surface": "bot-repl",
+  "runId": "01M9FY9DYET7G21Y5ZX5THVY3E",
+  "digest": "1bb39a1f5ddb19d304d5df8ca7709855e38a718157e0d78a4b08733bbca062f6",
+  "outputDigest": "41c384eb049bb41f8f2e99c6bc2a9d713f7034899aa21583e4d8f0f6d9502013",
+  "rev": "61d512eed4166c2f9304f37437125d084113f5a4",
+  "exitCode": 0,
+  "durationMs": 27019,
+  "walls": {
+    "durationMs": 27019,
+    "timeToFirstOutputMs": 3960
+  },
+  "criteria": {
+    "clean_exit": true,
+    "output_contains": true,
+    "output_not_contains": true,
+    "response_answers": true
+  },
+  "passed": true,
+  "startedAt": "2026-12-10T12:19:14.511Z",
+  "endedAt": "2026-12-10T12:19:41.549Z",
+  "bundleDir": "/home/me/senars12/.cache/observations/01M9FY9DYET7G21Y5ZX5THVY3E"
+}
