@@ -90,7 +90,6 @@
     "lit": "catalog:",
     "marked": "catalog:",
     "onnxruntime-web": "catalog:",
-    "spacegraphjs": "github:autonull/spacegraphjs#main",
     "three": "catalog:",
     "zod": "catalog:"
   },

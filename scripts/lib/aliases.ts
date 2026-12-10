@@ -89,7 +89,9 @@ export const derivedAliases = (): AliasDecl[] => {
     for (const target of sourceModules(srcDir)) {
       const rel = target.slice(srcDir.length + 1).replace(/\.tsx?$/, '');
       out.push({ spec: `${specPrefix}/${rel}`, target });
-      if (rel.endsWith('/index')) {
+      if (rel === 'index') {
+        out.push({ spec: specPrefix, target });
+      } else if (rel.endsWith('/index')) {
         out.push({ spec: `${specPrefix}/${rel.slice(0, -'/index'.length)}`, target });
       }
     }
@@ -131,6 +133,16 @@ export const SHIM_ALIASES: readonly AliasDecl[] = [
     spec: '@spacegraphjs/svg-renderer',
     target: 'ui/spacegraphjs7/packages/svg-renderer/src/index.ts',
   },
+  // Pure-TS shared subpaths source-aliased (runtime values vendored code
+  // imports); shared root/icons/menu/popover stay on upstream dist (Solid .tsx).
+  {
+    spec: '@spacegraphjs/shared/types',
+    target: 'ui/spacegraphjs7/packages/shared/src/types.ts',
+  },
+  {
+    spec: '@spacegraphjs/shared/i18n',
+    target: 'ui/spacegraphjs7/packages/shared/src/i18n.ts',
+  },
 ];
 
 /**
@@ -140,7 +152,20 @@ export const SHIM_ALIASES: readonly AliasDecl[] = [
 export const PATTERN_SHIMS: readonly AliasDecl[] = [
   { spec: '@senars/bin/lib/*', target: 'packages/bin/src/lib/*' },
   { spec: 'spacegraphjs/*', target: 'ui/spacegraphjs7/src/*' },
-  { spec: '@spacegraphjs/shared/*', target: 'ui/spacegraphjs7/packages/shared/src/*' },
+  // SpaceGraphJS7 packages imported by the vendored src itself: alias the
+  // pure-TS ones to source, never their gitignored dist (stale-dist boot
+  // failure, TODO18 migration: packages/renderer/dist lacked `isRecord`).
+  // Packages containing Solid .tsx components (shared, toolbar, overlays,
+  // export, turn-map internals) deliberately get NO source pattern: our
+  // esbuild JSX transform cannot compile Solid components (jsxDEV), so they
+  // resolve through the vendored workspace links to upstream-built dist.
+  { spec: '@spacegraphjs/renderer/*', target: 'ui/spacegraphjs7/packages/renderer/src/*' },
+  { spec: '@spacegraphjs/kernel/*', target: 'ui/spacegraphjs7/packages/kernel/src/*' },
+  { spec: '@spacegraphjs/adapter/*', target: 'ui/spacegraphjs7/packages/adapter/src/*' },
+  {
+    spec: '@spacegraphjs/spacegraph-renderer/*',
+    target: 'ui/spacegraphjs7/packages/spacegraph-renderer/src/*',
+  },
 ];
 
 /** Exact aliases contributed by pattern shims (one per source module). */
@@ -152,7 +177,9 @@ const patternShimAliases = (): AliasDecl[] => {
     for (const target of sourceModules(srcDir)) {
       const rel = target.slice(srcDir.length + 1).replace(/\.tsx?$/, '');
       out.push({ spec: `${specPrefix}/${rel}`, target });
-      if (rel.endsWith('/index')) {
+      if (rel === 'index') {
+        out.push({ spec: specPrefix, target });
+      } else if (rel.endsWith('/index')) {
         out.push({ spec: `${specPrefix}/${rel.slice(0, -'/index'.length)}`, target });
       }
     }
