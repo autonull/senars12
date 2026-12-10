@@ -12,6 +12,9 @@ import { spawnSync } from 'node:child_process';
 const result = spawnSync('pnpm', ['exec', 'tsc', '--noEmit', '-p', 'tsconfig.root.json'], {
   cwd: process.cwd(),
   encoding: 'utf-8',
+  // A failing tsc can emit megabytes of diagnostics; the 1MB default would
+  // truncate the very output this gate exists to show (TODO17 S6).
+  maxBuffer: 16 * 1024 * 1024,
 });
 
 if (result.status !== 0) {

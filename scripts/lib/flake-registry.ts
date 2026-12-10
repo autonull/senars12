@@ -35,7 +35,7 @@ export const FLAKE_REGISTRY: readonly FlakeEntry[] = [
     mechanism:
       's14 in-lane empty-output failure under verify:full load; standalone green ×3 since (s14, TODO17 P0 ×2). Hypothesis: gates-consolidated spawnSync had no maxBuffer and discarded signal/error, so a load-killed child surfaced as empty output.',
     disposition: 'monitor-only',
-    note: 'TODO17: spawnSync hardened (16MB maxBuffer + exit/signal/error on failure lines). 3-strike graduation to a fix task in P6; registry name asserted loosely (file-level) because the failure is harness-level.',
+    note: 'TODO17: spawnSync hardened (16MB maxBuffer + exit/signal/error on failure lines). 3-strike graduation to a fix task in P6; registry name asserted loosely (file-level) because the failure is harness-level. TODO17 S6: remaining captured-stdout spawnSync gate sites generalized to 16MB maxBuffer (integrity runPnpm, typecheck-packages, schema-drift genome); inherit/ignore sites audited clean. Still monitor-only: no reproduction since hardening.',
   },
   {
     file: 'tests/nar/rl/parity/cognitive-advantage.test.ts',
@@ -74,7 +74,7 @@ export const FLAKE_REGISTRY: readonly FlakeEntry[] = [
     name: 'a noisy sensor provokes curiosity-driven exploration',
     mechanism:
       's14 in-lane failure under full-lane load; standalone tier green (2582 passed). Load-sensitive stochastic parity class (@load-sensitive tag).',
-    disposition: 'monitor-only',
-    note: 'Monitor: rerun standalone before judging any in-lane red (session protocol).',
+    disposition: 'fixed',
+    note: 'TODO17 S6: the test-local entropy was unseeded Math.random() coin flips in the harness action selection (explore/exploit/fallback gates) — now a seeded mulberry32 stream (opts.seed) on the harness. File green ×2 standalone post-fix. The @load-sensitive tag remains for wall-time under full-lane load, which is lane placement, not stochasticity; rerun standalone before judging any in-lane red (session protocol).',
   },
 ];

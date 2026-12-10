@@ -227,7 +227,14 @@ const rel = (path: string): string => relative(ROOT, path).split('\\').join('/')
 const read = (path: string): string => readFileSync(path, 'utf8');
 
 function runPnpm(args: readonly string[]): { code: number; output: string } {
-  const result = spawnSync('pnpm', [...args], { cwd: ROOT, encoding: 'utf8', timeout: 180_000 });
+  // 16MB maxBuffer: the 1MB default truncates noisy child output and masks
+  // the real failure (TODO17 S1 census, generalized S6).
+  const result = spawnSync('pnpm', [...args], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    timeout: 180_000,
+    maxBuffer: 16 * 1024 * 1024,
+  });
   return { code: result.status ?? 1, output: `${result.stdout ?? ''}${result.stderr ?? ''}` };
 }
 

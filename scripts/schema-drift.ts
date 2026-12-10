@@ -14,7 +14,11 @@ const GENOME_SCRIPT = join(ROOT, 'packages/formats/src/genome/index.ts');
 const GEN_DIR = join(ROOT, 'packages/generated/src');
 
 function runGenome(): void {
-  const result = spawnSync('tsx', [GENOME_SCRIPT], { cwd: ROOT, stdio: 'pipe' });
+  const result = spawnSync('tsx', [GENOME_SCRIPT], {
+    cwd: ROOT,
+    stdio: 'pipe',
+    maxBuffer: 16 * 1024 * 1024,
+  });
   if (result.status !== 0) {
     console.error('schema:drift FAILED — genome generation errored:');
     console.error(result.stderr?.toString() ?? 'unknown error');

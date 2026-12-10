@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import '../../src/client/components/app-layout';
 import { dispatchCommand } from '../../src/client/core/commands';
+import { eventBus } from '../../src/client/core/events';
 import { $selectedEdgeId, $selectedNodeId } from '../../src/client/core/store';
 
 afterEach(() => {
@@ -41,6 +42,19 @@ describe('app-layout inspector wiring (0.4)', () => {
     await mount();
     $selectedEdgeId.set('a->b');
     expect(overlays()?.isOpen('inspector')).toBe(true);
+  });
+
+  it('mounts the floating composer, inert until composer:focus opens it (S6)', async () => {
+    const el = await mount();
+    const composer = el.shadowRoot?.querySelector('composer-focus') as
+      | (HTMLElement & { updateComplete: Promise<unknown>; shadowRoot: ShadowRoot | null })
+      | null;
+    expect(composer).not.toBeNull();
+    expect(composer?.shadowRoot?.querySelector('.composer')).toBeNull();
+
+    eventBus.emit('composer:focus', {});
+    await composer?.updateComplete;
+    expect(composer?.shadowRoot?.querySelector('.composer')).not.toBeNull();
   });
 
   it('pins and unpins the top overlay through the pin command (§4.5)', async () => {

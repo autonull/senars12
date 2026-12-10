@@ -8,6 +8,7 @@ import {
 } from '@senars/rl/index';
 import type { Term } from '@senars/terms/index';
 import { operationNameOf, operationTerm } from '@senars/terms/index';
+import { mulberry32, type RandomSource } from '@senars/util/random';
 import { describe, expect, test } from 'vitest';
 
 const NUM_ARMS = 3;
@@ -15,6 +16,8 @@ const STATE_ID = 'bandit_state';
 
 interface StressHarness {
   nar: NAR;
+  /** Seeded action-selection stream — the harness's coin flips are reproducible (S6). */
+  rng: RandomSource;
   env: BanditGame;
   perception: BeliefPerceptionAdapter;
   actionAdapter: GoalActionAdapter;
@@ -68,6 +71,7 @@ function createStressHarness(opts: {
 
   return {
     nar,
+    rng: mulberry32(opts.seed),
     env,
     perception,
     actionAdapter,
@@ -92,7 +96,7 @@ function selectStressAction(h: StressHarness, lowConfidenceThreshold: number): n
   }
 
   const bestAction = h.qStore.getBestAction(h.stateTerm, h.actions);
-  if (bestAction && Math.random() > 0.3) {
+  if (bestAction && h.rng() > 0.3) {
     const match = bestAction.toString().match(/pull_arm_(\d+)/);
     if (match?.[1] !== undefined) return parseInt(match[1]!, 10);
   }
@@ -102,14 +106,14 @@ function selectStressAction(h: StressHarness, lowConfidenceThreshold: number): n
     h.actions,
     lowConfidenceThreshold
   );
-  if (lowConfidence.length > 0 && Math.random() < 0.5) {
-    const exploreAction = lowConfidence[Math.floor(Math.random() * lowConfidence.length)]!;
+  if (lowConfidence.length > 0 && h.rng() < 0.5) {
+    const exploreAction = lowConfidence[Math.floor(h.rng() * lowConfidence.length)]!;
     const match = exploreAction.toString().match(/pull_arm_(\d+)/);
     h.qStore.stimulateCuriosity(0.05);
     if (match?.[1] !== undefined) return parseInt(match[1]!, 10);
   }
 
-  return Math.floor(Math.random() * NUM_ARMS);
+  return Math.floor(h.rng() * NUM_ARMS);
 }
 
 async function runBanditEpisode(
@@ -143,8 +147,9 @@ describe('RL Parity - Stress and Boundary Testing @load-sensitive', () => {
    * non-negative returns at each one.
    *
    * It deliberately does *not* claim a performance law, because the data does
-   * not support one: at this seed, curiosity stimulation runs 1 / 1 / 3 and mean
-   * return 3.75 / 4.00 / 3.50 across noise 0.2 / 0.6 / 0.9 — curiosity rises with
+   * not support one: in the recorded unseeded sample, curiosity stimulation
+   * ran 1 / 1 / 3 and mean return 3.75 / 4.00 / 3.50 across noise
+   * 0.2 / 0.6 / 0.9 — curiosity rises with
    * *higher* confidence, and return is non-monotonic in it. An earlier version
    * of this test was named "affects performance predictably" and asserted only
    * `avgReward >= 0`, so the name claimed a law no assertion and no measurement
@@ -175,8 +180,8 @@ describe('RL Parity - Stress and Boundary Testing @load-sensitive', () => {
       }
     });
 
-    // Threshold only: the sweep above measures curiosity at 1 / 1 / 3 across
-    // noise 0.2 / 0.6 / 0.9, so exploration is not shown to *track* confidence
+    // Threshold only: the sweep above measured curiosity at 1 / 1 / 3 across
+    // noise 0.2 / 0.6 / 0.9 (unseeded sample), so exploration is not shown to *track* confidence
     // downward. What holds here is that a noisy sensor provokes curiosity at all.
     test('a noisy sensor provokes curiosity-driven exploration', async () => {
       const h = createStressHarness({ seed: 456, sensorConfidence: 0.3 }); // Very noisy

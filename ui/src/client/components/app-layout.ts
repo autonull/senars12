@@ -38,6 +38,7 @@ import './graph-toolbar';
 import './renderers/notebook';
 import './workspace-host';
 import './bottom-bar';
+import './composer-focus';
 import './panel-dock';
 import './contradiction-badge';
 import './error-boundary';
@@ -264,6 +265,9 @@ ${
       <div class="bottom-area">
         <bottom-bar></bottom-bar>
       </div>
+
+      <!-- Floating composer: inert until composer:focus/open/prefill (agent-driven positioning). -->
+      <composer-focus></composer-focus>
 
       <error-boundary></error-boundary>
     `;
