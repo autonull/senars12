@@ -1,9 +1,9 @@
 # TODO17.md — Cleanup, Dogfood, Clarify (v2: One Declaration, One Session Substrate, Proved By Use)
 
 **Source**: `TODO16.md` sessions 1–15 (complete except P10, DEFERRED by owner s14) + session-14/15 freshness evidence
-**Status**: DRAFT v2 — not yet started. Owner-gated items (publish, soaks) remain deferred until owner directs.
+**Status**: DRAFT v3 — not yet started. Owner-gated items (publish, soaks) remain deferred until owner directs.
 **Policy** (inherited, unchanged): **no legacy, no backwards compatibility, no shims, no grandfathering**. Breaking changes land directly; replaced implementations are deleted in the same phase. **Every capability survives or grows** (§2 binding — implementations are replaced/repurposed, never silently dropped).
-**Thesis**: TODO16 proved the system against its own executable spec on this machine. TODO17 removes the last parallel copies that proof still carries — scenario definitions ×3 (observe programs, journey legs, spawned CLI tests), session evidence ×3 formats (observe bundles, soak/self-hosting receipts, hand-typed journal prose), census knowledge that lives only in session memory — by collapsing each to **one declaration with generated consumers** and turning the one-off censuses into permanent gates. It then replaces self-certification with **use**: real bot/agent sessions dogfooded through the existing `@senars/observe` substrate, recorded as bundles, replayed, drift-checked — where every failure found becomes a spawned test, a fix, or a deleted advertisement. Cleanup is census-driven; expansion is dogfood-evidence-driven. Nothing lands on intuition.
+**Thesis**: TODO16 proved the system against its own executable spec on this machine. TODO17 removes the last parallel copies that proof still carries — scenario definitions ×3 (observe programs, journey legs, spawned CLI tests), session evidence ×3 formats (observe bundles, soak/self-hosting receipts, hand-typed journal prose), census knowledge that lives only in session memory — by collapsing each to **one declaration with generated consumers** and turning the one-off censuses into permanent gates. It then replaces self-certification with **use**: real bot/agent sessions dogfooded through the existing `@senars/observe` substrate, recorded as bundles, replayed, drift-checked — where every failure found becomes a spawned test, a fix, or a deleted advertisement. Cleanup is census-driven; expansion is dogfood-evidence-driven. Nothing lands on intuition. **Usability is the acceptance criterion, architecture is only the means**: a unification that generates no new user-visible truth (a task completed, an error understood, a first run that succeeds) is deferred, however elegant — P3 sessions are never blocked waiting for §1 perfection.
 
 ---
 
@@ -18,6 +18,7 @@
 3. `pnpm verify:full` only pre-commit for infra/publish/dogfood-harness changes, or on explicit request.
 4. Every cleanup batch: census first (evidence), deletion/migration second, `pnpm verify` exit 0 before the next batch. Never big-bang.
 5. Every dogfood failure: spawned reproduction (observe bundle replay counts) → failing test → fix, in that order. Unit-green alone never closes a dogfood finding (TODO16 P13 lesson).
+6. **Use before perfection**: P3 session set 1 runs on the current substrate as soon as its programs exist (P2 minimal slice) — full scenario migration (P2 journey/spawned convergence) and P6 ratchets follow evidence from real sessions, never precede them indefinitely.
 
 **Owner-gated, do not start without owner direction**: P10 npm publish + version bump (DEFERRED s14), soak ladder beyond 1h (EXCLUDED s11), Docker image (ADR 0009 trigger = registry proof).
 
@@ -104,9 +105,19 @@ Sessions 13–15 each ran ad-hoc censuses (shim importers, orphan suites, script
 
 `pnpm integrity` already prints §4 zero-metrics. TODO17 adds rows generated from the gate registry (TODO16 §1.5 composition rule): zero-ref count (refs:scan), retired-spec hits (honesty), flake-registry failures (stale names, non-env skips), complexity LOC + circular chains (existing budget, tightened post-P1). One command, one receipt, every ratchet visible — instead of five budgets drifting in five files.
 
+### 1.7 Usability architecture — tasks, legibility, latency (what "works" means)
+
+§1.1–1.6 unify *how evidence is produced*. This section defines *what counts as working* for a user, in the same declarative machinery:
+
+- **Task-first journeys.** Programs declare user tasks, not commands: "first run: doctor → obtain/discover a model → ask one question → get a grounded answer → exit cleanly", "prove a logic goal from the `--help` examples alone", "start `serve http`, open status, run one cycle". Command smokes (exit 0) are the floor, not the journey; a task program fails if any step needs knowledge not present in `--help`, README, or the program's own declared hints.
+- **Help is documentation, executed.** Every `--help` example is either exercised by a program/journey leg or deleted (generalizing the TODO16 s11 logic-CLI fix, where all examples were fictional). Completion output, doctor guidance, and model-fetch hints are task steps, not decoration; their remedy strings are criteria (`output_contains`), following the `no-model-legs` spawned-test pattern.
+- **Error legibility standard.** Every user-visible failure exercised in P3/P4 must name (a) what happened, (b) the remedy or next command, in the output itself — no bare stack traces, no silent stalls (the U4b >90s silent-startup class). Programs assert (b) via `output_contains`; a failure without a named remedy is a P4 defect even if the exit code is correct.
+- **Latency budgets as criteria.** `response_latency_p95` exists today for in-process scenarios; spawned surfaces gain recorded budgets in program criteria: time-to-banner (bot), time-to-first-answer (chat), serve boot-to-`/health`, CLI help latency. Budgets are set from first P3 measurements, then enforced — a budget invented before measurement is fiction, a budget never enforced is decoration.
+- **Cold-start is a first-class lane.** Empty-state legs (no `.models/`, no config file, no credentials, no GPU) are programs in their own right alongside the equipped legs; ambient state on the dev machine must never be load-bearing for a pass (cf. session-9 discovery hermeticity fix).
+
 ---
 
-## 2. Capability preservation — survive or grow (binding)
+## 2. Capability preservation" — survive or grow (binding)
 
 TODO16 §2 (C1–C64, N1–N11) remains binding. The table below is the **TODO17 delta**: every capability TODO17 touches, its surviving home, and how it grows.
 
@@ -174,12 +185,13 @@ Order = census findings, highest dead-surface first. Each batch independently co
 - [ ] **Spawned-test convergence**: `tests/cli/{bot-command,run-command,no-model-legs,repl-pipe,logic-command}` consume the same programs for matching surfaces; duplicated hand expectations deleted same-commit. Test count may drop; assertion strength may not.
 - [ ] **Evidence pipeline**: dogfood receipts (`docs/dogfood/<program>/receipt.json` via verdict promotion), journal-header generator (runId/digest/exit from verdict; human annotation separate field/section), reconciliation check (program↔journey↔spawned counts) wired into journey/observe tier.
 - **Exit**: bot program records→replays with identical digest ×2 consecutive; journey 117-equivalent legs green from programs; spawned cli tier green on programs; receipt + generated journal header produced for one program end-to-end (spawned proof).
+- **Minimal slice first**: the bot-chat + first-run programs and record/replay proof land *before* journey/spawned migration completes, so P3 set 1 can run early (protocol item 6). Migration debt is tracked as P2 remaining items, never as a reason to delay first use.
 
 ### P3 — Actual usage / dogfooding sessions (the point of TODO17)
 
 Bounded, journaled sessions — not soaks. Task list written before starting; outcomes recorded in §6 with bundle/receipt refs (§1.3 headers generated). No silent skips.
 
-- [ ] **Session set 1 — first-run journey as a stranger**: empty local state, both model legs (discovered `.models/` present / absent): install-from-source → `doctor check` → `fetch:model` guidance → `senars bot` chat → `senars logic` prove/convert → `senars serve http`. Verbatim outputs in journal; surprises enter the P2 funnel.
+- [ ] **Session set 1 — first-run journey as a stranger (help-only rule)**: empty local state, both model legs (discovered `.models/` present / absent): install-from-source → `doctor check` → `fetch:model` guidance → `senars bot` chat → `senars logic` prove/convert → `senars serve http`. The operator may use **only** `--help` text, README, and program-declared hints — any knowledge needed beyond those is logged as a usability defect (missing hint, wrong example, silent stall), not supplied from memory. Per-leg walls recorded (time-to-banner, time-to-first-answer, serve boot) as the first latency-budget measurements (§1.7). Verbatim outputs in journal; surprises enter the P2 funnel.
 - [ ] **Session set 2 — real work tasks**: multi-turn bot conversations (follow-ups, corrections, constitution-refusal probe), one `senars run` profile session, one hand-driven federation exchange, one `self-merge:first`. Record exercised-vs-skipped advertised capabilities and why.
 - [ ] **Session set 3 — adversarial**: malformed Narsese, oversized input, model loss mid-session, SIGINT/SIGTERM mid-reply, corrupted log segment replay. Loud-failure spawned assertions per leg.
 - [ ] **Funnel discipline**: every failure → bundle replay as failing spawned test → fix → program criterion added. Failures closed without the spawned test are reopened. Model-variance failures (small local models, cf. s12 Qwen nondeterminism) are recorded as such with the model named — not silently re-run until green.
@@ -191,6 +203,8 @@ Bounded, journaled sessions — not soaks. Task list written before starting; ou
 - [ ] **Advertised-surface audit**: every `commandManifest` entry + publishable export subpath either has an executed proof (program/journey/spawned, per its proof ref) or is de-advertised same-commit (registration + row removed, TODO16 R21 precedent). Table in §6: surface → proof → result.
 - [ ] **Sampled execution begins**: seeded rotating sample (one row per C/N class per session, seed recorded in §6) executed end-to-end; false rows fixed at generator source data.
 - [ ] **Docs copy-paste pass**: README Run/Bot/Doctor/first-run sections re-executed verbatim; per-package snippet execution confirmed green post-P1/P2 (`user:journey`/`examples:check`).
+- [ ] **Help-examples audit**: every `--help` example string across the manifest is executed by a journey/program leg or removed from help text (§1.7). Enumeration is mechanical (manifest walk); failures are P4 defects with the same funnel as dogfood failures.
+- [ ] **Error-legibility audit**: every failure path exercised in P3 sets asserts a named remedy in output (§1.7 standard) via spawned `output_contains` criteria — extending the `no-model-legs` pattern to serve/model/fetch/config failure paths found in P3. Bare-stack-trace and silent-stall findings are defects regardless of exit code.
 - **Exit**: audit table complete; zero advertised-but-unproven surfaces; sampled rows executed with results recorded; `pnpm user:journey` green.
 
 ### P5 — Capability expansion (only what dogfood evidence demands)
@@ -230,6 +244,7 @@ Mirrors TODO16 P10 runbook; **start only on owner direction** (deferred s14).
 5. Advertised-surface audit complete: every command/export has a resolving proof ref and sampled execution has begun; zero stub advertisements; `pnpm user:journey` green.
 6. Ratchets (§1.6) tightened to achieved reality or explicitly waived with reason; integrity receipt shows the new zeros.
 7. P5: every entered expansion landed-with-evidence or struck with journal evidence. P10: unchanged unless owner triggers P7 — recorded either way.
+8. **Usability acceptance**: P3 set 1 completed under the help-only rule with every extra-knowledge incident either fixed (hint/example/error legibility) or owner-annotated; latency budgets recorded from measurements and encoded as program criteria; zero exercised failures without a named remedy in output.
 
 ## 6. Risks, non-goals, open questions
 
@@ -245,3 +260,4 @@ Append per session: landed / evidence (command + exit + counts) / remaining. Jou
 
 - **Drafted v1** (TODO16 s15 HEAD `5523f784`): phases P0–P7; no code changed.
 - **Revised to v2 architecture** (same HEAD): added §1 perfected architecture (one scenario declaration, one recording substrate, one evidence pipeline, censuses-as-gates, capability proof refs, unified integrity receipt), §2 capability register (D1–D5), §3 unification register; phases refactored onto those mechanisms (P2 = declaration+substrate, P4 = proof refs + audit, P6 = ratchets in integrity). No code changed.
+- **Expanded to v3 usability focus** (same HEAD, post-commit v2 `c816da99`): added §1.7 usability architecture (task-first journeys, help-is-executed-documentation, error-legibility standard, latency budgets from measurement, cold-start lane), help-only first-run rule + timing in P3 set 1, help-examples + error-legibility audits in P4, usability acceptance as DoD item 8, and the use-before-perfection sequencing rule (protocol item 6, P2 minimal slice). No code changed.
