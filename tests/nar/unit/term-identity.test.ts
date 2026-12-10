@@ -8,6 +8,7 @@ import {
   termKey,
 } from '@senars/nar';
 import { foldNary } from '@senars/rules/impls/rule-builder';
+import { clearTerms } from '@senars/terms/impls/intern';
 import { describe, expect, it } from 'vitest';
 
 /**
@@ -73,6 +74,20 @@ describe('canonical term identity', () => {
     expect(
       map.get({ kind: 'sequence', args: [TermBuilder.atom('a'), TermBuilder.atom('b')] } as never)
     ).toBe('sequence');
+  });
+
+  // Neighboring suites clear the shared interner in beforeEach while this
+  // file's module-level terms stay referenced (isolate: false) — identity
+  // here is structural (termKey), never interner object identity (S5 probe
+  // for the verify:full in-lane failure; see flake registry).
+  it('survives a neighboring suite clearing the interner', () => {
+    clearTerms();
+
+    const set = new TermSet();
+    for (const [, term] of distinct) set.add(term);
+    expect(set.size).toBe(distinct.length);
+    expect(set.has(TermBuilder.atom('a'))).toBe(true);
+    expect(TermBuilder.conjunction(a)).toBe(a);
   });
 });
 

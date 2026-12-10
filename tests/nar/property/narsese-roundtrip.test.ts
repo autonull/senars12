@@ -22,31 +22,27 @@ const MAX_ARITY = 3;
 /** Kinds that take one argument whatever their declared arity. */
 const UNARY_KINDS = new Set<OperatorKey>(['negation', 'setExt', 'setInt']);
 
-/** Kinds that take any number of arguments, so any arity the generator picks. */
-const VARIADIC_KINDS = ['conjunction', 'disjunction', 'sequence', 'parallel', 'product'] as const;
-
 /**
- * A kind that takes exactly `arity` arguments, so a nested node can be placed.
- * The variadic kinds answer for every arity up to {@link MAX_ARITY} — a
- * conjunction of three premises is the shape the serialiser actually writes,
- * so it is the case that was missing.
+ * Every kind that can sit at a nested node of each arity, read off the
+ * operator table: a fixed-arity kind answers only for its declared arity,
+ * a variadic kind for every arity from 2 to {@link MAX_ARITY} (a one-member
+ * variadic folds to its member, so it cannot witness its own kind).
+ * The previous hand map was keyed by arity alone and kept only the last
+ * kind written per arity, so nested nodes were only ever products and
+ * intension sets while the comment claimed otherwise (TODO17 S5).
  */
-const KIND_BY_ARITY = new Map<number, OperatorKey>([
-  ...([...UNARY_KINDS] as OperatorKey[]).map((kind) => [1, kind] as const),
-  ...(
-    [
-      'inheritance',
-      'implication',
-      'similarity',
-      'operation',
-      'equivalence',
-      'predictive',
-      'retrospective',
-    ] as OperatorKey[]
-  ).map((kind) => [2, kind] as const),
-] as [number, OperatorKey][]);
-for (let arity = 2; arity <= MAX_ARITY; arity++)
-  for (const kind of VARIADIC_KINDS) KIND_BY_ARITY.set(arity, kind);
+const KINDS_BY_ARITY = ((): Map<number, OperatorKey[]> => {
+  const byArity = new Map<number, OperatorKey[]>();
+  const push = (arity: number, kind: OperatorKey): void => {
+    byArity.set(arity, [...(byArity.get(arity) ?? []), kind]);
+  };
+  for (const kind of Object.keys(OPERATORS) as OperatorKey[]) {
+    const op = OPERATORS[kind];
+    if (op.nary) for (let arity = 2; arity <= MAX_ARITY; arity++) push(arity, kind);
+    else push(op.arity, kind);
+  }
+  return byArity;
+})();
 
 /**
  * Atoms at the leaves and compounds above them, two levels deep.
@@ -68,8 +64,13 @@ const nestedAt = (depth: number): fc.Arbitrary<Term> =>
     ? atomArb
     : fc
         .integer({ min: 1, max: MAX_ARITY })
-        .chain((arity) => fc.array(nestedAt(depth - 1), { minLength: arity, maxLength: arity }))
-        .map((args) => TermBuilder.compound(KIND_BY_ARITY.get(args.length)!, args));
+        .chain((arity) =>
+          fc.tuple(
+            fc.constantFrom(...(KINDS_BY_ARITY.get(arity) ?? [])),
+            fc.array(nestedAt(depth - 1), { minLength: arity, maxLength: arity })
+          )
+        )
+        .map(([kind, args]) => TermBuilder.compound(kind, args));
 
 const nestedArb: fc.Arbitrary<Term> = nestedAt(MAX_DEPTH);
 
@@ -97,7 +98,12 @@ describe('Narsese round-trip (property)', () => {
         const serialized = serializeTerm(t);
         const reparsed = termParser.parse(serialized);
         expect(serializeTerm(reparsed)).toBe(serialized);
-        expect(reparsed.kind).toBe(kind);
+        // The builder canonicalises before serialisation (dedupe, fold,
+        // contradiction, double-negation), so the term reaching the writer
+        // may not wear the requested kind — conj(x,x) is x, and reads back
+        // as x. Round-trip must preserve the canonical term, not the
+        // pre-canonical request (TODO17 S5, seed-201 counterexample).
+        expect(reparsed.kind).toBe(t.kind);
       }),
       { numRuns: 50 }
     );
@@ -130,5 +136,18 @@ describe('Narsese round-trip (property)', () => {
       }),
       { numRuns: 100 }
     );
+  });
+
+  // Seed-201 counterexample, pinned: duplicate arguments dedupe under
+  // canonicalisation and the one-member conjunction folds to its member,
+  // so the canonical term is a setInt wearing no conjunction kind at all.
+  it('duplicate-arg conjunction canonicalises to its member and reads back', () => {
+    const member = TermBuilder.setInt(TermBuilder.atom('a'));
+    const t = TermBuilder.conjunction(member, member);
+    expect(t.kind).toBe('setInt');
+
+    const reparsed = termParser.parse(serializeTerm(t));
+    expect(serializeTerm(reparsed)).toBe(serializeTerm(t));
+    expect(reparsed.kind).toBe(t.kind);
   });
 });

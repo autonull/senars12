@@ -50,8 +50,8 @@ export const FLAKE_REGISTRY: readonly FlakeEntry[] = [
     name: 'reads back as itself',
     mechanism:
       'TODO17 S3 baseline verify: 1 in-lane tier:nar failure inside the unseeded fast-check round-trip property (line 95); standalone green ×26 and green in the tier:nar rerun — load/timeout vs rare counterexample undetermined (counterexample text not captured in run 1).',
-    disposition: 'monitor-only',
-    note: 'Monitor: next in-lane occurrence must capture the fast-check counterexample before disposition; 3-strike graduation to a fix task.',
+    disposition: 'fixed',
+    note: 'TODO17 S5: reproduced by seed sweep (conjunction/disjunction/parallel, seed 201: reparsed kind setInt). Mechanism: duplicate args dedupe under canonicalisation and the one-member variadic folds to its member, so the property demanded the pre-canonical kind. Fixed at the test: expectation is now the canonical term kind, a pinned duplicate-arg regression case added, and the nested generator’s arity map (which kept only the last kind per arity) now derives eligible kinds per arity from OPERATORS. Sweep evidence: 300 seeds × 50 runs per kind + 500 seeds × 200 general runs green.',
   },
   {
     file: 'tests/nar/unit/term-identity.test.ts',
@@ -59,7 +59,15 @@ export const FLAKE_REGISTRY: readonly FlakeEntry[] = [
     mechanism:
       'TODO17 verify:full run 1 in-lane FAIL; standalone green immediately after (×2). Hypothesis: term-interner singleton state shared across files in-lane (todo27 class) interacts with n-ary intersection interning; unreproduced standalone.',
     disposition: 'monitor-only',
-    note: 'Monitor: reproduce in-lane before fixing; 3-strike graduation to a fix task (P6).',
+    note: 'Monitor: reproduce in-lane before fixing; 3-strike graduation to a fix task (P6). TODO17 S5: interner-epoch mechanism confirmed in the sibling canonical-form case (next entry) — identity is termKey-structural, and this file’s own toBe sites are 1-arg folds that return the caller’s object (probe-verified). Combined run with every clearTerms() suite green (105/105) plus a regression test clearing the interner mid-file. Its original in-lane assertion was never captured; stays monitor-only.',
+  },
+  {
+    file: 'tests/nar/canonical-form.test.ts',
+    name: 'the construction path cannot produce the losing spelling',
+    mechanism:
+      'TODO17 S5 final verify rerun: tier:nar FAIL — expect(doubled.term).toBe(a) Object.is failure between visually identical atoms. Shared-worker lane (isolate: false): a neighboring suite’s clearTerms() (or FIFO interner eviction at 10k) starts a new interner epoch; shapes rebuilt in that epoch cache compounds wrapping fresh atoms, and this file’s module-level atom belongs to the old epoch — construction returns the cache’s object, never the caller’s.',
+    disposition: 'fixed',
+    note: 'TODO17 S5: reproduced deterministically (clear + epoch-2 shape build, then epoch-1 construction: toBe fails, termsEqual passes, on all three sites). Fixed at the assertions: termsEqual structural checks at the compound-dedupe and both createTask sites; audit found remaining module-term toBe sites are 1-arg folds (caller-object passthrough in compoundOf, probe-verified safe).',
   },
   {
     file: 'tests/nar/rl/parity/stress-boundary.test.ts',

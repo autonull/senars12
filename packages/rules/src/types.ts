@@ -89,7 +89,13 @@ export interface ModelRuleWorkSink {
 
 /** Engine port consumed by derivation strategies — keeps `strategies/` free of the processor implementation. */
 export interface RuleEngine {
-  processSync(p1: RuleInput, p2: RuleInput): RuleResult[];
+  /**
+   * Fire every sync rule over one premise pair. `deadlineMs` (epoch ms,
+   * absent = unbounded) is checked between rules inside the sweep, so a
+   * pair whose rules all derive nothing cannot overrun a cycle deadline
+   * by the whole sweep — one rule application stays atomic (TODO17 S5).
+   */
+  processSync(p1: RuleInput, p2: RuleInput, deadlineMs?: number): RuleResult[];
   /**
    * Stage model-backed rule work for the off-cycle pass. Synchronous by
    * construction: the cycle may not await a provider, and a strategy that could

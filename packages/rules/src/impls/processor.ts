@@ -305,10 +305,11 @@ export class RuleProcessor {
   private *applySyncRulesInternal(
     p1: RuleInput,
     p2: RuleInput,
-    deduplicate: boolean
+    deduplicate: boolean,
+    deadlineMs?: number
   ): Generator<RuleResult> {
     this.seenBuffer.clear();
-    for (const { term, ruleResult } of this.applySyncRules(p1, p2)) {
+    for (const { term, ruleResult } of this.applySyncRules(p1, p2, deadlineMs)) {
       if (deduplicate) {
         const existing = this.seenBuffer.get(term);
         if (!existing || ruleResult.priority > existing.priority) {
@@ -332,9 +333,9 @@ export class RuleProcessor {
     }
   }
 
-  processSync(p1: RuleInput, p2: RuleInput): RuleResult[] {
+  processSync(p1: RuleInput, p2: RuleInput, deadlineMs?: number): RuleResult[] {
     this.resultBuffer.length = 0;
-    for (const result of this.applySyncRulesInternal(p1, p2, true)) {
+    for (const result of this.applySyncRulesInternal(p1, p2, true, deadlineMs)) {
       this.resultBuffer.push(result);
     }
     this.#finishRecord();
@@ -358,7 +359,8 @@ export class RuleProcessor {
    */
   private *applySyncRules(
     p1: RuleInput,
-    p2: RuleInput
+    p2: RuleInput,
+    deadlineMs?: number
   ): Generator<{ term: Term; ruleResult: RuleResult }> {
     // The record names the first premise in its text form; the recorder is opt-in,
     // so the serialization is paid only when something will read it.
@@ -389,6 +391,10 @@ export class RuleProcessor {
     const inputs: [RuleInput, RuleInput] = [p1, p2];
 
     for (const rule of matched) {
+      // Between-rules deadline check (TODO17 S5, threaded from the cycle
+      // deadline through processSync): one rule application stays atomic,
+      // but a pair's sweep no longer runs past the deadline rule by rule.
+      if (deadlineMs !== undefined && Date.now() > deadlineMs) return;
       if (!rule.sync) continue;
       if (!this.budgets.charge('candidate-derivations')) return;
       if (this.isMetaRule(rule)) {

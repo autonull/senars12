@@ -127,8 +127,10 @@ describe('canonicalTerm', () => {
     expect(termKey(TermBuilder.product(a, TermBuilder.product(b, c)))).toBe(
       termKey(TermBuilder.product(a, b, c))
     );
-    // A variadic kind with one distinct member *is* that member.
-    expect(TermBuilder.compound('conjunction', [a, a, a])).toBe(a);
+    // A variadic kind with one distinct member *is* that member. Structural,
+    // not object identity: the interner cache may hand back an earlier
+    // epoch's object (shared-worker lane, FIFO eviction/clears by neighbors).
+    expect(termsEqual(TermBuilder.compound('conjunction', [a, a, a]), a)).toBe(true);
   });
 
   it('holds over the parsed corpus — every Narsese sentence is already canonical', () => {
@@ -201,11 +203,13 @@ describe('canonicalTask', () => {
       'belief',
       Truth.create(0.8, 0.9)
     );
-    expect(doubled.term).toBe(a);
+    // Structural identity (termsEqual): construction may return the interner
+    // cache's object from another epoch, whose atoms are not this module's.
+    expect(termsEqual(doubled.term, a)).toBe(true);
     expect(doubled.truth.f).toBeCloseTo(0.8, 6);
 
     const negated = createTask(TermBuilder.negation(a), 'belief', Truth.create(0.8, 0.9));
-    expect(negated.term).toBe(a);
+    expect(termsEqual(negated.term, a)).toBe(true);
     expect(negated.truth.f).toBeCloseTo(0.2, 6);
   });
 });

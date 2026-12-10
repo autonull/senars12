@@ -19,9 +19,10 @@ export class DefaultDerivation extends Strategy implements DerivationStrategy {
     ctx: DerivationContext
   ): AsyncGenerator<Task> {
     const p1 = toRuleInput(primary);
-    // The cycle deadline is checked between pairs and between yields: a
+    // The cycle deadline is checked between pairs and between yields, and
+    // threaded into each pair's rule sweep (checked between rules): a
     // concept whose pairs all derive nothing never reaches the cycle's own
-    // check, so without this the step bound was advisory (TODO17 S4).
+    // check, so without this the step bound was advisory (TODO17 S4/S5).
     const outOfTime = () => ctx.deadlineMs !== undefined && Date.now() > ctx.deadlineMs;
 
     if (secondaries.length > 0) {
@@ -29,7 +30,7 @@ export class DefaultDerivation extends Strategy implements DerivationStrategy {
         if (ctx.signal?.aborted || outOfTime()) return;
         const p2 = toRuleInput(secondary);
 
-        for (const result of processor.processSync(p1, p2)) {
+        for (const result of processor.processSync(p1, p2, ctx.deadlineMs)) {
           if (outOfTime()) return;
           yield createDerivedTask(result);
         }
