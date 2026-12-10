@@ -20,7 +20,6 @@ import './components/graph-toolbar';
 import './components/connection-banner';
 import './components/error-boundary';
 import './components/graph-viewport';
-import './components/input-hud';
 import './components/config-hud';
 import './components/telemetry-panel';
 import './components/contradiction-badge';
@@ -37,7 +36,6 @@ import './components/lens-designer';
 
 // Phase 5: Observability
 import './components/cognitive-metrics';
-import './components/bundle-viz';
 
 // Phase 4: Unified view system
 import './core/view-host';

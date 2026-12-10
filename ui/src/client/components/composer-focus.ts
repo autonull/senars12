@@ -1,6 +1,5 @@
 /**
- * Floating composer focus component (§P2.3).
- * Extracted from input-hud to enable agent-driven positioning.
+ * Floating composer focus component (§P2.3) — agent-driven positioning.
  * The composer is one universal input; a mode picks the schema.
  */
 

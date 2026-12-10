@@ -1,14 +1,20 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import '../../src/client/components/input-hud';
+import '../../src/client/components/composer-focus';
+
+type ComposerFocusEl = HTMLElement & {
+  updateComplete: Promise<unknown>;
+  open(): void;
+};
 
 const mount = async () => {
-  const el = document.createElement('input-hud');
+  const el = document.createElement('composer-focus') as ComposerFocusEl;
   document.body.appendChild(el);
+  el.open();
   await el.updateComplete;
   return el;
 };
 
-const type = async (el: HTMLElement, value: string) => {
+const type = async (el: ComposerFocusEl, value: string) => {
   const textarea = el.shadowRoot?.querySelector<HTMLTextAreaElement>('textarea');
   if (!textarea) throw new Error('missing textarea');
   textarea.value = value;
@@ -18,10 +24,9 @@ const type = async (el: HTMLElement, value: string) => {
 
 afterEach(() => {
   document.body.innerHTML = '';
-  document.documentElement.style.removeProperty('--composer-height');
 });
 
-describe('input hud decomposition preview', () => {
+describe('composer decomposition preview', () => {
   it('shows one chip per extracted segment', async () => {
     const el = await mount();
     await type(el, 'A. What is B?');
@@ -61,27 +66,5 @@ describe('composer modes', () => {
     await el.updateComplete;
     await type(el, 'Robins are birds.');
     expect(el.shadowRoot?.querySelector('.segment')?.getAttribute('data-kind')).toBe('question');
-  });
-});
-
-describe('composer height publication', () => {
-  it('publishes the composer height for floating chrome above it', async () => {
-    const original = globalThis.ResizeObserver;
-    class StubObserver {
-      constructor(private readonly callback: () => void) {}
-      observe() {
-        this.callback();
-      }
-      disconnect() {}
-      unobserve() {}
-    }
-    globalThis.ResizeObserver = StubObserver as unknown as typeof ResizeObserver;
-    try {
-      await mount();
-      await Promise.resolve();
-      expect(document.documentElement.style.getPropertyValue('--composer-height')).toMatch(/px$/);
-    } finally {
-      globalThis.ResizeObserver = original;
-    }
   });
 });

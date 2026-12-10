@@ -16,8 +16,15 @@ test.describe('Temporal Gate: timeline scrubber and revision history', () => {
     // Wait for new node to appear
     await expect.poll(() => testApi.getGraphNodeCount()).toBeGreaterThan(initialCount);
 
-    // The scrubber is an overlay, not a standing panel: summon it from the HUD
-    await page.locator('workspace-hud [data-action="timeline"]').click();
+    // The scrubber is an overlay, not a standing panel: summon it through the
+    // shell's overlay test seam (the deleted workspace-hud was its old door).
+    await page.evaluate(() => {
+      (
+        (window as Record<string, unknown>).__testApi as {
+          overlays?: { open?: (id: string) => void };
+        }
+      ).overlays?.open?.('timeline');
+    });
     const scrubber = page.locator('timeline-scrubber');
     await expect(scrubber).toBeVisible({ timeout: 3000 });
   });

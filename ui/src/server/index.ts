@@ -179,7 +179,7 @@ async function createDevClient(): Promise<
   }
 }
 
-/** Handle mermaid export request from bundle-viz component. */
+/** Handle mermaid export requests (`senars observe export --format mermaid`). */
 async function handleMermaidExport(req: IncomingMessage, res: ServerResponse): Promise<void> {
   try {
     const body = await readJson<{ scope?: string; external?: boolean; direction?: string }>(req);

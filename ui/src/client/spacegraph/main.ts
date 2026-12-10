@@ -9,7 +9,6 @@ import '../components/primitives/index';
 // Phase 1: Feature components (shared)
 import '../components/connection-banner';
 import '../components/error-boundary';
-import '../components/input-hud';
 import '../components/contradiction-badge';
 import '../components/telemetry-panel';
 

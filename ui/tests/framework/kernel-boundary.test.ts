@@ -21,7 +21,6 @@ const FORBIDDEN: readonly RegExp[] = [
   /renderer-defs/,
   /overlay-registry/,
   /surface-registry/,
-  /workspace-hud/,
 ];
 
 const IMPORT_RE = /(?:import|export)[^'"]*?from\s*['"]([^'"]+)['"]/g;
