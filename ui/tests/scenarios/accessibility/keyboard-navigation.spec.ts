@@ -16,7 +16,7 @@ test('keyboard navigation reaches the composer and controls are named @critical'
     );
   expect(unnamedControls).toHaveLength(0);
 
-  const textarea = page.locator('bottom-bar textarea');
+  const textarea = page.locator('senars-composer[placement="docked"] textarea');
   await textarea.focus();
   await expect(textarea).toBeFocused();
   await textarea.press('Escape');

@@ -37,8 +37,7 @@ import '../spacegraph/spacegraph-viewport';
 import './graph-toolbar';
 import './renderers/notebook';
 import './workspace-host';
-import './bottom-bar';
-import './composer-focus';
+import './composer';
 import './panel-dock';
 import './contradiction-badge';
 import './error-boundary';
@@ -263,18 +262,19 @@ ${
       </div>
 
       <div class="bottom-area">
-        <bottom-bar></bottom-bar>
+        <senars-composer placement="docked"></senars-composer>
       </div>
 
-      <!-- Floating composer: inert until composer:focus/open/prefill (agent-driven positioning). -->
-      <composer-focus></composer-focus>
+      <!-- Floating composer: opens on composer:open (agent-driven positioning);
+           composer:focus/prefill land on the docked instance above. -->
+      <senars-composer placement="floating"></senars-composer>
 
       <error-boundary></error-boundary>
     `;
   }
 
   private focusInput() {
-    const composer = this.shadowRoot?.querySelector('bottom-bar');
+    const composer = this.shadowRoot?.querySelector('senars-composer[placement="docked"]');
     (composer as { focusInput?: () => void })?.focusInput?.();
   }
 }

@@ -2,12 +2,12 @@
  * Zero-ref survivor wiring (TODO17 P6) — modules that had no importer are
  * now exercised: the design catalog registers/reads primitives, the client
  * registry barrels re-export the ui-contract homes by identity, and the
- * composer-focus element registers on import (lit side effect).
+ * senars-composer element registers on import (lit side effect).
  */
 import { CORE_ARRANGEMENTS, arrangementIds } from '@senars/ui-contract/framework';
 import { CORE_SHAPES } from '@senars/ui-contract/core';
 import { describe, expect, it } from 'vitest';
-import '../../src/client/components/composer-focus';
+import '../../src/client/components/composer';
 import * as ArrangementRegistry from '../../src/client/framework/arrangement-registry';
 import * as FocusKindRegistry from '../../src/client/framework/focus-kind-registry';
 import * as ShapeRegistry from '../../src/client/core/shape-registry';
@@ -58,13 +58,13 @@ describe('client registry barrels wire to ui-contract homes', () => {
   });
 });
 
-describe('composer-focus element', () => {
+describe('senars-composer element', () => {
   it('registers the custom element on import', () => {
-    expect(customElements.get('composer-focus')).toBeDefined();
+    expect(customElements.get('senars-composer')).toBeDefined();
   });
 
   it('mounts in jsdom', async () => {
-    const el = document.createElement('composer-focus') as HTMLElement & {
+    const el = document.createElement('senars-composer') as HTMLElement & {
       updateComplete: Promise<unknown>;
     };
     document.body.appendChild(el);

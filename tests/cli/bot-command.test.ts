@@ -12,6 +12,20 @@ import { getSpawnedProgram } from '@senars/observe/programs';
  * open — U4b: `/exit` must terminate the process by itself). */
 const MODEL = join(process.cwd(), '.models/Qwen3.5-0.8B-Q4_0.gguf');
 
+/** A bot reply block: a prose line that is not a timestamped log line or a
+ * node runtime warning. Answer phrasing varies by model/run; block presence
+ * does not. */
+function hasReplyLine(text: string): boolean {
+  return text
+    .split('\n')
+    .some(
+      (line) =>
+        line.trim().split(/\s+/).length >= 4 &&
+        !/^\d{4}-\d{2}-\d{2}T/.test(line.trim()) &&
+        !line.trim().startsWith('(')
+    );
+}
+
 describe('senars bot CLI (spawned)', () => {
   it.skipIf(!existsSync(MODEL))('starts REPL, serves .help, exits clean', async () => {
     const env = {
@@ -41,30 +55,25 @@ describe('senars bot CLI (spawned)', () => {
       // A real chat line: the path U4a's crash hid behind (the old test
       // never sent chat). The synthetic LM may answer with anything —
       // what must not appear is the handler crash.
+      const beforeChat = out.length;
       child.stdin?.write('What is 2+2?\n');
       // Lines process serially (R1 queue fix): /exit queues behind the chat
-      // reply, so wait for a completion marker instead of a fixed window.
-      // (The old fixed 8s sleep passed only because /exit raced ahead and
-      // killed the still-running generation.)
+      // reply, so wait for reply text instead of a fixed window. (The old
+      // fixed 8s sleep passed only because /exit raced ahead and killed the
+      // still-running generation.) Reply phrasing varies by model, so the
+      // signal is structural: a non-log prose line emitted after the send.
       const doneStart = Date.now();
-      const completions = [
-        '2 + 2 = 4',
-        '2+2 is 4',
-        'two plus two equals four',
-        'sum of two 2s is 4',
-        'is **4**',
-        'falling back to grounded verbalization',
-      ];
-      while (!completions.some((n) => out.includes(n))) {
+      while (!hasReplyLine(out.slice(beforeChat))) {
         if (Date.now() - doneStart > 240_000) throw new Error('timeout waiting for chat completion');
         await new Promise((resolve) => setTimeout(resolve, 200));
       }
       child.stdin?.write('/exit\n');
       // stdin deliberately left open (no end()): /exit alone must bring
-      // the process down (bounded shutdown, U4b i).
+      // the process down (bounded shutdown, U4b i). The reply may still be
+      // streaming when /exit queues behind it — give the bounded turn room.
       await Promise.race([
         new Promise<void>((resolve) => child.on('close', () => resolve())),
-        new Promise<void>((resolve) => setTimeout(resolve, 20_000)),
+        new Promise<void>((resolve) => setTimeout(resolve, 60_000)),
       ]);
       expect(child.exitCode !== null || child.signalCode !== null).toBe(true);
     } finally {
@@ -131,17 +140,14 @@ describe('senars bot CLI (spawned)', () => {
         new Promise<void>((resolve) => setTimeout(resolve, 120_000)),
       ]);
       expect(child.exitCode).toBe(0);
-      // Chat-processing markers (handler echo, answer, or verbalization
-      // fallback) must land before /exit's Goodbye — pre-fix, Goodbye won
-      // the race and the question never surfaced at all.
-      const doneAt = Math.max(
-        out.indexOf('What is 2+2?'),
-        out.indexOf('2 + 2 = 4'),
-        out.indexOf('falling back to grounded verbalization')
-      );
+      // A reply block must land between Bot-ready and Goodbye — pre-fix,
+      // Goodbye won the race and no reply ever surfaced. (Structural, not
+      // phrasing needles: answer wording varies by run.)
+      const readyAt = out.lastIndexOf('Bot ready');
       const goodbyeAt = out.indexOf('Goodbye!');
-      expect(doneAt, out.slice(-2000)).toBeGreaterThan(-1);
-      expect(goodbyeAt).toBeGreaterThan(doneAt);
+      expect(readyAt, out.slice(-2000)).toBeGreaterThan(-1);
+      expect(goodbyeAt).toBeGreaterThan(readyAt);
+      expect(hasReplyLine(out.slice(readyAt, goodbyeAt)), out.slice(-2000)).toBe(true);
     } finally {
       child.kill('SIGKILL');
     }

@@ -21,7 +21,7 @@ test('the operator can assert, ask, see why, and steer — on the real app @gold
     ).__testApi;
     api?.capabilities?.enable('reasoning');
   });
-  await expect(page.locator('bottom-bar .modes button[data-mode="believe"]')).toBeVisible();
+  await expect(page.locator('senars-composer[placement="docked"] .modes button[data-mode="believe"]')).toBeVisible();
 
   // ASSERT — submit Narsese over the control path; each becomes a node. The
   // terms are self-contained so the flow never depends on a prior scenario.
@@ -53,9 +53,9 @@ test('the operator can assert, ask, see why, and steer — on the real app @gold
   await expect(page.locator('s-explain')).toBeHidden();
 
   // STEER — control mode exposes the engine controls; a step advances the graph.
-  await page.locator('bottom-bar .control-mode-btn').click();
-  await expect(page.locator('bottom-bar .step-btn')).toBeVisible();
-  await page.locator('bottom-bar .step-btn').click();
+  await page.locator('senars-composer[placement="docked"] .control-mode-btn').click();
+  await expect(page.locator('senars-composer[placement="docked"] .step-btn')).toBeVisible();
+  await page.locator('senars-composer[placement="docked"] .step-btn').click();
   await expect.poll(() => testApi.getGraphNodeCount()).toBeGreaterThan(0);
 
   // RESOLVE — retract the asserted premise from the same surface (Flow C).

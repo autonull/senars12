@@ -66,6 +66,7 @@ export default mergeConfig(baseConfig, {
     emptyOutDir: true,
     rollupOptions: {
       input: {
+        index: resolve(__dirname, 'src/client/index.html'),
         main: resolve(__dirname, 'src/client/apps/ask/index.html'),
         hud: resolve(__dirname, 'src/client/apps/hud/index.html'),
         spacegraph: resolve(__dirname, 'src/client/spacegraph/index.html'),

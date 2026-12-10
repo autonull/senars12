@@ -1,5 +1,18 @@
+/**
+ * The one composer (TODO17 §9.2) — a mode picks the schema, a placement picks
+ * the chrome. `docked` is the always-visible bottom-bar instance (with the LM
+ * status row); `floating` is the agent-positioned overlay. Event routing
+ * gives each emit exactly one visible response: `composer:focus`/`prefill`
+ * land on the docked instance when one is mounted (the floating instance
+ * stays inert), `composer:open` opens the floating instance.
+ *
+ * Replaces the former `bottom-bar` + `composer-focus` copies, which
+ * triplicated mode/decomposition/suggestion logic over `core/composer-modes`.
+ */
+
 import { css, html } from 'lit';
-import { customElement, state } from 'lit/decorators.js';
+import { customElement, property, state } from 'lit/decorators.js';
+import { classMap } from 'lit/directives/class-map.js';
 import { estimateTokens } from '../../shared/index';
 import { BaseComponent } from '../core/base-component';
 import { dispatchCommand } from '../core/commands';
@@ -27,18 +40,21 @@ import {
   type InputSegment,
   narsBackend,
   providerLabel,
+  registerCommand,
   send,
 } from '../core/index';
 import { refreshLmStatus, switchLmProvider } from '../core/lm-transport';
 import './contradiction-badge';
 import './primitives/icon';
 
+export type ComposerPlacement = 'docked' | 'floating';
+
 const MAX_HISTORY = 50;
 const SLASH_COMMANDS = [
   { id: '/lens', label: '/lens belief|goal|contradiction — Switch cognitive lens' },
   { id: '/focus', label: '/focus <term> — Focus on a concept' },
   { id: '/config', label: '/config <key> <value> — Set a config value' },
-  { id: '/clear', label: '/clear — Clear chat history', action: () => location.reload() },
+  { id: '/clear', label: '/clear — Clear chat history' },
   { id: '/help', label: '/help — Show available commands' },
 ];
 
@@ -51,14 +67,25 @@ interface Suggestion {
 const inputHistory: string[] = [];
 let historyIndex = -1;
 
-@customElement('bottom-bar')
-export class BottomBar extends BaseComponent {
+@customElement('senars-composer')
+export class SenarsComposer extends BaseComponent {
   static override styles = css`
     :host {
       display: block;
+    }
+    :host([placement='docked']) {
       background: var(--colors-semantic-bg-panel-solid);
       border-top: 1px solid var(--colors-semantic-border-subtle);
       padding: var(--spacing-scale-2) var(--spacing-scale-3);
+    }
+    :host([placement='floating']) {
+      position: fixed;
+      z-index: var(--zIndex-layers-tooltip);
+      pointer-events: none;
+      transition: opacity 0.15s ease-out, transform 0.15s ease-out;
+    }
+    :host([hidden]) {
+      display: none;
     }
     .bar {
       display: flex; flex-direction: column; gap: var(--spacing-scale-2);
@@ -68,14 +95,69 @@ export class BottomBar extends BaseComponent {
       display: flex; align-items: flex-end; gap: var(--spacing-scale-2);
       flex-wrap: wrap;
     }
+    .composer {
+      pointer-events: auto;
+      background: var(--colors-semantic-bg-panel-solid);
+      border: 1px solid var(--colors-semantic-border-subtle);
+      border-radius: var(--borderRadius-component-panel);
+      box-shadow: var(--shadows-panel);
+      padding: var(--spacing-scale-2);
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-scale-2);
+      min-width: 320px;
+      max-width: 600px;
+      width: 100%;
+    }
+    .composer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--spacing-scale-2);
+    }
+    .composer-title {
+      font-family: var(--typography-fontFamilies-ui);
+      font-size: var(--typography-scale-sm);
+      font-weight: var(--typography-fontWeights-semibold);
+      color: var(--colors-semantic-text-primary);
+    }
+    .composer-close {
+      background: transparent;
+      border: none;
+      color: var(--colors-semantic-text-muted);
+      cursor: pointer;
+      padding: var(--spacing-scale-1);
+      border-radius: var(--borderRadius-component-button);
+      font-size: 1.2rem;
+      line-height: 1;
+      transition: var(--transitions-fast);
+    }
+    .composer-close:hover {
+      color: var(--colors-semantic-accent-primary);
+      background: var(--colors-semantic-bg-subtle);
+    }
+    .drag-handle {
+      cursor: grab;
+      padding: var(--spacing-scale-1);
+      color: var(--colors-semantic-text-muted);
+      font-size: 1rem;
+      user-select: none;
+    }
+    .drag-handle:active {
+      cursor: grabbing;
+    }
     .input-wrapper {
-      flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-scale-1);
+      display: flex; flex-direction: column; gap: var(--spacing-scale-1);
+      position: relative;
+    }
+    .composer-row .input-wrapper {
+      flex: 1; min-width: 0;
     }
     textarea {
       background: var(--colors-semantic-bg-base);
       border: 1px solid var(--colors-semantic-border-subtle);
       color: var(--colors-semantic-text-primary);
-      padding: var(--spacing-scale-2) var(--spacing-scale-3);
+      padding: var(--spacing-scale-3) var(--spacing-scale-4);
       font-family: var(--typography-fontFamilies-ui);
       font-size: var(--typography-scale-sm);
       line-height: 1.5;
@@ -84,7 +166,7 @@ export class BottomBar extends BaseComponent {
       outline: none;
       transition: var(--transitions-fast);
       min-height: 44px;
-      max-height: 120px;
+      max-height: 200px;
       overflow-y: auto;
       width: 100%;
       box-sizing: border-box;
@@ -95,7 +177,8 @@ export class BottomBar extends BaseComponent {
     }
     .composer-footer {
       display: flex; justify-content: space-between; align-items: center;
-      gap: var(--spacing-scale-2); flex-wrap: wrap;
+      gap: var(--spacing-scale-1); flex-wrap: wrap;
+      padding: 0 var(--spacing-scale-1);
     }
     .modes {
       display: flex; gap: var(--spacing-scale-1); flex-wrap: wrap;
@@ -168,11 +251,12 @@ export class BottomBar extends BaseComponent {
     .context-label {
       color: var(--colors-semantic-text-muted);
       text-transform: uppercase; letter-spacing: 0.06em;
-      font-size: var(--typography-scale-xxxs);
+      font-size: 0.55rem;
     }
     .context {
       display: inline-flex; align-items: center; gap: 4px;
-      padding: 0 var(--spacing-scale-2); border-radius: 999px;
+      padding: 0 var(--spacing-scale-2);
+      border-radius: 999px;
       border: 1px solid var(--colors-semantic-accent-primary);
       font-family: var(--typography-fontFamilies-data);
       font-size: var(--typography-scale-xs);
@@ -186,7 +270,6 @@ export class BottomBar extends BaseComponent {
       cursor: pointer; font-size: 0.85rem; line-height: 1; padding: 0;
     }
     .context-clear:hover { color: var(--colors-semantic-accent-primary); }
-
     .actions {
       display: flex; align-items: center; gap: var(--spacing-scale-2); flex-shrink: 0;
     }
@@ -214,7 +297,6 @@ export class BottomBar extends BaseComponent {
     }
     .send-btn:hover { background: var(--colors-semantic-accent-primary-dim); }
     .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
     .status-row {
       display: flex; align-items: center; justify-content: space-between;
       gap: var(--spacing-scale-3); flex-wrap: wrap;
@@ -316,6 +398,7 @@ export class BottomBar extends BaseComponent {
     }
     .contradiction-badge-host { flex-shrink: 0; }
   `;
+  @property({ reflect: true }) placement: ComposerPlacement = 'floating';
 
   @state() private composing = false;
   @state() private textareaValue = '';
@@ -325,38 +408,271 @@ export class BottomBar extends BaseComponent {
   @state() private showSuggestions = false;
   @state() private suggestionIndex = -1;
   @state() private suggestions: Suggestion[] = [];
+  @state() private isDragging = false;
+  @state() private position = { x: 0, y: 0 };
+  @state() private isOpen = false;
   @state() private webllmAvailable = false;
+
+  #unsubs: Array<() => void> = [];
+  #dragStart = { x: 0, y: 0 };
+  #positionStart = { x: 0, y: 0 };
+
+  private get docked(): boolean {
+    return this.placement === 'docked';
+  }
+
+  /** A docked sibling in the same tree owns focus/prefill (one visible response). */
+  private hasDockedInstance(): boolean {
+    const selector = 'senars-composer[placement="docked"]';
+    const root = this.getRootNode() as { querySelector?: (s: string) => unknown };
+    if (root.querySelector?.(selector)) return true;
+    return document.querySelector(selector) !== null;
+  }
 
   override connectedCallback() {
     super.connectedCallback();
     this.watch($streamingDelta);
     this.watch($graphNodes);
     this.watch($workspaceGraph);
-    this.watch($connectionState);
-    this.watch($controlMode);
-    this.watch($reasoningRunning);
-    this.watch($runTerminations);
-    this.watch($lmProvider);
-    this.watch($webllmAvailable);
+    if (this.docked) {
+      this.watch($connectionState);
+      this.watch($controlMode);
+      this.watch($reasoningRunning);
+      this.watch($runTerminations);
+      this.watch($lmProvider);
+      this.watch($webllmAvailable);
+      this.webllmAvailable = 'gpu' in navigator;
+      refreshLmStatus();
+    }
     this.watchWith($capabilities, (capabilities) => {
       if (!availableComposerModes(capabilities).some((m) => m.id === this.mode)) {
         this.mode = DEFAULT_COMPOSER_MODE;
       }
-      // The mode set is derived from the composition; a capability change must
-      // reveal the modes it unlocks (no hidden expressivity).
-      this.requestUpdate();
+      if (this.docked) this.requestUpdate();
     });
-    this.webllmAvailable = 'gpu' in navigator;
-    refreshLmStatus();
+    this.#unsubs = [
+      eventBus.on('composer:focus', this.onComposerFocus),
+      eventBus.on('composer:open', this.onComposerOpen),
+      eventBus.on('composer:mode', this.onComposerMode),
+      eventBus.on('composer:prefill', this.onComposerPrefill),
+      eventBus.on('overlay:close', ({ id }) => {
+        if (id === 'composer' && !this.docked) this.close();
+      }),
+    ];
   }
 
+  override disconnectedCallback() {
+    for (const unsubscribe of this.#unsubs) unsubscribe();
+    this.#unsubs = [];
+    window.removeEventListener('mousemove', this.#onDragMove);
+    window.removeEventListener('mouseup', this.#onDragEnd);
+    super.disconnectedCallback();
+  }
+
+  private applyRefsMode(refs?: string[], mode?: string) {
+    if (refs?.length) this.contextRefs = [...new Set(refs)];
+    if (mode && availableComposerModes($capabilities.get()).some((m) => m.id === mode)) {
+      this.mode = mode as ComposerMode;
+    }
+  }
+
+  private onComposerFocus = ({ refs, mode }: { refs?: string[]; mode?: string }) => {
+    if (!this.docked && this.hasDockedInstance()) return;
+    this.applyRefsMode(refs, mode);
+    if (this.docked) this.focusInput();
+    else this.open();
+  };
+
+  private onComposerOpen = ({
+    position,
+  }: {
+    position?: { x: number; y: number };
+    anchor?: string;
+  }) => {
+    if (this.docked) return;
+    if (position) this.position = position;
+    this.open();
+  };
+
+  private onComposerMode = ({ mode }: { mode: string }) => {
+    if (availableComposerModes($capabilities.get()).some((m) => m.id === mode)) {
+      this.mode = mode as ComposerMode;
+      this.decomposition = decomposeForMode(this.textareaValue, this.mode);
+    }
+  };
+
+  private onComposerPrefill = ({
+    content,
+    mode,
+    refs,
+  }: {
+    content: string;
+    mode?: string;
+    refs?: string[];
+  }) => {
+    if (!this.docked && this.hasDockedInstance()) return;
+    if (content) this.textareaValue = content;
+    this.applyRefsMode(refs, mode);
+    this.decomposition = decomposeForMode(this.textareaValue, this.mode);
+    if (this.docked) this.focusInput();
+    else this.open();
+  };
+
+  open(position?: { x: number; y: number }) {
+    if (this.docked) {
+      this.focusInput();
+      return;
+    }
+    if (position) this.position = position;
+    this.isOpen = true;
+    this.style.left = `${this.position.x}px`;
+    this.style.top = `${this.position.y}px`;
+    this.requestUpdate();
+    requestAnimationFrame(() => this.focusInput());
+  }
+
+  close() {
+    if (!this.docked) this.isOpen = false;
+    this.textareaValue = '';
+    this.contextRefs = [];
+    this.decomposition = [];
+    this.composing = false;
+    this.showSuggestions = false;
+    this.requestUpdate();
+  }
+
+  toggle(position?: { x: number; y: number }) {
+    if (!this.docked && this.isOpen) this.close();
+    else this.open(position);
+  }
+
+  focusInput = () => {
+    requestAnimationFrame(() => {
+      const ta = this.shadowRoot?.querySelector('textarea');
+      (ta as HTMLTextAreaElement | undefined)?.focus();
+    });
+  };
   override render() {
+    if (!this.docked && !this.isOpen) return html``;
+
     const streamingDelta = $streamingDelta.get();
     const tokens = estimateTokens(this.textareaValue);
     const hasContent = !!(streamingDelta || this.textareaValue.trim());
     const canHistoryUp = inputHistory.length > 0;
     const graph = $workspaceGraph.get();
     const contexts = this.contextRefs.map((id) => ({ id, block: graph.blocks.get(id) }));
+
+    const inputBlock = html`
+      <div class="input-wrapper">
+        ${
+          this.showSuggestions
+            ? html`
+          <div class="suggestions">
+            ${this.suggestions.map(
+              (s, i) => html`
+              <div class="suggestion ${classMap({ selected: i === this.suggestionIndex })}"
+                @mousedown=${() => this.applySuggestion(s)}
+                @mouseenter=${() => (this.suggestionIndex = i)}>
+                <span class="suggestion-type">${s.type}</span>
+                <span>${s.label}</span>
+              </div>`
+            )}
+          </div>`
+            : ''
+        }
+        ${
+          contexts.length
+            ? html`<div class="contexts">
+            <span class="context-label">↳ Context</span>
+            ${contexts.map(
+              ({ id, block }) => html`<span class="context">
+                <span class="context-title">${block?.title ?? block?.text ?? id}</span>
+                <button
+                  class="context-clear"
+                  title="Remove context"
+                  @click=${() => (this.contextRefs = this.contextRefs.filter((ref) => ref !== id))}
+                >×</button>
+              </span>`
+            )}
+          </div>`
+            : ''
+        }
+        <textarea
+          class="chat-input"
+          placeholder=${COMPOSER_MODE_CATALOG[this.mode]?.hint}
+          .value=${streamingDelta || this.textareaValue}
+          @keydown=${this.onKeyDown}
+          @focus=${() => (this.composing = true)}
+          @blur=${() => {
+            this.composing = false;
+            setTimeout(() => {
+              this.showSuggestions = false;
+            }, 200);
+          }}
+          @input=${this.onInput}
+        ></textarea>
+        ${
+          this.decomposition.length > 1 ||
+          (this.decomposition[0] !== undefined && this.decomposition[0].kind !== 'claim')
+            ? html`<div class="decomposition" aria-label="Extracted input structure">
+              ${this.decomposition.map(
+                (segment) => html`<span class="segment" data-kind=${segment.kind}>
+                  <span class="segment-kind">${segment.kind}</span>${segment.text}
+                </span>`
+              )}
+            </div>`
+            : ''
+        }
+        <div class="composer-footer">
+          <div class="modes" role="group" aria-label="Composer mode">
+            ${availableComposerModes($capabilities.get()).map(
+              (mode) => html`<button
+                data-mode=${mode.id}
+                aria-pressed=${this.mode === mode.id}
+                @click=${() => this.setMode(mode.id as ComposerMode)}
+              >${mode.label}</button>`
+            )}
+          </div>
+          <span class="token-count">~${tokens}/4096 tokens</span>
+        </div>
+      </div>
+    `;
+
+    const actions = html`
+      <div class="actions">
+        <button class="action-btn" @click=${() => {
+          if (canHistoryUp) {
+            historyIndex = Math.max(0, historyIndex - 1);
+            this.textareaValue = inputHistory[historyIndex] ?? '';
+          }
+        }} ?disabled=${!canHistoryUp} title="History">
+          <s-icon name="history" size="12"></s-icon>
+        </button>
+        <button class="send-btn" @click=${this.sendMessage} ?disabled=${!hasContent}>
+          <s-icon name="send" size="14"></s-icon>
+          <span style="margin-left:4px">Send</span>
+        </button>
+      </div>
+    `;
+
+    if (!this.docked) {
+      return html`
+        <div class="composer ${this.isDragging ? 'dragging' : ''}">
+          <div class="composer-header">
+            <div class="drag-handle" title="Drag to move" @mousedown=${this.#onDragStart}>
+              <s-icon name="more" size="14"></s-icon>
+            </div>
+            <span class="composer-title">Composer</span>
+            <button class="composer-close" @click=${this.close} aria-label="Close composer">
+              <s-icon name="closeX" size="14"></s-icon>
+            </button>
+          </div>
+          ${inputBlock}
+          ${actions}
+        </div>
+      `;
+    }
+
     const connectionState = $connectionState.get();
     const controlMode = $controlMode.get();
     const reasoningRunning = $reasoningRunning.get();
@@ -364,7 +680,6 @@ export class BottomBar extends BaseComponent {
     const provider = $lmProvider.get();
     const isWebLLM = provider.id === 'webllm';
     const showRunLocally = this.webllmAvailable && !$webllmActive.get() && !isWebLLM;
-
     const runLocallyBtn = showRunLocally
       ? html`
           <button
@@ -379,97 +694,9 @@ export class BottomBar extends BaseComponent {
     return html`
       <div class="bar">
         <div class="composer-row">
-          <div class="input-wrapper">
-            ${
-              this.showSuggestions
-                ? html`
-              <div class="suggestions">
-                ${this.suggestions.map(
-                  (s, i) => html`
-                  <div class="suggestion ${i === this.suggestionIndex ? 'selected' : ''}"
-                    @mousedown=${() => this.applySuggestion(s)}
-                    @mouseenter=${() => (this.suggestionIndex = i)}>
-                    <span class="suggestion-type">${s.type}</span>
-                    <span>${s.label}</span>
-                  </div>`
-                )}
-              </div>
-            `
-                : ''
-            }
-            ${
-              contexts.length
-                ? html`<div class="contexts">
-                <span class="context-label">↳ Context</span>
-                ${contexts.map(
-                  ({ id, block }) => html`<span class="context">
-                    <span class="context-title">${block?.title ?? block?.text ?? id}</span>
-                    <button
-                      class="context-clear"
-                      title="Remove context"
-                      @click=${() => (this.contextRefs = this.contextRefs.filter((ref) => ref !== id))}
-                    >×</button>
-                  </span>`
-                )}
-              </div>`
-                : ''
-            }
-            <textarea
-              class="chat-input"
-              placeholder=${COMPOSER_MODE_CATALOG[this.mode]?.hint}
-              .value=${streamingDelta || this.textareaValue}
-              @keydown=${this.onKeyDown}
-              @focus=${() => (this.composing = true)}
-              @blur=${() => {
-                this.composing = false;
-                setTimeout(() => {
-                  this.showSuggestions = false;
-                }, 200);
-              }}
-              @input=${this.onInput}
-            ></textarea>
-            ${
-              this.decomposition.length > 1 ||
-              (this.decomposition[0] !== undefined && this.decomposition[0].kind !== 'claim')
-                ? html`<div class="decomposition" aria-label="Extracted input structure">
-                  ${this.decomposition.map(
-                    (segment) => html`<span class="segment" data-kind=${segment.kind}>
-                      <span class="segment-kind">${segment.kind}</span>${segment.text}
-                    </span>`
-                  )}
-                </div>`
-                : ''
-            }
-            <div class="composer-footer">
-              <div class="modes" role="group" aria-label="Composer mode">
-                ${availableComposerModes($capabilities.get()).map(
-                  (mode) => html`<button
-                    data-mode=${mode.id}
-                    aria-pressed=${this.mode === mode.id}
-                    @click=${() => this.setMode(mode.id as ComposerMode)}
-                  >${mode.label}</button>`
-                )}
-              </div>
-              <span class="token-count">~${tokens}/4096 tokens</span>
-            </div>
-          </div>
-
-          <div class="actions">
-            <button class="action-btn" @click=${() => {
-              if (canHistoryUp) {
-                historyIndex = Math.max(0, historyIndex - 1);
-                this.textareaValue = inputHistory[historyIndex] ?? '';
-              }
-            }} ?disabled=${!canHistoryUp} title="History">
-              <s-icon name="history" size="12"></s-icon>
-            </button>
-            <button class="send-btn" @click=${this.sendMessage} ?disabled=${!hasContent}>
-              <s-icon name="send" size="14"></s-icon>
-              <span style="margin-left:4px">Send</span>
-            </button>
-          </div>
+          ${inputBlock}
+          ${actions}
         </div>
-
         <div class="status-row">
           <div class="status-cluster">
             <div class="status-item">
@@ -550,7 +777,6 @@ export class BottomBar extends BaseComponent {
             <contradiction-badge class="contradiction-badge-host"></contradiction-badge>
             <s-icon name="lens" size="14"></s-icon>
           </div>
-
           <div class="status-cluster">
             <button class="palette-btn" @click=${() => dispatchCommand('overlay.palette')} title="Command palette (⌘K)">
               <s-icon name="palette" size="14"></s-icon>
@@ -563,15 +789,42 @@ export class BottomBar extends BaseComponent {
       </div>
     `;
   }
+  #onDragStart = (e: MouseEvent) => {
+    const target = e.target as HTMLElement;
+    if (!target.closest('.drag-handle') && !target.closest('.composer-header')) return;
 
-  /** Focus the composer; the app-layout empty-state CTA reaches it through this. */
-  focusInput(): void {
-    this.shadowRoot?.querySelector<HTMLTextAreaElement>('textarea')?.focus();
-  }
+    e.preventDefault();
+    this.isDragging = true;
+    this.#dragStart = { x: e.clientX, y: e.clientY };
+    this.#positionStart = { ...this.position };
+    this.style.cursor = 'grabbing';
+    window.addEventListener('mousemove', this.#onDragMove);
+    window.addEventListener('mouseup', this.#onDragEnd);
+  };
+
+  #onDragMove = (e: MouseEvent) => {
+    if (!this.isDragging) return;
+    const dx = e.clientX - this.#dragStart.x;
+    const dy = e.clientY - this.#dragStart.y;
+    this.position = {
+      x: this.#positionStart.x + dx,
+      y: this.#positionStart.y + dy,
+    };
+    this.style.left = `${this.position.x}px`;
+    this.style.top = `${this.position.y}px`;
+  };
+
+  #onDragEnd = () => {
+    this.isDragging = false;
+    this.style.cursor = '';
+    window.removeEventListener('mousemove', this.#onDragMove);
+    window.removeEventListener('mouseup', this.#onDragEnd);
+  };
 
   private autoResize(ta: HTMLTextAreaElement) {
+    const max = this.docked ? 120 : 200;
     ta.style.height = '44px';
-    ta.style.height = `${Math.min(ta.scrollHeight, 120)}px`;
+    ta.style.height = `${Math.min(ta.scrollHeight, max)}px`;
   }
 
   private getSuggestions(text: string): Suggestion[] {
@@ -674,6 +927,7 @@ export class BottomBar extends BaseComponent {
     this.decomposition = [];
     this.composing = false;
     this.showSuggestions = false;
+    if (!this.docked) this.isOpen = false;
   }
 
   private onInput(e: Event) {
@@ -696,6 +950,7 @@ export class BottomBar extends BaseComponent {
       this.sendMessage();
       return;
     }
+
     if (e.key === 'Escape') {
       if (this.showSuggestions) {
         this.showSuggestions = false;
@@ -703,8 +958,10 @@ export class BottomBar extends BaseComponent {
         return;
       }
       ta.blur();
+      if (!this.docked) this.close();
       return;
     }
+
     if (this.showSuggestions) {
       if (e.key === 'ArrowDown') {
         e.preventDefault();
@@ -719,16 +976,78 @@ export class BottomBar extends BaseComponent {
       if (e.key === 'Tab' || e.key === 'Enter') {
         e.preventDefault();
         if (this.suggestionIndex >= 0 && this.suggestionIndex < this.suggestions.length) {
-          this.applySuggestion(this.suggestions[this.suggestionIndex]!);
+          const sug = this.suggestions[this.suggestionIndex];
+          if (sug) this.applySuggestion(sug);
         }
         return;
       }
+    }
+
+    if (e.key === 'ArrowUp' && !ta.value) {
+      e.preventDefault();
+      if (historyIndex > 0) {
+        historyIndex--;
+        this.textareaValue = inputHistory[historyIndex] ?? '';
+        requestAnimationFrame(() => this.autoResize(ta));
+      }
+      return;
+    }
+
+    if (e.key === 'ArrowDown' && !ta.value && historyIndex < inputHistory.length - 1) {
+      e.preventDefault();
+      historyIndex++;
+      this.textareaValue = inputHistory[historyIndex] ?? '';
+      requestAnimationFrame(() => this.autoResize(ta));
+      return;
     }
   }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'bottom-bar': BottomBar;
+    'senars-composer': SenarsComposer;
   }
 }
+
+registerCommand({
+  id: 'composer.focus',
+  title: 'Focus composer',
+  group: 'Compose',
+  keywords: 'input ask type message mode',
+  run: (args) =>
+    eventBus.emit('composer:focus', {
+      refs: args?.refs as string[] | undefined,
+      mode: args?.mode as string | undefined,
+    }),
+});
+
+registerCommand({
+  id: 'composer.open',
+  title: 'Open composer at position',
+  group: 'Compose',
+  keywords: 'composer open position',
+  run: (args) =>
+    eventBus.emit('composer:open', {
+      position: args?.position as { x: number; y: number } | undefined,
+      anchor: args?.anchor as string | undefined,
+    }),
+  parse: (args) => ({
+    position: args?.position as { x: number; y: number } | undefined,
+    anchor: args?.anchor as string | undefined,
+  }),
+});
+
+registerCommand({
+  id: 'composer.close',
+  title: 'Close composer',
+  group: 'Compose',
+  keywords: 'composer close dismiss',
+  run: () => {
+    const root = document.querySelector('app-layout')?.shadowRoot ?? document;
+    const composer = root.querySelector<SenarsComposer>('senars-composer[placement="floating"]');
+    composer?.close();
+  },
+});
+
+
+

@@ -5,7 +5,7 @@ test('full bot: page loads, WS connects, and graph viewport renders @smoke', asy
   page,
 }) => {
   await expect(page.locator('graph-viewport')).toBeVisible();
-  await expect(page.locator('bottom-bar')).toBeVisible();
+  await expect(page.locator('senars-composer[placement="docked"]')).toBeVisible();
 
   await expect(async () => {
     const state = await testApi.getConnectionState();

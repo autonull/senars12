@@ -36,14 +36,14 @@ export async function openPanels(page: Page, ids: string[]): Promise<void> {
 
 /** Type a message into the composer and send it. */
 export async function sendMessage(page: Page, text: string): Promise<void> {
-  const textarea = page.locator('bottom-bar textarea');
+  const textarea = page.locator('senars-composer[placement="docked"] textarea');
   await textarea.fill(text);
-  await page.locator('bottom-bar .send-btn').click();
+  await page.locator('senars-composer[placement="docked"] .send-btn').click();
 }
 
 /** Switch the composer's declared intent (the mode pill in the footer). */
 export async function setComposerMode(page: Page, mode: string): Promise<void> {
-  await page.locator(`bottom-bar .modes button[data-mode="${mode}"]`).click();
+  await page.locator(`senars-composer[placement="docked"] .modes button[data-mode="${mode}"]`).click();
 }
 
 /** Count of messages currently held in the chat store. */

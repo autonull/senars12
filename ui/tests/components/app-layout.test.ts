@@ -44,17 +44,28 @@ describe('app-layout inspector wiring (0.4)', () => {
     expect(overlays()?.isOpen('inspector')).toBe(true);
   });
 
-  it('mounts the floating composer, inert until composer:focus opens it (S6)', async () => {
+  it('routes composer:focus to the docked composer, floating stays inert (U2)', async () => {
     const el = await mount();
-    const composer = el.shadowRoot?.querySelector('composer-focus') as
+    const docked = el.shadowRoot?.querySelector('senars-composer[placement="docked"]') as
       | (HTMLElement & { updateComplete: Promise<unknown>; shadowRoot: ShadowRoot | null })
       | null;
-    expect(composer).not.toBeNull();
-    expect(composer?.shadowRoot?.querySelector('.composer')).toBeNull();
+    const floating = el.shadowRoot?.querySelector('senars-composer[placement="floating"]') as
+      | (HTMLElement & { updateComplete: Promise<unknown>; shadowRoot: ShadowRoot | null })
+      | null;
+    expect(docked).not.toBeNull();
+    expect(floating).not.toBeNull();
+    expect(floating?.shadowRoot?.querySelector('.composer')).toBeNull();
 
-    eventBus.emit('composer:focus', {});
-    await composer?.updateComplete;
-    expect(composer?.shadowRoot?.querySelector('.composer')).not.toBeNull();
+    eventBus.emit('composer:focus', { refs: ['block-1'] });
+    await docked?.updateComplete;
+    await floating?.updateComplete;
+    // One visible response: docked gains the context ref, floating stays closed.
+    expect(docked?.shadowRoot?.querySelector('.context-title')?.textContent).toContain('block-1');
+    expect(floating?.shadowRoot?.querySelector('.composer')).toBeNull();
+
+    eventBus.emit('composer:open', {});
+    await floating?.updateComplete;
+    expect(floating?.shadowRoot?.querySelector('.composer')).not.toBeNull();
   });
 
   it('pins and unpins the top overlay through the pin command (§4.5)', async () => {
