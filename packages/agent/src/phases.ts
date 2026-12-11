@@ -194,9 +194,16 @@ const narrateStreaming = async (ctx: MacroContext): Promise<void> => {
       // contains. Unentailed narration yields to the verbalization;
       // entailed narration (every content token in support) stands.
       const preferGrounded = state.derivations.length > 0 && !entailed;
+      // Opt-in support surfacing (same flag as the pass verdict line): the
+      // calibration corpus harvests this exact support string, so harvested
+      // entailment evaluation measures the live rule, not a transcript subset.
+      const supportLine =
+        opts?.surfaceEgressVerdict && support.trim()
+          ? `\n[support: ${support.replace(/[\r\n]+/g, ' ').slice(0, 1000)}]`
+          : '';
       if (!state.egress.grounded || preferGrounded) {
         const note = state.egress.grounded
-          ? '[narration not entailed by cycle derivations — preferring grounded verbalization]'
+          ? `[narration not entailed by cycle derivations — preferring grounded verbalization${verdict.score !== undefined ? ` (score ${verdict.score.toFixed(2)})` : ''}]`
           : `[egress gate rejected narration${verdict.score !== undefined ? ` (score ${verdict.score.toFixed(2)})` : ''} — falling back to grounded verbalization]`;
         if (!state.egress.grounded) {
           reportEgressRejection(host, stimulus.correlationId, verdict.score);
@@ -204,7 +211,17 @@ const narrateStreaming = async (ctx: MacroContext): Promise<void> => {
         state.narrativeText = verbalizeDerivations(state.derivations);
         stream.push({
           kind: 'text-delta',
-          text: `\n${note}\n${state.narrativeText}`,
+          text: `\n${note}${supportLine}\n${state.narrativeText}`,
+        } as ChatStreamEvent);
+      } else if (opts?.surfaceEgressVerdict) {
+        // Opt-in verdict surfacing (TODO20 calibration corpus harvest): a
+        // delivered turn names its gate score so battery transcripts carry
+        // labelled pass examples, not just rejection scores.
+        const score = verdict.score !== undefined ? verdict.score.toFixed(2) : 'n/a';
+        const how = entailed && !verdict.grounded ? 'entailed by support, delivered' : 'delivered';
+        stream.push({
+          kind: 'text-delta',
+          text: `\n[egress score ${score} — ${how}]${supportLine}\n`,
         } as ChatStreamEvent);
       }
     } else {
@@ -423,6 +440,7 @@ export async function* runCycleStream(
     signal?: AbortSignal;
     tier?: LMTask;
     pipeline?: readonly MacroPhase[];
+    surfaceEgressVerdict?: boolean;
   }
 ): AsyncGenerator<ChatStreamEvent, string> {
   host.setLastResponse('');

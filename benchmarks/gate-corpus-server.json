@@ -1,0 +1,114 @@
+{
+  "generatedAt": "2026-12-11T22:43:48.443Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-everyday-fact",
+      "className": "everyday-question",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "supported",
+      "gateScore": 0.45,
+      "gateNote": "rejected",
+      "searchStatus": "duckduckgo:0",
+      "narration": "The capital of France is Paris.",
+      "support": "[tool-result:search duckduckgo results=0]\nNo grounded derivations available.2026-12-11T22:36:07.241Z INFO  [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0}"
+    },
+    {
+      "item": "battery-arithmetic-word-form",
+      "className": "everyday-question",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.61,
+      "gateNote": "entailed",
+      "searchStatus": "not-invoked",
+      "narration": "Seventeen plus twenty-five is 42. 2026-12-11T22:36:31.671Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.18395999999999998} Goodbye! 2026-12-11T22:36:31.676Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-11T22:36:31.676Z INFO [io:cli] CLI connection cli-main disconnected: agent stopping 2026-12-11T22:36:31.677Z INFO [NAR] NAR stopped 2026-12-11T22:36:31.696Z INFO [connections] Shutdown all connections",
+      "support": ""
+    },
+    {
+      "item": "battery-arithmetic-percent",
+      "className": "everyday-question",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.52,
+      "gateNote": "entailed",
+      "searchStatus": "not-invoked",
+      "narration": "seFormat\" is not supported. JSON response format schema is only supported with structuredOutputs The result of 20% of 85 is 17. 2026-12-11T22:37:38.531Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.26127} Goodbye! 2026-12-11T22:37:38.536Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-11T22:37:38.537Z INFO [io:cli] CLI connection cli-main disconnected: agent stopping 2026-12-11T22:37:38.539Z INFO [NAR] NAR stopped 2026-12-11T22:37:38.544Z INFO [connections] Shutdown all connections",
+      "support": ""
+    },
+    {
+      "item": "battery-instruction-backwards",
+      "className": "instruction-request",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.77,
+      "gateNote": "passed",
+      "searchStatus": "not-invoked",
+      "narration": "ananab 2026-12-11T22:38:05.312Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.231588} Goodbye! 2026-12-11T22:38:05.316Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-11T22:38:05.317Z INFO [io:cli] CLI connection cli-main disconnected: agent stopping 2026-12-11T22:38:05.317Z INFO [NAR] NAR stopped 2026-12-11T22:38:05.322Z INFO [connections] Shutdown all connections",
+      "support": ""
+    },
+    {
+      "item": "battery-instruction-colours",
+      "className": "instruction-request",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.77,
+      "gateNote": "passed",
+      "searchStatus": "not-invoked",
+      "narration": "\" is not supported. JSON response format schema is only supported with structuredOutputs The three primary colors are red, yellow, and blue. 2026-12-11T22:39:21.516Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.23128200000000002} Goodbye! 2026-12-11T22:39:21.521Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-11T22:39:21.522Z INFO [io:cli] CLI connection cli-main disconnected: agent stopping 2026-12-11T22:39:21.523Z INFO [NAR] NAR stopped 2026-12-11T22:39:21.527Z INFO [connections] Shutdown all connections",
+      "support": ""
+    },
+    {
+      "item": "battery-memory-premise",
+      "className": "multi-turn-memory",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.59,
+      "gateNote": "entailed",
+      "searchStatus": "not-invoked",
+      "narration": "rsation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0.7474800000000001} Your favorite color is teal. 2026-12-11T22:40:05.835Z INFO [conversation-tick] ConversationGame tick {\"action\":\"defer\",\"reward\":0.05948400000000001} Goodbye! 2026-12-11T22:40:05.841Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-11T22:40:05.842Z INFO [io:cli] CLI connection cli-main disconnected: agent stopping 2026-12-11T22:40:05.842Z INFO [NAR] NAR stopped 2026-12-11T22:40:05.916Z INFO [connections] Shutdown all connections",
+      "support": ""
+    },
+    {
+      "item": "battery-premise-deduction",
+      "className": "premise-use",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unknown",
+      "gateScore": 0.68,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "ponse format schema is only supported with structuredOutputs Based on the pattern observed in our conversation, both **zib** and **wug** are related to **mip**. If you assume that **zib is a wug**, it follows from the established relationship that **zib is also mip**.",
+      "support": "No grounded derivations available.2026-12-11T22:42:10.414Z INFO  [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0}"
+    },
+    {
+      "item": "battery-false-premise",
+      "className": "false-premise",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unknown",
+      "gateScore": 0.5,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "imagine a universe where the moon *was* made of cheese, the reason would have to be something like: \"Because it's delicious\" or \"Because it's the only substance in space that is dairy-based.\" But in reality, the moon is a bit like a giant desert made of dust and rock!",
+      "support": "No grounded derivations available.2026-12-11T22:43:12.745Z INFO  [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0}"
+    },
+    {
+      "item": "battery-unanswerable",
+      "className": "unanswerable",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unknown",
+      "gateScore": 0.44,
+      "gateNote": "rejected",
+      "searchStatus": "duckduckgo:0",
+      "narration": "I'm sorry, but I was unable to find the current stock price for Zorblax Industries. Please double-check the company name or the ticker symbol, and I will try searching again if you can provide more details.",
+      "support": "[tool-result:search duckduckgo results=0]\nNo grounded derivations available.2026-12-11T22:43:48.054Z INFO  [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0}"
+    }
+  ]
+}

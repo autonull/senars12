@@ -329,6 +329,47 @@ describe('Agent cycle phases (extracted)', () => {
     expect(text).not.toContain('No grounded derivations available.');
   });
 
+  it('surfaceEgressVerdict streams the gate score on delivered narration', async () => {
+    const host = makeHost({
+      cortex: {
+        synthesizeStream: async function* () {
+          yield { kind: 'text-delta', text: 'anything at all here' };
+        },
+      } as never,
+      groundednessGate: vi.fn(async () => ({ grounded: true, score: 0.91 })) as never,
+    });
+    const streamed: string[] = [];
+    for await (const evt of runCycleStream(host, stimulus, { surfaceEgressVerdict: true })) {
+      if (evt.kind === 'text-delta' && evt.text) streamed.push(evt.text);
+    }
+    const text = streamed.join('');
+    expect(text).toContain('[egress score 0.91 — delivered]');
+    expect(text).not.toContain('egress gate rejected narration');
+  });
+
+  it('surfaceEgressVerdict marks entailment-override deliveries with their rejecting score', async () => {
+    const host = makeHost({
+      cortex: {
+        synthesizeStream: async function* () {
+          yield {
+            kind: 'tool-result',
+            toolName: 'search',
+            toolResult: 'Paris is the capital and most populous city of France',
+          };
+          yield { kind: 'text-delta', text: 'The capital of France is Paris.' };
+        },
+      } as never,
+      groundednessGate: vi.fn(async () => ({ grounded: false, score: 0.4 })) as never,
+    });
+    const streamed: string[] = [];
+    for await (const evt of runCycleStream(host, stimulus, { surfaceEgressVerdict: true })) {
+      if (evt.kind === 'text-delta' && evt.text) streamed.push(evt.text);
+    }
+    const text = streamed.join('');
+    expect(text).toContain('[egress score 0.40 — entailed by support, delivered]');
+    expect(text).toContain('[support: search: Paris is the capital and most populous city of France]');
+  });
+
   it('consolidate logs narrative to episodic memory and consolidates event log', async () => {
     const host = makeHost({
       cortex: { synthesize: vi.fn(async () => ({ text: 'a narrative' })) } as never,

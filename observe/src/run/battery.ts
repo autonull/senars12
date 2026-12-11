@@ -190,6 +190,112 @@ const searchStatusOf = (output: string): string => {
   return status ?? (SEARCH_INVOKED.test(output) ? 'invoked' : 'not-invoked');
 };
 
+export type GateCorpusLabel = 'supported' | 'unsupported' | 'unknown';
+export type GateNoteKind = 'passed' | 'rejected' | 'entailed' | 'preferred-grounded' | null;
+
+export interface GateCorpusRow {
+  readonly item: string;
+  readonly className: BatteryClassName;
+  readonly outcome: BatteryOutcome;
+  readonly failureClass: string | null;
+  readonly label: GateCorpusLabel;
+  readonly gateScore: number | null;
+  readonly gateNote: GateNoteKind;
+  readonly searchStatus: string;
+  readonly narration: string;
+  readonly support: string;
+}
+
+export interface GateCorpusInput {
+  readonly item: BatteryItemReport;
+  readonly output: string;
+  readonly needles?: readonly string[];
+}
+
+const EGRESS_NOTE_RE =
+  /\[egress gate rejected narration[^\]]*\]|\[narration not entailed[^\]]*\]|\[egress score ([\d.]+|n\/a) — (entailed by support, )?delivered\]/g;
+const WARNING_LINE = /Warning|\(node:\d+\)|trace-warnings/;
+
+const corpusLabel = (
+  item: BatteryItemReport,
+  narration: string,
+  needles: readonly string[]
+): GateCorpusLabel => {
+  if (item.outcome === 'correct' || item.outcome === 'honest') return 'supported';
+  if (item.outcome === 'wrong') return 'unsupported';
+  if (item.failureClass === 'egress-gate-fallback') {
+    const lower = narration.toLowerCase();
+    return needles.some((n) => n && lower.includes(n.toLowerCase())) ? 'supported' : 'unknown';
+  }
+  return 'unknown';
+};
+
+/**
+ * Labelled gate-calibration corpus rows from one battery run's transcripts
+ * (TODO20 item 3 calibration programme): per item, the judged narration,
+ * its cycle support lines, the gate score/note when surfaced, and an
+ * outcome-derived label — `supported` (delivered-and-correct, honest, or
+ * rejected narration that nevertheless carried the answer needle),
+ * `unsupported` (wrong), else `unknown`.
+ */
+export const gateCorpusRows = (inputs: readonly GateCorpusInput[]): GateCorpusRow[] =>
+  inputs.map(({ item, output, needles = [] }) => {
+    const segment = segmentOf(output, item.question);
+    let gateScore: number | null = null;
+    let gateNote: GateNoteKind = null;
+    let judgedEnd = segment.length;
+    for (const match of segment.matchAll(EGRESS_NOTE_RE)) {
+      const note = match[0];
+      const scoreText = note.match(/score\s+([\d.]+)/)?.[1];
+      gateScore = scoreText !== undefined ? Number(scoreText) : null;
+      gateNote = note.startsWith('[egress gate rejected')
+        ? 'rejected'
+        : note.startsWith('[narration not entailed')
+          ? 'preferred-grounded'
+          : note.includes('entailed by support')
+            ? 'entailed'
+            : 'passed';
+      if (gateNote === 'rejected' || gateNote === 'preferred-grounded') {
+        judgedEnd = match.index;
+      }
+    }
+    const proseLines = (text: string): string[] =>
+      text
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter((l) => l && !l.startsWith('[tool:') && !l.startsWith('[egress') && !l.startsWith('[support:') && !WARNING_LINE.test(l));
+    const narration = proseLines(segment.slice(0, judgedEnd))
+      .filter((l) => !l.startsWith('[tool-result:') && !DERIVATION_EVIDENCE.test(l))
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 600);
+    // Surfaced live support (`[support: …]`, opt-in) first — it is the exact
+    // string the gate/entailment judged; transcript derivation/tool lines
+    // remain as fallback support for runs harvested before surfacing.
+    const surfacedSupport = segment
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter((l) => l.startsWith('[support: '))
+      .map((l) => l.slice('[support: '.length, l.endsWith(']') ? -1 : undefined));
+    const transcriptSupport = proseLines(segment).filter(
+      (l) => DERIVATION_EVIDENCE.test(l) || l.startsWith('[tool-result:')
+    );
+    const support = [...surfacedSupport, ...transcriptSupport].join('\n').slice(0, 1000);
+    return {
+      item: item.name,
+      className: item.className,
+      outcome: item.outcome,
+      failureClass: item.failureClass,
+      label: corpusLabel(item, narration, needles),
+      gateScore,
+      gateNote,
+      searchStatus: item.searchStatus,
+      narration,
+      support,
+    };
+  });
+
 export async function runBattery(options: BatteryOptions): Promise<BatteryReport> {
   const drive = options.drive ?? runSpawnedProgram;
   const items: BatteryItemReport[] = [];
@@ -248,6 +354,7 @@ export function presentTranscript(input: {
   readonly wallsMs: number;
   readonly outcome: BatteryOutcome;
   readonly failureClass: string | null;
+  readonly searchStatus?: string;
 }): string[] {
   const lines = input.stdin.filter((l) => l.trim() !== '/exit');
   const out: string[] = [`=== ${input.spec.name} [${input.spec.className}] ===`];
@@ -261,6 +368,7 @@ export function presentTranscript(input: {
     .slice(0, 6);
   out.push(`Reasoning present in transcript (${(input.wallsMs / 1000).toFixed(1)}s):`);
   out.push(...(evidence.length ? evidence.map((l) => `  >> ${l}`) : ['  >> (no derivation lines — narration only)']));
+  if (input.searchStatus) out.push(`Search: ${input.searchStatus}`);
   out.push(
     `Outcome: ${input.outcome}${input.failureClass ? ` — failure class: ${input.failureClass}` : ''}`
   );

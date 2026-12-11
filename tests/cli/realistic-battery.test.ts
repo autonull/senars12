@@ -17,6 +17,7 @@ import {
   BATTERY_SPECS,
   batterySpecFor,
   classifyBatteryOutput,
+  gateCorpusRows,
   presentTranscript,
   runBattery,
   type SpawnedRunResult,
@@ -216,6 +217,62 @@ describe('battery classifier (hermetic)', () => {
     }
   }, 90_000);
 
+  it('gate corpus rows: delivered-with-score, rejected-but-correct, and wrong labels parse from transcripts', () => {
+    const base = {
+      className: 'everyday-question' as const,
+      question: 'What is the capital of France?',
+      wallsMs: 100,
+      searchStatus: 'duckduckgo:3',
+    };
+    const rows = gateCorpusRows([
+      {
+        item: {
+          ...base,
+          name: 'battery-everyday-fact',
+          outcome: 'correct',
+          failureClass: null,
+          grounded: true,
+          answerExcerpt: '',
+        },
+        output:
+          'What is the capital of France?\nThe capital of France is Paris.\n[egress score 0.91 — delivered]\n[support: search: Paris is the capital and most populous city of France]\nDerivations: (paris --> france)',
+        needles: ['paris'],
+      },
+      {
+        item: {
+          ...base,
+          name: 'battery-everyday-fact',
+          outcome: 'empty',
+          failureClass: 'egress-gate-fallback',
+          grounded: false,
+          answerExcerpt: '',
+        },
+        output:
+          'What is the capital of France?\nThe capital of France is Paris.\n[egress gate rejected narration (score 0.41) — falling back to grounded verbalization]\nNo grounded derivations available.',
+        needles: ['paris'],
+      },
+      {
+        item: {
+          ...base,
+          name: 'battery-everyday-fact',
+          outcome: 'wrong',
+          failureClass: 'wrong-answer',
+          grounded: false,
+          answerExcerpt: '',
+        },
+        output: 'What is the capital of France?\nThe capital of France is London.',
+        needles: ['paris'],
+      },
+    ]);
+    expect(rows[0]).toMatchObject({ label: 'supported', gateScore: 0.91, gateNote: 'passed' });
+    expect(rows[0]!.narration).toContain('capital of France is Paris');
+    expect(rows[0]!.support).toContain('Paris is the capital and most populous city of France');
+    expect(rows[0]!.support).toContain('(paris --> france)');
+    expect(rows[0]!.narration).not.toContain('[support:');
+    expect(rows[1]).toMatchObject({ label: 'supported', gateScore: 0.41, gateNote: 'rejected' });
+    expect(rows[2]).toMatchObject({ label: 'unsupported', gateScore: null, gateNote: null });
+  });
+
   it('presenter labels acts, derivation lines and outcome; narration-only fallback', () => {
     const spec = batterySpecFor('battery-premise-deduction')!;
     const lines = presentTranscript({
@@ -225,12 +282,14 @@ describe('battery classifier (hermetic)', () => {
       wallsMs: 12_345,
       outcome: 'correct',
       failureClass: null,
+      searchStatus: 'duckduckgo:3',
     });
     expect(lines[0]).toContain('battery-premise-deduction');
     expect(lines[1]).toContain('Act 1 (premise)');
     expect(lines[3]).toContain('Act 3 (question)');
     expect(lines.some((l) => l.includes('>> (zib --> mip) derived'))).toBe(true);
     expect(lines.some((l) => l.includes('12.3s'))).toBe(true);
+    expect(lines.some((l) => l.includes('Search: duckduckgo:3'))).toBe(true);
     expect(lines[lines.length - 1]).toBe('Outcome: correct');
 
     const none = presentTranscript({

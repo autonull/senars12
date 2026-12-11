@@ -78,7 +78,7 @@ export interface MacroCycleState {
 export interface MacroContext {
   readonly host: CycleHost;
   readonly stimulus: CognitiveStimulus;
-  readonly opts?: { signal?: AbortSignal; tier?: NarrationTier };
+  readonly opts?: { signal?: AbortSignal; tier?: NarrationTier; surfaceEgressVerdict?: boolean };
   /** Streamed narration events, drained by `runCycleStream` while phases dispatch. */
   readonly stream: PushQueue<ChatStreamEvent>;
   readonly state: MacroCycleState;
@@ -89,7 +89,7 @@ export type MacroPhase = Middleware<MacroContext>;
 export const createMacroContext = (
   host: CycleHost,
   stimulus: CognitiveStimulus,
-  opts?: { signal?: AbortSignal; tier?: NarrationTier }
+  opts?: { signal?: AbortSignal; tier?: NarrationTier; surfaceEgressVerdict?: boolean }
 ): MacroContext => ({
   host,
   stimulus,

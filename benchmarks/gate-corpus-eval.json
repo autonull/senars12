@@ -1,0 +1,43 @@
+{
+  "generatedAt": "2026-12-11T22:43:56.549Z",
+  "corpus": {
+    "files": [
+      "gate-corpus-server.json"
+    ],
+    "rows": 9,
+    "labelled": 6,
+    "byLabel": {
+      "supported": 6,
+      "unsupported": 0,
+      "unknown": 3
+    },
+    "entailment": {
+      "correct": 0,
+      "total": 6,
+      "accuracy": 0
+    },
+    "gateScoreThreshold": {
+      "correct": 2,
+      "total": 6,
+      "accuracy": 0.3333333333333333
+    }
+  },
+  "seed": {
+    "rows": 16,
+    "bareThreshold": {
+      "correct": 4,
+      "total": 16,
+      "accuracy": 0.25
+    },
+    "entailment": {
+      "correct": 10,
+      "total": 16,
+      "accuracy": 0.625
+    },
+    "supportInContextThreshold": {
+      "correct": 1,
+      "total": 4,
+      "accuracy": 0.25
+    }
+  }
+}

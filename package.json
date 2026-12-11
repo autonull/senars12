@@ -226,6 +226,7 @@
     "model:benchmark": "tsx --tsconfig tsconfig.root.json scripts/model-benchmark.ts",
     "standard:benchmark": "tsx --tsconfig tsconfig.root.json scripts/standard-benchmark.ts",
     "battery:realistic": "tsx --tsconfig tsconfig.root.json scripts/realistic-battery.ts",
+    "gate:corpus:eval": "tsx --tsconfig tsconfig.root.json scripts/gate-corpus-eval.ts",
     "consumer:matrix": "tsx --tsconfig tsconfig.root.json scripts/consumer-matrix.ts",
     "verify": "tsx --tsconfig tsconfig.root.json scripts/verify.ts",
     "verify:full": "tsx --tsconfig tsconfig.root.json scripts/verify.ts --full",

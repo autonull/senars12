@@ -2,6 +2,7 @@
  * Chat collection logic for the bot.
  */
 
+import { envBool } from '@senars/config/env';
 import type { LMTask } from '@senars/types/llm';
 import { makeId } from '@senars/util/id';
 import { createLogger } from '@senars/util/logger';
@@ -52,7 +53,11 @@ export async function collectChat(rt: BotRuntime, input: string, tier: LMTask): 
     // A silent hang is the worst failure shape — race each step and name the
     // remedy instead (error-legibility standard, §1.7).
     const TURN_STEP_TIMEOUT_MS = 180_000;
-    const stream = agent.chat(input, { signal: ctl.signal, tier } as never)[Symbol.asyncIterator]();
+    const stream = agent.chat(input, {
+      signal: ctl.signal,
+      tier,
+      surfaceEgressVerdict: envBool('SENARS_BOT_EGRESS_VERDICT'),
+    } as never)[Symbol.asyncIterator]();
     for (;;) {
       let timer: ReturnType<typeof setTimeout> | undefined;
       const step = await Promise.race([

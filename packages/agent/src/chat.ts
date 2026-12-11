@@ -11,4 +11,6 @@ import type { ChatOptions as BaseChatOptions, ChatStreamEvent } from '@senars/ty
 export type { ChatStreamEvent };
 export interface ChatOptions extends BaseChatOptions {
   readonly tier?: LMTask;
+  /** Stream an `[egress score …]` verdict line after delivered narration (corpus harvest/demos); off by default. */
+  readonly surfaceEgressVerdict?: boolean;
 }

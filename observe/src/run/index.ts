@@ -53,6 +53,7 @@ export {
   DEMO_BATTERY_ITEMS,
   batterySpecFor,
   classifyBatteryOutput,
+  gateCorpusRows,
   presentTranscript,
   runBattery,
   type BatteryClassification,
@@ -62,6 +63,10 @@ export {
   type BatteryOutcome,
   type BatteryReport,
   type BatterySpec,
+  type GateCorpusInput,
+  type GateCorpusLabel,
+  type GateCorpusRow,
+  type GateNoteKind,
 } from './battery.js';
 
 export interface ObserveRunOptions {

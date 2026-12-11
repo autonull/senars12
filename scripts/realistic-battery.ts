@@ -12,6 +12,11 @@
  *   pnpm battery:realistic --server http://127.0.0.1:18080 [--item <name>]
  *                                                   # shared llama-server: model
  *                                                   # loads once, not per item
+ *   pnpm battery:realistic --corpus                 # also harvest labelled
+ *                                                   # gate-corpus rows (item 3
+ *                                                   # calibration programme):
+ *                                                   # surfaces egress scores
+ *                                                   # in bot transcripts
  *
  * Report (benchmarks/realistic-battery-<label>.json) is evidence, not a
  * gate: pass floors stay with the bot suites. Demo mode prints the
@@ -25,6 +30,7 @@ import {
   BATTERY_PREFIX,
   DEMO_BATTERY_ITEMS,
   batterySpecFor,
+  gateCorpusRows,
   presentTranscript,
   runBattery,
   runSpawnedProgram,
@@ -46,9 +52,13 @@ if (!server && !existsSync(model)) {
 const demo = process.argv.includes('--demo');
 const label = server ? 'server' : (model.split('/').pop()?.replace(/\.gguf$/, '') ?? 'model');
 const out = arg('--out') ?? join(ROOT, `benchmarks/realistic-battery-${demo ? 'demo-' : ''}${label}.json`);
-const env = server
-  ? { LM_PROVIDER: 'llamacpp', LM_LLAMACPP_HOST: server }
-  : { LM_PROVIDER: 'llamacpp-embedded', LM_LLAMACPP_MODEL: model };
+const corpus = process.argv.includes('--corpus');
+const env = {
+  ...(server
+    ? { LM_PROVIDER: 'llamacpp', LM_LLAMACPP_HOST: server }
+    : { LM_PROVIDER: 'llamacpp-embedded', LM_LLAMACPP_MODEL: model }),
+  ...(corpus ? { SENARS_BOT_EGRESS_VERDICT: '1' } : {}),
+};
 const itemArg = arg('--item');
 
 const all = await listSpawnedPrograms();
@@ -75,6 +85,28 @@ const report = await runBattery({
 
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, `${JSON.stringify(report, null, 2)}\n`);
+
+if (corpus) {
+  const answersByName = new Map(
+    programs.map((p) => [
+      p.name,
+      (p.success_criteria.response_answers ?? []) as readonly string[],
+    ])
+  );
+  const rows = gateCorpusRows(
+    report.items.map((item) => ({
+      item,
+      output: outputs.get(item.name) ?? '',
+      needles: answersByName.get(item.name) ?? [],
+    }))
+  );
+  const corpusOut = join(ROOT, `benchmarks/gate-corpus-${label}.json`);
+  writeFileSync(
+    corpusOut,
+    `${JSON.stringify({ generatedAt: report.generatedAt, model: report.model, rows }, null, 2)}\n`
+  );
+  console.log(`realistic-battery: gate corpus (${rows.length} rows) -> ${corpusOut}`);
+}
 
 if (!demo) {
   for (const [className, row] of Object.entries(report.summary.byClass)) {
@@ -112,6 +144,7 @@ if (!demo) {
           wallsMs: item.wallsMs,
           outcome: item.outcome,
           failureClass: item.failureClass,
+          searchStatus: item.searchStatus,
         }).join('\n')
     );
     const started = Date.now();
