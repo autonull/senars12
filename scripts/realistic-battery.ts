@@ -9,6 +9,9 @@
  *                                                   # reasoning trace, full stack
  *                                                   # vs raw-LM black-box arm
  *   pnpm battery:realistic --model <gguf> [--out <report.json>]
+ *   pnpm battery:realistic --server http://127.0.0.1:18080 [--item <name>]
+ *                                                   # shared llama-server: model
+ *                                                   # loads once, not per item
  *
  * Report (benchmarks/realistic-battery-<label>.json) is evidence, not a
  * gate: pass floors stay with the bot suites. Demo mode prints the
@@ -34,18 +37,22 @@ const arg = (flag: string): string | undefined => {
   return at >= 0 ? process.argv[at + 1] : undefined;
 };
 
+const server = arg('--server');
 const model = arg('--model') ?? join(ROOT, '.models/gemma-4-E2B_q4_0-it.gguf');
-if (!existsSync(model)) {
-  console.error(`realistic-battery: model not found: ${model} (pass --model <gguf>)`);
+if (!server && !existsSync(model)) {
+  console.error(`realistic-battery: model not found: ${model} (pass --model <gguf> or --server <url>)`);
   process.exit(2);
 }
 const demo = process.argv.includes('--demo');
-const label = model.split('/').pop()?.replace(/\.gguf$/, '') ?? 'model';
+const label = server ? 'server' : (model.split('/').pop()?.replace(/\.gguf$/, '') ?? 'model');
 const out = arg('--out') ?? join(ROOT, `benchmarks/realistic-battery-${demo ? 'demo-' : ''}${label}.json`);
-const env = { LM_PROVIDER: 'llamacpp-embedded', LM_LLAMACPP_MODEL: model };
+const env = server
+  ? { LM_PROVIDER: 'llamacpp', LM_LLAMACPP_HOST: server }
+  : { LM_PROVIDER: 'llamacpp-embedded', LM_LLAMACPP_MODEL: model };
+const itemArg = arg('--item');
 
 const all = await listSpawnedPrograms();
-const wanted = demo ? new Set<string>(DEMO_BATTERY_ITEMS) : null;
+const wanted = demo ? new Set<string>(DEMO_BATTERY_ITEMS) : itemArg ? new Set([itemArg]) : null;
 const programs = all.filter((p) =>
   wanted ? wanted.has(p.name) : p.name.startsWith(BATTERY_PREFIX)
 );
@@ -57,7 +64,7 @@ if (!programs.length) {
 const outputs = new Map<string, string>();
 const report = await runBattery({
   programs,
-  modelLabel: model,
+  modelLabel: server ?? model,
   env,
   drive: async (program: SpawnedProgram, opts): Promise<SpawnedRunResult> => {
     const run = await runSpawnedProgram(program, opts);
@@ -84,8 +91,13 @@ if (!demo) {
 } else {
   // Item 4: same scenario through both arms. Full stack shows its stages;
   // the raw arm is a single opaque generation (standard-benchmark pattern).
-  process.env.LM_PROVIDER = 'llamacpp-embedded';
-  process.env.LM_LLAMACPP_MODEL = model;
+  if (server) {
+    process.env.LM_PROVIDER = 'llamacpp';
+    process.env.LM_LLAMACPP_HOST = server;
+  } else {
+    process.env.LM_PROVIDER = 'llamacpp-embedded';
+    process.env.LM_LLAMACPP_MODEL = model;
+  }
   const { createLMService } = await import('@senars/lm');
   const service = createLMService();
   for (const item of report.items) {
