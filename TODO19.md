@@ -1,7 +1,7 @@
 # TODO19.md — Remaining Work: Watches, One Named Layout Batch, Deferred Lanes
 
 **Source**: `TODO18.md` sessions 1–5 (S5 close HEAD `e10685d3`/`7cc58412`, 2026-12-10) + TODO17 tail via TODO18 §2
-**Status**: DRAFT (session 1) — no scheduled work. Enter items only via their §2 trigger; N3 runs only inside an owner-directed UI session. TODO18 remains the historical record; this file is the live register from S1 here.
+**Status**: ACTIVE (session 2 close) — no scheduled work. Enter items only via their §2 trigger; N3 runs only inside an owner-directed UI session; N9 is the one standalone small batch, N10–N12 piggyback (see §1.4). TODO18 remains the historical record; this file is the live register from S1 here.
 **Policy** (inherited, unchanged): **no legacy, no backwards compatibility, no shims, no grandfathering**. Breaking changes land directly; replaced implementations are deleted in the same phase. **Every capability survives or grows** — implementations are replaced/repurposed, never silently dropped. **Owner directions**: no publishing, no tarball lane (P7 stood down); **cloud leg deferred**; **basic-system robustness first, UI refinement in owner-directed sessions only** (S5 precedent: entered once on direction, exited with a bounded batch + probed residual).
 **Thesis**: TODO18 S3–S5 proved the trigger discipline end-to-end: R2 fired in Tier-0, was reproduced by probe, fixed at mechanism, and gated green; R3 was entered exactly once on owner direction and left with U2 landed and U1 probed to mechanism instead of speculatively churned. TODO19 collects what remains after that proof: two near-zero-cost watches (flakes, bot-chat wall), one actually-named next UI batch (workspace-layer layout, N3) with its mechanism already measured, one candidate tiering restructure carrying a concrete flaky-cell bucket as evidence (N4), one piggyback hardening extracted from the S5 zoom lesson (N5), and the unchanged trigger/deferred tails. Nothing here is scheduled; the fast lane remains the only default spend.
 
@@ -20,7 +20,7 @@
 5. Every fix: reproduction first (failing test or live probe), fix at mechanism, targeted tier green, fast lane exit 0 before commit.
 6. Update this plan same-session (progress log + §2 disposition), commit code and docs separately (TODO18 precedent).
 
-**Owner-gated, do not start without owner direction**: P7/P10 publish + Docker, tarball/`verify:full` lanes, soak >1h, cloud leg, UI refinement session (incl. N3 as its first batch), visual-suite tiering restructure (N4).
+**Owner-gated, do not start without owner direction**: P7/P10 publish + Docker, tarball/`verify:full` lanes, soak >1h, cloud leg, UI refinement session (incl. N3 as its first batch; N10/N11/N12 piggyback inside it or on next touch of their surface), visual-suite tiering restructure (N4).
 
 ---
 
@@ -67,6 +67,10 @@ Visual prerequisite (S5): the harness serves `ui/dist/client` — run `pnpm --di
 
 Census/probe first (evidence), fix second, targeted green third, Tier-0 fourth, commit fifth — separately for code and plan docs. Small batches, deletion-dominant where cleanup is the point. Residuals are recorded, not solved speculatively (TODO18 S3/S5 precedent).
 
+### 1.4 Usability intake efficiency (S2 collection rules)
+
+Usability work (N9–N12) enters only by one of three doors, cheapest first: **(a) piggyback** on a session already touching the surface (N10/N11/N12 — zero marginal session cost); **(b) standalone small batch** with Tier-1 evidence only (N9 — CLI surface, no model/session needed); **(c) inside an owner-directed UI session** (N3, carrying its piggybacks). No usability item gets its own session unless its probe shows blast radius spanning >1 surface. Every item carries a **kill criterion**: a probe showing intended design closes it with journal evidence and no code. Order standalone work by leverage ÷ cost (N9 first: first-run CLI surface). Baseline-refresh budget per batch: ≤10, or the §1.2 why-explanation (N3/N10 captures included).
+
 ---
 
 ## 2. Remaining-work register (the whole queue)
@@ -103,6 +107,29 @@ Wire contract is fixture-proven; no live leg will be run or built until the owne
 
 Browsers not installed in this env; chromium is the proven project. **Trigger**: a multi-browser rendering question actually arises. **Acceptance**: browsers installed, one full targeted pass per project, baselines under `baselines/{firefox,webkit}/`.
 
+### N9 — CLI surface pass: bot `.help` scanability + unknown-value errors (standalone small batch, first)
+
+Entry: any session (no owner/UI gate; Tier-1 evidence only). **Evidence**: S3 live bot transcript — `.help` packs each category into one ~200-char `|`-joined line (hard to scan; source strings in `packages/bin/src/commands/connection.ts:11` + siblings); bot banner itself is clear and `pnpm bot`/`pnpm senars bot` paths are current (README §Bot, `package.json:26`). Unknown-value errors: `serve/mcp.ts:142` (`Unknown transport: …`, no valid list) and `demo/tours.ts:243` (`Unknown tour: …`, no valid list) vs the existing good pattern `completion.ts:97` (names `bash|zsh|fish`). **Batch**: (1) one command per line within `.help` categories (keep needles: `.connect irc` substring must survive for `bot-command`); (2) list valid values in those two errors (registry-sourced lists, no duplicated strings); (3) verbatim smoke of the README Bot-section non-network commands, fixing `docs/readme/multi-transport-agent-the-bot.md` (+ `pnpm readme` regeneration) if any drift is found. **Acceptance**: `.help` transcript inspected (one-per-line), targeted spawned/unit assertion per error site, Tier-0 exit 0. **Kill**: if (3) finds zero drift, record and skip doc edits.
+
+### N10 — Lab graph-tile fit (piggyback N3 session; probe-first)
+
+**Evidence**: S5 actuals — `lab-graph-explain`/`lab-dashboard`/`studio-chat-graph` graph content strands in the left ~30% of its tile with the rest empty (fit/centering against the tile box is suspect; interacts with the §5 lab-Fit-inert item and the S5 trailing-resize settle). **Probe first**: in a lab preset, record graph-viewport client size vs tile area and cy fit bounds/pan after settle. **Fix at mechanism** only if reproduced (candidates: settleView fitting pre-resize bounds, pan offset under `fit` policy in tiles). **Acceptance**: probe numbers show content filling/centred in tile (≥80% width or symmetric margins), targeted lab captures (stable-only refresh per §1.2), Tier-0. **Kill**: probe shows the narrow tile is preset-intended proportion → strike with evidence, record intended ratios.
+
+### N11 — Keyboard discoverability: composer-focus key + shortcut hints (piggyback, XS)
+
+**Evidence**: `composer:focus` wiring is complete (emitters in graph/notebook/block-menu; docked instance mounted, TODO17 S6) but no keyboard entry exists — `app-layout.ts:106` global keys are ⌘K palette, `1–7` aspects, `a` ask-selection; aspect keys are documented nowhere user-visible (⌘K is, via `composer.ts:781` title). **Batch**: `/` (under the existing `isEditableTarget`/modal guards) emits `composer:focus`; list `⌘K`, `1–7`, `/` in one existing hint surface (display popover or palette footer — pick the one users already open). **Acceptance**: behavioral probe (press `/` → composer focused; type in input → `/` inserts normally; `2` still switches aspect), Tier-0.
+
+### N12 — Overview legibility floor decision (piggyback N3 probe, no separate batch)
+
+Probes measure overview min rendered nodes at 9–11px vs the 12px `colors.legibility.node-px` token, while the legibility spec asserts only ≥8px (§4 open question, §5). **At N3 entry**, decide with the overlap-probe data in hand: raise density-adjusted sizes (and the spec floor to the token) or accept the overview trade and tighten the spec's stated floor — either way recorded in the N3 batch evidence, no standalone work. **Acceptance**: decision + (if sizes change) legibility spec green in the same batch.
+
+### Explicitly not ticketed (census-closed, do not re-enter)
+
+- `TODO.llm.md` RLFP generative fine-tuning gap: capability expansion, excluded by §4 non-goal (no new cognitive capability absent dogfood evidence) — ideas doc stays an ideas doc until dogfood evidence names a task it binds.
+- `observe --help` metadata extraction: DONE TODO17 S4 (2405→1647ms, root class) with drift test.
+- `composer:focus` event wiring: DONE TODO17 S6; only the keyboard entry remains (N11).
+- `nar.run` stall deep fix: DONE TODO17 S4/S5; bounded turn is the backstop, watched via N2's class.
+
 ### Stood down (explicit owner reversal required)
 
 P7 publish runbook incl. TODO16 P10 + Docker (ADR 0009), tarball lane, complete `verify:full`, soak ladder >1h (excluded s11). Do not start without explicit reversal; each reversal names its own entry ticket here first.
@@ -134,3 +161,4 @@ P7 publish runbook incl. TODO16 P10 + Docker (ADR 0009), tarball lane, complete 
 ## 6. Progress log
 
 - **Session 1 (2026-12-10)** — draft only, no code change: remaining work collected from TODO18 §2/§5 at S5 close into N1–N8 (TODO18 R5/R2/U2 dispositions closed there and not re-entered; R3-U1 → N3 with S5 mechanism; R4 → N4 with S5 flaky-bucket evidence; new N5 from the S5 zoom lesson); effectiveness rules carry forward S5 additions (dist-rebuild prerequisite, chrome-truth assertions, stable-only baseline refresh). TODO18 is the historical record; this file is the live register.
+- **Session 2 (2026-12-10)** — usability collection, no code change: census of retained follow-ups + live surfaces added N9–N12 under §1.4 intake efficiency (piggyback → standalone-small → UI-session doors; kill criteria; ≤10-baseline budget). Evidence: bot `.help` packed-line transcript (S3 probe; `connection.ts:11`); unknown-value errors without valid lists (`serve/mcp.ts:142`, `demo/tours.ts:243` vs good pattern `completion.ts:97`, census 13 throw sites in `packages/bin/src`); lab graph-tile stranding in S5 actuals (probe-first N10); global keys `app-layout.ts:106` (⌘K/`1–7`/`a` documented nowhere — `/` composer-focus missing, N11); overview 9–11px vs 12px token (N12 decision folded into N3). Census-closed exclusions recorded in §2 (observe metadata DONE S4, composer:focus wiring DONE S6, nar.run deep fix DONE S4/S5; `TODO.llm.md` capability ideas excluded by §4 non-goal). Order: N9 standalone first when a free slot appears; N10–N12 only piggyback.
