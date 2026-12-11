@@ -1,5 +1,12 @@
 import type { Game, GameOutcome, Perception } from '../Game';
 import { GameBase, type GameConfig } from '../GameBase';
+import { isNarsese } from '@senars/util/text';
+
+/** Bounded computable-stimulus shape — parity with the MeTTa arithmetic extractor (N13-S3): one binary numeric op, date/range lookarounds excluded. */
+const COMPUTABLE_STIMULUS = /(?<![\d.\-])-?\d+(?:\.\d+)?\s*[+\-*/%]\s*-?\d+(?:\.\d+)?(?![\d.\-])/;
+
+/** Interrogative openers for prose questions lacking a `?` (e.g. `What is 2+2`). */
+const INTERROGATIVE_OPENER = /^(?:what|why|how|when|where|who|whom|whose|which)\b/i;
 
 /** Egress outcome of the exchange being scored (groundedness gate verdict). */
 export interface EgressSignal {
@@ -118,12 +125,24 @@ export class ConversationGame extends GameBase<ConversationState, ConversationAc
       .reverse()
       .find((m: { role: string }) => m.role === 'assistant');
 
+    // Utterance shape (N13 perception residual): the manifold/LM judges over
+    // these features, so same-length utterances of different kinds must not
+    // collide into one perception — lengths alone made an arithmetic
+    // question indistinguishable from a greeting.
+    const lastUserText = lastUserMsg?.content.trim() ?? '';
+    const lastUserIsNarsese = isNarsese(lastUserText);
     const features: Record<string, number> = {
       historyLength: this._state.history.length,
       hasPendingResponse: this._state.pendingResponse ? 1 : 0,
       openTasksCount: this._state.openTasks.length,
       lastUserLength: lastUserMsg?.content.length ?? 0,
       lastAssistantLength: lastAssistantMsg?.content.length ?? 0,
+      lastUserWords: lastUserText ? lastUserText.split(/\s+/).length : 0,
+      lastUserIsQuestion:
+        /(?:\?|？)$/.test(lastUserText) || INTERROGATIVE_OPENER.test(lastUserText) ? 1 : 0,
+      lastUserIsNarsese: lastUserIsNarsese ? 1 : 0,
+      lastUserIsGoal: lastUserIsNarsese && lastUserText.endsWith('!') ? 1 : 0,
+      lastUserIsComputable: COMPUTABLE_STIMULUS.test(lastUserText) ? 1 : 0,
     };
 
     return {

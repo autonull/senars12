@@ -289,6 +289,63 @@ describe('ConversationGame inside GameFocus (N13-S4 repair)', () => {
     expect(game.step('answer').reward).toBe(1.0);
   });
 
+  it('perception carries utterance-shape features, not lengths alone (N13 perception residual)', () => {
+    const shape = (text: string) => {
+      const game = new ConversationGame();
+      game.addUserMessage(text);
+      return game.observe().features!;
+    };
+    expect(shape('What is 2+2?')).toMatchObject({
+      lastUserWords: 3,
+      lastUserIsQuestion: 1,
+      lastUserIsComputable: 1,
+      lastUserIsNarsese: 0,
+      lastUserIsGoal: 0,
+    });
+    expect(shape('(robin --> bird).')).toMatchObject({
+      lastUserWords: 3,
+      lastUserIsNarsese: 1,
+      lastUserIsQuestion: 0,
+      lastUserIsGoal: 0,
+      lastUserIsComputable: 0,
+    });
+    expect(shape('(robin --> animal)?')).toMatchObject({
+      lastUserIsNarsese: 1,
+      lastUserIsQuestion: 1,
+      lastUserIsGoal: 0,
+    });
+    expect(shape('(robin --> animal)!')).toMatchObject({
+      lastUserIsNarsese: 1,
+      lastUserIsGoal: 1,
+      lastUserIsQuestion: 0,
+    });
+    expect(shape('The moon is made of cheese.')).toMatchObject({
+      lastUserWords: 6,
+      lastUserIsQuestion: 0,
+      lastUserIsComputable: 0,
+      lastUserIsNarsese: 0,
+      lastUserIsGoal: 0,
+    });
+    expect(new ConversationGame().observe().features).toMatchObject({
+      lastUserWords: 0,
+      lastUserIsQuestion: 0,
+      lastUserIsComputable: 0,
+      lastUserIsNarsese: 0,
+      lastUserIsGoal: 0,
+    });
+  });
+
+  it('same-length different-shape utterances are distinguishable perceptions', () => {
+    const computable = new ConversationGame();
+    computable.addUserMessage('What is 2+2?');
+    const greeting = new ConversationGame();
+    greeting.addUserMessage('Hello there!');
+    expect(computable.observe().features!.lastUserLength).toBe(
+      greeting.observe().features!.lastUserLength
+    );
+    expect(computable.observe().features).not.toEqual(greeting.observe().features);
+  });
+
   it('addAssistantMessage pairs the transcript for the next perception', () => {
     const game = new ConversationGame();
     game.addUserMessage('What is 2+2?');
