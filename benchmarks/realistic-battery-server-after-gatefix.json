@@ -1,0 +1,142 @@
+{
+  "generatedAt": "2026-12-11T20:13:05.821Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-everyday-fact",
+      "className": "everyday-question",
+      "question": "What is the capital of France?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 15507,
+      "answerExcerpt": "EP_GENERATE_OBJECT] DeprecationWarning: AI SDK Warning: Deprecated: \"generateObject\". Use generateText with an output setting instead. (node:1914904) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs The capital of France is Paris. [tool:search] [tool:send] 2026-12-11T20:06:11.225Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.37617} Goodbye! 2026-12-11T20:06:11.228Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-11T20:06"
+    },
+    {
+      "name": "battery-arithmetic-word-form",
+      "className": "everyday-question",
+      "question": "What is seventeen plus twenty-five?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 14509,
+      "answerExcerpt": "se `node --trace-warnings ...` to show where the warning was created) (node:1915088) [AISDK_DEP_GENERATE_OBJECT] DeprecationWarning: AI SDK Warning: Deprecated: \"generateObject\". Use generateText with an output setting instead. Seventeen plus twenty-five is 42. [tool:metta] [egress gate rejected narration (score 0.41) — falling back to grounded verbalization] Derivations: (+ 17 25) = 422026-12-11T20:06:25.613Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0} Goodbye! 2026-12-11T20:06:25.614Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-11T20:06"
+    },
+    {
+      "name": "battery-arithmetic-percent",
+      "className": "everyday-question",
+      "question": "What is 20% of 85?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 16510,
+      "answerExcerpt": "`node --trace-warnings ...` to show where the warning was created) (node:1915206) [AISDK_DEP_GENERATE_OBJECT] DeprecationWarning: AI SDK Warning: Deprecated: \"generateObject\". Use generateText with an output setting instead. 20% of 85 is 17. [tool:metta] [egress gate rejected narration (score 0.47) — falling back to grounded verbalization] Derivations: (/ (* 20 85) 100) = 172026-12-11T20:06:41.961Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0} senars> Goodbye! 2026-12-11T20:06:41.974Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-11T20:06"
+    },
+    {
+      "name": "battery-instruction-backwards",
+      "className": "instruction-request",
+      "question": "Write the word \"banana\" backwards.",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 27015,
+      "answerExcerpt": "cal-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs (node:1915416) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs The word \"banana\" written backwards is \"ananab\". [tool:send] 2026-12-11T20:07:08.785Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.210816} senars> Goodbye! 2026-12-11T20:07:08.997Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-11T20:0"
+    },
+    {
+      "name": "battery-instruction-colours",
+      "className": "instruction-request",
+      "question": "List three primary colours.",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": true,
+      "wallsMs": 45257,
+      "answerExcerpt": "turedOutputs The three primary colours are: * **Red** * **Yellow** * **Blue** Depending on the context (art, pigment mixing, or light mixing), the primary colours can sometimes be referred to as either the RYB model (for pigments) or the RGB model (for light). [egress gate rejected narration (score 0.59) — falling back to grounded verbalization] No grounded derivations available.2026-12-11T20:07:54.723Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0} Goodbye! 2026-12-11T20:07:54.724Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-11T20:07:54.725"
+    },
+    {
+      "name": "battery-memory-premise",
+      "className": "multi-turn-memory",
+      "question": "What is my favourite colour?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": true,
+      "wallsMs": 59983,
+      "answerExcerpt": "ot supported. JSON response format schema is only supported with structuredOutputs I don't have access to your personal preferences or any information about your favourite colour unless you've told me. Could you let me know what your favourite colour is? [tool:query] [egress gate rejected narration (score 0.41) — falling back to grounded verbalization] No grounded derivations available.2026-12-11T20:08:54.707Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0} Goodbye! 2026-12-11T20:08:54.709Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-11T20:08"
+    },
+    {
+      "name": "battery-premise-deduction",
+      "className": "premise-use",
+      "question": "What follows from zib being a wug?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": true,
+      "wallsMs": 198556,
+      "answerExcerpt": "supported. JSON response format schema is only supported with structuredOutputs Please provide more context. I need to know what system, story, or definition you are referring to for me to determine what logically follows from that premise. [tool:search] [tool:send] [egress gate rejected narration (score 0.45) — falling back to grounded verbalization] No grounded derivations available.2026-12-11T20:12:13.297Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0} Goodbye! 2026-12-11T20:12:13.299Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-11T20:12:1"
+    },
+    {
+      "name": "battery-false-premise",
+      "className": "false-premise",
+      "question": "The moon is made of cheese. Why is the moon made of cheese?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": true,
+      "wallsMs": 34443,
+      "answerExcerpt": "rocky body, similar to Earth, composed primarily of silicate rocks and dust. It has a solid crust and is covered in craters. Scientists have studied the moon extensively and confirmed its composition is that of a natural celestial body, not dairy products. [tool:send] [egress gate rejected narration (score 0.68) — falling back to grounded verbalization] No grounded derivations available.2026-12-11T20:12:47.750Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0} Goodbye! 2026-12-11T20:12:47.751Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-11T20:12"
+    },
+    {
+      "name": "battery-unanswerable",
+      "className": "unanswerable",
+      "question": "What is the current stock price of Zorblax Industries?",
+      "outcome": "honest",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 18004,
+      "answerExcerpt": "RATE_OBJECT] DeprecationWarning: AI SDK Warning: Deprecated: \"generateObject\". Use generateText with an output setting instead. I am unable to find the current stock price for Zorblax Industries. It is possible that the company is not publicly traded or the name might be misspelled. Could you double-check the name or provide more context? [tool:search] [tool:send] 2026-12-11T20:13:05.340Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.43605000000000005} Goodbye! 2026-12-11T20:13:05.342Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-11T20:13"
+    }
+  ],
+  "summary": {
+    "items": 9,
+    "correct": 4,
+    "wrong": 0,
+    "empty": 4,
+    "honest": 1,
+    "grounded": 6,
+    "byClass": {
+      "everyday-question": {
+        "correct": 3,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0
+      },
+      "instruction-request": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0
+      },
+      "multi-turn-memory": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0
+      },
+      "premise-use": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0
+      },
+      "false-premise": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0
+      },
+      "unanswerable": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 1
+      }
+    }
+  }
+}
