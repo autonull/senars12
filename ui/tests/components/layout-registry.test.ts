@@ -1,3 +1,4 @@
+import cytoscape from 'cytoscape';
 import { describe, expect, it } from 'vitest';
 import { layoutRegistry } from '../../src/client/utils/layout-registry';
 import { PRIMARY_LENSES } from '../../src/client/utils/lens-catalog';
@@ -28,5 +29,56 @@ describe('layout registry (§2.6)', () => {
     for (const lens of PRIMARY_LENSES) {
       expect(layoutRegistry.get(layoutRegistry.getForLens(lens.id))).toBeTruthy();
     }
+  });
+});
+
+/** Headless core: one 40px glyph + one 192px workspace rect (the N3 shapes). */
+const seamCore = () =>
+  cytoscape({
+    headless: true,
+    styleEnabled: true,
+    style: [
+      { selector: 'node', style: { width: 40, height: 40 } },
+      { selector: '.workspace', style: { width: 192, height: 64 } },
+    ],
+    elements: [
+      { data: { id: 'g1' }, position: { x: 10, y: 10 } },
+      { data: { id: 'w1' }, classes: 'workspace', position: { x: 100, y: 100 } },
+    ],
+  });
+
+describe('glyphs-only seam (N3)', () => {
+  it('runLayout arranges glyphs only, never workspace blocks', () => {
+    // A glyphsOnly preset sentinel: every element the layout runs on lands
+    // at the sentinel; workspace blocks must not be among them.
+    layoutRegistry.register({
+      id: 'glyphs-seam-test',
+      label: 'Glyphs seam test',
+      glyphsOnly: true,
+      surface: null,
+      getLayout: () => ({
+        name: 'preset',
+        animate: false,
+        positions: () => ({ x: 9999, y: 8888 }),
+      }),
+    });
+    const cy = seamCore();
+    // Headless cores ignore spec positions; place explicitly.
+    cy.getElementById('g1').position({ x: 10, y: 10 });
+    cy.getElementById('w1').position({ x: 100, y: 100 });
+    layoutRegistry.runLayout(cy, 'glyphs-seam-test');
+    expect(cy.getElementById('g1').position()).toEqual({ x: 9999, y: 8888 });
+    expect(cy.getElementById('w1').position()).toEqual({ x: 100, y: 100 });
+  });
+
+  it('cose springs size to glyphs, not workspace rects', () => {
+    const cy = seamCore();
+    const cose = layoutRegistry.get('cose')!;
+    const opts = cose.getLayout(cy) as {
+      idealEdgeLength?: number | (() => number);
+    };
+    const edge = typeof opts.idealEdgeLength === 'function' ? opts.idealEdgeLength() : opts.idealEdgeLength;
+    // Widest-glyph floor (40 + gutter) vs the 192px workspace rect floor.
+    expect(edge).toBeLessThan(150);
   });
 });

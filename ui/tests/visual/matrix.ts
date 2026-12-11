@@ -745,12 +745,19 @@ const seedGoals: VisualCell['prepare'] = async ({ page }) => {
  * Studio render the same surfaces the ask shell does, composed by name — so a
  * cell here proves a *composition*, not one surface.
  */
-const labPreset = (id: string, title: string, explain: string, preset: string): VisualCell => ({
+const labPreset = (
+  id: string,
+  title: string,
+  explain: string,
+  preset: string,
+  mask?: string[]
+): VisualCell => ({
   id,
   group: 'Lab',
   title,
   explain,
   hash: `apps/lab/?v=${preset}`,
+  ...(mask ? { mask } : {}),
 });
 
 /** A Studio composition, addressed by `?preset=<id>` on `/apps/studio/`. */
@@ -1400,13 +1407,20 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     'lab-graph-chat-timeline',
     'Graph · chat · timeline',
     'The full loop: see the state, speak to it, replay the reasoning that produced it.',
-    'graph-chat-timeline'
+    'graph-chat-timeline',
+    // Graph tile masked (S18): capture intermittently returns a stale legacy
+    // frame for this tile while model/canvas are deterministic (probed);
+    // graph truth is asserted by legibility + graph-belief-derivation.
+    ['graph-surface']
   ),
   labPreset(
     'lab-lens-desk',
     'Lens desk',
     'Design a projection and watch it applied to the live graph.',
-    'lens-desk'
+    'lens-desk',
+    // Graph tile masked (S18): same stale-frame capture artifact as
+    // lab-graph-chat-timeline (flipped once post-refresh, probed).
+    ['graph-surface']
   ),
   labPreset(
     'lab-study',

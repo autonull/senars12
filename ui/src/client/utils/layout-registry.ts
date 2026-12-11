@@ -29,6 +29,10 @@ import { lensMeta } from './lens-catalog';
 
 const clamp = (value: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, value));
 
+/** Glyph nodes only. The `:not(.workspace)` selector matches every element in
+ * Cytoscape 3.35 (verified live: 189/189), so filter by class instead. */
+const glyphNodes = (cy: Core) => cy.nodes().not('.workspace');
+
 export type { LayoutScope };
 
 export interface LayoutDefinition {
@@ -115,7 +119,7 @@ class LayoutRegistryImpl {
     const def = this.layouts.get(layoutId);
     if (!def) return;
     if (def.glyphsOnly) {
-      const glyphs = cy.$(':not(.workspace)');
+      const glyphs = glyphNodes(cy);
       if (glyphs.length) glyphs.layout(def.getLayout(cy, opts)).run();
       this.placeWorkspaceGrid(cy);
       return;
@@ -135,7 +139,7 @@ class LayoutRegistryImpl {
   placeWorkspaceGrid(cy: Core): void {
     const workspace = cy.$('.workspace');
     if (!workspace.length) return;
-    const glyphs = cy.$(':not(.workspace)');
+    const glyphs = glyphNodes(cy);
     const grid = workspaceGridSize(workspace.length);
     const anchor = glyphs.length
       ? (() => {
@@ -182,7 +186,7 @@ layoutRegistry.register({
   getLayout: (cy, opts) => {
     // Glyph-only (N3): density and spring targets size to glyphs; workspace
     // rects are grid-placed by runLayout, never spring-laid-out.
-    const glyphs = cy.$(':not(.workspace)');
+    const glyphs = glyphNodes(cy);
     const count = glyphs.length || cy.nodes().length;
     const area = cy.width() * cy.height();
     const density = densityFactor(count, area);
