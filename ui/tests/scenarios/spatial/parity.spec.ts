@@ -24,17 +24,19 @@ test.describe('Spatial Gate: 2D/3D parity', () => {
       expect(state).toBe('connected');
     }).toPass({ timeout: 10000 });
 
-    // Toggle to 3D
-    const toolbar = page.locator('graph-toolbar');
-    await toolbar.getByRole('button', { name: '3D' }).click({ force: true });
+    // Toggle to 3D (URL hash seam; toolbar 3D button removed, modeless paradigm)
+    await page.evaluate(() => {
+      location.hash = 'renderer=graph-3d';
+    });
 
     await expect(page.locator('spacegraph-viewport')).toBeVisible({ timeout: 5000 });
   });
 
   test('node count available via spacegraph test API @critical', async ({ page, testApi }) => {
-    // Ensure we're in 2D mode first
-    const toolbar = page.locator('graph-toolbar');
-    await toolbar.getByRole('button', { name: '3D' }).click({ force: true });
+    // Switch to 3D (URL hash seam; toolbar 3D button removed, modeless paradigm)
+    await page.evaluate(() => {
+      location.hash = 'renderer=graph-3d';
+    });
 
     // Wait for spacegraph API to be registered
     await testApi.waitForComponentApi('spacegraph');

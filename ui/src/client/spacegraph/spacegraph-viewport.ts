@@ -145,6 +145,14 @@ export class SpaceGraphViewport extends BaseComponent {
       getNodeCount: () => this.sg?.nodeCount ?? 0,
       getEdgeCount: () => this.sg?.edgeCount ?? 0,
       getNodeData: (id: string) => this.sg?.getNode(id)?.data ?? null,
+      // Rendered truth is the three.js object position: layout-internal
+      // node.position drifts for pinned cards while they render on-grid.
+      getNodePosition: (id: string) => {
+        const node = this.sg?.getNode(id) as unknown as
+          | { position?: unknown; object?: { position?: unknown } }
+          | undefined;
+        return node?.object?.position ?? node?.position ?? null;
+      },
       getEdgeData: (source: string, target: string) =>
         $graphEdges.get().get(`${source}->${target}`) ?? null,
       getAllNodeIds: () => [...(this.sg?.graph.nodes.keys() ?? [])],
@@ -252,6 +260,11 @@ export class SpaceGraphViewport extends BaseComponent {
         this.sg?.focusNode(nodeId, 100, 0.4);
       }
     });
+
+    // Replay current stores into the fresh surface: sync is store-change
+    // driven, so a renderer switch after data already landed would otherwise
+    // leave SG empty until the next mutation (probe: 178 blocks, 0 SG nodes).
+    this.syncGraph();
 
     // Viewport sync from SpaceGraph camera
     this.sg.events.on('camera:change', this.onCameraChange);
