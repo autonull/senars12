@@ -1,0 +1,70 @@
+{
+  "model": ".models/Qwen3.5-0.8B-Q4_0.gguf",
+  "limit": 50,
+  "suites": {
+    "gsm8k": {
+      "limit": 50,
+      "passes": 17,
+      "wallsMs": 297491,
+      "failures": [
+        {
+          "index": 3,
+          "expected": "540",
+          "got": "The problem asks for the total distance James runs in a specific time period (a "
+        },
+        {
+          "index": 4,
+          "expected": "20",
+          "got": "The problem asks for the total amount of feed needed in a final meal, but it doe"
+        },
+        {
+          "index": 5,
+          "expected": "64",
+          "got": "The problem asks for the cost of buying 16 glasses where one glass is $5, but ev"
+        },
+        {
+          "index": 6,
+          "expected": "260",
+          "got": "The problem asks us to find the sum of the number of sheep in three cities based"
+        },
+        {
+          "index": 7,
+          "expected": "160",
+          "got": "The problem asks for the time it takes to download a file. Let $T$ be the total "
+        }
+      ]
+    },
+    "arc": {
+      "limit": 50,
+      "passes": 37,
+      "wallsMs": 86444,
+      "failures": [
+        {
+          "index": 15,
+          "expected": "B",
+          "got": "The Grand Canyon was formed primarily through geological processes involving the"
+        },
+        {
+          "index": 17,
+          "expected": "D",
+          "got": "The best explanation for the appearance of sugar crystals is that some of the wa"
+        },
+        {
+          "index": 19,
+          "expected": "D",
+          "got": "The question asks about what happens when an igneous intrusion comes into contac"
+        },
+        {
+          "index": 23,
+          "expected": "C",
+          "got": "The question asks what is increasing as the stuntman falls toward an airbag whil"
+        },
+        {
+          "index": 28,
+          "expected": "A",
+          "got": "The light bulb generates heat energy through electrical resistance to produce vi"
+        }
+      ]
+    }
+  }
+}

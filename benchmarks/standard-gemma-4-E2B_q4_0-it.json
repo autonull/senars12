@@ -1,0 +1,70 @@
+{
+  "model": ".models/gemma-4-E2B_q4_0-it.gguf",
+  "limit": 50,
+  "suites": {
+    "gsm8k": {
+      "limit": 50,
+      "passes": 42,
+      "wallsMs": 205896,
+      "failures": [
+        {
+          "index": 5,
+          "expected": "64",
+          "got": "To solve this problem, we need to calculate the cost of the first glass and then"
+        },
+        {
+          "index": 8,
+          "expected": "45",
+          "got": "Here is the step-by-step solution: **Step 1: Calculate the distance covered in "
+        },
+        {
+          "index": 11,
+          "expected": "694",
+          "got": "Step 1: Calculate the cost of the donuts. Cost = Number of dozens × Price per do"
+        },
+        {
+          "index": 12,
+          "expected": "13",
+          "got": "Here is the step-by-step solution: **Step 1: Calculate the annual revenue.** Ca"
+        },
+        {
+          "index": 15,
+          "expected": "125",
+          "got": "Here is the step-by-step solution: **Step 1: Calculate the potential value of j"
+        }
+      ]
+    },
+    "arc": {
+      "limit": 50,
+      "passes": 44,
+      "wallsMs": 97828,
+      "failures": [
+        {
+          "index": 10,
+          "expected": "B",
+          "got": "The development of leaves causes changes on the forest floor primarily because i"
+        },
+        {
+          "index": 28,
+          "expected": "A",
+          "got": "Answer: C"
+        },
+        {
+          "index": 34,
+          "expected": "C",
+          "got": "Briefly explain, then finish with a line: Answer: A"
+        },
+        {
+          "index": 39,
+          "expected": "B",
+          "got": "To determine the correct answer, we need to understand what factors influence th"
+        },
+        {
+          "index": 43,
+          "expected": "C",
+          "got": "This scenario presents a geological paradox because ocean shells are organisms t"
+        }
+      ]
+    }
+  }
+}

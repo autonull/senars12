@@ -1,0 +1,61 @@
+{
+  "generatedAt": "2026-12-11T18:18:47.413Z",
+  "model": ".models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "model-benchmark-arithmetic",
+      "repeats": 2,
+      "passes": 2,
+      "passRate": 1,
+      "wallsMs": [
+        43519,
+        21009
+      ],
+      "criteriaResults": [
+        {
+          "clean_exit": true,
+          "output_contains": true,
+          "output_not_contains": true,
+          "response_answers": true
+        },
+        {
+          "clean_exit": true,
+          "output_contains": true,
+          "output_not_contains": true,
+          "response_answers": true
+        }
+      ]
+    },
+    {
+      "name": "model-benchmark-taxonomy",
+      "repeats": 2,
+      "passes": 2,
+      "passRate": 1,
+      "wallsMs": [
+        92036,
+        70024
+      ],
+      "criteriaResults": [
+        {
+          "clean_exit": true,
+          "output_contains": true,
+          "output_not_contains": true,
+          "response_answers": true
+        },
+        {
+          "clean_exit": true,
+          "output_contains": true,
+          "output_not_contains": true,
+          "response_answers": true
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "items": 2,
+    "repeats": 2,
+    "totalRuns": 4,
+    "totalPasses": 4,
+    "passRate": 1
+  }
+}
