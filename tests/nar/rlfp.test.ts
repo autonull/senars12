@@ -1,7 +1,11 @@
+import { promises as fs } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import {
   PolicyOptimizer,
   PreferenceCollector,
   RewardModel,
+  RLFPLearner,
   type TrajectoryStep,
 } from '@senars/rlfp';
 import { describe, expect, it } from 'vitest';
@@ -265,5 +269,107 @@ describe('PreferenceCollector - Implicit Detection', () => {
 
     collector.setImplicitWeight(-0.5);
     expect(collector.getImplicitWeight()).toBe(0);
+  });
+});
+
+describe('RLFPLearner training-data export (G1 golden)', () => {
+  const readRows = async (dir: string): Promise<Array<Record<string, unknown>>> => {
+    const rows: Array<Record<string, unknown>> = [];
+    const walk = async (d: string): Promise<void> => {
+      for (const name of await fs.readdir(d)) {
+        const p = join(d, name);
+        if ((await fs.stat(p)).isDirectory()) await walk(p);
+        else if (name.endsWith('.jsonl')) {
+          for (const line of (await fs.readFile(p, 'utf-8')).split('\n')) {
+            if (line.trim()) rows.push(JSON.parse(line) as Record<string, unknown>);
+          }
+        }
+      }
+    };
+    await walk(dir);
+    return rows;
+  };
+
+  const step = (type: string, data: unknown): TrajectoryStep => ({
+    timestamp: Date.now(),
+    type,
+    data,
+  });
+
+  it('exports chosen/rejected text, tool calls, and provenance from canned trajectories', async () => {
+    const dir = await fs.mkdtemp(join(tmpdir(), 'rlfp-g1-'));
+    const learner = new RLFPLearner({ trainingDataPath: dir });
+    const result = learner.updateModel({
+      trajectoryA: [
+        step('llm_prompt', { messages: 'What is 2+2?' }),
+        step('tool_call', { name: 'calc', args: { op: 'add' }, content: '4' }),
+        step('lm_response', { content: 'The answer is 4.' }),
+      ],
+      trajectoryB: [
+        step('llm_prompt', { messages: 'What is 2+2?' }),
+        step('lm_response', { content: 'The answer is 5.' }),
+      ],
+      preference: 'A',
+      timestamp: 123,
+      files: { A: 'a.json', B: 'b.json' },
+    });
+
+    expect(result).toMatchObject({ success: true, count: 1, excluded: 0 });
+    const rows = await readRows(dir);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      chosen: expect.stringContaining('The answer is 4.'),
+      rejected: 'The answer is 5.',
+      provenance: { preference: 'A', files: { A: 'a.json', B: 'b.json' }, recordedAt: 123 },
+    });
+    expect(rows[0]!.chosen as string).toContain('<tool_call>calc(');
+  });
+
+  it('string addPreference path exports the paired texts, not empty trajectories', async () => {
+    const dir = await fs.mkdtemp(join(tmpdir(), 'rlfp-g1-'));
+    const learner = new RLFPLearner({ trainingDataPath: dir });
+    learner.addPreference('good answer', 'bad answer');
+
+    const result = learner.updateModel(learner.preferences);
+    expect(result).toMatchObject({ success: true, count: 1 });
+    const rows = await readRows(dir);
+    expect(rows[0]).toMatchObject({ chosen: 'good answer', rejected: 'bad answer' });
+  });
+
+  it('never appends an entry with an empty chosen or rejected completion', async () => {
+    const dir = await fs.mkdtemp(join(tmpdir(), 'rlfp-g1-'));
+    const learner = new RLFPLearner({ trainingDataPath: dir });
+    const result = learner.updateModel({
+      trajectoryA: [step('llm_prompt', { messages: 'q?' })],
+      trajectoryB: [step('lm_response', { content: 'only this one' })],
+      preference: 'A',
+      timestamp: 1,
+      files: { A: '', B: '' },
+    });
+
+    expect(result).toMatchObject({ success: true, count: 0 });
+    expect(await readRows(dir)).toEqual([]);
+  });
+
+  it('excludes frozen eval-split prompts from the training export (leakage check)', async () => {
+    const dir = await fs.mkdtemp(join(tmpdir(), 'rlfp-g1-'));
+    const evalKey = JSON.stringify({ messages: 'eval question?' });
+    const learner = new RLFPLearner({
+      trainingDataPath: dir,
+      evalPromptKeys: new Set([evalKey]),
+    });
+    const pref = (messages: string) => ({
+      trajectoryA: [step('llm_prompt', { messages }), step('lm_response', { content: 'yes' })],
+      trajectoryB: [step('llm_prompt', { messages }), step('lm_response', { content: 'no' })],
+      preference: 'A' as const,
+      timestamp: 1,
+      files: { A: '', B: '' },
+    });
+
+    const result = learner.updateModel([pref('eval question?'), pref('train question?')]);
+    expect(result).toMatchObject({ success: true, count: 1, excluded: 1 });
+    const rows = await readRows(dir);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.prompt).toEqual({ messages: 'train question?' });
   });
 });

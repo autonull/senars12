@@ -3,7 +3,7 @@ import { PolicyOptimizer } from './PolicyOptimizer';
 import { PreferenceCollector } from './PreferenceCollector';
 import { ReasoningTrajectoryLogger, type TrajectoryStep } from './ReasoningTrajectoryLogger';
 import { RewardModel } from './RewardModel';
-import type { TaskOutcome, TaskRewardMetrics } from './RLFPLearner';
+import type { TaskOutcome, TaskRewardMetrics, TrainingEntry, TrainingProvenance } from './RLFPLearner';
 import { RLFPLearner } from './RLFPLearner';
 import {
   type CycleGrades,
@@ -17,6 +17,8 @@ export type {
   CycleTrajectory,
   TaskOutcome,
   TaskRewardMetrics,
+  TrainingEntry,
+  TrainingProvenance,
   TrajectoryPair,
   TrajectoryStep,
   TunableKnob,

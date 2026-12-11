@@ -30,6 +30,13 @@ export interface TaskOutcome {
   metrics: Record<string, number>; // passRate, latency, coverage, derivationDepth, selfModelAccuracy
 }
 
+/** Where an exported training pair came from — provenance travels with the row (G1). */
+export interface TrainingProvenance {
+  preference: 'A' | 'B';
+  files: { A: string; B: string };
+  recordedAt: number;
+}
+
 export interface TrainingEntry {
   timestamp: number;
   prompt: unknown;
@@ -37,6 +44,7 @@ export interface TrainingEntry {
   rejected: string;
   full_chosen_trajectory: TrajectoryStep[];
   full_rejected_trajectory: TrajectoryStep[];
+  provenance: TrainingProvenance;
 }
 
 const TrainingEntrySchema = BaseLedgerEntrySchema.extend({
@@ -45,6 +53,11 @@ const TrainingEntrySchema = BaseLedgerEntrySchema.extend({
   rejected: z.string(),
   full_chosen_trajectory: z.array(z.unknown()),
   full_rejected_trajectory: z.array(z.unknown()),
+  provenance: z.object({
+    preference: z.enum(['A', 'B']),
+    files: z.object({ A: z.string(), B: z.string() }),
+    recordedAt: z.number(),
+  }),
 });
 
 type TrainingLedgerEntry = z.infer<typeof TrainingEntrySchema>;
@@ -61,6 +74,8 @@ export interface RLFPLearnerConfig {
   ledger?: ParameterLedger;
   /** Path for training data ledger (REFACTOR.todo4 Phase B). */
   trainingDataPath?: string;
+  /** Frozen eval-split prompt keys (`JSON.stringify(prompt)`): matching entries are excluded from the training export (G1 leakage guard). */
+  evalPromptKeys?: ReadonlySet<string>;
   /** Seeded randomness for the reward model and the policy optimizer (TODO28 §7.3). */
   rng?: RandomSource;
 }
@@ -111,6 +126,7 @@ export class RLFPLearner {
   private readonly _preferenceCollector: PreferenceCollector;
   private readonly knobs: Record<string, TunableKnob>;
   readonly #trainingLedger: Ledger<TrainingLedgerEntry>;
+  readonly #evalPromptKeys: ReadonlySet<string>;
 
   constructor(config: RLFPLearnerConfig = {}) {
     this.optimizeInterval = config.optimizeInterval ?? 100;
@@ -127,6 +143,7 @@ export class RLFPLearner {
       config.trainingDataPath ?? cachePath('rlfp', 'training'),
       TrainingEntrySchema
     );
+    this.#evalPromptKeys = config.evalPromptKeys ?? new Set();
   }
 
   private _trajectoryCount = 0;
@@ -243,11 +260,19 @@ export class RLFPLearner {
   }
 
   addPreference(preferred: string, rejected: string): void {
+    // Inline pair (live path: create-agent cycle pairing): carry the texts as
+    // lm_response steps so the exporter reads them like any trajectory —
+    // empty arrays exported empty chosen/rejected pairs (G1).
+    const step = (content: string): TrajectoryStep => ({
+      timestamp: Date.now(),
+      type: 'lm_response',
+      data: { content },
+    });
     this._preferenceCollector.addPreference({
-      trajectoryA: [],
-      trajectoryB: [],
+      trajectoryA: [step(preferred)],
+      trajectoryB: [step(rejected)],
       preference: 'A',
-      files: { A: preferred, B: rejected },
+      files: { A: '', B: '' },
     });
   }
 
@@ -260,27 +285,39 @@ export class RLFPLearner {
   updateModel(preferences: PreferenceData[] | PreferenceData): {
     success: boolean;
     count: number;
+    /** Entries withheld from the export because their prompt is in the frozen eval split. */
+    excluded: number;
     error?: string;
   } {
     const prefs = ensureArray(preferences);
     const validPrefs = prefs.filter((p) => p?.preference && p.preference !== 'SKIP');
-    if (!validPrefs.length) return { success: true, count: 0 };
+    if (!validPrefs.length) return { success: true, count: 0, excluded: 0 };
     this.logger.info('processing preferences', { count: validPrefs.length });
     let count = 0;
+    let excluded = 0;
     let lastError: string | undefined;
     for (const pref of validPrefs) {
       const entry = this.prepareTrainingEntry(pref);
-      if (entry) {
-        try {
-          this.appendToFile(entry);
-          count++;
-        } catch (e) {
-          lastError = errMsg(e);
-        }
+      if (!entry) continue;
+      if (this.#evalPromptKeys.has(JSON.stringify(entry.prompt) ?? '')) {
+        excluded++;
+        continue;
+      }
+      try {
+        this.appendToFile(entry);
+        count++;
+      } catch (e) {
+        lastError = errMsg(e);
       }
     }
-    this.logger.info('appended training examples', { count, outputFile: this.outputFile });
-    return lastError ? { success: false, count, error: lastError } : { success: true, count };
+    this.logger.info('appended training examples', {
+      count,
+      excluded,
+      outputFile: this.outputFile,
+    });
+    return lastError
+      ? { success: false, count, excluded, error: lastError }
+      : { success: true, count, excluded };
   }
 
   /**
@@ -319,25 +356,46 @@ export class RLFPLearner {
       pref.preference === 'A'
         ? [pref.trajectoryA, pref.trajectoryB]
         : [pref.trajectoryB, pref.trajectoryA];
-    return {
+    const entry: TrainingEntry = {
       timestamp: Date.now(),
       prompt,
       chosen: this.extractCompletion(chosen),
       rejected: this.extractCompletion(rejected),
       full_chosen_trajectory: chosen,
       full_rejected_trajectory: rejected,
+      provenance: {
+        preference: pref.preference === 'B' ? 'B' : 'A',
+        files: pref.files,
+        recordedAt: pref.timestamp,
+      },
     };
+    // An empty side is not a training pair — exporting it teaches on blanks.
+    if (!entry.chosen.trim() || !entry.rejected.trim()) {
+      this.logger.warn('skipping training entry with empty completion', {
+        chosen: entry.chosen.length,
+        rejected: entry.rejected.length,
+      });
+      return null;
+    }
+    return entry;
   }
 
   private extractCompletion(trajectory: TrajectoryStep[]): string {
     return trajectory
-      .filter((s) => s.type !== 'llm_prompt')
-      .map((s) => {
+      .flatMap((s): string[] => {
         if (s.type === 'tool_call') {
-          const data = s.data as any;
-          return `<tool_call>${data?.name}(${JSON.stringify(data?.args)})\nResponse: ${JSON.stringify(data?.content ?? data)}`;
+          const data = s.data as Record<string, unknown> | undefined;
+          return [
+            `<tool_call>${data?.name}(${JSON.stringify(data?.args)})\nResponse: ${JSON.stringify(data?.content ?? data)}`,
+          ];
         }
-        return '';
+        if (s.type === 'lm_response') {
+          const content =
+            (s.data as Record<string, unknown> | undefined)?.content ?? s.data;
+          const text = typeof content === 'string' ? content : JSON.stringify(content);
+          return text ? [text] : [];
+        }
+        return [];
       })
       .join('\n');
   }
