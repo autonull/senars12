@@ -28,6 +28,20 @@ function atomToString(atom: MeTTaAtom): string {
   }
 }
 
+/**
+ * Bounded computable-stimulus extraction (N13-S3): one binary arithmetic
+ * operation in prose (`What is 2+2?`) becomes a MeTTa program. Lookarounds
+ * reject date/range-like digit-dash-digit runs; operands are numeric
+ * literals only, so the constructed program cannot inject syntax.
+ */
+const ARITHMETIC_STIMULUS =
+  /(?<![\d.\-])(-?\d+(?:\.\d+)?)\s*([+\-*/%])\s*(-?\d+(?:\.\d+)?)(?![\d.\-])/;
+
+const arithmeticProgram = (text: string): string | null => {
+  const match = ARITHMETIC_STIMULUS.exec(text);
+  return match ? `(${match[2]} ${match[1]} ${match[3]})` : null;
+};
+
 export class MettaEngine extends BaseEngine {
   readonly id: EngineId = 'metta';
   readonly provides = new Set([
@@ -52,21 +66,20 @@ export class MettaEngine extends BaseEngine {
   async reason(stimulus: CognitiveStimulus, _context: Context): Promise<Derivation[]> {
     if (!this.#runtime) return [];
     const text = stimulus.text;
-    if (!text.startsWith('metta:')) return [];
 
-    // Best-effort premise extraction: on any evaluation error the premises are
-    // silently absent ([]), never surfaced as a failure.
-
+    // Two stimulus shapes: explicit `metta:` programs, and bounded
+    // arithmetic-shaped prose (N13-S3). Anything else — and any evaluation
+    // error — yields no derivations, never a surfaced failure.
     try {
-      const program = text.startsWith('metta:') ? text.slice(6) : text;
-      const parsed = parseMeTTa(program);
-      const result = await Effect.runPromise(this.#runtime.evaluate(parsed));
-      return [
-        {
-          term: atomToString(result),
-          timestamp: Date.now(),
-        },
-      ];
+      if (text.startsWith('metta:')) {
+        const parsed = parseMeTTa(text.slice(6));
+        const result = await Effect.runPromise(this.#runtime.evaluate(parsed));
+        return [{ term: atomToString(result), timestamp: Date.now() }];
+      }
+      const program = arithmeticProgram(text);
+      if (!program) return [];
+      const result = await Effect.runPromise(this.#runtime.evaluate(parseMeTTa(program)));
+      return [{ term: `${program} = ${atomToString(result)}`, timestamp: Date.now() }];
     } catch {
       return [];
     }

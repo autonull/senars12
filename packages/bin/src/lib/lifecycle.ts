@@ -21,7 +21,7 @@ import {
 import { JsonlSessionManager } from '@senars/memory/index';
 import { createRuntimeInstance, type RuntimeInstance } from '@senars/facade/runtime-instance';
 import { readEpisodicConfig } from './env-config';
-import { mettaPort } from './metta';
+import { attachMettaEngine, mettaPort } from './metta';
 
 export interface AgentFromEnvOptions {
   narConfig?: Partial<NARConfig>;
@@ -138,6 +138,7 @@ export async function createAgentFromEnv(
     .withThreadScope(instance.threadScope)
     .build();
   const { nar, agent: coreAgent } = wired;
+  await attachMettaEngine(coreAgent);
 
   // LM rules from config (`bot.lmRules.rules`) — presets by id, unknown ids logged.
   if (appConfig.bot.lmRules.enabled && appConfig.bot.lmRules.rules.length > 0) {

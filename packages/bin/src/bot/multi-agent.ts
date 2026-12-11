@@ -8,7 +8,7 @@ import { CLIConnection, WSConnection } from '@senars/io';
 import { parseFlags } from '@senars/util/cli';
 import { createLogger } from '@senars/util/logger';
 import { setupGracefulShutdown } from '@senars/util/shutdown';
-import { mettaPort } from '../lib/metta';
+import { attachMettaEngine, mettaPort } from '../lib/metta';
 
 interface MultiAgentRunnerOptions {
   scope: string;
@@ -107,8 +107,8 @@ export const runMultiAgentEntry = async (): Promise<void> => {
   await runMultiAgent({
     scope: testing ? 'multi-agent-testing' : 'multi-agent',
     banner,
-    createWired: async () =>
-      NARBuilder.fromProfile('arcade')
+    createWired: async () => {
+      const wired = await NARBuilder.fromProfile('arcade')
         .withNarConfig({
           maxConcepts: testing ? 100 : 100,
           activationDecayRate: testing ? 0 : undefined,
@@ -117,6 +117,9 @@ export const runMultiAgentEntry = async (): Promise<void> => {
           maxDerivationDepth: testing ? 20 : undefined,
         })
         .withMetta(mettaPort())
-        .build(),
+        .build();
+      await attachMettaEngine(wired.agent);
+      return wired;
+    },
   });
 };

@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createAgent } from '@senars/agent/index';
 import { createMockLMService } from '@senars/lm';
+import { MettaEngine } from '@senars/metta/index';
 import { EpisodicMemory } from '@senars/memory/EpisodicMemory';
 import type { NAR } from '@senars/nar';
 import { createTestNAR } from '@senars/nar';
@@ -158,6 +159,16 @@ describe('Agent (v6 harness)', () => {
     // N13-S2: the derived transitive conclusion is what comes back.
     const text = await collectChat(agent, '(cat-->animal)?');
     expect(text).toContain('(cat-->animal)');
+  });
+
+  it('MeTTa engine in the sweep grounds arithmetic chat without LM (N13-S3)', async () => {
+    const agent = await createAgent({ nar });
+    created.push(agent);
+    const metta = new MettaEngine();
+    await metta.initialize();
+    agent.registerEngine('metta', metta);
+    const text = await collectChat(agent, 'What is 2+2?');
+    expect(text).toContain('(+ 2 2) = 4');
   });
 
   it('works without NAR (LM only)', async () => {
