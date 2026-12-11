@@ -198,6 +198,18 @@ describe('Agent (v6 harness)', () => {
     );
   });
 
+  it('MeTTa engine in the sweep grounds brackets and percent-of without LM', async () => {
+    const agent = await createAgent({ nar });
+    created.push(agent);
+    const metta = new MettaEngine();
+    await metta.initialize();
+    agent.registerEngine('metta', metta);
+    expect(await collectChat(agent, 'What is (2+3)*4?')).toContain('(* (+ 2 3) 4) = 20');
+    expect(await collectChat(agent, 'What is 15% of 200?')).toContain(
+      '(/ (* 15 200) 100) = 30'
+    );
+  });
+
   it('works without NAR (LM only)', async () => {
     const agent = await createAgent({ lmService: scriptedLM });
     created.push(agent);

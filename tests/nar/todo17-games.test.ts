@@ -349,6 +349,8 @@ describe('ConversationGame inside GameFocus (N13-S4 repair)', () => {
     expect(shape('Islands are pretty.')).toMatchObject({ lastUserIsQuestion: 0 });
     expect(shape('What is 2+3*4?')).toMatchObject({ lastUserIsComputable: 1 });
     expect(shape('What is one hundred plus five?')).toMatchObject({ lastUserIsComputable: 1 });
+    expect(shape('What is (2+3)*4?')).toMatchObject({ lastUserIsComputable: 1 });
+    expect(shape('What is 15% of 200?')).toMatchObject({ lastUserIsComputable: 1 });
   });
 
   it('same-length different-shape utterances are distinguishable perceptions', () => {

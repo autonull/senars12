@@ -1,6 +1,6 @@
 import type { CognitiveStimulus, Context, Derivation, EngineId, ToolResult } from '@senars/engine';
 import { BaseEngine } from '@senars/engine';
-import { extractExpression } from '@senars/util/text';
+import { extractExpression, type ArithmeticNode } from '@senars/util/text';
 import { Effect } from 'effect';
 import { parseMeTTa } from '../parser/runtime';
 import { createMeTTa, type MeTTaRuntime } from '../runtime/builder';
@@ -48,35 +48,22 @@ const evaluateArithmetic = async (
 ): Promise<string | null> => {
   const expression = extractExpression(text);
   if (!expression) return null;
-  const [firstOperand] = expression.operands;
-  if (firstOperand === undefined) return null;
   const evaluateBinary = async (operator: string, lhs: string, rhs: string): Promise<string> =>
     atomToString(
       await Effect.runPromise(runtime.evaluate(parseMeTTa(`(${operator} ${lhs} ${rhs})`)))
     );
-  const values: string[] = [firstOperand];
-  const programs: string[] = [firstOperand];
-  const additiveOperators: string[] = [];
-  for (let i = 0; i < expression.operators.length; i++) {
-    const operator = expression.operators[i]!;
-    const rhs = expression.operands[i + 1];
-    if (rhs === undefined) return null;
-    if (operator === '*' || operator === '/' || operator === '%') {
-      values[values.length - 1] = await evaluateBinary(operator, values[values.length - 1]!, rhs);
-      programs[programs.length - 1] = `(${operator} ${programs[programs.length - 1]} ${rhs})`;
-    } else {
-      additiveOperators.push(operator);
-      values.push(rhs);
-      programs.push(rhs);
-    }
-  }
-  let value = values[0]!;
-  let program = programs[0]!;
-  for (let i = 0; i < additiveOperators.length; i++) {
-    const operator = additiveOperators[i]!;
-    value = await evaluateBinary(operator, value, values[i + 1]!);
-    program = `(${operator} ${program} ${programs[i + 1]!})`;
-  }
+  const evaluateNode = async (
+    node: ArithmeticNode
+  ): Promise<{ program: string; value: string }> => {
+    if ('value' in node) return { program: node.value, value: node.value };
+    const lhs = await evaluateNode(node.lhs);
+    const rhs = await evaluateNode(node.rhs);
+    return {
+      program: `(${node.operator} ${lhs.program} ${rhs.program})`,
+      value: await evaluateBinary(node.operator, lhs.value, rhs.value),
+    };
+  };
+  const { program, value } = await evaluateNode(expression);
   return `${program} = ${value}`;
 };
 

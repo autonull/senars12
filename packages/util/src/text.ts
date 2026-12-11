@@ -154,13 +154,16 @@ export function isNarsese(text: string): boolean {
 export type ArithmeticOperator = '+' | '-' | '*' | '/' | '%';
 
 /**
- * One bounded arithmetic expression: 2-4 operands under 1-3 operators,
- * operands normalised to numeric strings in prose order.
+ * Node of a bounded arithmetic expression: a numeric leaf, or one binary
+ * operation over two sub-expressions (brackets and percent-of included).
  */
-export interface ArithmeticExpression {
-  readonly operands: readonly string[];
-  readonly operators: readonly ArithmeticOperator[];
-}
+export type ArithmeticNode =
+  | { readonly value: string }
+  | {
+      readonly operator: ArithmeticOperator;
+      readonly lhs: ArithmeticNode;
+      readonly rhs: ArithmeticNode;
+    };
 
 const SMALL_NUMBER_WORDS: Readonly<Record<string, number>> = {
   zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
@@ -206,7 +209,7 @@ const upTo99Value = (parts: readonly string[]): number | null => {
 /** A word-number token (0-999, incl. `twenty-five` / `one hundred and five`) as a numeric string. */
 const wordNumberValue = (token: string): string | null => {
   const parts = token.toLowerCase().split(/[\s-]+/).filter((p) => p !== 'and');
-  const [first, second] = parts;
+  const [first] = parts;
   if (first === undefined) return null;
   const hundredAt = parts.indexOf('hundred');
   if (hundredAt === -1) {
@@ -239,14 +242,19 @@ interface OperatorToken {
   readonly start: number;
   readonly end: number;
 }
-type ArithmeticToken = OperandToken | OperatorToken;
+interface ParenToken {
+  readonly kind: 'open' | 'close';
+  readonly start: number;
+  readonly end: number;
+}
+type ArithmeticToken = OperandToken | OperatorToken | ParenToken;
 
 const WORD_OPERATOR_TOKEN = /(plus|minus|times|multiplied\s+by|divided\s+by)/iy;
 const WORD_NUMBER_TOKEN = new RegExp(WORD_NUMBER_PATTERN, 'iy');
 const DIGIT_TOKEN = /\d+(?:\.\d+)?/y;
-const SYMBOL_OPERATOR_TOKEN = /[+\-*/%]/y;
+const SYMBOL_TOKEN = /[+\-*/%()]/y;
 
-/** Scan prose into operand/operator tokens; everything else is skipped character-wise. */
+/** Scan prose into operand/operator/paren tokens; everything else is skipped character-wise. */
 const tokeniseArithmetic = (text: string): ArithmeticToken[] => {
   const tokens: ArithmeticToken[] = [];
   let i = 0;
@@ -285,10 +293,15 @@ const tokeniseArithmetic = (text: string): ArithmeticToken[] => {
       i = DIGIT_TOKEN.lastIndex;
       continue;
     }
-    SYMBOL_OPERATOR_TOKEN.lastIndex = i;
-    const symbol = SYMBOL_OPERATOR_TOKEN.exec(text);
+    SYMBOL_TOKEN.lastIndex = i;
+    const symbol = SYMBOL_TOKEN.exec(text);
     if (symbol) {
-      tokens.push({ kind: 'operator', value: symbol[0] as ArithmeticOperator, start: i, end: i + 1 });
+      const char = symbol[0]!;
+      tokens.push(
+        char === '(' || char === ')'
+          ? { kind: char === '(' ? 'open' : 'close', start: i, end: i + 1 }
+          : { kind: 'operator', value: char as ArithmeticOperator, start: i, end: i + 1 }
+      );
       i += 1;
       continue;
     }
@@ -297,67 +310,142 @@ const tokeniseArithmetic = (text: string): ArithmeticToken[] => {
   return tokens;
 };
 
+const MAX_OPERANDS = 4;
+const MAX_BINARY_NODES = 5;
+const MAX_DEPTH = 3;
+
+interface ParseState {
+  readonly tokens: readonly ArithmeticToken[];
+  readonly text: string;
+  pos: number;
+  operands: number;
+  binaryNodes: number;
+}
+
+const parseExpression = (state: ParseState, depth: number): ArithmeticNode | null => {
+  let node = parseTerm(state, depth);
+  if (node === null) return null;
+  for (;;) {
+    const token = state.tokens[state.pos];
+    if (token?.kind !== 'operator' || (token.value !== '+' && token.value !== '-')) return node;
+    if (state.operands >= MAX_OPERANDS) return node;
+    state.pos += 1;
+    const rhs = parseTerm(state, depth);
+    if (rhs === null) return null;
+    state.binaryNodes += 1;
+    if (state.binaryNodes > MAX_BINARY_NODES) return null;
+    node = { operator: token.value, lhs: node, rhs };
+  }
+};
+
+const parseTerm = (state: ParseState, depth: number): ArithmeticNode | null => {
+  let node = parseFactor(state, depth);
+  if (node === null) return null;
+  for (;;) {
+    const token = state.tokens[state.pos];
+    if (
+      token?.kind !== 'operator' ||
+      (token.value !== '*' && token.value !== '/' && token.value !== '%')
+    ) {
+      return node;
+    }
+    if (state.operands >= MAX_OPERANDS) return node;
+    state.pos += 1;
+    const rhs = parseFactor(state, depth);
+    if (rhs === null) return null;
+    state.binaryNodes += 1;
+    if (state.binaryNodes > MAX_BINARY_NODES) return null;
+    node = { operator: token.value, lhs: node, rhs };
+  }
+};
+
+const parseFactor = (state: ParseState, depth: number): ArithmeticNode | null => {
+  const token = state.tokens[state.pos];
+  if (token === undefined) return null;
+  if (token.kind === 'operator' && token.value === '-') {
+    state.pos += 1;
+    const inner = parseFactor(state, depth);
+    if (inner === null) return null;
+    if ('value' in inner) {
+      return { value: inner.value.startsWith('-') ? inner.value.slice(1) : `-${inner.value}` };
+    }
+    state.binaryNodes += 1;
+    return state.binaryNodes > MAX_BINARY_NODES
+      ? null
+      : { operator: '-', lhs: { value: '0' }, rhs: inner };
+  }
+  if (token.kind === 'open') {
+    if (depth >= MAX_DEPTH) return null;
+    state.pos += 1;
+    const inner = parseExpression(state, depth + 1);
+    if (inner === null) return null;
+    if (state.tokens[state.pos]?.kind !== 'close') return null;
+    state.pos += 1;
+    return inner;
+  }
+  if (token.kind !== 'operand') return null;
+  state.pos += 1;
+  state.operands += 1;
+  if (state.operands > MAX_OPERANDS) return null;
+  let node: ArithmeticNode = { value: token.value };
+  // Percent-of: `<operand> % of <factor>` ⇒ `((operand * factor) / 100)`.
+  const percent = state.tokens[state.pos];
+  const percentRhs = state.tokens[state.pos + 1];
+  if (
+    percent?.kind === 'operator' &&
+    percent.value === '%' &&
+    percentRhs !== undefined &&
+    state.operands < MAX_OPERANDS &&
+    /\bof\b/i.test(state.text.slice(percent.end, percentRhs.start))
+  ) {
+    state.pos += 1;
+    const rhs = parseFactor(state, depth);
+    if (rhs === null) return null;
+    state.binaryNodes += 2;
+    if (state.binaryNodes > MAX_BINARY_NODES) return null;
+    node = { operator: '/', lhs: { operator: '*', lhs: node, rhs }, rhs: { value: '100' } };
+  }
+  return node;
+};
+
 /**
- * Extract the first bounded arithmetic expression from prose: 1-3 operators
- * over digit or number-word (0-999) operands, symbols or words
- * (`2+2`, `2+3*4`, `seventeen plus twenty-five minus five`,
- * `one hundred twenty-three plus forty-five`). A leading or post-operator
- * minus folds into its operand. Date-shaped digit chains (`2026-12-11`,
- * adjacent digit operands under `-` only) yield no match.
+ * Extract the first bounded arithmetic expression from prose: up to 4 operands
+ * under 5 binary nodes (brackets to depth 3, percent-of included), digit or
+ * number-word (0-999) operands, symbol or word operators. A leading or
+ * post-operator minus folds into its operand. Date-shaped adjacent digit
+ * chains (`2026-12-11`) yield no match.
  */
-export const extractExpression = (text: string): ArithmeticExpression | null => {
+export const extractExpression = (text: string): ArithmeticNode | null => {
   const tokens = tokeniseArithmetic(text);
   for (let start = 0; start < tokens.length; start++) {
-    const operands: OperandToken[] = [];
-    const operators: OperatorToken[] = [];
-    let cursor = start;
-    let negate = false;
-    const opener = tokens[cursor];
-    const afterOpener = tokens[cursor + 1];
-    if (opener?.kind === 'operator' && opener.value === '-' && afterOpener?.kind === 'operand') {
-      negate = true;
-      cursor += 1;
-    }
-    const first = tokens[cursor];
-    if (first?.kind !== 'operand') continue;
-    operands.push(negate ? { ...first, value: `-${first.value}` } : first);
-    cursor += 1;
-    while (operands.length < 4) {
-      const operator = tokens[cursor];
-      if (operator?.kind !== 'operator') break;
-      let rhsIndex = cursor + 1;
-      let rhsNegate = false;
-      const maybeNegation = tokens[rhsIndex];
-      const maybeOperand = tokens[rhsIndex + 1];
-      if (
-        maybeNegation?.kind === 'operator' &&
-        maybeNegation.value === '-' &&
-        maybeOperand?.kind === 'operand'
-      ) {
-        rhsNegate = true;
-        rhsIndex += 1;
-      }
-      const rhs = tokens[rhsIndex];
-      if (rhs?.kind !== 'operand') break;
-      operators.push(operator);
-      operands.push(rhsNegate ? { ...rhs, value: `-${rhs.value}` } : rhs);
-      cursor = rhsIndex + 1;
-    }
-    if (operators.length === 0) continue;
-    const runTokens = tokens.slice(start, cursor);
-    const dateLike =
-      operands.length >= 3 &&
-      operators.every((op) => op.value === '-') &&
-      operands.every((operand) => operand.digit) &&
-      runTokens.every((token, idx) => idx === 0 || (runTokens[idx - 1]?.end ?? -1) === token.start);
-    if (dateLike) {
-      start = cursor - 1;
+    const first = tokens[start];
+    if (
+      first === undefined ||
+      (first.kind !== 'operand' &&
+        first.kind !== 'open' &&
+        !(first.kind === 'operator' && first.value === '-'))
+    ) {
       continue;
     }
-    return {
-      operands: operands.map((operand) => operand.value),
-      operators: operators.map((operator) => operator.value),
-    };
+    const state: ParseState = { tokens, text, pos: start, operands: 0, binaryNodes: 0 };
+    const node = parseExpression(state, 0);
+    if (node === null || state.binaryNodes === 0) continue;
+    const slice = tokens.slice(start, state.pos);
+    let adjacent = true;
+    for (let i = 1; i < slice.length; i++) {
+      if ((slice[i - 1]?.end ?? -1) !== slice[i]?.start) adjacent = false;
+    }
+    const dateLike =
+      state.operands >= 3 &&
+      adjacent &&
+      slice.every((token) => token.kind !== 'open' && token.kind !== 'close') &&
+      slice.every((token) => token.kind !== 'operand' || token.digit) &&
+      slice.every((token) => token.kind !== 'operator' || token.value === '-');
+    if (dateLike) {
+      start = state.pos - 1;
+      continue;
+    }
+    return node;
   }
   return null;
 };
