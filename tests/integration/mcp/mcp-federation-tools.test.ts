@@ -15,6 +15,7 @@ import {
   type FederationToolsContext,
   registerFederationTools,
 } from '@senars/bin/lib/mcp';
+import { parseSbook } from '@senars/admit/sbook';
 import { TermBuilder } from '@senars/terms';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -90,6 +91,44 @@ describe('MCP federation tools (TODO16 P6 coprocessor leg)', () => {
     expect(ok).toBe(true);
     expect(revision).toBe(1);
     expect(ctxB.lifecycle.stats().revision).toBe(1);
+  });
+
+  it('applies a cosigned import into the repertoire (status + re-export carry it)', async () => {
+    const ctxA = createFederationContext('proc-a');
+    const term = TermBuilder.inheritance(TermBuilder.atom('cat'), TermBuilder.atom('animal'))!;
+    ctxA.repertoire.admit('shared-belief', 'belief', term, { f: 0.8, c: 0.5 }, undefined);
+    const sbook = await peerExport(await connect(ctxA));
+
+    const ctxB = createFederationContext('proc-b');
+    const clientB = await connect(ctxB);
+    const imported = await clientB.callTool({
+      name: 'federation_import',
+      arguments: { sbook, sourceInstanceId: 'proc-a' },
+    });
+    const { verdicts } = imported.structuredContent as {
+      verdicts: Array<{ proposalId: string; heldCosign: boolean; commitRevision: number }>;
+    };
+    expect(verdicts[0]!.heldCosign).toBe(true);
+    expect(ctxB.repertoire.get('shared-belief')).toBeUndefined(); // held, not yet applied
+
+    const cosigned = await clientB.callTool({
+      name: 'federation_cosign',
+      arguments: { proposalId: verdicts[0]!.proposalId },
+    });
+    expect((cosigned.structuredContent as { revision: number }).revision).toBe(1);
+
+    const applied = ctxB.repertoire.get('shared-belief');
+    expect(applied?.kind).toBe('belief');
+    expect(applied?.payloadTruth.f).toBe(0.8);
+    expect(applied?.term.toString()).toBe('(cat-->animal)');
+
+    const status = await clientB.callTool({ name: 'federation_status', arguments: {} });
+    expect((status.structuredContent as { artifacts: string[] }).artifacts).toEqual([
+      'shared-belief',
+    ]);
+
+    const reExported = parseSbook(await peerExport(clientB));
+    expect(reExported.entries.map((e) => e.artifactId)).toEqual(['shared-belief']);
   });
 
   it('refuses a tampered bundle at the hash check, no proposal created', async () => {

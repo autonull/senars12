@@ -5,10 +5,13 @@
  * federation status. Import never writes state directly: entries enter as
  * `peer:<sourceInstanceId>` proposals through the lifecycle, so review-tier
  * peers hold for cosignature (§1.2) exactly as in the two-process cell.
+ * Commit is the apply seam (G12): a committed entry (directly, or on
+ * cosign) is admitted into this instance's repertoire, so an imported
+ * peer's artifacts show in status and travel onward in re-exports.
  */
 
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { BookBuilder } from '@senars/admit/book';
+import { BookBuilder, type BookEntry } from '@senars/admit/book';
 import { createRepertoire, type Repertoire } from '@senars/admit/repertoire';
 import { parseSbook, proposeBookImport, serializeBook } from '@senars/admit/sbook';
 import { envStr } from '@senars/config/env';
@@ -23,14 +26,35 @@ export interface FederationToolsContext {
   readonly lifecycle: ProposalLifecycle;
   /** This instance's provenance label on exports (env `SENARS_INSTANCE_ID`). */
   readonly sourceInstanceId: string;
+  /** Held (pre-cosign) import entries by proposalId, applied into the repertoire on commit. */
+  readonly heldEntries: Map<string, BookEntry>;
 }
 
 /** Default composition for `serve mcp`: a fresh repertoire + lifecycle. */
 export function createFederationContext(
   sourceInstanceId: string = envStr('SENARS_INSTANCE_ID') ?? 'local'
 ): FederationToolsContext {
-  return { repertoire: createRepertoire(), lifecycle: new ProposalLifecycle(), sourceInstanceId };
+  return {
+    repertoire: createRepertoire(),
+    lifecycle: new ProposalLifecycle(),
+    sourceInstanceId,
+    heldEntries: new Map(),
+  };
 }
+
+/** Apply a committed import entry into the repertoire (idempotent per artifact id). */
+const applyEntry = (ctx: FederationToolsContext, entry: BookEntry): void => {
+  if (!ctx.repertoire.get(entry.artifactId)) {
+    ctx.repertoire.admit(
+      entry.artifactId,
+      entry.kind,
+      entry.term,
+      entry.truth,
+      entry.stamps?.[0],
+      entry.tags
+    );
+  }
+};
 
 /** One import verdict, flattened for MCP structured content. */
 interface ImportVerdictSummary {
@@ -118,13 +142,22 @@ export function registerFederationTools(server: McpServer, ctx: FederationToolsC
         { resolves: () => true },
         sourceInstanceId ?? 'peer'
       );
-      const summaries: ImportVerdictSummary[] = verdicts.map((v) => ({
-        proposalId: v.proposal.proposalId,
-        admitted: v.admitted,
-        heldCosign: 'pendingCosign' in v,
-        ...(!v.admitted ? { reason: v.reason } : {}),
-        commitRevision: ctx.lifecycle.commit(v),
-      }));
+      const entryByProposal = new Map(
+        book.entries.map((e) => [`sbook:${book.metadata.id}:${e.artifactId}`, e])
+      );
+      const summaries: ImportVerdictSummary[] = verdicts.map((v) => {
+        const commitRevision = ctx.lifecycle.commit(v);
+        const entry = entryByProposal.get(v.proposal.proposalId);
+        if (entry && commitRevision >= 0) applyEntry(ctx, entry);
+        else if (entry && 'pendingCosign' in v) ctx.heldEntries.set(v.proposal.proposalId, entry);
+        return {
+          proposalId: v.proposal.proposalId,
+          admitted: v.admitted,
+          heldCosign: 'pendingCosign' in v,
+          ...(!v.admitted ? { reason: v.reason } : {}),
+          commitRevision,
+        };
+      });
       return createMCPResponse(
         `Imported ${summaries.length} entr${summaries.length === 1 ? 'y' : 'ies'} from peer bundle ${book.metadata.id}`,
         { verdicts: summaries }
@@ -144,6 +177,7 @@ export function registerFederationTools(server: McpServer, ctx: FederationToolsC
     async ({ proposalId }) => {
       const verdict = ctx.lifecycle.cosign(proposalId);
       if (!verdict) {
+        ctx.heldEntries.delete(proposalId);
         throw new SenarsError(
           `no held proposal '${proposalId}' (unknown or expired)`,
           'NOT_FOUND',
@@ -153,6 +187,9 @@ export function registerFederationTools(server: McpServer, ctx: FederationToolsC
         );
       }
       const revision = ctx.lifecycle.commit(verdict);
+      const held = ctx.heldEntries.get(proposalId);
+      ctx.heldEntries.delete(proposalId);
+      if (held && revision >= 0) applyEntry(ctx, held);
       const out = { proposalId, cosigned: true, revision };
       return createMCPResponse(`Cosigned and committed ${proposalId} at revision ${revision}`, out);
     }
