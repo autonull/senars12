@@ -143,11 +143,11 @@ const narrateStreaming = async (ctx: MacroContext): Promise<void> => {
       state.egress = verdict;
       if (!verdict.grounded) {
         reportEgressRejection(host, stimulus.correlationId, verdict.score);
+        state.narrativeText = verbalizeDerivations(state.derivations);
         stream.push({
           kind: 'text-delta',
-          text: `[egress gate rejected narration${verdict.score !== undefined ? ` (score ${verdict.score.toFixed(2)})` : ''} — falling back to grounded verbalization]`,
+          text: `\n[egress gate rejected narration${verdict.score !== undefined ? ` (score ${verdict.score.toFixed(2)})` : ''} — falling back to grounded verbalization]\n${state.narrativeText}`,
         } as ChatStreamEvent);
-        state.narrativeText = verbalizeDerivations(state.derivations);
       }
     } else {
       host.memory.append({

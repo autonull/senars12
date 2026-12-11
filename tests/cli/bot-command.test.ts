@@ -12,18 +12,20 @@ import { getSpawnedProgram } from '@senars/observe/programs';
  * open — U4b: `/exit` must terminate the process by itself). */
 const MODEL = join(process.cwd(), '.models/Qwen3.5-0.8B-Q4_0.gguf');
 
-/** A bot reply block: a prose line that is not a timestamped log line or a
- * node runtime warning. Answer phrasing varies by model/run; block presence
- * does not. */
+/** A bot reply block: a content line that is not a timestamped log line, a
+ * node runtime warning, a bracketed diagnostic, or the prompt itself.
+ * Answer length varies by model/run — the bot-chat program contract expects
+ * as little as `4` — so presence, not word count, is the signal. */
 function hasReplyLine(text: string): boolean {
-  return text
-    .split('\n')
-    .some(
-      (line) =>
-        line.trim().split(/\s+/).length >= 4 &&
-        !/^\d{4}-\d{2}-\d{2}T/.test(line.trim()) &&
-        !line.trim().startsWith('(')
+  return text.split('\n').some((raw) => {
+    const line = raw.trim().replace(/^senars>\s*/, '');
+    return (
+      line.length > 0 &&
+      !/^\d{4}-\d{2}-\d{2}T/.test(line) &&
+      !line.startsWith('(') &&
+      !line.startsWith('[')
     );
+  });
 }
 
 describe('senars bot CLI (spawned)', () => {
@@ -44,7 +46,8 @@ describe('senars bot CLI (spawned)', () => {
     const waitFor = async (needle: string, ms = 90_000): Promise<void> => {
       const start = Date.now();
       while (!out.includes(needle)) {
-        if (Date.now() - start > ms) throw new Error(`timeout waiting for ${JSON.stringify(needle)}`);
+        if (Date.now() - start > ms)
+          throw new Error(`timeout waiting for ${JSON.stringify(needle)}; output tail:\n${out.slice(-2000)}`);
         await new Promise((resolve) => setTimeout(resolve, 100));
       }
     };
@@ -64,7 +67,10 @@ describe('senars bot CLI (spawned)', () => {
       // signal is structural: a non-log prose line emitted after the send.
       const doneStart = Date.now();
       while (!hasReplyLine(out.slice(beforeChat))) {
-        if (Date.now() - doneStart > 240_000) throw new Error('timeout waiting for chat completion');
+        if (Date.now() - doneStart > 240_000)
+          throw new Error(
+            `timeout waiting for chat completion; output after send:\n${out.slice(beforeChat).slice(-2000)}`
+          );
         await new Promise((resolve) => setTimeout(resolve, 200));
       }
       child.stdin?.write('/exit\n');
@@ -78,6 +84,15 @@ describe('senars bot CLI (spawned)', () => {
       expect(child.exitCode !== null || child.signalCode !== null).toBe(true);
     } finally {
       child.kill('SIGKILL');
+    }
+    // Egress rejection is model-variance dependent, but its contract is not:
+    // when the bracket note appears, the grounded fallback it announces must
+    // actually stream after it (TODO18 R2; unit-proven in agent-phases).
+    const egressAt = out.indexOf('[egress gate rejected narration');
+    if (egressAt !== -1) {
+      expect(out.slice(egressAt), 'grounded fallback streamed after egress rejection').toMatch(
+        /Derivations:|No grounded derivations available\./
+      );
     }
     // Converged onto the shared bot-chat program criteria (TODO17 §1.1) for
     // the transcript-level assertions; response_answers grounding is owned

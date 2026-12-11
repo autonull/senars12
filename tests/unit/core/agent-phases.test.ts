@@ -1,5 +1,5 @@
 import type { CognitiveEvent } from '@senars/agent';
-import { runCycle } from '@senars/agent/phases';
+import { runCycle, runCycleStream } from '@senars/agent/phases';
 import type { CycleHost } from '@senars/budget';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -107,6 +107,37 @@ describe('Agent cycle phases (extracted)', () => {
     await runCycle(host, stimulus);
     expect(execute).toHaveBeenCalledWith('allowed', expect.any(Object), { chainId: 'c1' });
     expect(checkCommand).toHaveBeenCalledWith('forbidden');
+  });
+
+  it('egress rejection streams the grounded fallback after the bracket note', async () => {
+    const host = makeHost({
+      engines: new Map([
+        [
+          'nar',
+          {
+            reason: vi.fn(async () => [
+              { term: 'derived', truth: { frequency: 1, confidence: 0.9 }, stamp: {} },
+            ]),
+          } as never,
+        ],
+      ]),
+      cortex: {
+        synthesizeStream: async function* () {
+          yield { kind: 'text-delta', text: 'ungrounded narration' };
+        },
+      } as never,
+      groundednessGate: vi.fn(async () => ({ grounded: false, score: 0.42 })) as never,
+    });
+    const streamed: string[] = [];
+    for await (const evt of runCycleStream(host, stimulus)) {
+      if (evt.kind === 'text-delta' && evt.text) streamed.push(evt.text);
+    }
+    const text = streamed.join('');
+    expect(text).toContain('ungrounded narration');
+    expect(text).toContain(
+      '[egress gate rejected narration (score 0.42) — falling back to grounded verbalization]'
+    );
+    expect(text).toContain('Derivations: derived');
   });
 
   it('consolidate logs narrative to episodic memory and consolidates event log', async () => {
