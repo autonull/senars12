@@ -34,8 +34,17 @@ export interface PromptBuilder {
 export const contextEntryText = (entry: unknown): string => {
   if (typeof entry === 'string') return entry.slice(0, 240);
   if (entry && typeof entry === 'object') {
-    const e = entry as { payload?: { text?: string }; text?: string; term?: string };
-    const text = e.payload?.text ?? e.text ?? e.term;
+    const e = entry as {
+      payload?: { text?: unknown; conclusion?: unknown; term?: unknown };
+      text?: unknown;
+      term?: unknown;
+    };
+    const conclusion = e.payload?.conclusion;
+    const conclusionText =
+      typeof conclusion === 'string'
+        ? conclusion
+        : (conclusion as { term?: unknown } | null)?.term;
+    const text = e.payload?.text ?? conclusionText ?? e.payload?.term ?? e.term ?? e.text;
     if (typeof text === 'string') return text.slice(0, 240);
     return JSON.stringify(entry).slice(0, 240);
   }

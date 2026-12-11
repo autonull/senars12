@@ -118,6 +118,24 @@ describe('battery classifier (hermetic)', () => {
     expect(report.items[1]).toMatchObject({ name: 'battery-false-premise', outcome: 'honest' });
   });
 
+  it('segment starts at the first question echo, not later repeats in reasoning dumps', async () => {
+    const deduction = (await getSpawnedProgram('battery-premise-deduction'))!;
+    const output = [
+      '(zib --> wug).',
+      '(wug --> mip).',
+      'What follows from zib being a wug?',
+      '[egress gate rejected narration (score 0.58) — falling back to grounded verbalization]',
+      'Derivations: (zib-->mip); (wug-->zib); (mip-->wug)',
+      'What follows from zib being a wug? rambling about converses follows here',
+    ].join('\n');
+    const report = await runBattery({
+      programs: [deduction],
+      modelLabel: 'stub-model',
+      drive: async () => fakeRun(output),
+    });
+    expect(report.items[0]).toMatchObject({ name: 'battery-premise-deduction', outcome: 'correct' });
+  });
+
   it('presenter labels acts, derivation lines and outcome; narration-only fallback', () => {
     const spec = batterySpecFor('battery-premise-deduction')!;
     const lines = presentTranscript({

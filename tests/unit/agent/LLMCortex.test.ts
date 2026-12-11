@@ -48,6 +48,41 @@ describe('LLMCortex recalled-context prompt (TODO20 memory class)', () => {
     expect(system).toContain('My favourite colour is teal.');
     expect(system).toContain('my_favourite_colour');
   });
+
+  it('renders derivation events by conclusion, not raw event JSON', async () => {
+    let system = '';
+    const runner = {
+      run: async function* (composed: { system: string }) {
+        system = composed.system;
+        yield { kind: 'text-delta', text: 'ok' };
+      },
+    } as never;
+    const cortex = new LLMCortex(runner);
+    await cortex.synthesize({
+      stimulus: { text: 'What follows?', source: 'test', timestamp: 0, correlationId: 'c3' },
+      context: {
+        working: [],
+        episodic: [
+          {
+            id: 'e2',
+            type: 'derivation.accepted',
+            payload: {
+              derivationId: 'd1',
+              ruleId: 'nal.deduction',
+              premises: ['(wug-->mip)', '(zib-->wug)'],
+              conclusion: '(zib-->mip)',
+            },
+            timestamp: 0,
+            correlationId: 'c2',
+          },
+        ],
+        semantic: [],
+      },
+      derivations: [],
+    });
+    expect(system).toContain('(zib-->mip)');
+    expect(system).not.toContain('derivationId');
+  });
 });
 
 describe('LLMCortex empty-LM fallback (N13-S5)', () => {

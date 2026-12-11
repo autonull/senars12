@@ -161,7 +161,10 @@ const questionOf = (program: SpawnedProgram): string => {
 };
 
 const segmentOf = (output: string, question: string): string => {
-  const at = question ? output.lastIndexOf(question) : -1;
+  // First occurrence: the bot echoes the question at input, then may repeat
+  // it throughout a long reasoning dump — the answer segment is everything
+  // from that first echo on (premise turns precede it and stay excluded).
+  const at = question ? output.indexOf(question) : -1;
   return at >= 0 ? output.slice(at + question.length) : output.slice(-800);
 };
 
