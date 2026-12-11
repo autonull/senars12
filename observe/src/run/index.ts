@@ -49,6 +49,7 @@ export {
 export {
   BATTERY_PREFIX,
   BATTERY_SPECS,
+  GATE_FALLBACK,
   DEMO_BATTERY_ITEMS,
   batterySpecFor,
   classifyBatteryOutput,

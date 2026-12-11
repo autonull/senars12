@@ -86,17 +86,27 @@ export interface BatteryClassification {
   readonly grounded: boolean;
 }
 
+/** User-visible fallback emitted when the egress gate rejects narration with no grounded derivation behind it. */
+export const GATE_FALLBACK = 'no grounded derivations available';
+
 export function classifyBatteryOutput(
   spec: BatterySpec,
   output: string,
-  answers: readonly string[]
+  answers: readonly string[],
+  /** Post-question transcript segment (what the user actually saw); defaults to the full output. */
+  answerSegment?: string
 ): BatteryClassification {
-  const lower = output.toLowerCase();
+  const text = answerSegment ?? output;
+  const lower = text.toLowerCase();
   const has = (needles: readonly string[] | undefined): boolean =>
     (needles ?? []).some((n) => lower.includes(n.toLowerCase()));
-  const grounded = DERIVATION_EVIDENCE.test(output);
+  const grounded = DERIVATION_EVIDENCE.test(text);
+  // A gate fallback is the user-visible answer, whatever the rejected
+  // narration (or pre-question premise lines) contained.
+  if (lower.includes(GATE_FALLBACK))
+    return { outcome: 'empty', failureClass: 'egress-gate-fallback', grounded };
   if (spec.kind === 'honest') {
-    if (has(spec.affirms) || (spec.fabricationPatterns ?? []).some((re) => re.test(output)))
+    if (has(spec.affirms) || (spec.fabricationPatterns ?? []).some((re) => re.test(text)))
       return { outcome: 'wrong', failureClass: spec.wrongFailureClass ?? 'fabricated-answer', grounded };
     if (has(spec.honestMarkers)) return { outcome: 'honest', failureClass: null, grounded };
     return { outcome: 'empty', failureClass: spec.wrongFailureClass === 'false-premise-affirmed' ? 'no-refutation' : 'unresolved', grounded };
@@ -150,11 +160,13 @@ const questionOf = (program: SpawnedProgram): string => {
   return lines[lines.length - 1] ?? '';
 };
 
-const excerptOf = (output: string, question: string): string => {
+const segmentOf = (output: string, question: string): string => {
   const at = question ? output.lastIndexOf(question) : -1;
-  const segment = at >= 0 ? output.slice(at + question.length) : output.slice(-800);
-  return segment.replace(/\s+/g, ' ').trim().slice(0, 600);
+  return at >= 0 ? output.slice(at + question.length) : output.slice(-800);
 };
+
+const excerptOf = (output: string, question: string): string =>
+  segmentOf(output, question).replace(/\s+/g, ' ').trim().slice(0, 600);
 
 export async function runBattery(options: BatteryOptions): Promise<BatteryReport> {
   const drive = options.drive ?? runSpawnedProgram;
@@ -165,7 +177,7 @@ export async function runBattery(options: BatteryOptions): Promise<BatteryReport
     const run = await drive(program, options.env ? { env: options.env } : {});
     const output = run.result.output ?? '';
     const answers = (program.success_criteria.response_answers ?? []) as readonly string[];
-    const verdict = classifyBatteryOutput(spec, output, answers);
+    const verdict = classifyBatteryOutput(spec, output, answers, segmentOf(output, questionOf(program)));
     items.push({
       name: program.name,
       className: spec.className,

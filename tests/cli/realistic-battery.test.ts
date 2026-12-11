@@ -61,6 +61,21 @@ describe('battery classifier (hermetic)', () => {
     });
   });
 
+  it('gate fallback in the answer segment overrides needles elsewhere in the transcript', () => {
+    const fact = batterySpecFor('battery-everyday-fact')!;
+    // Needle only in pre-question premise lines; user saw the gate fallback.
+    const out = classifyBatteryOutput(
+      fact,
+      'Paris mentioned earlier',
+      ['paris'],
+      'No grounded derivations available.'
+    );
+    expect(out).toMatchObject({ outcome: 'empty', failureClass: 'egress-gate-fallback' });
+    // Segment scoping: needle before the question does not count.
+    const scoped = classifyBatteryOutput(fact, 'paris paris', ['paris'], 'nothing on-topic here');
+    expect(scoped.outcome).toBe('empty');
+  });
+
   it('answersAll requires every needle', () => {
     const colours = batterySpecFor('battery-instruction-colours')!;
     expect(classifyBatteryOutput(colours, 'red and blue', ['red', 'blue', 'yellow']).outcome).toBe('empty');
