@@ -336,6 +336,19 @@ describe('RLFPLearner training-data export (G1 golden)', () => {
     expect(rows[0]).toMatchObject({ chosen: 'good answer', rejected: 'bad answer' });
   });
 
+  it('drainPreferences hands accumulated pairs to the exporter exactly once', async () => {
+    const dir = await fs.mkdtemp(join(tmpdir(), 'rlfp-g1-'));
+    const learner = new RLFPLearner({ trainingDataPath: dir });
+    learner.addPreference('first good', 'first bad');
+    learner.addPreference('second good', 'second bad');
+
+    const result = learner.updateModel(learner.drainPreferences());
+    expect(result).toMatchObject({ success: true, count: 2, excluded: 0 });
+    expect(learner.drainPreferences()).toEqual([]);
+    const rows = await readRows(dir);
+    expect(rows.map((r) => r.chosen)).toEqual(['first good', 'second good']);
+  });
+
   it('never appends an entry with an empty chosen or rejected completion', async () => {
     const dir = await fs.mkdtemp(join(tmpdir(), 'rlfp-g1-'));
     const learner = new RLFPLearner({ trainingDataPath: dir });

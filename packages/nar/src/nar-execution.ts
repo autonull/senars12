@@ -283,7 +283,7 @@ export class NARExecution {
           ) {
             await this.region('rlfp.optimize', () => {
               rlfp.optimize();
-              rlfp.updateModel([]);
+              rlfp.updateModel(rlfp.drainPreferences());
             });
           }
 

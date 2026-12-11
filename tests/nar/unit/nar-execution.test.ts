@@ -31,6 +31,7 @@ const createMockRLFP = (): RLFPLearner =>
   ({
     optimize: vi.fn(),
     updateModel: vi.fn(),
+    drainPreferences: vi.fn(() => []),
     reward: vi.fn(),
     policyOptimizerPublic: {} as any,
   }) as unknown as RLFPLearner;

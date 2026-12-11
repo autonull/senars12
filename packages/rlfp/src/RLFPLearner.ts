@@ -162,6 +162,11 @@ export class RLFPLearner {
     return this._preferenceCollector.getPreferences();
   }
 
+  /** Accumulated preferences, handed to the exporter exactly once (periodic flush). */
+  drainPreferences(): PreferenceData[] {
+    return this._preferenceCollector.drainPreferences();
+  }
+
   get policyOptimizerPublic(): PolicyOptimizer {
     return this.policyOptimizer;
   }

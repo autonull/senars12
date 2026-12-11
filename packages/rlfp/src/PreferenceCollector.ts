@@ -100,6 +100,13 @@ export class PreferenceCollector {
     return this.preferences;
   }
 
+  /** Hand accumulated preferences to the exporter exactly once (periodic flush). */
+  drainPreferences(): PreferenceData[] {
+    const drained = this.preferences;
+    this.preferences = [];
+    return drained;
+  }
+
   clear(): void {
     this.preferences = [];
   }
