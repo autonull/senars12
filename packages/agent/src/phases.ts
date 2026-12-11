@@ -184,15 +184,27 @@ const narrateStreaming = async (ctx: MacroContext): Promise<void> => {
         await host.groundednessGate(state.narrativeText, stimulus.correlationId, support || undefined)
       );
       state.egress = verdict;
-      if (!verdict.grounded && narrationEntailedBySupport(state.narrativeText, support)) {
+      const entailed = narrationEntailedBySupport(state.narrativeText, support);
+      if (!verdict.grounded && entailed) {
         state.egress = { ...verdict, grounded: true };
       }
-      if (!state.egress.grounded) {
-        reportEgressRejection(host, stimulus.correlationId, verdict.score);
+      // Derivations-present discipline (TODO20 item 3 batch 5): a gate pass
+      // alone does not deliver narration when grounded derivations exist to
+      // prefer — the head passed rambling carrying tokens no support source
+      // contains. Unentailed narration yields to the verbalization;
+      // entailed narration (every content token in support) stands.
+      const preferGrounded = state.derivations.length > 0 && !entailed;
+      if (!state.egress.grounded || preferGrounded) {
+        const note = state.egress.grounded
+          ? '[narration not entailed by cycle derivations — preferring grounded verbalization]'
+          : `[egress gate rejected narration${verdict.score !== undefined ? ` (score ${verdict.score.toFixed(2)})` : ''} — falling back to grounded verbalization]`;
+        if (!state.egress.grounded) {
+          reportEgressRejection(host, stimulus.correlationId, verdict.score);
+        }
         state.narrativeText = verbalizeDerivations(state.derivations);
         stream.push({
           kind: 'text-delta',
-          text: `\n[egress gate rejected narration${verdict.score !== undefined ? ` (score ${verdict.score.toFixed(2)})` : ''} — falling back to grounded verbalization]\n${state.narrativeText}`,
+          text: `\n${note}\n${state.narrativeText}`,
         } as ChatStreamEvent);
       }
     } else {

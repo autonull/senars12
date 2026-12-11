@@ -249,6 +249,86 @@ describe('Agent cycle phases (extracted)', () => {
     expect(text).toContain('No grounded derivations available.');
   });
 
+  it('derivations present: gate-passing but unentailed narration yields to grounded verbalization', async () => {
+    const host = makeHost({
+      engines: new Map([
+        [
+          'nar',
+          {
+            reason: vi.fn(async () => [
+              { term: '(zib-->mip)', truth: { frequency: 1, confidence: 0.9 }, stamp: {} },
+            ]),
+          } as never,
+        ],
+      ]),
+      cortex: {
+        synthesizeStream: async function* () {
+          yield {
+            kind: 'text-delta',
+            text: 'zib and mip are bidirectional equivalents, zorblax-certified twins',
+          };
+        },
+      } as never,
+      groundednessGate: vi.fn(async () => ({ grounded: true, score: 0.91 })) as never,
+    });
+    const streamed: string[] = [];
+    for await (const evt of runCycleStream(host, stimulus)) {
+      if (evt.kind === 'text-delta' && evt.text) streamed.push(evt.text);
+    }
+    const text = streamed.join('');
+    expect(text).toContain('preferring grounded verbalization');
+    expect(text).toContain('Derivations: (zib-->mip)');
+    expect(text).not.toContain('egress gate rejected narration');
+  });
+
+  it('derivations present: entailed narration is kept even when the gate passes it', async () => {
+    const host = makeHost({
+      engines: new Map([
+        [
+          'nar',
+          {
+            reason: vi.fn(async () => [
+              { term: '(zib-->mip)', truth: { frequency: 1, confidence: 0.9 }, stamp: {} },
+            ]),
+          } as never,
+        ],
+      ]),
+      cortex: {
+        synthesizeStream: async function* () {
+          yield { kind: 'text-delta', text: 'zib mip' };
+        },
+      } as never,
+      groundednessGate: vi.fn(async () => ({ grounded: true, score: 0.91 })) as never,
+    });
+    const streamed: string[] = [];
+    for await (const evt of runCycleStream(host, stimulus)) {
+      if (evt.kind === 'text-delta' && evt.text) streamed.push(evt.text);
+    }
+    const text = streamed.join('');
+    expect(text).toContain('zib mip');
+    expect(text).not.toContain('preferring grounded verbalization');
+    expect(text).not.toContain('Derivations: (zib-->mip)');
+  });
+
+  it('no derivations: gate-passing narration is kept (discipline is derivations-scoped)', async () => {
+    const host = makeHost({
+      cortex: {
+        synthesizeStream: async function* () {
+          yield { kind: 'text-delta', text: 'anything at all here' };
+        },
+      } as never,
+      groundednessGate: vi.fn(async () => ({ grounded: true, score: 0.91 })) as never,
+    });
+    const streamed: string[] = [];
+    for await (const evt of runCycleStream(host, stimulus)) {
+      if (evt.kind === 'text-delta' && evt.text) streamed.push(evt.text);
+    }
+    const text = streamed.join('');
+    expect(text).toContain('anything at all here');
+    expect(text).not.toContain('preferring grounded verbalization');
+    expect(text).not.toContain('No grounded derivations available.');
+  });
+
   it('consolidate logs narrative to episodic memory and consolidates event log', async () => {
     const host = makeHost({
       cortex: { synthesize: vi.fn(async () => ({ text: 'a narrative' })) } as never,
