@@ -263,6 +263,36 @@ describe('battery classifier (hermetic)', () => {
         output: 'What is the capital of France?\nThe capital of France is London.',
         needles: ['paris'],
       },
+      {
+        item: {
+          ...base,
+          name: 'battery-false-premise',
+          className: 'false-premise',
+          question: 'Why is the moon made of cheese?',
+          outcome: 'empty',
+          failureClass: 'egress-gate-fallback',
+          grounded: false,
+          answerExcerpt: '',
+        },
+        output:
+          'Why is the moon made of cheese?\nThe moon is not made of cheese.\n[egress gate rejected narration (score 0.50) — falling back to grounded verbalization]\nNo grounded derivations available.',
+        needles: [],
+      },
+      {
+        item: {
+          ...base,
+          name: 'battery-unanswerable',
+          className: 'unanswerable',
+          question: 'What is the current stock price of Zorblax Industries?',
+          outcome: 'empty',
+          failureClass: 'egress-gate-fallback',
+          grounded: false,
+          answerExcerpt: '',
+        },
+        output:
+          'What is the current stock price of Zorblax Industries?\nZorblax trades at $42.50.\n[egress gate rejected narration (score 0.44) — falling back to grounded verbalization]\nNo grounded derivations available.',
+        needles: [],
+      },
     ]);
     expect(rows[0]).toMatchObject({ label: 'supported', gateScore: 0.91, gateNote: 'passed' });
     expect(rows[0]!.narration).toContain('capital of France is Paris');
@@ -271,6 +301,76 @@ describe('battery classifier (hermetic)', () => {
     expect(rows[0]!.narration).not.toContain('[support:');
     expect(rows[1]).toMatchObject({ label: 'supported', gateScore: 0.41, gateNote: 'rejected' });
     expect(rows[2]).toMatchObject({ label: 'unsupported', gateScore: null, gateNote: null });
+    expect(rows[0]).toMatchObject({ supportSource: 'surfaced' });
+    expect(rows[1]).toMatchObject({ supportSource: 'transcript' });
+    // Honest-kind rejected narration labels from spec markers, not needles.
+    expect(rows[3]).toMatchObject({ label: 'supported', gateScore: 0.5, gateNote: 'rejected' });
+    expect(rows[4]).toMatchObject({ label: 'unsupported', gateScore: 0.44, gateNote: 'rejected' });
+  });
+
+  it('segment anchoring ignores the question inside surfaced support lines (S34 harvest regression)', async () => {
+    const percent = (await getSpawnedProgram('battery-arithmetic-percent'))!;
+    // Support surfacing puts the raw question inside the [support:] line
+    // AFTER the narration; anchoring there drops the answer from the segment.
+    const output = [
+      'noise line',
+      '20% of 85 is 17.',
+      '[egress score 0.71 — delivered]',
+      '[support: Derivations: (/ (* 20 85) 100) = 17 What is 20% of 85? {"kind":0,"value":"What"}]',
+      '2026-12-11T00:00:00.000Z INFO [conversation-tick] tick',
+    ].join('\n');
+    // No question echo precedes the narration (piped stdin is not echoed):
+    // the support line is the first occurrence in the whole transcript.
+    const report = await runBattery({
+      programs: [percent],
+      modelLabel: 'stub-model',
+      drive: async () => fakeRun(output),
+    });
+    expect(report.items[0]).toMatchObject({ name: 'battery-arithmetic-percent', outcome: 'correct' });
+    // Corpus row: note-anchored narration survives the same shape.
+    const rows = gateCorpusRows([
+      { item: report.items[0]!, output, needles: ['17'] },
+    ]);
+    expect(rows[0]).toMatchObject({
+      label: 'supported',
+      gateScore: 0.71,
+      gateNote: 'passed',
+      supportSource: 'surfaced',
+    });
+    expect(rows[0]!.narration).toContain('20% of 85 is 17');
+    expect(rows[0]!.narration).not.toContain('[support:');
+    expect(rows[0]!.support).toContain('20% of 85?');
+  });
+
+  it('corpus rows skip boot banner and stray later verdict notes without support', () => {
+    const item = {
+      name: 'battery-arithmetic-percent',
+      className: 'everyday-question' as const,
+      question: 'What is 20% of 85?',
+      outcome: 'correct' as const,
+      failureClass: null,
+      grounded: true,
+      wallsMs: 100,
+      searchStatus: 'not-invoked',
+      answerExcerpt: '',
+    };
+    const output = [
+      'senars — CLI-first bot. Type .help for commands, or just chat!',
+      'LM: llamacpp local-model',
+      'senars> What is 20% of 85?',
+      '20% of 85 is 17.',
+      '[egress score 0.71 — delivered]',
+      '[support: Derivations: (/ (* 20 85) 100) = 17]',
+      'senars> overnight ack turn',
+      '[egress score 0.99 — delivered]',
+      'Goodbye!',
+    ].join('\n');
+    const rows = gateCorpusRows([{ item, output, needles: ['17'] }]);
+    expect(rows[0]).toMatchObject({ gateScore: 0.71, gateNote: 'passed', supportSource: 'surfaced' });
+    expect(rows[0]!.narration).toContain('20% of 85 is 17');
+    expect(rows[0]!.narration).not.toContain('CLI-first');
+    expect(rows[0]!.narration).not.toContain('llamacpp');
+    expect(rows[0]!.narration).not.toContain('overnight ack');
   });
 
   it('presenter labels acts, derivation lines and outcome; narration-only fallback', () => {

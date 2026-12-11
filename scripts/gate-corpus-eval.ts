@@ -57,6 +57,17 @@ const corpus = {
       actual: r.label === 'supported',
     }))
   ),
+  // Headline metric: rows whose support is the surfaced live string.
+  // Transcript-reconstructed support (pre-surfacing harvests) under-captures
+  // episodic/tool evidence and skews entailment to false.
+  entailmentSurfaced: score(
+    labelled
+      .filter((r) => r.supportSource === 'surfaced')
+      .map((r) => ({
+        pred: narrationEntailedBySupport(r.narration, r.support),
+        actual: r.label === 'supported',
+      }))
+  ),
   gateScoreThreshold: score(
     labelled
       .filter((r) => r.gateScore !== null)
@@ -87,6 +98,7 @@ const fmt = (name: string, m: { correct: number; total: number; accuracy: number
   `${name}: ${m.correct}/${m.total}${m.accuracy !== null ? ` (${Math.round(m.accuracy * 100)}%)` : ''}`;
 console.log(`gate-corpus: ${corpus.rows} rows (${corpusFiles.join(', ') || 'none'})`);
 console.log(fmt('corpus entailment', corpus.entailment));
+console.log(fmt('corpus entailment (surfaced support)', corpus.entailmentSurfaced));
 console.log(fmt('corpus gate>=0.7', corpus.gateScoreThreshold));
 console.log(fmt('seed bare>=0.7', seed.bareThreshold));
 console.log(fmt('seed entailment', seed.entailment));

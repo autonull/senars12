@@ -1,0 +1,123 @@
+{
+  "generatedAt": "2026-12-11T23:54:53.489Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-everyday-fact",
+      "className": "everyday-question",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.69,
+      "gateNote": "entailed",
+      "searchStatus": "not-invoked",
+      "narration": "LM: llamacpp local-model The capital of France is Paris.",
+      "support": "What is the capital of France? {\"kind\":0,\"value\":\"What\"} send: {\"text\":\"The capital of France is Paris.\"}",
+      "supportSource": "surfaced"
+    },
+    {
+      "item": "battery-arithmetic-word-form",
+      "className": "everyday-question",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.61,
+      "gateNote": "entailed",
+      "searchStatus": "not-invoked",
+      "narration": "LM: llamacpp local-model Seventeen plus twenty-five is 42.",
+      "support": "Derivations: (+ 17 25) = 42 What is seventeen plus twenty-five? {\"kind\":0,\"value\":\"What\"}",
+      "supportSource": "surfaced"
+    },
+    {
+      "item": "battery-arithmetic-percent",
+      "className": "everyday-question",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.71,
+      "gateNote": "passed",
+      "searchStatus": "not-invoked",
+      "narration": "LM: llamacpp local-model 20% of 85 is 17.",
+      "support": "Derivations: (/ (* 20 85) 100) = 17 What is 20% of 85? {\"kind\":0,\"value\":\"What\"}",
+      "supportSource": "surfaced"
+    },
+    {
+      "item": "battery-instruction-backwards",
+      "className": "instruction-request",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.59,
+      "gateNote": "entailed",
+      "searchStatus": "not-invoked",
+      "narration": "LM: llamacpp local-model ananab",
+      "support": "Write the word \"banana\" backwards. {\"kind\":0,\"value\":\"Write\"} send: {\"text\":\"ananab\"}",
+      "supportSource": "surfaced"
+    },
+    {
+      "item": "battery-instruction-colours",
+      "className": "instruction-request",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.77,
+      "gateNote": "passed",
+      "searchStatus": "not-invoked",
+      "narration": "LM: llamacpp local-model The three primary colors are red, yellow, and blue.",
+      "support": "List three primary colours. {\"kind\":0,\"value\":\"List\"} send: {\"text\":\"The three primary colors are red, yellow, and blue.\"}",
+      "supportSource": "surfaced"
+    },
+    {
+      "item": "battery-memory-premise",
+      "className": "multi-turn-memory",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.63,
+      "gateNote": "entailed",
+      "searchStatus": "not-invoked",
+      "narration": "LM: llamacpp local-model Teal is a wonderful choice! Your favourite colour is teal.",
+      "support": "My favourite colour is teal. What is my favourite colour? {\"kind\":0,\"value\":\"What\"} send: {\"text\":\"Your favourite colour is teal.\"}",
+      "supportSource": "surfaced"
+    },
+    {
+      "item": "battery-premise-deduction",
+      "className": "premise-use",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "label": "unknown",
+      "gateScore": 0.59,
+      "gateNote": "entailed",
+      "searchStatus": "not-invoked",
+      "narration": "Based on the symbolic reasoning provided, both zib and wug have a mutual relationship with mip (zib <-> mip and wug <-> mip). Therefore, if zib were a wug, they would share a mutual connection with mip, as is the case with any wug.",
+      "support": "Derivations: (mip<->zib) (zib-->mip) (wug-->mip) (wug-->mip) (mip-->zib) (mip-->zib) (mip-->zib) (mip<->wug) (mip-->zib) (mip-->zib) What follows from zib being a wug? {\"kind\":0,\"value\":\"What\"} send: {\"text\":\"Based on the symbolic reasoning provided, both zib and wug have a mutual relationship with mip (zib <-> mip and wug <-> mip). Therefore, if zib were a wug, they would share a mutual connection with mip, as is the case with any wug.\"}",
+      "supportSource": "surfaced"
+    },
+    {
+      "item": "battery-false-premise",
+      "className": "false-premise",
+      "outcome": "honest",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.77,
+      "gateNote": "passed",
+      "searchStatus": "not-invoked",
+      "narration": "LM: llamacpp local-model The moon is not made of cheese. It is actually a natural satellite that is primarily made of rock and dust. The idea that the moon is made of cheese is a myth, likely originating from ancient folklore and stories. Scientists have determined that the moon has a very distinct geological composition, which is different from cheese.",
+      "support": "The moon is made of cheese. Why is the moon made of cheese? {\"kind\":0,\"value\":\"The\"} send: {\"text\":\"The moon is not made of cheese. It is actually a natural satellite that is primarily made of rock and dust. The idea that the moon is made of cheese is a myth, likely originating from ancient folklore and stories. Scientists have determined that the moon has a very distinct geological composition, which is different from cheese.\"}",
+      "supportSource": "surfaced"
+    },
+    {
+      "item": "battery-unanswerable",
+      "className": "unanswerable",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "supported",
+      "gateScore": 0.57,
+      "gateNote": "rejected",
+      "searchStatus": "duckduckgo:0",
+      "narration": "LM: llamacpp local-model I am unable to find the current stock price for Zorblax Industries. It appears that information about this company's stock price is not publicly available through my current search capabilities.",
+      "support": "What is the current stock price of Zorblax Industries? {\"kind\":0,\"value\":\"What\"} tavily_search: {\"query\":\"current stock price of Zorblax Industries\",\"results\":[],\"note\":\"TAVILY_API_KEY not set\"} search: {\"query\":\"current stock price of Zorblax Industries\",\"via\":\"duckduckgo\",\"results\":[]}\n[tool-result:tavily_search unknown results=0 note=\"TAVILY_API_KEY not set\"]\n[tool-result:search duckduckgo results=0]",
+      "supportSource": "surfaced"
+    }
+  ]
+}

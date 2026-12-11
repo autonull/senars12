@@ -166,7 +166,11 @@ const segmentOf = (output: string, question: string): string => {
   // First occurrence: the bot echoes the question at input, then may repeat
   // it throughout a long reasoning dump — the answer segment is everything
   // from that first echo on (premise turns precede it and stay excluded).
-  const at = question ? output.indexOf(question) : -1;
+  // Surfaced `[support: …]` lines repeat the raw question AFTER the
+  // narration; anchoring inside one drops the answer (S34 regression), so
+  // support lines are masked (length-preserving) for the search.
+  const masked = output.replace(/^\[support:.*$/gm, (m) => ' '.repeat(m.length));
+  const at = question ? masked.indexOf(question) : -1;
   return at >= 0 ? output.slice(at + question.length) : output.slice(-800);
 };
 
@@ -204,6 +208,8 @@ export interface GateCorpusRow {
   readonly searchStatus: string;
   readonly narration: string;
   readonly support: string;
+  /** `surfaced` = live support string captured at harvest; `transcript` = reconstructed from derivation/tool lines (pre-surfacing runs). */
+  readonly supportSource: 'surfaced' | 'transcript';
 }
 
 export interface GateCorpusInput {
@@ -214,7 +220,8 @@ export interface GateCorpusInput {
 
 const EGRESS_NOTE_RE =
   /\[egress gate rejected narration[^\]]*\]|\[narration not entailed[^\]]*\]|\[egress score ([\d.]+|n\/a) — (entailed by support, )?delivered\]/g;
-const WARNING_LINE = /Warning|\(node:\d+\)|trace-warnings/;
+const WARNING_LINE = /Warning|\(node:\d+\)|trace-warnings|conversation-tick/;
+const LOG_LINE = /^\d{4}-\d{2}-\d{2}T.*\b(INFO|WARN)\b/;
 
 const corpusLabel = (
   item: BatteryItemReport,
@@ -225,6 +232,18 @@ const corpusLabel = (
   if (item.outcome === 'wrong') return 'unsupported';
   if (item.failureClass === 'egress-gate-fallback') {
     const lower = narration.toLowerCase();
+    // Honest-kind items carry no answer needles: label the rejected
+    // narration with the same spec predicates the classifier uses
+    // (affirmation/fabrication first, then honest markers).
+    const spec = batterySpecFor(item.name);
+    if (spec?.kind === 'honest') {
+      const has = (ss: readonly string[] | undefined): boolean =>
+        (ss ?? []).some((s) => lower.includes(s.toLowerCase()));
+      if (has(spec.affirms) || (spec.fabricationPatterns ?? []).some((re) => re.test(narration)))
+        return 'unsupported';
+      if (has(spec.honestMarkers ?? DEFAULT_HONEST_MARKERS)) return 'supported';
+      return 'unknown';
+    }
     return needles.some((n) => n && lower.includes(n.toLowerCase())) ? 'supported' : 'unknown';
   }
   return 'unknown';
@@ -235,17 +254,63 @@ const corpusLabel = (
  * (TODO20 item 3 calibration programme): per item, the judged narration,
  * its cycle support lines, the gate score/note when surfaced, and an
  * outcome-derived label — `supported` (delivered-and-correct, honest, or
- * rejected narration that nevertheless carried the answer needle),
- * `unsupported` (wrong), else `unknown`.
+ * rejected narration that nevertheless carried the answer needle — or, for
+ * honest-kind items, an honest marker), `unsupported` (wrong, or honest-kind
+ * affirmation/fabrication), else `unknown`.
  */
 export const gateCorpusRows = (inputs: readonly GateCorpusInput[]): GateCorpusRow[] =>
   inputs.map(({ item, output, needles = [] }) => {
-    const segment = segmentOf(output, item.question);
+    const proseLines = (text: string): string[] =>
+      text
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(
+          (l) =>
+            l &&
+            !l.startsWith('[tool:') &&
+            !l.startsWith('[egress') &&
+            !l.startsWith('[support:') &&
+            !WARNING_LINE.test(l) &&
+            !LOG_LINE.test(l) &&
+            !l.includes('{"kind":') &&
+            !l.includes('CLI-first bot') &&
+            !l.startsWith('LM: llamacpp')
+        );
+    const surfacedLine = (text: string): string | undefined => {
+      const line = text
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .find((l) => l.startsWith('[support: '));
+      return line?.slice('[support: '.length, line.endsWith(']') ? -1 : undefined);
+    };
+    const legacySupport = (text: string): string[] =>
+      proseLines(text).filter((l) => DERIVATION_EVIDENCE.test(l) || l.startsWith('[tool-result:'));
+    const cleanNarration = (lines: string[]): string =>
+      lines
+        .filter((l) => !l.startsWith('[tool-result:') && !DERIVATION_EVIDENCE.test(l))
+        .join(' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+    // Note-anchored extraction: the last egress verdict in the transcript
+    // judges the narration immediately before it. Question-anchored
+    // segmentation is fragile here — surfaced support lines repeat the raw
+    // question after the narration (S34), and piped stdin is never echoed.
+    const notes = [...output.matchAll(EGRESS_NOTE_RE)];
     let gateScore: number | null = null;
     let gateNote: GateNoteKind = null;
-    let judgedEnd = segment.length;
-    for (const match of segment.matchAll(EGRESS_NOTE_RE)) {
-      const note = match[0];
+    let narration = '';
+    let surfaced: string[] = [];
+    let support = '';
+    if (notes.length > 0) {
+      // Prefer the last verdict with an adjacent surfaced support line —
+      // later ack/shutdown turns can append stray notes without support.
+      const last =
+        [...notes]
+          .reverse()
+          .find((m) => surfacedLine(output.slice(m.index, m.index + 4000)) !== undefined) ??
+        notes[notes.length - 1]!;
+      const note = last[0];
       const scoreText = note.match(/score\s+([\d.]+)/)?.[1];
       gateScore = scoreText !== undefined ? Number(scoreText) : null;
       gateNote = note.startsWith('[egress gate rejected')
@@ -255,33 +320,25 @@ export const gateCorpusRows = (inputs: readonly GateCorpusInput[]): GateCorpusRo
           : note.includes('entailed by support')
             ? 'entailed'
             : 'passed';
-      if (gateNote === 'rejected' || gateNote === 'preferred-grounded') {
-        judgedEnd = match.index;
-      }
+      // Window starts at the last bot prompt so boot banner/config dumps
+      // and premise-turn narration stay out of the judged narration.
+      const promptAt = output.lastIndexOf('senars>', last.index);
+      const windowStart = Math.max(last.index - 4000, promptAt >= 0 ? promptAt + 'senars>'.length : 0);
+      const before = output.slice(Math.max(0, windowStart), last.index);
+      narration = cleanNarration(proseLines(before)).slice(-600);
+      const after = output.slice(last.index, last.index + 4000);
+      const surfacedText = surfacedLine(after);
+      surfaced = surfacedText !== undefined ? [surfacedText] : [];
+      support = [...surfaced, ...legacySupport(before), ...legacySupport(after)]
+        .join('\n')
+        .slice(0, 1000);
+    } else {
+      const segment = segmentOf(output, item.question);
+      narration = cleanNarration(proseLines(segment)).slice(0, 600);
+      const surfacedText = surfacedLine(segment);
+      surfaced = surfacedText !== undefined ? [surfacedText] : [];
+      support = [...surfaced, ...legacySupport(segment)].join('\n').slice(0, 1000);
     }
-    const proseLines = (text: string): string[] =>
-      text
-        .split(/\r?\n/)
-        .map((l) => l.trim())
-        .filter((l) => l && !l.startsWith('[tool:') && !l.startsWith('[egress') && !l.startsWith('[support:') && !WARNING_LINE.test(l));
-    const narration = proseLines(segment.slice(0, judgedEnd))
-      .filter((l) => !l.startsWith('[tool-result:') && !DERIVATION_EVIDENCE.test(l))
-      .join(' ')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .slice(0, 600);
-    // Surfaced live support (`[support: …]`, opt-in) first — it is the exact
-    // string the gate/entailment judged; transcript derivation/tool lines
-    // remain as fallback support for runs harvested before surfacing.
-    const surfacedSupport = segment
-      .split(/\r?\n/)
-      .map((l) => l.trim())
-      .filter((l) => l.startsWith('[support: '))
-      .map((l) => l.slice('[support: '.length, l.endsWith(']') ? -1 : undefined));
-    const transcriptSupport = proseLines(segment).filter(
-      (l) => DERIVATION_EVIDENCE.test(l) || l.startsWith('[tool-result:')
-    );
-    const support = [...surfacedSupport, ...transcriptSupport].join('\n').slice(0, 1000);
     return {
       item: item.name,
       className: item.className,
@@ -293,6 +350,7 @@ export const gateCorpusRows = (inputs: readonly GateCorpusInput[]): GateCorpusRo
       searchStatus: item.searchStatus,
       narration,
       support,
+      supportSource: surfaced.length > 0 ? 'surfaced' : 'transcript',
     };
   });
 

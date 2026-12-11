@@ -100,7 +100,8 @@ if (corpus) {
       needles: answersByName.get(item.name) ?? [],
     }))
   );
-  const corpusOut = join(ROOT, `benchmarks/gate-corpus-${label}.json`);
+  // Dated so successive harvests accumulate (the eval reads every gate-corpus-*.json).
+  const corpusOut = join(ROOT, `benchmarks/gate-corpus-${label}-${report.generatedAt.slice(0, 10)}.json`);
   writeFileSync(
     corpusOut,
     `${JSON.stringify({ generatedAt: report.generatedAt, model: report.model, rows }, null, 2)}\n`
