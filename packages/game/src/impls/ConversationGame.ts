@@ -1,9 +1,16 @@
 import type { Game, GameOutcome, Perception } from '../Game';
 import { GameBase, type GameConfig } from '../GameBase';
 
+/** Egress outcome of the exchange being scored (groundedness gate verdict). */
+export interface EgressSignal {
+  grounded?: boolean;
+  score?: number;
+}
+
 export interface ConversationState {
   history: Array<{ role: 'user' | 'assistant'; content: string }>;
   pendingResponse?: string;
+  pendingEgress?: EgressSignal;
   userIntent?: string;
   openTasks: string[];
 }
@@ -44,28 +51,42 @@ export class ConversationGame extends GameBase<ConversationState, ConversationAc
     const append = (content: string): void => {
       if (typeof action !== 'string') this._state.history.push({ role: 'assistant', content });
     };
+    // Egress-grounded credit: a rejected narration earns no reward however
+    // good the action looked; a scored verdict scales the action's base.
+    // No signal (no gate on this path, direct training use) keeps base rewards.
+    const egress = this._state.pendingEgress;
+    const factor = !egress
+      ? 1
+      : egress.grounded === false
+        ? 0
+        : Math.min(1, Math.max(0, egress.score ?? 1));
+    const info = (actionType: string, extra?: Record<string, unknown>) => ({
+      actionType,
+      ...(egress ? { egress } : {}),
+      ...extra,
+    });
     switch (normalized.type) {
       case 'acknowledge':
         append(normalized.content ?? 'Understood.');
-        return { reward: 0.5, terminal: false, info: { actionType: 'acknowledge' } };
+        return { reward: 0.5 * factor, terminal: false, info: info('acknowledge') };
       case 'clarify':
         append(normalized.content ?? 'Could you clarify?');
-        return { reward: 0.3, terminal: false, info: { actionType: 'clarify' } };
+        return { reward: 0.3 * factor, terminal: false, info: info('clarify') };
       case 'answer':
         append(normalized.content ?? 'Answer.');
-        return { reward: 1.0, terminal: false, info: { actionType: 'answer' } };
+        return { reward: 1.0 * factor, terminal: false, info: info('answer') };
       case 'defer':
         append(normalized.content ?? 'I need to think about this.');
-        return { reward: 0.1, terminal: false, info: { actionType: 'defer' } };
+        return { reward: 0.1 * factor, terminal: false, info: info('defer') };
       case 'tool_use':
         append(`Using tool: ${normalized.toolName}`);
         return {
-          reward: 0.7,
+          reward: 0.7 * factor,
           terminal: false,
-          info: { actionType: 'tool_use', tool: normalized.toolName },
+          info: info('tool_use', { tool: normalized.toolName }),
         };
       default:
-        return { reward: 0, terminal: false, info: { actionType: 'unknown' } };
+        return { reward: 0, terminal: false, info: info('unknown') };
     }
   }
 
@@ -81,6 +102,7 @@ export class ConversationGame extends GameBase<ConversationState, ConversationAc
     return {
       history: [...this._state.history],
       pendingResponse: this._state.pendingResponse,
+      pendingEgress: this._state.pendingEgress,
       userIntent: this._state.userIntent,
       openTasks: [...this._state.openTasks],
     };
@@ -132,6 +154,14 @@ export class ConversationGame extends GameBase<ConversationState, ConversationAc
 
   clearPendingResponse(): void {
     this._state.pendingResponse = undefined;
+  }
+
+  setPendingEgress(egress: EgressSignal): void {
+    this._state.pendingEgress = egress;
+  }
+
+  clearPendingEgress(): void {
+    this._state.pendingEgress = undefined;
   }
 
   addOpenTask(task: string): void {

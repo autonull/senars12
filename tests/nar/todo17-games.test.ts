@@ -275,6 +275,20 @@ describe('ConversationGame inside GameFocus (N13-S4 repair)', () => {
     expect(game.state().history.at(-1)).toEqual({ role: 'assistant', content: '4' });
   });
 
+  it('egress signal scales rewards: rejected earns no credit, scored grounding scales, absent keeps base', () => {
+    const game = new ConversationGame();
+    game.setPendingEgress({ grounded: false });
+    expect(game.step('answer').reward).toBe(0);
+    game.setPendingEgress({ grounded: true, score: 0.8 });
+    expect(game.step('answer').reward).toBeCloseTo(0.8);
+    game.setPendingEgress({ grounded: true, score: 2 });
+    expect(game.step('answer').reward).toBe(1.0);
+    game.setPendingEgress({ grounded: true });
+    expect(game.step('clarify').reward).toBe(0.3);
+    game.clearPendingEgress();
+    expect(game.step('answer').reward).toBe(1.0);
+  });
+
   it('addAssistantMessage pairs the transcript for the next perception', () => {
     const game = new ConversationGame();
     game.addUserMessage('What is 2+2?');

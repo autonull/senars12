@@ -105,6 +105,55 @@ describe('conversation tick (N13-S4 repair)', () => {
     ]);
   });
 
+  it('egress-rejected turns earn zero reward; signal-less turns keep base reward', async () => {
+    const rejected = tickFixture();
+    await expect(
+      stepConversationTurn(rejected.attached, 'What is 2+2?', '4', { grounded: false })
+    ).resolves.toBe(0);
+    const scoredZero = tickFixture();
+    await expect(
+      stepConversationTurn(scoredZero.attached, 'What is 2+2?', '4', {
+        grounded: true,
+        score: 0,
+      })
+    ).resolves.toBe(0);
+    const plain = tickFixture();
+    const reward = await stepConversationTurn(plain.attached, 'What is 2+2?', '4');
+    expect(reward).toBeGreaterThan(0);
+    expect(plain.game.state().pendingEgress).toBeUndefined();
+  });
+
+  it('the tick phase threads ctx egress into the game step', async () => {
+    const seen: unknown[] = [];
+    class ProbeGame extends ConversationGame {
+      override step(action: ConstructorParameters<ConversationGame['step']>[0]) {
+        seen.push(this.state().pendingEgress);
+        return super.step(action);
+      }
+    }
+    const game = new ProbeGame();
+    const reflex = new ManifoldReflex(
+      new EpsilonGreedyReflex('incumbent', { numArms: 10, epsilon: 0.1 })
+    );
+    const focus = new GameFocus({
+      gateRegistry: createGateRegistry(),
+      focusId: 'conversation',
+      game,
+    });
+    focus.bindReflex(reflex);
+    const phase = createConversationTickPhase({ focus, game });
+    await phase(
+      {
+        stimulus: { text: 'What is 2+2?' },
+        state: { narrativeText: '4', egress: { grounded: false } },
+        host: { getLastResponse: () => '' },
+      } as never,
+      async () => {}
+    );
+    expect(seen).toContainEqual({ grounded: false });
+    expect(game.state().pendingEgress).toBeUndefined();
+  });
+
   it('installConversationTick appends the tick phase after the default pipeline; null game installs nothing', async () => {
     const { game, attached } = tickFixture();
     let installed: unknown[] | undefined;
