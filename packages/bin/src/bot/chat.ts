@@ -10,6 +10,31 @@ import { captureDistillation, narrationKeys } from './runtime';
 
 const logger = createLogger({ scope: 'bot-chat' });
 
+const parseSearchOutcome = (result: unknown): { via?: string; count: number; note?: string } => {
+  const obj =
+    typeof result === 'string'
+      ? (() => {
+          try {
+            return JSON.parse(result) as Record<string, unknown>;
+          } catch {
+            return undefined;
+          }
+        })()
+      : (result as Record<string, unknown> | null);
+  if (!obj || typeof obj !== 'object') return { count: 0 };
+  return {
+    via: typeof obj.via === 'string' ? obj.via : undefined,
+    count: Array.isArray(obj.results) ? obj.results.length : 0,
+    note: typeof obj.note === 'string' ? obj.note.replace(/[\[\]\r\n]+/g, ' ').slice(0, 80) : undefined,
+  };
+};
+
+/** One-line provider status for a search tool result, parsed by the battery harness. */
+const searchResultLine = (toolName: string, result: unknown): string => {
+  const { via, count, note } = parseSearchOutcome(result);
+  return `\n[tool-result:${toolName} ${via ?? 'unknown'} results=${count}${note ? ` note="${note}"` : ''}]\n`;
+};
+
 /** Collect chat from agent and stream to stdout. */
 export async function collectChat(rt: BotRuntime, input: string, tier: LMTask): Promise<void> {
   const { agent } = rt.wired;
@@ -29,10 +54,13 @@ export async function collectChat(rt: BotRuntime, input: string, tier: LMTask): 
     const TURN_STEP_TIMEOUT_MS = 180_000;
     const stream = agent.chat(input, { signal: ctl.signal, tier } as never)[Symbol.asyncIterator]();
     for (;;) {
+      let timer: ReturnType<typeof setTimeout> | undefined;
       const step = await Promise.race([
         stream.next(),
-        new Promise<'timeout'>((resolve) => setTimeout(() => resolve('timeout'), TURN_STEP_TIMEOUT_MS)),
-      ]);
+        new Promise<'timeout'>((resolve) => {
+          timer = setTimeout(() => resolve('timeout'), TURN_STEP_TIMEOUT_MS);
+        }),
+      ]).finally(() => clearTimeout(timer));
       if (step === 'timeout') {
         ctl.abort();
         void stream.return?.().catch(() => undefined);
@@ -53,6 +81,8 @@ export async function collectChat(rt: BotRuntime, input: string, tier: LMTask): 
         }
       } else if (evt.kind === 'tool-call') {
         process.stdout.write(`\n[tool:${evt.toolName}]\n`);
+      } else if (evt.kind === 'tool-result' && /search/i.test(evt.toolName ?? '')) {
+        process.stdout.write(searchResultLine(evt.toolName ?? 'search', evt.toolResult));
       } else if (evt.kind === 'error') {
         process.stdout.write(
           `\n[chat error: ${evt.error ?? 'unknown error'} — remedy: run .doctor to check LM availability, then retry]\n`

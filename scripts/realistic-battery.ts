@@ -84,7 +84,7 @@ if (!demo) {
   }
   for (const item of report.items) {
     console.log(
-      `${item.name} [${item.className}] ${item.outcome}${item.failureClass ? ` (${item.failureClass})` : ''} grounded=${item.grounded} ${(item.wallsMs / 1000).toFixed(1)}s`
+      `${item.name} [${item.className}] ${item.outcome}${item.failureClass ? ` (${item.failureClass})` : ''} grounded=${item.grounded} search=${item.searchStatus} ${(item.wallsMs / 1000).toFixed(1)}s`
     );
   }
   console.log(`realistic-battery: report -> ${out}`);

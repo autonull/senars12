@@ -129,6 +129,8 @@ export interface BatteryItemReport {
   readonly failureClass: string | null;
   readonly grounded: boolean;
   readonly wallsMs: number;
+  /** Web-search provider status for this item: `provider:resultcount`, `none:0`, `invoked`, or `not-invoked`. */
+  readonly searchStatus: string;
   readonly answerExcerpt: string;
 }
 
@@ -171,6 +173,23 @@ const segmentOf = (output: string, question: string): string => {
 const excerptOf = (output: string, question: string): string =>
   segmentOf(output, question).replace(/\s+/g, ' ').trim().slice(0, 600);
 
+const SEARCH_RESULT_LINE = /\[tool-result:([\w-]+)\s+(\S+)\s+results=(\d+)(?:\s+note="([^"]*)")?\]/g;
+const SEARCH_INVOKED = /\[tool:[\w-]*search[\w-]*\]/i;
+
+/**
+ * Per-item search-provider status (TODO20 item 3 batch 5): the bot renders
+ * one `[tool-result:<tool> <via> results=<n> note="…"]` line per search
+ * tool result, so provider outages (`none:0`) stop masquerading as model
+ * or gate failures in the battery table. Last result line wins.
+ */
+const searchStatusOf = (output: string): string => {
+  let status: string | undefined;
+  for (const match of output.matchAll(SEARCH_RESULT_LINE)) {
+    if (/search/i.test(match[1]!)) status = `${match[2]}:${match[3]}`;
+  }
+  return status ?? (SEARCH_INVOKED.test(output) ? 'invoked' : 'not-invoked');
+};
+
 export async function runBattery(options: BatteryOptions): Promise<BatteryReport> {
   const drive = options.drive ?? runSpawnedProgram;
   const items: BatteryItemReport[] = [];
@@ -187,12 +206,17 @@ export async function runBattery(options: BatteryOptions): Promise<BatteryReport
       question: questionOf(program),
       ...verdict,
       wallsMs: run.walls.durationMs ?? 0,
+      searchStatus: searchStatusOf(output),
       answerExcerpt: excerptOf(output, questionOf(program)),
     });
   }
   const byClass: Record<string, Record<BatteryOutcome, number>> = {};
   for (const item of items) {
-    const row = (byClass[item.className] ??= { correct: 0, wrong: 0, empty: 0, honest: 0 });
+    let row = byClass[item.className];
+    if (!row) {
+      row = { correct: 0, wrong: 0, empty: 0, honest: 0 };
+      byClass[item.className] = row;
+    }
     row[item.outcome] += 1;
   }
   const count = (outcome: BatteryOutcome): number => items.filter((i) => i.outcome === outcome).length;

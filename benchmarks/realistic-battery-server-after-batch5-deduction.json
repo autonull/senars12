@@ -1,0 +1,33 @@
+{
+  "generatedAt": "2026-12-11T22:22:16.104Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-premise-deduction",
+      "className": "premise-use",
+      "question": "What follows from zib being a wug?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 104366,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "\" is not supported. JSON response format schema is only supported with structuredOutputs From the provided derivations, the rule **(zib-->wug)** establishes that **zib implies wug**. Therefore, what follows from zib being a wug is **wug**. [tool:send] [egress gate rejected narration (score 0.67) — falling back to grounded verbalization] Derivations: (mip<->zib); (zib-->wug); (zib-->mip)2026-12-11T22:22:15.932Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0} Goodbye! 2026-12-11T22:22:15.934Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-11T22:22:"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "grounded": 1,
+    "byClass": {
+      "premise-use": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0
+      }
+    }
+  }
+}

@@ -6,7 +6,10 @@
  * representative subset asserting report integrity — pass floors stay with
  * the bot suites, outcomes here are evidence for item 3).
  */
+import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { getSpawnedProgram, listSpawnedPrograms, type SpawnedProgram } from '@senars/observe/programs';
 import {
@@ -135,6 +138,83 @@ describe('battery classifier (hermetic)', () => {
     });
     expect(report.items[0]).toMatchObject({ name: 'battery-premise-deduction', outcome: 'correct' });
   });
+
+  it('report records search-provider status per item (results, none, marker-only, not invoked)', async () => {
+    const names = [
+      'battery-everyday-fact',
+      'battery-false-premise',
+      'battery-instruction-backwards',
+      'battery-arithmetic-word-form',
+    ] as const;
+    const programs = await Promise.all(names.map((n) => getSpawnedProgram(n)));
+    const outputs = new Map<string, string>([
+      [
+        'battery-everyday-fact',
+        'What is the capital of France?\n[tool:web_search]\n[tool-result:web_search duckduckgo results=3]\nParis is the capital.',
+      ],
+      [
+        'battery-false-premise',
+        'Why is the moon made of cheese?\n[tool:web_search]\n[tool-result:web_search none results=0 note="all providers failed (duckduckgo: timeout)"]\nThe moon is not made of cheese.',
+      ],
+      [
+        'battery-instruction-backwards',
+        'Write banana backwards.\n[tool:web_search]\nananab',
+      ],
+      ['battery-arithmetic-word-form', 'What is seventeen plus twenty five?\n42'],
+    ]);
+    const report = await runBattery({
+      programs: programs as SpawnedProgram[],
+      modelLabel: 'stub-model',
+      drive: async (program: SpawnedProgram) => fakeRun(outputs.get(program.name) ?? ''),
+    });
+    const byName = new Map(report.items.map((i) => [i.name, i.searchStatus]));
+    expect(byName.get('battery-everyday-fact')).toBe('duckduckgo:3');
+    expect(byName.get('battery-false-premise')).toBe('none:0');
+    expect(byName.get('battery-instruction-backwards')).toBe('invoked');
+    expect(byName.get('battery-arithmetic-word-form')).toBe('not-invoked');
+  });
+
+  it('spawned bot driver lets the process exit after a fast run (hang-on-exit regression)', async () => {
+    // driveBot raced child exit against sleep(timeoutMs); the losing timer
+    // stayed armed and kept the battery CLI alive long after its report was
+    // written (TODO20 S31 root cause). Plain-node timers never appear in
+    // _getActiveHandles, so the honest probe is a subprocess that must exit.
+    const dir = await mkdtemp(join(tmpdir(), 'senars-timer-'));
+    const probe = join(dir, 'probe.mts');
+    const root = process.cwd();
+    try {
+      await writeFile(
+        probe,
+        [
+          `import { getSpawnedProgram } from ${JSON.stringify(join(root, 'observe/src/programs.ts'))};`,
+          `import { runSpawnedProgram } from ${JSON.stringify(join(root, 'observe/src/run/index.ts'))};`,
+          `const p = (await getSpawnedProgram('bot-no-model'))!;`,
+          `const run = await runSpawnedProgram(p);`,
+          `console.log('RUN DONE', run.result.output?.includes('no LM is available'));`,
+        ].join('\n')
+      );
+      const child = spawn('pnpm', ['exec', 'tsx', '--tsconfig', 'tsconfig.root.json', probe], {
+        cwd: root,
+      });
+      let out = '';
+      child.stdout.on('data', (d: Buffer) => (out += d.toString()));
+      child.stderr.on('data', (d: Buffer) => (out += d.toString()));
+      const killed = await new Promise<boolean>((resolve) => {
+        const timer = setTimeout(() => {
+          child.kill('SIGKILL');
+          resolve(true);
+        }, 30_000);
+        child.on('close', () => {
+          clearTimeout(timer);
+          resolve(false);
+        });
+      });
+      expect(out, 'probe run completed before exit').toContain('RUN DONE true');
+      expect(killed, 'process exited on its own (no armed timeout timer)').toBe(false);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  }, 90_000);
 
   it('presenter labels acts, derivation lines and outcome; narration-only fallback', () => {
     const spec = batterySpecFor('battery-premise-deduction')!;

@@ -41,6 +41,20 @@ export interface SpawnedRunResult {
 const FULL_ARGV = new Set(['pnpm', 'node', 'npx']);
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
+/**
+ * A deadline that never outlives its race: the losing side cancels it, and
+ * until then it is unref'd, so neither branch can hold the process open
+ * after the winner settles (the battery hang-on-exit root cause, S31).
+ */
+const cancellableDelay = (ms: number) => {
+  let id: ReturnType<typeof setTimeout> | undefined;
+  const promise = new Promise<void>((resolve) => {
+    id = setTimeout(resolve, ms);
+    (id as { unref?: () => void }).unref?.();
+  });
+  return { promise, cancel: () => clearTimeout(id) };
+};
+
 export function resolveCommand(
   program: SpawnedProgram,
   opts: SpawnedRunOptions
@@ -171,13 +185,15 @@ async function driveBot(
       if (child.exitCode !== null) break;
     }
   }
+  const killTimer = cancellableDelay(timeoutMs);
   const exitCode = await Promise.race([
     exited,
-    sleep(timeoutMs).then(() => {
+    killTimer.promise.then(() => {
       child.kill('SIGKILL');
       return -1;
     }),
   ]);
+  killTimer.cancel();
   return {
     exitCode,
     output,
@@ -221,13 +237,15 @@ async function driveServe(
     httpStatus = res?.status;
   }
   child.kill('SIGTERM');
+  const killTimer = cancellableDelay(5000);
   const exitCode = await Promise.race([
     new Promise<number>((res) => child.on('exit', (c) => res(c ?? 1))),
-    sleep(5000).then(() => {
+    killTimer.promise.then(() => {
       child.kill('SIGKILL');
       return -1;
     }),
   ]);
+  killTimer.cancel();
   return { exitCode, output, httpStatus, walls: { ...walls, durationMs: Date.now() - started } };
 }
 
