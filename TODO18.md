@@ -1,7 +1,7 @@
 # TODO18.md — Robustness First, Refinement Deferred (remaining-work collector)
 
 **Source**: `TODO17.md` sessions 1–14 (COMPLETE except owner-stood-down P7; §8 tail collected here 2026-12-10)
-**Status**: DRAFT (session 1) — no scheduled work. Enter items only via their §2 trigger.
+**Status**: ACTIVE (session 3 close, HEAD `5b6541bd` + this docs commit) — no scheduled work. Enter items only via their §2 trigger. R5 DONE S2; R2 trigger fired and executed S3 (see §2/§6). All other items unchanged: watch, deferred, candidate, or trigger-gated.
 **Policy** (inherited, unchanged): **no legacy, no backwards compatibility, no shims, no grandfathering**. Breaking changes land directly; replaced implementations are deleted in the same phase. **Every capability survives or grows** — implementations are replaced/repurposed, never silently dropped. **Owner directions (2026-12-10)**: no publishing, no tarball lane (P7 stood down); **cloud leg deferred**; **basic-system robustness first, UI refinement later**.
 **Thesis**: TODO17 ended with zero scheduled work — only triggers, candidates, and stood-down lanes. TODO18 collects exactly those, with sharper entry rules so precedent does not turn into speculative work: robustness is watched continuously at Tier-0 cost, UI refinement waits for an owner-directed session with a bounded batch list, and every other item needs a named trigger before code. Effectiveness comes from *not* running expensive lanes by default: the fast lane is the gate, targeted behavioral/screenshot evidence covers touched surfaces, and full visual/publish/soak lanes stay stood down until an owner reversal names them.
 
@@ -9,7 +9,7 @@
 
 ## ▶ FRESH SESSION — START HERE
 
-**State at draft** (HEAD `6cf32290`): fast lane green (`VERIFY_JOBS=1 pnpm verify` exit 0, 22 steps, S14 final); ui typecheck 0, ui lint 0; legibility spec green; visual coverage ledger **empty** (every registered UI surface has a chromium cell); 86 screenshot baselines (S14: 8 stale error baselines refreshed, 4 cells added). Known residuals are listed in §2/§5 — do not rediscover them. **No scheduled remaining work**: next session starts from a §2 trigger firing, or a fresh owner direction.
+**State at S3 close** (HEAD `5b6541bd` + docs commit): fast lane green (`VERIFY_JOBS=1 pnpm verify` exit 0, all steps, S3 final 318.8s after mechanism fix); ui typecheck/lint and visual baselines untouched since S14/S2 (86 PNGs, ledger empty); legibility spec green at S14. S3 was entered by an R2 trigger firing in Tier-0 (bot-chat needle exhaustion) — not scheduled work. Known residuals are listed in §2/§5 — do not rediscover them. **No scheduled remaining work**: next session starts from a §2 trigger firing, or a fresh owner direction.
 
 **Session protocol**:
 
@@ -24,10 +24,11 @@
 
 ---
 
-## 0. Ground truth — verified at S14 close (2026-12-10)
+## 0. Ground truth — verified at S14 close (2026-12-10), S3 additions inline
 
 ```
-VERIFY_JOBS=1 pnpm verify   exit 0 — 22 steps, all tiers green (S14 baseline + final)
+VERIFY_JOBS=1 pnpm verify   exit 0 — 22 steps, all tiers green (S14 baseline + final; S3 final 318.8s, tier:suites 138.6s)
+bot-chat (R2, S3)           trigger fired in Tier-0 S3 run 1 (240s chat-cap exhaustion, tier:suites 317.1s); mechanism fixed + spawned assertion landed; standalone PASS 94.4s at load 8.7; live probe post-fix shows fallback streamed
 ui typecheck / lint         exit 0
 legibility spec (chromium)  green — overview contract (fit zoom 0.31, min node 9.3px)
 visual coverage ledger      EMPTY (KNOWN_GAPS = ∅; every surface has a cell)
@@ -68,11 +69,11 @@ Census/probe first (evidence), fix second, targeted green third, Tier-0 fourth, 
 
 ### R1 — Monitor-only flakes: watch (default posture, near-zero cost)
 
-`config:model-matrix` and `term-identity` stay monitor-only under the 3-strike rule (`scripts/lib/flake-registry.ts`, dated keep 2026-12-10). **Trigger**: a third in-lane reproduction of either. **Acceptance**: in-lane capture + mechanism fix (registry → fixed), Tier-0 green. No load lanes to chase them.
+`config:model-matrix` and `term-identity` stay monitor-only under the 3-strike rule (`scripts/lib/flake-registry.ts`, dated keep 2026-12-10). **Trigger**: a third in-lane reproduction of either. **Acceptance**: in-lane capture + mechanism fix (registry → fixed), Tier-0 green. No load lanes to chase them. **S3 census**: two Tier-0 runs (S3 run 1 FAIL was bot-command only, run 2 all green); `tier:nar` green throughout (272 files / 2590 tests) — no strike advanced for either entry; dated keep stands unmodified.
 
-### R2 — `bot-chat` variance: accepted risk, watch
+### R2 — `bot-chat` variance: trigger fired + executed S3; generation-wall variance remains accepted risk, watch
 
-Small-model variance is real (S10 ×3 PASS 55–72s, no legibility defect reproduced). **Trigger**: needle exhaustion reproducing with a legibility defect (output not naming its remedy). **Acceptance**: spawned assertion + legibility fix at the bot surface; no tolerance widening, no rerun-to-green.
+Was: small-model variance is real (S10 ×3 PASS 55–72s, no legibility defect reproduced). **Trigger fired S3**: Tier-0 run 1 FAIL — `bot-command.test.ts` burned the full 240s chat cap (`timeout waiting for chat completion`, test 246s) while a live probe answered in ~30s standalone. Probe + code census proved two legibility/oracle defects producing exactly this shape: (1) **product** — on egress-gate rejection, `narrateStreaming` (`packages/agent/src/phases.ts`) replaced `narrativeText` with the grounded verbalization but never streamed it; the user saw the rejected narration with a glued-on `[egress gate rejected … — falling back to grounded verbalization]` note announcing a fallback that never arrived; (2) **test oracle** — `hasReplyLine` demanded ≥4 words/line, but the probe answer `2+2 equals 4.` is 3 words and the bot-chat program contract (`response_answers: ["4"]`) expects answers as short as one word; an accepted short answer therefore exhausted the needle despite arriving. The test also discarded captured output on timeout, so the failure named neither cause nor remedy. **Landed S3** (`5b6541bd`): fallback now streams after a newline-separated bracket note (symmetric with the no-cortex path); deterministic unit reproduction in `tests/unit/core/agent-phases.test.ts` (red → green); bot test oracle corrected to presence-of-content (prompt/log/bracket lines excluded — not a cap/tolerance widening: 240s cap unchanged), timeout errors now carry the output tail, and a spawned conditional assertion requires the fallback after any egress bracket in the transcript. Evidence: unit 8/8, spawned standalone PASS 2/2 94.4s at load 8.7, live probe post-fix (`2 + 2 = 4` → bracket line → `Derivations: …` streamed), Tier-0 exit 0 (suites 317.1s → 138.6s: waits end at reply, not at cap). **Remaining watch**: pure generation-wall variance (reply genuinely >240s in-lane under load) is still possible and now self-diagnoses via the output tail; re-enter only on a reproduced stall/short-answer class with tail evidence. No rerun-to-green: run-1 FAIL recorded above at mechanism, fix proven deterministically before any green run.
 
 ### R3 — UI refinement session (DEFERRED by owner 2026-12-10; robustness first)
 
@@ -92,7 +93,7 @@ Was trigger-gated (dual source: vendored pin + `github:autonull/spacegraphjs#mai
 
 ### R6 — Stronger embedded-model lanes (trigger-gated)
 
-**Trigger**: R1/R4-class quality evidence (answer quality binding a real task, variance recorded per model). **Acceptance**: bench/spawned proof per model, variance class recorded, no silent model swap.
+**Trigger**: R1/R4-class quality evidence (answer quality binding a real task, variance recorded per model). **Acceptance**: bench/spawned proof per model, variance class recorded, no silent model swap. **Entry evidence clarified S3**: the S3 probe's streamed fallback verbalized unrelated derivations (`Derivations: (cat-->mammal); …` for an arithmetic prompt) — recorded as a §5 residual, not a trigger: the test prompt is not a real task, and narration itself answered correctly before rejection. Re-enter when answer/fallback quality is shown binding a real (non-probe) task.
 
 ### R7 — Cloud/OpenAI-compatible live leg — **DEFERRED by owner (2026-12-10)**
 
@@ -127,8 +128,10 @@ P7 publish runbook incl. TODO16 P10 + Docker (ADR 0009), tarball lane, complete 
 - Lab preset-mode **Fit** select is inert (lab forces `fit` policy for presets) — pre-existing, session-local only.
 - Visual suite full-run determinism evidence is S13-grade (full pass) + S14 partial (54/0) — see TODO17 S14 evidence tables.
 - Lab/dashboard/telemetry/3D cells carry warm-state-sensitive values (derivation priority floats, layout jitter): targeted re-runs can differ run-to-run (first 3D pass at new upstream, re-run diff) — masking/tiering is R4's scope.
+- Egress fallback verbalizes whatever derivations the reason engines produced, relevance aside: S3 live probe streamed `Derivations: (cat-->mammal); (cat-->mammal)` as the grounded fallback for `What is 2+2?` (narration itself was correct, gate rejected it). Mechanism (fallback actually streams) fixed S3; derivation relevance for chat prompts is R6-trigger territory, not scheduled.
 
 ## 6. Progress log
 
 - **Session 1 (2026-12-10)** — draft only, no code change: remaining work collected from TODO17 §8 tail + S14 residuals into R1–R8; cloud leg deferred by owner; UI refinement and visual-tiering named as trigger/candidate items; execution tiers + brittleness rules codified from TODO17 S1–S14 lessons. TODO17 is COMPLETE except stood-down P7 (now §2 stood-down list).
 - **Session 2 (2026-12-10)** — R5 executed (owner-directed): SpaceGraphJS single-sourced on latest upstream `d67c12d8` (pin +255 commits), source/dist alias split by TSX content, generator root-alias bug fixed, dead tarball dep removed, 7 lab/studio baselines refreshed (actuals inspected). Boot probe clean, `build:test` + ui typecheck 0, final `VERIFY_JOBS=1 pnpm verify` exit 0. Warm-state cell churn recorded §5 (R4 scope).
+- **Session 3 (2026-12-10)** — R2 trigger fired in Tier-0 census and executed; no other §2 item entered (R3/R4/R7 owner-gated/deferred, R1 no strike, R6/R8 no trigger): Tier-0 run 1 FAIL (`bot-command` 240s chat-cap exhaustion, `tier:suites` 317.1s, all other tiers green incl. `tier:nar` 2590 tests — R1 strikes unchanged); live probe (~30s standalone) + census proved egress fallback never streamed (`phases.ts`: replacement without `stream.push`, bracket glued to rejected narration) and the ≥4-word reply oracle rejects correct short answers (`2+2 equals 4.` = 3 words; program contract expects `4`). Fix `5b6541bd`: fallback streams after newline-separated bracket; deterministic unit red→green (`agent-phases` 8/8); bot oracle corrected to content presence (240s cap unchanged), timeout errors carry output tails, spawned conditional fallback assertion added. Targeted: spawned standalone PASS 2/2 94.4s at load 8.7; live probe post-fix shows bracket + streamed `Derivations: …` fallback. Final `VERIFY_JOBS=1 pnpm verify` exit 0 (318.8s, `tier:suites` 138.6s). Fallback-derivation relevance recorded §5 (R6 entry evidence clarified). No UI/visual, publish, tarball, or load lane touched.
