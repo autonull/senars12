@@ -131,6 +131,12 @@ export {
   conversationLayoutIdsWhere,
   conversationPositions,
   type Point,
+  WORKSPACE_GUTTER,
+  WORKSPACE_RECT,
+  type WorkspaceGridSize,
+  workspaceGridAnchor,
+  workspaceGridPositions,
+  workspaceGridSize,
 } from './conversation-layout';
 export {
   createDefineContribution,

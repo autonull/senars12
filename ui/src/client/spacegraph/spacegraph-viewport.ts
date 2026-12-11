@@ -38,11 +38,15 @@ import {
   $layoutScope,
   $selectedNodeId,
   $selectedNodeIds,
+  $workspaceGraph,
   coalesce,
   evaluateLens,
   eventBus,
   mountTestApi,
+  projectWorkspaceGraph,
   setWorkspaceFocus,
+  workspaceGridAnchor,
+  workspaceGridPositions,
 } from '../core/index';
 import {
   buildTraceGraph,
@@ -53,7 +57,7 @@ import {
 import { layoutRegistry } from '../utils/layout-registry';
 import { theme } from '../utils/theme';
 import { createViewportSync, persistViewport } from '../utils/viewport-utils';
-import { applyDelta, checkUnsupportedChannels, clearNodeStyles } from './adapter-3d';
+import { applyDelta, checkUnsupportedChannels, clearNodeStyles, workspaceNodeSpec } from './adapter-3d';
 
 const MAX_TRACE_OVERLAYS = 2;
 
@@ -444,6 +448,9 @@ export class SpaceGraphViewport extends BaseComponent {
     const nodes = $graphNodes.get();
     const edges = $graphEdges.get();
     const graphFilter = $graphFilter.get();
+    const wsProjection = projectWorkspaceGraph($workspaceGraph.get());
+    const wsNodeIds = new Set(wsProjection.nodes.keys());
+    const wsEdgeIds = new Set(wsProjection.edges.keys());
 
     // Diff and apply
     const currentNodeIds = new Set(this.sg.graph.nodes.keys());
@@ -451,7 +458,7 @@ export class SpaceGraphViewport extends BaseComponent {
 
     // Remove nodes no longer present — derivation traces are overlays, not store data.
     for (const id of currentNodeIds) {
-      if (id.startsWith('trace:')) continue;
+      if (id.startsWith('trace:') || wsNodeIds.has(id)) continue;
       if (!targetNodeIds.has(id)) {
         this.sg.removeNode(id);
       }
@@ -501,7 +508,7 @@ export class SpaceGraphViewport extends BaseComponent {
     const targetEdgeKeys = new Set(edges.keys());
 
     for (const key of currentEdgeKeys) {
-      if (key.startsWith('trace:')) continue;
+      if (key.startsWith('trace:') || wsEdgeIds.has(key)) continue;
       if (!targetEdgeKeys.has(key)) {
         // Need to find edge by source/target
         const [source, target] = key.split('->');
@@ -518,6 +525,35 @@ export class SpaceGraphViewport extends BaseComponent {
           target,
           type: ed.type ?? 'Edge',
           data: ed.data,
+        });
+      }
+    }
+
+    // Workspace layer (N3): projection blocks as pinned 192×64 cards on the
+    // shared grid, left of the glyph cloud; size-aware force layout repels
+    // glyphs off them instead of spring-overlapping rects (the Cytoscape cose class).
+    for (const [id, node] of [...this.sg.graph.nodes]) {
+      if (node.data?.workspace === true && !wsNodeIds.has(id)) this.sg.removeNode(id);
+    }
+    for (const [id, edge] of [...this.sg.graph.edges]) {
+      if (edge.data?.workspace === true && !wsEdgeIds.has(id)) this.sg.removeEdge(id);
+    }
+    const gridAnchor = workspaceGridAnchor(wsNodeIds.size);
+    const gridPositions = workspaceGridPositions($workspaceGraph.get(), gridAnchor);
+    for (const [id, nd] of wsProjection.nodes) {
+      const p = gridPositions.get(id);
+      const pos: [number, number, number] = p ? [p.x, p.y, 0] : [0, 0, 0];
+      if (this.sg.getNode(id)) this.updatePosition(id, pos);
+      else this.sg.addNode(workspaceNodeSpec(nd, pos));
+    }
+    for (const [id, ed] of wsProjection.edges) {
+      if (!this.sg.graph.edges.has(id)) {
+        this.sg.addEdge({
+          id,
+          source: ed.source,
+          target: ed.target,
+          type: 'CurvedEdge',
+          data: { label: ed.label, workspace: true },
         });
       }
     }

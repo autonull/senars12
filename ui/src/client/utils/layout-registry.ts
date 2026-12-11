@@ -20,6 +20,8 @@ import {
   REASONING_LAYOUT_IDS,
   type ReasoningLayoutId,
   reasoningPositions,
+  workspaceGridPositions,
+  workspaceGridSize,
 } from '../core/index';
 import { type LayoutScope, registerLayoutId } from '../core/layout-ids';
 import { densityFactor, NODE_GUTTER } from './graph-scaling';
@@ -38,6 +40,12 @@ export interface LayoutDefinition {
   scope?: LayoutScope;
   /** Cytoscape (2D) options factory. */
   getLayout: (cy: Core, opts?: Record<string, unknown>) => LayoutOptions;
+  /**
+   * Concept layouts that arrange only glyphs (N3): Cytoscape runs them on the
+   * non-workspace collection, then grid-places workspace blocks — spring
+   * equilibrium never has to clear a 192-wide rect again.
+   */
+  glyphsOnly?: boolean;
   /** SpaceGraph (3D) plugin name; null keeps the current node positions. */
   surface: string | null;
 }
@@ -88,6 +96,11 @@ class LayoutRegistryImpl {
       : this.getForLens(lens);
   }
 
+  /** Whether a layout arranges glyphs only (workspace blocks grid-placed separately). */
+  glyphsOnlyFor(layoutId: string): boolean {
+    return this.layouts.get(layoutId)?.glyphsOnly ?? false;
+  }
+
   /** SpaceGraph plugin name for a registry layout id (null = no 3D equivalent). */
   surfaceFor(id: string): string | null {
     return this.layouts.get(id)?.surface ?? null;
@@ -100,7 +113,44 @@ class LayoutRegistryImpl {
   /** Run a layout in the 2D (Cytoscape) renderer. */
   runLayout(cy: Core, layoutId: string, opts?: Record<string, unknown>): void {
     const def = this.layouts.get(layoutId);
-    if (def) cy.layout(def.getLayout(cy, opts)).run();
+    if (!def) return;
+    if (def.glyphsOnly) {
+      const glyphs = cy.$(':not(.workspace)');
+      if (glyphs.length) glyphs.layout(def.getLayout(cy, opts)).run();
+      this.placeWorkspaceGrid(cy);
+      return;
+    }
+    // Preset layouts position workspace blocks themselves — unlock the grid.
+    cy.$('.workspace').unlock();
+    cy.layout(def.getLayout(cy, opts)).run();
+  }
+
+  /**
+   * Grid-place workspace blocks left of the glyph cloud (N3): the pure
+   * projection owns the lattice, this only anchors it. With no glyphs the grid
+   * centres on the origin (conversation-only graphs). Called after glyph-only
+   * layouts and from the viewport workspace sync (late arrivals land between
+   * relayouts) — one placement for both callers.
+   */
+  placeWorkspaceGrid(cy: Core): void {
+    const workspace = cy.$('.workspace');
+    if (!workspace.length) return;
+    const glyphs = cy.$(':not(.workspace)');
+    const grid = workspaceGridSize(workspace.length);
+    const anchor = glyphs.length
+      ? (() => {
+          const box = glyphs.boundingBox();
+          return { x: box.x1 - NODE_GUTTER - grid.width / 2, y: (box.y1 + box.y2) / 2 };
+        })()
+      : { x: 0, y: 0 };
+    const positions = workspaceGridPositions($workspaceGraph.get(), anchor);
+    workspace.forEach((node) => {
+      const pos = positions.get(node.id());
+      if (pos) node.position(pos);
+      // Locked: no Cytoscape layout (incl. a glyph-collection cose still
+      // animating from a pre-prune graph state) may scatter the grid.
+      node.lock();
+    });
   }
 
   /** Run a layout in the 3D (SpaceGraph) renderer. */
@@ -128,17 +178,20 @@ export const layoutRegistry = new LayoutRegistryImpl();
 layoutRegistry.register({
   id: 'cose',
   label: 'Cose',
+  glyphsOnly: true,
   getLayout: (cy, opts) => {
-    const count = cy.nodes().length;
+    // Glyph-only (N3): density and spring targets size to glyphs; workspace
+    // rects are grid-placed by runLayout, never spring-laid-out.
+    const glyphs = cy.$(':not(.workspace)');
+    const count = glyphs.length || cy.nodes().length;
     const area = cy.width() * cy.height();
     const density = densityFactor(count, area);
     // Density-aware parameters: denser graphs need more repulsion, longer edges, less gravity
     const nodeRepulsion = Math.round(10000 * density);
     const nodeOverlap = Math.round(4000 * density);
     // Connected centres settle near idealEdgeLength, so it must clear the
-    // widest node's world width (workspace rects are 192) plus the gutter —
-    // otherwise spring equilibrium overlaps chain neighbours by design.
-    const widest = cy.nodes().reduce((max, n) => Math.max(max, n.width()), 0);
+    // widest glyph's world width plus the gutter.
+    const widest = glyphs.reduce((max, n) => Math.max(max, n.width()), 0);
     const idealEdgeLength = Math.round(Math.max(130 * density, widest + NODE_GUTTER));
     const gravity = clamp(0.35 / density, 0.08, 0.5);
     const padding = Math.round(NODE_GUTTER * (1 + density * 0.5));
@@ -161,6 +214,7 @@ layoutRegistry.register({
 layoutRegistry.register({
   id: 'concentric',
   label: 'Concentric',
+  glyphsOnly: true,
   recommendedFor: ['goal'],
   getLayout: (cy, opts) => ({
     name: 'concentric',
@@ -178,6 +232,7 @@ layoutRegistry.register({
 layoutRegistry.register({
   id: 'breadthfirst',
   label: 'Breadthfirst',
+  glyphsOnly: true,
   recommendedFor: ['contradiction'],
   getLayout: (cy, opts) => ({
     name: 'breadthfirst',
@@ -206,6 +261,7 @@ layoutRegistry.register({
 layoutRegistry.register({
   id: 'concentric-urgency',
   label: 'Urgency',
+  glyphsOnly: true,
   recommendedFor: ['goal'],
   getLayout: (cy, opts) => ({
     name: 'concentric',

@@ -45,6 +45,7 @@ import {
   tierOf,
   tierToZoom,
   toggleCollapsed,
+  WORKSPACE_RECT,
 } from '../core/index';
 import { applyWorkspaceOp, type WorkspaceGraph, type WorkspaceOp } from '../core/workspace-graph';
 import { focusKey, focusRefId, MIND_FOCUS } from '../framework/coordinates';
@@ -290,7 +291,7 @@ export class GraphViewport extends BaseComponent {
         // Keep the toolbar's layout select truthful: the forced layout becomes
         // the scope's active layout, exactly as a toolbar selection does.
         setActiveLayout(name);
-        this.cy.layout(def.getLayout(this.cy, { fit: opts.fit ?? true, animate: false })).run();
+        layoutRegistry.runLayout(this.cy, name, { fit: opts.fit ?? true, animate: false });
       },
       /** The live zoom + pan, for the legibility assertion (§T.4). */
       getViewport: () => (this.cy ? { zoom: this.cy.zoom(), pan: this.cy.pan() } : null),
@@ -351,6 +352,14 @@ export class GraphViewport extends BaseComponent {
     });
 
     this.cy.on('render', () => this.renderHtmlLabels());
+    // Re-grid workspace blocks when a glyph layout stops (N3): a cose launched
+    // on a pre-prune graph state animates after placement; layoutstop is the
+    // rest state, and the fit below must measure the gridded bounds.
+    this.cy.on('layoutstop', () => {
+      if (layoutRegistry.glyphsOnlyFor(layoutRegistry.getForScope($layoutScope.get()))) {
+        layoutRegistry.placeWorkspaceGrid(this.cy!);
+      }
+    });
     // After any layout, settle into the legible zoom window and re-center (§G.2).
     this.cy.on('layoutstop', () => this.settleView());
     // A host that sizes after init (grid cell, split pane) would otherwise leave
@@ -809,8 +818,8 @@ export class GraphViewport extends BaseComponent {
           'background-opacity': 0.12,
           'border-color': theme.colors.accentCyan,
           'border-width': 1.5,
-          width: 192,
-          height: 64,
+          width: WORKSPACE_RECT.width,
+          height: WORKSPACE_RECT.height,
           padding: '8px',
           opacity: 1,
         },
@@ -1204,6 +1213,14 @@ export class GraphViewport extends BaseComponent {
           }
         });
       }
+    }
+
+    // Grid-place workspace blocks under glyphs-only concept layouts (N3):
+    // syncs land between relayouts (late projection arrival), so the strip is
+    // re-applied here — zero workspace–workspace overlap at every rest state.
+    // Deterministic preset layouts (conversation/reasoning) keep their positions.
+    if (layoutRegistry.glyphsOnlyFor(layoutRegistry.getForScope($layoutScope.get()))) {
+      layoutRegistry.placeWorkspaceGrid(cy);
     }
   }
 }

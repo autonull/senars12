@@ -200,6 +200,70 @@ const sourceView = (blocks: readonly SemanticBlock[]): ConversationPositions => 
   return positions;
 };
 
+/**
+ * Workspace rect size (N3): the one definition both renderers draw, so layout
+ * bounds and rendered size cannot drift apart per surface.
+ */
+export const WORKSPACE_RECT = { width: 192, height: 64 } as const;
+
+/** World-space gutter between workspace rects (matches the graph NODE_GUTTER token). */
+export const WORKSPACE_GUTTER = 16;
+
+export interface WorkspaceGridSize {
+  readonly cols: number;
+  readonly rows: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+export const workspaceGridSize = (count: number): WorkspaceGridSize => {
+  if (count <= 0) return { cols: 0, rows: 0, width: 0, height: 0 };
+  const cols = Math.ceil(Math.sqrt(count));
+  const rows = Math.ceil(count / cols);
+  return {
+    cols,
+    rows,
+    width: cols * (WORKSPACE_RECT.width + WORKSPACE_GUTTER) - WORKSPACE_GUTTER,
+    height: rows * (WORKSPACE_RECT.height + WORKSPACE_GUTTER) - WORKSPACE_GUTTER,
+  };
+};
+
+/**
+ * Deterministic workspace-block grid (N3): every block on a fixed lattice
+ * (cell larger than the rect), centred on `anchor`. Renderer-agnostic — the
+ * Cytoscape viewport strips blocks here after glyph-only layouts, SpaceGraph
+ * pins them here — so workspace–workspace overlap is zero by construction on
+ * either surface, whatever the glyph layout does.
+ */
+export function workspaceGridPositions(
+  graph: WorkspaceGraph,
+  anchor: Point
+): ConversationPositions {
+  const blocks = blocksInOrder(graph);
+  const { cols, width, height } = workspaceGridSize(blocks.length);
+  const cellW = WORKSPACE_RECT.width + WORKSPACE_GUTTER;
+  const cellH = WORKSPACE_RECT.height + WORKSPACE_GUTTER;
+  const positions: ConversationPositions = new Map();
+  blocks.forEach((block, i) => {
+    positions.set(block.id, {
+      x: anchor.x - width / 2 + WORKSPACE_RECT.width / 2 + (i % cols) * cellW,
+      y: anchor.y - height / 2 + WORKSPACE_RECT.height / 2 + Math.floor(i / cols) * cellH,
+    });
+  });
+  return positions;
+}
+
+/**
+ * Anchor for a surface-side workspace grid (N3): left of the glyph cloud with
+ * clearance for force layouts to settle glyphs in. Cytoscape anchors from the
+ * laid-out glyph bounding box instead (it knows the cloud); SpaceGraph
+ * surfaces pin at this fixed anchor and let repulsion keep glyphs clear.
+ */
+export const workspaceGridAnchor = (count: number): Point => ({
+  x: -(workspaceGridSize(count).width / 2) - 300,
+  y: 0,
+});
+
 /** Deterministic positions for every block under one conversation layout. */
 export function conversationPositions(
   graph: WorkspaceGraph,

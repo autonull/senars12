@@ -7,6 +7,11 @@
 
 import { graphRenderableKinds } from '../../core/block-descriptors';
 import {
+  WORKSPACE_RECT,
+  workspaceGridAnchor,
+  workspaceGridPositions,
+} from '../../core/conversation-layout';
+import {
   $aspect,
   $depth,
   $focus,
@@ -199,15 +204,22 @@ class Graph3DRenderer implements WorkspaceRenderer {
     return this.getViewport()?.sg;
   }
 
-  private blockToNodeSpec(block: SemanticBlock): SpaceGraphNodeSpec {
+  private blockToNodeSpec(
+    block: SemanticBlock,
+    gridPosition?: { x: number; y: number }
+  ): SpaceGraphNodeSpec {
     // Determine node type based on block properties
     // 'turn' blocks with text content are message-like
     const isMessageLike =
       block.kind === 'turn' && typeof block.text === 'string' && block.text.length > 0;
     const nodeType = isMessageLike ? 'HtmlNode' : 'ShapeNode';
 
-    // Use layout position if available, otherwise default
-    let position: [number, number, number] = [0, 0, 0];
+    // N3: workspace blocks sit on the shared pinned grid with rect bounds, so
+    // whichever writer (renderer present/apply or viewport sync) lands a block,
+    // its layout position and collision size agree.
+    let position: [number, number, number] = gridPosition
+      ? [gridPosition.x, gridPosition.y, 0]
+      : [0, 0, 0];
     if (block.data && typeof block.data === 'object' && 'layout' in block.data) {
       const layout = block.data.layout as { x?: number; y?: number; z?: number } | undefined;
       if (layout) {
@@ -226,6 +238,10 @@ class Graph3DRenderer implements WorkspaceRenderer {
       label: block.title ?? block.id,
       shape: 'sphere',
       size: 40,
+      width: WORKSPACE_RECT.width,
+      height: WORKSPACE_RECT.height,
+      workspace: true,
+      pinned: true,
       blockKind: block.kind,
       blockRole: block.role,
       blockId: block.id,
@@ -299,8 +315,15 @@ class Graph3DRenderer implements WorkspaceRenderer {
     const sg = await this.ensureViewport();
     if (!sg) return;
 
-    // Build SpaceGraph spec from blocks and links
-    const nodeSpecs = blocks.map((b) => this.blockToNodeSpec(b));
+    // Build SpaceGraph spec from blocks and links (N3: pinned grid positions)
+    const gridGraph: WorkspaceGraph = {
+      blocks: new Map(blocks.map((b) => [b.id, b])),
+      links: new Map(links.map((l) => [l.id, l])),
+      roots: blocks.map((b) => b.id),
+      selection: new Set(),
+    };
+    const grid = workspaceGridPositions(gridGraph, workspaceGridAnchor(blocks.length));
+    const nodeSpecs = blocks.map((b) => this.blockToNodeSpec(b, grid.get(b.id)));
     const edgeSpecs = links.map((l) => this.linkToEdgeSpec(l));
 
     // Clear existing graph and load new spec
@@ -370,11 +393,15 @@ class Graph3DRenderer implements WorkspaceRenderer {
     const graph = $workspaceGraph.get();
     const newGraph = applyWorkspaceOps(graph, ops);
     $workspaceGraph.set(newGraph);
+    const grid = workspaceGridPositions(
+      newGraph,
+      workspaceGridAnchor(newGraph.blocks.size)
+    );
 
     for (const op of ops) {
       switch (op.op) {
         case 'block.add':
-          sg.addNode(this.blockToNodeSpec(op.block));
+          sg.addNode(this.blockToNodeSpec(op.block, grid.get(op.block.id)));
           break;
         case 'block.patch':
           sg.update({ nodes: [{ id: op.id, data: op.patch }] });
@@ -416,8 +443,14 @@ class Graph3DRenderer implements WorkspaceRenderer {
             // It's a link
             sg.addEdge(this.linkToEdgeSpec(data as unknown as SemanticLink));
           } else if ('kind' in data && 'id' in data) {
-            // It's a block
-            sg.addNode(this.blockToNodeSpec(data as unknown as SemanticBlock));
+            // It's a block (N3: pinned grid position from the current graph)
+            const blk = data as unknown as SemanticBlock;
+            const storeGraph = $workspaceGraph.get();
+            const grid = workspaceGridPositions(
+              storeGraph,
+              workspaceGridAnchor(storeGraph.blocks.size)
+            );
+            sg.addNode(this.blockToNodeSpec(blk, grid.get(blk.id)));
           }
         }
       }

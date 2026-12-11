@@ -1,6 +1,49 @@
+import { WORKSPACE_RECT } from '../core/conversation-layout';
+import type { WorkspaceNodeData } from '../core/graph-projection';
 import type { Channel, ChannelValue, Delta } from '../modulation/types';
 import { getRendererCapability, unsupportedChannels } from '../utils/renderer-capabilities';
 import { theme } from '../utils/theme';
+
+const escapeHtml = (text: string): string =>
+  text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+
+/**
+ * SpaceGraph node spec for one workspace block (N3): an HtmlNode card sized to
+ * the shared workspace rect, pinned at its grid position. `data.width/height`
+ * are the layout bounds SpaceGraph's size-aware layouts collide against, and
+ * `pinned` keeps force layouts from moving the grid (glyphs still repel off it).
+ */
+export function workspaceNodeSpec(
+  node: WorkspaceNodeData,
+  position: [number, number, number]
+): {
+  id: string;
+  type: string;
+  label: string;
+  position: [number, number, number];
+  data: Record<string, unknown>;
+} {
+  return {
+    id: node.id,
+    type: 'HtmlNode',
+    label: node.label,
+    position,
+    data: {
+      html: escapeHtml(node.label),
+      width: WORKSPACE_RECT.width,
+      height: WORKSPACE_RECT.height,
+      workspace: true,
+      kind: node.kind,
+      pinned: true,
+      color: theme.colors.accentCyan,
+      label: node.label,
+    },
+  };
+}
 
 function getSupport3D(): ReadonlySet<Channel> {
   return getRendererCapability('graph-3d')?.node ?? new Set();
