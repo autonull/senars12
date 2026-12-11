@@ -381,7 +381,7 @@ describe('CORE.19 C6 — contradiction showcase', () => {
 });
 
 describe('CORE.19 C6 — prose ingress through NAREngine (TODO16 §1.9 follow-up)', () => {
-  it('formalizes prose, admits it, and returns it as a derivation', async () => {
+  it('formalizes prose, admits it to memory, and returns conclusions — not the admitted input (N13-S2)', async () => {
     const { nar } = buildNar({
       lmService: createMockLMService({
         generateObjectFn: (() => taskBatch('(salt --> soluble)')) as never,
@@ -400,7 +400,8 @@ describe('CORE.19 C6 — prose ingress through NAREngine (TODO16 §1.9 follow-up
       { working: [], episodic: [], semantic: [] }
     );
 
-    expect(derivations.some((d) => d.term.includes('salt'))).toBe(true);
+    const norm = (t: string) => t.replace(/\s+/g, '').replace(/[.!?]+$/, '').toLowerCase();
+    expect(derivations.some((d) => norm(d.term) === norm('(salt --> soluble)'))).toBe(false);
     expect(nar.getBeliefs().some((b) => b.term.toString().includes('salt'))).toBe(true);
     await engine.shutdown();
   });
@@ -421,6 +422,90 @@ describe('CORE.19 C6 — prose ingress through NAREngine (TODO16 §1.9 follow-up
     );
 
     expect(derivations).toEqual([]);
+    await engine.shutdown();
+  });
+});
+
+describe('N13-S2 — derived-conclusions return path', () => {
+  const norm = (t: string) => t.replace(/\s+/g, '').replace(/[.!?]+$/, '').toLowerCase();
+  const stim = (text: string, correlationId: string) => ({
+    correlationId,
+    text,
+    source: 'chat',
+    timestamp: Date.now(),
+  });
+  const ctx = { working: [], episodic: [], semantic: [] };
+
+  it('statement derivations exclude the admitted input and include the derived transitive', async () => {
+    const { nar } = buildNar();
+    const engine = new NAREngine(nar);
+    await engine.initialize();
+
+    await engine.reason(stim('(robin --> bird).', 's2-a'), ctx);
+    const second = await engine.reason(stim('(bird --> animal).', 's2-b'), ctx);
+
+    expect(second.some((d) => norm(d.term) === norm('(bird --> animal)'))).toBe(false);
+    expect(second.some((d) => norm(d.term) === norm('(robin --> animal)'))).toBe(true);
+    await engine.shutdown();
+  });
+
+  it('question returns the derived answer belief, not ambient last beliefs', async () => {
+    const { nar } = buildNar();
+    const engine = new NAREngine(nar);
+    await engine.initialize();
+
+    await engine.reason(stim('(robin --> bird).', 's2-c'), ctx);
+    await engine.reason(stim('(bird --> animal).', 's2-d'), ctx);
+    const derivations = await engine.reason(stim('(robin --> animal)?', 's2-e'), ctx);
+
+    expect(derivations.some((d) => norm(d.term) === norm('(robin --> animal)'))).toBe(true);
+    expect(derivations.length).toBeLessThanOrEqual(5);
+    await engine.shutdown();
+  });
+
+  it('goal returns the achieved matching belief first, not the goal echo', async () => {
+    const { nar } = buildNar();
+    const engine = new NAREngine(nar);
+    await engine.initialize();
+
+    await engine.reason(stim('(robin --> bird).', 's2-j'), ctx);
+    await engine.reason(stim('(bird --> animal).', 's2-k'), ctx);
+    const derivations = await engine.reason(stim('(robin --> animal)!', 's2-l'), ctx);
+
+    expect(derivations.length).toBeGreaterThan(0);
+    expect(norm(derivations[0]!.term)).toBe(norm('(robin --> animal)'));
+    await engine.shutdown();
+  });
+
+  it('prose stimulus surfaces the pre-derived transitive belief matching its terms', async () => {
+    const { nar } = buildNar({
+      lmService: createMockLMService({
+        generateObjectFn: (() => taskBatch('(robin --> bird)')) as never,
+      }),
+    });
+    const engine = new NAREngine(nar);
+    await engine.initialize();
+
+    await engine.reason(stim('(robin --> bird).', 's2-f'), ctx);
+    await engine.reason(stim('(bird --> animal).', 's2-g'), ctx);
+    const derivations = await engine.reason(
+      stim('What follows from robin being a bird?', 's2-h'),
+      ctx
+    );
+
+    expect(derivations.some((d) => norm(d.term) === norm('(robin --> animal)'))).toBe(true);
+    await engine.shutdown();
+  });
+
+  it('arithmetic prose with no formalizer path returns no derivations and stores nothing', async () => {
+    const { nar } = buildNar();
+    const engine = new NAREngine(nar);
+    await engine.initialize();
+
+    const derivations = await engine.reason(stim('What is 2+2?', 's2-i'), ctx);
+
+    expect(derivations).toEqual([]);
+    expect(nar.getBeliefs()).toEqual([]);
     await engine.shutdown();
   });
 });

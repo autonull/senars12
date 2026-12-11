@@ -1,7 +1,6 @@
 import type { CognitiveEvent } from '@senars/schemas';
 import type { CognitiveStimulus, Context, Derivation, EngineId, ToolResult } from '@senars/types';
 import { asBeliefTruth } from '@senars/terms/truth';
-import { takeLast } from '@senars/util/collections';
 import { DisposalRegistry } from '@senars/util/disposal';
 import { errMsg } from '@senars/util/error';
 import { createLogger } from '@senars/util/logger';
@@ -15,6 +14,16 @@ import { BaseEngine } from './BaseEngine';
 export type CognitiveEventEmitter = (event: CognitiveEvent) => void;
 
 const logger = createLogger({ scope: 'nar-engine', level: 'debug' });
+
+const normalizeTerm = (t: string): string =>
+  t.replace(/\s+/g, '').replace(/[.!?]+$/, '').toLowerCase();
+
+/** Relevance atoms of a stimulus term: word tokens (≥2 chars, so `a` cannot substring-match `animal`). */
+const stimulusAtoms = (terms: readonly string[]): string[] => [
+  ...new Set(
+    terms.flatMap((t) => t.toLowerCase().match(/[a-z][a-z0-9_-]*|\d{2,}/g) ?? [])
+  ),
+];
 
 export class NAREngine extends BaseEngine {
   readonly id: EngineId = 'nar';
@@ -43,33 +52,25 @@ export class NAREngine extends BaseEngine {
     const clean = intent.text;
     const correlationId = stimulus.correlationId;
     try {
-      const timestamp = Date.now();
+      const before = this.#beliefSnapshot();
 
       if (intent.kind === 'question') {
         await this.#nar.question(clean, correlationId);
         await this.#nar.run(5, undefined, correlationId);
-        const beliefs = this.#nar.getBeliefs();
-        return takeLast(beliefs, 5).map((b) => ({
-          term: b.term.toString(),
-          truth: asBeliefTruth(b.truth),
-          timestamp,
-        }));
+        // The queried term is the sought answer, not an admitted input: never excluded.
+        return this.#derivedSince(before, [clean], 5, false);
       }
 
       if (intent.kind === 'goal') {
         await this.#nar.goal(clean, undefined, correlationId);
         await this.#nar.run(3, undefined, correlationId);
-        return [{ term: clean, timestamp }];
+        // As with questions, the goal term is sought — a matching belief is a conclusion.
+        return this.#derivedSince(before, [clean], 3, false);
       }
 
       await this.#nar.believe(clean, undefined, correlationId);
       await this.#nar.run(3, undefined, correlationId);
-      const beliefs = this.#nar.getBeliefs();
-      const derivations = takeLast(beliefs, 3).map((b) => ({
-        term: b.term.toString(),
-        truth: asBeliefTruth(b.truth),
-        timestamp,
-      }));
+      const derivations = this.#derivedSince(before, [clean], 3);
       logger.debug('derivations', { terms: derivations.map((d) => d.term) });
       return derivations;
     } catch (e) {
@@ -79,27 +80,72 @@ export class NAREngine extends BaseEngine {
   }
 
   /**
-   * Prose ingress (TODO16 §1.9 follow-up): formalize through the one
-   * neuro-symbolic admission path (`NAR.perceive` — firewall-validated,
-   * gate-admitted, constitution-refused), run the admitted tasks, and
-   * return them as derivations. No admissible candidate ⇒ no derivations:
-   * narration stays synthesis-only exactly as before this seam existed.
+   * Prose ingress (TODO16 §1.9 follow-up; return path N13-S2): formalize
+   * through the one neuro-symbolic admission path (`NAR.perceive` —
+   * firewall-validated, gate-admitted, constitution-refused), run the
+   * admitted tasks, and return the conclusions derived from them — never
+   * the admitted inputs themselves. No admissible candidate ⇒ no
+   * derivations: narration stays synthesis-only exactly as before this
+   * seam existed.
    */
   private async reasonProse(stimulus: CognitiveStimulus): Promise<Derivation[]> {
     try {
+      const before = this.#beliefSnapshot();
       const admission = await this.#nar.perceive(stimulus.text);
       if (admission.admitted.length === 0) return [];
       await this.#nar.run(3, undefined, stimulus.correlationId);
-      const timestamp = Date.now();
-      return admission.admitted.map((t) => ({
-        term: t.term,
-        ...(t.truth ? { truth: asBeliefTruth(t.truth) } : {}),
-        timestamp,
-      }));
+      return this.#derivedSince(
+        before,
+        admission.admitted.map((t) => t.term),
+        5
+      );
     } catch (e) {
       logger.warn('reasonProse failed', { error: errMsg(e) });
       return [];
     }
+  }
+
+  #beliefSnapshot(): Set<string> {
+    return new Set(this.#nar.getBeliefs().map((b) => b.term.toString()));
+  }
+
+  /**
+   * Post-`run()` conclusions answering a stimulus (N13-S2): beliefs created
+   * by this run, plus pre-existing beliefs matching the stimulus terms.
+   * Admitted inputs are excluded unless the stimulus seeks the term
+   * (question/goal), where a match is the answer. Exact answers rank
+   * first, then fresh derivations, then recalled matches — capped,
+   * deduped by term.
+   */
+  #derivedSince(
+    before: ReadonlySet<string>,
+    stimulusTerms: readonly string[],
+    cap: number,
+    excludeExact = true
+  ): Derivation[] {
+    const timestamp = Date.now();
+    const normalized = stimulusTerms.map(normalizeTerm);
+    const excluded = new Set(excludeExact ? normalized : []);
+    const atoms = stimulusAtoms(stimulusTerms);
+    const exact: Derivation[] = [];
+    const fresh: Derivation[] = [];
+    const recalled: Derivation[] = [];
+    const seen = new Set<string>();
+    for (const belief of this.#nar.getBeliefs()) {
+      const term = belief.term.toString();
+      if (seen.has(term) || excluded.has(normalizeTerm(term))) continue;
+      const isNew = !before.has(term);
+      const isExact = normalized.includes(normalizeTerm(term));
+      if (!isNew && !isExact && !atoms.some((a) => term.toLowerCase().includes(a))) continue;
+      seen.add(term);
+      const derivation: Derivation = {
+        term,
+        truth: asBeliefTruth(belief.truth),
+        timestamp,
+      };
+      (isExact ? exact : isNew ? fresh : recalled).push(derivation);
+    }
+    return [...exact, ...fresh, ...recalled].slice(0, cap);
   }
 
   async query(pattern: string): Promise<unknown[]> {

@@ -54,7 +54,9 @@ describe('Agent (v6 harness)', () => {
     const agent = await createAgent({ nar, episodicMemory: ep });
     created.push(agent);
     const text = await collectChat(agent, '(cat-->animal).');
-    expect(text).toContain('(cat-->animal)');
+    // N13-S2: a bare statement echoes no derivation — the admitted input is
+    // stored as a belief, not verbalized back as a conclusion.
+    expect(text).toContain('No grounded derivations available.');
     expect(nar.getBeliefs().length).toBeGreaterThan(0);
     rmSync(basePath, { recursive: true, force: true });
   });
@@ -64,7 +66,8 @@ describe('Agent (v6 harness)', () => {
     const agent = await createAgent({ nar, episodicMemory: ep });
     created.push(agent);
     const text = await collectChat(agent, '(call_mom)!');
-    expect(text).toContain('(call_mom)');
+    // N13-S2: the goal term itself is not echoed as a derivation.
+    expect(text).toContain('No grounded derivations available.');
     expect(nar.getGoals().length).toBeGreaterThan(0);
     rmSync(basePath, { recursive: true, force: true });
   });
@@ -150,7 +153,10 @@ describe('Agent (v6 harness)', () => {
   it('works without LM (Narsese only)', async () => {
     const agent = await createAgent({ nar });
     created.push(agent);
-    const text = await collectChat(agent, '(cat-->animal).');
+    await collectChat(agent, '(cat-->mammal).');
+    await collectChat(agent, '(mammal-->animal).');
+    // N13-S2: the derived transitive conclusion is what comes back.
+    const text = await collectChat(agent, '(cat-->animal)?');
     expect(text).toContain('(cat-->animal)');
   });
 
