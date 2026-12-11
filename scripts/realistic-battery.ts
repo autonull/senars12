@@ -1,0 +1,114 @@
+#!/usr/bin/env tsx
+/**
+ * Realistic-task battery (TODO20 items 2+4): scripted live bot sessions
+ * across application classes (`battery-*` programs in observe/programs.json),
+ * classified correct/wrong/empty/honest with named failure classes.
+ *
+ *   pnpm battery:realistic                          # full battery vs default model
+ *   pnpm battery:realistic --demo                   # item-4 presenter: labelled
+ *                                                   # reasoning trace, full stack
+ *                                                   # vs raw-LM black-box arm
+ *   pnpm battery:realistic --model <gguf> [--out <report.json>]
+ *
+ * Report (benchmarks/realistic-battery-<label>.json) is evidence, not a
+ * gate: pass floors stay with the bot suites. Demo mode prints the
+ * presenter transcript per scenario item as each run completes, then the
+ * raw model answering the same question in one black-box generation.
+ */
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { listSpawnedPrograms, type SpawnedProgram } from '@senars/observe/programs';
+import {
+  BATTERY_PREFIX,
+  DEMO_BATTERY_ITEMS,
+  batterySpecFor,
+  presentTranscript,
+  runBattery,
+  runSpawnedProgram,
+  type SpawnedRunResult,
+} from '@senars/observe/run';
+import { ROOT } from './lib/core/root.ts';
+
+const arg = (flag: string): string | undefined => {
+  const at = process.argv.indexOf(flag);
+  return at >= 0 ? process.argv[at + 1] : undefined;
+};
+
+const model = arg('--model') ?? join(ROOT, '.models/gemma-4-E2B_q4_0-it.gguf');
+if (!existsSync(model)) {
+  console.error(`realistic-battery: model not found: ${model} (pass --model <gguf>)`);
+  process.exit(2);
+}
+const demo = process.argv.includes('--demo');
+const label = model.split('/').pop()?.replace(/\.gguf$/, '') ?? 'model';
+const out = arg('--out') ?? join(ROOT, `benchmarks/realistic-battery-${demo ? 'demo-' : ''}${label}.json`);
+const env = { LM_PROVIDER: 'llamacpp-embedded', LM_LLAMACPP_MODEL: model };
+
+const all = await listSpawnedPrograms();
+const wanted = demo ? new Set<string>(DEMO_BATTERY_ITEMS) : null;
+const programs = all.filter((p) =>
+  wanted ? wanted.has(p.name) : p.name.startsWith(BATTERY_PREFIX)
+);
+if (!programs.length) {
+  console.error('realistic-battery: no battery programs declared');
+  process.exit(2);
+}
+
+const outputs = new Map<string, string>();
+const report = await runBattery({
+  programs,
+  modelLabel: model,
+  env,
+  drive: async (program: SpawnedProgram, opts): Promise<SpawnedRunResult> => {
+    const run = await runSpawnedProgram(program, opts);
+    outputs.set(program.name, run.result.output ?? '');
+    return run;
+  },
+});
+
+mkdirSync(dirname(out), { recursive: true });
+writeFileSync(out, `${JSON.stringify(report, null, 2)}\n`);
+
+if (!demo) {
+  for (const [className, row] of Object.entries(report.summary.byClass)) {
+    console.log(
+      `${className}: correct=${row.correct} wrong=${row.wrong} empty=${row.empty} honest=${row.honest}`
+    );
+  }
+  for (const item of report.items) {
+    console.log(
+      `${item.name} [${item.className}] ${item.outcome}${item.failureClass ? ` (${item.failureClass})` : ''} grounded=${item.grounded} ${(item.wallsMs / 1000).toFixed(1)}s`
+    );
+  }
+  console.log(`realistic-battery: report -> ${out}`);
+} else {
+  // Item 4: same scenario through both arms. Full stack shows its stages;
+  // the raw arm is a single opaque generation (standard-benchmark pattern).
+  process.env.LM_PROVIDER = 'llamacpp-embedded';
+  process.env.LM_LLAMACPP_MODEL = model;
+  const { createLMService } = await import('@senars/lm');
+  const service = createLMService();
+  for (const item of report.items) {
+    const program = programs.find((p) => p.name === item.name)!;
+    const spec = batterySpecFor(item.name)!;
+    console.log(
+      '\n' +
+        presentTranscript({
+          spec,
+          stdin: program.stdin ?? [],
+          output: outputs.get(item.name) ?? '',
+          wallsMs: item.wallsMs,
+          outcome: item.outcome,
+          failureClass: item.failureClass,
+        }).join('\n')
+    );
+    const started = Date.now();
+    const raw = await service
+      .generateText(item.question, { temperature: 0, maxOutputTokens: 512 })
+      .catch(() => '');
+    console.log(
+      `Raw LM (black box, ${((Date.now() - started) / 1000).toFixed(1)}s): ${raw.replace(/\s+/g, ' ').slice(0, 400)}`
+    );
+  }
+  console.log(`\nrealistic-battery demo: report -> ${out}`);
+}

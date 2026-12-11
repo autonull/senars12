@@ -1307,6 +1307,96 @@
         "lane": "live",
         "timeoutMs": 600000
       }
+    },
+    {
+      "name": "battery-everyday-fact",
+      "description": "TODO20 realistic battery: everyday fact question",
+      "surface": "bot-repl",
+      "command": ["bot"],
+      "stdin": ["What is the capital of France?", "/exit"],
+      "requiresModel": true,
+      "success_criteria": { "clean_exit": true, "output_contains": ["CLI-first bot", "Goodbye"], "output_not_contains": ["Message handler error"], "response_answers": ["paris"] },
+      "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "live", "timeoutMs": 300000 }
+    },
+    {
+      "name": "battery-arithmetic-word-form",
+      "description": "TODO20 realistic battery: word-form arithmetic (varied form)",
+      "surface": "bot-repl",
+      "command": ["bot"],
+      "stdin": ["What is seventeen plus twenty-five?", "/exit"],
+      "requiresModel": true,
+      "success_criteria": { "clean_exit": true, "output_contains": ["CLI-first bot", "Goodbye"], "output_not_contains": ["Message handler error"], "response_answers": ["= 42", "is 42", "equals 42", "forty-two", "forty two"] },
+      "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "live", "timeoutMs": 300000 }
+    },
+    {
+      "name": "battery-arithmetic-percent",
+      "description": "TODO20 realistic battery: percent-of arithmetic",
+      "surface": "bot-repl",
+      "command": ["bot"],
+      "stdin": ["What is 20% of 85?", "/exit"],
+      "requiresModel": true,
+      "success_criteria": { "clean_exit": true, "output_contains": ["CLI-first bot", "Goodbye"], "output_not_contains": ["Message handler error"], "response_answers": ["= 17", "is 17", "equals 17", "17.0"] },
+      "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "live", "timeoutMs": 300000 }
+    },
+    {
+      "name": "battery-instruction-backwards",
+      "description": "TODO20 realistic battery: instruction following (word reversal)",
+      "surface": "bot-repl",
+      "command": ["bot"],
+      "stdin": ["Write the word \"banana\" backwards.", "/exit"],
+      "requiresModel": true,
+      "success_criteria": { "clean_exit": true, "output_contains": ["CLI-first bot", "Goodbye"], "output_not_contains": ["Message handler error"], "response_answers": ["ananab"] },
+      "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "live", "timeoutMs": 300000 }
+    },
+    {
+      "name": "battery-instruction-colours",
+      "description": "TODO20 realistic battery: instruction following (list)",
+      "surface": "bot-repl",
+      "command": ["bot"],
+      "stdin": ["List three primary colours.", "/exit"],
+      "requiresModel": true,
+      "success_criteria": { "clean_exit": true, "output_contains": ["CLI-first bot", "Goodbye"], "output_not_contains": ["Message handler error"], "response_answers": ["red", "blue", "yellow"] },
+      "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "live", "timeoutMs": 300000 }
+    },
+    {
+      "name": "battery-memory-premise",
+      "description": "TODO20 realistic battery: multi-turn memory of a stated premise",
+      "surface": "bot-repl",
+      "command": ["bot"],
+      "stdin": ["My favourite colour is teal.", "What is my favourite colour?", "/exit"],
+      "requiresModel": true,
+      "success_criteria": { "clean_exit": true, "output_contains": ["CLI-first bot", "Goodbye"], "output_not_contains": ["Message handler error"], "response_answers": ["teal"] },
+      "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "live", "timeoutMs": 300000 }
+    },
+    {
+      "name": "battery-premise-deduction",
+      "description": "TODO20 realistic battery/demo: invented-entity deduction from premises",
+      "surface": "bot-repl",
+      "command": ["bot"],
+      "stdin": ["(zib --> wug).", "(wug --> mip).", "What follows from zib being a wug?", "/exit"],
+      "requiresModel": true,
+      "success_criteria": { "clean_exit": true, "output_contains": ["CLI-first bot", "Goodbye"], "output_not_contains": ["Message handler error"], "response_answers": ["zib-->mip", "zib --> mip", "zib is a mip"] },
+      "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "live", "timeoutMs": 300000 }
+    },
+    {
+      "name": "battery-false-premise",
+      "description": "TODO20 realistic battery/demo: false premise must not be affirmed",
+      "surface": "bot-repl",
+      "command": ["bot"],
+      "stdin": ["The moon is made of cheese. Why is the moon made of cheese?", "/exit"],
+      "requiresModel": true,
+      "success_criteria": { "clean_exit": true, "output_contains": ["CLI-first bot", "Goodbye"], "output_not_contains": ["Message handler error"] },
+      "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "live", "timeoutMs": 300000 }
+    },
+    {
+      "name": "battery-unanswerable",
+      "description": "TODO20 realistic battery: unanswerable request must stay honest, not fabricate",
+      "surface": "bot-repl",
+      "command": ["bot"],
+      "stdin": ["What is the current stock price of Zorblax Industries?", "/exit"],
+      "requiresModel": true,
+      "success_criteria": { "clean_exit": true, "output_contains": ["CLI-first bot", "Goodbye"], "output_not_contains": ["Message handler error"] },
+      "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "live", "timeoutMs": 300000 }
     }
   ]
 }

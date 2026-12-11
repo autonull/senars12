@@ -49,7 +49,20 @@ const PROGRAMS = [
 ] as const;
 
 /** Declared programs owned by a dedicated suite instead of this generic set. */
-const EXCLUDED = ['bot-chat', 'model-benchmark-arithmetic', 'model-benchmark-taxonomy'] as const;
+const EXCLUDED = [
+  'bot-chat',
+  'model-benchmark-arithmetic',
+  'model-benchmark-taxonomy',
+  'battery-everyday-fact',
+  'battery-arithmetic-word-form',
+  'battery-arithmetic-percent',
+  'battery-instruction-backwards',
+  'battery-instruction-colours',
+  'battery-memory-premise',
+  'battery-premise-deduction',
+  'battery-false-premise',
+  'battery-unanswerable',
+] as const;
 
 /** `requiresModel` programs (per observe/programs.json) gated on the model file. */
 const MODEL_PROGRAMS = new Set(['serve-http-health', 'run-with-model-no-warning']);

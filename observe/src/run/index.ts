@@ -46,6 +46,22 @@ export {
   type ModelBenchmarkOptions,
   type ModelBenchmarkReport,
 } from './model-benchmark.js';
+export {
+  BATTERY_PREFIX,
+  BATTERY_SPECS,
+  DEMO_BATTERY_ITEMS,
+  batterySpecFor,
+  classifyBatteryOutput,
+  presentTranscript,
+  runBattery,
+  type BatteryClassification,
+  type BatteryClassName,
+  type BatteryItemReport,
+  type BatteryOptions,
+  type BatteryOutcome,
+  type BatteryReport,
+  type BatterySpec,
+} from './battery.js';
 
 export interface ObserveRunOptions {
   program: ObserveProgram;

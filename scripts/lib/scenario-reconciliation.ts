@@ -74,11 +74,16 @@ export const CLI_TEST_CLASSIFICATION: Record<string, { kind: 'spawned' | 'unit';
   'spawned-programs.test.ts': {
     kind: 'spawned',
     reason:
-      'every declared spawned program except bot-chat (owned by bot-command.test.ts) and the model-benchmark items (owned by model-benchmark.test.ts) spawned and judged by shared criteria; claims via listSpawnedPrograms()',
+      'every declared spawned program except bot-chat (owned by bot-command.test.ts), the model-benchmark items (owned by model-benchmark.test.ts) and the battery items (owned by realistic-battery.test.ts) spawned and judged by shared criteria; claims via listSpawnedPrograms()',
   },
   'model-benchmark.test.ts': {
     kind: 'spawned',
     reason: 'G9 frozen benchmark items (model-benchmark-*) run through the spawned-program substrate with recorded variance',
+  },
+  'realistic-battery.test.ts': {
+    kind: 'spawned',
+    reason:
+      'TODO20 realistic-task battery items (battery-*) run through the spawned-program substrate; outcomes are classified evidence (correct/wrong/empty/honest), pass floors stay with the bot suites',
   },
 };
 
