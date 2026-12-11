@@ -183,6 +183,21 @@ describe('Agent (v6 harness)', () => {
     expect(await collectChat(agent, 'What is 17 times 25?')).toContain('(* 17 25) = 425');
   });
 
+  it('MeTTa engine in the sweep grounds chained and hundred-form arithmetic without LM', async () => {
+    const agent = await createAgent({ nar });
+    created.push(agent);
+    const metta = new MettaEngine();
+    await metta.initialize();
+    agent.registerEngine('metta', metta);
+    expect(await collectChat(agent, 'What is 2+3*4?')).toContain('(+ 2 (* 3 4)) = 14');
+    expect(await collectChat(agent, 'What is seventeen plus twenty-five minus five?')).toContain(
+      '(- (+ 17 25) 5) = 37'
+    );
+    expect(await collectChat(agent, 'What is one hundred twenty-three plus forty-five?')).toContain(
+      '(+ 123 45) = 168'
+    );
+  });
+
   it('works without NAR (LM only)', async () => {
     const agent = await createAgent({ lmService: scriptedLM });
     created.push(agent);

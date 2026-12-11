@@ -1,6 +1,6 @@
 import type { CognitiveStimulus, Context, Derivation, EngineId, ToolResult } from '@senars/engine';
 import { BaseEngine } from '@senars/engine';
-import { extractArithmetic } from '@senars/util/text';
+import { extractExpression } from '@senars/util/text';
 import { Effect } from 'effect';
 import { parseMeTTa } from '../parser/runtime';
 import { createMeTTa, type MeTTaRuntime } from '../runtime/builder';
@@ -36,9 +36,48 @@ function atomToString(atom: MeTTaAtom): string {
  * in `@senars/util/text` — numeric literals only, so the constructed program
  * cannot inject syntax.
  */
-const arithmeticProgram = (text: string): string | null => {
-  const stimulus = extractArithmetic(text);
-  return stimulus ? `(${stimulus.operator} ${stimulus.lhs} ${stimulus.rhs})` : null;
+/**
+ * Evaluate a bounded arithmetic expression stepwise: the runtime evaluates
+ * flat operations over literals exactly, but does not evaluate nested
+ * expression arguments, so each folded node is evaluated as it is built
+ * (conventional precedence) and the full nested form is shown as the program.
+ */
+const evaluateArithmetic = async (
+  runtime: MeTTaRuntime,
+  text: string
+): Promise<string | null> => {
+  const expression = extractExpression(text);
+  if (!expression) return null;
+  const [firstOperand] = expression.operands;
+  if (firstOperand === undefined) return null;
+  const evaluateBinary = async (operator: string, lhs: string, rhs: string): Promise<string> =>
+    atomToString(
+      await Effect.runPromise(runtime.evaluate(parseMeTTa(`(${operator} ${lhs} ${rhs})`)))
+    );
+  const values: string[] = [firstOperand];
+  const programs: string[] = [firstOperand];
+  const additiveOperators: string[] = [];
+  for (let i = 0; i < expression.operators.length; i++) {
+    const operator = expression.operators[i]!;
+    const rhs = expression.operands[i + 1];
+    if (rhs === undefined) return null;
+    if (operator === '*' || operator === '/' || operator === '%') {
+      values[values.length - 1] = await evaluateBinary(operator, values[values.length - 1]!, rhs);
+      programs[programs.length - 1] = `(${operator} ${programs[programs.length - 1]} ${rhs})`;
+    } else {
+      additiveOperators.push(operator);
+      values.push(rhs);
+      programs.push(rhs);
+    }
+  }
+  let value = values[0]!;
+  let program = programs[0]!;
+  for (let i = 0; i < additiveOperators.length; i++) {
+    const operator = additiveOperators[i]!;
+    value = await evaluateBinary(operator, value, values[i + 1]!);
+    program = `(${operator} ${program} ${programs[i + 1]!})`;
+  }
+  return `${program} = ${value}`;
 };
 
 export class MettaEngine extends BaseEngine {
@@ -75,10 +114,8 @@ export class MettaEngine extends BaseEngine {
         const result = await Effect.runPromise(this.#runtime.evaluate(parsed));
         return [{ term: atomToString(result), timestamp: Date.now() }];
       }
-      const program = arithmeticProgram(text);
-      if (!program) return [];
-      const result = await Effect.runPromise(this.#runtime.evaluate(parseMeTTa(program)));
-      return [{ term: `${program} = ${atomToString(result)}`, timestamp: Date.now() }];
+      const term = await evaluateArithmetic(this.#runtime, text);
+      return term ? [{ term, timestamp: Date.now() }] : [];
     } catch {
       return [];
     }

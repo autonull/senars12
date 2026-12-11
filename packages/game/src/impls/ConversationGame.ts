@@ -1,6 +1,6 @@
 import type { Game, GameOutcome, Perception } from '../Game';
 import { GameBase, type GameConfig } from '../GameBase';
-import { extractArithmetic, isNarsese } from '@senars/util/text';
+import { extractExpression, isNarsese } from '@senars/util/text';
 
 /** Interrogative openers for prose questions lacking a `?` — wh-words and helping verbs (e.g. `What is 2+2`, `Is robin a bird`). */
 const INTERROGATIVE_OPENER =
@@ -140,7 +140,7 @@ export class ConversationGame extends GameBase<ConversationState, ConversationAc
         /(?:\?|？)$/.test(lastUserText) || INTERROGATIVE_OPENER.test(lastUserText) ? 1 : 0,
       lastUserIsNarsese: lastUserIsNarsese ? 1 : 0,
       lastUserIsGoal: lastUserIsNarsese && lastUserText.endsWith('!') ? 1 : 0,
-      lastUserIsComputable: extractArithmetic(lastUserText) ? 1 : 0,
+      lastUserIsComputable: extractExpression(lastUserText) ? 1 : 0,
     };
 
     return {

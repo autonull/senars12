@@ -1,54 +1,80 @@
-import { extractArithmetic } from '@senars/util/text';
+import { extractExpression } from '@senars/util/text';
 import { describe, expect, it } from 'vitest';
 
-describe('extractArithmetic (bounded computable stimulus)', () => {
-  it('keeps the digit form unchanged', () => {
-    expect(extractArithmetic('What is 2+2?')).toEqual({ lhs: '2', operator: '+', rhs: '2' });
-    expect(extractArithmetic('What is 17*25?')).toEqual({ lhs: '17', operator: '*', rhs: '25' });
-  });
-
-  it('reads word operands and word operators (everyday phrasing)', () => {
-    expect(extractArithmetic('What is seventeen plus twenty-five?')).toEqual({
-      lhs: '17',
-      operator: '+',
-      rhs: '25',
+describe('extractExpression (bounded computable stimulus)', () => {
+  it('keeps the single-op digit and word forms', () => {
+    expect(extractExpression('What is 2+2?')).toEqual({ operands: ['2', '2'], operators: ['+'] });
+    expect(extractExpression('What is seventeen plus twenty-five?')).toEqual({
+      operands: ['17', '25'],
+      operators: ['+'],
     });
-    expect(extractArithmetic('What is 17 times 25?')).toEqual({
-      lhs: '17',
-      operator: '*',
-      rhs: '25',
+    expect(extractExpression('What is 17 times 25?')).toEqual({
+      operands: ['17', '25'],
+      operators: ['*'],
     });
-    expect(extractArithmetic('twenty divided by four')).toEqual({
-      lhs: '20',
-      operator: '/',
-      rhs: '4',
+    expect(extractExpression('twenty divided by four')).toEqual({
+      operands: ['20', '4'],
+      operators: ['/'],
     });
-    expect(extractArithmetic('What is ninety-nine minus 1?')).toEqual({
-      lhs: '99',
-      operator: '-',
-      rhs: '1',
+    expect(extractExpression('seventeen + 25')).toEqual({
+      operands: ['17', '25'],
+      operators: ['+'],
     });
   });
 
-  it('mixes word and digit operands around a symbol operator', () => {
-    expect(extractArithmetic('seventeen + 25')).toEqual({ lhs: '17', operator: '+', rhs: '25' });
-  });
-
-  it('returns only the first operation', () => {
-    expect(extractArithmetic('is 2+2 the same as 3+3?')).toEqual({
-      lhs: '2',
-      operator: '+',
-      rhs: '2',
+  it('reads chained operations (2-4 operands)', () => {
+    expect(extractExpression('What is 2+3*4?')).toEqual({
+      operands: ['2', '3', '4'],
+      operators: ['+', '*'],
+    });
+    expect(extractExpression('seventeen plus twenty-five minus five')).toEqual({
+      operands: ['17', '25', '5'],
+      operators: ['+', '-'],
+    });
+    expect(extractExpression('10 - 3 - 2')).toEqual({
+      operands: ['10', '3', '2'],
+      operators: ['-', '-'],
+    });
+    expect(extractExpression('1+2+3+4+5')).toEqual({
+      operands: ['1', '2', '3', '4'],
+      operators: ['+', '+', '+'],
     });
   });
 
-  it('rejects non-arithmetic and date-like digit runs', () => {
-    expect(extractArithmetic('Find customer 1024.')).toBeNull();
-    expect(extractArithmetic('released 2026-12-11 today')).toBeNull();
-    expect(extractArithmetic('no numbers here')).toBeNull();
+  it('reads hundreds in words', () => {
+    expect(extractExpression('one hundred plus five')).toEqual({
+      operands: ['100', '5'],
+      operators: ['+'],
+    });
+    expect(extractExpression('one hundred twenty-three plus forty-five')).toEqual({
+      operands: ['123', '45'],
+      operators: ['+'],
+    });
+    expect(extractExpression('a hundred plus five')).toEqual({
+      operands: ['100', '5'],
+      operators: ['+'],
+    });
+    expect(extractExpression('two hundred and five minus five')).toEqual({
+      operands: ['205', '5'],
+      operators: ['-'],
+    });
   });
 
-  it('stays bounded at 0-99 word operands (hundreds are out of scope)', () => {
-    expect(extractArithmetic('one hundred plus five')).toBeNull();
+  it('folds a leading or post-operator minus into its operand', () => {
+    expect(extractExpression('-5+3')).toEqual({ operands: ['-5', '3'], operators: ['+'] });
+    expect(extractExpression('5 * -3')).toEqual({ operands: ['5', '-3'], operators: ['*'] });
+  });
+
+  it('returns only the first expression', () => {
+    expect(extractExpression('is 2+2 the same as 3+3?')).toEqual({
+      operands: ['2', '2'],
+      operators: ['+'],
+    });
+  });
+
+  it('rejects non-arithmetic and date-like digit chains', () => {
+    expect(extractExpression('Find customer 1024.')).toBeNull();
+    expect(extractExpression('released 2026-12-11 today')).toBeNull();
+    expect(extractExpression('no numbers here')).toBeNull();
   });
 });

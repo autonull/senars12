@@ -150,11 +150,16 @@ export function isNarsese(text: string): boolean {
   return false;
 }
 
-/** One bounded arithmetic stimulus, operands normalised to numeric strings. */
-export interface ArithmeticStimulus {
-  readonly lhs: string;
-  readonly operator: '+' | '-' | '*' | '/' | '%';
-  readonly rhs: string;
+/** Binary operator of a bounded arithmetic expression. */
+export type ArithmeticOperator = '+' | '-' | '*' | '/' | '%';
+
+/**
+ * One bounded arithmetic expression: 2-4 operands under 1-3 operators,
+ * operands normalised to numeric strings in prose order.
+ */
+export interface ArithmeticExpression {
+  readonly operands: readonly string[];
+  readonly operators: readonly ArithmeticOperator[];
 }
 
 const SMALL_NUMBER_WORDS: Readonly<Record<string, number>> = {
@@ -165,24 +170,18 @@ const SMALL_NUMBER_WORDS: Readonly<Record<string, number>> = {
 const TENS_NUMBER_WORDS: Readonly<Record<string, number>> = {
   twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90,
 };
-const NUMBER_WORD_PATTERN =
-  `(?:(?:${Object.keys(TENS_NUMBER_WORDS).join('|')})` +
-  `(?:[-\\s](?:one|two|three|four|five|six|seven|eight|nine))?` +
-  `|${Object.keys(SMALL_NUMBER_WORDS).join('|')})`;
-
-/** Digit form, unchanged behaviour: lookarounds reject date/range digit runs. */
-const DIGIT_ARITHMETIC =
-  /(?<![\d.\-])(-?\d+(?:\.\d+)?)\s*([+\-*/%])\s*(-?\d+(?:\.\d+)?)(?![\d.\-])/;
-const WORD_OPERAND = `(?:-?\\d+(?:\\.\\d+)?|${NUMBER_WORD_PATTERN})`;
-const WORD_OPERATOR_ARITHMETIC = new RegExp(
-  `(?<![\\w\\d.\\-])(${WORD_OPERAND})\\s+(plus|minus|times|multiplied\\s+by|divided\\s+by)\\s+(${WORD_OPERAND})(?![\\w\\d.\\-])`,
-  'i'
-);
-const SYMBOL_OPERATOR_ARITHMETIC = new RegExp(
-  `(?<![\\w\\d.\\-])(${WORD_OPERAND})\\s*([+\\-*/%])\\s*(${WORD_OPERAND})(?![\\w\\d.\\-])`,
-  'i'
-);
-const WORD_OPERATORS: Readonly<Record<string, ArithmeticStimulus['operator']>> = {
+const ONES_WORD_PATTERN = 'one|two|three|four|five|six|seven|eight|nine';
+/** Longest-first so `seventeen` beats its `seven` prefix in alternation. */
+const longestFirst = (words: readonly string[]): string =>
+  [...words].sort((a, b) => b.length - a.length).join('|');
+const UP_TO_99_PATTERN =
+  `(?:(?:${longestFirst(Object.keys(TENS_NUMBER_WORDS))})(?:[-\\s](?:${ONES_WORD_PATTERN}))?` +
+  `|${longestFirst(Object.keys(SMALL_NUMBER_WORDS))})`;
+const HUNDRED_PATTERN =
+  `(?:(?:${ONES_WORD_PATTERN})\\s+hundred|an?\\s+hundred|hundred)(?:\\s+and)?` +
+  `(?:\\s+(?:${UP_TO_99_PATTERN}))?`;
+const WORD_NUMBER_PATTERN = `(?:${HUNDRED_PATTERN}|${UP_TO_99_PATTERN})`;
+const WORD_OPERATORS: Readonly<Record<string, ArithmeticOperator>> = {
   plus: '+',
   minus: '-',
   times: '*',
@@ -190,49 +189,177 @@ const WORD_OPERATORS: Readonly<Record<string, ArithmeticStimulus['operator']>> =
   'divided by': '/',
 };
 
-/** A word-number token (0-99, incl. `twenty-five` compounds) as a numeric string. */
-const wordNumberValue = (token: string): string | null => {
-  const [first, second, ...rest] = token.toLowerCase().split(/[\s-]+/);
+/** A 0-99 number-word part sequence (`twenty`, `five`, `twenty five`) as a value. */
+const upTo99Value = (parts: readonly string[]): number | null => {
+  const [first, second, ...rest] = parts;
   if (first === undefined || rest.length > 0) return null;
   if (second === undefined) {
-    const value = SMALL_NUMBER_WORDS[first] ?? TENS_NUMBER_WORDS[first];
-    return value === undefined ? null : String(value);
+    return SMALL_NUMBER_WORDS[first] ?? TENS_NUMBER_WORDS[first] ?? null;
   }
   const tens = TENS_NUMBER_WORDS[first];
   const ones = SMALL_NUMBER_WORDS[second];
   return tens !== undefined && ones !== undefined && ones >= 1 && ones <= 9
-    ? String(tens + ones)
+    ? tens + ones
     : null;
 };
 
-const operandValue = (token: string): string =>
-  /^-?\d/.test(token) ? token : (wordNumberValue(token) ?? token);
+/** A word-number token (0-999, incl. `twenty-five` / `one hundred and five`) as a numeric string. */
+const wordNumberValue = (token: string): string | null => {
+  const parts = token.toLowerCase().split(/[\s-]+/).filter((p) => p !== 'and');
+  const [first, second] = parts;
+  if (first === undefined) return null;
+  const hundredAt = parts.indexOf('hundred');
+  if (hundredAt === -1) {
+    const value = upTo99Value(parts);
+    return value === null ? null : String(value);
+  }
+  const headParts = parts.slice(0, hundredAt);
+  const head =
+    headParts.length === 0 || (headParts.length === 1 && (first === 'a' || first === 'an'))
+      ? 1
+      : headParts.length === 1
+        ? (SMALL_NUMBER_WORDS[first] ?? null)
+        : null;
+  if (head === null || head < 1 || head > 9) return null;
+  const remainderParts = parts.slice(hundredAt + 1);
+  const remainder = remainderParts.length === 0 ? 0 : upTo99Value(remainderParts);
+  return remainder === null ? null : String(head * 100 + remainder);
+}
+
+interface OperandToken {
+  readonly kind: 'operand';
+  readonly value: string;
+  readonly digit: boolean;
+  readonly start: number;
+  readonly end: number;
+}
+interface OperatorToken {
+  readonly kind: 'operator';
+  readonly value: ArithmeticOperator;
+  readonly start: number;
+  readonly end: number;
+}
+type ArithmeticToken = OperandToken | OperatorToken;
+
+const WORD_OPERATOR_TOKEN = /(plus|minus|times|multiplied\s+by|divided\s+by)/iy;
+const WORD_NUMBER_TOKEN = new RegExp(WORD_NUMBER_PATTERN, 'iy');
+const DIGIT_TOKEN = /\d+(?:\.\d+)?/y;
+const SYMBOL_OPERATOR_TOKEN = /[+\-*/%]/y;
+
+/** Scan prose into operand/operator tokens; everything else is skipped character-wise. */
+const tokeniseArithmetic = (text: string): ArithmeticToken[] => {
+  const tokens: ArithmeticToken[] = [];
+  let i = 0;
+  while (i < text.length) {
+    const prevChar = text[i - 1] ?? '';
+    WORD_OPERATOR_TOKEN.lastIndex = i;
+    const wordOperator = WORD_OPERATOR_TOKEN.exec(text);
+    if (wordOperator) {
+      const end = i + wordOperator[0].length;
+      if (/\s/.test(prevChar) && /\s/.test(text[end] ?? '')) {
+        tokens.push({
+          kind: 'operator',
+          value: WORD_OPERATORS[wordOperator[0].toLowerCase().replace(/\s+/g, ' ')]!,
+          start: i,
+          end,
+        });
+      }
+      i = end;
+      continue;
+    }
+    WORD_NUMBER_TOKEN.lastIndex = i;
+    const wordNumber = WORD_NUMBER_TOKEN.exec(text);
+    if (wordNumber) {
+      const end = i + wordNumber[0].length;
+      const value = wordNumberValue(wordNumber[0]);
+      if (value !== null && !/[\w-]/.test(prevChar) && !/[\w-]/.test(text[end] ?? '')) {
+        tokens.push({ kind: 'operand', value, digit: false, start: i, end });
+      }
+      i = end;
+      continue;
+    }
+    DIGIT_TOKEN.lastIndex = i;
+    const digit = DIGIT_TOKEN.exec(text);
+    if (digit && !/[\d.]/.test(prevChar) && !/[\d.]/.test(text[i + digit[0].length] ?? '')) {
+      tokens.push({ kind: 'operand', value: digit[0], digit: true, start: i, end: DIGIT_TOKEN.lastIndex });
+      i = DIGIT_TOKEN.lastIndex;
+      continue;
+    }
+    SYMBOL_OPERATOR_TOKEN.lastIndex = i;
+    const symbol = SYMBOL_OPERATOR_TOKEN.exec(text);
+    if (symbol) {
+      tokens.push({ kind: 'operator', value: symbol[0] as ArithmeticOperator, start: i, end: i + 1 });
+      i += 1;
+      continue;
+    }
+    i += 1;
+  }
+  return tokens;
+};
 
 /**
- * Extract the first bounded arithmetic operation from prose: one binary op
- * over digit or number-word (0-99) operands, with symbol or word operators
- * (`2+2`, `seventeen plus twenty-five`, `17 times 25`). Operands are
- * normalised to numeric strings, so callers build programs from data, never
- * from raw stimulus text. Date-like digit runs yield no match.
+ * Extract the first bounded arithmetic expression from prose: 1-3 operators
+ * over digit or number-word (0-999) operands, symbols or words
+ * (`2+2`, `2+3*4`, `seventeen plus twenty-five minus five`,
+ * `one hundred twenty-three plus forty-five`). A leading or post-operator
+ * minus folds into its operand. Date-shaped digit chains (`2026-12-11`,
+ * adjacent digit operands under `-` only) yield no match.
  */
-export const extractArithmetic = (text: string): ArithmeticStimulus | null => {
-  const digit = DIGIT_ARITHMETIC.exec(text);
-  if (digit) {
-    const [, lhs, operator, rhs] = digit;
-    if (lhs !== undefined && operator !== undefined && rhs !== undefined) {
-      return { lhs, operator: operator as ArithmeticStimulus['operator'], rhs };
+export const extractExpression = (text: string): ArithmeticExpression | null => {
+  const tokens = tokeniseArithmetic(text);
+  for (let start = 0; start < tokens.length; start++) {
+    const operands: OperandToken[] = [];
+    const operators: OperatorToken[] = [];
+    let cursor = start;
+    let negate = false;
+    const opener = tokens[cursor];
+    const afterOpener = tokens[cursor + 1];
+    if (opener?.kind === 'operator' && opener.value === '-' && afterOpener?.kind === 'operand') {
+      negate = true;
+      cursor += 1;
     }
+    const first = tokens[cursor];
+    if (first?.kind !== 'operand') continue;
+    operands.push(negate ? { ...first, value: `-${first.value}` } : first);
+    cursor += 1;
+    while (operands.length < 4) {
+      const operator = tokens[cursor];
+      if (operator?.kind !== 'operator') break;
+      let rhsIndex = cursor + 1;
+      let rhsNegate = false;
+      const maybeNegation = tokens[rhsIndex];
+      const maybeOperand = tokens[rhsIndex + 1];
+      if (
+        maybeNegation?.kind === 'operator' &&
+        maybeNegation.value === '-' &&
+        maybeOperand?.kind === 'operand'
+      ) {
+        rhsNegate = true;
+        rhsIndex += 1;
+      }
+      const rhs = tokens[rhsIndex];
+      if (rhs?.kind !== 'operand') break;
+      operators.push(operator);
+      operands.push(rhsNegate ? { ...rhs, value: `-${rhs.value}` } : rhs);
+      cursor = rhsIndex + 1;
+    }
+    if (operators.length === 0) continue;
+    const runTokens = tokens.slice(start, cursor);
+    const dateLike =
+      operands.length >= 3 &&
+      operators.every((op) => op.value === '-') &&
+      operands.every((operand) => operand.digit) &&
+      runTokens.every((token, idx) => idx === 0 || (runTokens[idx - 1]?.end ?? -1) === token.start);
+    if (dateLike) {
+      start = cursor - 1;
+      continue;
+    }
+    return {
+      operands: operands.map((operand) => operand.value),
+      operators: operators.map((operator) => operator.value),
+    };
   }
-  const match = WORD_OPERATOR_ARITHMETIC.exec(text) ?? SYMBOL_OPERATOR_ARITHMETIC.exec(text);
-  if (!match) return null;
-  const [, lhsToken, operatorToken, rhsToken] = match;
-  if (lhsToken === undefined || operatorToken === undefined || rhsToken === undefined) return null;
-  const rawOperator = operatorToken.toLowerCase().replace(/\s+/g, ' ');
-  return {
-    lhs: operandValue(lhsToken),
-    operator: (WORD_OPERATORS[rawOperator] ?? rawOperator) as ArithmeticStimulus['operator'],
-    rhs: operandValue(rhsToken),
-  };
+  return null;
 };
 
 /**
