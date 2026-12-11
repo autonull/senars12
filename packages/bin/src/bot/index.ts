@@ -29,7 +29,6 @@ import {
 } from './connections';
 import { runMultiAgentEntry } from './multi-agent';
 import {
-  attachGameAndRebuild,
   buildRuntimeState,
   createBotRuntime,
   printBanner,
@@ -130,17 +129,6 @@ async function main(): Promise<void> {
   // Build runtime state (groundedness, trace, enrich, dialogue, memory, strategy)
   const runtimeState = await buildRuntimeState(wired);
 
-  // Attach conversation game and rebuild enrich/dialogue
-  const { conversationGame, enrich, dialogue } = await attachGameAndRebuild(wired, runtimeState);
-
-  // Rebuild runtime state with actual conversationGame
-  const runtimeStateWithGame = await buildRuntimeState(wired);
-  runtimeStateWithGame.conversationGame = conversationGame;
-  const { enrich: enrichWithGame, dialogue: dialogueWithGame } = await attachGameAndRebuild(
-    wired,
-    runtimeStateWithGame
-  );
-
   // Parameter ledger and strategy adapter (already in runtimeState)
   const { parameterLedger, strategyAdapter } = runtimeState;
 
@@ -160,11 +148,10 @@ async function main(): Promise<void> {
     cm,
     auth,
     registry,
-    dialogue: dialogueWithGame,
+    dialogue: runtimeState.dialogue,
     memoryQuery: runtimeState.memoryQuery,
     strategyAdapter,
     parameterLedger,
-    conversationGame,
     ground: runtimeState.ground,
     trace: runtimeState.trace,
     profile: wired.appConfig.profile,

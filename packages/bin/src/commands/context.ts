@@ -7,7 +7,6 @@
  */
 
 import type { ChatTier } from '@senars/cli';
-import type { AttachedGame } from '@senars/cli/conversation-game';
 import type { AppConfig, BotProfile, ParameterLedger } from '@senars/config';
 import type { DialogueCapture, RetrospectiveAdapter } from '@senars/dialogue';
 import type { AuthManager, CommandRegistry, ConnectionManager } from '@senars/io';
@@ -86,7 +85,6 @@ export interface BotRuntime {
   readonly memoryQuery: MemoryQuery;
   readonly strategyAdapter?: RetrospectiveAdapter;
   readonly parameterLedger?: ParameterLedger;
-  readonly conversationGame: AttachedGame | null;
   readonly ground: GroundednessState;
   readonly trace: TraceState;
   readonly routing: RoutingState;

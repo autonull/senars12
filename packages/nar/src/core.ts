@@ -39,7 +39,6 @@ import { createOptionalSubsystems } from '@senars/facade/optional-subsystems';
 import type { SystemOneRuntime } from '@senars/facade/system-one';
 import type { FocusBag } from '@senars/focus/FocusBag';
 import type { GameFocus, GameFocusOptions, ReflexBindable } from '@senars/focus/GameFocus';
-import type { ConversationGame } from '@senars/game/impls/ConversationGame';
 import type { SelfMetaGameImpl } from '@senars/game/impls/SelfMetaGame';
 import { createGateRegistry, type GateRegistry } from '@senars/governance/gates/GateRegistry';
 import {
@@ -1125,14 +1124,6 @@ export class NAR extends BaseComponent {
 
   getAttachedGames(): string[] {
     return this.games.getAttachedGames();
-  }
-
-  /** Attach a ConversationGameFocus for the bot's conversation loop. */
-  attachConversationGame(options: GameAttachOptions = {}): {
-    focus: GameFocus;
-    game: ConversationGame;
-  } {
-    return this.games.attachConversationGame(options);
   }
 
   /** Self-meta-game (TODO17b D20): lazy — focus step reports route improvement proposals. */

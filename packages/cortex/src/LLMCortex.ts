@@ -10,6 +10,7 @@ import type {
   ToolSet,
 } from '@senars/agent/ModelRunner';
 import type { CognitiveStimulus, Context, Derivation } from '@senars/engine/Engine';
+import { verbalizeDerivations } from '@senars/types/cognitive';
 
 export interface CortexSynthesizeRequest {
   stimulus: CognitiveStimulus;
@@ -131,9 +132,6 @@ export class LLMCortex {
   }
 
   #fallbackResponse(req: CortexSynthesizeRequest): string {
-    if (req.derivations.length > 0) {
-      return `I derived ${req.derivations.length} result(s).`;
-    }
-    return `[agent] ${req.stimulus.text}`;
+    return verbalizeDerivations(req.derivations);
   }
 }

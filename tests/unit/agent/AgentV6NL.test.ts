@@ -52,6 +52,8 @@ describe('Agent v6 — NL integration (real ModelRunner loop)', () => {
     }
     const episodes = await ep.getEpisodes({ limit: 10 });
     expect(episodes.length).toBeGreaterThan(0);
-    expect(episodes[0]?.content ?? JSON.stringify(episodes[0])).toContain('Hello');
+    // N13-S5: empty LM with no derivations logs the explicit ungrounded label, not a stimulus echo.
+    const logged = episodes.map((e) => e.content ?? JSON.stringify(e)).join('\n');
+    expect(logged).toContain('No grounded derivations available.');
   });
 });

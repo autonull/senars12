@@ -6,7 +6,12 @@
  */
 
 import { recalledEventTypes } from '@senars/schemas/recalled-events';
-import type { CognitiveStimulus, Context, Derivation } from '@senars/types/cognitive';
+import {
+  type CognitiveStimulus,
+  type Context,
+  type Derivation,
+  verbalizeDerivations,
+} from '@senars/types/cognitive';
 import type { ToolResult } from '@senars/types/engine';
 import { toolError } from '@senars/types/engine';
 import type { LMTask } from '@senars/types/llm';
@@ -102,10 +107,6 @@ const reason = async (
 };
 
 /** Fail-safe template verbalization when the egress gate rejects or abstains. */
-const verbalizeDerivations = (derivations: Derivation[]): string =>
-  derivations.length > 0
-    ? `Derivations: ${derivations.map((d) => d.term).join('; ')}`
-    : 'No grounded derivations available.';
 
 const narrateStreaming = async (ctx: MacroContext): Promise<void> => {
   const { host, stimulus, state, stream, opts } = ctx;

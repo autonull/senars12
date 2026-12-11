@@ -1,11 +1,6 @@
 import type { EventBus } from '@senars/events';
 import { FocusBag } from '@senars/focus/FocusBag';
 import { GameFocus, type GameFocusOptions } from '@senars/focus/GameFocus';
-import {
-  type ConversationAction,
-  ConversationGame,
-  type ConversationState,
-} from '@senars/game/impls/ConversationGame';
 import { createSelfMetaGame, type SelfMetaGameImpl } from '@senars/game/impls/SelfMetaGame';
 import { createGateRegistry, type GateRegistry } from '@senars/governance/gates/GateRegistry';
 import type { ProofMettaProposer } from '@senars/meta/index';
@@ -120,18 +115,6 @@ export class GameManager {
       );
     }
     return this.metaGame;
-  }
-
-  /**
-   * Attach a ConversationGameFocus for the bot's conversation loop.
-   * Returns the created focus and the ConversationGame instance.
-   */
-  attachConversationGame(options: GameAttachOptions = {}): {
-    focus: GameFocus;
-    game: ConversationGame;
-  } {
-    const game = new ConversationGame();
-    return { ...this.attach(options.id ?? 'conversation', game, options), game };
   }
 
   private suggestGameId(game: GameFocusOptions['game']): string {

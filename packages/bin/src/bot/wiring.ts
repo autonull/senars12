@@ -4,7 +4,6 @@
 
 import type { ChatTier } from '@senars/cli';
 import { buildCommands } from '@senars/cli';
-import type { AttachedGame } from '@senars/cli/conversation-game';
 import type { AppConfig, BotProfile, ParameterLedger } from '@senars/config';
 import { DEFAULT_LEDGER_PATH } from '@senars/config/parameter-ledger';
 import type { DialogueCapture, RetrospectiveAdapter } from '@senars/dialogue';
@@ -38,7 +37,6 @@ import type { AgentFromEnvResult } from '../lib/lifecycle';
 import { collectChat } from './chat';
 import { autoConnect } from './connections';
 import {
-  attachConversationGame,
   buildDialogueCapture,
   buildEnrich,
   buildGroundednessState,
@@ -71,7 +69,6 @@ export async function buildRuntimeState(wired: AgentFromEnvResult): Promise<{
   trace: TraceState;
   enrich: ((input: { utterance: string; at?: number }) => Promise<unknown>) | undefined;
   dialogue: DialogueCapture;
-  conversationGame: AttachedGame | null;
   memoryQuery: MemoryQuery;
   strategyAdapter: RetrospectiveAdapter | undefined;
   parameterLedger: ParameterLedger;
@@ -90,13 +87,10 @@ export async function buildRuntimeState(wired: AgentFromEnvResult): Promise<{
   const sourceReputation = new SourceReputation({ path: DEFAULT_REPUTATION_PATH });
   nar.setSourceReputation(sourceReputation);
 
-  // Conversation game attaches after this state is built; enrich built
-  // here against null is rebuilt by attachGameAndRebuild once attached.
-  const conversationGame: AttachedGame | null = null;
-  const enrich = buildEnrich(wired, conversationGame, trace);
+  const enrich = buildEnrich(wired, trace);
 
   // Dialogue capture
-  const dialogue = buildDialogueCapture(wired, enrich, conversationGame);
+  const dialogue = buildDialogueCapture(wired, enrich);
 
   // Memory query
   const embeddingCache = nar.getSystemOneEmbeddingCache?.();
@@ -127,27 +121,11 @@ export async function buildRuntimeState(wired: AgentFromEnvResult): Promise<{
     trace,
     enrich,
     dialogue,
-    conversationGame,
     memoryQuery,
     strategyAdapter,
     parameterLedger,
     sourceReputation,
   };
-}
-
-/** Attach conversation game and rebuild enrich/dialogue with it. */
-export async function attachGameAndRebuild(
-  wired: AgentFromEnvResult,
-  runtimeState: ReturnType<typeof buildRuntimeState>
-): Promise<{
-  conversationGame: AttachedGame | null;
-  enrich: ReturnType<typeof buildEnrich>;
-  dialogue: DialogueCapture;
-}> {
-  const conversationGame = await attachConversationGame(wired.nar, wired);
-  const enrich = buildEnrich(wired, conversationGame, runtimeState.trace);
-  const dialogue = buildDialogueCapture(wired, enrich, conversationGame);
-  return { conversationGame, enrich, dialogue };
 }
 
 /** Create the BotRuntime object with all wired dependencies. */
@@ -161,7 +139,6 @@ export function createBotRuntime(
     memoryQuery: MemoryQuery;
     strategyAdapter: RetrospectiveAdapter | undefined;
     parameterLedger: ParameterLedger;
-    conversationGame: AttachedGame | null;
     ground: GroundednessState;
     trace: TraceState;
     profile: BotProfile;
@@ -182,7 +159,6 @@ export function createBotRuntime(
     memoryQuery: deps.memoryQuery,
     strategyAdapter: deps.strategyAdapter,
     parameterLedger: deps.parameterLedger,
-    conversationGame: deps.conversationGame,
     ground: deps.ground,
     trace: deps.trace,
     routing,

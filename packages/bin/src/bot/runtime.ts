@@ -3,20 +3,14 @@
  */
 
 import { createBudget } from '@senars/budget';
-import type { AttachedGame } from '@senars/cli/conversation-game';
-import { reflexesOf } from '@senars/cli/conversation-game';
 import { DialogueCapture } from '@senars/dialogue';
 import { cachePath } from '@senars/config';
 import { SourceReputation } from '@senars/kernel';
 import { providerKey } from '@senars/kernel/reputation-keys';
 import { computeEvidenceId } from '@senars/lm/system-one/distill';
 import { evaluateQuery } from '@senars/lm/system-one/head-ontology';
-import { createMeTTa, parseMeTTa } from '@senars/metta';
 import { NLUnderstandingService, TranslationCache } from '@senars/nl';
-import { MettaProposer } from '@senars/reflex';
-import { unique } from '@senars/util/collections';
 import { makeId } from '@senars/util/id';
-import { createLogger } from '@senars/util/logger';
 import type {
   GroundednessState,
   SystemOneBag,
@@ -35,8 +29,6 @@ export type {
   SystemOneHolder,
   TraceState,
 } from '../commands/context';
-
-const logger = createLogger({ scope: 'bot-runtime' });
 
 /** Min grade score for a conversation to be auto-captured into the distillation dataset. */
 const DISTILL_CAPTURE_THRESHOLD = 0.7;
@@ -126,7 +118,6 @@ export function buildTraceState(wired: AgentFromEnvResult): TraceState {
 /** Build the enrich function for dialogue capture. */
 export function buildEnrich(
   wired: AgentFromEnvResult,
-  conversationGame: AttachedGame | null,
   trace: TraceState
 ): ((input: { utterance: string; at?: number }) => Promise<unknown>) | undefined {
   const nar = wired.nar;
@@ -154,17 +145,6 @@ export function buildEnrich(
       understanding?.understandCandidates(input.utterance).catch(() => null) ?? null,
     ]);
 
-    const since = input.at ?? 0;
-    const windowed = reflexesOf(conversationGame).flatMap(
-      (r) =>
-        (
-          r as { decisionsSince?(t: number): Array<{ proposed: string[]; selected?: unknown }> }
-        ).decisionsSince?.(since) ?? []
-    );
-    const selected = windowed.at(-1)?.selected;
-    const vetoes =
-      reflexesOf(conversationGame).find((r) => r.id === 'lm-reflex')?.contrastiveVetoes ?? 0;
-
     return {
       ...(result
         ? {
@@ -173,64 +153,14 @@ export function buildEnrich(
           }
         : {}),
       ...(batch?.candidates?.length ? { formalizations: batch.candidates } : {}),
-      ...(windowed.length && selected
-        ? { reflex: { proposed: unique(windowed.flatMap((d) => d.proposed)), selected, vetoes } }
-        : {}),
     };
   };
-}
-
-/** Attach ConversationGameFocus for System One reflexes. */
-export async function attachConversationGame(
-  nar: unknown,
-  wired: AgentFromEnvResult
-): Promise<AttachedGame | null> {
-  if (!nar.isSystemOneEnabled?.()) return null;
-
-  try {
-    const mettaRuntime = createMeTTa();
-    const evaluateMetta = (expression: string): boolean | null => {
-      try {
-        const atom = Effect.runSync(mettaRuntime.evaluate(parseMeTTa(expression)));
-        return atom.kind === 0
-          ? atom.value === 'True'
-            ? true
-            : atom.value === 'False'
-              ? false
-              : null
-          : null;
-      } catch {
-        return null;
-      }
-    };
-
-    const conversationGame = nar.attachConversationGame({
-      id: 'conversation',
-      lmReflex: true,
-      proposers: [new MettaProposer(evaluateMetta, { toExpression: () => undefined })],
-    });
-
-    if (conversationGame) logger.info('ConversationGameFocus attached (not stepped)');
-
-    // Seed CLM contrastive exemplars from live state
-    nar
-      .refreshSystemOneContrastive?.(wired.episodicMemory)
-      .catch((e) =>
-        logger.warn('Contrastive refresh failed at startup', { error: (e as Error).message })
-      );
-
-    return conversationGame;
-  } catch (e) {
-    logger.warn('Failed to attach ConversationGameFocus', { error: (e as Error).message });
-    return null;
-  }
 }
 
 /** Build the dialogue capture instance. */
 export function buildDialogueCapture(
   wired: AgentFromEnvResult,
-  enrich: ((input: { utterance: string; at?: number }) => Promise<unknown>) | undefined,
-  conversationGame: AttachedGame | null
+  enrich: ((input: { utterance: string; at?: number }) => Promise<unknown>) | undefined
 ): DialogueCapture {
   const nar = wired.nar;
 

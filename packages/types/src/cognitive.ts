@@ -48,6 +48,12 @@ export interface Derivation {
   timestamp: number;
 }
 
+/** Faithful verbalization of a derivation set — the one fallback shape every narration path shares. */
+export const verbalizeDerivations = (derivations: readonly Derivation[]): string =>
+  derivations.length > 0
+    ? `Derivations: ${derivations.map((d) => d.term).join('; ')}`
+    : 'No grounded derivations available.';
+
 export interface ChatOptions {
   readonly signal?: AbortSignal;
   readonly sessionId?: string;

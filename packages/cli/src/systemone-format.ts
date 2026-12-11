@@ -10,7 +10,11 @@ import { readCalibrationLockOrNull } from '@senars/lm/system-one';
 import { formatDuration, pct } from '@senars/util/format';
 import { flooredRatio } from '@senars/util/numeric';
 
-export function formatSystemOneStatus(nar: NAR, conversationGame: AttachedGame | null): string {
+const attachedGamesOf = (nar: NAR) =>
+  (nar as unknown as { games?: { attachedGames?: Map<string, AttachedGame> } }).games
+    ?.attachedGames;
+
+export function formatSystemOneStatus(nar: NAR): string {
   const manifold = nar.getSystemOneManifold?.();
   const dispatcher = nar.getSystemOneDispatcher?.();
   const cortex = dispatcher ? (dispatcher as any).cortex : undefined;
@@ -40,7 +44,9 @@ export function formatSystemOneStatus(nar: NAR, conversationGame: AttachedGame |
     { p: 0, n: 0, c: 0 }
   );
   const vetoes =
-    reflexesOf(conversationGame).find((r) => r.id === 'lm-reflex')?.contrastiveVetoes ?? 0;
+    [...(attachedGamesOf(nar)?.values() ?? [])]
+      .flatMap((entry) => reflexesOf(entry))
+      .find((r) => r.id === 'lm-reflex')?.contrastiveVetoes ?? 0;
 
   return [
     'System One: enabled',
@@ -155,9 +161,7 @@ export function formatSystemOneCortex(nar: NAR): string {
 }
 
 export function formatSystemOneReflexes(nar: NAR): string {
-  const attachedGames = (
-    nar as unknown as { games?: { attachedGames?: Map<string, AttachedGame> } }
-  ).games?.attachedGames;
+  const attachedGames = attachedGamesOf(nar);
   if (!attachedGames || attachedGames.size === 0) return 'No games attached';
 
   const lines = ['System One Reflexes (per focus):'];

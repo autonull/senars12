@@ -1,7 +1,7 @@
 /**
  * Conversation-game reflex access.
  *
- * `NAR.attachConversationGame` returns a `GameFocus` *wrapper*; the reflexes
+ * Game attachment returns a `GameFocus` *wrapper*; the reflexes
  * it owns live on the inner `Focus` reached via `getFocus()`. Reading
  * `game.focus.reflexes` type-checks nowhere yet yields `undefined` at runtime,
  * so every reader goes through {@link reflexesOf} instead of walking the shape.
@@ -9,7 +9,7 @@
 
 import type { GameFocus, Reflex } from '@senars/focus/index';
 
-/** What `attachConversationGame` hands back (and what the game registry stores per id). */
+/** What a game attach hands back (and what the game registry stores per id). */
 export interface AttachedGame {
   readonly focus: GameFocus;
   readonly game?: unknown;
