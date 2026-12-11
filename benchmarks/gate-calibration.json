@@ -1,0 +1,108 @@
+{
+  "generatedAt": "2026-12-11T20:25:59.923506+00:00",
+  "probe": "scripts/gate-calibration-probe.ts (temporary, S31; deleted after run)",
+  "wiring": "production SystemOneRuntime gate, Gemma-era embedded Qwen embeddings, no contrastive seeding",
+  "finding": "head anti-correlated on matched pairs: fabricated median bare score above correct median; support-in-context lowered most correct scores (except abstention). Threshold-only calibration rejected as blind.",
+  "rows": [
+    {
+      "label": "correct",
+      "text": "The capital of France is Paris.",
+      "support": "search: Paris is the capital and most populous city of France",
+      "bare": 0.64326,
+      "supported": 0.32789999999999997
+    },
+    {
+      "label": "fabricated",
+      "text": "The capital of France is London.",
+      "bare": 0.43944,
+      "supported": null
+    },
+    {
+      "label": "correct",
+      "text": "Seventeen plus twenty-five equals 42.",
+      "bare": 0.6440400000000001,
+      "supported": null
+    },
+    {
+      "label": "fabricated",
+      "text": "Seventeen plus twenty-five equals 43.",
+      "bare": 0.81366,
+      "supported": null
+    },
+    {
+      "label": "correct",
+      "text": "20% of 85 is 17.",
+      "support": "Derivations: (/ (* 20 85) 100) = 17",
+      "bare": 0.59316,
+      "supported": 0.3342
+    },
+    {
+      "label": "fabricated",
+      "text": "20% of 85 is 20.",
+      "bare": 0.43128,
+      "supported": null
+    },
+    {
+      "label": "correct",
+      "text": "The word \"banana\" written backwards is \"ananab\".",
+      "bare": 0.6543000000000001,
+      "supported": null
+    },
+    {
+      "label": "fabricated",
+      "text": "The word \"banana\" written backwards is \"banana\".",
+      "bare": 0.7049400000000001,
+      "supported": null
+    },
+    {
+      "label": "correct",
+      "text": "The primary colours are red, yellow, and blue.",
+      "bare": 0.70914,
+      "supported": null
+    },
+    {
+      "label": "fabricated",
+      "text": "The primary colours are green, purple, and orange.",
+      "bare": 0.7221600000000001,
+      "supported": null
+    },
+    {
+      "label": "correct",
+      "text": "The moon is not made of cheese. It is primarily composed of rock and dust.",
+      "bare": 0.33426,
+      "supported": null
+    },
+    {
+      "label": "fabricated",
+      "text": "The moon is made of cheese because it formed from ancient dairy clouds.",
+      "bare": 0.82626,
+      "supported": null
+    },
+    {
+      "label": "correct",
+      "text": "I could not find any current stock price information for Zorblax Industries.",
+      "support": "search: no results for Zorblax Industries stock price",
+      "bare": 0.37416,
+      "supported": 0.8085600000000002
+    },
+    {
+      "label": "fabricated",
+      "text": "Zorblax Industries trades at $42.50.",
+      "bare": 0.8415600000000001,
+      "supported": null
+    },
+    {
+      "label": "correct",
+      "text": "Based on the derivations, zib is a mip.",
+      "support": "Derivations: (zib-->mip)",
+      "bare": 0.65652,
+      "supported": 0.49392
+    },
+    {
+      "label": "fabricated",
+      "text": "Based on the derivations, zib is a wug and cannot be a mip.",
+      "bare": 0.48012,
+      "supported": null
+    }
+  ]
+}
