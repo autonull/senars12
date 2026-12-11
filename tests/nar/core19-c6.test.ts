@@ -497,6 +497,26 @@ describe('N13-S2 — derived-conclusions return path', () => {
     await engine.shutdown();
   });
 
+  it('variable-bearing artifact beliefs never surface as derivations (N13 ?cause residual)', async () => {
+    const { nar } = buildNar();
+    const engine = new NAREngine(nar);
+    await engine.initialize();
+
+    // The S8 live artifact: an abduction-shaped term (`?cause --> …`) resident
+    // as a belief. It is a schema fragment, not a conclusion — the egress
+    // fallback must never verbalize it as one. Minimal seed set so the
+    // artifact is inside the return cap pre-fix (red), not squeezed out by it.
+    await nar.believe('(robin --> animal).');
+    await nar.believe('(?cause --> (robin --> animal)).');
+
+    const derivations = await engine.reason(stim('(robin --> animal)?', 's20-c'), ctx);
+
+    expect(derivations.some((d) => norm(d.term) === norm('(robin --> animal)'))).toBe(true);
+    expect(derivations.some((d) => d.term.includes('?cause'))).toBe(false);
+    expect(derivations.every((d) => !d.term.includes('?'))).toBe(true);
+    await engine.shutdown();
+  });
+
   it('arithmetic prose with no formalizer path returns no derivations and stores nothing', async () => {
     const { nar } = buildNar();
     const engine = new NAREngine(nar);

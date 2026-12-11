@@ -1,5 +1,6 @@
 import type { CognitiveEvent } from '@senars/schemas';
 import type { CognitiveStimulus, Context, Derivation, EngineId, ToolResult } from '@senars/types';
+import { hasVariable } from '@senars/terms';
 import { asBeliefTruth } from '@senars/terms/truth';
 import { DisposalRegistry } from '@senars/util/disposal';
 import { errMsg } from '@senars/util/error';
@@ -132,6 +133,11 @@ export class NAREngine extends BaseEngine {
     const recalled: Derivation[] = [];
     const seen = new Set<string>();
     for (const belief of this.#nar.getBeliefs()) {
+      // A variable-bearing term is a schema fragment (rule premise, abduction
+      // stand-in like `?cause --> …`), never a conclusion answering the
+      // stimulus — returning it dresses narration in half-formed derivations
+      // (N13 ?cause residual, S20).
+      if (hasVariable(belief.term)) continue;
       const term = belief.term.toString();
       if (seen.has(term) || excluded.has(normalizeTerm(term))) continue;
       const isNew = !before.has(term);
