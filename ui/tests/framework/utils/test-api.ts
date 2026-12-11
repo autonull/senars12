@@ -86,6 +86,15 @@ export class TestApiClient {
     });
   }
 
+  async getAllEdges(): Promise<{ id: string; source: string; target: string }[]> {
+    return this.page.evaluate(() => {
+      const api = (window as Record<string, unknown>).__testApi as
+        | Record<string, unknown>
+        | undefined;
+      return (api?.graph?.getAllEdges?.() ?? []) as { id: string; source: string; target: string }[];
+    });
+  }
+
   async getEdgeData(source: string, target: string): Promise<Record<string, unknown>> {
     return this.page.evaluate(
       ([s, t]) => {

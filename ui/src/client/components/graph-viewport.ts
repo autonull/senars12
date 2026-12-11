@@ -272,6 +272,13 @@ export class GraphViewport extends BaseComponent {
       getAllNodeIds: () => this.cy?.nodes().map((n) => n.id()) ?? [],
       getAllEdgeIds: () =>
         this.cy?.edges().map((e) => `${e.data('source')}->${e.data('target')}`) ?? [],
+      /** Structured endpoints: the joined id string is ambiguous for NARS terms (`-->` contains `->`). */
+      getAllEdges: () =>
+        this.cy?.edges().map((e) => ({
+          id: e.id(),
+          source: e.data('source') as string,
+          target: e.data('target') as string,
+        })) ?? [],
       clickNode: (id: string) => this.cy?.getElementById(id).emit('tap'),
       /** Select a workspace block without the tap path's focus/center animation. */
       selectBlock: (id: string) => setWorkspaceSelection([id]),

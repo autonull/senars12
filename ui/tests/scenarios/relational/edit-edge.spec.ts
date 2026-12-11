@@ -13,12 +13,11 @@ test.describe('Relational Gate: edit edge', () => {
 
     await expect.poll(() => testApi.getGraphEdgeCount()).toBeGreaterThan(0);
 
-    // Get the first edge
-    const edgeIds = await testApi.getAllEdgeIds();
-    expect(edgeIds.length).toBeGreaterThan(0);
+    // Get the first edge (structured endpoints; joined ids mangle NARS terms)
+    const edges = await testApi.getAllEdges();
+    expect(edges.length).toBeGreaterThan(0);
 
-    const firstEdgeId = edgeIds[0] as string;
-    const [source, target] = firstEdgeId.split('->');
+    const { source, target } = edges[0]!;
 
     // Get the edge data before editing
     const edgeDataBefore = await testApi.getEdgeData(source, target);
@@ -27,10 +26,9 @@ test.describe('Relational Gate: edit edge', () => {
     // Click the edge to select it
     await testApi.clickEdge(source, target);
 
-    // Verify drawer opens with edge tab
-    const edgeTab = page.locator('node-detail-drawer .tab-button', { hasText: 'Edge' });
+    // Verify drawer opens on the edge tab (already active for edge selection)
+    const edgeTab = page.locator('node-detail-drawer .tab', { hasText: 'Edge' });
     await expect(edgeTab).toBeVisible({ timeout: 3000 });
-    await edgeTab.click();
 
     // Verify edge type selector is visible
     const typeSelect = page.locator('node-detail-drawer select');
@@ -51,8 +49,9 @@ test.describe('Relational Gate: edit edge', () => {
 
     await expect.poll(() => testApi.getGraphEdgeCount()).toBeGreaterThan(0);
 
-    const edgeIds = await testApi.getAllEdgeIds();
-    const [source, target] = (edgeIds[0] as string).split('->');
+    const edges = await testApi.getAllEdges();
+    expect(edges.length).toBeGreaterThan(0);
+    const { source, target } = edges[0]!;
 
     // Click the edge
     await testApi.clickEdge(source, target);
@@ -64,8 +63,8 @@ test.describe('Relational Gate: edit edge', () => {
     // Click background to clear selection
     await page.locator('graph-viewport #cy-container').click({ position: { x: 10, y: 10 } });
 
-    // Verify edge selection is cleared
+    // Verify edge selection is cleared (client maps null store values to '')
     const selectedEdgeId = await testApi.getStoreState('selectedEdgeId');
-    expect(selectedEdgeId).toBeNull();
+    expect(selectedEdgeId).toBeFalsy();
   });
 });

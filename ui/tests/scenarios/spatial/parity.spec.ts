@@ -56,7 +56,6 @@ test.describe('Spatial Gate: 2D/3D parity', () => {
 
   test('edge editing works in 2D mode @critical', async ({ page, testApi }) => {
     // Ensure we're in 2D mode
-    const toolbar = page.locator('graph-toolbar');
     const currentMode = await page.evaluate(() => {
       const api = (window as Record<string, unknown>).__testApi as
         | Record<string, unknown>
@@ -69,7 +68,9 @@ test.describe('Spatial Gate: 2D/3D parity', () => {
     });
 
     if (currentMode !== '2d') {
-      await toolbar.getByRole('button', { name: '3D' }).click({ force: true });
+      await page.evaluate(() => {
+        location.hash = 'renderer=graph-2d';
+      });
       await expect(page.locator('graph-viewport')).toBeVisible({ timeout: 5000 });
     }
 
@@ -80,9 +81,9 @@ test.describe('Spatial Gate: 2D/3D parity', () => {
       expect(count).toBeGreaterThanOrEqual(0);
     }).toPass({ timeout: 15000 });
 
-    const edgeIds = await testApi.getAllEdgeIds();
-    if (edgeIds.length > 0) {
-      const [source, target] = edgeIds[0].split('->');
+    const edges = await testApi.getAllEdges();
+    if (edges.length > 0) {
+      const { source, target } = edges[0]!;
       await testApi.clickEdge(source, target);
 
       const drawer = page.locator('node-detail-drawer');
