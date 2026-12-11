@@ -198,6 +198,34 @@ describe('Agent cycle phases (extracted)', () => {
     expect(text).not.toContain('No grounded derivations available.');
   });
 
+  it('recalled episodic context counts as support for entailment', async () => {
+    const host = makeHost({
+      cortex: {
+        synthesizeStream: async function* () {
+          yield { kind: 'text-delta', text: 'Your favourite colour is teal.' };
+        },
+      } as never,
+      groundednessGate: vi.fn(async () => ({ grounded: false, score: 0.7 })) as never,
+    });
+    // Premise turn's episodic record, as recall() returns it on the next turn.
+    (host.memory as never as { queryEpisodic: unknown }).queryEpisodic = vi.fn(async () => [
+      {
+        id: 'e1',
+        type: 'input.user',
+        payload: { text: 'My favourite colour is teal.', source: 'bot' },
+        timestamp: 0,
+        correlationId: 'c0',
+      },
+    ]);
+    const streamed: string[] = [];
+    for await (const evt of runCycleStream(host, stimulus)) {
+      if (evt.kind === 'text-delta' && evt.text) streamed.push(evt.text);
+    }
+    const text = streamed.join('');
+    expect(text).toContain('Your favourite colour is teal.');
+    expect(text).not.toContain('egress gate rejected narration');
+  });
+
   it('support-entailment does not rescue fabricated claims absent from support', async () => {
     const host = makeHost({
       cortex: {

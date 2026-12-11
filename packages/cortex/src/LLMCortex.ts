@@ -31,6 +31,22 @@ export interface PromptBuilder {
   build(req: CortexSynthesizeRequest & { workingMemory: unknown[] }): string;
 }
 
+export const contextEntryText = (entry: unknown): string => {
+  if (typeof entry === 'string') return entry.slice(0, 240);
+  if (entry && typeof entry === 'object') {
+    const e = entry as { payload?: { text?: string }; text?: string; term?: string };
+    const text = e.payload?.text ?? e.text ?? e.term;
+    if (typeof text === 'string') return text.slice(0, 240);
+    return JSON.stringify(entry).slice(0, 240);
+  }
+  return String(entry).slice(0, 240);
+};
+
+const contextSection = (title: string, entries: readonly unknown[]): string =>
+  entries.length > 0
+    ? `${title}:\n${entries.slice(-10).map((e) => `- ${contextEntryText(e)}`).join('\n')}`
+    : '';
+
 export class LLMCortex {
   #runner: ModelRunner;
   #promptBuilder?: PromptBuilder;
@@ -120,12 +136,18 @@ export class LLMCortex {
       '',
       derivations ? `Relevant derivations:\n${derivations}` : '',
       '',
+      // Recalled context (TODO20 memory class): phases.recall gathers
+      // episodic/semantic tiers per turn; they must reach the prompt or the
+      // LM genuinely cannot answer from them. Working memory stays with the
+      // prompt builder when one is configured (its declared input).
+      contextSection('Recalled conversation (episodic memory)', req.context.episodic),
+      contextSection('Recalled knowledge (semantic memory)', req.context.semantic),
       this.#promptBuilder
         ? this.#promptBuilder.build({
             ...req,
             workingMemory: req.context.working,
           })
-        : '',
+        : contextSection('Working memory', req.context.working),
     ]
       .filter(Boolean)
       .join('\n');

@@ -15,6 +15,7 @@ import {
 import type { ToolResult } from '@senars/types/engine';
 import { toolError } from '@senars/types/engine';
 import type { LMTask } from '@senars/types/llm';
+import { contextEntryText } from '@senars/cortex/LLMCortex';
 import { drain } from '@senars/util/async';
 import { egressVerdict } from '@senars/util/cognitive-schemas';
 import { createLogger } from '@senars/util/logger';
@@ -171,6 +172,10 @@ const narrateStreaming = async (ctx: MacroContext): Promise<void> => {
     else if (host.groundednessGate) {
       const support = [
         state.derivations.length > 0 ? verbalizeDerivations(state.derivations) : undefined,
+        // Recalled context is support too: a narration answering from the
+        // premise turn's own episodic record is entailed by that record.
+        ...(state.context?.episodic ?? []).slice(-10).map((e) => contextEntryText(e)),
+        ...(state.context?.semantic ?? []).slice(-10).map((e) => contextEntryText(e)),
         ...toolEvidence,
       ]
         .filter(Boolean)

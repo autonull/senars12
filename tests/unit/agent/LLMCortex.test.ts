@@ -13,6 +13,43 @@ const req = (terms: string[]) => ({
   derivations: terms.map((term) => ({ term, timestamp: 0 })),
 });
 
+describe('LLMCortex recalled-context prompt (TODO20 memory class)', () => {
+  it('includes episodic and semantic recall in the system prompt', async () => {
+    let system = '';
+    const runner = {
+      run: async function* (composed: { system: string }) {
+        system = composed.system;
+        yield { kind: 'text-delta', text: 'Your favourite colour is teal.' };
+      },
+    } as never;
+    const cortex = new LLMCortex(runner);
+    await cortex.synthesize({
+      stimulus: {
+        text: 'What is my favourite colour?',
+        source: 'test',
+        timestamp: 0,
+        correlationId: 'c2',
+      },
+      context: {
+        working: [{ type: 'narrative', payload: 'noted' }],
+        episodic: [
+          {
+            id: 'e1',
+            type: 'input.user',
+            payload: { text: 'My favourite colour is teal.', source: 'bot' },
+            timestamp: 0,
+            correlationId: 'c1',
+          },
+        ],
+        semantic: [{ term: '(my_favourite_colour --> teal)' }],
+      },
+      derivations: [],
+    });
+    expect(system).toContain('My favourite colour is teal.');
+    expect(system).toContain('my_favourite_colour');
+  });
+});
+
 describe('LLMCortex empty-LM fallback (N13-S5)', () => {
   it('lists the derivations instead of counting them', async () => {
     const { text } = await emptyRunner().synthesize(req(['(+ 2 2) = 4']));
