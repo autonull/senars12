@@ -46,6 +46,11 @@ describe('extractExpression (bounded computable stimulus)', () => {
     );
   });
 
+  it('reads thousand separators in digits', () => {
+    expect(extractExpression('What is 1,000 + 5?')).toEqual(bin('+', leaf('1000'), leaf('5')));
+    expect(extractExpression('1,234,567 * 2')).toEqual(bin('*', leaf('1234567'), leaf('2')));
+  });
+
   it('reads hundreds in words', () => {
     expect(extractExpression('one hundred plus five')).toEqual(bin('+', leaf('100'), leaf('5')));
     expect(extractExpression('one hundred twenty-three plus forty-five')).toEqual(

@@ -251,7 +251,7 @@ type ArithmeticToken = OperandToken | OperatorToken | ParenToken;
 
 const WORD_OPERATOR_TOKEN = /(plus|minus|times|multiplied\s+by|divided\s+by)/iy;
 const WORD_NUMBER_TOKEN = new RegExp(WORD_NUMBER_PATTERN, 'iy');
-const DIGIT_TOKEN = /\d+(?:\.\d+)?/y;
+const DIGIT_TOKEN = /(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?/y;
 const SYMBOL_TOKEN = /[+\-*/%()]/y;
 
 /** Scan prose into operand/operator/paren tokens; everything else is skipped character-wise. */
@@ -288,8 +288,14 @@ const tokeniseArithmetic = (text: string): ArithmeticToken[] => {
     }
     DIGIT_TOKEN.lastIndex = i;
     const digit = DIGIT_TOKEN.exec(text);
-    if (digit && !/[\d.]/.test(prevChar) && !/[\d.]/.test(text[i + digit[0].length] ?? '')) {
-      tokens.push({ kind: 'operand', value: digit[0], digit: true, start: i, end: DIGIT_TOKEN.lastIndex });
+    if (digit && !/[\d.,]/.test(prevChar) && !/[\d.,]/.test(text[i + digit[0].length] ?? '')) {
+      tokens.push({
+        kind: 'operand',
+        value: digit[0].replace(/,/g, ''),
+        digit: true,
+        start: i,
+        end: DIGIT_TOKEN.lastIndex,
+      });
       i = DIGIT_TOKEN.lastIndex;
       continue;
     }

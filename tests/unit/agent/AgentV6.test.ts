@@ -208,6 +208,7 @@ describe('Agent (v6 harness)', () => {
     expect(await collectChat(agent, 'What is 15% of 200?')).toContain(
       '(/ (* 15 200) 100) = 30'
     );
+    expect(await collectChat(agent, 'What is 1,000 + 5?')).toContain('(+ 1000 5) = 1005');
   });
 
   it('works without NAR (LM only)', async () => {
