@@ -224,6 +224,7 @@
     "publish:build": "tsx --tsconfig tsconfig.root.json scripts/build-publish.ts",
     "user:journey": "tsx --tsconfig tsconfig.root.json scripts/user-journey.ts",
     "model:benchmark": "tsx --tsconfig tsconfig.root.json scripts/model-benchmark.ts",
+    "standard:benchmark": "tsx --tsconfig tsconfig.root.json scripts/standard-benchmark.ts",
     "consumer:matrix": "tsx --tsconfig tsconfig.root.json scripts/consumer-matrix.ts",
     "verify": "tsx --tsconfig tsconfig.root.json scripts/verify.ts",
     "verify:full": "tsx --tsconfig tsconfig.root.json scripts/verify.ts --full",
