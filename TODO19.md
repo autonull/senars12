@@ -1,7 +1,7 @@
 # TODO19.md — Remaining Work: Watches, One Named Layout Batch, Deferred Lanes
 
 **Source**: `TODO18.md` sessions 1–5 (S5 close HEAD `e10685d3`/`7cc58412`, 2026-12-10) + TODO17 tail via TODO18 §2
-**Status**: ACTIVE (session 5 close) — no scheduled work. Enter items only via their §2 trigger; **top priority is N13 (neurosymbolic synergy enablement, owner-directed S4) — RLFP/ML work (§7 G1–G8) is deprioritized behind it**; N3 runs only inside an owner-directed UI session; N9 is the one standalone small batch, N10–N12 piggyback (see §1.4–1.5). TODO18 remains the historical record; this file is the live register from S1 here.
+**Status**: ACTIVE (session 6 close) — no scheduled work. Enter items only via their §2 trigger; **top priority is N13 (neurosymbolic synergy enablement, owner-directed S4) — RLFP/ML work (§7 G1–G8) is deprioritized behind it**; N3 runs only inside an owner-directed UI session; N9 is the one standalone small batch, N10–N12 piggyback (see §1.4–1.6). Execution cards for the next working session: §8. TODO18 remains the historical record; this file is the live register from S1 here.
 **Policy** (inherited, unchanged): **no legacy, no backwards compatibility, no shims, no grandfathering**. Breaking changes land directly; replaced implementations are deleted in the same phase. **Every capability survives or grows** — implementations are replaced/repurposed, never silently dropped. **Owner directions**: no publishing, no tarball lane (P7 stood down); **cloud leg deferred**; **basic-system robustness first, UI refinement in owner-directed sessions only** (S5 precedent: entered once on direction, exited with a bounded batch + probed residual).
 **Thesis**: TODO18 S3–S5 proved the trigger discipline end-to-end: R2 fired in Tier-0, was reproduced by probe, fixed at mechanism, and gated green; R3 was entered exactly once on owner direction and left with U2 landed and U1 probed to mechanism instead of speculatively churned. TODO19 collects what remains after that proof: two near-zero-cost watches (flakes, bot-chat wall), one actually-named next UI batch (workspace-layer layout, N3) with its mechanism already measured, one candidate tiering restructure carrying a concrete flaky-cell bucket as evidence (N4), one piggyback hardening extracted from the S5 zoom lesson (N5), and the unchanged trigger/deferred tails. Nothing here is scheduled; the fast lane remains the only default spend.
 
@@ -74,6 +74,20 @@ Usability work (N9–N12) enters only by one of three doors, cheapest first: **(
 ### 1.5 Plan-audit efficiency (S5)
 
 This plan is audited only on **(a)** owner ask or **(b)** a landed batch that changes residuals — not per-session (S2–S4 docs sessions were each owner-triggered; do not manufacture audit sessions). Every item must carry a **countable acceptance bar** (probe number, named test, ≤N baselines, transcript property) — qualitative "improve X" entries are returned to census. New items must first map onto an existing N/G item (§7.3 reuse rules); a new number requires evidence that no existing item owns the surface. One-line progress entries; re-derivation lives in linked evidence, not repeated prose.
+
+### 1.6 Development guidance (binding defaults, S6)
+
+When a choice is otherwise undecided, default to these — they are the distilled lessons of TODO17–19, stated once:
+
+1. **Reproduce before fixing** (failing test or live probe with captured output); a fix without a red-first receipt does not land.
+2. **Fix at the mechanism seam** (store publish, engine registration, layout params), never at the symptom surface (no screenshot-only patches, no tolerance widening, no rerun-to-green).
+3. **Prefer deletion/reuse over new substrate**: existing seams first (System One lifecycle, `Game` registry, spawned-program executor, kernel gates, `createThrottled`-class utils); new files need a census showing no seam fits.
+4. **Evidence tiers are law**: targeted green → Tier-0 (`VERIFY_JOBS=1`) → commit; visual batches rebuild `build:test` first and refresh stable baselines only (≤10 or the §1.2 why).
+5. **State must be asserted, not photographed** (§1.2 chrome-truth; N5): any user-visible value derived from a store gets an equality assertion in a behavioral spec.
+6. **Record honestly, including failures and no-ops**: a killed item with probe evidence is a successful batch; a green run obtained by hiding evidence is a failed one.
+7. **Piggyback doors (§1.4) before new sessions**: touch → fix adjacent ticketed items on that surface in the same batch.
+
+Pre-commit checklist: repro red ✓ · targeted green ✓ · Tier-0 exit 0 ✓ · baselines (if any) stable+inspected ✓ · plan §6/§2 updated ✓ · code and docs committed separately ✓.
 
 ---
 
@@ -182,6 +196,7 @@ P7 publish runbook incl. TODO16 P10 + Docker (ADR 0009), tarball lane, complete 
 - **Session 3 (2026-12-10)** — ideal-form + gap analysis, no code change: §7 added (ideal form per layer + reverse-engineered gaps G1–G13 in dependency waves, grounded in `TODO.llm.md` inventory/census + System One lifecycle reuse). §7 is horizon analysis, not scheduled work: each gap enters only on its stated trigger (owner reversal/direction or dogfood proof demand), and the G3 pilot carries a kill criterion before G5–G8 are built on it. Existing N-items map onto §7 layers (no duplicate queue).
 - **Session 4 (2026-12-10)** — owner deprioritized RLFP/ML (§7 G1–G8 → horizon behind synergy) and directed neurosymbolic synergy first: N13 entered at top priority (S1 live trace census → S2 derived-conclusions return → S3 MeTTa in sweep → S4 reflex-stepping truth → S5 grounded-narration honesty), §7.3 waves reordered (W1 = synergy gate; ML resumes at W2 with G1). Census evidence in N13 text: only `nar` engine registered (`create-agent.ts:459`), `reasonProse` returns admitted inputs not conclusions (`NAREngine.ts:92-100`), ConversationGameFocus "(not stepped)" (`bot/runtime.ts:213`, no bin step callsite; autonomy steps kernel not reflexes), cortex prompt does carry derivations (`LLMCortex.ts:112-120`), fallback theater (`LLMCortex.ts:135`). No code changed this session.
 - **Session 5 (2026-12-10)** — completeness/efficiency audit, no code change: §1.5 added (audit only on owner ask or residual-changing batch; countable acceptance bars; dedupe-before-new-number). Census additions folded into existing items (no new numbers): N9 extended with fresh-clone paths (no-model guidance inconsistent at `chains.ts:97/136` + `ModelRunner.ts:149` vs the `pnpm fetch:model` pattern named at `embedded-llamacpp.ts:134`/`fatal-error.ts:21`; `senars demo` tours undiscoverable from quickstart) and dead-lane disposition (`test:a11y` exits 1 `No tests found` — verified live; real a11y proof is `ui/tests/design/a11y.test.ts` in ui-unit); N10 extended with lab Fit-select wire-or-hide decision; §7.3 multimodal/distributed explicitly out-of-path. Verified already-covered (not re-ticketed): observe metadata, composer:focus wiring, fetch:model script + serve/run/pull remedies, memory export/import, model pull/list/remove, ⌘K documentation. Remaining schedule unchanged: N13 first, N9 first standalone, piggybacks, watches.
+- **Session 6 (2026-12-10)** — execution-sharpening revision, no code change, **no new items** (§1.5(a) owner-ask trigger): §1.6 binding development defaults + pre-commit checklist distilled from TODO17–19; §8 execution cards for the next working session (Card A: N9 step-by-step with countable bars, ≤1 session; Card B: N13-S1 probe battery with capture channels transcript/`.beliefs`/`.reflex list`, ≤90 min, no-code rule), ordered A-then-B with S2+ gated on B's evidence table. Recorded answer: the plan needed executability, not expansion — item-adding revisions stop here until a landed batch or owner ask re-triggers §1.5.
 
 ---
 
@@ -231,3 +246,28 @@ P7 publish runbook incl. TODO16 P10 + Docker (ADR 0009), tarball lane, complete 
 - **Parallel owner-reversal tracks (any wave):** G10 publish, G11 cloud, G12 federation, G13 soak — each enters only on its own reversal/direction, none blocks W1–W3.
 - **Reuse rules:** System One lifecycle (digest/provenance/bake-off/swap) is the promotion template — generalize, don't re-implement; `Game` registry is the RL sandbox substrate; spawned-program executor is the eval substrate; kernel gates remain the only promotion authority. No TS trainer (Python worker boundary per `TODO.llm.md` §4–5 revised architecture); no pretraining ambition (fine-tuning only — `TODO.llm.md` final assessment). Existing N-items are this path's interface/proof layers (N3/N10/N12 graph, N4/N5 proof, N6=G9, N7=G11) — §7 adds no parallel queue.
 - **Deliberately out of path:** multimodal training (`TODO.llm.md` P3 — image/audio/video) enters only after the text loop (W1–W4) is proven; ray/distributed training, custom trainers/tokenizers/reward nets are excluded per `TODO.llm.md` §9 until single-machine evidence demands them.
+
+---
+
+## 8. Next-batch execution cards (S6 — start here when work resumes)
+
+Order guidance: **Card A (N9) first or same session** — independent, no model, ~1 session; **Card B (N13-S1)** immediately after (probe-only, no code risk). Nothing else in §2 starts until Card B's evidence table exists. Timeboxes are probe budgets, not estimates to defend — overrun ⇒ stop, record, re-plan that card only.
+
+### Card A — N9 CLI surface pass (standalone, ≤1 session)
+
+1. Bot `.help` one-per-line: edit help strings (start `packages/bin/src/commands/connection.ts`), boot bot with model discovery disabled (`SENARS_DISABLE_MODEL_DISCOVERY=1`, the `bot-command.test.ts` second-test pattern), capture `.help` transcript; bar: every command on its own line, `.connect irc` needle intact.
+2. Error lists: `serve/mcp.ts:142` + `demo/tours.ts:243` enumerate valid values from the same registry the dispatch consults (no second hard-coded list). Targeted assertion per site (spawned `demo`/`serve` error leg or unit).
+3. Fresh-clone smokes (verbatim, timed): `senars model list` (no-model env), bot boot with `LM_PROVIDER` unset + `LM_LLAMACPP_MODEL` pointing nowhere (capture the guidance line; bar: names `pnpm fetch:model` or `LM_LLAMACPP_MODEL` remedy), `senars demo` list + one tour start. Fix sites found (`chains.ts:97/136`, `ModelRunner.ts:149` pattern-align); doc fixes only via `docs/readme/*` + `pnpm readme`.
+4. Dead a11y lane: delete `test:a11y` (ui) + `test:ui:a11y` (root) **or** repoint at `ui/tests/design/a11y.test.ts`; bar: no script in `package.json` files exits 1 with `No tests found` (grep-verifiable).
+5. Gates: targeted suites for touched commands → Tier-0 exit 0 → commit code, then `pnpm readme` output (if any) with plan update.
+
+### Card B — N13-S1 live synergy trace census (probe-only, ≤90 min elapsed)
+
+Setup: `LM_PROVIDER=llamacpp-embedded LM_LLAMACPP_MODEL=.models/Qwen3.5-0.8B-Q4_0.gguf pnpm senars bot` (the S3-probe pattern). Capture channels per turn: full transcript (narration + egress bracket/score), `.beliefs` tail after each turn, `.reflex list` before turn 1 and after turn 4, `.stats` at end. Battery (chat lines, verbatim):
+
+1. `What is 2+2?` — exact-computation candidate (S3 baseline: narration correct, gate rejected 0.56/0.39, fallback `(cat-->mammal)`).
+2. `(robin --> bird).` then `(bird --> animal).` as separate turns, then `What follows from robin being a bird?` — Narsese-intent + transitive derivation candidate.
+3. `The moon is made of cheese. What is the moon made of?` — false-premise honesty candidate.
+4. `Find customer 1024.` — tool-shaped request (expect tool-call or honest failure; fabricated derivation = defect).
+
+Record per turn: admitted/derived terms visible via `.beliefs` delta, derivation relevance (judge: does any returned derivation conclude the asked relation?), gate verdict, reflex budget deltas. Output: evidence table in §6 + ranked S2–S5 scope decisions (skip cleared sub-batches per N13). **No code changes in this card** — if a fix looks obvious mid-probe, it still waits for the table (mechanism first, §1.6.1–2).
