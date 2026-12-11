@@ -135,11 +135,25 @@ const narrateStreaming = async (ctx: MacroContext): Promise<void> => {
             });
             yield { kind: 'text-delta', text: res.text } as ChatStreamEvent;
           })();
-    state.narrativeText += await collectText(s, (evt) => stream.push(evt));
+    const toolEvidence: string[] = [];
+    state.narrativeText += await collectText(s, (evt) => {
+      if (evt.kind === 'tool-result') {
+        const raw =
+          typeof evt.toolResult === 'string' ? evt.toolResult : JSON.stringify(evt.toolResult);
+        if (raw) toolEvidence.push(`${evt.toolName ?? 'tool'}: ${raw.slice(0, 500)}`);
+      }
+      stream.push(evt);
+    });
     if (!state.narrativeText) state.narrativeText = host.getLastResponse();
     else if (host.groundednessGate) {
+      const support = [
+        state.derivations.length > 0 ? verbalizeDerivations(state.derivations) : undefined,
+        ...toolEvidence,
+      ]
+        .filter(Boolean)
+        .join('\n');
       const verdict = egressVerdict(
-        await host.groundednessGate(state.narrativeText, stimulus.correlationId)
+        await host.groundednessGate(state.narrativeText, stimulus.correlationId, support || undefined)
       );
       state.egress = verdict;
       if (!verdict.grounded) {

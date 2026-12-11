@@ -140,6 +140,40 @@ describe('Agent cycle phases (extracted)', () => {
     expect(text).toContain('Derivations: derived');
   });
 
+  it('egress gate receives cycle support (tool results + derivations) as third argument', async () => {
+    const gate = vi.fn(async () => ({ grounded: true, score: 0.9 }));
+    const host = makeHost({
+      engines: new Map([
+        [
+          'nar',
+          {
+            reason: vi.fn(async () => [
+              { term: '(paris --> france)', truth: { frequency: 1, confidence: 0.9 }, stamp: {} },
+            ]),
+          } as never,
+        ],
+      ]),
+      cortex: {
+        synthesizeStream: async function* () {
+          yield {
+            kind: 'tool-result',
+            toolName: 'search',
+            toolResult: 'Paris is the capital of France',
+          };
+          yield { kind: 'text-delta', text: 'The capital of France is Paris.' };
+        },
+      } as never,
+      groundednessGate: gate as never,
+    });
+    for await (const _evt of runCycleStream(host, stimulus)) {
+      // drain
+    }
+    expect(gate).toHaveBeenCalledTimes(1);
+    const support = String((gate.mock.calls[0] as unknown[])[2] ?? '');
+    expect(support).toContain('Paris is the capital of France');
+    expect(support).toContain('(paris --> france)');
+  });
+
   it('consolidate logs narrative to episodic memory and consolidates event log', async () => {
     const host = makeHost({
       cortex: { synthesize: vi.fn(async () => ({ text: 'a narrative' })) } as never,

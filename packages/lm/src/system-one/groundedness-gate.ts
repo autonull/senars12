@@ -32,7 +32,11 @@ export function createGroundednessGate(
 ): (narration: string, correlationId: string) => Promise<EgressVerdict> {
   const { manifold, embeddingCache, threshold = 0.7, getContrastive } = options;
 
-  return async (narration: string, correlationId: string): Promise<EgressVerdict> => {
+  return async (
+    narration: string,
+    correlationId: string,
+    support?: string
+  ): Promise<EgressVerdict> => {
     try {
       const contrastive = getContrastive?.(correlationId);
       const decider: Decider = createDecider({
@@ -41,7 +45,9 @@ export function createGroundednessGate(
         contrastive,
       });
       const result = await decider.decide({
-        context: narration,
+        // Evidence rides in the judged context: a narration resting on cycle
+        // derivations/tool results is scored against that support, not in isolation.
+        context: support?.trim() ? `EVIDENCE:\n${support}\n\nNarration:\n${narration}` : narration,
         queries: [GROUNDEDNESS_QUERY],
         budget: S1_BUDGET,
         contrastiveRubric: 'groundedness',

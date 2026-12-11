@@ -66,7 +66,9 @@ export interface ChatOptions {
  */
 export type GroundednessGate = (
   narration: string,
-  correlationId: string
+  correlationId: string,
+  /** Cycle evidence the narration may rest on (derivations, tool results); judged alongside the narration, not instead of it. */
+  support?: string
 ) => Promise<boolean | EgressVerdict>;
 
 /** One tool the agent executed during a cycle, as the trace grader sees it. */

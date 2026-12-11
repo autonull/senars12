@@ -142,14 +142,14 @@ export class CascadeGatesOracle extends PinnedOracle<CascadeGatesInput, CascadeG
   protected async execute(input: CascadeGatesInput): Promise<CascadeGatesResult> {
     switch (this.operation) {
       case 'cascade.groundedness': {
-        const args = input.args as [string, string];
-        const [narration, correlationId] = args;
+        const args = input.args as [string, string, (string | undefined)?];
+        const [narration, correlationId, support] = args;
         if (!this.groundednessGate)
           throw new SenarsError('Groundedness gate not initialized', 'OPERATION_ERROR', {
             operation: 'cascade.groundedness',
             correlationId,
           });
-        return this.groundednessGate(narration, correlationId);
+        return this.groundednessGate(narration, correlationId, support);
       }
 
       case 'cascade.traceGrade': {
