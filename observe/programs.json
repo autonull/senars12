@@ -1227,6 +1227,86 @@
         "lane": "hermetic",
         "timeoutMs": 60000
       }
+    },
+    {
+      "name": "model-benchmark-arithmetic",
+      "requiresModel": true,
+      "description": "G9 frozen benchmark item: arithmetic through the grounded path (TODO19 G9)",
+      "surface": "bot-repl",
+      "command": [
+        "bot"
+      ],
+      "stdin": [
+        "What is 17+25?",
+        "/exit"
+      ],
+      "success_criteria": {
+        "clean_exit": true,
+        "output_contains": [
+          "CLI-first bot",
+          "Goodbye"
+        ],
+        "output_not_contains": [
+          "Message handler error",
+          "providerKey is not defined"
+        ],
+        "response_answers": [
+          "(+ 17 25) = 42",
+          "17 + 25 = 42",
+          "equals 42",
+          "is 42",
+          "= 42"
+        ]
+      },
+      "observe": {
+        "surfaces": [
+          "console"
+        ],
+        "keyframeMarks": [],
+        "maxFrames": 12,
+        "lane": "live",
+        "timeoutMs": 300000
+      }
+    },
+    {
+      "name": "model-benchmark-taxonomy",
+      "requiresModel": true,
+      "description": "G9 frozen benchmark item: seeded transitive taxonomy (variance recorded, no pass floor)",
+      "surface": "bot-repl",
+      "command": [
+        "bot"
+      ],
+      "stdin": [
+        "(robin --> bird).",
+        "(bird --> animal).",
+        "What follows from robin being a bird?",
+        "/exit"
+      ],
+      "success_criteria": {
+        "clean_exit": true,
+        "output_contains": [
+          "CLI-first bot",
+          "Goodbye"
+        ],
+        "output_not_contains": [
+          "Message handler error",
+          "providerKey is not defined"
+        ],
+        "response_answers": [
+          "robin-->animal",
+          "robin --> animal",
+          "robin is an animal"
+        ]
+      },
+      "observe": {
+        "surfaces": [
+          "console"
+        ],
+        "keyframeMarks": [],
+        "maxFrames": 12,
+        "lane": "live",
+        "timeoutMs": 600000
+      }
     }
   ]
 }

@@ -49,7 +49,7 @@ const PROGRAMS = [
 ] as const;
 
 /** Declared programs owned by a dedicated suite instead of this generic set. */
-const EXCLUDED = ['bot-chat'] as const;
+const EXCLUDED = ['bot-chat', 'model-benchmark-arithmetic', 'model-benchmark-taxonomy'] as const;
 
 /** `requiresModel` programs (per observe/programs.json) gated on the model file. */
 const MODEL_PROGRAMS = new Set(['serve-http-health', 'run-with-model-no-warning']);

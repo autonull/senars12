@@ -39,6 +39,13 @@ export {
 } from './batch.js';
 export { observeRecord, runCommand } from './record.js';
 export { runSpawnedProgram, resolveCommand, type SpawnedRunOptions, type SpawnedRunResult } from './spawned.js';
+export {
+  MODEL_BENCHMARK_PREFIX,
+  runModelBenchmark,
+  type BenchmarkItemReport,
+  type ModelBenchmarkOptions,
+  type ModelBenchmarkReport,
+} from './model-benchmark.js';
 
 export interface ObserveRunOptions {
   program: ObserveProgram;
