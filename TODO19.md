@@ -1,0 +1,136 @@
+# TODO19.md — Remaining Work: Watches, One Named Layout Batch, Deferred Lanes
+
+**Source**: `TODO18.md` sessions 1–5 (S5 close HEAD `e10685d3`/`7cc58412`, 2026-12-10) + TODO17 tail via TODO18 §2
+**Status**: DRAFT (session 1) — no scheduled work. Enter items only via their §2 trigger; N3 runs only inside an owner-directed UI session. TODO18 remains the historical record; this file is the live register from S1 here.
+**Policy** (inherited, unchanged): **no legacy, no backwards compatibility, no shims, no grandfathering**. Breaking changes land directly; replaced implementations are deleted in the same phase. **Every capability survives or grows** — implementations are replaced/repurposed, never silently dropped. **Owner directions**: no publishing, no tarball lane (P7 stood down); **cloud leg deferred**; **basic-system robustness first, UI refinement in owner-directed sessions only** (S5 precedent: entered once on direction, exited with a bounded batch + probed residual).
+**Thesis**: TODO18 S3–S5 proved the trigger discipline end-to-end: R2 fired in Tier-0, was reproduced by probe, fixed at mechanism, and gated green; R3 was entered exactly once on owner direction and left with U2 landed and U1 probed to mechanism instead of speculatively churned. TODO19 collects what remains after that proof: two near-zero-cost watches (flakes, bot-chat wall), one actually-named next UI batch (workspace-layer layout, N3) with its mechanism already measured, one candidate tiering restructure carrying a concrete flaky-cell bucket as evidence (N4), one piggyback hardening extracted from the S5 zoom lesson (N5), and the unchanged trigger/deferred tails. Nothing here is scheduled; the fast lane remains the only default spend.
+
+---
+
+## ▶ FRESH SESSION — START HERE
+
+**State at draft** (HEAD `7cc58412`): fast lane green (`VERIFY_JOBS=1 pnpm verify` exit 0, S5 final 347.1s at load 8.4); ui typecheck 0, ui unit 887/887, legibility spec green (chromium); visual coverage ledger **empty** (every registered UI surface has a chromium cell); 86 screenshot baselines (25 refreshed S5 after actual inspection); flake registry 2 monitor-only entries with zero strikes across the S3/S4/S5 Tier-0 runs. Known residuals are listed in §2/§5 — do not rediscover them. **No scheduled remaining work**: next session starts from a §2 trigger firing, or a fresh owner direction. **Before any visual pass: `pnpm --dir ui build:test`** — the harness serves built `ui/dist/client`, not sources (S5 discovery).
+
+**Session protocol**:
+
+1. `git status` clean + read §2. Nothing to do = stop there and say so; do not manufacture work.
+2. Before any heavy lane: `uptime; free -m`. Load high or available RAM < ~6GB → `VERIFY_JOBS=1`; rerun a single red tier standalone before judging it red.
+3. **Fast lane is the authoritative gate** (`VERIFY_JOBS=1 pnpm verify`, 22 steps). Visual screenshot suite is non-gating evidence (see §1.2) — run targeted cells for touched surfaces only, after `build:test`.
+4. **No `verify:full`, tarball, publish, or load-sensitive lanes** (owner direction; stood down §2). No soak beyond 1h.
+5. Every fix: reproduction first (failing test or live probe), fix at mechanism, targeted tier green, fast lane exit 0 before commit.
+6. Update this plan same-session (progress log + §2 disposition), commit code and docs separately (TODO18 precedent).
+
+**Owner-gated, do not start without owner direction**: P7/P10 publish + Docker, tarball/`verify:full` lanes, soak >1h, cloud leg, UI refinement session (incl. N3 as its first batch), visual-suite tiering restructure (N4).
+
+---
+
+## 0. Ground truth — verified at TODO18 S5 close (2026-12-10)
+
+```
+VERIFY_JOBS=1 pnpm verify   exit 0 — all steps green (S3 final, S4, S5)
+ui typecheck / unit         0 / 887 tests passed
+legibility spec (chromium)  green — overview contract (NodeCount > 0, zoom ≥ 0.25, min node ≥ 8px)
+visual coverage ledger      EMPTY (KNOWN_GAPS = ∅; every surface has a cell)
+visual baselines            86 chromium PNGs; 25 refreshed S5 (actuals inspected), 5 warm-flaky cells named §5
+visual suite gating         NONE (not in fast lane); render-errors hard-fail since TODO17 S14
+flake registry              2 monitor-only (config:model-matrix, term-identity); 0 strikes in S3–S5 Tier-0 runs
+bot-chat (TODO18 R2, S3)    egress-fallback streaming + short-answer oracle fixed; Tier-0 suites ~131–153s since
+toolbar zoom truth (S5)     probe: 35% ≈ cy.zoom 0.350, 39% ≈ 0.390 (trailing publish; was stale 10% at true 0.41)
+```
+
+Honest limits (do not rediscover): registry install never proven (P10, stood down with P7); soak evidence stops at 1h (ADR 0012); cloud transports fixture-proven only (leg deferred, §2 N7); bot generation-wall variance is real (`bot-chat`, N2 — legibility defect fixed S3, wall-clock class remains); chromium is the only proven visual project (N8); cose chain overlaps remain at 37–39 pairs on the derivation scenario (N3, mechanism measured S5).
+
+---
+
+## 1. Effectiveness rules (what TODO18 S1–S5 proved works)
+
+### 1.1 Evidence tiers — spend where the change is
+
+| Tier | Lane | When |
+|---|---|---|
+| 0 (gate) | `VERIFY_JOBS=1 pnpm verify` (22 steps, ~5–6 min) | Every code batch, before commit |
+| 1 (targeted) | Single-file/unit suites, legibility + smoke specs, targeted visual cells (`-g`) | Every batch touching that surface |
+| 2 (suite) | Full visual suite (86 cells, serial) | Only layout-affecting batches; partial + targeted receipts acceptable under load if recorded honestly (TODO18 S14/S5 precedent) |
+| Stood down | `verify:full`, tarball, publish, soak >1h | Owner reversal only |
+
+Visual prerequisite (S5): the harness serves `ui/dist/client` — run `pnpm --dir ui build:test` before any capture series, or results measure stale code (S5 param experiments initially "showed no effect" for exactly this reason).
+
+### 1.2 Brittleness rules for UI tests
+
+- Behavioral assertions first (legibility, smoke, DOM/state probes) **including chrome truth**: displayed state (zoom-%, layout select) must be asserted equal to the underlying model (`cy.zoom()`, active layout store), not merely photographed — a stale `10%` survived months of baselines because no assertion compared the two (S5; hardening ticketed as N5).
+- Screenshot diffs are evidence, not verdicts: the 1% pixel budget is blind to low-contrast/small-text drift. Inspect actuals visually before any baseline refresh; never blind `--update-snapshots` a full run.
+- Render-errors (`No view adapter…`) hard-fail the cell — an error screenshot must never be enshrined.
+- Baseline churn is a cost signal: if a change refreshes >10 baselines, say why in the evidence table (S5: 25 = 1 intended batch (zoom/notebook truth) + 24 pre-existing drift since S14/S2 captures), or the change is probably in the wrong layer. Refresh only stable failures (rerun-identical); warm-state flips are recorded (§5), not enshrined.
+- Store values published from bursty events need a trailing flush (leading-edge-only throttles drop settle tails; S5 zoom mechanism) — or publish directly at the settle site.
+
+### 1.3 Batch discipline
+
+Census/probe first (evidence), fix second, targeted green third, Tier-0 fourth, commit fifth — separately for code and plan docs. Small batches, deletion-dominant where cleanup is the point. Residuals are recorded, not solved speculatively (TODO18 S3/S5 precedent).
+
+---
+
+## 2. Remaining-work register (the whole queue)
+
+### N1 — Monitor-only flakes: watch (ex-TODO18 R1, default posture, near-zero cost)
+
+`config:model-matrix` and `term-identity` stay monitor-only under the 3-strike rule (`scripts/lib/flake-registry.ts`, dated keep 2026-12-10). Census S3–S5: three Tier-0 gates green with `tier:nar` green throughout (2590 tests), zero in-lane failures of either — no strike advanced. **Trigger**: a third in-lane reproduction of either (2 were pre-hardening; the 3-strike clock counts post-hardening in-lane reproductions). **Acceptance**: in-lane capture + mechanism fix (registry → fixed), Tier-0 green. No load lanes to chase them.
+
+### N2 — `bot-chat` generation-wall variance: watch (ex-TODO18 R2 residual)
+
+The S3 legibility/oracle defects are fixed (fallback streams; short answers pass; timeouts carry output tails). What remains is the accepted physical risk: generation genuinely exceeding the 240s chat cap under heavy in-lane load. Suites walls since the fix: 138.6s / 131.1s / 152.6s (S3-final/S4/S5 Tier-0) — no exhaustion. **Trigger**: a Tier-0 `bot-command` needle exhaustion whose new output tail shows a stall/short-answer class (tail evidence distinguishes the classes — that is what it is for). **Acceptance**: spawned assertion + fix at mechanism; no tolerance widening (cap unchanged), no rerun-to-green.
+
+### N3 — Workspace-layer layout batch (ex-TODO18 R3-U1; mechanism measured S5, fix not started)
+
+Entry: **owner direction** (a UI session; this is its named first batch). **Mechanism (S5-measured)**: claim/derivation blocks render as `workspace` rects (192×64 world) on the same cose canvas as 30–60-world glyphs; cose equilibrium settles chain neighbours ≈122 world apart (< 192 width ⇒ ~37% overlap, 37–39 pairs >15% of the smaller rect on the derivation scenario, default boot path). Cose param scaling (idealEdgeLength incl. widest-node floor, gravity, randomize, numIter/cooling) was measured **no-effect** in-browser across three configs — packing equilibrium, not parameters, is the mechanism; the widest-node floor landed S5 prevents below-width spring targets at low density meanwhile. **Batch scope options** (pick at entry by probe): (a) deterministic positioning for the workspace layer (thread/strip layout in the `layoutConversationThread` lineage, extended to claim/derivation blocks, composed with cose-free layout for glyphs), or (b) cose-bilkent evaluation (compounds) — incl. whether workspace rects should leave the cose canvas entirely. **Acceptance**: overlap probe on the derivation scenario at default boot (0 workspace–workspace pairs >15% of the smaller rect; glyph pairs reported), targeted captures (graph-derivation, lab-graph, studio-chat-graph), legibility spec green, Tier-0 exit 0. **Out of scope**: breadthfirst strips (harness-forced capture choice, confirmed S5 — not product default); backend contracts (`core/events`, stores, ws-client) stay as-is.
+
+### N4 — Visual-suite tiering (ex-TODO18 R4, candidate — owner call) + warm-flaky bucket
+
+86 screenshot cells churn per layout change; S5 evidence: 27 stable failures enumerated at HEAD (25 refreshed after inspection) + 5 warm-state cells that flip run-to-run (`renderer-graph-3d-bootstrap`, `lab-graph-chat-timeline`, `lab-lens-desk`, `lab-telemetry-wall`, `lab-graph-explain` — §5). Candidate shape: legibility/smoke/behavioral specs become the gate; screenshots run on-demand for layout batches; warm-flaky cells get per-cell disposition (mask normalized values, tier out, or replace with behavioral proof) instead of repeated blind refresh. **Trigger**: owner direction (the S5 25-baseline refresh is the recurring-cost evidence; no further evidence needed to make the call). **Acceptance**: Tier-0 lane composition unchanged or explicitly re-ratified; no surface loses *behavioral* proof; each flaky cell named with its disposition in the batch evidence.
+
+### N5 — Chrome-truth behavioral assertions (new from S5; piggyback hardening)
+
+Extend the legibility spec (or a sibling behavioral spec in the same harness): after a settle burst, toolbar zoom-% equals `round(cy.zoom() × 100)` and the layout select names the active layout (incl. after a forced `setLayout`). **Entry**: piggyback on the next session that touches `graph-viewport`/toolbar (incl. N3) — near-zero marginal cost, no standalone session. **Acceptance**: spec green; during development, verify it goes red under a temporary leading-only-publish mutation (not committed). Root cause ticketed here so the S5 stale-`10%` class cannot regress silently behind screenshots again.
+
+### N6 — Stronger embedded-model lanes (ex-TODO18 R6, trigger-gated)
+
+**Trigger**: answer-quality evidence binding a real task (variance recorded per model). Recorded entry evidence so far is probe-class only (S3: egress fallback verbalized unrelated derivations — `(cat-->mammal)` for an arithmetic prompt — while narration itself was correct; §5). **Acceptance**: bench/spawned proof per model, variance class recorded, no silent model swap.
+
+### N7 — Cloud/OpenAI-compatible live leg — **DEFERRED by owner** (ex-TODO18 R7)
+
+Wire contract is fixture-proven; no live leg will be run or built until the owner reverses this deferral *and* provides credentials.
+
+### N8 — Firefox/WebKit visual projects (ex-TODO18 R8, trigger-gated)
+
+Browsers not installed in this env; chromium is the proven project. **Trigger**: a multi-browser rendering question actually arises. **Acceptance**: browsers installed, one full targeted pass per project, baselines under `baselines/{firefox,webkit}/`.
+
+### Stood down (explicit owner reversal required)
+
+P7 publish runbook incl. TODO16 P10 + Docker (ADR 0009), tarball lane, complete `verify:full`, soak ladder >1h (excluded s11). Do not start without explicit reversal; each reversal names its own entry ticket here first.
+
+---
+
+## 3. Definition of done
+
+1. Every entered §2 item lands with evidence (targeted green + Tier-0 exit 0) or is struck with journal evidence in §6. Unentered items stay named — that is success, not backlog debt.
+2. Robustness posture holds at every close: clean tree, `VERIFY_JOBS=1 pnpm verify` exit 0, no unexplained in-lane failures carried silently, flake registry current.
+3. No expensive lane runs without its §2 trigger: no full visual suite on non-layout batches, no `verify:full`/tarball/soak ever without reversal.
+4. Deferred items (N7, stood-down list) remain explicitly deferred in the plan — never silently dropped, never silently started.
+
+## 4. Risks, non-goals, open questions
+
+- **Risks**: speculative UI churn without owner direction (mitigated: N3 entry rule); screenshot-suite cost creep + warm-flaky enshrinement (mitigated: §1.2 + N4); chrome-state regressions hiding under green screenshots (mitigated: N5); trigger items starting on vibes (mitigated: entry evidence named per item).
+- **Non-goals**: no publish/version action; no new cognitive capability absent dogfood evidence; no big-bang UI refactor; no bar-lowering without ADR; no load-sensitive lanes.
+- **Open questions**: N3 shape — deterministic workspace layout vs cose-bilkent vs removing workspace rects from the cose canvas (first probe of that batch); N4 tiering shape (owner call, when triggered); lab preset-mode Fit select inert by design or defect (§5); overview min-node floor — probes measure 9–11px rendered vs the 12px legibility token (spec asserts ≥8px): tighten the spec, raise sizes, or accept the overview trade recorded at TODO18 S14.
+
+## 5. Known residuals at draft (recorded, not scheduled)
+
+- Cose chain overlaps on workspace rects: 37–39 pairs >15% (derivation scenario, default boot) — mechanism + batch ticket at §2 N3. Toolbar zoom lag FIXED S5.
+- Warm-state flaky visual cells (flip run-to-run, do not blind-refresh): `renderer-graph-3d-bootstrap`, `lab-graph-chat-timeline`, `lab-lens-desk`, `lab-telemetry-wall`, `lab-graph-explain` — disposition is N4's scope. (S5: telemetry + lab-graph-explain each passed a rerun unrefreshed; the other three flipped after a refresh.)
+- Lab preset-mode **Fit** select is inert (lab forces `fit` policy for presets) — pre-existing, session-local only.
+- Egress fallback verbalizes whatever derivations the reason engines produced, relevance aside (S3 probe: `(cat-->mammal)` for `What is 2+2?`) — N6 entry evidence, not a scheduled fix.
+- Visual-suite determinism evidence: S13 full pass + S14 partial (54/0) + S5 targeted enumeration of all 86 cells (59 pass / 27 stable-fail → 25 refreshed after inspection → 23/25 green rerun + 3 warm flips). Full serial suite remains non-gating evidence.
+- Overview rendered node sizes probe at 9–11px (token legibility floor 12px; spec asserts ≥8px) — see §4 open question.
+
+## 6. Progress log
+
+- **Session 1 (2026-12-10)** — draft only, no code change: remaining work collected from TODO18 §2/§5 at S5 close into N1–N8 (TODO18 R5/R2/U2 dispositions closed there and not re-entered; R3-U1 → N3 with S5 mechanism; R4 → N4 with S5 flaky-bucket evidence; new N5 from the S5 zoom lesson); effectiveness rules carry forward S5 additions (dist-rebuild prerequisite, chrome-truth assertions, stable-only baseline refresh). TODO18 is the historical record; this file is the live register.
