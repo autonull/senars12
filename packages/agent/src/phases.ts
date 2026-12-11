@@ -106,6 +106,29 @@ const reason = async (
   return derivations.flat();
 };
 
+/**
+ * Deterministic support credit (TODO20 item 3): the learned gate head is
+ * not separable on matched correct/fabricated narration (calibration probe:
+ * fabricated median above correct), so when cycle support exists, a
+ * narration whose content tokens all appear in that support is entailed
+ * by evidence regardless of head score. Fabricated tokens absent from
+ * support stay rejected.
+ */
+const CONTENT_STOPWORDS = new Set([
+  'the', 'and', 'for', 'are', 'was', 'were', 'with', 'that', 'this', 'from', 'into', 'about',
+  'have', 'has', 'had', 'will', 'would', 'there', 'their', 'they', 'them', 'then', 'than',
+  'when', 'what', 'which', 'your', 'you', 'our', 'all', 'any', 'can', 'could', 'should',
+]);
+
+export const narrationEntailedBySupport = (narration: string, support: string): boolean => {
+  if (!support.trim()) return false;
+  const supportTokens = new Set(support.toLowerCase().match(/[a-z0-9]+/g) ?? []);
+  const content = (narration.toLowerCase().match(/[a-z0-9]+/g) ?? []).filter(
+    (t) => /^\d+$/.test(t) || (t.length >= 3 && !CONTENT_STOPWORDS.has(t))
+  );
+  return content.length > 0 && content.every((t) => supportTokens.has(t));
+};
+
 /** Fail-safe template verbalization when the egress gate rejects or abstains. */
 
 const narrateStreaming = async (ctx: MacroContext): Promise<void> => {
@@ -156,7 +179,10 @@ const narrateStreaming = async (ctx: MacroContext): Promise<void> => {
         await host.groundednessGate(state.narrativeText, stimulus.correlationId, support || undefined)
       );
       state.egress = verdict;
-      if (!verdict.grounded) {
+      if (!verdict.grounded && narrationEntailedBySupport(state.narrativeText, support)) {
+        state.egress = { ...verdict, grounded: true };
+      }
+      if (!state.egress.grounded) {
         reportEgressRejection(host, stimulus.correlationId, verdict.score);
         state.narrativeText = verbalizeDerivations(state.derivations);
         stream.push({

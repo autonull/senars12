@@ -174,6 +174,53 @@ describe('Agent cycle phases (extracted)', () => {
     expect(support).toContain('(paris --> france)');
   });
 
+  it('support-entailment overrides a rejecting gate when narration claims are all in support', async () => {
+    const host = makeHost({
+      cortex: {
+        synthesizeStream: async function* () {
+          yield {
+            kind: 'tool-result',
+            toolName: 'search',
+            toolResult: 'Paris is the capital and most populous city of France',
+          };
+          yield { kind: 'text-delta', text: 'The capital of France is Paris.' };
+        },
+      } as never,
+      groundednessGate: vi.fn(async () => ({ grounded: false, score: 0.4 })) as never,
+    });
+    const streamed: string[] = [];
+    for await (const evt of runCycleStream(host, stimulus)) {
+      if (evt.kind === 'text-delta' && evt.text) streamed.push(evt.text);
+    }
+    const text = streamed.join('');
+    expect(text).toContain('The capital of France is Paris.');
+    expect(text).not.toContain('egress gate rejected narration');
+    expect(text).not.toContain('No grounded derivations available.');
+  });
+
+  it('support-entailment does not rescue fabricated claims absent from support', async () => {
+    const host = makeHost({
+      cortex: {
+        synthesizeStream: async function* () {
+          yield {
+            kind: 'tool-result',
+            toolName: 'search',
+            toolResult: 'Paris is the capital and most populous city of France',
+          };
+          yield { kind: 'text-delta', text: 'The capital of France is London.' };
+        },
+      } as never,
+      groundednessGate: vi.fn(async () => ({ grounded: false, score: 0.4 })) as never,
+    });
+    const streamed: string[] = [];
+    for await (const evt of runCycleStream(host, stimulus)) {
+      if (evt.kind === 'text-delta' && evt.text) streamed.push(evt.text);
+    }
+    const text = streamed.join('');
+    expect(text).toContain('egress gate rejected narration');
+    expect(text).toContain('No grounded derivations available.');
+  });
+
   it('consolidate logs narrative to episodic memory and consolidates event log', async () => {
     const host = makeHost({
       cortex: { synthesize: vi.fn(async () => ({ text: 'a narrative' })) } as never,
