@@ -333,6 +333,20 @@ describe('ConversationGame inside GameFocus (N13-S4 repair)', () => {
       lastUserIsNarsese: 0,
       lastUserIsGoal: 0,
     });
+    // Everyday phrasings (S27): helping-verb questions without `?`, and
+    // arithmetic asked in words, carry their shapes too.
+    expect(shape('Is robin a bird')).toMatchObject({
+      lastUserIsQuestion: 1,
+      lastUserIsComputable: 0,
+    });
+    expect(shape("Isn't the moon made of cheese")).toMatchObject({ lastUserIsQuestion: 1 });
+    expect(shape('Can you recall the robin premise')).toMatchObject({ lastUserIsQuestion: 1 });
+    expect(shape('What is seventeen plus twenty-five?')).toMatchObject({
+      lastUserIsQuestion: 1,
+      lastUserIsComputable: 1,
+    });
+    expect(shape('What is 17 times 25?')).toMatchObject({ lastUserIsComputable: 1 });
+    expect(shape('Islands are pretty.')).toMatchObject({ lastUserIsQuestion: 0 });
   });
 
   it('same-length different-shape utterances are distinguishable perceptions', () => {

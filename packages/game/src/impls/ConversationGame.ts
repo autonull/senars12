@@ -1,12 +1,10 @@
 import type { Game, GameOutcome, Perception } from '../Game';
 import { GameBase, type GameConfig } from '../GameBase';
-import { isNarsese } from '@senars/util/text';
+import { extractArithmetic, isNarsese } from '@senars/util/text';
 
-/** Bounded computable-stimulus shape — parity with the MeTTa arithmetic extractor (N13-S3): one binary numeric op, date/range lookarounds excluded. */
-const COMPUTABLE_STIMULUS = /(?<![\d.\-])-?\d+(?:\.\d+)?\s*[+\-*/%]\s*-?\d+(?:\.\d+)?(?![\d.\-])/;
-
-/** Interrogative openers for prose questions lacking a `?` (e.g. `What is 2+2`). */
-const INTERROGATIVE_OPENER = /^(?:what|why|how|when|where|who|whom|whose|which)\b/i;
+/** Interrogative openers for prose questions lacking a `?` — wh-words and helping verbs (e.g. `What is 2+2`, `Is robin a bird`). */
+const INTERROGATIVE_OPENER =
+  /^(?:what|why|how|when|where|who|whom|whose|which|am|is|are|was|were|be|been|being|do|does|did|can|could|will|would|shall|should|may|might|must|has|have|had)(?:n't)?\b/i;
 
 /** Egress outcome of the exchange being scored (groundedness gate verdict). */
 export interface EgressSignal {
@@ -142,7 +140,7 @@ export class ConversationGame extends GameBase<ConversationState, ConversationAc
         /(?:\?|？)$/.test(lastUserText) || INTERROGATIVE_OPENER.test(lastUserText) ? 1 : 0,
       lastUserIsNarsese: lastUserIsNarsese ? 1 : 0,
       lastUserIsGoal: lastUserIsNarsese && lastUserText.endsWith('!') ? 1 : 0,
-      lastUserIsComputable: COMPUTABLE_STIMULUS.test(lastUserText) ? 1 : 0,
+      lastUserIsComputable: extractArithmetic(lastUserText) ? 1 : 0,
     };
 
     return {

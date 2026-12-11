@@ -1,5 +1,6 @@
 import type { CognitiveStimulus, Context, Derivation, EngineId, ToolResult } from '@senars/engine';
 import { BaseEngine } from '@senars/engine';
+import { extractArithmetic } from '@senars/util/text';
 import { Effect } from 'effect';
 import { parseMeTTa } from '../parser/runtime';
 import { createMeTTa, type MeTTaRuntime } from '../runtime/builder';
@@ -29,17 +30,15 @@ function atomToString(atom: MeTTaAtom): string {
 }
 
 /**
- * Bounded computable-stimulus extraction (N13-S3): one binary arithmetic
- * operation in prose (`What is 2+2?`) becomes a MeTTa program. Lookarounds
- * reject date/range-like digit-dash-digit runs; operands are numeric
- * literals only, so the constructed program cannot inject syntax.
+ * Bounded computable-stimulus extraction (N13-S3, word forms S27): one binary
+ * arithmetic operation in prose (`What is 2+2?`, `seventeen plus
+ * twenty-five`) becomes a MeTTa program, from the shared normalised operands
+ * in `@senars/util/text` — numeric literals only, so the constructed program
+ * cannot inject syntax.
  */
-const ARITHMETIC_STIMULUS =
-  /(?<![\d.\-])(-?\d+(?:\.\d+)?)\s*([+\-*/%])\s*(-?\d+(?:\.\d+)?)(?![\d.\-])/;
-
 const arithmeticProgram = (text: string): string | null => {
-  const match = ARITHMETIC_STIMULUS.exec(text);
-  return match ? `(${match[2]} ${match[1]} ${match[3]})` : null;
+  const stimulus = extractArithmetic(text);
+  return stimulus ? `(${stimulus.operator} ${stimulus.lhs} ${stimulus.rhs})` : null;
 };
 
 export class MettaEngine extends BaseEngine {

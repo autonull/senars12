@@ -171,6 +171,18 @@ describe('Agent (v6 harness)', () => {
     expect(text).toContain('(+ 2 2) = 4');
   });
 
+  it('MeTTa engine in the sweep grounds word-form arithmetic without LM', async () => {
+    const agent = await createAgent({ nar });
+    created.push(agent);
+    const metta = new MettaEngine();
+    await metta.initialize();
+    agent.registerEngine('metta', metta);
+    expect(await collectChat(agent, 'What is seventeen plus twenty-five?')).toContain(
+      '(+ 17 25) = 42'
+    );
+    expect(await collectChat(agent, 'What is 17 times 25?')).toContain('(* 17 25) = 425');
+  });
+
   it('works without NAR (LM only)', async () => {
     const agent = await createAgent({ lmService: scriptedLM });
     created.push(agent);

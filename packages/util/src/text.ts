@@ -150,6 +150,91 @@ export function isNarsese(text: string): boolean {
   return false;
 }
 
+/** One bounded arithmetic stimulus, operands normalised to numeric strings. */
+export interface ArithmeticStimulus {
+  readonly lhs: string;
+  readonly operator: '+' | '-' | '*' | '/' | '%';
+  readonly rhs: string;
+}
+
+const SMALL_NUMBER_WORDS: Readonly<Record<string, number>> = {
+  zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
+  ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16,
+  seventeen: 17, eighteen: 18, nineteen: 19,
+};
+const TENS_NUMBER_WORDS: Readonly<Record<string, number>> = {
+  twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90,
+};
+const NUMBER_WORD_PATTERN =
+  `(?:(?:${Object.keys(TENS_NUMBER_WORDS).join('|')})` +
+  `(?:[-\\s](?:one|two|three|four|five|six|seven|eight|nine))?` +
+  `|${Object.keys(SMALL_NUMBER_WORDS).join('|')})`;
+
+/** Digit form, unchanged behaviour: lookarounds reject date/range digit runs. */
+const DIGIT_ARITHMETIC =
+  /(?<![\d.\-])(-?\d+(?:\.\d+)?)\s*([+\-*/%])\s*(-?\d+(?:\.\d+)?)(?![\d.\-])/;
+const WORD_OPERAND = `(?:-?\\d+(?:\\.\\d+)?|${NUMBER_WORD_PATTERN})`;
+const WORD_OPERATOR_ARITHMETIC = new RegExp(
+  `(?<![\\w\\d.\\-])(${WORD_OPERAND})\\s+(plus|minus|times|multiplied\\s+by|divided\\s+by)\\s+(${WORD_OPERAND})(?![\\w\\d.\\-])`,
+  'i'
+);
+const SYMBOL_OPERATOR_ARITHMETIC = new RegExp(
+  `(?<![\\w\\d.\\-])(${WORD_OPERAND})\\s*([+\\-*/%])\\s*(${WORD_OPERAND})(?![\\w\\d.\\-])`,
+  'i'
+);
+const WORD_OPERATORS: Readonly<Record<string, ArithmeticStimulus['operator']>> = {
+  plus: '+',
+  minus: '-',
+  times: '*',
+  'multiplied by': '*',
+  'divided by': '/',
+};
+
+/** A word-number token (0-99, incl. `twenty-five` compounds) as a numeric string. */
+const wordNumberValue = (token: string): string | null => {
+  const [first, second, ...rest] = token.toLowerCase().split(/[\s-]+/);
+  if (first === undefined || rest.length > 0) return null;
+  if (second === undefined) {
+    const value = SMALL_NUMBER_WORDS[first] ?? TENS_NUMBER_WORDS[first];
+    return value === undefined ? null : String(value);
+  }
+  const tens = TENS_NUMBER_WORDS[first];
+  const ones = SMALL_NUMBER_WORDS[second];
+  return tens !== undefined && ones !== undefined && ones >= 1 && ones <= 9
+    ? String(tens + ones)
+    : null;
+};
+
+const operandValue = (token: string): string =>
+  /^-?\d/.test(token) ? token : (wordNumberValue(token) ?? token);
+
+/**
+ * Extract the first bounded arithmetic operation from prose: one binary op
+ * over digit or number-word (0-99) operands, with symbol or word operators
+ * (`2+2`, `seventeen plus twenty-five`, `17 times 25`). Operands are
+ * normalised to numeric strings, so callers build programs from data, never
+ * from raw stimulus text. Date-like digit runs yield no match.
+ */
+export const extractArithmetic = (text: string): ArithmeticStimulus | null => {
+  const digit = DIGIT_ARITHMETIC.exec(text);
+  if (digit) {
+    const [, lhs, operator, rhs] = digit;
+    if (lhs !== undefined && operator !== undefined && rhs !== undefined) {
+      return { lhs, operator: operator as ArithmeticStimulus['operator'], rhs };
+    }
+  }
+  const match = WORD_OPERATOR_ARITHMETIC.exec(text) ?? SYMBOL_OPERATOR_ARITHMETIC.exec(text);
+  if (!match) return null;
+  const [, lhsToken, operatorToken, rhsToken] = match;
+  if (lhsToken === undefined || operatorToken === undefined || rhsToken === undefined) return null;
+  const rawOperator = operatorToken.toLowerCase().replace(/\s+/g, ' ');
+  return {
+    lhs: operandValue(lhsToken),
+    operator: (WORD_OPERATORS[rawOperator] ?? rawOperator) as ArithmeticStimulus['operator'],
+    rhs: operandValue(rhsToken),
+  };
+};
+
 /**
  * Case-insensitive substring test. Term matching, episodic recall and the MCP
  * belief search each spelled `x.toLowerCase().includes(y.toLowerCase())`, which
