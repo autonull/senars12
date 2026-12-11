@@ -115,6 +115,13 @@ export class AppLayout extends BaseComponent {
     if (event.altKey || overlays?.hasModal() || overlays?.containsFocus()) return;
     if (isEditableTarget(event)) return;
 
+    // Composer focus (N11): `/` lands on the docked composer under the same guards.
+    if (event.key === '/') {
+      event.preventDefault();
+      dispatchCommand('composer.focus');
+      return;
+    }
+
     // Aspect switching shortcuts (no modifiers) — 1-7 for the 7 aspects
     const aspectKeys: Record<string, Aspect> = {
       '1': 'neighborhood',

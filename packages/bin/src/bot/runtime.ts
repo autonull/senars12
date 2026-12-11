@@ -11,12 +11,9 @@ import { SourceReputation } from '@senars/kernel';
 import { providerKey } from '@senars/kernel/reputation-keys';
 import { computeEvidenceId } from '@senars/lm/system-one/distill';
 import { evaluateQuery } from '@senars/lm/system-one/head-ontology';
-import type { MacroPhase } from '@senars/agent/pipeline';
-import { ConversationGame } from '@senars/game/impls/ConversationGame';
 import { NLUnderstandingService, TranslationCache } from '@senars/nl';
 import { unique } from '@senars/util/collections';
 import { makeId } from '@senars/util/id';
-import { createLogger } from '@senars/util/logger';
 import type {
   GroundednessState,
   SystemOneBag,
@@ -35,11 +32,6 @@ export type {
   SystemOneHolder,
   TraceState,
 } from '../commands/context';
-
-const logger = createLogger({ scope: 'bot-runtime' });
-
-/** Min grade score for a conversation to be auto-captured into the distillation dataset. */
-const DISTILL_CAPTURE_THRESHOLD = 0.7;
 
 /** Phase E: egress-gate verdicts are verification signals for the narration channel. */
 export function narrationKeys(): string[] {
@@ -177,78 +169,6 @@ export function buildEnrich(
         ? { reflex: { proposed: unique(windowed.flatMap((d) => d.proposed)), selected, vetoes } }
         : {}),
     };
-  };
-}
-
-/** Attach ConversationGameFocus for System One reflexes. */
-export async function attachConversationGame(
-  nar: unknown,
-  wired: AgentFromEnvResult
-): Promise<AttachedGame | null> {
-  if (!nar.isSystemOneEnabled?.()) return null;
-
-  try {
-    const conversationGame = nar.attachConversationGame({
-      id: 'conversation',
-      lmReflex: true,
-    });
-
-    if (conversationGame) logger.info('ConversationGameFocus attached (stepped per turn)');
-
-    // Seed CLM contrastive exemplars from live state
-    nar
-      .refreshSystemOneContrastive?.(wired.episodicMemory)
-      .catch((e) =>
-        logger.warn('Contrastive refresh failed at startup', { error: (e as Error).message })
-      );
-
-    return conversationGame;
-  } catch (e) {
-    logger.warn('Failed to attach ConversationGameFocus', { error: (e as Error).message });
-    return null;
-  }
-}
-
-/** Bounded per-turn GameFocus budget for the conversation tick (AIKR). */
-const CONVERSATION_TICK_BUDGET = 10;
-
-/**
- * Step the attached conversation game once on a completed exchange: seed the
- * pair, tick the reflexes (manifold + LM prefetch under their shared System One
- * budget), and record the outcome. Best-effort — a tick fault never disrupts chat.
- */
-export async function stepConversationTurn(
-  game: AttachedGame,
-  input: string,
-  response: string
-): Promise<void> {
-  const conversation = game.game instanceof ConversationGame ? game.game : undefined;
-  conversation?.addUserMessage(input);
-  conversation?.setPendingResponse(response);
-  try {
-    const { gameOutcome } = await game.focus.step(CONVERSATION_TICK_BUDGET);
-    logger.info('ConversationGame tick', {
-      action: gameOutcome?.info?.actionType,
-      reward: gameOutcome?.reward,
-    });
-  } catch (e) {
-    logger.warn('ConversationGame tick failed', { error: (e as Error).message });
-  } finally {
-    conversation?.clearPendingResponse();
-    conversation?.addAssistantMessage(response);
-  }
-}
-
-/** Macro phase: step the conversation game on the completed exchange, before capture joins its decisions. */
-export function createConversationTickPhase(game: AttachedGame | null): MacroPhase {
-  return async (ctx, next) => {
-    if (game)
-      await stepConversationTurn(
-        game,
-        ctx.stimulus.text,
-        ctx.state.narrativeText || ctx.host.getLastResponse()
-      );
-    await next();
   };
 }
 

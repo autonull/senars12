@@ -146,7 +146,7 @@ export class PaletteView extends SurfaceComponent {
               </ul>`
             : html`<p class="empty">No matching commands</p>`
         }
-        <footer>↑↓ navigate · ↵ run · esc close</footer>
+        <footer>↑↓ navigate · ↵ run · esc close · / focus composer · 1–7 aspects · ⌘K palette</footer>
       </div>
     `;
   }

@@ -16,6 +16,7 @@ import { AuthManager } from '@senars/io';
 import { type Flags, parseFlags } from '@senars/util/cli';
 import { ensureDir } from '@senars/util/fs';
 import { createLogger } from '@senars/util/logger';
+import { createConversationTickPhase } from '../lib/conversation-tick';
 import { probeLMAvailability } from '../lib/diagnostics';
 import { runDoctor } from '../lib/doctor-report';
 import { readAuthConfig } from '../lib/env-config';
@@ -30,7 +31,6 @@ import {
   registerConnectionFactories,
 } from './connections';
 import { runMultiAgentEntry } from './multi-agent';
-import { createConversationTickPhase } from './runtime';
 import {
   attachGameAndRebuild,
   buildRuntimeState,

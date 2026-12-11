@@ -70,6 +70,14 @@ describe('command palette', () => {
     expect(el.shadowRoot?.querySelector('[data-index="1"][aria-selected="true"]')).toBeTruthy();
   });
 
+  it('lists the global keyboard shortcuts in the footer (N11)', async () => {
+    const el = await mount();
+    const footer = el.shadowRoot?.querySelector('footer')?.textContent ?? '';
+    expect(footer).toContain('/');
+    expect(footer).toContain('1–7');
+    expect(footer).toContain('⌘K');
+  });
+
   it('resets the query when re-opened', async () => {
     const el = await mount();
     await type(el, 'minimap');

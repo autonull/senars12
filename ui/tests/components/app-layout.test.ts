@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import '../../src/client/components/app-layout';
 import { dispatchCommand } from '../../src/client/core/commands';
 import { eventBus } from '../../src/client/core/events';
-import { $selectedEdgeId, $selectedNodeId } from '../../src/client/core/store';
+import { $aspect, $selectedEdgeId, $selectedNodeId } from '../../src/client/core/store';
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -76,6 +76,37 @@ describe('app-layout inspector wiring (0.4)', () => {
     expect(emptyState?.getAttribute('heading')).toBe('SeNARS Cognitive HUD');
     expect(emptyState?.getAttribute('description')).toContain('Send a message');
     expect(overlay?.querySelector('s-button')?.textContent).toContain('Send a message');
+  });
+
+  it('pressing / focuses the docked composer (N11)', async () => {
+    const el = await mount();
+    const docked = el.shadowRoot?.querySelector('senars-composer[placement="docked"]') as
+      | (HTMLElement & { updateComplete: Promise<unknown>; shadowRoot: ShadowRoot | null })
+      | null;
+    const event = new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true });
+    window.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+    await new Promise((r) => requestAnimationFrame(r));
+    await new Promise((r) => requestAnimationFrame(r));
+    await docked?.updateComplete;
+    expect(docked?.shadowRoot?.activeElement?.classList.contains('chat-input')).toBe(true);
+  });
+
+  it('typing / inside an input is not intercepted (N11)', async () => {
+    await mount();
+    const input = document.createElement('input');
+    document.body.appendChild(input);
+    const event = new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true });
+    input.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
+  });
+
+  it('digit keys still switch aspects (N11 regression)', async () => {
+    await mount();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: '1', bubbles: true, cancelable: true }));
+    expect($aspect.get()).toBe('neighborhood');
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: '2', bubbles: true, cancelable: true }));
+    expect($aspect.get()).toBe('content');
   });
 
   it('pins and unpins the top overlay through the pin command (§4.5)', async () => {

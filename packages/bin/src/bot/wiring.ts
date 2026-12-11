@@ -38,7 +38,6 @@ import type { AgentFromEnvResult } from '../lib/lifecycle';
 import { collectChat } from './chat';
 import { autoConnect } from './connections';
 import {
-  attachConversationGame,
   buildDialogueCapture,
   buildEnrich,
   buildGroundednessState,
@@ -144,7 +143,7 @@ export async function attachGameAndRebuild(
   enrich: ReturnType<typeof buildEnrich>;
   dialogue: DialogueCapture;
 }> {
-  const conversationGame = await attachConversationGame(wired.nar, wired);
+  const conversationGame = wired.conversationGame;
   const enrich = buildEnrich(wired, conversationGame, runtimeState.trace);
   const dialogue = buildDialogueCapture(wired, enrich, conversationGame);
   return { conversationGame, enrich, dialogue };

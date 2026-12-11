@@ -20,6 +20,8 @@ import {
 } from '@senars/lm/index';
 import { JsonlSessionManager } from '@senars/memory/index';
 import { createRuntimeInstance, type RuntimeInstance } from '@senars/facade/runtime-instance';
+import type { AttachedGame } from '@senars/cli/conversation-game';
+import { attachConversationGame, installConversationTick } from './conversation-tick';
 import { readEpisodicConfig } from './env-config';
 import { attachMettaEngine, mettaPort } from './metta';
 
@@ -44,6 +46,8 @@ export interface AgentFromEnvResult {
   lmService: ReturnType<typeof createLMService>;
   /** The composition-root instance owning this agent's registries/telemetry. */
   instance: RuntimeInstance;
+  /** Conversation game attached at the root (reflex tick); null when System One is disabled. */
+  conversationGame: AttachedGame | null;
   appConfig: import('@senars/config/index').AppConfig;
   profile: import('@senars/config/index').BotProfile;
   /** Retrieval-verified long-term memory consolidation pass. */
@@ -140,6 +144,12 @@ export async function createAgentFromEnv(
   const { nar, agent: coreAgent } = wired;
   await attachMettaEngine(coreAgent);
 
+  // Reflex tick at the shared root (TODO19 N13 residual): every entry that
+  // chats through this agent steps the conversation game per turn, not only
+  // the bot entry. Entries installing their own pipeline replace it wholesale.
+  const conversationGame = await attachConversationGame(nar, episodicMemory);
+  installConversationTick(coreAgent, conversationGame);
+
   // LM rules from config (`bot.lmRules.rules`) — presets by id, unknown ids logged.
   if (appConfig.bot.lmRules.enabled && appConfig.bot.lmRules.rules.length > 0) {
     const logger = createLogger({ scope: 'lifecycle' });
@@ -155,6 +165,7 @@ export async function createAgentFromEnv(
     episodicMemory,
     lmService,
     instance,
+    conversationGame,
     appConfig,
     profile: appConfig.profile,
     consolidateMemory: async (options) => {
