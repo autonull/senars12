@@ -23,6 +23,12 @@ describe('Tour Registry', () => {
     expect(ids).toHaveLength(6);
   });
 
+  it('unknown tour error lists the valid tour ids from the registry', () => {
+    expect(() => getTour('bogus-tour' as never)).toThrow(
+      `Unknown tour: bogus-tour (valid: ${getAllTourIds().join('|')})`
+    );
+  });
+
   it('should have valid tour definitions', () => {
     for (const id of getAllTourIds()) {
       const tour = getTour(id);

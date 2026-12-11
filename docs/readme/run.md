@@ -11,6 +11,7 @@ pnpm status        # Live System One manifold health, head calibration, LM spend
 pnpm doctor        # Onboarding: credentials, lm api probe, effective LM/routing matrix
 pnpm bench:system-one            # System One on/off latency + token benchmark
 pnpm arcade -- --games snake,bandit --arms nal,manifold   # Multi-game System One demo (see §Arcade)
+pnpm senars demo list    # Guided tours (imagine/induction/contradiction/drift/observe/coprocessor)
 pnpm exec tsx scripts/rl-manifold.ts          # Pure-RL demo on the Judgment Manifold (no NAL)
 pnpm exec tsx scripts/system-one-train.ts     # Train a head from the distillation dataset
 pnpm run test      # Test everything

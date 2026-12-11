@@ -137,11 +137,18 @@ export function createMcpServer(): McpServer {
   });
 }
 
+export const MCP_TRANSPORTS = ['stdio', 'sse', 'http'] as const;
+export type McpTransport = (typeof MCP_TRANSPORTS)[number];
+
 /** Get transport type from flags/env. */
 export function getTransportType(
   flags: ReturnType<typeof import('@senars/util/cli').parseFlags>
-): 'stdio' | 'sse' | 'http' {
-  return flags.str('--transport', envStrOr('stdio', 'MCP_TRANSPORT')) as 'stdio' | 'sse' | 'http';
+): McpTransport {
+  const transport = flags.str('--transport', envStrOr('stdio', 'MCP_TRANSPORT'));
+  if (!(MCP_TRANSPORTS as readonly string[]).includes(transport)) {
+    throw new Error(`Unknown transport: ${transport} (valid: ${MCP_TRANSPORTS.join('|')})`);
+  }
+  return transport as McpTransport;
 }
 
 /** Get HTTP port from flags/env. */

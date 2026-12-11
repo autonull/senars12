@@ -2,6 +2,7 @@ import {
   configureLM,
   getLmProvider,
   getModelChain,
+  getModelForTask,
   resolveActiveProvider,
   resolveLMConfig,
   resolveLMSettings,
@@ -189,6 +190,17 @@ describe('provider registry and task chains', () => {
     for (const task of ['quality', 'fast', 'structured'] as const) {
       expect(getModelChain('transformers', task)).toEqual([`builtin:${task}`]);
     }
+  });
+
+  it('no-model failure names the fetch:model remedy', () => {
+    const registry = {
+      languageModel: () => {
+        throw new Error('unregistered model');
+      },
+    };
+    expect(() =>
+      getModelForTask(registry as never, 'fast', { provider: 'transformers' })
+    ).toThrow(/No model available for task: fast.*pnpm fetch:model/s);
   });
 
   it('resolveActiveProvider rejects the retired mock provider (ADR 0013)', async () => {

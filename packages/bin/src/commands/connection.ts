@@ -12,12 +12,85 @@ Connection:
   .connect ws [port] [--greeting msg]
   .connect http [port] [--api-key k] [--cors]
   .connect mcp [stdio|http|sse] [--approval] [--api-key k] [--rate-limit n]
-  .disconnect <id> | .connections [id]
-Core: .stats .beliefs .concepts .attention .episodes .know .recall .sessions .session .throttle .tier .status .clear
-Profile: .profile [field value] | Skills: .skills .skill-enable .skill-disable .skill-add .skill-remove .skill-edit | Memory: .consolidate .memory-stats .memory-export .memory-import .memory-clear
-LM: .lm-config .lm-provider .lm-model .lm-rules .lm-rule-enable .lm-rule-disable .routing .routing-set .routing-offline .circuit-breakers .circuit-reset | SystemOne: .systemone .manifold .calibrate .distill .selftune .decide .judge
-Diag: .doctor .health .benchmarks .routing-log .spend .gates | .webui [port]|stop | .arcade | .multiagent | .config-show .config-set .config-save .config-reload .config-reset | .auth-list .auth-add .auth-remove
-Dialogue: .react .turns .retrospect .retrospectives .lessons .reconsolidate .probes .adaptations .schemas-induce`;
+  .disconnect <id>
+  .connections [id]
+Core:
+  .stats
+  .beliefs
+  .concepts
+  .attention
+  .episodes
+  .know
+  .recall
+  .sessions
+  .session
+  .throttle
+  .tier
+  .status
+  .clear
+Profile:
+  .profile [field value]
+Skills:
+  .skills
+  .skill-enable
+  .skill-disable
+  .skill-add
+  .skill-remove
+  .skill-edit
+Memory:
+  .consolidate
+  .memory-stats
+  .memory-export
+  .memory-import
+  .memory-clear
+LM:
+  .lm-config
+  .lm-provider
+  .lm-model
+  .lm-rules
+  .lm-rule-enable
+  .lm-rule-disable
+  .routing
+  .routing-set
+  .routing-offline
+  .circuit-breakers
+  .circuit-reset
+SystemOne:
+  .systemone
+  .manifold
+  .calibrate
+  .distill
+  .selftune
+  .decide
+  .judge
+Diag:
+  .doctor
+  .health
+  .benchmarks
+  .routing-log
+  .spend
+  .gates
+  .webui [port]|stop
+  .arcade
+  .multiagent
+  .config-show
+  .config-set
+  .config-save
+  .config-reload
+  .config-reset
+  .auth-list
+  .auth-add
+  .auth-remove
+Dialogue:
+  .react
+  .turns
+  .retrospect
+  .retrospectives
+  .lessons
+  .reconsolidate
+  .probes
+  .adaptations
+  .schemas-induce`;
 
 export const connectionCommandsFor = (rt: BotRuntime) => [
   cmd('help', 'Show all commands (categorized)', () => HELP),

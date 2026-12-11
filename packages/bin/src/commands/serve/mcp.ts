@@ -68,8 +68,16 @@ export async function main(flags: CommonFlags): Promise<void> {
     registerNARTools,
     registerObserveTools,
   } = await import('../../lib/mcp');
-  const { createMcpServer, getHttpPort, getTransportType, HttpGuard, startHttp, startSse, startStdio } =
-    await import('../../lib/mcp/transports');
+  const {
+    createMcpServer,
+    getHttpPort,
+    getTransportType,
+    HttpGuard,
+    MCP_TRANSPORTS,
+    startHttp,
+    startSse,
+    startStdio,
+  } = await import('../../lib/mcp/transports');
   const argv = parseFlags();
   const transportType = getTransportType(argv);
   const port = getHttpPort(argv);
@@ -139,7 +147,9 @@ export async function main(flags: CommonFlags): Promise<void> {
       break;
     }
     default:
-      throw new Error(`Unknown transport: ${transportType}`);
+      throw new Error(
+        `Unknown transport: ${transportType} (valid: ${MCP_TRANSPORTS.join('|')})`
+      );
   }
 
   setupGracefulShutdown(async () => {

@@ -37,6 +37,10 @@ export const CLI_TEST_CLASSIFICATION: Record<string, { kind: 'spawned' | 'unit';
     kind: 'unit',
     reason: 'argv toolkit primitives (tokenize/flagsOf/dispatchSub), in-process',
   },
+  'cli-surface.test.ts': {
+    kind: 'unit',
+    reason: 'bot .help text shape and MCP transport validation, in-process library functions',
+  },
   'bot-command.test.ts': {
     kind: 'spawned',
     reason:

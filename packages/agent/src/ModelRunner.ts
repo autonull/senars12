@@ -146,7 +146,10 @@ export class ModelRunner {
 
     const model = this.modelProvider.getModel(composed.tier ?? 'fast');
     if (!model) {
-      return { ...empty, text: 'No model available' };
+      return {
+        ...empty,
+        text: 'No model available — run `pnpm fetch:model` or set LM_PROVIDER / LM_LLAMACPP_MODEL.',
+      };
     }
 
     const hasTools = Object.keys(composed.tools).length > 0;

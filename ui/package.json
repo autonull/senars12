@@ -46,7 +46,7 @@
     "typecheck": "tsc --noEmit --verbatimModuleSyntax",
     "test:unit": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "test:a11y": "playwright test --grep @a11y",
+    "test:a11y": "vitest run tests/design/a11y.test.ts",
     "lint": "biome check --write src",
     "format": "biome format --write src",
     "check": "pnpm typecheck && pnpm lint && pnpm test:unit",

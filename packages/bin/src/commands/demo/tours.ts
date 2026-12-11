@@ -240,7 +240,7 @@ export const TOUR_REGISTRY: Record<string, TourDefinition> = {
 export function getTour(tourId: TourId): TourDefinition {
   const tour = TOUR_REGISTRY[tourId];
   if (!tour) {
-    throw new Error(`Unknown tour: ${tourId}`);
+    throw new Error(`Unknown tour: ${tourId} (valid: ${getAllTourIds().join('|')})`);
   }
   return tour;
 }

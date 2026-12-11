@@ -57,7 +57,8 @@ describe('ModelRunner', () => {
         break;
       }
     }
-    expect(result?.text).toBe('No model available');
+    expect(result?.text).toContain('No model available');
+    expect(result?.text).toContain('pnpm fetch:model');
   });
 
   it('streams text deltas and finishes with the full text', async () => {

@@ -94,7 +94,7 @@ export function getModelChain(
   const chain = CHAINS[base]?.[task] ?? CHAINS[getLmProvider()]?.[task];
   if (!chain) {
     throw new SenarsError(
-      `No model chain for provider "${provider}" (task "${task}"). Configure a supported LM_PROVIDER (ADR 0013: no mock rung).`,
+      `No model chain for provider "${provider}" (task "${task}"). Configure a supported LM_PROVIDER (ADR 0013: no mock rung), or run \`pnpm fetch:model\` for a local GGUF.`,
       'VALIDATION_ERROR'
     );
   }
@@ -133,7 +133,7 @@ export function getModelForTask(
     }
   }
   throw new SenarsError(
-    `No model available for task: ${task} (tried ${ordered.length}: ${failures.join('; ')})`,
+    `No model available for task: ${task} (tried ${ordered.length}: ${failures.join('; ')}). Run \`pnpm fetch:model\` for a local GGUF or configure LM_PROVIDER / LM_LLAMACPP_MODEL.`,
     'OPERATION_ERROR'
   );
 }
