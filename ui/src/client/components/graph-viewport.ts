@@ -37,6 +37,7 @@ import {
   resolveBlockRef,
   revealBlock,
   send,
+  setActiveLayout,
   setConversationLayout,
   setGraphLayer,
   setWorkspaceFocus,
@@ -62,7 +63,7 @@ import {
 import { computeHtmlLabels, type HtmlLabelData } from '../utils/html-labels';
 import { layoutRegistry } from '../utils/layout-registry';
 import { theme } from '../utils/theme';
-import { throttle } from '../utils/throttle';
+import { createThrottled } from '../utils/throttle';
 import { createViewportSync, persistViewport } from '../utils/viewport-utils';
 import './graph-minimap';
 import './graph-popover';
@@ -207,6 +208,8 @@ export class GraphViewport extends BaseComponent {
   #unregisterViewport?: () => void;
   /** Re-fit when the host resizes (grid/split panes), so content never lands offscreen. */
   #resizeObserver?: ResizeObserver;
+  #resizeSettle?: ReturnType<typeof createThrottled>;
+  #viewportPublish?: ReturnType<typeof createThrottled>;
   /** How many projections this viewport is nested inside, when embedded (§Move 2.1). */
   @property({ type: Number }) embedDepth = 0;
   /** A burst of store notifications is one sync per frame, not one per message (§Perf). */
@@ -284,6 +287,9 @@ export class GraphViewport extends BaseComponent {
         if (!this.cy) return;
         const def = layoutRegistry.get(name);
         if (!def) return;
+        // Keep the toolbar's layout select truthful: the forced layout becomes
+        // the scope's active layout, exactly as a toolbar selection does.
+        setActiveLayout(name);
         this.cy.layout(def.getLayout(this.cy, { fit: opts.fit ?? true, animate: false })).run();
       },
       /** The live zoom + pan, for the legibility assertion (§T.4). */
@@ -321,6 +327,8 @@ export class GraphViewport extends BaseComponent {
     eventBus.off('graph:pan-to', this.panTo);
     eventBus.off('graph:legend-toggle', this.toggleLegend);
     this.#resizeObserver?.disconnect();
+    this.#resizeSettle?.cancel();
+    this.#viewportPublish?.cancel();
     this.cy?.destroy();
   }
 
@@ -347,23 +355,20 @@ export class GraphViewport extends BaseComponent {
     this.cy.on('layoutstop', () => this.settleView());
     // A host that sizes after init (grid cell, split pane) would otherwise leave
     // the content fit to the wrong box — re-fit on every real resize.
-    this.#resizeObserver = new ResizeObserver(
-      throttle(() => {
-        this.cy?.resize();
-        this.settleView();
-      }, 120)
-    );
+    this.#resizeSettle = createThrottled(() => {
+      this.cy?.resize();
+      this.settleView();
+    }, 120);
+    this.#resizeObserver = new ResizeObserver(() => this.#resizeSettle?.run());
     this.#resizeObserver.observe(container);
-    this.cy.on(
-      'viewport',
-      throttle(() => {
-        const vp = { x: this.cy!.pan().x, y: this.cy!.pan().y, zoom: this.cy!.zoom() };
-        $viewport.set(vp);
-        persistViewport(() => vp);
-        // Apply LOD based on zoom level
-        this.applyLOD(vp.zoom);
-      }, 100)
-    );
+    this.#viewportPublish = createThrottled(() => {
+      const vp = { x: this.cy!.pan().x, y: this.cy!.pan().y, zoom: this.cy!.zoom() };
+      $viewport.set(vp);
+      persistViewport(() => vp);
+      // Apply LOD based on zoom level
+      this.applyLOD(vp.zoom);
+    }, 100);
+    this.cy.on('viewport', () => this.#viewportPublish?.run());
 
     // Click: select + center + open detail drawer
     this.cy.on('tap', 'node', (evt) => {

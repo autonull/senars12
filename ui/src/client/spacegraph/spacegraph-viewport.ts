@@ -52,7 +52,6 @@ import {
 } from '../core/trace-graph';
 import { layoutRegistry } from '../utils/layout-registry';
 import { theme } from '../utils/theme';
-import { throttle } from '../utils/throttle';
 import { createViewportSync, persistViewport } from '../utils/viewport-utils';
 import { applyDelta, checkUnsupportedChannels, clearNodeStyles } from './adapter-3d';
 

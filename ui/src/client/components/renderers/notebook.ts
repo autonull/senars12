@@ -152,7 +152,7 @@ export class NotebookView extends SurfaceComponent {
       display: flex;
       flex-direction: column;
       gap: var(--spacing-scale-4);
-      max-width: 72ch;
+      max-width: 96ch;
       margin: 0 auto;
     }
     .page {
@@ -168,8 +168,8 @@ export class NotebookView extends SurfaceComponent {
       display: flex;
       flex-direction: column;
       gap: var(--spacing-scale-2);
-      margin-left: var(--spacing-scale-4);
-      padding-left: var(--spacing-scale-3);
+      margin-left: var(--spacing-scale-2);
+      padding-left: var(--spacing-scale-2);
       border-left: 1px solid var(--colors-semantic-border-subtle);
     }
     .block {
@@ -227,7 +227,7 @@ export class NotebookView extends SurfaceComponent {
       flex-wrap: wrap;
       align-items: center;
       gap: var(--spacing-scale-1);
-      max-width: 72ch;
+      max-width: 96ch;
       margin: 0 auto var(--spacing-scale-3);
       font-size: var(--typography-scale-xs);
     }

@@ -135,7 +135,11 @@ layoutRegistry.register({
     // Density-aware parameters: denser graphs need more repulsion, longer edges, less gravity
     const nodeRepulsion = Math.round(10000 * density);
     const nodeOverlap = Math.round(4000 * density);
-    const idealEdgeLength = Math.round(130 * density);
+    // Connected centres settle near idealEdgeLength, so it must clear the
+    // widest node's world width (workspace rects are 192) plus the gutter —
+    // otherwise spring equilibrium overlaps chain neighbours by design.
+    const widest = cy.nodes().reduce((max, n) => Math.max(max, n.width()), 0);
+    const idealEdgeLength = Math.round(Math.max(130 * density, widest + NODE_GUTTER));
     const gravity = clamp(0.35 / density, 0.08, 0.5);
     const padding = Math.round(NODE_GUTTER * (1 + density * 0.5));
     return {

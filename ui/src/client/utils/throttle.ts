@@ -1,21 +1,8 @@
 /**
- * Throttle utility - creates a throttled version of a function.
- * Avoids creating new function objects in hot paths by using a closure.
- */
-
-export function throttle(fn: () => void, ms: number): () => void {
-  let last = 0;
-  return () => {
-    const now = Date.now();
-    if (now - last >= ms) {
-      last = now;
-      fn();
-    }
-  };
-}
-
-/**
- * Creates a throttled function that can be cancelled.
+ * Leading+trailing throttle: a burst executes immediately and again with the
+ * final state at the window's end, so the last value of a burst is never
+ * dropped (a leading-only throttle stranded the toolbar zoom% on the
+ * pre-settle fit value after every layout).
  */
 export function createThrottled(
   fn: () => void,
