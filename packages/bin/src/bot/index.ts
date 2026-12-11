@@ -10,6 +10,8 @@
  * lives in `src/bin/commands/*`; non-interactive runners in `src/bin/lib/*`.
  */
 
+import { DEFAULT_MACRO_PIPELINE } from '@senars/agent/phases';
+import { createCapturePhase } from '@senars/agent/pipeline';
 import { AuthManager } from '@senars/io';
 import { type Flags, parseFlags } from '@senars/util/cli';
 import { ensureDir } from '@senars/util/fs';
@@ -28,7 +30,9 @@ import {
   registerConnectionFactories,
 } from './connections';
 import { runMultiAgentEntry } from './multi-agent';
+import { createConversationTickPhase } from './runtime';
 import {
+  attachGameAndRebuild,
   buildRuntimeState,
   createBotRuntime,
   printBanner,
@@ -129,6 +133,18 @@ async function main(): Promise<void> {
   // Build runtime state (groundedness, trace, enrich, dialogue, memory, strategy)
   const runtimeState = await buildRuntimeState(wired);
 
+  // Attach conversation game and rebuild enrich/dialogue with it
+  const { conversationGame, dialogue } = await attachGameAndRebuild(wired, runtimeState);
+
+  // Per-turn reflex tick + dialogue capture after the default phases: the tick
+  // steps the conversation game on the completed exchange (decisions inside the
+  // turn), capture then records it with reflex attribution via the enrich join.
+  agent.setMacroPipeline([
+    ...DEFAULT_MACRO_PIPELINE,
+    createConversationTickPhase(conversationGame),
+    createCapturePhase(dialogue),
+  ]);
+
   // Parameter ledger and strategy adapter (already in runtimeState)
   const { parameterLedger, strategyAdapter } = runtimeState;
 
@@ -148,10 +164,11 @@ async function main(): Promise<void> {
     cm,
     auth,
     registry,
-    dialogue: runtimeState.dialogue,
+    dialogue,
     memoryQuery: runtimeState.memoryQuery,
     strategyAdapter,
     parameterLedger,
+    conversationGame,
     ground: runtimeState.ground,
     trace: runtimeState.trace,
     profile: wired.appConfig.profile,

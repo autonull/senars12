@@ -13,12 +13,14 @@ import {
   type TicTacToeGame,
 } from '@senars/focus';
 import { createGateRegistry } from '@senars/governance/gates/GateRegistry';
+import { ConversationGame } from '@senars/game/impls/ConversationGame';
 import {
   createEmbeddingCache,
   createManifold,
   PlacementCascadeReflex,
   type SystemOneManifold,
 } from '@senars/lm';
+import { ManifoldReflex } from '@senars/lm/system-one/manifold-reflex';
 import { EpsilonGreedyReflex } from '@senars/reflex';
 import { describe, expect, it } from 'vitest';
 import { game2048HeuristicAction } from './rl/baselines/2048';
@@ -235,5 +237,52 @@ describe('TODO17 W7 — Tetris placement cascade (judgeCascade consumer)', () =>
     for (let t = 0; t < 30 && !game.state().terminal; t++) await focus.step(10);
     // Pieces actually placed via kernel-gated cascade decisions (no stuck-at-zero)
     expect(game.state().piecesPlaced).toBeGreaterThan(0);
+  });
+});
+
+describe('ConversationGame inside GameFocus (N13-S4 repair)', () => {
+  const legal = ['acknowledge', 'clarify', 'answer', 'defer'];
+
+  it('a tick proposes and scores real action names, not [object Object]/unknown', async () => {
+    const game = new ConversationGame();
+    game.addUserMessage('What is 2+2?');
+    const reflex = new ManifoldReflex(
+      new EpsilonGreedyReflex('incumbent', { numArms: 10, epsilon: 0.1 })
+    );
+    const focus = new GameFocus({
+      gateRegistry: createGateRegistry(),
+      focusId: 'conversation',
+      game,
+    });
+    focus.bindReflex(reflex);
+    const { gameOutcome } = await focus.step(10);
+    expect(legal).toContain(gameOutcome?.info?.actionType);
+    expect(gameOutcome!.reward).toBeGreaterThan(0);
+    const decisions = reflex.decisionsSince(0);
+    expect(decisions.length).toBeGreaterThan(0);
+    expect(decisions.at(-1)!.proposed).toEqual(legal);
+    expect(legal).toContain(decisions.at(-1)!.selected);
+  });
+
+  it('string step scores without mutating the bot-owned transcript; object step still appends', () => {
+    const game = new ConversationGame();
+    game.addUserMessage('hi');
+    const byString = game.step('answer');
+    expect(byString).toMatchObject({ reward: 1.0, info: { actionType: 'answer' } });
+    expect(game.state().history).toHaveLength(1);
+    const byObject = game.step({ type: 'answer', content: '4' });
+    expect(byObject.reward).toBe(1.0);
+    expect(game.state().history.at(-1)).toEqual({ role: 'assistant', content: '4' });
+  });
+
+  it('addAssistantMessage pairs the transcript for the next perception', () => {
+    const game = new ConversationGame();
+    game.addUserMessage('What is 2+2?');
+    game.addAssistantMessage('4');
+    expect(game.observe().features).toMatchObject({
+      historyLength: 2,
+      lastUserLength: 12,
+      lastAssistantLength: 1,
+    });
   });
 });

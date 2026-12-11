@@ -11,6 +11,7 @@ import { judgeCommand } from './judge';
 import { manifoldCommand } from './manifold';
 import { metaCommand } from './meta';
 import { provisionalCommand } from './provisional';
+import { reflexCommand } from './reflex';
 import { routeCommand } from './route';
 import { routingAutoCommand } from './routing-auto';
 import { s1ConfigCommand } from './s1-config';
@@ -28,6 +29,7 @@ export const systemOneCommandsFor = (rt: BotRuntime) => [
   distillCommand(rt),
   groundCommand(rt),
   traceCommand(rt),
+  reflexCommand(rt),
   routingAutoCommand(rt),
   provisionalCommand(rt),
   metaCommand(rt),

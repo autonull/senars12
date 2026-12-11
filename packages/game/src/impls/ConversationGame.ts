@@ -33,33 +33,36 @@ export class ConversationGame extends GameBase<ConversationState, ConversationAc
     return `conv-${state.history.length}`;
   }
 
-  override step(action: ConversationAction): GameOutcome {
+  override step(action: ConversationAction | string): GameOutcome {
     this.incrementStep();
-    switch (action.type) {
+    // String actions arrive from GameFocus ticks (parseAction passes the negotiated
+    // action name through): score them without appending to history — in the bot
+    // path the transcript is owned by the chat loop, and this game is its shadow
+    // perception. Object actions (direct training use) append as before.
+    const normalized: ConversationAction =
+      typeof action === 'string' ? { type: action as ConversationAction['type'] } : action;
+    const append = (content: string): void => {
+      if (typeof action !== 'string') this._state.history.push({ role: 'assistant', content });
+    };
+    switch (normalized.type) {
       case 'acknowledge':
-        this._state.history.push({ role: 'assistant', content: action.content ?? 'Understood.' });
+        append(normalized.content ?? 'Understood.');
         return { reward: 0.5, terminal: false, info: { actionType: 'acknowledge' } };
       case 'clarify':
-        this._state.history.push({
-          role: 'assistant',
-          content: action.content ?? 'Could you clarify?',
-        });
+        append(normalized.content ?? 'Could you clarify?');
         return { reward: 0.3, terminal: false, info: { actionType: 'clarify' } };
       case 'answer':
-        this._state.history.push({ role: 'assistant', content: action.content ?? 'Answer.' });
+        append(normalized.content ?? 'Answer.');
         return { reward: 1.0, terminal: false, info: { actionType: 'answer' } };
       case 'defer':
-        this._state.history.push({
-          role: 'assistant',
-          content: action.content ?? 'I need to think about this.',
-        });
+        append(normalized.content ?? 'I need to think about this.');
         return { reward: 0.1, terminal: false, info: { actionType: 'defer' } };
       case 'tool_use':
-        this._state.history.push({ role: 'assistant', content: `Using tool: ${action.toolName}` });
+        append(`Using tool: ${normalized.toolName}`);
         return {
           reward: 0.7,
           terminal: false,
-          info: { actionType: 'tool_use', tool: action.toolName },
+          info: { actionType: 'tool_use', tool: normalized.toolName },
         };
       default:
         return { reward: 0, terminal: false, info: { actionType: 'unknown' } };
@@ -117,6 +120,10 @@ export class ConversationGame extends GameBase<ConversationState, ConversationAc
 
   addUserMessage(content: string): void {
     this._state.history.push({ role: 'user', content });
+  }
+
+  addAssistantMessage(content: string): void {
+    this._state.history.push({ role: 'assistant', content });
   }
 
   setPendingResponse(response: string): void {

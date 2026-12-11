@@ -3,14 +3,20 @@
  */
 
 import { createBudget } from '@senars/budget';
+import type { AttachedGame } from '@senars/cli/conversation-game';
+import { reflexesOf } from '@senars/cli/conversation-game';
 import { DialogueCapture } from '@senars/dialogue';
 import { cachePath } from '@senars/config';
 import { SourceReputation } from '@senars/kernel';
 import { providerKey } from '@senars/kernel/reputation-keys';
 import { computeEvidenceId } from '@senars/lm/system-one/distill';
 import { evaluateQuery } from '@senars/lm/system-one/head-ontology';
+import type { MacroPhase } from '@senars/agent/pipeline';
+import { ConversationGame } from '@senars/game/impls/ConversationGame';
 import { NLUnderstandingService, TranslationCache } from '@senars/nl';
+import { unique } from '@senars/util/collections';
 import { makeId } from '@senars/util/id';
+import { createLogger } from '@senars/util/logger';
 import type {
   GroundednessState,
   SystemOneBag,
@@ -29,6 +35,8 @@ export type {
   SystemOneHolder,
   TraceState,
 } from '../commands/context';
+
+const logger = createLogger({ scope: 'bot-runtime' });
 
 /** Min grade score for a conversation to be auto-captured into the distillation dataset. */
 const DISTILL_CAPTURE_THRESHOLD = 0.7;
@@ -118,6 +126,7 @@ export function buildTraceState(wired: AgentFromEnvResult): TraceState {
 /** Build the enrich function for dialogue capture. */
 export function buildEnrich(
   wired: AgentFromEnvResult,
+  conversationGame: AttachedGame | null,
   trace: TraceState
 ): ((input: { utterance: string; at?: number }) => Promise<unknown>) | undefined {
   const nar = wired.nar;
@@ -145,6 +154,17 @@ export function buildEnrich(
       understanding?.understandCandidates(input.utterance).catch(() => null) ?? null,
     ]);
 
+    const since = input.at ?? 0;
+    const windowed = reflexesOf(conversationGame).flatMap(
+      (r) =>
+        (
+          r as { decisionsSince?(t: number): Array<{ proposed: string[]; selected?: unknown }> }
+        ).decisionsSince?.(since) ?? []
+    );
+    const selected = windowed.at(-1)?.selected;
+    const vetoes =
+      reflexesOf(conversationGame).find((r) => r.id === 'lm-reflex')?.contrastiveVetoes ?? 0;
+
     return {
       ...(result
         ? {
@@ -153,14 +173,90 @@ export function buildEnrich(
           }
         : {}),
       ...(batch?.candidates?.length ? { formalizations: batch.candidates } : {}),
+      ...(windowed.length && selected
+        ? { reflex: { proposed: unique(windowed.flatMap((d) => d.proposed)), selected, vetoes } }
+        : {}),
     };
+  };
+}
+
+/** Attach ConversationGameFocus for System One reflexes. */
+export async function attachConversationGame(
+  nar: unknown,
+  wired: AgentFromEnvResult
+): Promise<AttachedGame | null> {
+  if (!nar.isSystemOneEnabled?.()) return null;
+
+  try {
+    const conversationGame = nar.attachConversationGame({
+      id: 'conversation',
+      lmReflex: true,
+    });
+
+    if (conversationGame) logger.info('ConversationGameFocus attached (stepped per turn)');
+
+    // Seed CLM contrastive exemplars from live state
+    nar
+      .refreshSystemOneContrastive?.(wired.episodicMemory)
+      .catch((e) =>
+        logger.warn('Contrastive refresh failed at startup', { error: (e as Error).message })
+      );
+
+    return conversationGame;
+  } catch (e) {
+    logger.warn('Failed to attach ConversationGameFocus', { error: (e as Error).message });
+    return null;
+  }
+}
+
+/** Bounded per-turn GameFocus budget for the conversation tick (AIKR). */
+const CONVERSATION_TICK_BUDGET = 10;
+
+/**
+ * Step the attached conversation game once on a completed exchange: seed the
+ * pair, tick the reflexes (manifold + LM prefetch under their shared System One
+ * budget), and record the outcome. Best-effort — a tick fault never disrupts chat.
+ */
+export async function stepConversationTurn(
+  game: AttachedGame,
+  input: string,
+  response: string
+): Promise<void> {
+  const conversation = game.game instanceof ConversationGame ? game.game : undefined;
+  conversation?.addUserMessage(input);
+  conversation?.setPendingResponse(response);
+  try {
+    const { gameOutcome } = await game.focus.step(CONVERSATION_TICK_BUDGET);
+    logger.info('ConversationGame tick', {
+      action: gameOutcome?.info?.actionType,
+      reward: gameOutcome?.reward,
+    });
+  } catch (e) {
+    logger.warn('ConversationGame tick failed', { error: (e as Error).message });
+  } finally {
+    conversation?.clearPendingResponse();
+    conversation?.addAssistantMessage(response);
+  }
+}
+
+/** Macro phase: step the conversation game on the completed exchange, before capture joins its decisions. */
+export function createConversationTickPhase(game: AttachedGame | null): MacroPhase {
+  return async (ctx, next) => {
+    if (game)
+      await stepConversationTurn(
+        game,
+        ctx.stimulus.text,
+        ctx.state.narrativeText || ctx.host.getLastResponse()
+      );
+    await next();
   };
 }
 
 /** Build the dialogue capture instance. */
 export function buildDialogueCapture(
   wired: AgentFromEnvResult,
-  enrich: ((input: { utterance: string; at?: number }) => Promise<unknown>) | undefined
+  enrich: ((input: { utterance: string; at?: number }) => Promise<unknown>) | undefined,
+  conversationGame: AttachedGame | null
 ): DialogueCapture {
   const nar = wired.nar;
 

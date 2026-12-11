@@ -4,7 +4,13 @@
  * registry the dispatch consults.
  */
 import { describe, expect, it } from 'vitest';
+import { stepConversationTurn } from '@senars/bin/bot/runtime';
 import { connectionCommandsFor } from '@senars/bin/commands/connection';
+import { GameFocus } from '@senars/focus';
+import { ConversationGame } from '@senars/game/impls/ConversationGame';
+import { createGateRegistry } from '@senars/governance/gates/GateRegistry';
+import { ManifoldReflex } from '@senars/lm/system-one/manifold-reflex';
+import { EpsilonGreedyReflex } from '@senars/reflex';
 import { getTransportType, MCP_TRANSPORTS } from '@senars/bin/lib/mcp/transports';
 
 describe('bot .help scanability', () => {
@@ -43,5 +49,29 @@ describe('MCP transport validation', () => {
     expect(() => getTransportType(flagsWith('carrier-pigeon'))).toThrow(
       `Unknown transport: carrier-pigeon (valid: ${MCP_TRANSPORTS.join('|')})`
     );
+  });
+});
+
+describe('conversation tick (N13-S4 repair)', () => {
+  it('seeds the exchange, ticks with real action names, and completes the pair', async () => {
+    const game = new ConversationGame();
+    const reflex = new ManifoldReflex(
+      new EpsilonGreedyReflex('incumbent', { numArms: 10, epsilon: 0.1 })
+    );
+    const focus = new GameFocus({
+      gateRegistry: createGateRegistry(),
+      focusId: 'conversation',
+      game,
+    });
+    focus.bindReflex(reflex);
+    await stepConversationTurn({ focus, game }, 'What is 2+2?', '4');
+    const decisions = reflex.decisionsSince(0);
+    expect(decisions.length).toBeGreaterThan(0);
+    expect(decisions.at(-1)!.proposed).toEqual(['acknowledge', 'clarify', 'answer', 'defer']);
+    expect(game.state().history).toEqual([
+      { role: 'user', content: 'What is 2+2?' },
+      { role: 'assistant', content: '4' },
+    ]);
+    expect(game.state().pendingResponse).toBeUndefined();
   });
 });

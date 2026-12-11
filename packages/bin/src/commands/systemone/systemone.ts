@@ -22,7 +22,7 @@ import type { BotRuntime } from '../context';
 import { datasetPathOf, EVAL_SET_PATH } from './constants';
 
 const statusHandlers: Record<string, SubHandler> = {
-  status: (rt: BotRuntime) => formatSystemOneStatus(rt.wired.nar),
+  status: (rt: BotRuntime) => formatSystemOneStatus(rt.wired.nar, rt.conversationGame),
   heads: (rt: BotRuntime) => formatSystemOneHeads(rt.wired.nar),
   dispatcher: (rt: BotRuntime) => formatSystemOneDispatcher(rt.wired.nar),
   cortex: (rt: BotRuntime) => formatSystemOneCortex(rt.wired.nar),

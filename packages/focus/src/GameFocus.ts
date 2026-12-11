@@ -123,6 +123,14 @@ const FOCUS_LOG_CAPACITY = 2000;
 export type ReflexBindable = Pick<GameFocus, 'bindReflex'> &
   Partial<Pick<GameFocus, 'setReflexPrefetchContext'>>;
 
+/** String form of a legal action for reflex proposals: object actions name themselves by `type`. */
+const legalActionString = (action: unknown): string =>
+  typeof action === 'object' &&
+  action !== null &&
+  typeof (action as { type?: unknown }).type === 'string'
+    ? (action as { type: string }).type
+    : String(action);
+
 export class GameFocus {
   readonly focus: Focus;
   readonly game: Game;
@@ -224,7 +232,7 @@ export class GameFocus {
     actionGate.removeScope(this.focus.id);
     actionGate.setScopeAutonomy(this.focus.id, 'sandbox-execute');
     for (const a of this.game.legalActions(this.game.state()))
-      actionGate.addScopedOperation(this.focus.id, String(a));
+      actionGate.addScopedOperation(this.focus.id, legalActionString(a));
   }
 
   /** Drop this focus's scoped gate entries (lifecycle hygiene, A4). */
@@ -414,7 +422,7 @@ export class GameFocus {
     const t = this.tickState();
     t.observation = this.game.observe();
     t.legalActions = this.game.legalActions(this.game.state()) as Array<string | number>;
-    t.legalActionStrings = t.legalActions.map(String);
+    t.legalActionStrings = t.legalActions.map(legalActionString);
     t.focusReport = await this.focus.step(budget);
     await this.attendStage(t);
     return t;
