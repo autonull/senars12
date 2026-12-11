@@ -200,7 +200,7 @@ for (const name of ['senars', '@senars/nar', '@senars/agent', '@senars/lm']) {
 const botEnv = {
   ...process.env,
   LM_PROVIDER: 'llamacpp-embedded',
-  LM_LLAMACPP_MODEL: join(ROOT, '.models/Qwen3.5-0.8B-Q4_0.gguf'),
+  LM_LLAMACPP_MODEL: join(ROOT, '.models/gemma-4-E2B_q4_0-it.gguf'),
 };
 // Bot leg migrated to the shared bot-chat program (TODO17 §1.1): the same
 // declaration drives spawned tests (tsx source) and this tarball lane (plain node).
@@ -252,7 +252,7 @@ if (existsSync(botEnv.LM_LLAMACPP_MODEL) && botProgram) {
   } else {
     const run = await runSpawnedProgram(serveProgram, {
       cwd: scratch,
-      env: { LM_PROVIDER: 'llamacpp-embedded', LM_LLAMACPP_MODEL: join(ROOT, '.models/Qwen3.5-0.8B-Q4_0.gguf') },
+      env: { LM_PROVIDER: 'llamacpp-embedded', LM_LLAMACPP_MODEL: join(ROOT, '.models/gemma-4-E2B_q4_0-it.gguf') },
       senarsBin,
     });
     check(

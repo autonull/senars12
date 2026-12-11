@@ -5,8 +5,8 @@
  * filename is resolved in place, not re-downloaded.
  *
  * Usage:
- *   pnpm fetch:model                      # Qwen3.5-0.8B (embedding/reflex default)
- *   pnpm fetch:model --model=gemma        # Gemma-4-E2B q4_0 (chat quality)
+ *   pnpm fetch:model                      # Gemma-4-E2B q4_0 (generation default; TODO20 item 1)
+ *   pnpm fetch:model --model=qwen         # Qwen3.5-0.8B (embedding/reflex)
  *   pnpm fetch:model --all                # both
  *   pnpm fetch:model --model=<hf:...|https://...> [--name=<file.gguf>]
  *   pnpm fetch:model --validate           # load each fetched model (real check)
@@ -43,7 +43,7 @@ const targets: Array<{ uri: string; fileName: string }> = has('all')
     ? [MODELS[modelArg as ModelKey]]
     : modelArg
       ? [{ uri: modelArg, fileName: flag('name') ?? basename(modelArg) }]
-      : [MODELS.qwen];
+      : [MODELS.gemma];
 
 const dir = resolve(join(process.cwd(), '.models'));
 mkdirSync(dir, { recursive: true });

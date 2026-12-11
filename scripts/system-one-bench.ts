@@ -2,7 +2,7 @@
  * F3: System One on/off measurement — token-reduction (LM calls/spend) and
  * cycle-latency deltas over a synthetic utterance workload. Real provider
  * only (ADR 0013): defaults to embedded llama.cpp over the local GGUF
- * (`.models/Qwen3.5-0.8B-Q4_0.gguf`); the enabled leg turns the System One
+ * (`.models/gemma-4-E2B_q4_0-it.gguf`); the enabled leg turns the System One
  * Cortex on, the other off — same provider, the variable is System One.
  *
  * Usage:
@@ -55,7 +55,7 @@ interface LegResult {
 
 const PROVIDER = process.env.LM_PROVIDER ?? 'llamacpp-embedded';
 if (PROVIDER === 'llamacpp-embedded' && !process.env.LM_LLAMACPP_MODEL) {
-  process.env.LM_LLAMACPP_MODEL = '.models/Qwen3.5-0.8B-Q4_0.gguf';
+  process.env.LM_LLAMACPP_MODEL = '.models/gemma-4-E2B_q4_0-it.gguf';
 }
 
 async function runLeg(enabled: boolean): Promise<LegResult> {

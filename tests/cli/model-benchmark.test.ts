@@ -16,7 +16,7 @@ import {
 } from '@senars/observe/run';
 import { describe, expect, it } from 'vitest';
 
-const MODEL = join(process.cwd(), '.models/Qwen3.5-0.8B-Q4_0.gguf');
+const MODEL = join(process.cwd(), '.models/gemma-4-E2B_q4_0-it.gguf');
 const hasModel = existsSync(MODEL);
 const modelEnv = { LM_PROVIDER: 'llamacpp-embedded', LM_LLAMACPP_MODEL: MODEL };
 

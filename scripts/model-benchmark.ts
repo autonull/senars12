@@ -7,7 +7,7 @@
  *   pnpm tsx scripts/model-benchmark.ts [--model <gguf>] [--repeats N]
  *                                       [--out <report.json>]
  *
- * Defaults: model `.models/Qwen3.5-0.8B-Q4_0.gguf`, repeats 3, report
+ * Defaults: model `.models/gemma-4-E2B_q4_0-it.gguf`, repeats 3, report
  * `benchmarks/model-benchmark-report.json`. Exit 0 when the report was
  * produced (variance is data; the arithmetic floor gate lives in
  * tests/cli/model-benchmark.test.ts).
@@ -23,7 +23,7 @@ const arg = (flag: string): string | undefined => {
   return at >= 0 ? process.argv[at + 1] : undefined;
 };
 
-const model = arg('--model') ?? join(ROOT, '.models/Qwen3.5-0.8B-Q4_0.gguf');
+const model = arg('--model') ?? join(ROOT, '.models/gemma-4-E2B_q4_0-it.gguf');
 if (!existsSync(model)) {
   console.error(`model-benchmark: model not found: ${model} (pass --model <gguf>)`);
   process.exit(2);

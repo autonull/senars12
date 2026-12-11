@@ -10,7 +10,7 @@ import { getSpawnedProgram } from '@senars/observe/programs';
  * crashed on a lost `providerKey` import. Drive the REPL interactively
  * (wait for banner, then .help, a chat line, then /exit with stdin still
  * open — U4b: `/exit` must terminate the process by itself). */
-const MODEL = join(process.cwd(), '.models/Qwen3.5-0.8B-Q4_0.gguf');
+const MODEL = join(process.cwd(), '.models/gemma-4-E2B_q4_0-it.gguf');
 
 /** A bot reply block: a content line that is not a timestamped log line, a
  * node runtime warning, a bracketed diagnostic, or the prompt itself.
