@@ -287,12 +287,15 @@ export class TourController {
     }
 
     console.log('[TourController] Video object exists, attempting to save...');
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       const videoPathPromise = video.path();
-      const timeoutPromise = new Promise<string>((_, reject) =>
-        setTimeout(() => reject(new Error('video.path() timeout')), 10000)
+      const timeoutPromise = new Promise<string>((_, reject) => {
+        timer = setTimeout(() => reject(new Error('video.path() timeout')), 10000);
+      });
+      const videoPath = await Promise.race([videoPathPromise, timeoutPromise]).finally(() =>
+        clearTimeout(timer)
       );
-      const videoPath = await Promise.race([videoPathPromise, timeoutPromise]);
       if (!existsSync(videoPath)) {
         console.warn('[TourController] Video file not found at path:', videoPath);
         return { path: undefined, status: 'failed' };
