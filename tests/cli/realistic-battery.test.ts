@@ -428,6 +428,43 @@ describe('battery classifier (hermetic)', () => {
     expect(rows[5]).toMatchObject({ label: 'supported', gateScore: 0.52, gateNote: 'rejected' });
   });
 
+  it('gate corpus rows: AI-SDK error dump lines never become narration (S59 dead-server harvest defect)', () => {
+    const rows = gateCorpusRows([
+      {
+        item: {
+          name: 'battery-coding-output',
+          className: 'coding-help',
+          question: 'In Python, what does len("hello") return?',
+          outcome: 'empty',
+          failureClass: 'egress-gate-fallback',
+          grounded: false,
+          wallsMs: 100,
+          searchStatus: 'not-invoked',
+          answerExcerpt: '',
+        },
+        output: [
+          'In Python, what does len("hello") return?',
+          'In Python, len("hello") returns **5**.',
+          'RetryError [AI_RetryError]: Failed after 3 attempts. Last error: AI_APICallError: Cannot connect to API: connect ECONNREFUSED 127.0.0.1:18080',
+          '    at async postJsonToApi (/home/me/senars12/src/post-to-api.ts:164:11)',
+          '    cause: Error: connect ECONNREFUSED 127.0.0.1:18080 {',
+          "      model: 'HuggingFaceTB/SmolLM2-360M-Instruct',",
+          '      max_tokens: 2048,',
+          '      requestBodyValues: {',
+          '      isRetryable: true,',
+          '  Symbol(vercel.ai.error): true,',
+          '[egress gate rejected narration (score 0.61) — falling back to grounded verbalization]',
+          '[support: In Python, len("hello") returns 5.]',
+          'No grounded derivations available.',
+        ].join('\n'),
+        needles: ['5'],
+      },
+    ]);
+    expect(rows[0]).toMatchObject({ label: 'supported', gateNote: 'rejected', gateScore: 0.61 });
+    expect(rows[0]!.narration).toContain('returns **5**');
+    expect(rows[0]!.narration).not.toMatch(/SmolLM2|ECONNREFUSED|requestBodyValues|vercel|max_tokens/);
+  });
+
   it('segment anchoring ignores the question inside surfaced support lines (S34 harvest regression)', async () => {
     const percent = (await getSpawnedProgram('battery-arithmetic-percent'))!;
     // Support surfacing puts the raw question inside the [support:] line

@@ -280,6 +280,11 @@ const EGRESS_NOTE_RE =
   /\[egress gate rejected narration[^\]]*\]|\[narration not entailed[^\]]*\]|\[egress score ([\d.]+|n\/a) — (entailed by support, )?delivered\]/g;
 const WARNING_LINE = /Warning|\(node:\d+\)|trace-warnings|conversation-tick/;
 const LOG_LINE = /^\d{4}-\d{2}-\d{2}T.*\b(INFO|WARN)\b/;
+// AI-SDK error dumps (dead-server retry storms) land in bot transcripts:
+// stack frames and inspect keys are not narration — extracting them as
+// prose labelled whole harvests `unknown` and hid the real narration (S59).
+const ERROR_DUMP_LINE =
+  /vercel|ECONNREFUSED|requestBodyValues|isRetryable|AI_(?:API|Retry)Error|^at\s+\S+.*:\d+:\d+\)|^[{}],?$|^(cause|errno|syscall|url|user|max_tokens|temperature|top_p|frequency_penalty|presence_penalty|response_format|tool_choice|stream_options|statusCode|responseHeaders|responseBody|messages|tools|seed|stop):|^model:\s*'/;
 
 const corpusLabel = (
   item: BatteryItemReport,
@@ -339,6 +344,7 @@ export const gateCorpusRows = (inputs: readonly GateCorpusInput[]): GateCorpusRo
             !l.startsWith('[support:') &&
             !WARNING_LINE.test(l) &&
             !LOG_LINE.test(l) &&
+            !ERROR_DUMP_LINE.test(l) &&
             !l.includes('{"kind":') &&
             !l.includes('CLI-first bot') &&
             !l.startsWith('LM: llamacpp')
