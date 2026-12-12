@@ -111,9 +111,12 @@ const reason = async (
  * Deterministic support credit (TODO20 item 3): the learned gate head is
  * not separable on matched correct/fabricated narration (calibration probe:
  * fabricated median above correct), so when cycle support exists, a
- * narration whose content tokens are ≥90% covered by that support is
+ * narration whose every content token appears in that support is
  * credited regardless of head score. Fabricated tokens absent from
- * support stay rejected (below the coverage bar).
+ * support stay rejected. (A tau=0.9 coverage credit was adopted at S36
+ * on a one-row corpus margin and reverted at S38 when the grown corpus
+ * stopped meeting the pre-registered adoption criteria — see
+ * `pnpm gate:corpus:eval`.)
  */
 const CONTENT_STOPWORDS = new Set([
   'the', 'and', 'for', 'are', 'was', 'were', 'with', 'that', 'this', 'from', 'into', 'about',
@@ -131,13 +134,7 @@ export const narrationEntailedBySupport = (narration: string, support: string): 
   if (!support.trim()) return false;
   const supportTokens = new Set(support.toLowerCase().match(/[a-z0-9]+/g) ?? []);
   const content = contentTokensOf(narration);
-  // Coverage ≥90% (adopted S36): the corpus sweep (`gate:corpus:eval`) found
-  // tau=0.9 the only threshold beating every-token entailment on surfaced
-  // balanced accuracy without regressing seed pairs or the London guard.
-  return (
-    content.length > 0 &&
-    content.filter((t) => supportTokens.has(t)).length / content.length >= 0.9
-  );
+  return content.length > 0 && content.every((t) => supportTokens.has(t));
 };
 
 /** Fail-safe template verbalization when the egress gate rejects or abstains. */

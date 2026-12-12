@@ -1,5 +1,7 @@
 import {
+  bingSearch,
   braveApiKey,
+  duckDuckGoSearch,
   SEARCH_PROVIDERS,
   type SearchProvider,
   searchWeb,
@@ -19,6 +21,7 @@ const provider = (
 
 afterEach(() => {
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
 });
 
 describe('search provider registry', () => {
@@ -68,8 +71,32 @@ describe('search provider registry', () => {
     expect(out.note).toContain('no provider configured');
   });
 
-  it('the default registry is ordered keyed-providers-first with a keyless fallback', () => {
-    expect(SEARCH_PROVIDERS.map((p) => p.name)).toEqual(['tavily', 'brave', 'duckduckgo']);
+  it('an empty answer fails over instead of short-circuiting the chain', async () => {
+    const seen: string[] = [];
+    const out = await searchWeb('q', 5, [
+      provider('a', async () => {
+        seen.push('a');
+        return [];
+      }),
+      provider('b', async () => {
+        seen.push('b');
+        return results(2);
+      }),
+    ]);
+    expect(seen).toEqual(['a', 'b']);
+    expect(out.via).toBe('b');
+    expect(out.results).toHaveLength(2);
+  });
+
+  it('every provider empty reports via:none naming the empty providers', async () => {
+    const out = await searchWeb('q obscure', 5, [provider('a', async () => [])]);
+    expect(out.via).toBe('none');
+    expect(out.results).toEqual([]);
+    expect(out.note).toContain('a: no results');
+  });
+
+  it('the default registry is ordered keyed-providers-first with keyless fallbacks', () => {
+    expect(SEARCH_PROVIDERS.map((p) => p.name)).toEqual(['tavily', 'brave', 'duckduckgo', 'bing']);
     expect(SEARCH_PROVIDERS.at(-1)?.configured()).toBe(true);
   });
 
@@ -79,6 +106,32 @@ describe('search provider registry', () => {
     expect(braveApiKey()).toBe('generic');
     vi.stubEnv('BRAVE_API_KEY', 'specific');
     expect(braveApiKey()).toBe('specific');
+  });
+});
+
+describe('keyless provider parsers', () => {
+  const stubFetch = (html: string, status = 200) =>
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(html, { status }))
+    );
+
+  it('bing parses result blocks and decodes the ck/a target URL', async () => {
+    stubFetch(
+      '<li class="b_algo"><h2><a href="https://www.bing.com/ck/a?u=a1aHR0cHM6Ly9lbi53aWtpcGVkaWEub3JnL3dpa2kvUGFyaXM&amp;ntb=1">Paris - Wikipedia</a></h2><p>Paris is the capital of France.</p></li>'
+    );
+    await expect(bingSearch('capital of France')).resolves.toEqual([
+      {
+        title: 'Paris - Wikipedia',
+        url: 'https://en.wikipedia.org/wiki/Paris',
+        snippet: 'Paris is the capital of France.',
+      },
+    ]);
+  });
+
+  it('duckduckgo unusual-traffic challenge (202) is a provider failure, not an empty success', async () => {
+    stubFetch('<html><body>anomaly modal</body></html>', 202);
+    await expect(duckDuckGoSearch('capital of France')).rejects.toThrow(/202/);
   });
 });
 

@@ -25,6 +25,7 @@ export {
 export { motorToToolSet } from './toToolSet';
 /** Bounded web search + read-only fetch, shared by every web-capable tool. */
 export {
+  bingSearch,
   braveApiKey,
   braveSearch,
   duckDuckGoSearch,

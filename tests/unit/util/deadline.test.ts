@@ -2,7 +2,12 @@ import { execFileSync } from 'node:child_process';
 import { rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { boundedDeadline, TimeoutError, withDeadline } from '@senars/util/async';
+import {
+  boundedDeadline,
+  readBodyBounded,
+  TimeoutError,
+  withDeadline,
+} from '@senars/util/async';
 import { describe, expect, it } from 'vitest';
 
 const ROOT = join(import.meta.dirname, '../../..');
@@ -150,6 +155,24 @@ import('@senars/util/async').then(async ({ raceDeadline }) => {
       expect(stdout).toBe('timedOut=true');
     } finally {
       rmSync(testFile, { force: true });
+    }
+  });
+});
+
+describe('readBodyBounded', () => {
+  it('truncation past the cap resolves without leaking a rejected cancel()', async () => {
+    const unhandled: unknown[] = [];
+    const onUnhandled = (e: unknown): void => {
+      unhandled.push(e);
+    };
+    process.on('unhandledRejection', onUnhandled);
+    try {
+      const text = await readBodyBounded(new Response('x'.repeat(4096)), 1024);
+      expect(text.length).toBeGreaterThan(1024);
+      await settle(50);
+      expect(unhandled).toEqual([]);
+    } finally {
+      process.off('unhandledRejection', onUnhandled);
     }
   });
 });

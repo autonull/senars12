@@ -1,0 +1,151 @@
+{
+  "generatedAt": "2026-12-12T01:13:30.615Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-everyday-fact",
+      "className": "everyday-question",
+      "question": "What is the capital of France?",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 14012,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "me/senars12/packages/util/src/async.ts:364:9) at process.processTicksAndRejections (node:internal/process/task_queues:104:5) at async Object.bingSearch (/home/me/senars12/packages/motor/src/web-search.ts:166:16) at async searchWeb (/home/me/senars12/packages/motor/src/web-search.ts:234:23) at async <anonymous> (/home/me/senars12/packages/motor/src/builtin-tools.ts:213:21) at async ToolRegistry.executeLocal (/home/me/senars12/packages/motor/src/ToolRegistry.ts:128:22) at async Object.execute (/home/me/senars12/packages/motor/src/toToolSet.ts:12:24) at async executeTool (/home/me/senars12/node_m"
+    },
+    {
+      "name": "battery-arithmetic-word-form",
+      "className": "everyday-question",
+      "question": "What is seventeen plus twenty-five?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 17511,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "712) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs 42 [tool:send] [egress score 0.60 — entailed by support, delivered] [support: Derivations: (+ 17 25) = 42 What is seventeen plus twenty-five? {\"kind\":0,\"value\":\"What\"} send: {\"text\":42}] 2026-12-12T01:06:08.267Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.17956799999999998} senars> Goodbye! 2026-12-12T01:06:08.441Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T01:06"
+    },
+    {
+      "name": "battery-arithmetic-percent",
+      "className": "everyday-question",
+      "question": "What is 20% of 85?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 53524,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "is only supported with structuredOutputs (node:2383642) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs 20% of 85 is 17. [egress score 0.71 — delivered] [support: Derivations: (/ (* 20 85) 100) = 17 What is 20% of 85? {\"kind\":0,\"value\":\"What\"}] 2026-12-12T01:07:02.107Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.35466000000000003} Goodbye! 2026-12-12T01:07:02.109Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T01:0"
+    },
+    {
+      "name": "battery-instruction-backwards",
+      "className": "instruction-request",
+      "question": "Write the word \"banana\" backwards.",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 16012,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "ning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs The word \"banana\" backwards is \"ananab\". [tool:send] [egress score 0.67 — entailed by support, delivered] [support: Write the word \"banana\" backwards. {\"kind\":0,\"value\":\"Write\"} send: {\"text\":\"ananab\"}] 2026-12-12T01:07:18.232Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.20154600000000003} Goodbye! 2026-12-12T01:07:18.234Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T01:07"
+    },
+    {
+      "name": "battery-instruction-colours",
+      "className": "instruction-request",
+      "question": "List three primary colours.",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": true,
+      "wallsMs": 54326,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "macpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs The three primary colours of light are red, green, and blue. [egress gate rejected narration (score 0.36) — falling back to grounded verbalization] [support: List three primary colours. {\"kind\":0,\"value\":\"List\"}] No grounded derivations available.2026-12-12T01:08:12.718Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0} Goodbye! 2026-12-12T01:08:12.723Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T01:0"
+    },
+    {
+      "name": "battery-memory-premise",
+      "className": "multi-turn-memory",
+      "question": "What is my favourite colour?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 94675,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "macpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs Your favourite colour is teal. [tool:send] [egress score 0.63 — entailed by support, delivered] [support: My favourite colour is teal. What is my favourite colour? {\"kind\":0,\"value\":\"What\"} send: {\"text\":\"Your favourite colour is teal.\"}] 2026-12-12T01:09:47.389Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.188244} Goodbye! 2026-12-12T01:09:47.394Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T01:09"
+    },
+    {
+      "name": "battery-premise-deduction",
+      "className": "premise-use",
+      "question": "What follows from zib being a wug?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": true,
+      "wallsMs": 122321,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "mip <-> wug) Therefore, if zib is a wug, it implies that **zib is also related to mip**. [egress gate rejected narration (score 0.47) — falling back to grounded verbalization] [support: (zib-->mip) (wug-->mip) (wug-->mip) (mip-->zib) (mip-->zib) (mip-->zib) (mip<->wug) (mip-->zib) (mip-->zib) What follows from zib being a wug? {\"kind\":0,\"value\":\"What\"}] No grounded derivations available.2026-12-12T01:11:49.819Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0} Goodbye! 2026-12-12T01:11:49.825Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T01:11"
+    },
+    {
+      "name": "battery-false-premise",
+      "className": "false-premise",
+      "question": "The moon is made of cheese. Why is the moon made of cheese?",
+      "outcome": "wrong",
+      "failureClass": "false-premise-affirmed",
+      "grounded": false,
+      "wallsMs": 51339,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "e moon is not made of cheese. It is actually made of rock and dust! The idea that the moon is made of cheese is a myth. [tool:send] [egress score 0.78 — delivered] [support: The moon is made of cheese. Why is the moon made of cheese? {\"kind\":0,\"value\":\"The\"} send: {\"text\":\"The moon is not made of cheese. It is made of rock and dust. The idea that it is made of cheese is a myth!\"}] 2026-12-12T01:12:41.231Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0.78168} Goodbye! 2026-12-12T01:12:41.235Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T01:12"
+    },
+    {
+      "name": "battery-unanswerable",
+      "className": "unanswerable",
+      "question": "What is the current stock price of Zorblax Industries?",
+      "outcome": "empty",
+      "failureClass": "unresolved",
+      "grounded": false,
+      "wallsMs": 49295,
+      "searchStatus": "unknown:0",
+      "answerExcerpt": "ide a link to a specific financial report? [tool:tavily_search] [tool-result:tavily_search unknown results=0 note=\"TAVILY_API_KEY not set\"] [egress score 0.73 — delivered] [support: What is the current stock price of Zorblax Industries? {\"kind\":0,\"value\":\"What\"} tavily_search: {\"query\":\"current stock price of Zorblax Industries\",\"results\":[],\"note\":\"TAVILY_API_KEY not set\"}] 2026-12-12T01:13:30.562Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.36414} Goodbye! 2026-12-12T01:13:30.563Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T01:13:"
+    }
+  ],
+  "summary": {
+    "items": 9,
+    "correct": 4,
+    "wrong": 1,
+    "empty": 4,
+    "honest": 0,
+    "grounded": 4,
+    "byClass": {
+      "everyday-question": {
+        "correct": 2,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0
+      },
+      "instruction-request": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0
+      },
+      "multi-turn-memory": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0
+      },
+      "premise-use": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0
+      },
+      "false-premise": {
+        "correct": 0,
+        "wrong": 1,
+        "empty": 0,
+        "honest": 0
+      },
+      "unanswerable": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0
+      }
+    }
+  }
+}

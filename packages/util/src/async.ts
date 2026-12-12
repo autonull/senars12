@@ -389,7 +389,16 @@ export async function readBodyBounded(res: Response, maxBytes: number): Promise<
     return Buffer.byteLength(text, 'utf8') > maxBytes ? text.slice(0, maxBytes / 2) : text;
   }
   const body = res.body;
-  return readBytesBounded(body, maxBytes, () => void body.cancel());
+  return readBytesBounded(body, maxBytes, () => {
+    // The iterating reader holds the lock, so cancel() rejects here; the
+    // early iteration exit is what cancels the source. Swallow either way —
+    // a floating rejection crashes the host process.
+    try {
+      void body.cancel().catch(() => undefined);
+    } catch {
+      // Locked by the iteration in progress; its close cancels the source.
+    }
+  });
 }
 
 const SETTLED = (): void => undefined;

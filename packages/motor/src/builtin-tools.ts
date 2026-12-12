@@ -206,7 +206,7 @@ export const createBuiltinTools = (deps: BuiltinDeps = {}): ToolSpec[] => [
   }),
   defineCmd(
     'search',
-    'Search the web (Tavily, then Brave, then DuckDuckGo — whichever is configured)',
+    'Search the web (Tavily, Brave, DuckDuckGo, then Bing — whichever is configured)',
     async (args) => {
       const query = textAt(args, 0);
       if (!query) return missing('search', 'a query');

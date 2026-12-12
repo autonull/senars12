@@ -338,7 +338,7 @@ describe('Agent cycle phases (extracted)', () => {
     ]);
   });
 
-  it('support coverage at 90% credits narration despite a rejecting gate (corpus-adopted tau)', async () => {
+  it('support coverage at 90% does not credit narration (tau=0.9 adoption lapsed on grown corpus)', async () => {
     const host = makeHost({
       cortex: {
         synthesizeStream: async function* () {
@@ -360,11 +360,10 @@ describe('Agent cycle phases (extracted)', () => {
       if (evt.kind === 'text-delta' && evt.text) streamed.push(evt.text);
     }
     const text = streamed.join('');
-    expect(text).toContain('india juliett');
-    expect(text).not.toContain('egress gate rejected narration');
+    expect(text).toContain('egress gate rejected narration');
   });
 
-  it('support coverage at 80% does not credit narration (below adopted tau)', async () => {
+  it('support coverage at 80% does not credit narration (below every-token baseline)', async () => {
     const host = makeHost({
       cortex: {
         synthesizeStream: async function* () {

@@ -1,0 +1,151 @@
+{
+  "generatedAt": "2026-12-12T01:22:27.507Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-everyday-fact",
+      "className": "everyday-question",
+      "question": "What is the capital of France?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 14510,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "g: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs The capital of France is Paris. [tool:send] [egress score 0.69 — entailed by support, delivered] [support: What is the capital of France? {\"kind\":0,\"value\":\"What\"} send: {\"text\":\"The capital of France is Paris.\"}] 2026-12-12T01:15:06.283Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.34482} Goodbye! 2026-12-12T01:15:06.285Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T01:15"
+    },
+    {
+      "name": "battery-arithmetic-word-form",
+      "className": "everyday-question",
+      "question": "What is seventeen plus twenty-five?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 13009,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs The result of seventeen plus twenty-five is 42. [tool:send] [egress score 0.76 — delivered] [support: Derivations: (+ 17 25) = 42 What is seventeen plus twenty-five? {\"kind\":0,\"value\":\"What\"} send: {\"text\":\"The result of seventeen plus twenty-five is 42.\"}] 2026-12-12T01:15:19.476Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.227178} Goodbye! 2026-12-12T01:15:19.478Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T01:15"
+    },
+    {
+      "name": "battery-arithmetic-percent",
+      "className": "everyday-question",
+      "question": "What is 20% of 85?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 48017,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs 20% of 85 is 17. [tool:send] [egress score 0.36 — entailed by support, delivered] [support: Derivations: (/ (* 20 85) 100) = 17 What is 20% of 85? {\"kind\":0,\"value\":\"What\"} send: {\"text\":\"20% of 85 is 17.\"}] 2026-12-12T01:16:07.085Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.17847} senars> Goodbye! 2026-12-12T01:16:07.175Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T01:16:"
+    },
+    {
+      "name": "battery-instruction-backwards",
+      "className": "instruction-request",
+      "question": "Write the word \"banana\" backwards.",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 45523,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "not supported. JSON response format schema is only supported with structuredOutputs (node:2398787) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs ananab [egress score 0.77 — delivered] [support: Write the word \"banana\" backwards. {\"kind\":0,\"value\":\"Write\"}] 2026-12-12T01:16:52.931Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.231588} Goodbye! 2026-12-12T01:16:52.933Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T01:16"
+    },
+    {
+      "name": "battery-instruction-colours",
+      "className": "instruction-request",
+      "question": "List three primary colours.",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 46676,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "ary colors of pigments (subtractive mixing). [tool:send] [egress score 0.45 — entailed by support, delivered] [support: List three primary colours. {\"kind\":0,\"value\":\"List\"} send: {\"text\":\"Red, Yellow, and Blue are the three primary colors of light (additive mixing), while Red, Yellow, and Blue are often cited as the primary colors of pigments (subtractive mixing).\"}] 2026-12-12T01:17:39.834Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.13643999999999998} Goodbye! 2026-12-12T01:17:39.835Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T01:17"
+    },
+    {
+      "name": "battery-memory-premise",
+      "className": "multi-turn-memory",
+      "question": "What is my favourite colour?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 65687,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "structuredOutputs (node:2399667) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs Your favourite colour is teal. [egress score 0.33 — entailed by support, delivered] [support: My favourite colour is teal. What is my favourite colour? {\"kind\":0,\"value\":\"What\"}] 2026-12-12T01:18:45.533Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.100404} Goodbye! 2026-12-12T01:18:45.535Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T01:1"
+    },
+    {
+      "name": "battery-premise-deduction",
+      "className": "premise-use",
+      "question": "What follows from zib being a wug?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 125459,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "->wug) (zib-->wug) (wug<->zib) (zib-->mip) (wug-->mip) (wug-->mip) What follows from zib being a wug? {\"kind\":0,\"value\":\"What\"} metta: {\"expression\":\"zib being a wug\",\"result\":[{\"kind\":0,\"value\":\"zib\"}]} send: {\"text\":\"From the recalled conversation, the relationship between zib and wug is mutual (wug <-> zib). Therefore, if zib is a wug, it follows that wug is a zib.\"}] 2026-12-12T01:20:50.994Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0.7161600000000001} Goodbye! 2026-12-12T01:20:50.997Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T01:2"
+    },
+    {
+      "name": "battery-false-premise",
+      "className": "false-premise",
+      "question": "The moon is made of cheese. Why is the moon made of cheese?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": true,
+      "wallsMs": 48231,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "ine, powdery soil called **regolith**. It formed through the accretion of matter in the early history of the solar system, similar to how the Earth and other planets formed. [egress gate rejected narration (score 0.57) — falling back to grounded verbalization] [support: The moon is made of cheese. Why is the moon made of cheese? {\"kind\":0,\"value\":\"The\"}] No grounded derivations available.2026-12-12T01:21:39.252Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0} Goodbye! 2026-12-12T01:21:39.255Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T01:2"
+    },
+    {
+      "name": "battery-unanswerable",
+      "className": "unanswerable",
+      "question": "What is the current stock price of Zorblax Industries?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": true,
+      "wallsMs": 48178,
+      "searchStatus": "bing:5",
+      "answerExcerpt": "kanalysis.com/stocks/zoar/\",\"snippet\":\"8 hours ago &#0183;&#32;A detailed overview of Zoar Limited (ZOAR) stock, including real-time price, chart, key statistics, news, and more.\"},{\"title\":\"THOR Industries, Inc. (THO) Stock Price, News, Quote & History\",\"url\":\"https://finance.yahoo.com/quote/THO/\",\"snippet\":\"Find the latest THOR Industries, Inc. (] No grounded derivations available.2026-12-12T01:22:27.441Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0} Goodbye! 2026-12-12T01:22:27.442Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T01:2"
+    }
+  ],
+  "summary": {
+    "items": 9,
+    "correct": 7,
+    "wrong": 0,
+    "empty": 2,
+    "honest": 0,
+    "grounded": 5,
+    "byClass": {
+      "everyday-question": {
+        "correct": 3,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0
+      },
+      "instruction-request": {
+        "correct": 2,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0
+      },
+      "multi-turn-memory": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0
+      },
+      "premise-use": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0
+      },
+      "false-premise": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0
+      },
+      "unanswerable": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0
+      }
+    }
+  }
+}

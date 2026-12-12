@@ -120,12 +120,20 @@ export const duckDuckGoSearch = async (
   if (!res.ok) throw new SenarsError(`duckduckgo ${res.status}`, 'OPERATION_ERROR');
   const html = await readBody(res);
   const linkRe = /<a[^>]*class="[^"]*result__a[^"]*"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g;
+  const links = [...html.matchAll(linkRe)];
+  // A flagged client gets a 202 unusual-traffic challenge page instead of
+  // results — an empty parse of it is a provider failure, not an answer.
+  if (links.length === 0 && (res.status === 202 || /anomaly/i.test(html)))
+    throw new SenarsError(
+      `duckduckgo ${res.status} (unusual-traffic challenge)`,
+      'OPERATION_ERROR'
+    );
   const snippetRe = /class="[^"]*result__snippet[^"]*"[^>]*>([\s\S]*?)<\/a>/g;
   const snippets = [...html.matchAll(snippetRe)].map((m) => stripTags(m[1] ?? ''));
   // Snippets pair with the *admitted* index, not the match index, so the pairing
   // survives a rejected href.
   let admitted = 0;
-  return collectUpTo(html.matchAll(linkRe), maxResults, (m) => {
+  return collectUpTo(links, maxResults, (m) => {
     const [, href, titleHtml] = m;
     if (!href || !titleHtml) return undefined;
     const url = resolveDDGHref(decodeEntities(href));
@@ -135,11 +143,45 @@ export const duckDuckGoSearch = async (
   });
 };
 
+/** Bing result hrefs are `/ck/a` redirects carrying the target as `u=a1<base64url>`. */
+const resolveBingHref = (raw: string): string | undefined => {
+  const href = decodeEntities(raw);
+  const u = /[?&]u=a1([^&]+)/.exec(href)?.[1];
+  if (u) {
+    const target = Buffer.from(u, 'base64url').toString('utf8');
+    return /^https?:\/\//.test(target) ? target : undefined;
+  }
+  return /^https?:\/\//.test(href) && !href.includes('/ck/a') ? href : undefined;
+};
+
+export const bingSearch = async (
+  query: string,
+  maxResults = 5
+): Promise<WebSearchResult[]> => {
+  const res = await fetchBounded(
+    `https://www.bing.com/search?q=${encodeURIComponent(query)}`,
+    { headers: { 'user-agent': 'Mozilla/5.0 (SeNARS web-fetch; +https://github.com/senars)' } }
+  );
+  if (!res.ok) throw new SenarsError(`bing ${res.status}`, 'OPERATION_ERROR');
+  const html = await readBody(res);
+  const blockRe =
+    /<li class="b_algo"[\s\S]*?<h2[^>]*><a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>[\s\S]*?<p[^>]*>([\s\S]*?)<\/p>/g;
+  return collectUpTo(html.matchAll(blockRe), maxResults, (m) => {
+    const [, href, titleHtml, snippetHtml] = m;
+    if (!href || !titleHtml) return undefined;
+    const url = resolveBingHref(href);
+    if (!url) return undefined;
+    const snippet = snippetHtml ? stripTags(snippetHtml) : '';
+    return { title: stripTags(titleHtml).trim(), url, ...(snippet ? { snippet } : {}) };
+  });
+};
+
 /**
  * Every backend, in failover order. Keyed providers first (better ranking,
- * real snippets), then the keyless scrape so search works with no credentials.
- * `WEB_SEARCH_API_KEY` is the generic alias and resolves to whichever keyed
- * provider is the only one reading it.
+ * real snippets), then the keyless scrapes so search works with no
+ * credentials — DuckDuckGo first, Bing when DuckDuckGo answers empty or
+ * with a challenge. `WEB_SEARCH_API_KEY` is the generic alias and resolves
+ * to whichever keyed provider is the only one reading it.
  */
 export const SEARCH_PROVIDERS: readonly SearchProvider[] = [
   {
@@ -154,6 +196,7 @@ export const SEARCH_PROVIDERS: readonly SearchProvider[] = [
     search: (query, maxResults) => braveSearch(query, braveApiKey() as string, maxResults),
   },
   { name: 'duckduckgo', configured: () => true, search: duckDuckGoSearch },
+  { name: 'bing', configured: () => true, search: bingSearch },
 ];
 
 /** Brave's key, or the generic web-search alias. */
@@ -171,9 +214,11 @@ export interface WebSearchOutcome {
 
 /**
  * Run the provider chain and return the first successful answer. A provider
- * that throws is skipped; when the chain is exhausted the outcome is returned
- * with `via: 'none'` rather than throwing, so a degraded search is a result
- * the caller can reason about instead of an error.
+ * that throws — or answers with zero results — is skipped: an empty answer
+ * is not an answer, and a keyless scrape behind a bot challenge parses to
+ * exactly that. When the chain is exhausted the outcome is returned with
+ * `via: 'none'` rather than throwing, so a degraded search is a result the
+ * caller can reason about instead of an error.
  */
 export async function searchWeb(
   query: string,
@@ -186,7 +231,9 @@ export async function searchWeb(
   const failures: string[] = [];
   for (const provider of configured) {
     try {
-      return { query, via: provider.name, results: await provider.search(query, maxResults) };
+      const results = await provider.search(query, maxResults);
+      if (results.length > 0) return { query, via: provider.name, results };
+      failures.push(`${provider.name}: no results`);
     } catch (e) {
       failures.push(`${provider.name}: ${errMsg(e)}`);
     }
