@@ -62,6 +62,10 @@ const EXCLUDED = [
   'battery-premise-deduction',
   'battery-false-premise',
   'battery-unanswerable',
+  'battery-coding-output',
+  'battery-summarise-passage',
+  'battery-planning-fit',
+  'battery-translate-french',
 ] as const;
 
 /** `requiresModel` programs (per observe/programs.json) gated on the model file. */

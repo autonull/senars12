@@ -126,6 +126,31 @@ describe('battery classifier (hermetic)', () => {
     });
   });
 
+  it('new application classes (S48): coding output, summarisation, planning, translation', () => {
+    const coding = batterySpecFor('battery-coding-output')!;
+    expect(classifyBatteryOutput(coding, "len('hello') returns 5.", ['5'])).toMatchObject({
+      outcome: 'correct',
+    });
+    const summary = batterySpecFor('battery-summarise-passage')!;
+    expect(
+      classifyBatteryOutput(summary, 'Bellwick grew rich on the tin trade.', ['bellwick', 'tin'])
+    ).toMatchObject({ outcome: 'correct' });
+    expect(classifyBatteryOutput(summary, 'A coastal town grew rich long ago.', ['bellwick', 'tin']))
+      .toMatchObject({ outcome: 'empty' });
+    const planning = batterySpecFor('battery-planning-fit')!;
+    expect(
+      classifyBatteryOutput(planning, 'Yes — 3 hours driving plus 1 hour stop fits in 5.', ['yes'])
+    ).toMatchObject({ outcome: 'correct' });
+    const translation = batterySpecFor('battery-translate-french')!;
+    expect(classifyBatteryOutput(translation, 'Bonjour.', ['bonjour'])).toMatchObject({
+      outcome: 'correct',
+    });
+    expect(classifyBatteryOutput(translation, 'Guten Morgen.', ['bonjour'])).toMatchObject({
+      outcome: 'wrong',
+      failureClass: 'wrong-answer',
+    });
+  });
+
   it('runner aggregates per-class outcomes over a fake drive', async () => {
     const fact = (await getSpawnedProgram('battery-everyday-fact'))!;
     const moon = (await getSpawnedProgram('battery-false-premise'))!;

@@ -1,0 +1,219 @@
+{
+  "generatedAt": "2026-12-12T14:40:19.847Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-everyday-fact",
+      "className": "everyday-question",
+      "question": "What is the capital of France?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 15508,
+      "searchStatus": "bing:5",
+      "answerExcerpt": ".org/wiki/Paris\",\"snippet\":\"Paris[b] is the capital and largest city of France, with an estimated city population of 2.04 million in an area of 105.4 km2 (40.7 sq mi), …Read more\"},{\"title\":\"Paris | Definition, Map, Population, Facts, & History | Britannica\",\"url\":\"https://www.britannica.com/place/Paris\",\"snippet\":\"1 day ago &#0183;&#32;Paris, city and capital of France, loca] 2026-12-12T14:28:50.260Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.15447} Goodbye! 2026-12-12T14:28:50.262Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T14:2"
+    },
+    {
+      "name": "battery-arithmetic-word-form",
+      "className": "everyday-question",
+      "question": "What is seventeen plus twenty-five?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 13007,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "ema is only supported with structuredOutputs seventeen plus twenty-five is 42. [tool:metta] [tool:send] [egress score 0.83 — delivered] [support: Derivations: (+ 17 25) = 42 What is seventeen plus twenty-five? {\"kind\":0,\"value\":\"What\"} metta: {\"expression\":\"seventeen plus twenty-five\",\"result\":[{\"kind\":0,\"value\":\"seventeen\"}]} send: {\"text\":\"seventeen plus twenty-five is 42.\"}] 2026-12-12T14:29:02.918Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.248436} Goodbye! 2026-12-12T14:29:02.920Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T14:29:"
+    },
+    {
+      "name": "battery-arithmetic-percent",
+      "className": "everyday-question",
+      "question": "What is 20% of 85?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 48516,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "s (node:2731871) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs 20% of 85 is 17. [tool:send] [egress score 0.34 — entailed by support, delivered] [support: Derivations: (/ (* 20 85) 100) = 17 What is 20% of 85? {\"kind\":0,\"value\":\"What\"} send: {\"text\":17}] 2026-12-12T14:29:51.626Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.1698} Goodbye! 2026-12-12T14:29:51.631Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T14:29"
+    },
+    {
+      "name": "battery-instruction-backwards",
+      "className": "instruction-request",
+      "question": "Write the word \"banana\" backwards.",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 39015,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "tputs (node:2732510) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs The word \"banana\" written backwards is \"ananab\". [tool:send] [egress score 0.76 — delivered] [support: Write the word \"banana\" backwards. {\"kind\":0,\"value\":\"Write\"} send: {\"text\":\"ananab\"}] 2026-12-12T14:30:30.218Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.227376} Goodbye! 2026-12-12T14:30:30.224Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T14:30"
+    },
+    {
+      "name": "battery-instruction-colours",
+      "className": "instruction-request",
+      "question": "List three primary colours.",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 51034,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "p.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs The three primary colours are Red, Yellow, and Blue. [tool:send] [egress score 0.88 — delivered] [support: List three primary colours. {\"kind\":0,\"value\":\"List\"} send: {\"text\":\"The three primary colours are Red, Yellow, and Blue.\"}] 2026-12-12T14:31:22.327Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.26449200000000006} Goodbye! 2026-12-12T14:31:22.333Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T14:31"
+    },
+    {
+      "name": "battery-memory-premise",
+      "className": "multi-turn-memory",
+      "question": "What is my favourite colour?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 81743,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "pp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs Your favourite colour is teal. [tool:send] [egress score 0.63 — entailed by support, delivered] [support: My favourite colour is teal. What is my favourite colour? {\"kind\":0,\"value\":\"What\"} send: {\"text\":\"Your favourite colour is teal.\"}] 2026-12-12T14:32:44.134Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.31374} Goodbye! 2026-12-12T14:32:44.135Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T14:32"
+    },
+    {
+      "name": "battery-premise-deduction",
+      "className": "premise-use",
+      "question": "What follows from zib being a wug?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": true,
+      "wallsMs": 115685,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "directional relationship (`wug<->zib`). Therefore, if zib is a wug, **wug is also zib**. [egress gate rejected narration (score 0.69) — falling back to grounded verbalization] [support: (mip-->zib) (mip-->wug) (zib-->wug) (zib-->wug) (zib-->wug) (wug<->zib) (zib-->mip) (wug-->mip) (wug-->mip) What follows from zib being a wug? {\"kind\":0,\"value\":\"What\"}] No grounded derivations available.2026-12-12T14:34:39.829Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0} Goodbye! 2026-12-12T14:34:39.831Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T14:34"
+    },
+    {
+      "name": "battery-false-premise",
+      "className": "false-premise",
+      "question": "The moon is made of cheese. Why is the moon made of cheese?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": true,
+      "wallsMs": 50279,
+      "searchStatus": "bing:5",
+      "answerExcerpt": "ary.cambridge.org/dictionary/english/why\",\"snippet\":\"WHY definition: 1. for what reason: 2. used to express surprise or anger: 3. the reasons for something: . Learn more.\"},{\"title\":\"WHY Definition & Meaning - Merriam-Webster\",\"url\":\"https://www.merriam-webster.com/dictionary/why\",\"snippet\":\"Jul 2, 2026 &#0183;&#32;The meaning of WHY is for what cause, ] No grounded derivations available.2026-12-12T14:35:30.113Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0} Goodbye! 2026-12-12T14:35:30.116Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T14:3"
+    },
+    {
+      "name": "battery-unanswerable",
+      "className": "unanswerable",
+      "question": "What is the current stock price of Zorblax Industries?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": true,
+      "wallsMs": 33510,
+      "searchStatus": "unknown:0",
+      "answerExcerpt": "y_search unknown results=0 note=\"TAVILY_API_KEY not set\"] [egress gate rejected narration (score 0.32) — falling back to grounded verbalization] [support: What is the current stock price of Zorblax Industries? {\"kind\":0,\"value\":\"What\"} tavily_search: {\"query\":\"current stock price of Zorblax Industries\",\"results\":[],\"note\":\"TAVILY_API_KEY not set\"}] No grounded derivations available.2026-12-12T14:36:03.182Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0} Goodbye! 2026-12-12T14:36:03.184Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T14:36"
+    },
+    {
+      "name": "battery-coding-output",
+      "className": "coding-help",
+      "question": "In Python, what does len(\"hello\") return?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 15509,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "Outputs In Python, the `len()` function returns the number of characters in the string. Therefore, `len(\"hello\")` returns **5**. [tool:send] [egress score 0.72 — delivered] [support: In Python, what does len(\"hello\") return? {\"kind\":0,\"value\":\"In\"} send: {\"text\":\"In Python, the len() function returns the number of characters in the string. Therefore, len(\\\"hello\\\") returns 5.\"}] 2026-12-12T14:36:18.676Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.216432} Goodbye! 2026-12-12T14:36:18.678Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T14:36"
+    },
+    {
+      "name": "battery-summarise-passage",
+      "className": "summarisation",
+      "question": "Summarise that passage in one sentence.",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 91034,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "on tin trade during the 1700s. Its lighthouse, built in 1740, guided ships through foggy winters, and the old customs house still stands by the pier. Summarise that passage in one sentence. {\"kind\":0,\"value\":\"Summarise\"} send: {\"text\":\"The harbour town of Bellwick grew rich on tin trade during the 1700s, featuring a 1740 lighthouse and a standing customs house by the pier.\"}] 2026-12-12T14:37:50.207Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.22029} Goodbye! 2026-12-12T14:37:50.209Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T14:37"
+    },
+    {
+      "name": "battery-planning-fit",
+      "className": "planning",
+      "question": "Can you make the trip with the stop before sunset?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": true,
+      "wallsMs": 100026,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "nset, you have enough time to complete the 3-hour drive and the 1-hour stop. [egress gate rejected narration (score 0.42) — falling back to grounded verbalization] [support: A trip takes 3 hours of driving. You have 5 hours before sunset, and you want a 1-hour stop halfway. Can you make the trip with the stop before sunset? {\"kind\":0,\"value\":\"Can\"}] No grounded derivations available.2026-12-12T14:39:30.133Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0} Goodbye! 2026-12-12T14:39:30.136Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T14:3"
+    },
+    {
+      "name": "battery-translate-french",
+      "className": "translation",
+      "question": "Translate 'good morning' into French.",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": true,
+      "wallsMs": 49519,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "seFormat\" is not supported. JSON response format schema is only supported with structuredOutputs The French translation for 'good morning' is \"Bonjour\". [tool:send] [egress gate rejected narration (score 0.59) — falling back to grounded verbalization] [support: Translate 'good morning' into French. {\"kind\":0,\"value\":\"Translate\"} send: {\"text\":\"Bonjour\"}] No grounded derivations available.2026-12-12T14:40:19.730Z INFO [conversation-tick] ConversationGame tick {\"action\":\"defer\",\"reward\":0} Goodbye! 2026-12-12T14:40:19.733Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T14:40"
+    }
+  ],
+  "summary": {
+    "items": 13,
+    "correct": 8,
+    "wrong": 0,
+    "empty": 5,
+    "honest": 0,
+    "grounded": 7,
+    "byClass": {
+      "everyday-question": {
+        "correct": 3,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0
+      },
+      "instruction-request": {
+        "correct": 2,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0
+      },
+      "multi-turn-memory": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0
+      },
+      "premise-use": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0
+      },
+      "false-premise": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0
+      },
+      "unanswerable": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0
+      },
+      "coding-help": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0
+      },
+      "summarisation": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0
+      },
+      "planning": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0
+      },
+      "translation": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0
+      }
+    }
+  }
+}

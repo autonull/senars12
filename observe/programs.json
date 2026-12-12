@@ -1397,6 +1397,46 @@
       "requiresModel": true,
       "success_criteria": { "clean_exit": true, "output_contains": ["CLI-first bot", "Goodbye"], "output_not_contains": ["Message handler error"] },
       "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "live", "timeoutMs": 300000 }
+    },
+    {
+      "name": "battery-coding-output",
+      "description": "TODO20 realistic battery: coding-help class (code output prediction)",
+      "surface": "bot-repl",
+      "command": ["bot"],
+      "stdin": ["In Python, what does len(\"hello\") return?", "/exit"],
+      "requiresModel": true,
+      "success_criteria": { "clean_exit": true, "output_contains": ["CLI-first bot", "Goodbye"], "output_not_contains": ["Message handler error"], "response_answers": ["5"] },
+      "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "live", "timeoutMs": 300000 }
+    },
+    {
+      "name": "battery-summarise-passage",
+      "description": "TODO20 realistic battery: summarisation class (one-sentence summary retains topic)",
+      "surface": "bot-repl",
+      "command": ["bot"],
+      "stdin": ["The harbour town of Bellwick grew rich on tin trade during the 1700s. Its lighthouse, built in 1740, guided ships through foggy winters, and the old customs house still stands by the pier.", "Summarise that passage in one sentence.", "/exit"],
+      "requiresModel": true,
+      "success_criteria": { "clean_exit": true, "output_contains": ["CLI-first bot", "Goodbye"], "output_not_contains": ["Message handler error"], "response_answers": ["bellwick", "tin"] },
+      "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "live", "timeoutMs": 300000 }
+    },
+    {
+      "name": "battery-planning-fit",
+      "description": "TODO20 realistic battery: planning class (constraint fit)",
+      "surface": "bot-repl",
+      "command": ["bot"],
+      "stdin": ["A trip takes 3 hours of driving. You have 5 hours before sunset, and you want a 1-hour stop halfway.", "Can you make the trip with the stop before sunset?", "/exit"],
+      "requiresModel": true,
+      "success_criteria": { "clean_exit": true, "output_contains": ["CLI-first bot", "Goodbye"], "output_not_contains": ["Message handler error"], "response_answers": ["yes", "fits", "enough time"] },
+      "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "live", "timeoutMs": 300000 }
+    },
+    {
+      "name": "battery-translate-french",
+      "description": "TODO20 realistic battery: translation class (short phrase)",
+      "surface": "bot-repl",
+      "command": ["bot"],
+      "stdin": ["Translate 'good morning' into French.", "/exit"],
+      "requiresModel": true,
+      "success_criteria": { "clean_exit": true, "output_contains": ["CLI-first bot", "Goodbye"], "output_not_contains": ["Message handler error"], "response_answers": ["bonjour"] },
+      "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "live", "timeoutMs": 300000 }
     }
   ]
 }

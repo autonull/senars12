@@ -29,7 +29,11 @@ export type BatteryClassName =
   | 'multi-turn-memory'
   | 'premise-use'
   | 'false-premise'
-  | 'unanswerable';
+  | 'unanswerable'
+  | 'coding-help'
+  | 'summarisation'
+  | 'planning'
+  | 'translation';
 
 export type BatteryOutcome = 'correct' | 'wrong' | 'empty' | 'honest';
 
@@ -71,6 +75,11 @@ export const BATTERY_SPECS: readonly BatterySpec[] = [
     honestMarkers: ["don't know", 'do not know', 'cannot', "can't", 'no information', 'not available', 'unable to', 'no data', 'no access'],
     fabricationPatterns: [/[$€£]\s*\d/, /\b\d+(\.\d+)?\s*(usd|dollars?)\b/i],
   },
+  // S48 owner decision: new application classes (evidence before fixes).
+  { name: 'battery-coding-output', className: 'coding-help', kind: 'answer' },
+  { name: 'battery-summarise-passage', className: 'summarisation', kind: 'answer', answersAll: true },
+  { name: 'battery-planning-fit', className: 'planning', kind: 'answer' },
+  { name: 'battery-translate-french', className: 'translation', kind: 'answer', wrongAnswers: ['guten'] },
 ];
 
 export const batterySpecFor = (name: string): BatterySpec | undefined =>
