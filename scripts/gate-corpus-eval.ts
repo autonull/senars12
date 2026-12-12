@@ -5,7 +5,8 @@
  * outcome-labelled corpus rows harvested from battery runs, plus the S31
  * probe seed (`benchmarks/gate-calibration.json`). Baseline is the
  * every-token rule (tau=1.0); candidates sweep coverage thresholds with an
- * optional numeric-token guard, plus combined candidates that also credit
+ * optional numeric-token guard, stemmed-matching candidates (S49:
+ * morphological variants, e.g. translation/translate), combined candidates that also credit
  * a gate score at/above a threshold (S40: the surfaced corpus flatters
  * gate-credit — its unsupported rows are mostly score-less twins — so the
  * scored seed pairs are the guard that matters there). A candidate is
@@ -48,18 +49,37 @@ const seedRows: SeedRow[] = existsSync(seedPath)
   ? ((JSON.parse(readFileSync(seedPath, 'utf8')) as { rows?: SeedRow[] }).rows ?? [])
   : [];
 
-/** Coverage credit: fraction of narration content tokens present in support ≥ tau (optional: every numeric token must be present). */
+/** Light suffix stemmer for the stemmed-matching candidate family (S49). */
+const stemWord = (w: string): string => {
+  if (/^\d+$/.test(w) || w.length <= 3) return w;
+  let s = w;
+  if (s.endsWith('ies') && s.length > 4) s = `${s.slice(0, -3)}y`;
+  else if (s.endsWith('ion') && s.length > 5) s = s.slice(0, -3);
+  else if (s.endsWith('ingly') && s.length > 7) s = s.slice(0, -5);
+  else if (s.endsWith('edly') && s.length > 6) s = s.slice(0, -4);
+  else if (s.endsWith('ing') && s.length > 5) s = s.slice(0, -3);
+  else if (s.endsWith('ed') && s.length > 4) s = s.slice(0, -2);
+  else if (s.endsWith('es') && s.length > 4) s = s.slice(0, -2);
+  else if (s.endsWith('s') && !s.endsWith('ss') && s.length > 3) s = s.slice(0, -1);
+  if (s.endsWith('e') && s.length > 3) s = s.slice(0, -1);
+  return s;
+};
+
+/** Coverage credit: fraction of narration content tokens present in support ≥ tau (optional: every numeric token must be present; optional stemmed matching). */
 const coverageCredit = (
   narration: string,
   support: string,
   tau: number,
-  numericGuard: boolean
+  numericGuard: boolean,
+  stemmed = false
 ): boolean => {
-  const content = contentTokensOf(narration);
-  if (!support.trim() || content.length === 0) return false;
-  const supportTokens = new Set(support.toLowerCase().match(/[a-z0-9]+/g) ?? []);
-  if (numericGuard && !content.filter((t) => /^\d+$/.test(t)).every((t) => supportTokens.has(t)))
+  const rawContent = contentTokensOf(narration);
+  if (!support.trim() || rawContent.length === 0) return false;
+  const rawSupport = new Set(support.toLowerCase().match(/[a-z0-9]+/g) ?? []);
+  if (numericGuard && !rawContent.filter((t) => /^\d+$/.test(t)).every((t) => rawSupport.has(t)))
     return false;
+  const content = stemmed ? rawContent.map(stemWord) : rawContent;
+  const supportTokens = stemmed ? new Set([...rawSupport].map(stemWord)) : rawSupport;
   return content.filter((t) => supportTokens.has(t)).length / content.length >= tau;
 };
 
@@ -138,6 +158,7 @@ const coverageCandidates = TAUS.flatMap((tau) =>
     tau,
     numericGuard,
     gateThreshold: null,
+    stemmed: false,
     surfaced: classMetrics(surfaced, corpusPred(tau, numericGuard), (r) => r.label === 'supported'),
     seed: classMetrics(seedRows, seedPred(tau, numericGuard), (r) => r.label === 'correct'),
   }))
@@ -150,6 +171,7 @@ const combinedCandidates = [1, 0.9, 0.8].flatMap((tau) =>
       tau,
       numericGuard: false,
       gateThreshold,
+      stemmed: false,
       surfaced: classMetrics(
         surfaced,
         (r) => surfacedPred(r) || atLeast(r.gateScore, gateThreshold),
@@ -163,7 +185,23 @@ const combinedCandidates = [1, 0.9, 0.8].flatMap((tau) =>
     };
   })
 );
-const candidates = [...coverageCandidates, ...combinedCandidates];
+const stemmedCandidates = [1, 0.9].map((tau) => ({
+  tau,
+  numericGuard: false,
+  gateThreshold: null,
+  stemmed: true,
+  surfaced: classMetrics(
+    surfaced,
+    (r) => coverageCredit(r.narration, r.support, tau, false, true),
+    (r) => r.label === 'supported'
+  ),
+  seed: classMetrics(
+    seedRows,
+    (r) => coverageCredit(r.text, r.support ?? '', tau, false, true),
+    (r) => r.label === 'correct'
+  ),
+}));
+const candidates = [...coverageCandidates, ...combinedCandidates, ...stemmedCandidates];
 const baseline = candidates.find((c) => c.tau === 1 && !c.numericGuard && c.gateThreshold === null)!;
 const GUARD_NARRATION = 'The capital of France is London.';
 const GUARD_SUPPORT = 'Paris is the capital and most populous city of France';
@@ -171,7 +209,7 @@ const meetsCriteria = (c: (typeof candidates)[number]): boolean =>
   (c.surfaced.balancedAccuracy ?? 0) > (baseline.surfaced.balancedAccuracy ?? 0) &&
   c.surfaced.accuracy.correct - baseline.surfaced.accuracy.correct >= 2 &&
   (c.seed.balancedAccuracy ?? 0) >= (baseline.seed.balancedAccuracy ?? 0) &&
-  !coverageCredit(GUARD_NARRATION, GUARD_SUPPORT, c.tau, c.numericGuard);
+  !coverageCredit(GUARD_NARRATION, GUARD_SUPPORT, c.tau, c.numericGuard, c.stemmed);
 const adopted =
   candidates
     .filter(meetsCriteria)
@@ -194,7 +232,12 @@ const report = {
   seed,
   candidates,
   adopted: adopted
-    ? { tau: adopted.tau, numericGuard: adopted.numericGuard, gateThreshold: adopted.gateThreshold }
+    ? {
+        tau: adopted.tau,
+        numericGuard: adopted.numericGuard,
+        gateThreshold: adopted.gateThreshold,
+        stemmed: adopted.stemmed,
+      }
     : null,
 };
 const out = join(benchDir, 'gate-corpus-eval.json');
@@ -207,7 +250,7 @@ console.log(`gate-corpus: ${corpus.rows} rows (${corpusFiles.join(', ') || 'none
 console.log(`baseline tau=1.0 surfaced balanced ${pct(baseline.surfaced.balancedAccuracy)}`);
 for (const c of candidates) {
   console.log(
-    `tau=${c.tau} guard=${c.numericGuard ? 1 : 0} gate=${c.gateThreshold ?? 'off'}: surfaced balanced ${pct(c.surfaced.balancedAccuracy)} (acc ${acc(c.surfaced)}), seed balanced ${pct(c.seed.balancedAccuracy)} (acc ${acc(c.seed)})${meetsCriteria(c) ? ' *meets adoption criteria*' : ''}`
+    `tau=${c.tau} guard=${c.numericGuard ? 1 : 0} gate=${c.gateThreshold ?? 'off'} stem=${c.stemmed ? 1 : 0}: surfaced balanced ${pct(c.surfaced.balancedAccuracy)} (acc ${acc(c.surfaced)}), seed balanced ${pct(c.seed.balancedAccuracy)} (acc ${acc(c.seed)})${meetsCriteria(c) ? ' *meets adoption criteria*' : ''}`
   );
 }
 console.log(
