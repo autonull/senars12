@@ -5,10 +5,15 @@
  * outcome-labelled corpus rows harvested from battery runs, plus the S31
  * probe seed (`benchmarks/gate-calibration.json`). Baseline is the
  * every-token rule (tau=1.0); candidates sweep coverage thresholds with an
- * optional numeric-token guard. A candidate is adoptable only if it beats
- * the baseline surfaced balanced accuracy, does not regress seed balanced
- * accuracy, and still rejects the London guard case. Evidence only — this
- * script measures; live adoption is a separate, tested change.
+ * optional numeric-token guard, plus combined candidates that also credit
+ * a gate score at/above a threshold (S40: the surfaced corpus flatters
+ * gate-credit — its unsupported rows are mostly score-less twins — so the
+ * scored seed pairs are the guard that matters there). A candidate is
+ * adoptable only if it beats the baseline surfaced balanced accuracy by
+ * a margin of at least two surfaced rows (S36/S38 one-row margins flipped
+ * on corpus growth), does not regress seed balanced accuracy, and still
+ * rejects the London guard case. Evidence only — this script measures;
+ * live adoption is a separate, tested change.
  *
  *   pnpm gate:corpus:eval
  */
@@ -120,23 +125,57 @@ const seed = {
 };
 
 const TAUS = [1, 0.9, 0.8, 0.7, 0.6, 0.5] as const;
-const candidates = TAUS.flatMap((tau) =>
+const GATE_THRESHOLDS = [0.6, 0.7, 0.8] as const;
+const atLeast = (score: number | null, threshold: number): boolean =>
+  score !== null && score >= threshold;
+const coverageCandidates = TAUS.flatMap((tau) =>
   [false, true].map((numericGuard) => ({
     tau,
     numericGuard,
+    gateThreshold: null,
     surfaced: classMetrics(surfaced, corpusPred(tau, numericGuard), (r) => r.label === 'supported'),
     seed: classMetrics(seedRows, seedPred(tau, numericGuard), (r) => r.label === 'correct'),
   }))
 );
-const baseline = candidates.find((c) => c.tau === 1 && !c.numericGuard)!;
+const combinedCandidates = [1, 0.9, 0.8].flatMap((tau) =>
+  GATE_THRESHOLDS.map((gateThreshold) => {
+    const surfacedPred = corpusPred(tau, false);
+    const seedCoverage = seedPred(tau, false);
+    return {
+      tau,
+      numericGuard: false,
+      gateThreshold,
+      surfaced: classMetrics(
+        surfaced,
+        (r) => surfacedPred(r) || atLeast(r.gateScore, gateThreshold),
+        (r) => r.label === 'supported'
+      ),
+      seed: classMetrics(
+        seedRows,
+        (r) => seedCoverage(r) || atLeast(r.bare, gateThreshold),
+        (r) => r.label === 'correct'
+      ),
+    };
+  })
+);
+const candidates = [...coverageCandidates, ...combinedCandidates];
+const baseline = candidates.find((c) => c.tau === 1 && !c.numericGuard && c.gateThreshold === null)!;
 const GUARD_NARRATION = 'The capital of France is London.';
 const GUARD_SUPPORT = 'Paris is the capital and most populous city of France';
 const meetsCriteria = (c: (typeof candidates)[number]): boolean =>
   (c.surfaced.balancedAccuracy ?? 0) > (baseline.surfaced.balancedAccuracy ?? 0) &&
+  c.surfaced.accuracy.correct - baseline.surfaced.accuracy.correct >= 2 &&
   (c.seed.balancedAccuracy ?? 0) >= (baseline.seed.balancedAccuracy ?? 0) &&
   !coverageCredit(GUARD_NARRATION, GUARD_SUPPORT, c.tau, c.numericGuard);
 const adopted =
-  candidates.find((c) => c.tau === 0.9 && !c.numericGuard && meetsCriteria(c)) ?? null;
+  candidates
+    .filter(meetsCriteria)
+    .sort(
+      (a, b) =>
+        (b.surfaced.balancedAccuracy ?? 0) - (a.surfaced.balancedAccuracy ?? 0) ||
+        b.surfaced.accuracy.correct - a.surfaced.accuracy.correct ||
+        b.tau - a.tau
+    )[0] ?? null;
 
 const report = {
   generatedAt: new Date().toISOString(),
@@ -149,7 +188,9 @@ const report = {
   },
   seed,
   candidates,
-  adopted: adopted ? { tau: adopted.tau, numericGuard: adopted.numericGuard } : null,
+  adopted: adopted
+    ? { tau: adopted.tau, numericGuard: adopted.numericGuard, gateThreshold: adopted.gateThreshold }
+    : null,
 };
 const out = join(benchDir, 'gate-corpus-eval.json');
 writeFileSync(out, `${JSON.stringify(report, null, 2)}\n`);
@@ -161,7 +202,7 @@ console.log(`gate-corpus: ${corpus.rows} rows (${corpusFiles.join(', ') || 'none
 console.log(`baseline tau=1.0 surfaced balanced ${pct(baseline.surfaced.balancedAccuracy)}`);
 for (const c of candidates) {
   console.log(
-    `tau=${c.tau} guard=${c.numericGuard ? 1 : 0}: surfaced balanced ${pct(c.surfaced.balancedAccuracy)} (acc ${acc(c.surfaced)}), seed balanced ${pct(c.seed.balancedAccuracy)} (acc ${acc(c.seed)})${meetsCriteria(c) ? ' *meets adoption criteria*' : ''}`
+    `tau=${c.tau} guard=${c.numericGuard ? 1 : 0} gate=${c.gateThreshold ?? 'off'}: surfaced balanced ${pct(c.surfaced.balancedAccuracy)} (acc ${acc(c.surfaced)}), seed balanced ${pct(c.seed.balancedAccuracy)} (acc ${acc(c.seed)})${meetsCriteria(c) ? ' *meets adoption criteria*' : ''}`
   );
 }
 console.log(
@@ -169,7 +210,7 @@ console.log(
 );
 console.log(
   adopted
-    ? `adopted candidate: tau=${adopted.tau} numericGuard=${adopted.numericGuard}`
+    ? `adopted candidate: tau=${adopted.tau} numericGuard=${adopted.numericGuard} gate=${adopted.gateThreshold ?? 'off'}`
     : 'adopted candidate: none (no candidate meets all criteria)'
 );
 console.log(`gate-corpus-eval: report -> ${out}`);
