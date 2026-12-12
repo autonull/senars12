@@ -121,7 +121,7 @@ if (corpus) {
 if (!demo) {
   for (const [className, row] of Object.entries(report.summary.byClass)) {
     console.log(
-      `${className}: correct=${row.correct} wrong=${row.wrong} empty=${row.empty} honest=${row.honest}`
+      `${className}: correct=${row.correct} wrong=${row.wrong} empty=${row.empty} honest=${row.honest} invalid=${row.invalid}`
     );
   }
   for (const item of report.items) {
@@ -158,9 +158,11 @@ if (!demo) {
         }).join('\n')
     );
     const started = Date.now();
+    // Surface transport failures as text (never swallow to ''): a dead
+    // server must read as a dead server, not as an empty black-box answer.
     const raw = await service
       .generateText(item.question, { temperature: 0, maxOutputTokens: 512 })
-      .catch(() => '');
+      .catch((e: unknown) => (e instanceof Error ? `${e.name}: ${e.message}` : String(e)));
     console.log(
       `Raw LM (black box, ${((Date.now() - started) / 1000).toFixed(1)}s): ${raw.replace(/\s+/g, ' ').slice(0, 400)}`
     );

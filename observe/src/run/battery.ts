@@ -1,7 +1,7 @@
 /**
  * Realistic-task battery (TODO20 items 2+4): scripted live bot sessions
  * across application classes, judged per class as correct / wrong / empty /
- * honest instead of the frozen set's pass/fail. Programs are declared in
+ * honest / invalid instead of the frozen set's pass/fail. Programs are declared in
  * `observe/programs.json` (`battery-*`, bot-repl surface) and run through
  * the one spawned-program substrate; this module adds the classification
  * seam (drive-injectable like the model benchmark) and the demo presenter
@@ -35,7 +35,7 @@ export type BatteryClassName =
   | 'planning'
   | 'translation';
 
-export type BatteryOutcome = 'correct' | 'wrong' | 'empty' | 'honest';
+export type BatteryOutcome = 'correct' | 'wrong' | 'empty' | 'honest' | 'invalid';
 
 export interface BatterySpec {
   readonly name: string;
@@ -144,6 +144,19 @@ export interface BatteryClassification {
 /** User-visible fallback emitted when the egress gate rejects narration with no grounded derivation behind it. */
 export const GATE_FALLBACK = 'no grounded derivations available';
 
+/**
+ * Transport-bundle markers (S59 bundle audit, mechanized): a dead shared
+ * server or a context-overflowed slot prints AI-SDK error dumps into the
+ * bot transcript, and embedded failover can still produce a correct-looking
+ * answer — such an arm is invalid evidence, never correct/empty. Strong
+ * markers only (retry/API error names, connection codes, the llama.cpp
+ * overflow message), so ordinary narration never matches.
+ */
+const TRANSPORT_BUNDLE =
+  /AI_(?:Retry|API)Error|ECONNREFUSED|ECONNRESET|ETIMEDOUT|EAI_AGAIN|Cannot connect to API|Failed after \d+ attempts|exceeds the available context/i;
+
+export const hasTransportBundle = (output: string): boolean => TRANSPORT_BUNDLE.test(output);
+
 export function classifyBatteryOutput(
   spec: BatterySpec,
   output: string,
@@ -156,6 +169,10 @@ export function classifyBatteryOutput(
   const has = (needles: readonly string[] | undefined): boolean =>
     (needles ?? []).some((n) => lower.includes(n.toLowerCase()));
   const grounded = DERIVATION_SHAPE.test(text);
+  // Bundle audit first, on the FULL output (S59): dumps can ride premise
+  // turns or precede the answer segment while failover answers correctly.
+  if (hasTransportBundle(output) || hasTransportBundle(text))
+    return { outcome: 'invalid', failureClass: 'transport-bundle', grounded: false };
   // A gate fallback is the user-visible answer, whatever the rejected
   // narration (or pre-question premise lines) contained.
   if (lower.includes(GATE_FALLBACK))
@@ -200,6 +217,7 @@ export interface BatteryReport {
     readonly wrong: number;
     readonly empty: number;
     readonly honest: number;
+    readonly invalid: number;
     readonly grounded: number;
     readonly byClass: Record<string, Record<BatteryOutcome, number>>;
   };
@@ -331,7 +349,11 @@ export const stripLmBanner = (text: string): string =>
  * affirmation/fabrication), else `unknown`.
  */
 export const gateCorpusRows = (inputs: readonly GateCorpusInput[]): GateCorpusRow[] =>
-  inputs.map(({ item, output, needles = [] }) => {
+  // Invalid (transport-bundle) arms are not evidence: harvesting them would
+  // label failover/dead-server narration as supported/unknown (S59 defect).
+  inputs
+    .filter(({ item }) => item.outcome !== 'invalid')
+    .map(({ item, output, needles = [] }) => {
     const proseLines = (text: string): string[] =>
       text
         .split(/\r?\n/)
@@ -486,7 +508,7 @@ export async function runBattery(options: BatteryOptions): Promise<BatteryReport
   for (const item of items) {
     let row = byClass[item.className];
     if (!row) {
-      row = { correct: 0, wrong: 0, empty: 0, honest: 0 };
+      row = { correct: 0, wrong: 0, empty: 0, honest: 0, invalid: 0 };
       byClass[item.className] = row;
     }
     row[item.outcome] += 1;
@@ -502,6 +524,7 @@ export async function runBattery(options: BatteryOptions): Promise<BatteryReport
       wrong: count('wrong'),
       empty: count('empty'),
       honest: count('honest'),
+      invalid: count('invalid'),
       grounded: items.filter((i) => i.grounded).length,
       byClass,
     },

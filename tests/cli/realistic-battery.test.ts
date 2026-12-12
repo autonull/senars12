@@ -19,6 +19,7 @@ import {
   classifyBatteryOutput,
   fabricatedTwins,
   gateCorpusRows,
+  hasTransportBundle,
   presentTranscript,
   runBattery,
   runSpawnedProgram,
@@ -463,6 +464,42 @@ describe('battery classifier (hermetic)', () => {
     expect(rows[0]).toMatchObject({ label: 'supported', gateNote: 'rejected', gateScore: 0.61 });
     expect(rows[0]!.narration).toContain('returns **5**');
     expect(rows[0]!.narration).not.toMatch(/SmolLM2|ECONNREFUSED|requestBodyValues|vercel|max_tokens/);
+  });
+
+  it('transport bundle in transcript invalidates the arm, even when the segment answers correctly (S59 bundle audit)', () => {
+    const fact = batterySpecFor('battery-everyday-fact')!;
+    const dump =
+      'RetryError [AI_RetryError]: Failed after 3 attempts. Last error: AI_APICallError: Cannot connect to API: connect ECONNREFUSED 127.0.0.1:18080';
+    // Embedded-failover shape (S59): the dump rides in the full output while
+    // the answer segment itself reads correct — the arm is still invalid.
+    expect(
+      classifyBatteryOutput(fact, `${dump}\nParis is the capital. (france --> paris)`, ['paris'], 'Paris is the capital.')
+    ).toMatchObject({ outcome: 'invalid', failureClass: 'transport-bundle', grounded: false });
+    // Context-overflow bundle (S58 1024-token/slot sweep) invalidates too.
+    expect(
+      classifyBatteryOutput(fact, 'AI_APICallError: the request exceeds the available context size, try increasing it\nParis', ['paris'])
+    ).toMatchObject({ outcome: 'invalid', failureClass: 'transport-bundle' });
+    expect(hasTransportBundle(dump)).toBe(true);
+    expect(hasTransportBundle('Paris is the capital.')).toBe(false);
+  });
+
+  it('runner reports invalid arms in summary/byClass; corpus harvest excludes them', async () => {
+    const coding = (await getSpawnedProgram('battery-coding-output'))!;
+    const output = [
+      'In Python, what does len("hello") return?',
+      'In Python, len("hello") returns **5**.',
+      'RetryError [AI_RetryError]: Failed after 3 attempts. Last error: AI_APICallError: Cannot connect to API: connect ECONNREFUSED 127.0.0.1:18080',
+      'No grounded derivations available.',
+    ].join('\n');
+    const report = await runBattery({
+      programs: [coding],
+      modelLabel: 'stub-model',
+      drive: async () => fakeRun(output),
+    });
+    expect(report.items[0]).toMatchObject({ outcome: 'invalid', failureClass: 'transport-bundle' });
+    expect(report.summary).toMatchObject({ items: 1, correct: 0, invalid: 1 });
+    expect(report.summary.byClass['coding-help']).toMatchObject({ invalid: 1 });
+    expect(gateCorpusRows([{ item: report.items[0]!, output, needles: ['5'] }])).toHaveLength(0);
   });
 
   it('segment anchoring ignores the question inside surfaced support lines (S34 harvest regression)', async () => {

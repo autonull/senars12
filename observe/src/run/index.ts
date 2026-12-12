@@ -56,6 +56,7 @@ export {
   segmentOf,
   fabricatedTwins,
   gateCorpusRows,
+  hasTransportBundle,
   presentTranscript,
   runBattery,
   stripLmBanner,

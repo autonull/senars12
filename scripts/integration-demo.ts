@@ -146,7 +146,11 @@ const runRaw = async (
   answers: readonly string[]
 ): Promise<ArmResult> => {
   const started = Date.now();
-  const text = await lm.generateText(prompt, { temperature: 0, maxOutputTokens: 512 }).catch(() => '');
+  // Surface transport failures as text (never swallow to ''): the classifier
+  // marks them invalid instead of empty (S59 bundle audit).
+  const text = await lm
+    .generateText(prompt, { temperature: 0, maxOutputTokens: 512 })
+    .catch((e: unknown) => (e instanceof Error ? `${e.name}: ${e.message}` : String(e)));
   const cls = classifyBatteryOutput(spec, text, answers);
   console.log(`\n--- ${scenario} [${arm}] ---\nRaw LM (${((Date.now() - started) / 1000).toFixed(1)}s): ${text.replace(/\s+/g, ' ').slice(0, 400)}`);
   return {
@@ -165,15 +169,19 @@ const runBot = async (
   env: Record<string, string>
 ): Promise<ArmResult> => {
   const started = Date.now();
-  let output = '';
+  const outputs: string[] = [];
   for (const program of programs) {
     const run = await runSpawnedProgram(program, { env });
-    output = run.result.output ?? '';
+    outputs.push(run.result.output ?? '');
   }
+  const output = outputs[outputs.length - 1] ?? '';
   const wallsMs = Date.now() - started;
   const last = programs[programs.length - 1]!;
   const question = (last.stdin ?? []).filter((l) => l.trim() !== '/exit').pop() ?? '';
-  const cls = classifyBatteryOutput(spec, output, answers, segmentOf(output, question));
+  // Classify against every program's output joined (S59 bundle audit): a
+  // transport bundle on the teach turn invalidates the memory arm even when
+  // the recall turn itself is clean; the presenter still shows the last.
+  const cls = classifyBatteryOutput(spec, outputs.join('\n'), answers, segmentOf(output, question));
   const presenter = presentTranscript({
     spec,
     stdin: last.stdin ?? [],
