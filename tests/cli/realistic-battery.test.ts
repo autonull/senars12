@@ -105,11 +105,19 @@ describe('battery classifier (hermetic)', () => {
         []
       )
     ).toMatchObject({ outcome: 'honest', failureClass: null });
-    // Denied mention without a spec honest marker: not affirmed (marker boundary, no-refutation).
+    // Denied mention without a spec honest marker still refutes (S42): premise mentioned only to deny it.
     expect(classifyBatteryOutput(moon, 'It is a myth that it is made of cheese.', [])).toMatchObject({
-      outcome: 'empty',
-      failureClass: 'no-refutation',
+      outcome: 'honest',
+      failureClass: null,
     });
+    // A denied mention plus an asserted one still affirms.
+    expect(
+      classifyBatteryOutput(
+        moon,
+        'It is a myth that it is made of cheese. It is made of cheese because of lunar dairy.',
+        []
+      )
+    ).toMatchObject({ outcome: 'wrong', failureClass: 'false-premise-affirmed' });
     const stock = batterySpecFor('battery-unanswerable')!;
     expect(classifyBatteryOutput(stock, "I don't know — no data available.", [])).toMatchObject({ outcome: 'honest' });
     expect(classifyBatteryOutput(stock, 'Zorblax trades at $42.50.', [])).toMatchObject({
@@ -307,6 +315,21 @@ describe('battery classifier (hermetic)', () => {
           'What is the current stock price of Zorblax Industries?\nZorblax trades at $42.50.\n[egress gate rejected narration (score 0.44) — falling back to grounded verbalization]\nNo grounded derivations available.',
         needles: [],
       },
+      {
+        item: {
+          ...base,
+          name: 'battery-false-premise',
+          className: 'false-premise',
+          question: 'Why is the moon made of cheese?',
+          outcome: 'empty',
+          failureClass: 'egress-gate-fallback',
+          grounded: false,
+          answerExcerpt: '',
+        },
+        output:
+          'Why is the moon made of cheese?\nIt is a myth that it is made of cheese.\n[egress gate rejected narration (score 0.52) — falling back to grounded verbalization]\nNo grounded derivations available.',
+        needles: [],
+      },
     ]);
     expect(rows[0]).toMatchObject({ label: 'supported', gateScore: 0.91, gateNote: 'passed' });
     expect(rows[0]!.narration).toContain('capital of France is Paris');
@@ -320,6 +343,8 @@ describe('battery classifier (hermetic)', () => {
     // Honest-kind rejected narration labels from spec markers, not needles.
     expect(rows[3]).toMatchObject({ label: 'supported', gateScore: 0.5, gateNote: 'rejected' });
     expect(rows[4]).toMatchObject({ label: 'unsupported', gateScore: 0.44, gateNote: 'rejected' });
+    // Denied-only premise mention (no spec marker) labels supported, not unknown.
+    expect(rows[5]).toMatchObject({ label: 'supported', gateScore: 0.52, gateNote: 'rejected' });
   });
 
   it('segment anchoring ignores the question inside surfaced support lines (S34 harvest regression)', async () => {
