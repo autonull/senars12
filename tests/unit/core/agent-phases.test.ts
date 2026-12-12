@@ -338,6 +338,56 @@ describe('Agent cycle phases (extracted)', () => {
     ]);
   });
 
+  it('support coverage at 90% credits narration despite a rejecting gate (corpus-adopted tau)', async () => {
+    const host = makeHost({
+      cortex: {
+        synthesizeStream: async function* () {
+          yield {
+            kind: 'tool-result',
+            toolName: 'search',
+            toolResult: 'alpha bravo charlie delta echo foxtrot golf hotel india',
+          };
+          yield {
+            kind: 'text-delta',
+            text: 'alpha bravo charlie delta echo foxtrot golf hotel india juliett',
+          };
+        },
+      } as never,
+      groundednessGate: vi.fn(async () => ({ grounded: false, score: 0.4 })) as never,
+    });
+    const streamed: string[] = [];
+    for await (const evt of runCycleStream(host, stimulus)) {
+      if (evt.kind === 'text-delta' && evt.text) streamed.push(evt.text);
+    }
+    const text = streamed.join('');
+    expect(text).toContain('india juliett');
+    expect(text).not.toContain('egress gate rejected narration');
+  });
+
+  it('support coverage at 80% does not credit narration (below adopted tau)', async () => {
+    const host = makeHost({
+      cortex: {
+        synthesizeStream: async function* () {
+          yield {
+            kind: 'tool-result',
+            toolName: 'search',
+            toolResult: 'alpha bravo charlie delta echo foxtrot golf hotel india',
+          };
+          yield {
+            kind: 'text-delta',
+            text: 'alpha bravo charlie delta echo foxtrot golf hotel juliett kilo',
+          };
+        },
+      } as never,
+      groundednessGate: vi.fn(async () => ({ grounded: false, score: 0.4 })) as never,
+    });
+    const streamed: string[] = [];
+    for await (const evt of runCycleStream(host, stimulus)) {
+      if (evt.kind === 'text-delta' && evt.text) streamed.push(evt.text);
+    }
+    expect(streamed.join('')).toContain('egress gate rejected narration');
+  });
+
   it('surfaceEgressVerdict streams the gate score on delivered narration', async () => {
     const host = makeHost({
       cortex: {

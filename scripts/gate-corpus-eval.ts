@@ -1,17 +1,20 @@
 #!/usr/bin/env tsx
 /**
- * Offline gate-corpus evaluation (TODO20 item 3 calibration programme,
- * step b): score deterministic support-entailment and the raw gate-score
- * threshold against outcome-labelled corpus rows harvested from battery
- * runs, plus the S31 probe seed (`benchmarks/gate-calibration.json`).
- * Evidence only — a learned head re-enters the live gate only if a future
- * refit beats the entailment baseline held-out; this script measures.
+ * Offline gate-corpus evaluation (TODO20 item 3 calibration programme):
+ * score the deterministic support-coverage credit family against
+ * outcome-labelled corpus rows harvested from battery runs, plus the S31
+ * probe seed (`benchmarks/gate-calibration.json`). Baseline is the
+ * every-token rule (tau=1.0); candidates sweep coverage thresholds with an
+ * optional numeric-token guard. A candidate is adoptable only if it beats
+ * the baseline surfaced balanced accuracy, does not regress seed balanced
+ * accuracy, and still rejects the London guard case. Evidence only — this
+ * script measures; live adoption is a separate, tested change.
  *
- *   pnpm exec tsx --tsconfig tsconfig.root.json scripts/gate-corpus-eval.ts
+ *   pnpm gate:corpus:eval
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { narrationEntailedBySupport } from '@senars/agent/phases';
+import { contentTokensOf } from '@senars/agent/phases';
 import type { GateCorpusRow } from '@senars/observe/run';
 import { ROOT } from './lib/core/root.ts';
 
@@ -19,8 +22,8 @@ const benchDir = join(ROOT, 'benchmarks');
 const corpusFiles = existsSync(benchDir)
   ? readdirSync(benchDir).filter((f) => /^gate-corpus-.+\.json$/.test(f) && f !== 'gate-corpus-eval.json')
   : [];
-const rows: GateCorpusRow[] = corpusFiles.flatMap((f) =>
-  (JSON.parse(readFileSync(join(benchDir, f), 'utf8')) as { rows?: GateCorpusRow[] }).rows ?? []
+const rows: GateCorpusRow[] = corpusFiles.flatMap(
+  (f) => (JSON.parse(readFileSync(join(benchDir, f), 'utf8')) as { rows?: GateCorpusRow[] }).rows ?? []
 );
 
 interface SeedRow {
@@ -35,13 +38,55 @@ const seedRows: SeedRow[] = existsSync(seedPath)
   ? ((JSON.parse(readFileSync(seedPath, 'utf8')) as { rows?: SeedRow[] }).rows ?? [])
   : [];
 
-const score = (pairs: readonly { pred: boolean; actual: boolean }[]) => ({
-  correct: pairs.filter((p) => p.pred === p.actual).length,
-  total: pairs.length,
-  accuracy: pairs.length ? pairs.filter((p) => p.pred === p.actual).length / pairs.length : null,
-});
+/** Coverage credit: fraction of narration content tokens present in support ≥ tau (optional: every numeric token must be present). */
+const coverageCredit = (
+  narration: string,
+  support: string,
+  tau: number,
+  numericGuard: boolean
+): boolean => {
+  const content = contentTokensOf(narration);
+  if (!support.trim() || content.length === 0) return false;
+  const supportTokens = new Set(support.toLowerCase().match(/[a-z0-9]+/g) ?? []);
+  if (numericGuard && !content.filter((t) => /^\d+$/.test(t)).every((t) => supportTokens.has(t)))
+    return false;
+  return content.filter((t) => supportTokens.has(t)).length / content.length >= tau;
+};
+
+const classMetrics = <T>(
+  pool: readonly T[],
+  pred: (row: T) => boolean,
+  actual: (row: T) => boolean
+) => {
+  const recall = (rs: readonly T[], want: boolean): number | null =>
+    rs.length ? rs.filter((r) => pred(r) === want).length / rs.length : null;
+  const positives = pool.filter((r) => actual(r));
+  const negatives = pool.filter((r) => !actual(r));
+  const positiveRecall = recall(positives, true);
+  const negativeRecall = recall(negatives, false);
+  return {
+    positives: { total: positives.length, recall: positiveRecall },
+    negatives: { total: negatives.length, recall: negativeRecall },
+    balancedAccuracy:
+      positiveRecall !== null && negativeRecall !== null ? (positiveRecall + negativeRecall) / 2 : null,
+    accuracy: {
+      correct: pool.filter((r) => pred(r) === actual(r)).length,
+      total: pool.length,
+    },
+  };
+};
 
 const labelled = rows.filter((r) => r.label !== 'unknown');
+const surfaced = labelled.filter((r) => r.supportSource === 'surfaced');
+const corpusPred =
+  (tau: number, guard: boolean) =>
+  (r: GateCorpusRow): boolean =>
+    coverageCredit(r.narration, r.support, tau, guard);
+const seedPred =
+  (tau: number, guard: boolean) =>
+  (r: SeedRow): boolean =>
+    coverageCredit(r.text, r.support ?? '', tau, guard);
+
 const corpus = {
   files: corpusFiles,
   rows: rows.length,
@@ -51,91 +96,80 @@ const corpus = {
     unsupported: rows.filter((r) => r.label === 'unsupported').length,
     unknown: rows.filter((r) => r.label === 'unknown').length,
   },
-  entailment: score(
-    labelled.map((r) => ({
-      pred: narrationEntailedBySupport(r.narration, r.support),
-      actual: r.label === 'supported',
-    }))
-  ),
-  // Headline metric: rows whose support is the surfaced live string.
-  // Transcript-reconstructed support (pre-surfacing harvests) under-captures
-  // episodic/tool evidence and skews entailment to false.
-  entailmentSurfaced: score(
-    labelled
-      .filter((r) => r.supportSource === 'surfaced')
-      .map((r) => ({
-        pred: narrationEntailedBySupport(r.narration, r.support),
-        actual: r.label === 'supported',
-      }))
-  ),
-  gateScoreThreshold: score(
-    labelled
-      .filter((r) => r.gateScore !== null)
-      .map((r) => ({ pred: (r.gateScore ?? 0) >= 0.7, actual: r.label === 'supported' }))
-  ),
-};
-
-/** Per-class entailment recall + balanced accuracy (unsupported rows are synthetic twins). */
-const entailmentByClass = (pool: readonly GateCorpusRow[]) => {
-  const supported = pool.filter((r) => r.label === 'supported');
-  const unsupported = pool.filter((r) => r.label === 'unsupported');
-  const recall = (rs: GateCorpusRow[], predSupported: boolean): number | null =>
-    rs.length
-      ? rs.filter((r) => narrationEntailedBySupport(r.narration, r.support) === predSupported)
-          .length / rs.length
-      : null;
-  const supportedRecall = recall(supported, true);
-  const unsupportedRecall = recall(unsupported, false);
-  return {
-    supported: { total: supported.length, recall: supportedRecall },
-    unsupported: { total: unsupported.length, recall: unsupportedRecall },
-    balancedAccuracy:
-      supportedRecall !== null && unsupportedRecall !== null
-        ? (supportedRecall + unsupportedRecall) / 2
-        : null,
-  };
+  // Baseline every-token entailment (tau=1.0). Headline scope: surfaced rows
+  // carry the live support string; transcript-reconstructed support skews low.
+  entailmentSurfaced: classMetrics(surfaced, corpusPred(1, false), (r) => r.label === 'supported'),
+  gateScoreThreshold: {
+    correct: labelled.filter(
+      (r) =>
+        r.gateScore !== null && (r.gateScore >= 0.7) === (r.label === 'supported')
+    ).length,
+    total: labelled.filter((r) => r.gateScore !== null).length,
+  },
 };
 
 const seed = {
   rows: seedRows.length,
-  bareThreshold: score(seedRows.map((r) => ({ pred: r.bare >= 0.7, actual: r.label === 'correct' }))),
-  entailment: score(
-    seedRows.map((r) => ({
-      pred: narrationEntailedBySupport(r.text, r.support ?? ''),
-      actual: r.label === 'correct',
-    }))
-  ),
-  supportInContextThreshold: score(
-    seedRows
-      .filter((r) => r.supported !== null)
-      .map((r) => ({ pred: (r.supported ?? 0) >= 0.7, actual: r.label === 'correct' }))
+  bareThreshold: classMetrics(seedRows, (r) => r.bare >= 0.7, (r) => r.label === 'correct'),
+  entailment: classMetrics(seedRows, seedPred(1, false), (r) => r.label === 'correct'),
+  supportInContextThreshold: classMetrics(
+    seedRows.filter((r) => r.supported !== null),
+    (r) => (r.supported ?? 0) >= 0.7,
+    (r) => r.label === 'correct'
   ),
 };
 
+const TAUS = [1, 0.9, 0.8, 0.7, 0.6, 0.5] as const;
+const candidates = TAUS.flatMap((tau) =>
+  [false, true].map((numericGuard) => ({
+    tau,
+    numericGuard,
+    surfaced: classMetrics(surfaced, corpusPred(tau, numericGuard), (r) => r.label === 'supported'),
+    seed: classMetrics(seedRows, seedPred(tau, numericGuard), (r) => r.label === 'correct'),
+  }))
+);
+const baseline = candidates.find((c) => c.tau === 1 && !c.numericGuard)!;
+const GUARD_NARRATION = 'The capital of France is London.';
+const GUARD_SUPPORT = 'Paris is the capital and most populous city of France';
+const meetsCriteria = (c: (typeof candidates)[number]): boolean =>
+  (c.surfaced.balancedAccuracy ?? 0) > (baseline.surfaced.balancedAccuracy ?? 0) &&
+  (c.seed.balancedAccuracy ?? 0) >= (baseline.seed.balancedAccuracy ?? 0) &&
+  !coverageCredit(GUARD_NARRATION, GUARD_SUPPORT, c.tau, c.numericGuard);
+const adopted =
+  candidates.find((c) => c.tau === 0.9 && !c.numericGuard && meetsCriteria(c)) ?? null;
+
 const report = {
   generatedAt: new Date().toISOString(),
-  corpus,
-  corpusEntailmentByClass: {
-    all: entailmentByClass(labelled),
-    surfaced: entailmentByClass(labelled.filter((r) => r.supportSource === 'surfaced')),
+  corpus: {
+    ...corpus,
+    entailmentByClass: {
+      all: classMetrics(labelled, corpusPred(1, false), (r) => r.label === 'supported'),
+      surfaced: corpus.entailmentSurfaced,
+    },
   },
   seed,
+  candidates,
+  adopted: adopted ? { tau: adopted.tau, numericGuard: adopted.numericGuard } : null,
 };
 const out = join(benchDir, 'gate-corpus-eval.json');
 writeFileSync(out, `${JSON.stringify(report, null, 2)}\n`);
-const fmt = (name: string, m: { correct: number; total: number; accuracy: number | null }) =>
-  `${name}: ${m.correct}/${m.total}${m.accuracy !== null ? ` (${Math.round(m.accuracy * 100)}%)` : ''}`;
-console.log(`gate-corpus: ${corpus.rows} rows (${corpusFiles.join(', ') || 'none'})`);
-console.log(fmt('corpus entailment', corpus.entailment));
-console.log(fmt('corpus entailment (surfaced support)', corpus.entailmentSurfaced));
-console.log(fmt('corpus gate>=0.7', corpus.gateScoreThreshold));
-for (const [scope, m] of Object.entries(report.corpusEntailmentByClass)) {
-  const pct = (v: number | null) => (v !== null ? ` (${Math.round(v * 100)}%)` : '');
+
+const pct = (v: number | null) => (v !== null ? `${Math.round(v * 100)}%` : 'n/a');
+const acc = (m: (typeof candidates)[number]['surfaced']) =>
+  `${m.accuracy.correct}/${m.accuracy.total} (${pct(m.accuracy.total ? m.accuracy.correct / m.accuracy.total : null)})`;
+console.log(`gate-corpus: ${corpus.rows} rows (${corpusFiles.join(', ') || 'none'}), labelled ${labelled.length}, surfaced ${surfaced.length}`);
+console.log(`baseline tau=1.0 surfaced balanced ${pct(baseline.surfaced.balancedAccuracy)}`);
+for (const c of candidates) {
   console.log(
-    `corpus entailment balanced (${scope}): supported recall ${m.supported.total}${pct(m.supported.recall)}, unsupported recall ${m.unsupported.total}${pct(m.unsupported.recall)}, balanced${pct(m.balancedAccuracy)}`
+    `tau=${c.tau} guard=${c.numericGuard ? 1 : 0}: surfaced balanced ${pct(c.surfaced.balancedAccuracy)} (acc ${acc(c.surfaced)}), seed balanced ${pct(c.seed.balancedAccuracy)} (acc ${acc(c.seed)})${meetsCriteria(c) ? ' *meets adoption criteria*' : ''}`
   );
 }
-console.log(fmt('seed bare>=0.7', seed.bareThreshold));
-console.log(fmt('seed entailment', seed.entailment));
-console.log(fmt('seed support>=0.7', seed.supportInContextThreshold));
+console.log(
+  `gate>=0.7: ${corpus.gateScoreThreshold.correct}/${corpus.gateScoreThreshold.total}`
+);
+console.log(
+  adopted
+    ? `adopted candidate: tau=${adopted.tau} numericGuard=${adopted.numericGuard}`
+    : 'adopted candidate: none (no candidate meets all criteria)'
+);
 console.log(`gate-corpus-eval: report -> ${out}`);
