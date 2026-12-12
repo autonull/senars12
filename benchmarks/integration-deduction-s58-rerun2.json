@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-12T22:56:04.955Z",
+  "model": "http://127.0.0.1:18080",
+  "nonce": "vuncggvyaz",
+  "codename": "quorvex-vuncggvyaz",
+  "results": [
+    {
+      "scenario": "deduction",
+      "arm": "raw (transcript prompt)",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 2637,
+      "detail": "Based on the rules provided, if **zibvuncggvyaz** is a **wugvuncggvyaz**, then it must also be a **mipvuncggvyaz**. (This is an application of the transitive property: if A is B, and B is C, then A is C.)"
+    },
+    {
+      "scenario": "deduction",
+      "arm": "full stack",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 189282,
+      "detail": "=== integration-deduction [premise-use] ===\nAct 1 (premise): (zibvuncggvyaz --> wugvuncggvyaz).\nAct 2 (premise): (wugvuncggvyaz --> mipvuncggvyaz).\nAct 3 (question): What follows from zibvuncggvyaz being a wugvuncggvyaz?\nReasoning present in transcript (189.3s):\n  >> I have processed the expression \"(zibvuncggvyaz --> wugvuncggvyaz)\". Based on my stored knowledge, this represents a relationship where \"zibvuncggvyaz\" is mapped to \"wugvuncggvyaz\".\n  >> Based on the symbolic reasoning and stored knowledge, the relationship `(wugvuncggvyaz --> mipvuncggvyaz)` is confirmed.\n  >> [egress gate rejected narration (score 0.45) — falling back to grounded verbalization]\n  >> Derivations: (zibvuncggvyaz-->mipvuncggvyaz); (wugvuncggvyaz-->zibvuncggvyaz); (mipvuncggvyaz-->wugvuncggvyaz)\n  >> Derivations: (zibvuncggvyaz-->wugvuncggvyaz); (wugvuncggvyaz-->mipvuncggvyaz); (zibvuncggvyaz-->mipvuncggvyaz); (wugvuncggvyaz-->zibvuncggvyaz); (mipvuncggvyaz-->wugvuncggvyaz)\nOutcome: correct"
+    },
+    {
+      "scenario": "deduction",
+      "arm": "ablate:engine",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 48044,
+      "detail": "=== integration-deduction [premise-use] ===\nAct 1 (premise): (zibvuncggvyaz --> wugvuncggvyaz).\nAct 2 (premise): (wugvuncggvyaz --> mipvuncggvyaz).\nAct 3 (question): What follows from zibvuncggvyaz being a wugvuncggvyaz?\nReasoning present in transcript (48.0s):\n  >> No grounded derivations available.\n  >> No grounded derivations available.\n  >> No grounded derivations available.\n  >> [egress gate rejected narration (score 0.32) — falling back to grounded verbalization]\n  >> No grounded derivations available.\nOutcome: empty — failure class: egress-gate-fallback"
+    }
+  ]
+}

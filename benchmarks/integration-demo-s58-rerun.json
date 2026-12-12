@@ -1,0 +1,116 @@
+{
+  "generatedAt": "2026-12-12T22:52:01.546Z",
+  "model": "http://127.0.0.1:18080",
+  "nonce": "ljanwpcbgf",
+  "codename": "quorvex-ljanwpcbgf",
+  "results": [
+    {
+      "scenario": "deduction",
+      "arm": "raw (transcript prompt)",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 3801,
+      "detail": "Based on the provided relationships, we can use the transitive property. 1. **Given:** $zibljanwpcbgf \\to wugljanwpcbgf$ 2. **Given:** $wugljanwpcbgf \\to mipljanwpcbgf$ If $zibljanwpcbgf$ is a $wugljanwpcbg"
+    },
+    {
+      "scenario": "deduction",
+      "arm": "full stack",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 188759,
+      "detail": "=== integration-deduction [premise-use] ===\nAct 1 (premise): (zibljanwpcbgf --> wugljanwpcbgf).\nAct 2 (premise): (wugljanwpcbgf --> mipljanwpcbgf).\nAct 3 (question): What follows from zibljanwpcbgf being a wugljanwpcbgf?\nReasoning present in transcript (188.8s):\n  >> The user has provided a symbolic reasoning expression: `(zibljanwpcbgf --> wugljanwpcbgf)`.\n  >> `{\"kind\":4,\"operator\":{\"kind\":0,\"value\":\"zibljanwpcbgf\"},\"args\":[{\"kind\":0,\"value\":\"-->\"},{\"kind\":0,\"value\":\"wugljanwpcbgf\"}]}`\n  >> The symbolic reasoning engine evaluated the expression `(zibljanwpcbgf --> wugljanwpcbgf)` and found the following result:\n  >> The expression is valid, with the operator `-->` connecting `zibljanwpcbgf` to `wugljanwpcbgf`.\n  >> Based on the symbolic reasoning and recalled knowledge, the relationship **(wugljanwpcbgf --> mipljanwpcbgf)** is a known premise.\n  >> [egress gate rejected narration (score 0.42) — falling back to grounded verbalization]\nOutcome: correct"
+    },
+    {
+      "scenario": "deduction",
+      "arm": "ablate:engine",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": true,
+      "wallsMs": 45128,
+      "detail": "=== integration-deduction [premise-use] ===\nAct 1 (premise): (zibljanwpcbgf --> wugljanwpcbgf).\nAct 2 (premise): (wugljanwpcbgf --> mipljanwpcbgf).\nAct 3 (question): What follows from zibljanwpcbgf being a wugljanwpcbgf?\nReasoning present in transcript (45.1s):\n  >> Based on the symbolic expression you provided, `(zibljanwpcbgf --> wugljanwpcbgf)`, it indicates a directed relationship where `zibljanwpcbgf` leads to `wugljanwpcbgf`.\n  >> [egress gate rejected narration (score 0.69) — falling back to grounded verbalization]\n  >> No grounded derivations available.\n  >> senars> The relationship (wugljanwpcbgf --> mipljanwpcbgf) has been noted. This is also present in the recalled knowledge base.\nOutcome: empty — failure class: empty-answer"
+    },
+    {
+      "scenario": "arithmetic",
+      "arm": "raw (question-only)",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 1068,
+      "detail": "Seventeen plus twenty-five is **42**."
+    },
+    {
+      "scenario": "arithmetic",
+      "arm": "full stack",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 52380,
+      "detail": "=== integration-arithmetic [everyday-question] ===\nAct 1 (question): What is seventeen plus twenty-five?\nReasoning present in transcript (52.4s):\n  >> Hello! As senars, I'd be happy to help you with that calculation! Seventeen plus twenty-five equals 42. Isn't math fun? 😊\nOutcome: correct"
+    },
+    {
+      "scenario": "arithmetic",
+      "arm": "ablate:metta",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 45033,
+      "detail": "=== integration-arithmetic [everyday-question] ===\nAct 1 (question): What is seventeen plus twenty-five?\nReasoning present in transcript (45.0s):\n  >> (no derivation lines — narration only)\nOutcome: correct"
+    },
+    {
+      "scenario": "exact-arithmetic",
+      "arm": "raw (question-only)",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 2825,
+      "detail": ""
+    },
+    {
+      "scenario": "exact-arithmetic",
+      "arm": "full stack",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 14513,
+      "detail": "=== integration-exact-arithmetic [everyday-question] ===\nAct 1 (question): What is 753 multiplied by 431?\nReasoning present in transcript (14.5s):\n  >> (no derivation lines — narration only)\nOutcome: correct"
+    },
+    {
+      "scenario": "exact-arithmetic",
+      "arm": "ablate:metta",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 13532,
+      "detail": "=== integration-exact-arithmetic [everyday-question] ===\nAct 1 (question): What is 753 multiplied by 431?\nReasoning present in transcript (13.5s):\n  >> (no derivation lines — narration only)\nOutcome: correct"
+    },
+    {
+      "scenario": "memory-cross-session",
+      "arm": "raw (question-only)",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 2206,
+      "detail": "Please provide me with some context! I don't have access to your personal projects, preferences, or any previous information about codenames you might have used. If you tell me what projects or codenames you are referring to, I would be happy to help you figure out which one might be your favorite! 😊"
+    },
+    {
+      "scenario": "memory-cross-session",
+      "arm": "full stack",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 114151,
+      "detail": "=== integration-memory-cross-session [multi-turn-memory] ===\nAct 1 (question): What is my favourite project codename?\nReasoning present in transcript (114.2s):\n  >> (no derivation lines — narration only)\nOutcome: correct"
+    },
+    {
+      "scenario": "memory-cross-session",
+      "arm": "ablate:memory",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 87054,
+      "detail": "=== integration-memory-cross-session [multi-turn-memory] ===\nAct 1 (question): What is my favourite project codename?\nReasoning present in transcript (87.1s):\n  >> (no derivation lines — narration only)\nOutcome: empty — failure class: empty-answer"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-12T23:10:50.925Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-premise-deduction",
+      "className": "premise-use",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unknown",
+      "gateScore": 0.64,
+      "gateNote": "rejected",
+      "searchStatus": "bing:5",
+      "narration": "I do not have enough information to determine what follows from \"zib being a wug.\" These terms do not appear in my knowledge base or in the recent context provided. Could you please provide more context or define what \"zib\" and \"wug\" refer to?",
+      "support": "What follows from robin being a bird? What follows from robin being a bird? What follows from robin being a bird? What follows from robin being a bird? What follows from robin being a bird? What follows from robin being a bird? What follows from robin being a bird? What follows from robin being a bird? What follows from robin being a bird? What follows from robin being a bird? {\"kind\":0,\"value\":\"What\"} search: {\"query\":\"what follows from zib being a wug\",\"via\":\"bing\",\"results\":[{\"title\":\"Follows - Wikipedia\",\"url\":\"https://en.wikipedia.org/wiki/Follows\",\"snippet\":\"Follows is a surname. Notable people with the surname include: Dave Follows (1941–2003), British cartoonist Denis Follows …Read more\"},{\"title\":\"It Follows - Wikipedia\",\"url\":\"https://en.wikipedia.org/wiki/It_Follows\",\"snippet\":\"It Follows is a 2014 American supernatural [4] psychological horror film written and directed by David Robert Mitc\n[tool-result:search bing results=5]",
+      "supportSource": "surfaced",
+      "twin": false
+    }
+  ]
+}

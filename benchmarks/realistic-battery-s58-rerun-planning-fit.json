@@ -1,0 +1,33 @@
+{
+  "generatedAt": "2026-12-12T22:36:20.981Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-planning-fit",
+      "className": "planning",
+      "question": "Can you make the trip with the stop before sunset?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 95326,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "stop), which is less than your 5 hours before sunset, so you will have plenty of time to complete it. {\"kind\":0,\"value\":\"Can\"} send: {\"text\":\"Yes, you can make the trip. The total time for the trip, including the 1-hour stop halfway, is 4 hours (3 hours of driving + 1 hour stop). Since you have 5 hours before sunset, you will have plenty of time to complete the trip.\"}] 2026-12-12T22:36:20.912Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0.8848200000000002} Goodbye! 2026-12-12T22:36:20.914Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T22:36"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "grounded": 0,
+    "byClass": {
+      "planning": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0
+      }
+    }
+  }
+}

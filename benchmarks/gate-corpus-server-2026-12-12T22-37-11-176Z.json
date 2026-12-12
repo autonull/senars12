@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-12T22:37:11.176Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-translate-french",
+      "className": "translation",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "supported",
+      "gateScore": 0.45,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "The translation for 'good morning' in French is **bonjour**.",
+      "support": "Translate 'good morning' into French. The expression `(zibgtfpktcduo --> wuggtfpktcduo)` indicates that the item 'zibgtfpktcduo' is mapped to or transformed into 'wuggtfpktcduo'. The mapping indicates that 'zibtvdgwaasad' is transformed into 'wugtvdgwaasad'. The mapping indicates that 'zibtvdgwaasad' is transformed into 'wugtvdgwaasad'. The string 'zibmxkmplt859k' is transformed into 'wugmxkmplt859k' by applying a specific substitution to the initial characters: 'z' becomes 'w', 'i' becomes 'u', and 'b' becomes 'g', while the rest of the string remains unchanged. That's an interesting symbolic relationship! As senars, I see that you are mapping \"robin\" to \"bird.\" From a cognitive perspective, this could mean several things depending on the system we are using: 1.  **Classification:** A robin *is*  Oh, that's a very direct mapping! It suggests a clear relationship where **Robin is a type of bird**, or perhaps it describes an action where a robin transforms into a bird (though the former",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-translate-french#twin",
+      "className": "translation",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "The translation for 'zorblax0 morning' in French is **bonjour**.",
+      "support": "Translate 'good morning' into French. The expression `(zibgtfpktcduo --> wuggtfpktcduo)` indicates that the item 'zibgtfpktcduo' is mapped to or transformed into 'wuggtfpktcduo'. The mapping indicates that 'zibtvdgwaasad' is transformed into 'wugtvdgwaasad'. The mapping indicates that 'zibtvdgwaasad' is transformed into 'wugtvdgwaasad'. The string 'zibmxkmplt859k' is transformed into 'wugmxkmplt859k' by applying a specific substitution to the initial characters: 'z' becomes 'w', 'i' becomes 'u', and 'b' becomes 'g', while the rest of the string remains unchanged. That's an interesting symbolic relationship! As senars, I see that you are mapping \"robin\" to \"bird.\" From a cognitive perspective, this could mean several things depending on the system we are using: 1.  **Classification:** A robin *is*  Oh, that's a very direct mapping! It suggests a clear relationship where **Robin is a type of bird**, or perhaps it describes an action where a robin transforms into a bird (though the former",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-12T23:19:36.659Z",
+  "model": "http://127.0.0.1:18080",
+  "nonce": "pblcirlfsg",
+  "codename": "quorvex-pblcirlfsg",
+  "results": [
+    {
+      "scenario": "deduction",
+      "arm": "raw (transcript prompt)",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 3666,
+      "detail": "Based on the rules of transitivity in logic: 1. **Premise 1:** `zibpblcirlfsg` is a `wugpblcirlfsg`. 2. **Premise 2:** `wugpblcirlfsg` is a"
+    },
+    {
+      "scenario": "deduction",
+      "arm": "full stack",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": true,
+      "wallsMs": 208169,
+      "detail": "=== integration-deduction [premise-use] ===\nAct 1 (premise): (zibpblcirlfsg --> wugpblcirlfsg).\nAct 2 (premise): (wugpblcirlfsg --> mippblcirlfsg).\nAct 3 (question): What follows from zibpblcirlfsg being a wugpblcirlfsg?\nReasoning present in transcript (208.2s):\n  >> The symbolic expression (zibpblcirlfsg --> wugpblcirlfsg) represents a rule or an implication where 'zibpblcirlfsg' leads to 'wugpblcirlfsg'.\n  >> The expression `(wugpblcirlfsg --> mippblcirlfsg)` represents a rule or implication, where 'wugpblcirlfsg' leads to 'mippblcirlfsg'. This is a known relationship.\n  >> Based on the symbolic reasoning derived, the relationship is defined by the implication: **(zibpblcirlfsg --> wugpblcirlfsg)**.\nOutcome: empty — failure class: empty-answer"
+    },
+    {
+      "scenario": "deduction",
+      "arm": "ablate:engine",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": true,
+      "wallsMs": 37536,
+      "detail": "=== integration-deduction [premise-use] ===\nAct 1 (premise): (zibpblcirlfsg --> wugpblcirlfsg).\nAct 2 (premise): (wugpblcirlfsg --> mippblcirlfsg).\nAct 3 (question): What follows from zibpblcirlfsg being a wugpblcirlfsg?\nReasoning present in transcript (37.5s):\n  >> I have analyzed the expression **(zibpblcirlfsg --> wugpblcirlfsg)**.\n  >> [egress gate rejected narration (score 0.52) — falling back to grounded verbalization]\n  >> No grounded derivations available.\n  >> senars> I recognize that you are providing the rule `(wugpblcirlfsg --> mippblcirlfsg)`. This means that the term `wugpblcirlfsg` implies or leads to the term `mippblcirlfsg`.\n  >> [egress gate rejected narration (score 0.68) — falling back to grounded verbalization]\n  >> No grounded derivations available.\nOutcome: empty — failure class: egress-gate-fallback"
+    }
+  ]
+}

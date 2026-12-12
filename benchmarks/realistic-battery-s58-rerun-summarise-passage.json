@@ -1,0 +1,33 @@
+{
+  "generatedAt": "2026-12-12T22:34:42.205Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-summarise-passage",
+      "className": "summarisation",
+      "question": "Summarise that passage in one sentence.",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": true,
+      "wallsMs": 99940,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "t made of water ice and organic compounds like methane and a I am Senars, a curious AI assistant designed to help you with reasoning and problem-solving tasks. I can process symbolic inputs and derive logical conclusions based on the context provided. The input `robin --> bird` appears to represen I don't have access to external knowledge or specific b] No grounded derivations available.2026-12-12T22:34:42.132Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0} Goodbye! 2026-12-12T22:34:42.134Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T22:3"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "grounded": 1,
+    "byClass": {
+      "summarisation": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-12T22:30:38.440Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-premise-deduction",
+      "className": "premise-use",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "label": "unknown",
+      "gateScore": 0.82,
+      "gateNote": "passed",
+      "searchStatus": "not-invoked",
+      "narration": "l.ts:370:22) data: undefined, ], address: '127.0.0.1', port: 18080 stream: true, data: undefined,",
+      "support": "What follows from robin being a bird? What follows from robin being a bird? What follows from robin being a bird? What follows from robin being a bird? What follows from robin being a bird? What follows from robin being a bird? What follows from robin being a bird? What follows from robin being a bird? What follows from robin being a bird? What follows from robin being a bird? {\"kind\":0,\"value\":\"What\"}\nNo grounded derivations available.",
+      "supportSource": "surfaced",
+      "twin": false
+    }
+  ]
+}

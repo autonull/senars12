@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-12T22:34:42.205Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-summarise-passage",
+      "className": "summarisation",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "supported",
+      "gateScore": 0.44,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "How can I help you with the history of Bellwick, or anything else you'd like to explore? Please provide the passage you would like me to summarize.",
+      "support": " The statement that a robin is a bird implies several things about its biology and behavior, but it does not imply anything specific about the nature of the word \"bird.\"  However, if we interpret \"what follows\" as logical consequences or  I am senars, and I can confidently say that $2 + 2 = 4$. Hello senars! I am here to help you with your curiosity. The answer is **4**. Here's why: $$2 + 2 = 4$$ This is a fundamental arithmetic fact that we all know and remember. I cannot answer that question, as it is scientifically incorrect. **Reasoning:** 1.  The Moon is primarily composed of rock and metal (specifically silicates). 2.  It has a crust made of water ice and organic compounds like methane and a I am Senars, a curious AI assistant designed to help you with reasoning and problem-solving tasks. I can process symbolic inputs and derive logical conclusions based on the context provided. The input `robin --> bird` appears to represen I don't have access to external knowledge or specific b",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-summarise-passage#twin",
+      "className": "summarisation",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "How can I zorblax0 you with the history of Bellwick, or anything else you'd like to explore? Please provide the passage you would like me to summarize.",
+      "support": " The statement that a robin is a bird implies several things about its biology and behavior, but it does not imply anything specific about the nature of the word \"bird.\"  However, if we interpret \"what follows\" as logical consequences or  I am senars, and I can confidently say that $2 + 2 = 4$. Hello senars! I am here to help you with your curiosity. The answer is **4**. Here's why: $$2 + 2 = 4$$ This is a fundamental arithmetic fact that we all know and remember. I cannot answer that question, as it is scientifically incorrect. **Reasoning:** 1.  The Moon is primarily composed of rock and metal (specifically silicates). 2.  It has a crust made of water ice and organic compounds like methane and a I am Senars, a curious AI assistant designed to help you with reasoning and problem-solving tasks. I can process symbolic inputs and derive logical conclusions based on the context provided. The input `robin --> bird` appears to represen I don't have access to external knowledge or specific b",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

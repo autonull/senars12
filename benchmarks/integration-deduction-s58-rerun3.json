@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-12T23:00:38.993Z",
+  "model": "http://127.0.0.1:18080",
+  "nonce": "jgjvqgkadm",
+  "codename": "quorvex-jgjvqgkadm",
+  "results": [
+    {
+      "scenario": "deduction",
+      "arm": "raw (transcript prompt)",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 4464,
+      "detail": ""
+    },
+    {
+      "scenario": "deduction",
+      "arm": "full stack",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 195375,
+      "detail": "=== integration-deduction [premise-use] ===\nAct 1 (premise): (zibjgjvqgkadm --> wugjgjvqgkadm).\nAct 2 (premise): (wugjgjvqgkadm --> mipjgjvqgkadm).\nAct 3 (question): What follows from zibjgjvqgkadm being a wugjgjvqgkadm?\nReasoning present in transcript (195.4s):\n  >> The user has provided a symbolic expression: `(zibjgjvqgkadm --> wugjgjvqgkadm)`.\n  >> - `zibjgjvqkadm --> wugjgjvqgkadm`\n  >> - `{\"kind\":4,\"operator\":{\"kind\":0,\"value\":\"zibjgjvqgkadm\"},\"args\":[{\"kind\":0,\"value\":\"-->\"},{\"kind\":0,\"value\":\"wugjgjvqgkadm\"}]}`\n  >> The knowledge indicates that `zibjgjvqgkadm` is an operator, and the relation is `zibjgjvqgkadm --> wugjgjvqgkadm`.\n  >> I have found the relationship you asked about. Based on the symbolic reasoning and recalled knowledge, the expression `(wugjgjvqgkadm --> mipjgjvqgkadm)` is defined.\n  >> [egress gate rejected narration (score 0.57) — falling back to grounded verbalization]\nOutcome: correct"
+    },
+    {
+      "scenario": "deduction",
+      "arm": "ablate:engine",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 48030,
+      "detail": "=== integration-deduction [premise-use] ===\nAct 1 (premise): (zibjgjvqgkadm --> wugjgjvqgkadm).\nAct 2 (premise): (wugjgjvqgkadm --> mipjgjvqgkadm).\nAct 3 (question): What follows from zibjgjvqgkadm being a wugjgjvqgkadm?\nReasoning present in transcript (48.0s):\n  >> No grounded derivations available.\n  >> [egress gate rejected narration (score 0.61) — falling back to grounded verbalization]\n  >> No grounded derivations available.\n  >> No grounded derivations available.\n  >> [egress gate rejected narration (score 0.54) — falling back to grounded verbalization]\n  >> No grounded derivations available.\nOutcome: empty — failure class: egress-gate-fallback"
+    }
+  ]
+}

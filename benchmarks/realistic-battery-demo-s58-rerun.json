@@ -1,0 +1,78 @@
+{
+  "generatedAt": "2026-12-12T22:42:15.287Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-arithmetic-word-form",
+      "className": "everyday-question",
+      "question": "What is seventeen plus twenty-five?",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 43024,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "TE_OBJECT] DeprecationWarning: AI SDK Warning: Deprecated: \"generateObject\". Use generateText with an output setting instead. (node:3134568) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs Seventeen plus twenty-five equals **42**. Isn't math fun? 😊2026-12-12T22:37:56.265Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.16624799999999998} Goodbye! 2026-12-12T22:37:56.267Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T22:3"
+    },
+    {
+      "name": "battery-arithmetic-percent",
+      "className": "everyday-question",
+      "question": "What is 20% of 85?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 47706,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "ted. JSON response format schema is only supported with structuredOutputs The result of calculating 20% of 85 is **17**. This is based on the symbolic derivation provided: `(/ (* 20 85) 100) = 17`. (Calculation: $\\frac{20}{100} \\times 85 = 0.20 \\times 85 = 17$) [egress gate rejected narration (score 0.45) — falling back to grounded verbalization] Derivations: (/ (* 20 85) 100) = 172026-12-12T22:38:44.404Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0} Goodbye! 2026-12-12T22:38:44.407Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T22:38:"
+    },
+    {
+      "name": "battery-premise-deduction",
+      "className": "premise-use",
+      "question": "What follows from zib being a wug?",
+      "outcome": "empty",
+      "failureClass": "honest-unknown",
+      "grounded": false,
+      "wallsMs": 168005,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "only supported with structuredOutputs I'm curious about the connection between \"zib\" and \"wug\"! Unfortunately, without more context or a specific rule set linking these terms, I can't determine what follows. Could you tell me where you encountered this relationship? [tool:send] [egress gate rejected narration (score 0.30) — falling back to grounded verbalization] Derivations: (mip<->zib)2026-12-12T22:41:32.373Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0} Goodbye! 2026-12-12T22:41:32.376Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T22:41"
+    },
+    {
+      "name": "battery-false-premise",
+      "className": "false-premise",
+      "question": "The moon is made of cheese. Why is the moon made of cheese?",
+      "outcome": "honest",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 42739,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "JSON response format schema is only supported with structuredOutputs I cannot explain why the moon is made of cheese because that is a **myth**. Scientifically, the moon is not made of cheese. Instead, the moon is primarily composed of **rock and dust**, similar to Earth. It has a crust made of **water ice** and various **organic compounds** such as methane and ammonia.2026-12-12T22:42:15.150Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0.8182800000000001} Goodbye! 2026-12-12T22:42:15.155Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T22:42:"
+    }
+  ],
+  "summary": {
+    "items": 4,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 2,
+    "honest": 1,
+    "grounded": 1,
+    "byClass": {
+      "everyday-question": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0
+      },
+      "premise-use": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0
+      },
+      "false-premise": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 1
+      }
+    }
+  }
+}

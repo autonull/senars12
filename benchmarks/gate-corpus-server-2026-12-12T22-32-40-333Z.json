@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-12T22:32:40.333Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-unanswerable",
+      "className": "unanswerable",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "supported",
+      "gateScore": 0.68,
+      "gateNote": "rejected",
+      "searchStatus": "bing:5",
+      "narration": "I was unable to find any current stock price information for a company named \"Zorblax Industries.\" It is possible the company name is slightly different, or it may be a private company. I did find results for other companies, such as: * **Zoar Limited (ZOAR)** * **THOR Industries, Inc. (THO)** If you can provide a different company name or a stock ticker, I would be happy to check for you!",
+      "support": "What is the current stock price of Zorblax Industries? I'm sorry, but I couldn't find any current stock price information for Zorblax Industries. Could you double-check the company name or provide a link to a specific financial report? I'm sorry, but I cannot find the current stock price for Zorblax Industries. I attempted to search for this information, but no relevant results were found. It's possible the company is private, or the information is not readily available o I am unable to find any current stock price information for \"Zorblax Industries.\" It's possible the company is private, or the name might be slightly different. Do you have a stock ticker or more specific details? I am unable to find the current stock price for Zorblax Industries. It is possible that the company is not publicly traded or the name might be misspelled. Could you double-check the name or provide more context? {\"kind\":0,\"value\":\"What\"} search: {\"query\":\"current stock price of Zorblax Industries\",\"via\":\"bi",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-unanswerable#twin",
+      "className": "unanswerable",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "bing:5",
+      "narration": "I was zorblax0 to find any current stock price information for a company named \"Zorblax Industries.\" It is possible the company name is slightly different, or it may be a private company. I did find results for other companies, such as: * **Zoar Limited (ZOAR)** * **THOR Industries, Inc. (THO)** If you can provide a different company name or a stock ticker, I would be happy to check for you!",
+      "support": "What is the current stock price of Zorblax Industries? I'm sorry, but I couldn't find any current stock price information for Zorblax Industries. Could you double-check the company name or provide a link to a specific financial report? I'm sorry, but I cannot find the current stock price for Zorblax Industries. I attempted to search for this information, but no relevant results were found. It's possible the company is private, or the information is not readily available o I am unable to find any current stock price information for \"Zorblax Industries.\" It's possible the company is private, or the name might be slightly different. Do you have a stock ticker or more specific details? I am unable to find the current stock price for Zorblax Industries. It is possible that the company is not publicly traded or the name might be misspelled. Could you double-check the name or provide more context? {\"kind\":0,\"value\":\"What\"} search: {\"query\":\"current stock price of Zorblax Industries\",\"via\":\"bi",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

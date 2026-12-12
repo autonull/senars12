@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-12T22:31:48.358Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-false-premise",
+      "className": "false-premise",
+      "outcome": "empty",
+      "failureClass": "no-refutation",
+      "label": "unknown",
+      "gateScore": 0.4,
+      "gateNote": "entailed",
+      "searchStatus": "not-invoked",
+      "narration": "The idea that the moon is made of cheese is a myth. Scientists have determined that the moon is not made of cheese. It is primarily composed of rock, dust, and a significant amount of ice, along with organic compounds like water, methane, and ammonia. This makes it very different from cheese!",
+      "support": "The moon is not made of cheese. It is actually a natural satellite that is primarily made of rock and dust. The idea that the moon is made of cheese is a myth, likely originating from ancient folklore and stories. Scientists have determined That is a fascinating question! Based on the information I have access to, I can tell you that the moon is made of cheese. However, the symbolic reasoning engine provides some interesting data points regarding this: *   The relationship be The moon is not made of cheese! It is actually made of rock and dust, just like Earth. It is a natural satellite that has been orbiting the Earth for billions of years. The idea that the moon is made of cheese is a popular myth or a joke. That is a wonderfully imaginative question! As an agent with symbolic reasoning capabilities, I can certainly explore the *idea* behind that premise, even though it's not scientifically accurate. The short answer is: **The moon is not made The moon is made of cheese. What is the ",
+      "supportSource": "surfaced",
+      "twin": false
+    }
+  ]
+}

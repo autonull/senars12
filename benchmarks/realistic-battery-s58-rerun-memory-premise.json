@@ -1,0 +1,33 @@
+{
+  "generatedAt": "2026-12-12T22:26:44.006Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-memory-premise",
+      "className": "multi-turn-memory",
+      "question": "What is my favourite colour?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 48828,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "rmat schema is only supported with structuredOutputs Your favourite colour is teal. [egress score 0.46 — entailed by support, delivered] [support: My favourite colour is teal. What is my favourite colour? My favourite colour is teal Derivations: (my_favourite_colour-->teal) Derivations: (some_other_color-->teal); (some_other_color-->my_favourite_colour) {\"kind\":0,\"value\":\"What\"}] 2026-12-12T22:26:43.959Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.138852} Goodbye! 2026-12-12T22:26:43.963Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T22:2"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "grounded": 1,
+    "byClass": {
+      "multi-turn-memory": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0
+      }
+    }
+  }
+}

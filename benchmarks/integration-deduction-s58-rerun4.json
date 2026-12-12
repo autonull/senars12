@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-12T23:14:59.473Z",
+  "model": "http://127.0.0.1:18080",
+  "nonce": "azgddqxkqu",
+  "codename": "quorvex-azgddqxkqu",
+  "results": [
+    {
+      "scenario": "deduction",
+      "arm": "raw (transcript prompt)",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 3360,
+      "detail": ""
+    },
+    {
+      "scenario": "deduction",
+      "arm": "full stack",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 192870,
+      "detail": "=== integration-deduction [premise-use] ===\nAct 1 (premise): (zibazgddqxkqu --> wugazgddqxkqu).\nAct 2 (premise): (wugazgddqxkqu --> mipazgddqxkqu).\nAct 3 (question): What follows from zibazgddqxkqu being a wugazgddqxkqu?\nReasoning present in transcript (192.9s):\n  >> The user has provided a symbolic representation of a relation: `(zibazgddqxkqu --> wugazgddqxkqu)`.\n  >> The recalled knowledge (semantic memory) confirms this relation: `{\"kind\":4,\"operator\":{\"kind\":0,\"value\":\"zibazgddqxkqu\"},\"args\":[{\"kind\":0,\"value\":\"-->\"},{\"kind\":0,\"value\":\"wugazgddqxkqu\"}]}`.\n  >> [egress gate rejected narration (score 0.48) — falling back to grounded verbalization]\n  >> No grounded derivations available.\n  >> `{\"kind\":4,\"operator\":{\"kind\":0,\"value\":\"wugazgddqxkqu\"},\"args\":[{\"kind\":0,\"value\":\"-->\"}, {\"kind\":0,\"value\":\"mipazgddqxkqu\"}]}`\n  >> [narration not entailed by cycle derivations — preferring grounded verbalization (score 0.82)]\nOutcome: correct"
+    },
+    {
+      "scenario": "deduction",
+      "arm": "ablate:engine",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 45081,
+      "detail": "=== integration-deduction [premise-use] ===\nAct 1 (premise): (zibazgddqxkqu --> wugazgddqxkqu).\nAct 2 (premise): (wugazgddqxkqu --> mipazgddqxkqu).\nAct 3 (question): What follows from zibazgddqxkqu being a wugazgddqxkqu?\nReasoning present in transcript (45.1s):\n  >> [egress gate rejected narration (score 0.44) — falling back to grounded verbalization]\n  >> No grounded derivations available.\nOutcome: empty — failure class: egress-gate-fallback"
+    }
+  ]
+}
