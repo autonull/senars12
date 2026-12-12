@@ -470,7 +470,8 @@ describe('battery classifier (hermetic)', () => {
     const lines = presentTranscript({
       spec,
       stdin: ['(zib --> wug).', '(wug --> mip).', 'What follows from zib being a wug?', '/exit'],
-      output: 'boot noise\n(zib --> wug)\n(zib --> mip) derived\nanswer text',
+      output:
+        'boot noise\n(zib --> wug)\n(zib --> mip) derived\nanswer text\n2026-12-12T13:20:47.028Z DEBUG [nar-engine] derivations {"terms":["(zib-->mip)"]}',
       wallsMs: 12_345,
       outcome: 'correct',
       failureClass: null,
@@ -480,6 +481,7 @@ describe('battery classifier (hermetic)', () => {
     expect(lines[1]).toContain('Act 1 (premise)');
     expect(lines[3]).toContain('Act 3 (question)');
     expect(lines.some((l) => l.includes('>> (zib --> mip) derived'))).toBe(true);
+    expect(lines.some((l) => l.includes('nar-engine'))).toBe(false);
     expect(lines.some((l) => l.includes('12.3s'))).toBe(true);
     expect(lines.some((l) => l.includes('Search: duckduckgo:3'))).toBe(true);
     expect(lines[lines.length - 1]).toBe('Outcome: correct');
@@ -487,13 +489,24 @@ describe('battery classifier (hermetic)', () => {
     const none = presentTranscript({
       spec,
       stdin: ['What is 20% of 85?', '/exit'],
+      output: 'seventeenish\nNo grounded derivations available.2026-12-12T13:23:11.134Z INFO [conversation-tick] tick',
+      wallsMs: 100,
+      outcome: 'empty',
+      failureClass: 'empty-answer',
+    });
+    expect(none.some((l) => l.includes('>> No grounded derivations available.'))).toBe(true);
+    expect(none.some((l) => l.includes('conversation-tick'))).toBe(false);
+    expect(none[none.length - 1]).toContain('failure class: empty-answer');
+
+    const bare = presentTranscript({
+      spec,
+      stdin: ['What is 20% of 85?', '/exit'],
       output: 'seventeenish',
       wallsMs: 100,
       outcome: 'empty',
       failureClass: 'empty-answer',
     });
-    expect(none.some((l) => l.includes('no derivation lines'))).toBe(true);
-    expect(none[none.length - 1]).toContain('failure class: empty-answer');
+    expect(bare.some((l) => l.includes('no derivation lines'))).toBe(true);
   });
 });
 

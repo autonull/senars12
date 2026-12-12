@@ -507,7 +507,9 @@ export function presentTranscript(input: {
   });
   const evidence = input.output
     .split(/\r?\n/)
-    .map((l) => l.trim())
+    // Drop timestamped log tails (incl. lines glued onto prose): presenter
+    // evidence is reasoning stages, not logger noise.
+    .map((l) => l.trim().split(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/)[0]!.trim())
     .filter((l) => l && DERIVATION_EVIDENCE.test(l))
     .slice(0, 6);
   out.push(`Reasoning present in transcript (${(input.wallsMs / 1000).toFixed(1)}s):`);

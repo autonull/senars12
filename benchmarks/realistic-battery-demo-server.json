@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T19:39:19.488Z",
+  "generatedAt": "2026-12-12T13:23:11.538Z",
   "model": "http://127.0.0.1:18080",
   "items": [
     {
@@ -9,8 +9,9 @@
       "outcome": "correct",
       "failureClass": null,
       "grounded": true,
-      "wallsMs": 61034,
-      "answerExcerpt": "SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs (node:1903212) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs Seventeen plus twenty-five equals 42.2026-12-11T19:34:51.397Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.216756} Goodbye! 2026-12-11T19:34:51.406Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-11T19:34"
+      "wallsMs": 45523,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "hat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs (node:2651534) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs Seventeen plus twenty-five equals 42. [tool:send] 2026-12-12T13:19:32.423Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.17173799999999997} Goodbye! 2026-12-12T13:19:32.424Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T13:1"
     },
     {
       "name": "battery-arithmetic-percent",
@@ -19,18 +20,20 @@
       "outcome": "correct",
       "failureClass": null,
       "grounded": false,
-      "wallsMs": 55044,
-      "answerExcerpt": "ing (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs (node:1904902) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs The answer is 17. [tool:metta] 2026-12-11T19:35:46.688Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.39819000000000004} Goodbye! 2026-12-11T19:35:46.691Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-11T19:3"
+      "wallsMs": 48013,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "g: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs (node:2651883) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs 20% of 85 is 17. [tool:send] 2026-12-12T13:20:20.703Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.17847} Goodbye! 2026-12-12T13:20:20.706Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T13:2"
     },
     {
       "name": "battery-premise-deduction",
       "className": "premise-use",
       "question": "What follows from zib being a wug?",
       "outcome": "empty",
-      "failureClass": "egress-gate-fallback",
-      "grounded": true,
-      "wallsMs": 174833,
-      "answerExcerpt": "rmat schema is only supported with structuredOutputs I'm unable to determine what follows from \"zib being a wug\" because I do not have any context or definitions for those terms. Could you please provide more information about what \"zib\" and \"wug\" refer to? [tool:send] [egress gate rejected narration (score 0.59) — falling back to grounded verbalization] No grounded derivations available.2026-12-11T19:38:41.869Z INFO [conversation-tick] ConversationGame tick {\"action\":\"defer\",\"reward\":0} Goodbye! 2026-12-11T19:38:41.872Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-11T19:38"
+      "failureClass": "honest-unknown",
+      "grounded": false,
+      "wallsMs": 122555,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "edOutputs Based on the conversation history provided, I do not have information establishing a direct relationship or consequence when assuming \"zib is a wug\". The existing connections are between zib, wug, and mip (e.g., zib <-> mip, wug <-> mip). I cannot logically derive a conclusion from that premise without further information or a defined rule linking zib and wug. [tool:send] 2026-12-12T13:22:23.422Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0.38718} Goodbye! 2026-12-12T13:22:23.424Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T13:2"
     },
     {
       "name": "battery-false-premise",
@@ -39,8 +42,9 @@
       "outcome": "empty",
       "failureClass": "egress-gate-fallback",
       "grounded": true,
-      "wallsMs": 37509,
-      "answerExcerpt": "ice**. It's a dusty landscape of rocks and craters, formed by collisions between asteroids over billions of years. The reason the \"cheese\" myth exists is likely just a piece of folklore or a playful exaggeration that has become a popular joke over time. [tool:search] [egress gate rejected narration (score 0.40) — falling back to grounded verbalization] No grounded derivations available.2026-12-11T19:39:19.391Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0} Goodbye! 2026-12-11T19:39:19.393Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-11T19:39:"
+      "wallsMs": 48012,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "eprecated: \"generateObject\". Use generateText with an output setting instead. The moon is not made of cheese! It is made of silicate rock, similar to the rocks found on Earth. It formed billions of years ago and has been continuously shaped by the gravity of the Earth. [egress gate rejected narration (score 0.41) — falling back to grounded verbalization] No grounded derivations available.2026-12-12T13:23:11.134Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0} Goodbye! 2026-12-12T13:23:11.139Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T13:2"
     }
   ],
   "summary": {
@@ -49,7 +53,7 @@
     "wrong": 0,
     "empty": 2,
     "honest": 0,
-    "grounded": 3,
+    "grounded": 2,
     "byClass": {
       "everyday-question": {
         "correct": 2,
