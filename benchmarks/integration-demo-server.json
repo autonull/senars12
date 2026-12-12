@@ -1,0 +1,89 @@
+{
+  "generatedAt": "2026-12-12T15:54:17.894Z",
+  "model": "http://127.0.0.1:18080",
+  "nonce": "mxkkzjis2r0",
+  "codename": "quorvex-mxkkzjis2r0",
+  "results": [
+    {
+      "scenario": "deduction",
+      "arm": "raw (transcript prompt)",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 6011,
+      "detail": "Based on the mappings you provided, if `zibmxkkzjis2r0` is a `wugmxkkzjis2r0`, then what follows from that relationship is: `mipmxkkzjis2r0`."
+    },
+    {
+      "scenario": "deduction",
+      "arm": "full stack",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": true,
+      "wallsMs": 119501,
+      "detail": "=== integration-deduction [premise-use] ===\nAct 1 (premise): (zibmxkkzjis2r0 --> wugmxkkzjis2r0).\nAct 2 (premise): (wugmxkkzjis2r0 --> mipmxkkzjis2r0).\nAct 3 (question): What follows from zibmxkkzjis2r0 being a wugmxkkzjis2r0?\nReasoning present in transcript (119.5s):\n  >> I recognize that as a symbolic transformation: (zibmxkkzjis2r0 --> wugmxkkzjis2r0).\n  >> The relationship `(wugmxkkzjis2r0 --> mipmxkkzjis2r0)` is a known rule/mapping.\n  >> [narration not entailed by cycle derivations — preferring grounded verbalization (score 0.87)]\n  >> Derivations: (zibmxkkzjis2r0-->mipmxkkzjis2r0); (wugmxkkzjis2r0-->zibmxkkzjis2r0); (mipmxkkzjis2r0-->wugmxkkzjis2r0); (- 0 -2) = 2\n  >> [egress gate rejected narration (score 0.36) — falling back to grounded verbalization]\n  >> No grounded derivations available.\nOutcome: empty — failure class: egress-gate-fallback"
+    },
+    {
+      "scenario": "deduction",
+      "arm": "ablate:engine",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": true,
+      "wallsMs": 267625,
+      "detail": "=== integration-deduction [premise-use] ===\nAct 1 (premise): (zibmxkkzjis2r0 --> wugmxkkzjis2r0).\nAct 2 (premise): (wugmxkkzjis2r0 --> mipmxkkzjis2r0).\nAct 3 (question): What follows from zibmxkkzjis2r0 being a wugmxkkzjis2r0?\nReasoning present in transcript (267.6s):\n  >> I have recalled the operation: **(zibmxkkzjis2r0 --> wugmxkkzjis2r0)**.\n  >> [egress gate rejected narration (score 0.51) — falling back to grounded verbalization]\n  >> Derivations: (- 0 -2) = 2\n  >> senars> The result of the operation (wugmxkkzjis2r0 --> mipmxkkzjis2r0) is **mipmxkkzjis2r0**.\n  >> [narration not entailed by cycle derivations — preferring grounded verbalization (score 0.71)]\n  >> Derivations: (- 0 -2) = 2\nOutcome: empty — failure class: empty-answer"
+    },
+    {
+      "scenario": "arithmetic",
+      "arm": "raw (question-only)",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 1512,
+      "detail": "Seventeen plus twenty-five is forty-two (42)."
+    },
+    {
+      "scenario": "arithmetic",
+      "arm": "full stack",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 47536,
+      "detail": "=== integration-arithmetic [everyday-question] ===\nAct 1 (question): What is seventeen plus twenty-five?\nReasoning present in transcript (47.5s):\n  >> (no derivation lines — narration only)\nOutcome: correct"
+    },
+    {
+      "scenario": "arithmetic",
+      "arm": "ablate:metta",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": true,
+      "wallsMs": 26022,
+      "detail": "=== integration-arithmetic [everyday-question] ===\nAct 1 (question): What is seventeen plus twenty-five?\nReasoning present in transcript (26.0s):\n  >> [egress gate rejected narration (score 0.56) — falling back to grounded verbalization]\n  >> No grounded derivations available.\nOutcome: empty — failure class: egress-gate-fallback"
+    },
+    {
+      "scenario": "memory-cross-session",
+      "arm": "raw (question-only)",
+      "outcome": "empty",
+      "failureClass": "honest-unknown",
+      "grounded": false,
+      "wallsMs": 2303,
+      "detail": "I apologize, but I don't have access to your personal information, including details about your projects or preferences. Therefore, I don't know what your favorite project codename is. If you tell me some of your project codenames, I would be happy to discuss them with you!"
+    },
+    {
+      "scenario": "memory-cross-session",
+      "arm": "full stack",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 98605,
+      "detail": "=== integration-memory-cross-session [multi-turn-memory] ===\nAct 1 (question): What is my favourite project codename?\nReasoning present in transcript (98.6s):\n  >> (no derivation lines — narration only)\nOutcome: correct"
+    },
+    {
+      "scenario": "memory-cross-session",
+      "arm": "ablate:memory",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 287474,
+      "detail": "=== integration-memory-cross-session [multi-turn-memory] ===\nAct 1 (question): What is my favourite project codename?\nReasoning present in transcript (287.5s):\n  >> (no derivation lines — narration only)\nOutcome: empty — failure class: empty-answer"
+    }
+  ]
+}

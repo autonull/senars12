@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 import { z } from 'zod';
 import { SenarsError } from '@senars/errors/senars-error';
 import { BoundedMap } from './bounded-map';
-import { collectUpTo, lastByKey, takeFirst } from './collections';
+import { collectUpTo, lastByKey, takeLast } from './collections';
 import { errMsg } from '@senars/errors/error';
 import { utcDate } from './format';
 import {
@@ -303,41 +303,41 @@ export class Ledger<T extends BaseLedgerEntry, I = T> {
    * synchronously, so disk rows already contain the cached ones.
    */
   async query(filter: LedgerQuery = {}): Promise<T[]> {
-    // Materializing the hot cache costs a full copy and a filter pass, so it is
-    // deferred to the two cases that read it: a bounded query it can answer, and
-    // the fallback when the ledger directory is unreadable. Both stop at the
-    // limit — a bounded query over a full cache walked all ten thousand rows and
-    // allocated every one of them to keep five.
+    // `limit` bounds recency: a bounded query returns the newest `limit`
+    // matches in append order — the hot-cache window, the indexed
+    // episodic path (`takeLast`), and callers such as retrospect all read
+    // it that way, while oldest-first made every bounded read blind to
+    // rows after the first `limit` ever appended. Materializing the
+    // bounded hot cache is deferred to the cases that read it: a bounded
+    // query it can answer, and the unreadable-directory fallback.
     const cap = filter.limit ?? ALL_ROWS;
     let hotMatches: T[] | undefined;
     const cached = (): T[] =>
-      (hotMatches ??= collectUpTo(this.#hotCache.values(), cap, (e) =>
+      (hotMatches ??= collectUpTo(this.#hotCache.values(), ALL_ROWS, (e) =>
         this.#matchesFilter(e, filter) ? e : undefined
       ));
 
     if (filter.limit !== undefined) {
       const cacheMatches = cached();
-      if (cacheMatches.length >= filter.limit) return cacheMatches;
+      if (cacheMatches.length >= filter.limit) return takeLast(cacheMatches, filter.limit);
     }
 
     const diskMatches = await this.#scanDisk(filter);
-    if (diskMatches === null) return takeFirst(cached(), cap);
-    return diskMatches;
+    if (diskMatches === null) return takeLast(cached(), cap);
+    return takeLast(diskMatches, cap);
   }
 
   /**
-   * Append-order scan of the rollover files (oldest first, `limit` takes the
-   * oldest rows). `null` means the ledger directory is unreadable — the caller
-   * falls back to the hot cache.
+   * Append-order scan of the rollover files collecting every match —
+   * `query` slices the newest `limit`, which an oldest-first scan cannot
+   * know until it has seen the last file. `null` means the ledger
+   * directory is unreadable — the caller falls back to the hot cache.
    *
-   * The filter and the cap both reach the file walk, so a bounded query parses
-   * rows until it is full rather than validating every row of every file to keep
-   * the first few. That is why the callback rejects a non-match instead of the
-   * loop below skipping one: a reject is how the walk is told to stop asking.
+   * The callback rejects a non-match instead of the loop below skipping
+   * one: a reject is how the walk is told to stop asking.
    */
   async #scanDisk(filter: LedgerQuery): Promise<T[] | null> {
-    const { limit } = filter;
-    const cap = limit ?? ALL_ROWS;
+    const cap = ALL_ROWS;
     const matches: T[] = [];
     let files: string[];
     try {

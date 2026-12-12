@@ -2,6 +2,9 @@
  * Shared bin lifecycle utilities — agent startup, shutdown, env-based creation.
  */
 
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { cachePath, envStr } from '@senars/config';
 import { EpisodicMemory } from '@senars/memory/episodic';
 import { consolidateEpisodes, type PromotionResult } from '@senars/memory/retrieval-verified';
@@ -21,6 +24,7 @@ import {
 import { JsonlSessionManager } from '@senars/memory/index';
 import { createRuntimeInstance, type RuntimeInstance } from '@senars/facade/runtime-instance';
 import type { AttachedGame } from '@senars/cli/conversation-game';
+import { senarsAblated } from './ablate';
 import { attachConversationGame, installConversationTick } from './conversation-tick';
 import { readEpisodicConfig } from './env-config';
 import { attachMettaEngine, mettaPort } from './metta';
@@ -101,12 +105,22 @@ export async function createAgentFromEnv(
       offlineLadder: appConfig.routing.offlineLadder,
     });
   }
+  const ablate = senarsAblated();
   const episodicCfg = readEpisodicConfig();
+  // Ablated memory writes nowhere and reads an empty fresh ledger — a
+  // disabled memory over the shared path would still scan prior episodes.
   const episodicMemory = new EpisodicMemory({
-    enabled: true,
-    basePath: episodicCfg.memoryPath,
+    enabled: !ablate.has('memory'),
+    basePath: ablate.has('memory')
+      ? mkdtempSync(join(tmpdir(), 'senars-ablated-memory-'))
+      : episodicCfg.memoryPath,
     retentionDays: episodicCfg.retentionDays,
   });
+  if (ablate.size > 0) {
+    createLogger({ scope: 'lifecycle' }).warn(
+      `SENARS_ABLATE active — unwired subsystems: ${[...ablate].join(', ')}`
+    );
+  }
 
   const sessionManager = new JsonlSessionManager({ basePath: cachePath('sessions') });
 
@@ -114,7 +128,7 @@ export async function createAgentFromEnv(
   // for this agent; explicit narConfig options still win over its defaults.
   const instance = options?.instance ?? createRuntimeInstance({ lmService });
 
-  const wired = await NARBuilder.fromProfile('tool-use')
+  const builder = NARBuilder.fromProfile('tool-use')
     .withLM(lmService)
     .withNarConfig({
       providerRegistry: registry,
@@ -125,7 +139,6 @@ export async function createAgentFromEnv(
       ...(appConfig.systemOne ? { systemOne: appConfig.systemOne } : {}),
     })
     .withMemory(episodicMemory)
-    .withMetta(mettaPort())
     .withSessionManager(sessionManager)
     .withProfile({
       name: appConfig.profile.name,
@@ -138,11 +151,12 @@ export async function createAgentFromEnv(
     })
     .withTrajectoryStorePath(appConfig.systemOne?.distillation?.trajectoryPath)
     .withSkills(appConfig.bot.skills)
-    .withEngines({ nar: appConfig.backends.nar.enabled })
-    .withThreadScope(instance.threadScope)
-    .build();
+    .withEngines({ nar: !ablate.has('engine') && appConfig.backends.nar.enabled })
+    .withThreadScope(instance.threadScope);
+  if (!ablate.has('metta')) builder.withMetta(mettaPort());
+  const wired = await builder.build();
   const { nar, agent: coreAgent } = wired;
-  await attachMettaEngine(coreAgent);
+  if (!ablate.has('metta')) await attachMettaEngine(coreAgent);
 
   // Reflex tick at the shared root (TODO19 N13 residual): every entry that
   // chats through this agent steps the conversation game per turn, not only

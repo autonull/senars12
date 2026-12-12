@@ -27,6 +27,19 @@ afterEach(async () => {
   dirs.length = 0;
 });
 
+describe('Ledger bounded query', () => {
+  it('returns the newest matches for a limit, not the oldest (disk path)', async () => {
+    // Hot cache disabled so the disk scan answers: a bounded query must
+    // agree with the hot-cache path (newest 8 of 200, refactor4 pins it) —
+    // oldest-first made episodic search blind beyond the first rows ever.
+    const ledger = createLedger(await tmpBase(), RowSchema, { hotRetentionMs: 0 });
+    for (let i = 0; i < 20; i++) ledger.append({ label: `v${i}` });
+
+    expect((await ledger.query({ limit: 3 })).map((e) => e.label)).toEqual(['v17', 'v18', 'v19']);
+    expect((await ledger.query({})).length).toBe(20);
+  });
+});
+
 describe('Ledger mirror', () => {
   it('reports nothing when no mirror was requested', async () => {
     const ledger = createLedger(await tmpBase(), RowSchema);
