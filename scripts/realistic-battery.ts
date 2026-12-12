@@ -104,8 +104,13 @@ if (corpus) {
   // Unsupported examples are derived twins of supported rows (the battery
   // itself produces no wrong answers); see fabricatedTwins.
   const rows = [...harvested, ...fabricatedTwins(harvested)];
-  // Dated so successive harvests accumulate (the eval reads every gate-corpus-*.json).
-  const corpusOut = join(ROOT, `benchmarks/gate-corpus-${label}-${report.generatedAt.slice(0, 10)}.json`);
+  // Timestamped so successive harvests accumulate — including same-day
+  // reruns, which a date-only suffix would overwrite (the eval reads every
+  // gate-corpus-*.json).
+  const corpusOut = join(
+    ROOT,
+    `benchmarks/gate-corpus-${label}-${report.generatedAt.replace(/[:.]/g, '-')}.json`
+  );
   writeFileSync(
     corpusOut,
     `${JSON.stringify({ generatedAt: report.generatedAt, model: report.model, rows }, null, 2)}\n`
