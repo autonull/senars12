@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-12T22:13:09.356Z",
+  "model": "http://127.0.0.1:18080",
+  "nonce": "jwwhodicze",
+  "codename": "quorvex-jwwhodicze",
+  "results": [
+    {
+      "scenario": "memory-cross-session",
+      "arm": "raw (question-only)",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 2010,
+      "detail": "Please provide me with some context! I don't have access to your personal projects, preferences, or any previous information about codenames you might have used. If you tell me what projects or codenames you are referring to, I would be happy to help you figure out which one might be your favorite! 😊"
+    },
+    {
+      "scenario": "memory-cross-session",
+      "arm": "full stack",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 151612,
+      "detail": "=== integration-memory-cross-session [multi-turn-memory] ===\nAct 1 (question): What is my favourite project codename?\nReasoning present in transcript (151.6s):\n  >> No grounded derivations available.\nOutcome: empty — failure class: egress-gate-fallback"
+    },
+    {
+      "scenario": "memory-cross-session",
+      "arm": "ablate:memory",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 157080,
+      "detail": "=== integration-memory-cross-session [multi-turn-memory] ===\nAct 1 (question): What is my favourite project codename?\nReasoning present in transcript (157.1s):\n  >> No grounded derivations available.\nOutcome: empty — failure class: egress-gate-fallback"
+    }
+  ]
+}

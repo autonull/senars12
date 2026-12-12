@@ -21,6 +21,7 @@ import {
   gateCorpusRows,
   presentTranscript,
   runBattery,
+  runSpawnedProgram,
   type SpawnedRunResult,
 } from '@senars/observe/run';
 import { describe, expect, it } from 'vitest';
@@ -275,6 +276,44 @@ describe('battery classifier (hermetic)', () => {
       });
       expect(out, 'probe run completed before exit').toContain('RUN DONE true');
       expect(killed, 'process exited on its own (no armed timeout timer)').toBe(false);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  }, 90_000);
+
+  it('spawned bot driver ends a needle miss on reply quiet, not the 240s cap (S58 profile)', async () => {
+    // S58 E1: a needle miss (`**42**` breaking `equals 42`) burned the full
+    // 240s needle-cap after the reply had finished — 240s of the 347s live
+    // subset test. The fake bot replies without any declared needle and
+    // then goes quiet; pacing must move on (the bot serializes stdin, so
+    // /exit queues behind the reply) while needle judging stays intact.
+    const dir = await mkdtemp(join(tmpdir(), 'senars-needle-miss-'));
+    const fake = join(dir, 'fake-bot.mjs');
+    try {
+      await writeFile(
+        fake,
+        [
+          `import { createInterface } from 'node:readline';`,
+          `console.log('senars — CLI-first bot. Type .help for commands, or just chat!');`,
+          `console.log('2026-01-01T00:00:00.000Z INFO [bot] Bot ready: 0 auto-connection(s)');`,
+          `const rl = createInterface({ input: process.stdin });`,
+          `let chain = Promise.resolve();`,
+          `rl.on('line', (line) => {`,
+          `  chain = chain.then(async () => {`,
+          `    if (line.trim() === '/exit') { console.log('senars> Goodbye!'); process.exit(0); }`,
+          `    console.log('Adding those numbers gives a satisfying total.');`,
+          `  });`,
+          `});`,
+        ].join('\n')
+      );
+      const program = (await getSpawnedProgram('battery-arithmetic-word-form'))!;
+      const started = Date.now();
+      const run = await runSpawnedProgram(program, { senarsBin: fake });
+      const elapsed = Date.now() - started;
+      expect(run.result.output).toContain('satisfying total');
+      expect(run.result.output).toContain('Goodbye!');
+      expect(run.passed).toBe(false);
+      expect(elapsed, `needle-miss wall ${elapsed}ms must stay far under the 240s cap`).toBeLessThan(60_000);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

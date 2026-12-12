@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-12T22:03:51.936Z",
+  "model": "http://127.0.0.1:18080",
+  "nonce": "gpygoamwbx",
+  "codename": "quorvex-gpygoamwbx",
+  "results": [
+    {
+      "scenario": "deduction",
+      "arm": "raw (transcript prompt)",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 3220,
+      "detail": "Based on the provided rules, the"
+    },
+    {
+      "scenario": "deduction",
+      "arm": "full stack",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 52753,
+      "detail": "=== integration-deduction [premise-use] ===\nAct 1 (premise): (zibgpygoamwbx --> wuggpygoamwbx).\nAct 2 (premise): (wuggpygoamwbx --> mipgpygoamwbx).\nAct 3 (question): What follows from zibgpygoamwbx being a wuggpygoamwbx?\nReasoning present in transcript (52.8s):\n  >> The mapping `zibgpygoamwbx --> wuggpygoamwbx` is recognized. This means that whenever the symbol `zibgpygoamwbx` is encountered, it should be transformed or replaced with `wuggpygoamwbx`.\n  >> Derivations: (zibgpygoamwbx-->mipgpygoamwbx); (wuggpygoamwbx-->zibgpygoamwbx); (mipgpygoamwbx-->wuggpygoamwbx)\n  >> Derivations: (zibgpygoamwbx-->wuggpygoamwbx); (wuggpygoamwbx-->mipgpygoamwbx); (zibgpygoamwbx-->mipgpygoamwbx); (wuggpygoamwbx-->zibgpygoamwbx); (mipgpygoamwbx-->wuggpygoamwbx)\nOutcome: correct"
+    },
+    {
+      "scenario": "deduction",
+      "arm": "ablate:engine",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 48549,
+      "detail": "=== integration-deduction [premise-use] ===\nAct 1 (premise): (zibgpygoamwbx --> wuggpygoamwbx).\nAct 2 (premise): (wuggpygoamwbx --> mipgpygoamwbx).\nAct 3 (question): What follows from zibgpygoamwbx being a wuggpygoamwbx?\nReasoning present in transcript (48.5s):\n  >> No grounded derivations available.\n  >> No grounded derivations available.\n  >> [egress gate rejected narration (score 0.44) — falling back to grounded verbalization]\n  >> No grounded derivations available.\n  >> No grounded derivations available.\nOutcome: empty — failure class: egress-gate-fallback"
+    }
+  ]
+}

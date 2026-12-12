@@ -172,14 +172,14 @@ async function driveBot(
       if (output.length !== lastLen) {
         lastLen = output.length;
         lastGrowth = Date.now();
-      } else if (
-        needles.length === 0 &&
-        output.length > startLen &&
-        Date.now() - lastGrowth > 8_000
-      ) {
-        // No needles declared: reply started and finished (growth, then
-        // quiet). With needles, only a needle-hit or the cap ends the wait —
-        // log/warning growth must not masquerade as a finished reply.
+      } else if (output.length > startLen && Date.now() - lastGrowth > 8_000) {
+        // Reply started and went quiet: finished, needle or not. A needle
+        // miss (e.g. markdown `**42**` breaking the `equals 42` substring)
+        // must not burn the full cap after generation already landed — the
+        // S58 profile measured 240s of a 347s live test as exactly this
+        // idle wait. Proceeding early is safe: the bot serializes stdin
+        // lines (blind-pipe regression), so the next line queues behind
+        // the reply and judging still reads the complete output at exit.
         break;
       }
       if (child.exitCode !== null) break;

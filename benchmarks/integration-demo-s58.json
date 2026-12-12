@@ -1,0 +1,116 @@
+{
+  "generatedAt": "2026-12-12T21:59:07.153Z",
+  "model": "http://127.0.0.1:18080",
+  "nonce": "gtfpktcduo",
+  "codename": "quorvex-gtfpktcduo",
+  "results": [
+    {
+      "scenario": "deduction",
+      "arm": "raw (transcript prompt)",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 3703,
+      "detail": ""
+    },
+    {
+      "scenario": "deduction",
+      "arm": "full stack",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 62442,
+      "detail": "=== integration-deduction [premise-use] ===\nAct 1 (premise): (zibgtfpktcduo --> wuggtfpktcduo).\nAct 2 (premise): (wuggtfpktcduo --> mipgtfpktcduo).\nAct 3 (question): What follows from zibgtfpktcduo being a wuggtfpktcduo?\nReasoning present in transcript (62.4s):\n  >> The expression `(zibgtfpktcduo --> wuggtfpktcduo)` indicates that the item 'zibgtfpktcduo' is mapped to or transformed into 'wuggtfpktcduo'.\n  >> Derivations: (zibgtfpktcduo-->mipgtfpktcduo); (wuggtfpktcduo-->zibgtfpktcduo); (mipgtfpktcduo-->wuggtfpktcduo)\n  >> Derivations: (zibgtfpktcduo-->wuggtfpktcduo); (wuggtfpktcduo-->mipgtfpktcduo); (zibgtfpktcduo-->mipgtfpktcduo); (wuggtfpktcduo-->zibgtfpktcduo); (mipgtfpktcduo-->wuggtfpktcduo)\nOutcome: correct"
+    },
+    {
+      "scenario": "deduction",
+      "arm": "ablate:engine",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 48592,
+      "detail": "=== integration-deduction [premise-use] ===\nAct 1 (premise): (zibgtfpktcduo --> wuggtfpktcduo).\nAct 2 (premise): (wuggtfpktcduo --> mipgtfpktcduo).\nAct 3 (question): What follows from zibgtfpktcduo being a wuggtfpktcduo?\nReasoning present in transcript (48.6s):\n  >> No grounded derivations available.\n  >> No grounded derivations available.\n  >> [egress gate rejected narration (score 0.33) — falling back to grounded verbalization]\n  >> No grounded derivations available.\n  >> No grounded derivations available.\n  >> [egress gate rejected narration (score 0.52) — falling back to grounded verbalization]\nOutcome: empty — failure class: egress-gate-fallback"
+    },
+    {
+      "scenario": "arithmetic",
+      "arm": "raw (question-only)",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 6033,
+      "detail": ""
+    },
+    {
+      "scenario": "arithmetic",
+      "arm": "full stack",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 72626,
+      "detail": "=== integration-arithmetic [everyday-question] ===\nAct 1 (question): What is seventeen plus twenty-five?\nReasoning present in transcript (72.6s):\n  >> Derivations: (+ 17 25) = 42\nOutcome: correct"
+    },
+    {
+      "scenario": "arithmetic",
+      "arm": "ablate:metta",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 81966,
+      "detail": "=== integration-arithmetic [everyday-question] ===\nAct 1 (question): What is seventeen plus twenty-five?\nReasoning present in transcript (82.0s):\n  >> No grounded derivations available.\nOutcome: empty — failure class: egress-gate-fallback"
+    },
+    {
+      "scenario": "exact-arithmetic",
+      "arm": "raw (question-only)",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 6065,
+      "detail": ""
+    },
+    {
+      "scenario": "exact-arithmetic",
+      "arm": "full stack",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 73058,
+      "detail": "=== integration-exact-arithmetic [everyday-question] ===\nAct 1 (question): What is 676 multiplied by 828?\nReasoning present in transcript (73.1s):\n  >> Derivations: (* 676 828) = 559728\nOutcome: correct"
+    },
+    {
+      "scenario": "exact-arithmetic",
+      "arm": "ablate:metta",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 78549,
+      "detail": "=== integration-exact-arithmetic [everyday-question] ===\nAct 1 (question): What is 676 multiplied by 828?\nReasoning present in transcript (78.5s):\n  >> No grounded derivations available.\nOutcome: empty — failure class: egress-gate-fallback"
+    },
+    {
+      "scenario": "memory-cross-session",
+      "arm": "raw (question-only)",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 6012,
+      "detail": ""
+    },
+    {
+      "scenario": "memory-cross-session",
+      "arm": "full stack",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 159694,
+      "detail": "=== integration-memory-cross-session [multi-turn-memory] ===\nAct 1 (question): What is my favourite project codename?\nReasoning present in transcript (159.7s):\n  >> No grounded derivations available.\nOutcome: empty — failure class: egress-gate-fallback"
+    },
+    {
+      "scenario": "memory-cross-session",
+      "arm": "ablate:memory",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 158671,
+      "detail": "=== integration-memory-cross-session [multi-turn-memory] ===\nAct 1 (question): What is my favourite project codename?\nReasoning present in transcript (158.7s):\n  >> No grounded derivations available.\nOutcome: empty — failure class: egress-gate-fallback"
+    }
+  ]
+}

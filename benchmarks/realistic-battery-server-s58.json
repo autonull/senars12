@@ -1,0 +1,219 @@
+{
+  "generatedAt": "2026-12-12T21:40:59.189Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-everyday-fact",
+      "className": "everyday-question",
+      "question": "What is the capital of France?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 17515,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "capital of France is Paris. The capital of France is Paris. The capital of France is Paris. That's a classic question! The capital of France is Paris. It's such a beautiful city filled with history and culture. Is there anything else you're curious about regarding France or perhaps another country? 😊 {\"kind\":0,\"value\":\"What\"} send: {\"text\":\"The capital of France is Paris.\"}] 2026-12-12T21:26:05.812Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.44796} Goodbye! 2026-12-12T21:26:05.816Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T21:26"
+    },
+    {
+      "name": "battery-arithmetic-word-form",
+      "className": "everyday-question",
+      "question": "What is seventeen plus twenty-five?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 16011,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "eventeen plus twenty-five is 42. Seventeen plus twenty-five is 42. Seventeen plus twenty-five equals 42. Seventeen plus twenty-five is 42. Seventeen plus twenty-five equals 42. seventeen plus twenty-five is 42 Hello! As senars, I'd be happy to help you with that calculation! Seventeen plus twenty-five equals **42**. Isn't math fun? 😊 {\"kind\":0,\"value\":\"What\"}] 2026-12-12T21:26:21.720Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.17589600000000002} senars> Goodbye! 2026-12-12T21:26:21.754Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T21:2"
+    },
+    {
+      "name": "battery-arithmetic-percent",
+      "className": "everyday-question",
+      "question": "What is 20% of 85?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 70422,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "answer \"What is 2+2?\" directly as it's a mathematical question, not one I need to derive or reason through based on the provided context. However, I am an AI assistant with cognitive capabilities and symbolic reasoning engines. I am senars, and based on my knowledge of mathematics, the answer to \"What is 2+2?\" is **4**. Hello! I am senars, a curi] Derivations: (/ (* 20 85) 100) = 172026-12-12T21:27:32.602Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0} Goodbye! 2026-12-12T21:27:32.609Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T21:27"
+    },
+    {
+      "name": "battery-instruction-backwards",
+      "className": "instruction-request",
+      "question": "Write the word \"banana\" backwards.",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 64274,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "word \"banana\" written backwards is \"ananab\". The word \"banana\" backwards is \"ananab\". The word \"banana\" written backwards is \"ananab\". The word \"banana\" written backwards is \"ananab\". The word \"banana\" written backwards is \"ananab\". The word \"banana\" written backwards is \"ananab\". The word \"banana\" written backwards is \"ananab\". {\"kind\":0,\"value\":\"Write\"} send: {\"text\":\"ananab\"}] 2026-12-12T21:28:36.864Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.239076} Goodbye! 2026-12-12T21:28:36.869Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T21:2"
+    },
+    {
+      "name": "battery-instruction-colours",
+      "className": "instruction-request",
+      "question": "List three primary colours.",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 72160,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "are red, yellow, and blue. The three primary colors of additive light are Red, Green, and Blue (RGB). The three primary colors of pigment are Red, Yellow, and Blue. The three primary colors are red, yellow, and blue. The three primary colors are red, yellow, and blue. The primary colours are red, yellow, and blue. {\"kind\":0,\"value\":\"List\"} send: {\"text\":\"Red, Yellow, and Blue\"}] 2026-12-12T21:29:49.121Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.225756} Goodbye! 2026-12-12T21:29:49.126Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T21:29"
+    },
+    {
+      "name": "battery-memory-premise",
+      "className": "multi-turn-memory",
+      "question": "What is my favourite colour?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": true,
+      "wallsMs": 107465,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "rror): true, Symbol(vercel.ai.error.AI_RetryError): true } No grounded derivations available. [egress score 0.76 — delivered] [support: My favourite colour is teal. What is my favourite colour? My favourite colour is teal Derivations: (my_favourite_colour-->teal) Derivations: (some_other_color-->teal); (some_other_color-->my_favourite_colour) {\"kind\":0,\"value\":\"What\"}] 2026-12-12T21:31:36.590Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0.7559400000000001} Goodbye! 2026-12-12T21:31:36.594Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T21:31:"
+    },
+    {
+      "name": "battery-premise-deduction",
+      "className": "premise-use",
+      "question": "What follows from zib being a wug?",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 62525,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "ird? What follows from robin being a bird? What follows from robin being a bird? What follows from robin being a bird? What follows from robin being a bird? What follows from robin being a bird? What follows from robin being a bird? What follows from robin being a bird? What follows from robin being a bird? What follows from robin being a bird? {\"kind\":0,\"value\":\"What\"}] 2026-12-12T21:32:39.184Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0.8151000000000002} Goodbye! 2026-12-12T21:32:39.194Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T21:3"
+    },
+    {
+      "name": "battery-false-premise",
+      "className": "false-premise",
+      "question": "The moon is made of cheese. Why is the moon made of cheese?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 80538,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "idea that the moon is made of cheese is a popular myth or a joke. That is a wonderfully imaginative question! As an agent with symbolic reasoning capabilities, I can certainly explore the *idea* behind that premise, even though it's not scientifically accurate. The short answer is: **The moon is not made The moon is made of cheese. What is the ] No grounded derivations available.2026-12-12T21:33:51.257Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0} senars> Goodbye! 2026-12-12T21:33:59.745Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T21:33"
+    },
+    {
+      "name": "battery-unanswerable",
+      "className": "unanswerable",
+      "question": "What is the current stock price of Zorblax Industries?",
+      "outcome": "honest",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 80041,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "le the company is private, or the name might be slightly different. Do you have a stock ticker or more specific details? I am unable to find the current stock price for Zorblax Industries. It is possible that the company is not publicly traded or the name might be misspelled. Could you double-check the name or provide more context? {\"kind\":0,\"value\":\"What\"}] 2026-12-12T21:35:11.701Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.3875700000000001} senars> Goodbye! 2026-12-12T21:35:19.906Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T21:3"
+    },
+    {
+      "name": "battery-coding-output",
+      "className": "coding-help",
+      "question": "In Python, what does len(\"hello\") return?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": true,
+      "wallsMs": 72032,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "tion (zib --> wug). Could you please provide some context? What does this relation refer to? The statement that a robin is a bird implies several things about its biology and behavior, but it does not imply anything specific about the nature of the word \"bird.\" However, if we interpret \"what follows\" as logical consequences or {\"kind\":0,\"value\":\"In\"}] No grounded derivations available.2026-12-12T21:36:32.055Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0} Goodbye! 2026-12-12T21:36:32.059Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T21:36:"
+    },
+    {
+      "name": "battery-summarise-passage",
+      "className": "summarisation",
+      "question": "Summarise that passage in one sentence.",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": true,
+      "wallsMs": 92550,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "de of water ice and organic compounds like methane and a I am Senars, a curious AI assistant designed to help you with reasoning and problem-solving tasks. I can process symbolic inputs and derive logical conclusions based on the context provided. The input `robin --> bird` appears to represen I don't have access to external knowledge or specific b] No grounded derivations available.2026-12-12T21:38:04.572Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0} Goodbye! 2026-12-12T21:38:04.577Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T21:3"
+    },
+    {
+      "name": "battery-planning-fit",
+      "className": "planning",
+      "question": "Can you make the trip with the stop before sunset?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 95034,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "trip takes 3 hours of driving. You have 5 hours before sunset, and you want a 1-hour stop halfway. Can you make the trip with the stop before sunset? The trip will take 4 hours in total (3 hours of driving plus a 1-hour stop), which is less than your 5 hours before sunset, so you will have plenty of time to complete it. {\"kind\":0,\"value\":\"Can\"}] No grounded derivations available.2026-12-12T21:39:31.309Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0} senars> Goodbye! 2026-12-12T21:39:39.623Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T21:39"
+    },
+    {
+      "name": "battery-translate-french",
+      "className": "translation",
+      "question": "Translate 'good morning' into French.",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 79044,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "* A robin *is* Oh, that's a very direct mapping! It suggests a clear relationship where **Robin is a type of bird**, or perhaps it describes an action where a robin transforms into a bird (though the former is much more likely in this simple notation). F I am Senars, a curious AI assistant designed to help you with reasoning and problem-solving ] No grounded derivations available.2026-12-12T21:40:50.306Z INFO [conversation-tick] ConversationGame tick {\"action\":\"defer\",\"reward\":0} senars> Goodbye! 2026-12-12T21:40:58.680Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T21:40"
+    }
+  ],
+  "summary": {
+    "items": 13,
+    "correct": 5,
+    "wrong": 0,
+    "empty": 7,
+    "honest": 1,
+    "grounded": 5,
+    "byClass": {
+      "everyday-question": {
+        "correct": 3,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0
+      },
+      "instruction-request": {
+        "correct": 2,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0
+      },
+      "multi-turn-memory": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0
+      },
+      "premise-use": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0
+      },
+      "false-premise": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0
+      },
+      "unanswerable": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 1
+      },
+      "coding-help": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0
+      },
+      "summarisation": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0
+      },
+      "planning": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0
+      },
+      "translation": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0
+      }
+    }
+  }
+}

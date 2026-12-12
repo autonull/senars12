@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-12T22:01:51.878Z",
+  "model": "http://127.0.0.1:18080",
+  "nonce": "vojmpngbos",
+  "codename": "quorvex-vojmpngbos",
+  "results": [
+    {
+      "scenario": "deduction",
+      "arm": "raw (transcript prompt)",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 4181,
+      "detail": ""
+    },
+    {
+      "scenario": "deduction",
+      "arm": "full stack",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 78017,
+      "detail": "=== integration-deduction [premise-use] ===\nAct 1 (premise): (zibvojmpngbos --> wugvojmpngbos).\nAct 2 (premise): (wugvojmpngbos --> mipvojmpngbos).\nAct 3 (question): What follows from zibvojmpngbos being a wugvojmpngbos?\nReasoning present in transcript (78.0s):\n  >> The symbolic expression `(zibvojmpngbos --> wugvojmpngbos)` represents a relationship where `zibvojmpngbos` is mapped to `wugvojmpngbos`. This has been confirmed within the system's knowledge base.\n  >> , the relationship **(wugvojmpngbos --> mipvojmpngbos)** exists in the system's knowledge base.\n  >> [narration not entailed by cycle derivations — preferring grounded verbalization (score 0.90)]\n  >> Derivations: (zibvojmpngbos-->mipvojmpngbos); (wugvojmpngbos-->zibvojmpngbos); (mipvojmpngbos-->wugvojmpngbos)\n  >> Derivations: (zibvojmpngbos-->wugvojmpngbos); (wugvojmpngbos-->mipvojmpngbos); (zibvojmpngbos-->mipvojmpngbos); (wugvojmpngbos-->zibvojmpngbos); (mipvojmpngbos-->wugvojmpngbos)\nOutcome: correct"
+    },
+    {
+      "scenario": "deduction",
+      "arm": "ablate:engine",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 49555,
+      "detail": "=== integration-deduction [premise-use] ===\nAct 1 (premise): (zibvojmpngbos --> wugvojmpngbos).\nAct 2 (premise): (wugvojmpngbos --> mipvojmpngbos).\nAct 3 (question): What follows from zibvojmpngbos being a wugvojmpngbos?\nReasoning present in transcript (49.6s):\n  >> No grounded derivations available.\n  >> No grounded derivations available.\n  >> [egress gate rejected narration (score 0.50) — falling back to grounded verbalization]\n  >> No grounded derivations available.\n  >> No grounded derivations available.\n  >> [egress gate rejected narration (score 0.52) — falling back to grounded verbalization]\nOutcome: empty — failure class: egress-gate-fallback"
+    }
+  ]
+}
