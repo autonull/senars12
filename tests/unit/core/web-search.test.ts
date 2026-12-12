@@ -95,6 +95,65 @@ describe('search provider registry', () => {
     expect(out.note).toContain('a: no results');
   });
 
+  it('passes the remaining chain budget to providers, capped at the fetch timeout', async () => {
+    const seen: number[] = [];
+    const out = await searchWeb(
+      'q',
+      5,
+      [
+        provider('a', async (_q, _m, timeoutMs?: number) => {
+          seen.push(timeoutMs ?? -1);
+          return results(1);
+        }),
+      ],
+      60_000
+    );
+    expect(out.via).toBe('a');
+    expect(seen).toEqual([15_000]);
+  });
+
+  it('the default chain budget bounds a single provider call', async () => {
+    const seen: number[] = [];
+    await searchWeb('q', 5, [
+      provider('a', async (_q, _m, timeoutMs?: number) => {
+        seen.push(timeoutMs ?? -1);
+        return results(1);
+      }),
+    ]);
+    expect(seen[0]).toBeGreaterThan(0);
+    expect(seen[0]).toBeLessThanOrEqual(10_000);
+  });
+
+  it('stops the chain when the total budget is exhausted', async () => {
+    const seen: string[] = [];
+    let t = 1_000_000;
+    const now = vi.spyOn(Date, 'now').mockImplementation(() => t);
+    let out: Awaited<ReturnType<typeof searchWeb>>;
+    try {
+      out = await searchWeb(
+        'q',
+        5,
+        [
+          provider('a', async () => {
+            seen.push('a');
+            t += 60_000;
+            return [];
+          }),
+          provider('b', async () => {
+            seen.push('b');
+            return results(1);
+          }),
+        ],
+        10_000
+      );
+    } finally {
+      now.mockRestore();
+    }
+    expect(seen).toEqual(['a']);
+    expect(out.via).toBe('none');
+    expect(out.note).toContain('deadline');
+  });
+
   it('the default registry is ordered keyed-providers-first with keyless fallbacks', () => {
     expect(SEARCH_PROVIDERS.map((p) => p.name)).toEqual(['tavily', 'brave', 'duckduckgo', 'bing']);
     expect(SEARCH_PROVIDERS.at(-1)?.configured()).toBe(true);

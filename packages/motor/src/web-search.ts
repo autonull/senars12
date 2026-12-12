@@ -25,8 +25,20 @@ const MAX_BODY_BYTES = 512 * 1024;
 const MAX_FETCH_CHARS = MAX_BODY_BYTES / 2;
 
 /** This module's request policy over the shared bounded-request primitive. */
-const fetchBounded = (url: string | URL, init?: RequestInit): Promise<Response> =>
-  boundedFetch(url, init, { timeoutMs: WEB_FETCH_TIMEOUT_MS });
+const fetchBounded = (
+  url: string | URL,
+  init?: RequestInit,
+  timeoutMs: number = WEB_FETCH_TIMEOUT_MS
+): Promise<Response> => boundedFetch(url, init, { timeoutMs });
+
+/**
+ * Total wall-clock budget for one `searchWeb` chain, across all providers.
+ * Healthy chains answer in well under a second; without a chain bound a
+ * hanging provider could stall the caller by its own timeout per provider
+ * in sequence. Cooperative: built-in providers honour the per-call timeout
+ * they are handed; the deadline stops the chain between providers.
+ */
+export const SEARCH_CHAIN_BUDGET_MS = 10_000;
 
 const readBody = (res: Response): Promise<string> => readBodyBounded(res, MAX_BODY_BYTES);
 
@@ -41,7 +53,11 @@ export interface SearchProvider {
   readonly name: string;
   /** False when the provider's credentials are absent, so it is skipped. */
   configured: () => boolean;
-  search: (query: string, maxResults: number) => Promise<WebSearchResult[]>;
+  search: (
+    query: string,
+    maxResults: number,
+    timeoutMs?: number
+  ) => Promise<WebSearchResult[]>;
 }
 
 const decodeEntities = (s: string): string =>
@@ -68,13 +84,18 @@ const collapseBlankLines = (s: string): string => splitLines(s).join('\n');
 export const tavilySearch = async (
   query: string,
   apiKey: string,
-  maxResults = 5
+  maxResults = 5,
+  timeoutMs?: number
 ): Promise<WebSearchResult[]> => {
-  const res = await fetchBounded('https://api.tavily.com/search', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify({ query, max_results: maxResults, search_depth: 'basic' }),
-  });
+  const res = await fetchBounded(
+    'https://api.tavily.com/search',
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify({ query, max_results: maxResults, search_depth: 'basic' }),
+    },
+    timeoutMs
+  );
   if (!res.ok) throw new SenarsError(`tavily ${res.status}`, 'OPERATION_ERROR');
   const data = (await res.json()) as {
     results?: Array<{ title?: string; url?: string; content?: string }>;
@@ -87,14 +108,19 @@ export const tavilySearch = async (
 export const braveSearch = async (
   query: string,
   apiKey: string,
-  maxResults = 5
+  maxResults = 5,
+  timeoutMs?: number
 ): Promise<WebSearchResult[]> => {
   const url = new URL('https://api.search.brave.com/res/v1/web/search');
   url.searchParams.set('q', query);
   url.searchParams.set('count', String(maxResults));
-  const res = await fetchBounded(url.toString(), {
-    headers: { accept: 'application/json', 'x-subscription-token': apiKey },
-  });
+  const res = await fetchBounded(
+    url.toString(),
+    {
+      headers: { accept: 'application/json', 'x-subscription-token': apiKey },
+    },
+    timeoutMs
+  );
   if (!res.ok) throw new SenarsError(`brave ${res.status}`, 'OPERATION_ERROR');
   const data = (await res.json()) as {
     web?: { results?: Array<{ title?: string; url?: string; description?: string }> };
@@ -111,11 +137,13 @@ const resolveDDGHref = (raw: string): string | undefined => {
 
 export const duckDuckGoSearch = async (
   query: string,
-  maxResults = 5
+  maxResults = 5,
+  timeoutMs?: number
 ): Promise<WebSearchResult[]> => {
   const res = await fetchBounded(
     `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`,
-    { headers: { 'user-agent': 'Mozilla/5.0 (SeNARS web-fetch; +https://github.com/senars)' } }
+    { headers: { 'user-agent': 'Mozilla/5.0 (SeNARS web-fetch; +https://github.com/senars)' } },
+    timeoutMs
   );
   if (!res.ok) throw new SenarsError(`duckduckgo ${res.status}`, 'OPERATION_ERROR');
   const html = await readBody(res);
@@ -156,11 +184,13 @@ const resolveBingHref = (raw: string): string | undefined => {
 
 export const bingSearch = async (
   query: string,
-  maxResults = 5
+  maxResults = 5,
+  timeoutMs?: number
 ): Promise<WebSearchResult[]> => {
   const res = await fetchBounded(
     `https://www.bing.com/search?q=${encodeURIComponent(query)}`,
-    { headers: { 'user-agent': 'Mozilla/5.0 (SeNARS web-fetch; +https://github.com/senars)' } }
+    { headers: { 'user-agent': 'Mozilla/5.0 (SeNARS web-fetch; +https://github.com/senars)' } },
+    timeoutMs
   );
   if (!res.ok) throw new SenarsError(`bing ${res.status}`, 'OPERATION_ERROR');
   const html = await readBody(res);
@@ -187,13 +217,14 @@ export const SEARCH_PROVIDERS: readonly SearchProvider[] = [
   {
     name: 'tavily',
     configured: () => envFirst('TAVILY_API_KEY') !== undefined,
-    search: (query, maxResults) =>
-      tavilySearch(query, envFirst('TAVILY_API_KEY') as string, maxResults),
+    search: (query, maxResults, timeoutMs) =>
+      tavilySearch(query, envFirst('TAVILY_API_KEY') as string, maxResults, timeoutMs),
   },
   {
     name: 'brave',
     configured: () => braveApiKey() !== undefined,
-    search: (query, maxResults) => braveSearch(query, braveApiKey() as string, maxResults),
+    search: (query, maxResults, timeoutMs) =>
+      braveSearch(query, braveApiKey() as string, maxResults, timeoutMs),
   },
   { name: 'duckduckgo', configured: () => true, search: duckDuckGoSearch },
   { name: 'bing', configured: () => true, search: bingSearch },
@@ -218,20 +249,33 @@ export interface WebSearchOutcome {
  * is not an answer, and a keyless scrape behind a bot challenge parses to
  * exactly that. When the chain is exhausted the outcome is returned with
  * `via: 'none'` rather than throwing, so a degraded search is a result the
- * caller can reason about instead of an error.
+ * caller can reason about instead of an error. The whole chain is bounded
+ * by `budgetMs` (default {@link SEARCH_CHAIN_BUDGET_MS}): each provider is
+ * handed only the remaining budget, capped at the single-fetch timeout.
  */
 export async function searchWeb(
   query: string,
   maxResults = 5,
-  providers: readonly SearchProvider[] = SEARCH_PROVIDERS
+  providers: readonly SearchProvider[] = SEARCH_PROVIDERS,
+  budgetMs: number = SEARCH_CHAIN_BUDGET_MS
 ): Promise<WebSearchOutcome> {
   const configured = providers.filter((p) => p.configured());
   if (configured.length === 0)
     return { query, via: 'none', results: [], note: 'no provider configured' };
   const failures: string[] = [];
+  const deadline = Date.now() + budgetMs;
   for (const provider of configured) {
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) {
+      failures.push('search deadline exceeded');
+      break;
+    }
     try {
-      const results = await provider.search(query, maxResults);
+      const results = await provider.search(
+        query,
+        maxResults,
+        Math.min(remaining, WEB_FETCH_TIMEOUT_MS)
+      );
       if (results.length > 0) return { query, via: provider.name, results };
       failures.push(`${provider.name}: no results`);
     } catch (e) {

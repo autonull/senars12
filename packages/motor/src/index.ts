@@ -29,6 +29,7 @@ export {
   braveApiKey,
   braveSearch,
   duckDuckGoSearch,
+  SEARCH_CHAIN_BUDGET_MS,
   SEARCH_PROVIDERS,
   type SearchProvider,
   searchWeb,
