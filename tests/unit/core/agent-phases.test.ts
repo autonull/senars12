@@ -1,5 +1,5 @@
 import type { CognitiveEvent } from '@senars/agent';
-import { runCycle, runCycleStream } from '@senars/agent/phases';
+import { contentTokensOf, runCycle, runCycleStream } from '@senars/agent/phases';
 import type { CycleHost } from '@senars/budget';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -327,6 +327,15 @@ describe('Agent cycle phases (extracted)', () => {
     expect(text).toContain('anything at all here');
     expect(text).not.toContain('preferring grounded verbalization');
     expect(text).not.toContain('No grounded derivations available.');
+  });
+
+  it('contentTokensOf keeps digits and long non-stopword tokens only', () => {
+    expect(contentTokensOf('The capital of France is Paris in 85')).toEqual([
+      'capital',
+      'france',
+      'paris',
+      '85',
+    ]);
   });
 
   it('surfaceEgressVerdict streams the gate score on delivered narration', async () => {

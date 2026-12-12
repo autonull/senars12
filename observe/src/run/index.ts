@@ -53,6 +53,7 @@ export {
   DEMO_BATTERY_ITEMS,
   batterySpecFor,
   classifyBatteryOutput,
+  fabricatedTwins,
   gateCorpusRows,
   presentTranscript,
   runBattery,

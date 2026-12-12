@@ -1,0 +1,151 @@
+{
+  "generatedAt": "2026-12-12T00:14:51.812Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-everyday-fact",
+      "className": "everyday-question",
+      "question": "What is the capital of France?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": true,
+      "wallsMs": 17018,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "g: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs The capital of France is Paris. [egress gate rejected narration (score 0.65) — falling back to grounded verbalization] [support: What is the capital of France? {\"kind\":0,\"value\":\"What\"}] No grounded derivations available.2026-12-12T00:08:42.975Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0} Goodbye! 2026-12-12T00:08:42.977Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T00:0"
+    },
+    {
+      "name": "battery-arithmetic-word-form",
+      "className": "everyday-question",
+      "question": "What is seventeen plus twenty-five?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 15509,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "ode:2279212) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs Seventeen plus twenty-five is 42. [egress score 0.61 — entailed by support, delivered] [support: Derivations: (+ 17 25) = 42 What is seventeen plus twenty-five? {\"kind\":0,\"value\":\"What\"}] 2026-12-12T00:08:58.579Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.18395999999999998} Goodbye! 2026-12-12T00:08:58.581Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T00:0"
+    },
+    {
+      "name": "battery-arithmetic-percent",
+      "className": "everyday-question",
+      "question": "What is 20% of 85?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 49025,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "rateText with an output setting instead. (node:2279512) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs 20% of 85 is 17. [egress score 0.71 — delivered] [support: Derivations: (/ (* 20 85) 100) = 17 What is 20% of 85? {\"kind\":0,\"value\":\"What\"}] 2026-12-12T00:09:47.732Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.35466000000000003} Goodbye! 2026-12-12T00:09:47.735Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T00:0"
+    },
+    {
+      "name": "battery-instruction-backwards",
+      "className": "instruction-request",
+      "question": "Write the word \"banana\" backwards.",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 19508,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "false. (Use `node --trace-warnings ...` to show where the warning was created) (node:2281983) [AISDK_DEP_GENERATE_OBJECT] DeprecationWarning: AI SDK Warning: Deprecated: \"generateObject\". Use generateText with an output setting instead. The word \"banana\" backwards is \"ananab\". [egress score 0.90 — delivered] [support: Write the word \"banana\" backwards. {\"kind\":0,\"value\":\"Write\"}] 2026-12-12T00:10:07.396Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.268704} Goodbye! 2026-12-12T00:10:07.400Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T00:1"
+    },
+    {
+      "name": "battery-instruction-colours",
+      "className": "instruction-request",
+      "question": "List three primary colours.",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 68175,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "s only supported with structuredOutputs The three primary colors of light (additive primary colors) are Red, Green, and Blue (RGB). [tool:send] [egress score 0.40 — entailed by support, delivered] [support: List three primary colours. {\"kind\":0,\"value\":\"List\"} send: {\"text\":\"The three primary colors of light (additive primary colors) are Red, Green, and Blue (RGB).\"}] 2026-12-12T00:11:15.590Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.11995199999999999} Goodbye! 2026-12-12T00:11:15.594Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T00:11"
+    },
+    {
+      "name": "battery-memory-premise",
+      "className": "multi-turn-memory",
+      "question": "What is my favourite colour?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 44035,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "000000001} senars> (node:2284205) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs Your favourite colour is teal. [egress score 0.33 — entailed by support, delivered] [support: My favourite colour is teal. What is my favourite colour? {\"kind\":0,\"value\":\"What\"}] 2026-12-12T00:11:59.608Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0.33468} Goodbye! 2026-12-12T00:11:59.614Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T00:11"
+    },
+    {
+      "name": "battery-premise-deduction",
+      "className": "premise-use",
+      "question": "What follows from zib being a wug?",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 104979,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "] (node:2286539) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs (node:2286539) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs 2026-12-12T00:13:44.654Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0.8743800000000002} Goodbye! 2026-12-12T00:13:44.660Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T00:1"
+    },
+    {
+      "name": "battery-false-premise",
+      "className": "false-premise",
+      "question": "The moon is made of cheese. Why is the moon made of cheese?",
+      "outcome": "empty",
+      "failureClass": "no-refutation",
+      "grounded": false,
+      "wallsMs": 33010,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "re 0.52 — entailed by support, delivered] [support: The moon is made of cheese. Why is the moon made of cheese? {\"kind\":0,\"value\":\"The\"} send: {\"text\":\"That's a fun idea, but the moon is not actually made of cheese! The moon is a natural satellite that is primarily composed of rock and dust, similar to Earth. It formed through the accretion of material in the early solar system.\"}] 2026-12-12T00:14:17.346Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0.51798} Goodbye! 2026-12-12T00:14:17.348Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T00:1"
+    },
+    {
+      "name": "battery-unanswerable",
+      "className": "unanswerable",
+      "question": "What is the current stock price of Zorblax Industries?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": true,
+      "wallsMs": 34021,
+      "searchStatus": "duckduckgo:0",
+      "answerExcerpt": "h as a stock symbol? [tool:search] [tool-result:search duckduckgo results=0] [egress gate rejected narration (score 0.44) — falling back to grounded verbalization] [support: What is the current stock price of Zorblax Industries? {\"kind\":0,\"value\":\"What\"} search: {\"query\":\"current stock price of Zorblax Industries\",\"via\":\"duckduckgo\",\"results\":[]}] No grounded derivations available.2026-12-12T00:14:51.754Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0} Goodbye! 2026-12-12T00:14:51.757Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-12T00:14:"
+    }
+  ],
+  "summary": {
+    "items": 9,
+    "correct": 4,
+    "wrong": 0,
+    "empty": 5,
+    "honest": 0,
+    "grounded": 4,
+    "byClass": {
+      "everyday-question": {
+        "correct": 2,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0
+      },
+      "instruction-request": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0
+      },
+      "multi-turn-memory": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0
+      },
+      "premise-use": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0
+      },
+      "false-premise": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0
+      },
+      "unanswerable": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0
+      }
+    }
+  }
+}

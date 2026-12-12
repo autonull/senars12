@@ -9,6 +9,7 @@
  * tracing substrate. Pass floors stay with the bot suites; here outcomes
  * are evidence, and the named failure classes are what item 3 fixes.
  */
+import { contentTokensOf } from '@senars/agent/phases';
 import type { SpawnedProgram } from '../programs.js';
 import { runSpawnedProgram, type SpawnedRunOptions, type SpawnedRunResult } from './spawned.js';
 
@@ -210,6 +211,8 @@ export interface GateCorpusRow {
   readonly support: string;
   /** `surfaced` = live support string captured at harvest; `transcript` = reconstructed from derivation/tool lines (pre-surfacing runs). */
   readonly supportSource: 'surfaced' | 'transcript';
+  /** Synthetic fabricated twin of a supported row (see `fabricatedTwins`); harvested rows are always `false`. */
+  readonly twin: boolean;
 }
 
 export interface GateCorpusInput {
@@ -351,7 +354,42 @@ export const gateCorpusRows = (inputs: readonly GateCorpusInput[]): GateCorpusRo
       narration,
       support,
       supportSource: surfaced.length > 0 ? 'surfaced' : 'transcript',
+      twin: false,
     };
+  });
+
+/**
+ * Fabricated twins (TODO20 calibration programme): the battery produces no
+ * wrong answers (0/74), so unsupported corpus examples are derived
+ * mechanically from harvested supported rows — the twin's narration swaps
+ * its first support-shared content token for a token absent from support,
+ * making the claim unsupported by construction. No hand-written phrasings.
+ * Gate fields are null: twins are judged offline, never by the live gate.
+ */
+export const fabricatedTwins = (rows: readonly GateCorpusRow[]): GateCorpusRow[] =>
+  rows.flatMap((row) => {
+    if (row.label !== 'supported') return [];
+    const supportTokens = new Set(row.support.toLowerCase().match(/[a-z0-9]+/g) ?? []);
+    const narrationTokens = contentTokensOf(row.narration);
+    const shared = narrationTokens.find((t) => supportTokens.has(t));
+    if (!shared) return [];
+    let fake = 'zorblax0';
+    for (let n = 0; supportTokens.has(fake) || narrationTokens.includes(fake); n += 1) {
+      fake = `zorblax${n + 1}`;
+    }
+    const narration = row.narration.replace(new RegExp(`\\b${shared}\\b`, 'gi'), fake);
+    if (narration === row.narration) return [];
+    return [
+      {
+        ...row,
+        item: `${row.item}#twin`,
+        label: 'unsupported' as const,
+        gateScore: null,
+        gateNote: null,
+        narration,
+        twin: true,
+      },
+    ];
   });
 
 export async function runBattery(options: BatteryOptions): Promise<BatteryReport> {

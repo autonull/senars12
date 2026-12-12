@@ -121,12 +121,16 @@ const CONTENT_STOPWORDS = new Set([
   'when', 'what', 'which', 'your', 'you', 'our', 'all', 'any', 'can', 'could', 'should',
 ]);
 
+/** Content tokens of a text: digits, plus long non-stopword words — the entailment claim vocabulary. */
+export const contentTokensOf = (text: string): string[] =>
+  (text.toLowerCase().match(/[a-z0-9]+/g) ?? []).filter(
+    (t) => /^\d+$/.test(t) || (t.length >= 3 && !CONTENT_STOPWORDS.has(t))
+  );
+
 export const narrationEntailedBySupport = (narration: string, support: string): boolean => {
   if (!support.trim()) return false;
   const supportTokens = new Set(support.toLowerCase().match(/[a-z0-9]+/g) ?? []);
-  const content = (narration.toLowerCase().match(/[a-z0-9]+/g) ?? []).filter(
-    (t) => /^\d+$/.test(t) || (t.length >= 3 && !CONTENT_STOPWORDS.has(t))
-  );
+  const content = contentTokensOf(narration);
   return content.length > 0 && content.every((t) => supportTokens.has(t));
 };
 

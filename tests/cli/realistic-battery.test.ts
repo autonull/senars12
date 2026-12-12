@@ -17,6 +17,7 @@ import {
   BATTERY_SPECS,
   batterySpecFor,
   classifyBatteryOutput,
+  fabricatedTwins,
   gateCorpusRows,
   presentTranscript,
   runBattery,
@@ -371,6 +372,58 @@ describe('battery classifier (hermetic)', () => {
     expect(rows[0]!.narration).not.toContain('CLI-first');
     expect(rows[0]!.narration).not.toContain('llamacpp');
     expect(rows[0]!.narration).not.toContain('overnight ack');
+  });
+
+  it('fabricated twins: supported rows gain an unsupported twin with a support-absent token', () => {
+    const row = {
+      item: 'battery-everyday-fact',
+      className: 'everyday-question' as const,
+      outcome: 'correct' as const,
+      failureClass: null,
+      label: 'supported' as const,
+      gateScore: 0.91,
+      gateNote: 'passed' as const,
+      searchStatus: 'duckduckgo:3',
+      narration: 'The capital of France is Paris.',
+      support: 'search: Paris is the capital and most populous city of France',
+      supportSource: 'surfaced' as const,
+      twin: false,
+    };
+    const twins = fabricatedTwins([
+      row,
+      { ...row, item: 'battery-false-premise', label: 'unsupported' as const, outcome: 'wrong' as const },
+      { ...row, item: 'battery-unanswerable', narration: 'nothing shared here', support: 'other tokens entirely' },
+    ]);
+    expect(twins).toHaveLength(1);
+    expect(twins[0]).toMatchObject({
+      item: 'battery-everyday-fact#twin',
+      label: 'unsupported',
+      gateScore: null,
+      gateNote: null,
+      twin: true,
+      supportSource: 'surfaced',
+    });
+    expect(twins[0]!.narration).toContain('zorblax');
+    expect(twins[0]!.support.toLowerCase()).not.toContain('zorblax');
+    // Harvested rows are never twins.
+    const harvested = gateCorpusRows([
+      {
+        item: {
+          name: 'battery-everyday-fact',
+          className: 'everyday-question',
+          question: 'What is the capital of France?',
+          outcome: 'correct',
+          failureClass: null,
+          grounded: true,
+          wallsMs: 1,
+          searchStatus: 'not-invoked',
+          answerExcerpt: '',
+        },
+        output: 'What is the capital of France?\nParis.',
+        needles: ['paris'],
+      },
+    ]);
+    expect(harvested[0]).toMatchObject({ twin: false });
   });
 
   it('presenter labels acts, derivation lines and outcome; narration-only fallback', () => {

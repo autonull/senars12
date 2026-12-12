@@ -30,6 +30,7 @@ import {
   BATTERY_PREFIX,
   DEMO_BATTERY_ITEMS,
   batterySpecFor,
+  fabricatedTwins,
   gateCorpusRows,
   presentTranscript,
   runBattery,
@@ -93,13 +94,16 @@ if (corpus) {
       (p.success_criteria.response_answers ?? []) as readonly string[],
     ])
   );
-  const rows = gateCorpusRows(
+  const harvested = gateCorpusRows(
     report.items.map((item) => ({
       item,
       output: outputs.get(item.name) ?? '',
       needles: answersByName.get(item.name) ?? [],
     }))
   );
+  // Unsupported examples are derived twins of supported rows (the battery
+  // itself produces no wrong answers); see fabricatedTwins.
+  const rows = [...harvested, ...fabricatedTwins(harvested)];
   // Dated so successive harvests accumulate (the eval reads every gate-corpus-*.json).
   const corpusOut = join(ROOT, `benchmarks/gate-corpus-${label}-${report.generatedAt.slice(0, 10)}.json`);
   writeFileSync(

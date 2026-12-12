@@ -1,31 +1,56 @@
 {
-  "generatedAt": "2026-12-11T23:54:57.000Z",
+  "generatedAt": "2026-12-12T00:14:55.627Z",
   "corpus": {
     "files": [
       "gate-corpus-server-2026-12-11.json",
+      "gate-corpus-server-2026-12-12.json",
       "gate-corpus-server.json"
     ],
-    "rows": 18,
-    "labelled": 14,
+    "rows": 33,
+    "labelled": 26,
     "byLabel": {
-      "supported": 14,
-      "unsupported": 0,
-      "unknown": 4
+      "supported": 20,
+      "unsupported": 6,
+      "unknown": 7
     },
     "entailment": {
-      "correct": 0,
-      "total": 14,
-      "accuracy": 0
+      "correct": 9,
+      "total": 26,
+      "accuracy": 0.34615384615384615
     },
     "entailmentSurfaced": {
-      "correct": 0,
-      "total": 8,
-      "accuracy": 0
+      "correct": 9,
+      "total": 20,
+      "accuracy": 0.45
     },
     "gateScoreThreshold": {
-      "correct": 5,
-      "total": 14,
-      "accuracy": 0.35714285714285715
+      "correct": 7,
+      "total": 20,
+      "accuracy": 0.35
+    }
+  },
+  "corpusEntailmentByClass": {
+    "all": {
+      "supported": {
+        "total": 20,
+        "recall": 0.15
+      },
+      "unsupported": {
+        "total": 6,
+        "recall": 1
+      },
+      "balancedAccuracy": 0.575
+    },
+    "surfaced": {
+      "supported": {
+        "total": 14,
+        "recall": 0.21428571428571427
+      },
+      "unsupported": {
+        "total": 6,
+        "recall": 1
+      },
+      "balancedAccuracy": 0.6071428571428571
     }
   },
   "seed": {
