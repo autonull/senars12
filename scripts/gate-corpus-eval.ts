@@ -20,16 +20,21 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { contentTokensOf } from '@senars/agent/phases';
-import type { GateCorpusRow } from '@senars/observe/run';
+import { stripLmBanner, type GateCorpusRow } from '@senars/observe/run';
 import { ROOT } from './lib/core/root.ts';
 
 const benchDir = join(ROOT, 'benchmarks');
 const corpusFiles = existsSync(benchDir)
   ? readdirSync(benchDir).filter((f) => /^gate-corpus-.+\.json$/.test(f) && f !== 'gate-corpus-eval.json')
   : [];
-const rows: GateCorpusRow[] = corpusFiles.flatMap(
-  (f) => (JSON.parse(readFileSync(join(benchDir, f), 'utf8')) as { rows?: GateCorpusRow[] }).rows ?? []
-);
+// Rows harvested before the S44 proseLines strip carry an
+// `LM: llamacpp local-model` banner prefix in narration that the live gate
+// never sees; strip before scoring (raw corpus files unchanged).
+const rows: GateCorpusRow[] = corpusFiles
+  .flatMap(
+    (f) => (JSON.parse(readFileSync(join(benchDir, f), 'utf8')) as { rows?: GateCorpusRow[] }).rows ?? []
+  )
+  .map((r) => ({ ...r, narration: stripLmBanner(r.narration) }));
 
 interface SeedRow {
   label: 'correct' | 'fabricated';

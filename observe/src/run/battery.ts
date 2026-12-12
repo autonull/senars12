@@ -293,6 +293,14 @@ const corpusLabel = (
 };
 
 /**
+ * Bot banner prefix (`LM: llamacpp local-model`) sharing a line with real
+ * prose: strip it rather than dropping the line, so harvested narration
+ * matches what the live gate judged (S44).
+ */
+export const stripLmBanner = (text: string): string =>
+  text.replace(/^LM:\s*llamacpp\s+local-model\s*/gim, '');
+
+/**
  * Labelled gate-calibration corpus rows from one battery run's transcripts
  * (TODO20 item 3 calibration programme): per item, the judged narration,
  * its cycle support lines, the gate score/note when surfaced, and an
@@ -306,7 +314,7 @@ export const gateCorpusRows = (inputs: readonly GateCorpusInput[]): GateCorpusRo
     const proseLines = (text: string): string[] =>
       text
         .split(/\r?\n/)
-        .map((l) => l.trim())
+        .map((l) => stripLmBanner(l.trim()))
         .filter(
           (l) =>
             l &&

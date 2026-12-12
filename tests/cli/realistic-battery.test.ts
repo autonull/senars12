@@ -257,7 +257,7 @@ describe('battery classifier (hermetic)', () => {
           answerExcerpt: '',
         },
         output:
-          'What is the capital of France?\nThe capital of France is Paris.\n[egress score 0.91 — delivered]\n[support: search: Paris is the capital and most populous city of France]\nDerivations: (paris --> france)',
+          'What is the capital of France?\nLM: llamacpp local-model The capital of France is Paris.\n[egress score 0.91 — delivered]\n[support: search: Paris is the capital and most populous city of France]\nDerivations: (paris --> france)',
         needles: ['paris'],
       },
       {
@@ -333,6 +333,7 @@ describe('battery classifier (hermetic)', () => {
     ]);
     expect(rows[0]).toMatchObject({ label: 'supported', gateScore: 0.91, gateNote: 'passed' });
     expect(rows[0]!.narration).toContain('capital of France is Paris');
+    expect(rows[0]!.narration).not.toContain('llamacpp');
     expect(rows[0]!.support).toContain('Paris is the capital and most populous city of France');
     expect(rows[0]!.support).toContain('(paris --> france)');
     expect(rows[0]!.narration).not.toContain('[support:');

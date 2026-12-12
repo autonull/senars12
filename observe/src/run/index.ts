@@ -57,6 +57,7 @@ export {
   gateCorpusRows,
   presentTranscript,
   runBattery,
+  stripLmBanner,
   type BatteryClassification,
   type BatteryClassName,
   type BatteryItemReport,
