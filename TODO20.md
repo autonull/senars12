@@ -79,7 +79,7 @@ Owner requirement (S30): demos/videos must show the reasoning process, not just 
 Not standing items. Enter only via item-2 demand evidence. Absent demand they stay honestly ungrounded, never wrongly grounded.
 
 ## Routine watches (folded into every Tier-0 close)
-Flake-registry strikes (`config:model-matrix`, `term-identity` monitor-only) and the bot generation-wall class. Trigger: in-lane reproduction in a Tier-0 run.
+Flake-registry strikes (`config:model-matrix`, `term-identity` monitor-only) and the bot generation-wall class. Trigger: in-lane reproduction in a Tier-0 run. **S47 root cause for the model-benchmark suites strike (S40/S44)**: not load variance — `Recorder.stop` read `events.jsonl` while fire-and-forget appends were still in flight and crashed on a torn final line (`SyntaxError: Unterminated string in JSON`); appends are now tracked and flushed in `stop()`, and unparseable lines are dropped with a warn (`9debe6161`, hermetic test in `tests/observe/recorder.test.ts`). The S47 `tier:nar` todo19-reasoning strike (standalone green) remains a watch.
 
 ## Deferred (one line each; owner reversal names the entry)
 - Generative training stack as a whole (worker, pilot, preference tuning, learned reward, online RL, governance): dormant; reversal = owner names the worker entry first, with its kill criterion.
@@ -89,6 +89,8 @@ Flake-registry strikes (`config:model-matrix`, `term-identity` monitor-only) and
 - Web-search thread beyond the built fixes (S38 failover-on-empty + keyless Bing, S41 10s chain budget): closed as active work S43 per owner direction. Parked: search-crutch audit of battery items, Bing junk-result relevance, provider-zero handling. Reversal = owner names the audit entry.
 
 ## Progress log
+
+- **Session 47 (2026-12-12)** — routine-watch fix (`9debe6161`): S40/S44 `tier:suites` model-benchmark strikes root-caused from the failure text — `Recorder.stop` raced fire-and-forget `events.jsonl` appends and crashed on a torn final line (`SyntaxError: Unterminated string in JSON`, recorders.ts) when a spawned item was killed mid-write. Appends now tracked in a pending set and flushed (`allSettled`) in `stop()` before read-back; `#readEvents` drops unparseable lines with a warn instead of throwing. Hermetic red-first test (`tests/observe/recorder.test.ts`, torn-tail reproduces the exact SyntaxError pre-fix); typecheck exit 0. Tier-0: first run red on `tier:nar` todo19-reasoning (standalone 8/8 green — unrelated flake, watch); full rerun exit 0. **Fresh-session entry list**: (1) narration-form variance rests pending a new mechanism class from a future harvest; (2) corpus growth per harvest, seed-first; (3) watches (nar flake instance added).
 
 - **Session 46 (2026-12-12)** — item 3 batch 17 (`b0ccd0349`): evidence harvest only — full battery `--corpus` on current code: 6 correct / 1 honest / 2 empty / 0 wrong (cumulative 128 items, 0 system-wrong); deduction correct and false-premise honest this run, empties are colours @0.66 + unanswerable @0.68 (bing junk support), fact correct search-backed (flagged, not credited). Corpus 94 rows / 73 surfaced, new harvest banner-clean at source; re-sweep adopted: none (baseline 79%, tau=0.9 below, combined seed-killed; still zero scored live negatives). No new mechanism defect — variance classes as classified. Tier-0 exit 0. **Fresh-session entry list**: (1) narration-form variance rests as measured variance pending a new mechanism class from a future harvest; (2) corpus growth per harvest, seed-first; (3) watches.
 
