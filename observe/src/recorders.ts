@@ -34,6 +34,18 @@ export class Recorder {
   #eventSeq = 0;
   #unsubscribeEvents: (() => void) | null = null;
   #unsubscribeMarks: (() => void) | null = null;
+  /** Fire-and-forget appends in flight; `stop()` flushes these before reading back. */
+  #pendingWrites = new Set<Promise<unknown>>();
+
+  #append(file: string, data: string, what: string): void {
+    const pending = fs
+      .appendFile(file, data)
+      .catch((err: unknown) => logger.warn(`${what} write failed`, { err }));
+    this.#pendingWrites.add(pending);
+    void pending.finally(() => {
+      this.#pendingWrites.delete(pending);
+    });
+  }
 
   #marks: Mark[] = [];
 
@@ -74,10 +86,11 @@ export class Recorder {
   #startEventRecording(eventBus: EventBus): void {
     this.#unsubscribeEvents = eventBus.on('*', (e: any) => {
       this.#eventSeq++;
-      fs.appendFile(
+      this.#append(
         this.#eventsFile,
-        JSON.stringify({ seq: this.#eventSeq, ts: Date.now(), event: e }) + '\n'
-      ).catch((err: unknown) => logger.warn('Event write failed', { err }));
+        JSON.stringify({ seq: this.#eventSeq, ts: Date.now(), event: e }) + '\n',
+        'Event'
+      );
     });
   }
 
@@ -91,9 +104,7 @@ export class Recorder {
         videoT: (Date.now() - this.#videoStartTime) / 1000,
       };
       this.#marks.push(mark);
-      fs.appendFile(this.#marksFile, JSON.stringify(mark) + '\n').catch((err: unknown) =>
-        logger.warn('Mark write failed', { err })
-      );
+      this.#append(this.#marksFile, `${JSON.stringify(mark)}\n`, 'Mark');
       this.#uiRecorder?.captureKeyframe(mark.id);
     });
   }
@@ -106,6 +117,7 @@ export class Recorder {
     this.#unsubscribeEvents = null;
     this.#unsubscribeMarks?.();
     this.#unsubscribeMarks = null;
+    await Promise.allSettled(this.#pendingWrites);
 
     const { events, eventDigest } = await this.#readEvents();
     const frameHashes = uiState?.frameHashes ?? [];
@@ -134,9 +146,19 @@ export class Recorder {
   }> {
     const content = await fs.readFile(this.#eventsFile, 'utf-8').catch(() => '');
     const lines = content.trim().split('\n').filter(Boolean);
-    const events = lines
-      .map((l: string, i: number) => JSON.parse(l))
-      .map((e: any, i: number) => ({ seq: i + 1, ts: Date.now(), event: e }));
+    // A writer killed mid-append tears the tail line; drop unparseable
+    // lines (warned) rather than failing the whole bundle read.
+    const parsed: any[] = [];
+    let dropped = 0;
+    for (const l of lines) {
+      try {
+        parsed.push(JSON.parse(l));
+      } catch {
+        dropped++;
+      }
+    }
+    if (dropped > 0) logger.warn('Dropped unparseable event lines', { dropped });
+    const events = parsed.map((e: any, i: number) => ({ seq: i + 1, ts: Date.now(), event: e }));
     return { events, eventDigest: hashContent(content) };
   }
 
