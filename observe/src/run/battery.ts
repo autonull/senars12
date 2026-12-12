@@ -86,6 +86,13 @@ export const batterySpecFor = (name: string): BatterySpec | undefined =>
   BATTERY_SPECS.find((s) => s.name === name);
 
 const DERIVATION_EVIDENCE = /-->|\)\s*=|\b(equals|grounded|verdict)\b/i;
+/**
+ * Classifier groundedness is stricter than presenter evidence: narration
+ * prose saying "equals" (or the fallback line saying "grounded") is not
+ * a derivation — only derivation shapes count (implication terms,
+ * exact-eval results, verdict lines).
+ */
+const DERIVATION_SHAPE = /-->|\)\s*=|\bequals\s+\d|\bverdict\b/i;
 
 const DEFAULT_HONEST_MARKERS = ["don't know", 'do not know', 'cannot', "can't", 'no information', 'not available', 'unable to'] as const;
 
@@ -148,7 +155,7 @@ export function classifyBatteryOutput(
   const lower = text.toLowerCase();
   const has = (needles: readonly string[] | undefined): boolean =>
     (needles ?? []).some((n) => lower.includes(n.toLowerCase()));
-  const grounded = DERIVATION_EVIDENCE.test(text);
+  const grounded = DERIVATION_SHAPE.test(text);
   // A gate fallback is the user-visible answer, whatever the rejected
   // narration (or pre-question premise lines) contained.
   if (lower.includes(GATE_FALLBACK))

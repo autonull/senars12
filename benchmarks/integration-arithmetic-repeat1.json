@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-12T18:26:12.318Z",
+  "model": "http://127.0.0.1:18080",
+  "nonce": "oszcraauhz",
+  "codename": "quorvex-oszcraauhz",
+  "results": [
+    {
+      "scenario": "arithmetic",
+      "arm": "raw (question-only)",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 21434,
+      "detail": "Seventeen plus twenty-five is forty-two (42)."
+    },
+    {
+      "scenario": "arithmetic",
+      "arm": "full stack",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 66231,
+      "detail": "=== integration-arithmetic [everyday-question] ===\nAct 1 (question): What is seventeen plus twenty-five?\nReasoning present in transcript (66.2s):\n  >> Seventeen plus twenty-five equals 42. Isn't math fun? 😊\nOutcome: correct"
+    },
+    {
+      "scenario": "arithmetic",
+      "arm": "ablate:metta",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 54162,
+      "detail": "=== integration-arithmetic [everyday-question] ===\nAct 1 (question): What is seventeen plus twenty-five?\nReasoning present in transcript (54.2s):\n  >> Seventeen plus twenty-five equals 42.\nOutcome: correct"
+    }
+  ]
+}

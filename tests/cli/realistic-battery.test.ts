@@ -66,6 +66,22 @@ describe('battery classifier (hermetic)', () => {
     });
   });
 
+  it('grounded requires derivation shape, not narration words (equals/verdict prose)', () => {
+    const fact = batterySpecFor('battery-everyday-fact')!;
+    // Narration mentioning "equals"/"verdict" is not derivation evidence.
+    expect(
+      classifyBatteryOutput(fact, 'seventeen plus twenty-five equals a familiar number', ['paris'])
+        .grounded
+    ).toBe(false);
+    expect(classifyBatteryOutput(fact, 'No grounded derivations available.', ['paris'])).toMatchObject({
+      outcome: 'empty',
+      grounded: false,
+    });
+    // Derivation shapes count: implication terms and exact-eval results.
+    expect(classifyBatteryOutput(fact, 'Derivations: (+ 17 25) = 42', ['42']).grounded).toBe(true);
+    expect(classifyBatteryOutput(fact, 'Derivations: (paris --> france)', ['paris']).grounded).toBe(true);
+  });
+
   it('gate fallback in the answer segment overrides needles elsewhere in the transcript', () => {
     const fact = batterySpecFor('battery-everyday-fact')!;
     // Needle only in pre-question premise lines; user saw the gate fallback.
