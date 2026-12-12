@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-12T17:46:36.454Z",
+  "model": "http://127.0.0.1:18080",
+  "nonce": "tvdgwaasad",
+  "codename": "quorvex-tvdgwaasad",
+  "results": [
+    {
+      "scenario": "deduction",
+      "arm": "raw (transcript prompt)",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 18215,
+      "detail": "This is a logic puzzle based on conditional statements (implications). Let's define the variables for clarity: * Let **A** = `zibtvdgwaasad` * Let **B** = `wugtvdgwaasad` * Let **C** = `miptvdgwaasad` 3. **Translate the Given Premises:** * Premise 1: $A \\rightarrow B$ (If A, then B) * Premise 2: $B \\rightarrow C$ (If B, then C) 4. **Analyze the Question:** * The question asks what follows from the"
+    },
+    {
+      "scenario": "deduction",
+      "arm": "full stack",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": true,
+      "wallsMs": 132552,
+      "detail": "=== integration-deduction [premise-use] ===\nAct 1 (premise): (zibtvdgwaasad --> wugtvdgwaasad).\nAct 2 (premise): (wugtvdgwaasad --> miptvdgwaasad).\nAct 3 (question): What follows from zibtvdgwaasad being a wugtvdgwaasad?\nReasoning present in transcript (132.6s):\n  >> Based on my symbolic reasoning and knowledge base, the expression **(wugtvdgwaasad --> miptvdgwaasad)** represents a transformation or mapping where the sequence `wugtvdgwaasad` is mapped to `miptvdgwaasad`.\n  >> [narration not entailed by cycle derivations — preferring grounded verbalization (score 0.86)]\n  >> Derivations: (zibtvdgwaasad-->miptvdgwaasad); (wugtvdgwaasad-->zibtvdgwaasad); (miptvdgwaasad-->wugtvdgwaasad)\n  >> [egress gate rejected narration (score 0.39) — falling back to grounded verbalization]\n  >> No grounded derivations available.\nOutcome: empty — failure class: egress-gate-fallback"
+    },
+    {
+      "scenario": "deduction",
+      "arm": "ablate:engine",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": true,
+      "wallsMs": 267111,
+      "detail": "=== integration-deduction [premise-use] ===\nAct 1 (premise): (zibtvdgwaasad --> wugtvdgwaasad).\nAct 2 (premise): (wugtvdgwaasad --> miptvdgwaasad).\nAct 3 (question): What follows from zibtvdgwaasad being a wugtvdgwaasad?\nReasoning present in transcript (267.1s):\n  >> [egress gate rejected narration (score 0.31) — falling back to grounded verbalization]\n  >> No grounded derivations available.\nOutcome: empty — failure class: egress-gate-fallback"
+    }
+  ]
+}

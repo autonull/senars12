@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-12T18:07:40.272Z",
+  "model": "http://127.0.0.1:18080",
+  "nonce": "zbyequjhwr",
+  "codename": "quorvex-zbyequjhwr",
+  "results": [
+    {
+      "scenario": "deduction",
+      "arm": "raw (transcript prompt)",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": true,
+      "wallsMs": 15933,
+      "detail": "Based on the rules you provided, if **zibzbyequjhwr** is a **wugzbyequjhwr**, then it follows that **mipzbyequjhwr** is also a wugzbyequjhwr. This is because: 1. (zibzbyequjhwr --> wugzbyequjhwr) 2. (wugzbyequjhwr --> mipzbyequjhwr) If A leads to B, and B leads to C, then A also leads to C (transitivity)."
+    },
+    {
+      "scenario": "deduction",
+      "arm": "full stack",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 123232,
+      "detail": "=== integration-deduction [premise-use] ===\nAct 1 (premise): (zibzbyequjhwr --> wugzbyequjhwr).\nAct 2 (premise): (wugzbyequjhwr --> mipzbyequjhwr).\nAct 3 (question): What follows from zibzbyequjhwr being a wugzbyequjhwr?\nReasoning present in transcript (123.2s):\n  >> The input `(zibzbyequjhwr --> wugzbyequjhwr)` indicates a relationship or transformation where the entity `zibzbyequjhwr` is mapped to `wugzbyequjhwr`.\n  >> [egress gate rejected narration (score 0.52) — falling back to grounded verbalization]\n  >> No grounded derivations available.\n  >> [egress gate rejected narration (score 0.66) — falling back to grounded verbalization]\n  >> Derivations: (zibzbyequjhwr-->mipzbyequjhwr); (wugzbyequjhwr-->zibzbyequjhwr); (mipzbyequjhwr-->wugzbyequjhwr)\n  >> 1.  **`zibzbyequjhwr` implies `mipzbyequjhwr`:** (From the derivation `(zibzbyequjhwr --> mipzbyequjhwr)`)\nOutcome: correct"
+    },
+    {
+      "scenario": "deduction",
+      "arm": "ablate:engine",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": true,
+      "wallsMs": 269110,
+      "detail": "=== integration-deduction [premise-use] ===\nAct 1 (premise): (zibzbyequjhwr --> wugzbyequjhwr).\nAct 2 (premise): (wugzbyequjhwr --> mipzbyequjhwr).\nAct 3 (question): What follows from zibzbyequjhwr being a wugzbyequjhwr?\nReasoning present in transcript (269.1s):\n  >> Based on the information provided, the relationship **(zibzbyequjhwr --> wugzbyequjhwr)** is a stored derivation.\n  >> senars> The relationship `(wugzbyequjhwr --> mipzbyequjhwr)` indicates a transition or mapping from `wugzbyequjhwr` to `mipzbyequjhwr`.\n  >> [egress gate rejected narration (score 0.46) — falling back to grounded verbalization]\n  >> No grounded derivations available.\n  >> senars> Based on the stored derivation, since `wugzbyequjhwr` implies `mipzbyequjhwr` (`wugzbyequjhwr --> mipzbyequjhwr`), if `zibzbyequjhwr` is a `wugzbyequjhwr`, it follows that it is also a `mipzbyequjhwr`.\n  >> [egress gate rejected narration (score 0.69) — falling back to grounded verbalization]\nOutcome: empty — failure class: egress-gate-fallback"
+    }
+  ]
+}

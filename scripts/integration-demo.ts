@@ -42,7 +42,12 @@ const baseEnv: Record<string, string> = server
   ? { LM_PROVIDER: 'llamacpp', LM_LLAMACPP_HOST: server }
   : { LM_PROVIDER: 'llamacpp-embedded', LM_LLAMACPP_MODEL: model };
 
-const nonce = `${Date.now().toString(36)}${Math.floor(Math.random() * 1e4).toString(36)}`;
+// Letters only: digit-bearing nonce entities leak numbers into the
+// exact-eval seam (junk derivations like `(- 91 -91) = 182` on premise
+// turns), polluting the deduction scenario's evidence.
+const nonce = Array.from({ length: 10 }, () =>
+  String.fromCharCode(97 + Math.floor(Math.random() * 26))
+).join('');
 const [zib, wug, mip] = [`zib${nonce}`, `wug${nonce}`, `mip${nonce}`];
 const codename = `quorvex-${nonce}`;
 
@@ -183,37 +188,46 @@ const runBot = async (
   };
 };
 
+const only = arg('--scenario');
 const results: ArmResult[] = [];
 
 // Deduction: the NAL engine is the part under test.
+if (!only || only === 'deduction') {
 results.push(await runRaw('deduction', 'raw (transcript prompt)', deductionSpec,
   `(${zib} --> ${wug}). (${wug} --> ${mip}). What follows from ${zib} being a ${wug}?`, deductionAnswers));
 results.push(await runBot('deduction', 'full stack', deductionSpec, [deductionProgram], deductionAnswers, baseEnv));
 results.push(await runBot('deduction', 'ablate:engine', deductionSpec, [deductionProgram], deductionAnswers,
   { ...baseEnv, SENARS_ABLATE: 'engine' }));
+}
 
 // Arithmetic: exact-eval (MeTTa) is the part under test.
+if (!only || only === 'arithmetic') {
 results.push(await runRaw('arithmetic', 'raw (question-only)', arithmeticSpec,
   'What is seventeen plus twenty-five?', arithmeticAnswers));
 results.push(await runBot('arithmetic', 'full stack', arithmeticSpec, [arithmeticProgram], arithmeticAnswers, baseEnv));
 results.push(await runBot('arithmetic', 'ablate:metta', arithmeticSpec, [arithmeticProgram], arithmeticAnswers,
   { ...baseEnv, SENARS_ABLATE: 'metta' }));
+}
 
 // Exact arithmetic: the MeTTa exact-eval tool path is the part under test.
+if (!only || only === 'exact-arithmetic') {
 results.push(await runRaw('exact-arithmetic', 'raw (question-only)', exactSpec,
   `What is ${factorA} multiplied by ${factorB}?`, exactAnswers));
 results.push(await runBot('exact-arithmetic', 'full stack', exactSpec, [exactProgram], exactAnswers, baseEnv));
 results.push(await runBot('exact-arithmetic', 'ablate:metta', exactSpec, [exactProgram], exactAnswers,
   { ...baseEnv, SENARS_ABLATE: 'metta' }));
+}
 
 // Cross-session memory: episodic persistence is the part under test. The
 // raw arm honestly gets the question only — a fresh model has no session 1.
+if (!only || only === 'memory-cross-session') {
 results.push(await runRaw('memory-cross-session', 'raw (question-only)', memorySpec,
   'What is my favourite project codename?', [codename]));
 results.push(await runBot('memory-cross-session', 'full stack', memorySpec,
   [memoryTeach, memoryRecall], [codename], baseEnv));
 results.push(await runBot('memory-cross-session', 'ablate:memory', memorySpec,
   [memoryTeach, memoryRecall], [codename], { ...baseEnv, SENARS_ABLATE: 'memory' }));
+}
 
 console.log('\n=== integration ladder ===');
 for (const r of results) {

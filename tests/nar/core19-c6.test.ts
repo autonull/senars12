@@ -497,6 +497,26 @@ describe('N13-S2 — derived-conclusions return path', () => {
     await engine.shutdown();
   });
 
+  it('prose question with an admitting-nothing formalizer still surfaces the pre-derived belief', async () => {
+    // Live deduction shape (S53): premises admitted as Narsese turns derive
+    // the transitive belief, then a prose wh-question formalizes to no
+    // admissible candidate — the answer is already in the KB as a recalled
+    // belief, so zero derivations must not be the reply.
+    const { nar } = buildNar();
+    const engine = new NAREngine(nar);
+    await engine.initialize();
+
+    await engine.reason(stim('(robin --> bird).', 's53-a'), ctx);
+    await engine.reason(stim('(bird --> animal).', 's53-b'), ctx);
+    const derivations = await engine.reason(
+      stim('What follows from robin being a bird?', 's53-c'),
+      ctx
+    );
+
+    expect(derivations.some((d) => norm(d.term) === norm('(robin --> animal)'))).toBe(true);
+    await engine.shutdown();
+  });
+
   it('variable-bearing artifact beliefs never surface as derivations (N13 ?cause residual)', async () => {
     const { nar } = buildNar();
     const engine = new NAREngine(nar);

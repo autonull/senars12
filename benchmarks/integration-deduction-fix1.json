@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-12T18:00:47.984Z",
+  "model": "http://127.0.0.1:18080",
+  "nonce": "vzxsbgveom",
+  "codename": "quorvex-vzxsbgveom",
+  "results": [
+    {
+      "scenario": "deduction",
+      "arm": "raw (transcript prompt)",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 20933,
+      "detail": "Based on the logical structure you provided, if we assume these are conditional statements (implications), here is what follows: 1. **Premise 1:** If $A$ is true, then $B$ is true. ($zibvzxsbgveom \\rightarrow wugvzxsbgveom$) 2. **Premise 2:** If $B$ is true, then $C$ is true. ($wugvzxsbgveom \\rightarrow mipvzxsbgveom$) The question asks what follows if **`zibvzxsbgveom` is a `wugvzxsbgveom`**. In "
+    },
+    {
+      "scenario": "deduction",
+      "arm": "full stack",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 123352,
+      "detail": "=== integration-deduction [premise-use] ===\nAct 1 (premise): (zibvzxsbgveom --> wugvzxsbgveom).\nAct 2 (premise): (wugvzxsbgveom --> mipvzxsbgveom).\nAct 3 (question): What follows from zibvzxsbgveom being a wugvzxsbgveom?\nReasoning present in transcript (123.4s):\n  >> The user has provided a symbolic reasoning expression: `(zibvzxsbgveom --> wugvzxsbgveom)`.\n  >> `{\"kind\":4,\"operator\":{\"kind\":0,\"value\":\"zibvzxsbgveom\"},\"args\":[{\"kind\":0,\"value\":\"-->\"},{\"kind\":0,\"value\":\"wugvzxsbgveom\"}]}`.\n  >> [egress gate rejected narration (score 0.34) — falling back to grounded verbalization]\n  >> No grounded derivations available.\n  >> The expression `(wugvzxsbgveom --> mipvzxsbgveom)` indicates that the operator `wugvzxsbgveom` acts upon the transition arrow (`-->`) to produce the result `mipvzxsbgveom`.\n  >> [narration not entailed by cycle derivations — preferring grounded verbalization (score 0.86)]\nOutcome: correct"
+    },
+    {
+      "scenario": "deduction",
+      "arm": "ablate:engine",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": true,
+      "wallsMs": 272180,
+      "detail": "=== integration-deduction [premise-use] ===\nAct 1 (premise): (zibvzxsbgveom --> wugvzxsbgveom).\nAct 2 (premise): (wugvzxsbgveom --> mipvzxsbgveom).\nAct 3 (question): What follows from zibvzxsbgveom being a wugvzxsbgveom?\nReasoning present in transcript (272.2s):\n  >> [egress gate rejected narration (score 0.64) — falling back to grounded verbalization]\n  >> No grounded derivations available.\n  >> senars> The relationship `(wugvzxsbgveom --> mipvzxsbgveom)` is a known derivation and relationship.\n  >> [egress gate rejected narration (score 0.41) — falling back to grounded verbalization]\n  >> No grounded derivations available.\n  >> [egress gate rejected narration (score 0.44) — falling back to grounded verbalization]\nOutcome: empty — failure class: egress-gate-fallback"
+    }
+  ]
+}

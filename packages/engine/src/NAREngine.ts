@@ -93,7 +93,16 @@ export class NAREngine extends BaseEngine {
     try {
       const before = this.#beliefSnapshot();
       const admission = await this.#nar.perceive(stimulus.text);
-      if (admission.admitted.length === 0) return [];
+      if (admission.admitted.length === 0) {
+        // A prose wh-question often formalizes to no admissible belief,
+        // yet the KB may already hold the derived answer from earlier
+        // turns — surface recalled beliefs matching salient stimulus
+        // tokens rather than reporting no derivations at all.
+        const salient = (stimulus.text.toLowerCase().match(/[a-z][a-z0-9_-]*/g) ?? []).filter(
+          (t) => t.length >= 4
+        );
+        return salient.length > 0 ? this.#derivedSince(before, salient, 5) : [];
+      }
       await this.#nar.run(3, undefined, stimulus.correlationId);
       return this.#derivedSince(
         before,

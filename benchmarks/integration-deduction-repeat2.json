@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-12T17:39:33.421Z",
+  "model": "http://127.0.0.1:18080",
+  "nonce": "fwpqokneyb",
+  "codename": "quorvex-fwpqokneyb",
+  "results": [
+    {
+      "scenario": "deduction",
+      "arm": "raw (transcript prompt)",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": true,
+      "wallsMs": 18546,
+      "detail": "Based on the logical structure you provided, here is what follows: If we assume that **zibfwpqokneyb** is true (or \"is a wugfwpqokneyb\"), then by the first rule (`zibfwpqokneyb --> wugfwpqokneyb`), it must be true that **wugfwpqokneyb** is also true. Furthermore, because we are given the second rule (`wugfwpqokneyb --> mipfwpqokneyb`), and we just established that `wugfwpqokneyb` is true, it follo"
+    },
+    {
+      "scenario": "deduction",
+      "arm": "full stack",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 116549,
+      "detail": "=== integration-deduction [premise-use] ===\nAct 1 (premise): (zibfwpqokneyb --> wugfwpqokneyb).\nAct 2 (premise): (wugfwpqokneyb --> mipfwpqokneyb).\nAct 3 (question): What follows from zibfwpqokneyb being a wugfwpqokneyb?\nReasoning present in transcript (116.5s):\n  >> I have processed the input `(zibfwpqokneyb --> wugfwpqokneyb)`.\n  >> This structure represents a relationship where `zibfwpqokneyb` is related to `wugfwpqokneyb` via the operator `-->`. The symbolic reasoning engine confirms this relationship exists in the knowledge base.\n  >> [egress gate rejected narration (score 0.57) — falling back to grounded verbalization]\n  >> No grounded derivations available.\n  >> The expression `(wugfwpqokneyb --> mipfwpqokneyb)` is recognized as a relationship of kind 4, where `wugfwpqokneyb` is the operator and `mipfwpqokneyb` is its argument.\n  >> [narration not entailed by cycle derivations — preferring grounded verbalization (score 0.73)]\nOutcome: empty — failure class: empty-answer"
+    },
+    {
+      "scenario": "deduction",
+      "arm": "ablate:engine",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 45580,
+      "detail": "=== integration-deduction [premise-use] ===\nAct 1 (premise): (zibfwpqokneyb --> wugfwpqokneyb).\nAct 2 (premise): (wugfwpqokneyb --> mipfwpqokneyb).\nAct 3 (question): What follows from zibfwpqokneyb being a wugfwpqokneyb?\nReasoning present in transcript (45.6s):\n  >> Furthermore, we have derived that if `zibfwpqokneyb` is true, then `mipfwpqokneyb` must also be true: `(zibfwpqokneyb --> mipfwpqokneyb)`.\n  >> senars> The user provided a logical implication: `(wugfwpqokneyb --> mipfwpqokneyb)`.\n  >> 1.  `(zibfwpqokneyb --> wugfwpqokneyb)`.\n  >> 2.  `(wugfwpqokneyb --> mipfwpqokneyb)`.\n  >> 5.  Derivations: `(zibfwpqokneyb-->mipfwpqokneyb); (wugfwpqokneyb-->zibfwpqokneyb); (mipfwpqokneyb-->zibfwpqokneyb)`.\n  >> *   `{\"kind\":4,\"operator\":{\"kind\":0,\"value\":\"wugfwpqokneyb\"},\"args\":[{\"kind\":0,\"value\":\"-->\"},{\"kind\":0,\"value\":\"mipfwpqokneyb\"}]}`\nOutcome: empty — failure class: empty-answer"
+    }
+  ]
+}
