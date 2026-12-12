@@ -18,6 +18,7 @@ import { type ScenarioProfile, type SpawnedProgram } from '@senars/observe/progr
 import {
   classifyBatteryOutput,
   presentTranscript,
+  segmentOf,
   runSpawnedProgram,
   type BatteryOutcome,
   type BatterySpec,
@@ -99,6 +100,21 @@ const arithmeticProgram = makeProgram(
   arithmeticAnswers
 );
 
+// Exact-eval forcing: per-run random factors whose product a small LM
+// cannot reliably multiply in its head, so only the exact-eval tool path
+// can land the exact answer (S50 fresh-entry candidate).
+const factorA = 210 + Math.floor(Math.random() * 700);
+const factorB = 210 + Math.floor(Math.random() * 700);
+const exactProduct = factorA * factorB;
+const exactAnswers = [String(exactProduct), exactProduct.toLocaleString('en-US')] as const;
+const exactSpec: BatterySpec = { name: 'integration-exact-arithmetic', className: 'everyday-question', kind: 'answer' };
+const exactProgram = makeProgram(
+  'integration-exact-arithmetic',
+  'TODO20 item 6: large multiplication forcing exact-eval (LM x MeTTa exact programs)',
+  [`What is ${factorA} multiplied by ${factorB}?`, '/exit'],
+  exactAnswers
+);
+
 const memorySpec: BatterySpec = { name: 'integration-memory-cross-session', className: 'multi-turn-memory', kind: 'answer' };
 const memoryTeach = makeProgram(
   'integration-memory-teach',
@@ -150,7 +166,8 @@ const runBot = async (
   }
   const wallsMs = Date.now() - started;
   const last = programs[programs.length - 1]!;
-  const cls = classifyBatteryOutput(spec, output, answers);
+  const question = (last.stdin ?? []).filter((l) => l.trim() !== '/exit').pop() ?? '';
+  const cls = classifyBatteryOutput(spec, output, answers, segmentOf(output, question));
   const presenter = presentTranscript({
     spec,
     stdin: last.stdin ?? [],
@@ -180,6 +197,13 @@ results.push(await runRaw('arithmetic', 'raw (question-only)', arithmeticSpec,
   'What is seventeen plus twenty-five?', arithmeticAnswers));
 results.push(await runBot('arithmetic', 'full stack', arithmeticSpec, [arithmeticProgram], arithmeticAnswers, baseEnv));
 results.push(await runBot('arithmetic', 'ablate:metta', arithmeticSpec, [arithmeticProgram], arithmeticAnswers,
+  { ...baseEnv, SENARS_ABLATE: 'metta' }));
+
+// Exact arithmetic: the MeTTa exact-eval tool path is the part under test.
+results.push(await runRaw('exact-arithmetic', 'raw (question-only)', exactSpec,
+  `What is ${factorA} multiplied by ${factorB}?`, exactAnswers));
+results.push(await runBot('exact-arithmetic', 'full stack', exactSpec, [exactProgram], exactAnswers, baseEnv));
+results.push(await runBot('exact-arithmetic', 'ablate:metta', exactSpec, [exactProgram], exactAnswers,
   { ...baseEnv, SENARS_ABLATE: 'metta' }));
 
 // Cross-session memory: episodic persistence is the part under test. The

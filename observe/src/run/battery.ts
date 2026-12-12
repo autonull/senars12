@@ -211,7 +211,7 @@ const questionOf = (program: SpawnedProgram): string => {
   return lines[lines.length - 1] ?? '';
 };
 
-const segmentOf = (output: string, question: string): string => {
+export const segmentOf = (output: string, question: string): string => {
   // First occurrence: the bot echoes the question at input, then may repeat
   // it throughout a long reasoning dump — the answer segment is everything
   // from that first echo on (premise turns precede it and stay excluded).

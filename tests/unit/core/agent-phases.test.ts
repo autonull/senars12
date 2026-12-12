@@ -1,5 +1,6 @@
 import type { CognitiveEvent } from '@senars/agent';
 import { contentTokensOf, runCycle, runCycleStream } from '@senars/agent/phases';
+import { storedEpisodesForQuery } from '@senars/agent/recall';
 import type { CycleHost } from '@senars/budget';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -223,6 +224,67 @@ describe('Agent cycle phases (extracted)', () => {
     }
     const text = streamed.join('');
     expect(text).toContain('Your favourite colour is teal.');
+    expect(text).not.toContain('egress gate rejected narration');
+  });
+
+  it('storedEpisodesForQuery finds salient-term episodes beyond a shallow window', async () => {
+    // Newer fillers carrying one generic query term ('what') must not
+    // crowd out the older episode matching every salient term.
+    const filler = Array.from({ length: 60 }, (_, i) => ({
+      id: `f${i}`,
+      type: 'input',
+      content: i % 2 === 0 ? `What is 2+2? (probe ${i})` : `unrelated entry ${i}`,
+      timestamp: i + 1,
+    }));
+    const codename = {
+      id: 'c1',
+      type: 'input',
+      content: 'My favourite project codename is quorvex-test. Please remember it.',
+      timestamp: 0,
+    };
+    // Question-echo episodes (logged from earlier recall attempts) match
+    // every term and are newest — they must not outrank the teach episode.
+    const echoes = Array.from({ length: 3 }, (_, i) => ({
+      id: `e${i}`,
+      type: 'input',
+      content: 'What is my favourite project codename?',
+      timestamp: 100 + i,
+    }));
+    const episodic = { getEpisodes: vi.fn(async () => [codename, ...filler, ...echoes]) };
+    const hits = await storedEpisodesForQuery(episodic, 'What is my favourite project codename?');
+    expect(hits.map((h) => h.content)).toEqual([codename.content]);
+    expect(await storedEpisodesForQuery(episodic, 'hi')).toEqual([]);
+  });
+
+  it('persistent episodic recall: stored episode reaches a fresh cycle and counts as support', async () => {
+    const host = makeHost({
+      cortex: {
+        synthesizeStream: async function* () {
+          yield { kind: 'text-delta', text: 'Your favourite project codename is quorvex-test.' };
+        },
+      } as never,
+      groundednessGate: vi.fn(async () => ({ grounded: false, score: 0.4 })) as never,
+      episodicMemory: {
+        log: vi.fn(async () => {}),
+        getEpisodes: vi.fn(async () => [
+          {
+            id: 'c1',
+            type: 'input',
+            content: 'My favourite project codename is quorvex-test. Please remember it.',
+            timestamp: 1,
+          },
+        ]),
+      } as never,
+    });
+    const streamed: string[] = [];
+    for await (const evt of runCycleStream(host, {
+      ...stimulus,
+      text: 'What is my favourite project codename?',
+    })) {
+      if (evt.kind === 'text-delta' && evt.text) streamed.push(evt.text);
+    }
+    const text = streamed.join('');
+    expect(text).toContain('quorvex-test');
     expect(text).not.toContain('egress gate rejected narration');
   });
 

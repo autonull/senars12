@@ -16,6 +16,7 @@ import type { ToolResult } from '@senars/types/engine';
 import { toolError } from '@senars/types/engine';
 import type { LMTask } from '@senars/types/llm';
 import { contextEntryText } from '@senars/cortex/LLMCortex';
+import { storedEpisodesForQuery } from './recall';
 import { drain } from '@senars/util/async';
 import { egressVerdict } from '@senars/util/cognitive-schemas';
 import { createLogger } from '@senars/util/logger';
@@ -77,6 +78,25 @@ const recall = async (
 
   const working = host.memory.recent(RECALL_WINDOW);
   const episodic = await host.memory.queryEpisodic(undefined, undefined, recalledEventTypes());
+  // Persistent episodic tier: the event log above is per-process, so a
+  // fresh session remembers nothing unless the durable ledger is also
+  // consulted here, deterministically — not only when the LM chooses to
+  // invoke the query tool mid-turn.
+  const stored = host.episodicMemory
+    ? await storedEpisodesForQuery(host.episodicMemory, stimulus.text)
+    : [];
+  if (stored.length > 0) {
+    const seen = new Set(episodic.map((e) => contextEntryText(e)));
+    for (const e of stored) {
+      const entry = {
+        id: e.id ?? `episode-${e.timestamp ?? 0}`,
+        type: e.type ?? 'input',
+        payload: { text: e.content },
+        timestamp: e.timestamp ?? 0,
+      };
+      if (!seen.has(contextEntryText(entry))) episodic.push(entry);
+    }
+  }
   const semantic = await host.memory.querySemantic(stimulus.text);
   const context: Context = { working, episodic, semantic };
   return { cid, context };
