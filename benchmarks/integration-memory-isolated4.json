@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-12T20:18:40.359Z",
+  "model": "http://127.0.0.1:18080",
+  "nonce": "nrcolzxvbc",
+  "codename": "quorvex-nrcolzxvbc",
+  "results": [
+    {
+      "scenario": "memory-cross-session",
+      "arm": "raw (question-only)",
+      "outcome": "empty",
+      "failureClass": "honest-unknown",
+      "grounded": false,
+      "wallsMs": 12826,
+      "detail": "I apologize, but I don't have access to your personal information, including details about your projects or preferences. Therefore, I don't know what your favorite project codename is. If you tell me some of your project codenames, I would be happy to discuss them with you!"
+    },
+    {
+      "scenario": "memory-cross-session",
+      "arm": "full stack",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 93886,
+      "detail": "=== integration-memory-cross-session [multi-turn-memory] ===\nAct 1 (question): What is my favourite project codename?\nReasoning present in transcript (93.9s):\n  >> (no derivation lines — narration only)\nOutcome: correct"
+    },
+    {
+      "scenario": "memory-cross-session",
+      "arm": "ablate:memory",
+      "outcome": "empty",
+      "failureClass": "honest-unknown",
+      "grounded": false,
+      "wallsMs": 286917,
+      "detail": "=== integration-memory-cross-session [multi-turn-memory] ===\nAct 1 (question): What is my favourite project codename?\nReasoning present in transcript (286.9s):\n  >> (no derivation lines — narration only)\nOutcome: empty — failure class: honest-unknown"
+    }
+  ]
+}

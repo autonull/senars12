@@ -144,15 +144,28 @@ const CONTENT_STOPWORDS = new Set([
   'when', 'what', 'which', 'your', 'you', 'our', 'all', 'any', 'can', 'could', 'should',
 ]);
 
+/**
+ * Symmetric spelling canonicalization for entailment matching: UK/US
+ * variants (-our-/-or-, -ise/-ize) are the same claim token, so a correct
+ * narration is not rejected for spelling 'favorite' against a stored
+ * 'favourite'. Applied to both sides — absent claims stay absent.
+ */
+const canonicalToken = (t: string): string =>
+  /^\d+$/.test(t)
+    ? t
+    : t.replace(/our/g, 'or').replace(/iz(e|ed|ing)$/, 'is$1').replace(/yz(e|ed|ing)$/, 'ys$1');
+
 /** Content tokens of a text: digits, plus long non-stopword words — the entailment claim vocabulary. */
 export const contentTokensOf = (text: string): string[] =>
-  (text.toLowerCase().match(/[a-z0-9]+/g) ?? []).filter(
-    (t) => /^\d+$/.test(t) || (t.length >= 3 && !CONTENT_STOPWORDS.has(t))
-  );
+  (text.toLowerCase().match(/[a-z0-9]+/g) ?? [])
+    .filter((t) => /^\d+$/.test(t) || (t.length >= 3 && !CONTENT_STOPWORDS.has(t)))
+    .map(canonicalToken);
 
 export const narrationEntailedBySupport = (narration: string, support: string): boolean => {
   if (!support.trim()) return false;
-  const supportTokens = new Set(support.toLowerCase().match(/[a-z0-9]+/g) ?? []);
+  const supportTokens = new Set(
+    (support.toLowerCase().match(/[a-z0-9]+/g) ?? []).map(canonicalToken)
+  );
   const content = contentTokensOf(narration);
   return content.length > 0 && content.every((t) => supportTokens.has(t));
 };

@@ -1,5 +1,10 @@
 import type { CognitiveEvent } from '@senars/agent';
-import { contentTokensOf, runCycle, runCycleStream } from '@senars/agent/phases';
+import {
+  contentTokensOf,
+  narrationEntailedBySupport,
+  runCycle,
+  runCycleStream,
+} from '@senars/agent/phases';
 import { storedEpisodesForQuery } from '@senars/agent/recall';
 import type { CycleHost } from '@senars/budget';
 import { describe, expect, it, vi } from 'vitest';
@@ -286,6 +291,20 @@ describe('Agent cycle phases (extracted)', () => {
     const text = streamed.join('');
     expect(text).toContain('quorvex-test');
     expect(text).not.toContain('egress gate rejected narration');
+  });
+
+  it('entailment matches spelling variants symmetrically (favorite/favourite)', () => {
+    // S55 live shape: correct recall narration rejected at 0.63 because the
+    // LM wrote US 'favorite' while the stored episode says 'favourite'.
+    expect(
+      narrationEntailedBySupport(
+        'Your favorite project codename is quorvex-qpjbgzsiod.',
+        'My favourite project codename is quorvex-qpjbgzsiod. Please remember it.'
+      )
+    ).toBe(true);
+    expect(narrationEntailedBySupport('Your favourite colour is teal.', 'favorite colour teal')).toBe(true);
+    // Canonicalization must not invent support for absent claims.
+    expect(narrationEntailedBySupport('Your favorite colour is crimson.', 'favourite colour teal')).toBe(false);
   });
 
   it('support-entailment does not rescue fabricated claims absent from support', async () => {

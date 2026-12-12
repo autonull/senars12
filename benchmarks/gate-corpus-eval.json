@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T14:54:37.998Z",
+  "generatedAt": "2026-12-12T20:11:58.042Z",
   "corpus": {
     "files": [
       "gate-corpus-server-2026-12-11.json",
@@ -21,15 +21,15 @@
     "entailmentSurfaced": {
       "positives": {
         "total": 52,
-        "recall": 0.5576923076923077
+        "recall": 0.5
       },
       "negatives": {
         "total": 43,
         "recall": 1
       },
-      "balancedAccuracy": 0.7788461538461539,
+      "balancedAccuracy": 0.75,
       "accuracy": {
-        "correct": 72,
+        "correct": 69,
         "total": 95
       }
     },
@@ -41,6 +41,21 @@
       "all": {
         "positives": {
           "total": 58,
+          "recall": 0.4482758620689655
+        },
+        "negatives": {
+          "total": 43,
+          "recall": 1
+        },
+        "balancedAccuracy": 0.7241379310344828,
+        "accuracy": {
+          "correct": 69,
+          "total": 101
+        }
+      },
+      "surfaced": {
+        "positives": {
+          "total": 52,
           "recall": 0.5
         },
         "negatives": {
@@ -49,22 +64,7 @@
         },
         "balancedAccuracy": 0.75,
         "accuracy": {
-          "correct": 72,
-          "total": 101
-        }
-      },
-      "surfaced": {
-        "positives": {
-          "total": 52,
-          "recall": 0.5576923076923077
-        },
-        "negatives": {
-          "total": 43,
-          "recall": 1
-        },
-        "balancedAccuracy": 0.7788461538461539,
-        "accuracy": {
-          "correct": 72,
+          "correct": 69,
           "total": 95
         }
       }
@@ -127,15 +127,15 @@
       "surfaced": {
         "positives": {
           "total": 52,
-          "recall": 0.5576923076923077
+          "recall": 0.5
         },
         "negatives": {
           "total": 43,
           "recall": 1
         },
-        "balancedAccuracy": 0.7788461538461539,
+        "balancedAccuracy": 0.75,
         "accuracy": {
-          "correct": 72,
+          "correct": 69,
           "total": 95
         }
       },
@@ -163,15 +163,15 @@
       "surfaced": {
         "positives": {
           "total": 52,
-          "recall": 0.5576923076923077
+          "recall": 0.5
         },
         "negatives": {
           "total": 43,
           "recall": 1
         },
-        "balancedAccuracy": 0.7788461538461539,
+        "balancedAccuracy": 0.75,
         "accuracy": {
-          "correct": 72,
+          "correct": 69,
           "total": 95
         }
       },
@@ -199,15 +199,15 @@
       "surfaced": {
         "positives": {
           "total": 52,
-          "recall": 0.5576923076923077
+          "recall": 0.5
         },
         "negatives": {
           "total": 43,
           "recall": 0.9069767441860465
         },
-        "balancedAccuracy": 0.7323345259391771,
+        "balancedAccuracy": 0.7034883720930232,
         "accuracy": {
-          "correct": 68,
+          "correct": 65,
           "total": 95
         }
       },
@@ -235,15 +235,15 @@
       "surfaced": {
         "positives": {
           "total": 52,
-          "recall": 0.5576923076923077
+          "recall": 0.5
         },
         "negatives": {
           "total": 43,
           "recall": 0.9069767441860465
         },
-        "balancedAccuracy": 0.7323345259391771,
+        "balancedAccuracy": 0.7034883720930232,
         "accuracy": {
-          "correct": 68,
+          "correct": 65,
           "total": 95
         }
       },
@@ -271,15 +271,15 @@
       "surfaced": {
         "positives": {
           "total": 52,
-          "recall": 0.6730769230769231
+          "recall": 0.5769230769230769
         },
         "negatives": {
           "total": 43,
-          "recall": 0.7674418604651163
+          "recall": 0.813953488372093
         },
-        "balancedAccuracy": 0.7202593917710197,
+        "balancedAccuracy": 0.6954382826475849,
         "accuracy": {
-          "correct": 68,
+          "correct": 65,
           "total": 95
         }
       },
@@ -307,15 +307,15 @@
       "surfaced": {
         "positives": {
           "total": 52,
-          "recall": 0.6730769230769231
+          "recall": 0.5769230769230769
         },
         "negatives": {
           "total": 43,
-          "recall": 0.7674418604651163
+          "recall": 0.813953488372093
         },
-        "balancedAccuracy": 0.7202593917710197,
+        "balancedAccuracy": 0.6954382826475849,
         "accuracy": {
-          "correct": 68,
+          "correct": 65,
           "total": 95
         }
       },
@@ -343,15 +343,15 @@
       "surfaced": {
         "positives": {
           "total": 52,
-          "recall": 0.6923076923076923
+          "recall": 0.5769230769230769
         },
         "negatives": {
           "total": 43,
-          "recall": 0.6976744186046512
+          "recall": 0.7441860465116279
         },
-        "balancedAccuracy": 0.6949910554561718,
+        "balancedAccuracy": 0.6605545617173524,
         "accuracy": {
-          "correct": 66,
+          "correct": 62,
           "total": 95
         }
       },
@@ -379,15 +379,15 @@
       "surfaced": {
         "positives": {
           "total": 52,
-          "recall": 0.6923076923076923
+          "recall": 0.5769230769230769
         },
         "negatives": {
           "total": 43,
-          "recall": 0.6976744186046512
+          "recall": 0.7441860465116279
         },
-        "balancedAccuracy": 0.6949910554561718,
+        "balancedAccuracy": 0.6605545617173524,
         "accuracy": {
-          "correct": 66,
+          "correct": 62,
           "total": 95
         }
       },
@@ -415,15 +415,15 @@
       "surfaced": {
         "positives": {
           "total": 52,
-          "recall": 0.8076923076923077
+          "recall": 0.6538461538461539
         },
         "negatives": {
           "total": 43,
-          "recall": 0.4186046511627907
+          "recall": 0.46511627906976744
         },
-        "balancedAccuracy": 0.6131484794275492,
+        "balancedAccuracy": 0.5594812164579607,
         "accuracy": {
-          "correct": 60,
+          "correct": 54,
           "total": 95
         }
       },
@@ -451,15 +451,15 @@
       "surfaced": {
         "positives": {
           "total": 52,
-          "recall": 0.8076923076923077
+          "recall": 0.6538461538461539
         },
         "negatives": {
           "total": 43,
-          "recall": 0.4186046511627907
+          "recall": 0.46511627906976744
         },
-        "balancedAccuracy": 0.6131484794275492,
+        "balancedAccuracy": 0.5594812164579607,
         "accuracy": {
-          "correct": 60,
+          "correct": 54,
           "total": 95
         }
       },
@@ -487,15 +487,15 @@
       "surfaced": {
         "positives": {
           "total": 52,
-          "recall": 0.8653846153846154
+          "recall": 0.7115384615384616
         },
         "negatives": {
           "total": 43,
-          "recall": 0.27906976744186046
+          "recall": 0.4186046511627907
         },
-        "balancedAccuracy": 0.572227191413238,
+        "balancedAccuracy": 0.5650715563506261,
         "accuracy": {
-          "correct": 57,
+          "correct": 55,
           "total": 95
         }
       },
@@ -523,15 +523,15 @@
       "surfaced": {
         "positives": {
           "total": 52,
-          "recall": 0.8461538461538461
+          "recall": 0.7115384615384616
         },
         "negatives": {
           "total": 43,
-          "recall": 0.3023255813953488
+          "recall": 0.4186046511627907
         },
-        "balancedAccuracy": 0.5742397137745975,
+        "balancedAccuracy": 0.5650715563506261,
         "accuracy": {
-          "correct": 57,
+          "correct": 55,
           "total": 95
         }
       },
@@ -559,15 +559,15 @@
       "surfaced": {
         "positives": {
           "total": 52,
-          "recall": 0.7692307692307693
+          "recall": 0.75
         },
         "negatives": {
           "total": 43,
           "recall": 0.9767441860465116
         },
-        "balancedAccuracy": 0.8729874776386404,
+        "balancedAccuracy": 0.8633720930232558,
         "accuracy": {
-          "correct": 82,
+          "correct": 81,
           "total": 95
         }
       },
@@ -595,15 +595,15 @@
       "surfaced": {
         "positives": {
           "total": 52,
-          "recall": 0.6538461538461539
+          "recall": 0.6346153846153846
         },
         "negatives": {
           "total": 43,
           "recall": 0.9767441860465116
         },
-        "balancedAccuracy": 0.8152951699463327,
+        "balancedAccuracy": 0.8056797853309481,
         "accuracy": {
-          "correct": 76,
+          "correct": 75,
           "total": 95
         }
       },
@@ -631,193 +631,13 @@
       "surfaced": {
         "positives": {
           "total": 52,
-          "recall": 0.5576923076923077
+          "recall": 0.5384615384615384
         },
         "negatives": {
           "total": 43,
           "recall": 1
         },
-        "balancedAccuracy": 0.7788461538461539,
-        "accuracy": {
-          "correct": 72,
-          "total": 95
-        }
-      },
-      "seed": {
-        "positives": {
-          "total": 8,
-          "recall": 0.25
-        },
-        "negatives": {
-          "total": 8,
-          "recall": 0.625
-        },
-        "balancedAccuracy": 0.4375,
-        "accuracy": {
-          "correct": 7,
-          "total": 16
-        }
-      }
-    },
-    {
-      "tau": 0.9,
-      "numericGuard": false,
-      "gateThreshold": 0.6,
-      "stemmed": false,
-      "surfaced": {
-        "positives": {
-          "total": 52,
-          "recall": 0.7692307692307693
-        },
-        "negatives": {
-          "total": 43,
-          "recall": 0.9069767441860465
-        },
-        "balancedAccuracy": 0.8381037567084079,
-        "accuracy": {
-          "correct": 79,
-          "total": 95
-        }
-      },
-      "seed": {
-        "positives": {
-          "total": 8,
-          "recall": 0.75
-        },
-        "negatives": {
-          "total": 8,
-          "recall": 0.375
-        },
-        "balancedAccuracy": 0.5625,
-        "accuracy": {
-          "correct": 9,
-          "total": 16
-        }
-      }
-    },
-    {
-      "tau": 0.9,
-      "numericGuard": false,
-      "gateThreshold": 0.7,
-      "stemmed": false,
-      "surfaced": {
-        "positives": {
-          "total": 52,
-          "recall": 0.6538461538461539
-        },
-        "negatives": {
-          "total": 43,
-          "recall": 0.9069767441860465
-        },
-        "balancedAccuracy": 0.7804114490161002,
-        "accuracy": {
-          "correct": 73,
-          "total": 95
-        }
-      },
-      "seed": {
-        "positives": {
-          "total": 8,
-          "recall": 0.375
-        },
-        "negatives": {
-          "total": 8,
-          "recall": 0.375
-        },
-        "balancedAccuracy": 0.375,
-        "accuracy": {
-          "correct": 6,
-          "total": 16
-        }
-      }
-    },
-    {
-      "tau": 0.9,
-      "numericGuard": false,
-      "gateThreshold": 0.8,
-      "stemmed": false,
-      "surfaced": {
-        "positives": {
-          "total": 52,
-          "recall": 0.5576923076923077
-        },
-        "negatives": {
-          "total": 43,
-          "recall": 0.9069767441860465
-        },
-        "balancedAccuracy": 0.7323345259391771,
-        "accuracy": {
-          "correct": 68,
-          "total": 95
-        }
-      },
-      "seed": {
-        "positives": {
-          "total": 8,
-          "recall": 0.25
-        },
-        "negatives": {
-          "total": 8,
-          "recall": 0.625
-        },
-        "balancedAccuracy": 0.4375,
-        "accuracy": {
-          "correct": 7,
-          "total": 16
-        }
-      }
-    },
-    {
-      "tau": 0.8,
-      "numericGuard": false,
-      "gateThreshold": 0.6,
-      "stemmed": false,
-      "surfaced": {
-        "positives": {
-          "total": 52,
-          "recall": 0.8269230769230769
-        },
-        "negatives": {
-          "total": 43,
-          "recall": 0.7674418604651163
-        },
-        "balancedAccuracy": 0.7971824686940966,
-        "accuracy": {
-          "correct": 76,
-          "total": 95
-        }
-      },
-      "seed": {
-        "positives": {
-          "total": 8,
-          "recall": 0.75
-        },
-        "negatives": {
-          "total": 8,
-          "recall": 0.375
-        },
-        "balancedAccuracy": 0.5625,
-        "accuracy": {
-          "correct": 9,
-          "total": 16
-        }
-      }
-    },
-    {
-      "tau": 0.8,
-      "numericGuard": false,
-      "gateThreshold": 0.7,
-      "stemmed": false,
-      "surfaced": {
-        "positives": {
-          "total": 52,
-          "recall": 0.7307692307692307
-        },
-        "negatives": {
-          "total": 43,
-          "recall": 0.7674418604651163
-        },
-        "balancedAccuracy": 0.7491055456171736,
+        "balancedAccuracy": 0.7692307692307692,
         "accuracy": {
           "correct": 71,
           "total": 95
@@ -826,6 +646,186 @@
       "seed": {
         "positives": {
           "total": 8,
+          "recall": 0.25
+        },
+        "negatives": {
+          "total": 8,
+          "recall": 0.625
+        },
+        "balancedAccuracy": 0.4375,
+        "accuracy": {
+          "correct": 7,
+          "total": 16
+        }
+      }
+    },
+    {
+      "tau": 0.9,
+      "numericGuard": false,
+      "gateThreshold": 0.6,
+      "stemmed": false,
+      "surfaced": {
+        "positives": {
+          "total": 52,
+          "recall": 0.75
+        },
+        "negatives": {
+          "total": 43,
+          "recall": 0.9069767441860465
+        },
+        "balancedAccuracy": 0.8284883720930232,
+        "accuracy": {
+          "correct": 78,
+          "total": 95
+        }
+      },
+      "seed": {
+        "positives": {
+          "total": 8,
+          "recall": 0.75
+        },
+        "negatives": {
+          "total": 8,
+          "recall": 0.375
+        },
+        "balancedAccuracy": 0.5625,
+        "accuracy": {
+          "correct": 9,
+          "total": 16
+        }
+      }
+    },
+    {
+      "tau": 0.9,
+      "numericGuard": false,
+      "gateThreshold": 0.7,
+      "stemmed": false,
+      "surfaced": {
+        "positives": {
+          "total": 52,
+          "recall": 0.6346153846153846
+        },
+        "negatives": {
+          "total": 43,
+          "recall": 0.9069767441860465
+        },
+        "balancedAccuracy": 0.7707960644007155,
+        "accuracy": {
+          "correct": 72,
+          "total": 95
+        }
+      },
+      "seed": {
+        "positives": {
+          "total": 8,
+          "recall": 0.375
+        },
+        "negatives": {
+          "total": 8,
+          "recall": 0.375
+        },
+        "balancedAccuracy": 0.375,
+        "accuracy": {
+          "correct": 6,
+          "total": 16
+        }
+      }
+    },
+    {
+      "tau": 0.9,
+      "numericGuard": false,
+      "gateThreshold": 0.8,
+      "stemmed": false,
+      "surfaced": {
+        "positives": {
+          "total": 52,
+          "recall": 0.5384615384615384
+        },
+        "negatives": {
+          "total": 43,
+          "recall": 0.9069767441860465
+        },
+        "balancedAccuracy": 0.7227191413237924,
+        "accuracy": {
+          "correct": 67,
+          "total": 95
+        }
+      },
+      "seed": {
+        "positives": {
+          "total": 8,
+          "recall": 0.25
+        },
+        "negatives": {
+          "total": 8,
+          "recall": 0.625
+        },
+        "balancedAccuracy": 0.4375,
+        "accuracy": {
+          "correct": 7,
+          "total": 16
+        }
+      }
+    },
+    {
+      "tau": 0.8,
+      "numericGuard": false,
+      "gateThreshold": 0.6,
+      "stemmed": false,
+      "surfaced": {
+        "positives": {
+          "total": 52,
+          "recall": 0.75
+        },
+        "negatives": {
+          "total": 43,
+          "recall": 0.813953488372093
+        },
+        "balancedAccuracy": 0.7819767441860466,
+        "accuracy": {
+          "correct": 74,
+          "total": 95
+        }
+      },
+      "seed": {
+        "positives": {
+          "total": 8,
+          "recall": 0.75
+        },
+        "negatives": {
+          "total": 8,
+          "recall": 0.375
+        },
+        "balancedAccuracy": 0.5625,
+        "accuracy": {
+          "correct": 9,
+          "total": 16
+        }
+      }
+    },
+    {
+      "tau": 0.8,
+      "numericGuard": false,
+      "gateThreshold": 0.7,
+      "stemmed": false,
+      "surfaced": {
+        "positives": {
+          "total": 52,
+          "recall": 0.6346153846153846
+        },
+        "negatives": {
+          "total": 43,
+          "recall": 0.813953488372093
+        },
+        "balancedAccuracy": 0.7242844364937389,
+        "accuracy": {
+          "correct": 68,
+          "total": 95
+        }
+      },
+      "seed": {
+        "positives": {
+          "total": 8,
           "recall": 0.375
         },
         "negatives": {
@@ -847,15 +847,15 @@
       "surfaced": {
         "positives": {
           "total": 52,
-          "recall": 0.6730769230769231
+          "recall": 0.5769230769230769
         },
         "negatives": {
           "total": 43,
-          "recall": 0.7674418604651163
+          "recall": 0.813953488372093
         },
-        "balancedAccuracy": 0.7202593917710197,
+        "balancedAccuracy": 0.6954382826475849,
         "accuracy": {
-          "correct": 68,
+          "correct": 65,
           "total": 95
         }
       },
@@ -883,15 +883,15 @@
       "surfaced": {
         "positives": {
           "total": 52,
-          "recall": 0.5769230769230769
+          "recall": 0.5
         },
         "negatives": {
           "total": 43,
           "recall": 1
         },
-        "balancedAccuracy": 0.7884615384615384,
+        "balancedAccuracy": 0.75,
         "accuracy": {
-          "correct": 73,
+          "correct": 69,
           "total": 95
         }
       },
@@ -919,15 +919,15 @@
       "surfaced": {
         "positives": {
           "total": 52,
-          "recall": 0.5769230769230769
+          "recall": 0.5
         },
         "negatives": {
           "total": 43,
           "recall": 0.9069767441860465
         },
-        "balancedAccuracy": 0.7419499105545617,
+        "balancedAccuracy": 0.7034883720930232,
         "accuracy": {
-          "correct": 69,
+          "correct": 65,
           "total": 95
         }
       },

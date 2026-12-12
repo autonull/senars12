@@ -12,7 +12,8 @@
  * Scenario entities carry a per-run nonce, so no arm can pass from
  * knowledge left behind by earlier runs.
  */
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { type ScenarioProfile, type SpawnedProgram } from '@senars/observe/programs';
 import {
@@ -221,12 +222,18 @@ results.push(await runBot('exact-arithmetic', 'ablate:metta', exactSpec, [exactP
 // Cross-session memory: episodic persistence is the part under test. The
 // raw arm honestly gets the question only — a fresh model has no session 1.
 if (!only || only === 'memory-cross-session') {
-results.push(await runRaw('memory-cross-session', 'raw (question-only)', memorySpec,
-  'What is my favourite project codename?', [codename]));
-results.push(await runBot('memory-cross-session', 'full stack', memorySpec,
-  [memoryTeach, memoryRecall], [codename], baseEnv));
-results.push(await runBot('memory-cross-session', 'ablate:memory', memorySpec,
-  [memoryTeach, memoryRecall], [codename], { ...baseEnv, SENARS_ABLATE: 'memory' }));
+  // Isolated episodic ledger per demo run: the shared ledger accumulates
+  // codenames from every prior demo run, and injected recall then lists
+  // stale codes instead of this run's teach episode (S55 diagnosis).
+  const memoryDir = mkdtempSync(join(tmpdir(), 'senars-integration-memory-'));
+  const memoryEnv = { ...baseEnv, EPISODIC_MEMORY_PATH: memoryDir };
+  console.log(`memory-cross-session: episodic ledger -> ${memoryDir}`);
+  results.push(await runRaw('memory-cross-session', 'raw (question-only)', memorySpec,
+    'What is my favourite project codename?', [codename]));
+  results.push(await runBot('memory-cross-session', 'full stack', memorySpec,
+    [memoryTeach, memoryRecall], [codename], memoryEnv));
+  results.push(await runBot('memory-cross-session', 'ablate:memory', memorySpec,
+    [memoryTeach, memoryRecall], [codename], { ...memoryEnv, SENARS_ABLATE: 'memory' }));
 }
 
 console.log('\n=== integration ladder ===');

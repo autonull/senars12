@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-12T19:40:30.152Z",
+  "model": "http://127.0.0.1:18080",
+  "nonce": "nfnopozedf",
+  "codename": "quorvex-nfnopozedf",
+  "results": [
+    {
+      "scenario": "exact-arithmetic",
+      "arm": "raw (question-only)",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 14264,
+      "detail": "635 multiplied by 585 is **372,475**."
+    },
+    {
+      "scenario": "exact-arithmetic",
+      "arm": "full stack",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 70612,
+      "detail": "=== integration-exact-arithmetic [everyday-question] ===\nAct 1 (question): What is 635 multiplied by 585?\nReasoning present in transcript (70.6s):\n  >> Derivations: (* 635 585) = 371475\nOutcome: correct"
+    },
+    {
+      "scenario": "exact-arithmetic",
+      "arm": "ablate:metta",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 240691,
+      "detail": "=== integration-exact-arithmetic [everyday-question] ===\nAct 1 (question): What is 635 multiplied by 585?\nReasoning present in transcript (240.7s):\n  >> No grounded derivations available.\n  >> [egress gate rejected narration (score 0.38) — falling back to grounded verbalization]\n  >> No grounded derivations available.\nOutcome: empty — failure class: egress-gate-fallback"
+    }
+  ]
+}
