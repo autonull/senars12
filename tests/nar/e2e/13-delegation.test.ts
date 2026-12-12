@@ -1,4 +1,6 @@
 import { mkdir, rm } from 'node:fs/promises';
+import { createServer } from 'node:net';
+import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { SOURCE_QUALITY_CONFIDENCE } from '@senars/agent';
 import { createAgent } from '@senars/agent/index';
@@ -12,6 +14,18 @@ async function ensureDir() {
   await mkdir(testStateDir, { recursive: true });
 }
 
+/** Reserve-then-release an OS-assigned free port (no fixed-port collision with other processes). */
+async function freePort(): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const server = createServer();
+    server.on('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      const port = (server.address() as AddressInfo).port;
+      server.close(() => resolve(port));
+    });
+  });
+}
+
 describe('M6: Multi-Agent Delegation — Live WS round-trip', () => {
   beforeEach(async () => {
     await rm(testStateDir, { recursive: true, force: true });
@@ -23,7 +37,8 @@ describe('M6: Multi-Agent Delegation — Live WS round-trip', () => {
   });
 
   test('Agent A delegates to Agent B over WebSocket', { timeout: 60000 }, async () => {
-    // Agent B: runs as WebSocket server on port 8766
+    // Agent B: runs as WebSocket server on an OS-assigned free port
+    const port = await freePort();
     const narB = createNAR({
       persistState: false,
       maxConcepts: 1000,
@@ -31,7 +46,7 @@ describe('M6: Multi-Agent Delegation — Live WS round-trip', () => {
     });
     const agentB = await createAgent({
       nar: narB,
-      transport: { ws: { port: 8766 } }, // Server mode: listen on port 8766
+      transport: { ws: { port } }, // Server mode: listen on the reserved port
     });
 
     await agentB.start();
@@ -55,7 +70,7 @@ describe('M6: Multi-Agent Delegation — Live WS round-trip', () => {
 
     // Agent A delegates a question to Agent B
     const result = await agentA.delegate({
-      target: 'ws://localhost:8766',
+      target: `ws://localhost:${port}`,
       task: { type: 'question', term: '(?what --> capitalOfFrance)?' },
       ruleId: 'lm-curiosity-question',
     });
