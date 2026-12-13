@@ -1,6 +1,6 @@
 # TODO20.md — Real-world demonstrability (Core)
 
-**Origin**: successor to `TODO19.md` (archived history; pointer added there at S30). Owner direction (2026-12-11): *completely working for various real-world applications, demonstrable.* Core TypeScript only. No Python worker. No UI/visual work until the owner unparks it.
+**Origin**: successor to `TODO19.md` (archived history; pointer added there at S30). Owner direction (2026-12-11): *completely working for various real-world applications, demonstrable.* Core TypeScript only. No Python worker. No UI/visual work until the owner unparks it. **Successor: `TODO21.md` (drafted + owner-decided S91: areas A–F + H, G dormant; unparks UI/visual as area F). This file remains the historical record.**
 
 **Anti-pattern guard (binding)**: items are application classes and outcomes, measured by a battery — never enumerated phrasings or shapes. Specific-shape extensions enter only when battery evidence shows demand in a class. (TODO19 S27–S30 arithmetic batches are the cautionary tale: correct work, diminishing returns.)
 
