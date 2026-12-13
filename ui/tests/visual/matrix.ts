@@ -794,7 +794,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Renderers',
     title: 'Graph renderer — bootstrap',
     surface: 'renderer:graph-2d',
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
   },
   {
     id: 'renderer-notebook-bootstrap',
@@ -811,6 +811,16 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     scenario: 'basic-derivation',
     hash: '#panels=none&renderer=graph-3d',
   },
+  // Boot default surface guard (TODO21 area F): deliberately no renderer
+  // param — captures whatever a stranger gets on fresh boot (graph-3d
+  // since the swap). Every other cell pins its renderer explicitly.
+  {
+    id: 'boot-default-surface',
+    group: 'Renderers',
+    title: 'Boot default surface',
+    scenario: 'basic-derivation',
+    hash: '#panels=none',
+  },
 
   // Graph states and lenses.
   {
@@ -818,7 +828,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Graph',
     title: 'Belief lens — transitive derivation',
     scenario: 'basic-derivation',
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
   },
   {
     id: 'notebook-derivations',
@@ -832,7 +842,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     id: 'graph-goal-lens',
     group: 'Lenses',
     title: 'Goal lens — concentric by priority',
-    hash: '#panels=none&lens=goal',
+    hash: '#panels=none&lens=goal&renderer=graph-2d',
     layout: 'concentric',
   },
   {
@@ -840,7 +850,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Lenses',
     title: 'Conflict lens — competing evidence',
     scenario: 'conflicting-evidence',
-    hash: '#panels=none&lens=contradiction',
+    hash: '#panels=none&lens=contradiction&renderer=graph-2d',
     layout: 'breadthfirst',
   },
   {
@@ -848,7 +858,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Graph',
     title: 'Conversation as graph — turns with bodies',
     journey: true,
-    hash: '#panels=none&scope=conversation&layout=chronological-flow',
+    hash: '#panels=none&scope=conversation&layout=chronological-flow&renderer=graph-2d',
     layout: 'chronological-flow',
     prepare: seedConversation('chronological-flow'),
   },
@@ -859,7 +869,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Journeys',
     title: 'Chat ⇄ graph — selecting a turn highlights its node',
     journey: true,
-    hash: '#panels=none&scope=conversation&layout=chronological-flow',
+    hash: '#panels=none&scope=conversation&layout=chronological-flow&renderer=graph-2d',
     layout: 'chronological-flow',
     prepare: selectConversationBlock(['turn', 'claim', 'paragraph']),
   },
@@ -868,7 +878,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Journeys',
     title: 'Chat — agent reply mid-stream',
     journey: true,
-    hash: '#panels=chat',
+    hash: '#panels=chat&renderer=graph-2d',
     prepare: streamReply,
   },
   {
@@ -876,7 +886,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Journeys',
     title: 'Chat — tool approval before a tool runs',
     journey: true,
-    hash: '#panels=chat',
+    hash: '#panels=chat&renderer=graph-2d',
     prepare: requestToolApproval,
   },
 
@@ -885,21 +895,21 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     id: 'embedded-view-demo',
     group: 'Fractal',
     title: 'Fractal — node full tier embeds a nested projection',
-    hash: '#panels=none&scope=conversation&layout=chronological-flow',
+    hash: '#panels=none&scope=conversation&layout=chronological-flow&renderer=graph-2d',
     prepare: embeddedViewDemo,
   },
   {
     id: 'derivation-record-demo',
     group: 'Fractal',
     title: 'Fractal — a derivation record embeds its proof tree in the node body',
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
     prepare: derivationRecordDemo,
   },
   {
     id: 'html-body-budget',
     group: 'Fractal',
     title: 'Node budget — over-budget bodies are surfaced, not silent',
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
     prepare: manyBodiesDemo(30),
   },
 
@@ -911,7 +921,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Layouts',
     title: 'Conversation — chronological flow',
     surface: 'layout:chronological-flow',
-    hash: '#panels=none&scope=conversation&layout=chronological-flow',
+    hash: '#panels=none&scope=conversation&layout=chronological-flow&renderer=graph-2d',
     layout: 'chronological-flow',
     prepare: seedConversation('chronological-flow'),
   },
@@ -920,7 +930,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Layouts',
     title: 'Conversation — semantic map',
     surface: 'layout:semantic-map',
-    hash: '#panels=none&scope=conversation&layout=semantic-map',
+    hash: '#panels=none&scope=conversation&layout=semantic-map&renderer=graph-2d',
     layout: 'semantic-map',
     prepare: seedConversation('semantic-map'),
   },
@@ -929,7 +939,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Layouts',
     title: 'Conversation — artifact map',
     surface: 'layout:artifact-map',
-    hash: '#panels=none&scope=conversation&layout=artifact-map',
+    hash: '#panels=none&scope=conversation&layout=artifact-map&renderer=graph-2d',
     layout: 'artifact-map',
     prepare: seedConversation('artifact-map'),
   },
@@ -938,7 +948,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Layouts',
     title: 'Conversation — source view',
     surface: 'layout:source-view',
-    hash: '#panels=none&scope=conversation&layout=source-view',
+    hash: '#panels=none&scope=conversation&layout=source-view&renderer=graph-2d',
     layout: 'source-view',
     prepare: seedConversation('source-view'),
   },
@@ -948,7 +958,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     title: 'Reasoning — provenance',
     surface: 'layout:reasoning-provenance',
     scenario: 'basic-derivation',
-    hash: '#panels=none&layout=reasoning-provenance',
+    hash: '#panels=none&layout=reasoning-provenance&renderer=graph-2d',
     layout: 'reasoning-provenance',
   },
   {
@@ -957,7 +967,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     title: 'Reasoning — gate pipeline',
     surface: 'layout:gate-pipeline',
     scenario: 'basic-derivation',
-    hash: '#panels=none&layout=gate-pipeline',
+    hash: '#panels=none&layout=gate-pipeline&renderer=graph-2d',
     layout: 'gate-pipeline',
   },
   {
@@ -966,7 +976,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     title: 'Reasoning — contradiction neighborhood',
     surface: 'layout:contradiction-neighborhood',
     scenario: 'conflicting-evidence',
-    hash: '#panels=none&lens=contradiction&layout=contradiction-neighborhood',
+    hash: '#panels=none&lens=contradiction&layout=contradiction-neighborhood&renderer=graph-2d',
     layout: 'contradiction-neighborhood',
   },
   {
@@ -975,7 +985,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     title: 'Reasoning — budget/resource lanes',
     surface: 'layout:budget-resource',
     scenario: 'basic-derivation',
-    hash: '#panels=none&layout=budget-resource',
+    hash: '#panels=none&layout=budget-resource&renderer=graph-2d',
     layout: 'budget-resource',
   },
 
@@ -985,7 +995,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Views',
     title: 'View — graph',
     surface: 'view:graph',
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
     prepare: mountView('graph'),
   },
   {
@@ -993,7 +1003,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Views',
     title: 'View — series',
     surface: 'view:series',
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
     prepare: mountView('series'),
   },
   {
@@ -1001,7 +1011,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Views',
     title: 'View — tree',
     surface: 'view:tree',
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
     prepare: mountView('tree'),
   },
   {
@@ -1009,7 +1019,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Views',
     title: 'View — table',
     surface: 'view:table',
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
     prepare: mountView('table'),
   },
   {
@@ -1017,7 +1027,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Views',
     title: 'View — text',
     surface: 'view:text',
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
     prepare: mountView('text'),
   },
   {
@@ -1025,7 +1035,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Views',
     title: 'View — code',
     surface: 'view:code',
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
     prepare: mountView('code'),
   },
   {
@@ -1033,7 +1043,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Views',
     title: 'View — diff',
     surface: 'view:diff',
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
     prepare: mountView('diff'),
   },
   {
@@ -1041,7 +1051,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Views',
     title: 'View — empty state',
     surface: 'view:empty',
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
     prepare: mountEmptyView,
   },
 
@@ -1066,35 +1076,35 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     id: 'state-empty',
     group: 'States',
     title: 'State — empty workspace',
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
     prepare: emptyShell,
   },
   {
     id: 'state-loading',
     group: 'States',
     title: 'State — connecting',
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
     prepare: setConnection('connecting'),
   },
   {
     id: 'state-disconnected',
     group: 'States',
     title: 'State — disconnected',
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
     prepare: setConnection('disconnected'),
   },
   {
     id: 'state-reconnecting',
     group: 'States',
     title: 'State — reconnecting',
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
     prepare: setConnection('reconnecting'),
   },
   {
     id: 'state-error-boundary',
     group: 'States',
     title: 'State — error boundary',
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
     prepare: raiseAppError,
   },
   {
@@ -1102,7 +1112,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'States',
     title: 'State — wide viewport (1920×1080)',
     scenario: 'basic-derivation',
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
     viewport: { width: 1920, height: 1080 },
     layout: 'breadthfirst',
     prepare: async ({ settle }) => {
@@ -1115,14 +1125,14 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     id: 'graph-narrow',
     group: 'Responsive',
     title: 'Narrow viewport — single column',
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
     viewport: NARROW,
   },
   {
     id: 'graph-medium',
     group: 'Responsive',
     title: 'Medium viewport — two column',
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
     viewport: MEDIUM,
   },
 
@@ -1132,7 +1142,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Overlays',
     title: 'Settings overlay',
     surface: 'overlay:settings',
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
     prepare: openOverlay('settings'),
   },
   {
@@ -1140,7 +1150,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Overlays',
     title: 'Command palette',
     surface: 'overlay:palette',
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
     prepare: openOverlay('palette'),
   },
   {
@@ -1148,7 +1158,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Overlays',
     title: 'Display popover',
     surface: 'overlay:display',
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
     prepare: async ({ page }) => {
       await page.evaluate(() => {
         const api = (window as Record<string, unknown>).__testApi as {
@@ -1166,7 +1176,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Overlays',
     title: 'Telemetry overlay',
     surface: 'overlay:telemetry',
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
     prepare: openOverlay('telemetry'),
   },
   {
@@ -1174,7 +1184,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Overlays',
     title: 'Timeline overlay',
     surface: 'overlay:timeline',
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
     prepare: openOverlay('timeline'),
   },
   {
@@ -1182,7 +1192,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Overlays',
     title: 'Table of contents overlay',
     surface: 'overlay:toc',
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
     prepare: openOverlay('toc'),
   },
   {
@@ -1190,7 +1200,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Overlays',
     title: 'Provider overlay',
     surface: 'overlay:provider',
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
     prepare: openOverlay('provider'),
   },
   {
@@ -1200,7 +1210,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     surface: 'overlay:explain',
     journey: true,
     scenario: 'basic-derivation',
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
     prepare: openOverlayWithRef('explain', ['derivation', 'claim']),
   },
   {
@@ -1209,7 +1219,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     title: 'Artifact viewer — typed output',
     surface: 'overlay:artifact',
     scenario: 'basic-derivation',
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
     prepare: openOverlayWithRef('artifact', ARTIFACT_KINDS),
   },
   {
@@ -1218,7 +1228,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     title: 'Related blocks — neighborhood',
     surface: 'overlay:related',
     scenario: 'basic-derivation',
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
     prepare: openOverlayWithRef('related', ['derivation', 'claim']),
   },
   {
@@ -1227,7 +1237,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     title: 'Block menu — node actions',
     surface: 'overlay:block-menu',
     scenario: 'basic-derivation',
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
     prepare: openOverlayWithRef('block-menu', ['derivation', 'claim']),
   },
   {
@@ -1235,7 +1245,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Overlays',
     title: 'Tool approval — pending prompt',
     surface: 'overlay:tool-approval',
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
     prepare: async ({ page }) => {
       await page.evaluate(() => {
         (
@@ -1264,7 +1274,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Overlays',
     title: 'Config changes — audit trail',
     surface: 'overlay:config-log',
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
     prepare: openConfigLog,
   },
   {
@@ -1272,7 +1282,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Overlays',
     title: 'Nested overlays — drill-down breadcrumb',
     scenario: 'basic-derivation',
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
     prepare: async ({ page }) => {
       const ref = await resolveBlockRef(page, ['derivation', 'claim']);
       await page.evaluate((blockRef) => {
@@ -1292,14 +1302,14 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Panels',
     title: 'Lens designer',
     surface: 'panel:lens-designer',
-    hash: '#panels=lens-designer',
+    hash: '#panels=lens-designer&renderer=graph-2d',
   },
   {
     id: 'panel-chat',
     group: 'Panels',
     title: 'Chat history',
     surface: 'panel:chat',
-    hash: '#panels=chat',
+    hash: '#panels=chat&renderer=graph-2d',
     prepare: seedConversation(undefined, false),
   },
   {
@@ -1307,14 +1317,14 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Panels',
     title: 'Search panel',
     surface: 'panel:search',
-    hash: '#panels=search',
+    hash: '#panels=search&renderer=graph-2d',
   },
   {
     id: 'panel-split',
     group: 'Panels',
     title: 'Split panel',
     surface: 'panel:split',
-    hash: '#panels=split',
+    hash: '#panels=split&renderer=graph-2d',
   },
 
   // Selection.
@@ -1324,7 +1334,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     title: 'Node detail drawer — inspector follows selection',
     surface: 'overlay:inspector',
     journey: true,
-    hash: '#panels=none',
+    hash: '#panels=none&renderer=graph-2d',
     prepare: async ({ page, settle }) => {
       await isolateGraph(page);
       await settle();

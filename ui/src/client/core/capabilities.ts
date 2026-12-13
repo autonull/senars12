@@ -76,7 +76,7 @@ export const capabilityGate = (capability: Capability): boolean =>
  * Deliberately not applied at boot, where the shell's own default holds.
  */
 export const defaultRendererFor = (caps: ReadonlySet<Capability>): string =>
-  caps.has('reasoning') ? 'graph-2d' : 'notebook';
+  caps.has('reasoning') ? 'graph-3d' : 'notebook';
 
 /** Capabilities that carry a default-renderer opinion; toggling others never reframes the workspace. */
 const RENDERER_GATE_CAPABILITIES = new Set<Capability>(['language', 'reasoning']);

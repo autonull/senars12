@@ -193,7 +193,7 @@ export class ArtifactView extends SurfaceComponent {
   };
 
   private readonly openInGraph = () => {
-    $activeRenderer.set('graph-2d');
+    $activeRenderer.set('graph-3d');
     setWorkspaceFocus(this.ref);
     eventBus.emit('overlay:close', { id: 'artifact' });
   };

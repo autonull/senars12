@@ -120,19 +120,53 @@ export interface ReadlineInterface {
   close(): void;
 }
 
-/** Create readline interface. */
+/** The slice of `node:readline`'s interface the adapter consumes. */
+export interface ReadlineLike {
+  question(prompt: string, callback: (answer: string) => void): void;
+  close(): void;
+  on(event: 'close', listener: () => void): void;
+}
+
+/**
+ * Adapt a callback-style readline to {@link ReadlineInterface} with the
+ * EOF contract `runREPL` already expects: a stream that closes with a
+ * question pending (or before one is asked) rejects `EOF` instead of
+ * hanging forever — the callback-style `question` simply never fires on
+ * a dead stdin. Settling is once-only: a close after an answer cannot
+ * reject the settled promise.
+ */
+export function adaptReadline(rl: ReadlineLike): ReadlineInterface {
+  let closed = false;
+  let pending: ((error: Error) => void) | undefined;
+  rl.on('close', () => {
+    closed = true;
+    const reject = pending;
+    pending = undefined;
+    reject?.(new Error('EOF'));
+  });
+  return {
+    question: (prompt: string) =>
+      new Promise<string>((resolve, reject) => {
+        if (closed) {
+          reject(new Error('EOF'));
+          return;
+        }
+        pending = reject;
+        rl.question(prompt, (answer) => {
+          pending = undefined;
+          resolve(answer);
+        });
+      }),
+    close: () => rl.close(),
+  };
+}
+
+/** Create readline interface over real stdio. */
 export async function createReadline(): Promise<ReadlineInterface> {
-  const readline = await import('readline');
+  const readline = await import('node:readline');
   const rl = readline.createInterface({
     input: process.stdin,
     output: process.stdout,
   });
-
-  return {
-    question: (prompt: string) =>
-      new Promise<string>((resolve) => {
-        rl.question(prompt, resolve);
-      }),
-    close: () => rl.close(),
-  };
+  return adaptReadline(rl);
 }

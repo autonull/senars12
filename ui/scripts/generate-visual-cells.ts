@@ -60,26 +60,26 @@ const GROUP_MAP: Record<string, string> = {
 
 /** Extra cell properties for known surfaces. */
 const SURFACE_OVERRIDES: Partial<Record<string, Partial<VisualCell>>> = {
-  view: { surface: 'view:graph', hash: '#panels=none' },
+  view: { surface: 'view:graph', hash: '#panels=none&renderer=graph-2d' },
   notebook: { surface: 'renderer:notebook', hash: '#panels=none&renderer=notebook' },
   // Overlays (IDs match hand-curated cells: overlay-<surface-id>)
-  'overlay-settings': { surface: 'overlay:settings', hash: '#panels=none' },
-  'overlay-palette': { surface: 'overlay:palette', hash: '#panels=none' },
-  'overlay-telemetry': { surface: 'overlay:telemetry', hash: '#panels=none' },
-  'overlay-timeline': { surface: 'overlay:timeline', hash: '#panels=none' },
-  'overlay-toc': { surface: 'overlay:toc', hash: '#panels=none' },
-  'overlay-provider': { surface: 'overlay:provider', hash: '#panels=none' },
-  'overlay-explain': { surface: 'overlay:explain', hash: '#panels=none' },
-  'overlay-artifact': { surface: 'overlay:artifact', hash: '#panels=none' },
-  'overlay-related': { surface: 'overlay:related', hash: '#panels=none' },
-  'overlay-block-menu': { surface: 'overlay:block-menu', hash: '#panels=none' },
-  'overlay-tool-approval': { surface: 'overlay:tool-approval', hash: '#panels=none' },
-  'overlay-nodes': { surface: 'overlay:nodes', hash: '#panels=none' },
-  'overlay-events': { surface: 'overlay:events', hash: '#panels=none' },
-  'overlay-chat': { surface: 'overlay:chat', hash: '#panels=none' },
-  'overlay-config-log': { surface: 'overlay:config-log', hash: '#panels=none' },
+  'overlay-settings': { surface: 'overlay:settings', hash: '#panels=none&renderer=graph-2d' },
+  'overlay-palette': { surface: 'overlay:palette', hash: '#panels=none&renderer=graph-2d' },
+  'overlay-telemetry': { surface: 'overlay:telemetry', hash: '#panels=none&renderer=graph-2d' },
+  'overlay-timeline': { surface: 'overlay:timeline', hash: '#panels=none&renderer=graph-2d' },
+  'overlay-toc': { surface: 'overlay:toc', hash: '#panels=none&renderer=graph-2d' },
+  'overlay-provider': { surface: 'overlay:provider', hash: '#panels=none&renderer=graph-2d' },
+  'overlay-explain': { surface: 'overlay:explain', hash: '#panels=none&renderer=graph-2d' },
+  'overlay-artifact': { surface: 'overlay:artifact', hash: '#panels=none&renderer=graph-2d' },
+  'overlay-related': { surface: 'overlay:related', hash: '#panels=none&renderer=graph-2d' },
+  'overlay-block-menu': { surface: 'overlay:block-menu', hash: '#panels=none&renderer=graph-2d' },
+  'overlay-tool-approval': { surface: 'overlay:tool-approval', hash: '#panels=none&renderer=graph-2d' },
+  'overlay-nodes': { surface: 'overlay:nodes', hash: '#panels=none&renderer=graph-2d' },
+  'overlay-events': { surface: 'overlay:events', hash: '#panels=none&renderer=graph-2d' },
+  'overlay-chat': { surface: 'overlay:chat', hash: '#panels=none&renderer=graph-2d' },
+  'overlay-config-log': { surface: 'overlay:config-log', hash: '#panels=none&renderer=graph-2d' },
   // 'overlay-inspector' covered by hand-curated 'selection-node-detail'
-  'contradiction-badge': { surface: 'component:contradiction-badge' },
+  'contradiction-badge': { surface: 'component:contradiction-badge', hash: '#renderer=graph-2d' },
 };
 
 /** Convert a SurfaceDescriptor to a base VisualCell. */

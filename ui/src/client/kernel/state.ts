@@ -207,7 +207,10 @@ export function rewindCycle(targetCycle: number): void {
 }
 
 export const $workspaceGraph = atom<WorkspaceGraph>(emptyWorkspaceGraph());
-export const $activeRenderer = atom<string>('graph-2d');
+// Boot default surface (TODO21 area F swap): SpaceGraph graph-3d — a
+// stranger's first view shows the reasoning workspace legibly, where the
+// graph-2d fit-to-view boot rendered glyphs tiny at 16% zoom.
+export const $activeRenderer = atom<string>('graph-3d');
 
 /** The UI.17 focus stack — one focus, reversible navigation (§2, §16 Step 3). */
 export const $focusStack = createFocusStack(MIND_FOCUS);

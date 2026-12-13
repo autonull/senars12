@@ -36,7 +36,7 @@ describe('capability registry', () => {
 
   it('reframes the workspace when a renderer capability toggles (§2.5)', () => {
     setCapability('reasoning', true);
-    expect($activeRenderer.get()).toBe('graph-2d');
+    expect($activeRenderer.get()).toBe('graph-3d');
     setCapability('reasoning', false);
     expect($activeRenderer.get()).toBe('notebook');
   });
