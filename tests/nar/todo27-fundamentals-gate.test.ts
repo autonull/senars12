@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 /**
  * TODO27 Bench 111 — the capability benchmark is a gate.
@@ -40,10 +40,16 @@ const run = (): string => {
 };
 
 describe('Bench 111 — fundamentals capabilities are gated', () => {
-  const output = run();
-  const verdicts = [...output.matchAll(/scenario(\d):\s*(✅ PASS|❌ FAIL)/g)].map(
-    ([, index = '', verdict = '']) => ({ index: Number(index), passed: verdict.includes('PASS') })
-  );
+  // The bench run lives in a hook with a coherent budget (execFileSync 300s
+  // inside a 360s hook timeout), not at collection time where no test
+  // timeout governs the wait (S64 audit).
+  let verdicts: { index: number; passed: boolean }[] = [];
+  beforeAll(() => {
+    const output = run();
+    verdicts = [...output.matchAll(/scenario(\d):\s*(✅ PASS|❌ FAIL)/g)].map(
+      ([, index = '', verdict = '']) => ({ index: Number(index), passed: verdict.includes('PASS') })
+    );
+  }, 360_000);
 
   // The bench writes routing telemetry on every run; the gate should not leave
   // a new file per invocation behind.

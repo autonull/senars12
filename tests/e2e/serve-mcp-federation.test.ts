@@ -191,5 +191,6 @@ describe('federation over live HTTP between spawned serve instances (G12)', () =
     expect(statusB.sourceInstanceId).toBe('proc-b');
     expect(statusB.revision).toBe(1);
     expect(statusB.artifacts).toEqual(['shared-belief']);
-  }, 300_000);
+    // waitClient budgets: 180s (A) + 180s (B) sequential + margin (S64 audit).
+  }, 420_000);
 });

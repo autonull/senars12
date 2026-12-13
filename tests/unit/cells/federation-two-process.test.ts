@@ -96,5 +96,6 @@ describe('two-process .sbook exchange (P6)', () => {
     expect(result.earlyCommit).toEqual([-1]); // sandboxed until cosigned
     expect(result.finalCommits).toEqual([1]);
     expect(result.revision).toBe(1);
-  }, 300_000);
+    // Two sequential 180s spawnSync drives + margin (S64 audit; was 300s).
+  }, 420_000);
 });

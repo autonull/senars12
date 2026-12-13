@@ -144,6 +144,12 @@ async function driveBot(
     output += d.toString();
   });
   const exited = new Promise<number>((res) => child.on('exit', (c) => res(c ?? 1)));
+  // timeoutMs bounds the whole drive from spawn (as in driveCli/driveServe),
+  // not just the post-loop exit wait: per-line caps are pace backstops inside
+  // that budget, and a silent bot is killed at the deadline instead of
+  // burning every line cap first (S64 audit).
+  const deadline = started + timeoutMs;
+  const killTimer = cancellableDelay(timeoutMs);
   const stdinLines = program.stdin ?? [];
   for (const [lineIdx, line] of stdinLines.entries()) {
     if (child.stdin?.destroyed) break;
@@ -163,8 +169,11 @@ async function driveBot(
     let lastLen = output.length;
     let lastGrowth = Date.now();
     // Generation latency under GPU contention ran 10s–150s in P3 probes;
-    // needle-wait gets the longer cap.
-    const lineCapMs = needles.length > 0 ? 240_000 : 150_000;
+    // needle-wait gets the longer cap — always inside the drive deadline.
+    const lineCapMs = Math.min(
+      needles.length > 0 ? 240_000 : 150_000,
+      Math.max(0, deadline - lineStart)
+    );
     while (Date.now() - lineStart < lineCapMs) {
       await sleep(500);
       const lower = output.toLowerCase();
@@ -185,7 +194,6 @@ async function driveBot(
       if (child.exitCode !== null) break;
     }
   }
-  const killTimer = cancellableDelay(timeoutMs);
   const exitCode = await Promise.race([
     exited,
     killTimer.promise.then(() => {
@@ -231,9 +239,11 @@ async function driveServe(
   const walls: Record<string, number> = { serveBootMs: Date.now() - started };
   let httpStatus: number | undefined;
   if (port && program.httpPath) {
-    const res = await fetch(`http://localhost:${port}${program.httpPath ?? '/health'}`).catch(
-      () => undefined
-    );
+    // The health fetch lives inside the same declared budget: an accepting
+    // but never-responding server must not hang the drive past timeoutMs.
+    const res = await fetch(`http://localhost:${port}${program.httpPath ?? '/health'}`, {
+      signal: AbortSignal.timeout(Math.max(1, timeoutMs - (Date.now() - started))),
+    }).catch(() => undefined);
     httpStatus = res?.status;
   }
   child.kill('SIGTERM');

@@ -56,6 +56,8 @@ describe('Bin lifecycle E2E (shared createAgentFromEnv substrate)', () => {
       const stdout = await runDriver(bin);
       expect(stdout).toContain('ok:');
     },
-    360_000
+    // execFile budget is 360s; the test timeout must exceed it, not equal it
+    // (S64 audit — equal budgets race and lose the driver's error tail).
+    420_000
   );
 });

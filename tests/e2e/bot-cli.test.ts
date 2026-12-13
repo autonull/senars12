@@ -46,7 +46,8 @@ describe('bot CLI (TODO21 unified entry)', () => {
       expect(out).toContain('No active connections (CLI-only mode)');
       expect(out).toContain('Goodbye!');
     },
-    180_000
+    // Spawn budget is 180s; test timeout carries margin over it (S64 audit).
+    240_000
   );
 
   run(
@@ -57,7 +58,8 @@ describe('bot CLI (TODO21 unified entry)', () => {
       expect(out).toContain('lm=llamacpp-embedded');
       expect(out).toContain('"profile"');
     },
-    180_000
+    // Spawn budget is 180s; test timeout carries margin over it (S64 audit).
+    240_000
   );
 
   run(
@@ -66,6 +68,7 @@ describe('bot CLI (TODO21 unified entry)', () => {
       const out = await drive('.connections\n.quit\n', { ENABLE_WS: 'true', WS_PORT: '18767' });
       expect(out).toContain('ws-main (websocket): connected');
     },
-    180_000
+    // Spawn budget is 180s; test timeout carries margin over it (S64 audit).
+    240_000
   );
 });

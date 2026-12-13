@@ -94,6 +94,7 @@ describe.skipIf(!hasModel)('model benchmark (live, frozen items)', () => {
       expect(item.passes).toBeLessThanOrEqual(1);
       expect(item.wallsMs).toHaveLength(1);
     },
-    600_000
+    // Declared drive budget is 600s; margin covers recorder/verdict (S64).
+    660_000
   );
 });

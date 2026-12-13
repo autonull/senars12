@@ -320,6 +320,37 @@ describe('battery classifier (hermetic)', () => {
     }
   }, 90_000);
 
+  it('spawned bot driver bounds the whole drive by the declared timeoutMs, not caps plus timeoutMs (S64 audit)', async () => {
+    // driveBot created its kill timer only after the stdin loop, so a silent
+    // bot burned every per-line cap (240s + 150s) before the declared
+    // timeoutMs exit wait even started — the declared budget was not a
+    // bound on the drive, unlike driveCli/driveServe. A bot that never
+    // replies and never exits must be killed at the declared deadline.
+    const dir = await mkdtemp(join(tmpdir(), 'senars-silent-bot-'));
+    const fake = join(dir, 'fake-bot.mjs');
+    try {
+      await writeFile(
+        fake,
+        [
+          `import { createInterface } from 'node:readline';`,
+          `console.log('senars — CLI-first bot. Type .help for commands, or just chat!');`,
+          `const rl = createInterface({ input: process.stdin });`,
+          `rl.on('line', () => {});`,
+        ].join('\n')
+      );
+      const declared = (await getSpawnedProgram('battery-arithmetic-word-form'))!;
+      const program = { ...declared, observe: { ...declared.observe, timeoutMs: 8_000 } };
+      const started = Date.now();
+      const run = await runSpawnedProgram(program, { senarsBin: fake });
+      const elapsed = Date.now() - started;
+      expect(run.result.exitCode, 'silent bot killed at the declared deadline').toBe(-1);
+      expect(elapsed, `silent-bot wall ${elapsed}ms must stay near the 8s declared timeout`).toBeLessThan(60_000);
+      expect(run.passed).toBe(false);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  }, 90_000);
+
   it('gate corpus rows: delivered-with-score, rejected-but-correct, and wrong labels parse from transcripts', () => {
     const base = {
       className: 'everyday-question' as const,
@@ -690,6 +721,8 @@ describe.skipIf(!hasModel)('realistic battery (live subset, integrity only)', ()
       }
       expect(report.summary.items).toBe(3);
     },
-    600_000
+    // 3 sequential programs × 300s declared drive budget + overhead (S64):
+    // the drive timeout bounds each program whole, so this sum is the bound.
+    1_020_000
   );
 });
