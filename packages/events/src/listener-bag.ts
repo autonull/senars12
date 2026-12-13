@@ -47,7 +47,17 @@ export class ListenerBag<T> {
   emit(value: T): void {
     for (const listener of [...this.#listeners]) {
       try {
-        listener.fn(value);
+        const result: unknown = listener.fn(value);
+        // An async handler's promise settles here too: discarding it floated
+        // the rejection as an unhandled rejection crashing the host. Sync
+        // handlers return void and are unaffected (S88 audit).
+        if (result && typeof (result as { then?: unknown }).then === 'function') {
+          void (result as Promise<unknown>).catch((e) => {
+            this.#logger.warn('Event listener rejected; remaining listeners still ran', {
+              error: errMsg(e),
+            });
+          });
+        }
       } catch (e) {
         this.#logger.warn('Event listener threw; remaining listeners still ran', {
           error: errMsg(e),
