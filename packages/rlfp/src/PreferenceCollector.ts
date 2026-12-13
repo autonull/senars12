@@ -14,6 +14,51 @@ export interface PreferenceData {
   files: { A: string; B: string };
 }
 
+/** The subset of a readline interface the preference prompt drives (structural seam). */
+export interface PreferenceReadline {
+  question(prompt: string, callback: (answer: string) => void): void;
+  close(): void;
+  once(event: 'close', listener: () => void): void;
+}
+
+export const PREFERENCE_PROMPT = 'Which trajectory do you prefer? (A/B/Skip): ';
+
+/**
+ * Ask once over an injected readline-shaped interface, settling exactly once:
+ * the answer (A/B, anything else SKIP) wins over the close it triggers;
+ * EOF/close before an answer settles SKIP instead of hanging on a dead
+ * stdin; a throwing factory or question rejects to the caller.
+ */
+export const promptPreference = (
+  createInterface: () => PreferenceReadline,
+  promptText: string = PREFERENCE_PROMPT
+): Promise<'A' | 'B' | 'SKIP'> =>
+  new Promise((resolve, reject) => {
+    let rl: PreferenceReadline;
+    try {
+      rl = createInterface();
+    } catch (error) {
+      reject(error);
+      return;
+    }
+    let settled = false;
+    const settle = (choice: 'A' | 'B' | 'SKIP'): void => {
+      if (settled) return;
+      settled = true;
+      resolve(choice);
+    };
+    try {
+      rl.once('close', () => settle('SKIP'));
+      rl.question(promptText, (answer) => {
+        const choice = answer.toUpperCase().trim();
+        settle(choice === 'A' || choice === 'B' ? choice : 'SKIP');
+        rl.close();
+      });
+    } catch (error) {
+      reject(error);
+    }
+  });
+
 export class PreferenceCollector {
   private preferences: PreferenceData[] = [];
   private implicitWeight = 0.3;
@@ -201,20 +246,9 @@ export class PreferenceCollector {
   }
 
   private async promptUser(): Promise<'A' | 'B' | 'SKIP'> {
-    return new Promise((resolve) => {
-      void import('readline').then((readline) => {
-        const rl = readline.createInterface({
-          input: process.stdin,
-          output: process.stdout,
-        });
-
-        rl.question('Which trajectory do you prefer? (A/B/Skip): ', (answer) => {
-          rl.close();
-          const choice = answer.toUpperCase().trim();
-          if (choice === 'A' || choice === 'B') resolve(choice as 'A' | 'B');
-          else resolve('SKIP');
-        });
-      });
-    });
+    const readline = await import('node:readline');
+    return promptPreference(() =>
+      readline.createInterface({ input: process.stdin, output: process.stdout })
+    );
   }
 }
