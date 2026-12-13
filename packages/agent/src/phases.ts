@@ -5,6 +5,7 @@
  * `MacroContext.stream`.
  */
 
+import { envInt } from '@senars/config';
 import { recalledEventTypes } from '@senars/schemas/recalled-events';
 import {
   type CognitiveStimulus,
@@ -177,7 +178,26 @@ export const contentTokensOf = (text: string): string[] =>
     .filter((t) => /^\d+$/.test(t) || (t.length >= 3 && !CONTENT_STOPWORDS.has(t)))
     .map(canonicalToken);
 
-export const narrationEntailedBySupport = (narration: string, support: string): boolean => {
+/**
+ * Configurable wrong-answer tolerance (TODO21 area A, S92 decision): the
+ * maximum number of absent claim tokens support credit tolerates beyond
+ * generic discourse absences. Default 0 — the strict 0-wrong posture is
+ * the shipped behaviour byte-for-byte; loosening happens only as an
+ * explicit operator act via `SENARS_EGRESS_MISSING_TOKEN_BUDGET`, never
+ * as silent drift (absent/invalid/negative all resolve strict). This is
+ * a posture surface, not an adoption: the pre-registered corpus criteria
+ * still govern what the default may become (`pnpm gate:corpus:eval`
+ * sweeps these budgets offline — as defaults they stay killed). Numeric
+ * claims are never tolerated at any budget.
+ */
+export const egressMissingTokenBudget = (): number =>
+  Math.max(0, envInt('SENARS_EGRESS_MISSING_TOKEN_BUDGET', 0));
+
+export const narrationEntailedBySupport = (
+  narration: string,
+  support: string,
+  missingTokenBudget: number = egressMissingTokenBudget()
+): boolean => {
   if (!support.trim()) return false;
   const supportTokens = new Set(
     (support.toLowerCase().match(/[a-z0-9]+/g) ?? []).map(canonicalToken)
@@ -187,9 +207,10 @@ export const narrationEntailedBySupport = (narration: string, support: string): 
   // Numeric claims are always required present; topical absences reject;
   // generic discourse absences alone still credit (TODO21 area A).
   if (!content.filter((t) => /^\d+$/.test(t)).every((t) => supportTokens.has(t))) return false;
-  return content
-    .filter((t) => !supportTokens.has(t))
-    .every((t) => CONTENT_DISCOURSE_TOKENS.has(t));
+  const absentClaims = new Set(
+    content.filter((t) => !supportTokens.has(t) && !CONTENT_DISCOURSE_TOKENS.has(t))
+  );
+  return absentClaims.size <= Math.max(0, missingTokenBudget);
 };
 
 /** Fail-safe template verbalization when the egress gate rejects or abstains. */

@@ -1,6 +1,7 @@
 import type { CognitiveEvent } from '@senars/agent';
 import {
   contentTokensOf,
+  egressMissingTokenBudget,
   narrationEntailedBySupport,
   runCycle,
   runCycleStream,
@@ -328,6 +329,52 @@ describe('Agent cycle phases (extracted)', () => {
     expect(narrationEntailedBySupport('The capital of France is Paris.', 'What is the capital of France?')).toBe(false);
     // Numeric claims are never discourse: absent numbers stay rejected.
     expect(narrationEntailedBySupport('The answer is 42, a wonderful choice.', 'answer wonderful choice')).toBe(false);
+  });
+
+  // TODO21 area A tolerance surface: strict 0-wrong is the default posture;
+  // loosening is an explicit config act (SENARS_EGRESS_MISSING_TOKEN_BUDGET),
+  // never a silent drift. Numerics are never tolerated at any budget.
+  it('missing-token budget credits up to k absent claim tokens; discourse absences are free', () => {
+    const narration = 'The wonderful capital of France is Paris.';
+    const support = 'capital france paris';
+    // Discourse-only absence ('wonderful') credits at the strict default.
+    expect(narrationEntailedBySupport(narration, support, 0)).toBe(true);
+    const oneClaimAbsent = 'The capital of France is Paris, truly.';
+    expect(narrationEntailedBySupport(oneClaimAbsent, support)).toBe(false);
+    expect(narrationEntailedBySupport(oneClaimAbsent, support, 1)).toBe(true);
+    const twoClaimsAbsent = 'The capital of France is Paris, truly remarkable.';
+    expect(narrationEntailedBySupport(twoClaimsAbsent, support, 1)).toBe(false);
+    expect(narrationEntailedBySupport(twoClaimsAbsent, support, 2)).toBe(true);
+    // Numerics stay required even with budget.
+    expect(narrationEntailedBySupport('The answer is 42.', 'answer', 5)).toBe(false);
+  });
+
+  it('egress tolerance resolves from env, defaulting strict on absent/invalid/negative', () => {
+    vi.stubEnv('SENARS_EGRESS_MISSING_TOKEN_BUDGET', '2');
+    try {
+      expect(egressMissingTokenBudget()).toBe(2);
+      // The live rule reads the same resolution when no budget is passed.
+      expect(
+        narrationEntailedBySupport(
+          'The capital of France is Paris, truly remarkable.',
+          'capital france paris'
+        )
+      ).toBe(true);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+    vi.stubEnv('SENARS_EGRESS_MISSING_TOKEN_BUDGET', 'not-a-number');
+    try {
+      expect(egressMissingTokenBudget()).toBe(0);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+    vi.stubEnv('SENARS_EGRESS_MISSING_TOKEN_BUDGET', '-3');
+    try {
+      expect(egressMissingTokenBudget()).toBe(0);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it('support-entailment does not rescue fabricated claims absent from support', async () => {
