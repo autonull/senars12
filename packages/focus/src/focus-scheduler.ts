@@ -1,5 +1,6 @@
 import { periodic } from '@senars/util/async';
 import { perPart } from '@senars/util/collections';
+import { createLogger } from '@senars/util/logger';
 import { SeededRNG, weightedPick } from '@senars/util/random';
 import type { MetaGame } from '@senars/game/impls/MetaGame';
 import type { SchedulerAdapter } from '@senars/learning/domain-learners';
@@ -8,6 +9,8 @@ import type { FocusBag } from './FocusBag';
 import type { GameFocus } from './GameFocus';
 import { publishFocusStepReport } from './scheduler-reward';
 import { DEFAULT_FOCUS_DEADLINE_MS, stepFocusUnderDeadline } from './step';
+
+const logger = createLogger({ scope: 'FocusScheduler' });
 
 export interface FocusSchedulerOptions {
   bag: FocusBag;
@@ -106,7 +109,12 @@ export class FocusScheduler {
     this.running = true;
     const period = perPart(1000, this.hz);
     this.stopInterval = periodic(() => {
-      void this.tick();
+      // Interval ticks are unattended: catch here or a rejecting focus
+      // step escapes as an unhandled rejection and crashes the host.
+      // Direct tick()/run() still propagate.
+      this.tick().catch((error) =>
+        logger.error('focus scheduler tick failed', error instanceof Error ? error : undefined)
+      );
     }, period);
   }
 

@@ -1,7 +1,10 @@
 import { periodic } from '@senars/util/async';
 import { perPart } from '@senars/util/collections';
+import { createLogger } from '@senars/util/logger';
 import type { AutonomyConfig } from './config';
 import type { AutonomyPorts, AutonomyTickReport, ConceptObservation } from './types';
+
+const logger = createLogger({ scope: 'AutonomyHeartbeat' });
 
 /**
  * The kernel-owned autonomy loop (CORE.19 C5.1/C5.2). One heartbeat, bounded by
@@ -159,7 +162,12 @@ export class AutonomyHeartbeat {
     this.#running = true;
     this.#stopInterval = periodic(
       () => {
-        void this.tick();
+        // Interval ticks are unattended: catch here or a rejecting
+        // step/admit escapes as an unhandled rejection and crashes the
+        // host. Direct tick() still propagates.
+        this.tick().catch((error) =>
+          logger.error('heartbeat tick failed', error instanceof Error ? error : undefined)
+        );
       },
       perPart(1000, this.config.hz)
     );
