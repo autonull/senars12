@@ -51,6 +51,10 @@ function spawnServe(kind: 'http' | 'ws', port: number): ChildProcess {
   return child;
 }
 
+// Attempts carry a 5s fetch signal: this deadline loop only bounds
+// attempts that settle, so a hung-accept endpoint would otherwise hang a
+// single attempt forever, past the deadline and past the helper's own
+// diagnostic throw (S68 audit; probe: pending at 8s vs thrown at ~4s).
 async function waitFor(check: () => Promise<boolean>, timeoutMs = 120_000): Promise<void> {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
@@ -67,7 +71,9 @@ describe('senars serve http|ws (real mounts, TODO16 P8)', () => {
     let status = 0;
     await waitFor(async () => {
       try {
-        const res = await fetch(`http://localhost:${port}/`);
+        const res = await fetch(`http://localhost:${port}/`, {
+          signal: AbortSignal.timeout(5_000),
+        });
         status = res.status;
         return status === 200;
       } catch {
@@ -82,7 +88,9 @@ describe('senars serve http|ws (real mounts, TODO16 P8)', () => {
     spawnServe('ws', port);
     await waitFor(async () => {
       try {
-        const res = await fetch(`http://localhost:${port}/`);
+        const res = await fetch(`http://localhost:${port}/`, {
+          signal: AbortSignal.timeout(5_000),
+        });
         return res.status > 0;
       } catch {
         return false;
