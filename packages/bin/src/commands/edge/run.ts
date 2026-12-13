@@ -26,6 +26,38 @@ export interface EdgeWorkerConfig {
 }
 
 /**
+ * Keep-alive until SIGINT/SIGTERM, then run `shutdown` and resolve.
+ * The signal wiring of `runEdgeWorker`, extracted for hermetic tests.
+ */
+export const waitForStopSignal = async (shutdown: () => Promise<void>): Promise<void> => {
+  await new Promise<void>((resolve) => {
+    let settling = false;
+    const onSignal = async (): Promise<void> => {
+      // Settle exactly once: a rejecting shutdown logs and still resolves
+      // (the old bare handler floated the rejection and hung past the
+      // signal forever), listeners come off, and a second signal during
+      // the close cannot re-enter it (S84 audit).
+      if (settling) return;
+      settling = true;
+      try {
+        await shutdown();
+      } catch (error) {
+        logger.error(
+          'edge worker shutdown failed',
+          error instanceof Error ? error : undefined
+        );
+      } finally {
+        process.off('SIGINT', onSignal);
+        process.off('SIGTERM', onSignal);
+        resolve();
+      }
+    };
+    process.on('SIGINT', onSignal);
+    process.on('SIGTERM', onSignal);
+  });
+};
+
+/**
  * Create and run the edge worker.
  */
 export async function runEdgeWorker(config: EdgeWorkerConfig = {}): Promise<void> {
@@ -71,14 +103,9 @@ export async function runEdgeWorker(config: EdgeWorkerConfig = {}): Promise<void
     console.log('SeNARS Edge Worker running (no UI).');
   }
 
-  // Keep process alive
-  await new Promise<void>((resolve) => {
-    const shutdown = async () => {
-      if (shutdownWebUI) await shutdownWebUI();
-      resolve();
-    };
-    process.on('SIGINT', shutdown);
-    process.on('SIGTERM', shutdown);
+  // Keep process alive until a stop signal, then shut the web UI down.
+  await waitForStopSignal(async () => {
+    await shutdownWebUI?.();
   });
 }
 

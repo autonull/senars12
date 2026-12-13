@@ -7,6 +7,25 @@ import '@senars/observe/metrics';
 
 let isRunning = false;
 
+/**
+ * Run `stop` for a signal-terminated metrics server, then exit. A failed
+ * stop logs and exits 1 (the graceful-shutdown semantics) instead of
+ * floating the rejection and never exiting past the signal (S84 audit).
+ */
+export const stopOnSignal = async (stop: () => Promise<void>): Promise<void> => {
+  try {
+    await stop();
+  } catch (error) {
+    console.error(
+      `Metrics server stop failed: ${error instanceof Error ? error.message : String(error)}`
+    );
+    process.exit(1);
+    return;
+  }
+  isRunning = false;
+  process.exit(0);
+};
+
 async function cmdMetrics(flags: Flags): Promise<number> {
   const subcommand = flags.positional[0] || 'start';
 
@@ -27,17 +46,10 @@ async function cmdMetrics(flags: Flags): Promise<number> {
         console.log(`Metrics server started at ${url}`);
         console.log('Press Ctrl+C to stop');
 
-        // Handle graceful shutdown
-        process.on('SIGINT', async () => {
-          await stopMetricsServer();
-          isRunning = false;
-          process.exit(0);
-        });
-        process.on('SIGTERM', async () => {
-          await stopMetricsServer();
-          isRunning = false;
-          process.exit(0);
-        });
+        // Handle graceful shutdown (`once`: a second signal cannot re-enter
+        // the stop; with no listener left it takes the default exit).
+        process.once('SIGINT', () => void stopOnSignal(stopMetricsServer));
+        process.once('SIGTERM', () => void stopOnSignal(stopMetricsServer));
 
         // Keep process alive
         await new Promise(() => {});
