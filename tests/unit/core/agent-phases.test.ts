@@ -205,6 +205,29 @@ describe('Agent cycle phases (extracted)', () => {
     expect(text).not.toContain('No grounded derivations available.');
   });
 
+  it('tool evidence past 500 chars still counts as support (model consumed up to 8000)', async () => {
+    // S102 live shape: bing results in hand, but the answering token sat
+    // past the old 500-char evidence slice → correct tool-backed
+    // narration fell back to "No grounded derivations available."
+    const padded = `${'x'.repeat(700)} krone norway currency unit`;
+    const host = makeHost({
+      cortex: {
+        synthesizeStream: async function* () {
+          yield { kind: 'tool-result', toolName: 'search', toolResult: padded };
+          yield { kind: 'text-delta', text: 'The krone is Norway currency unit.' };
+        },
+      } as never,
+      groundednessGate: vi.fn(async () => ({ grounded: false, score: 0.4 })) as never,
+    });
+    const streamed: string[] = [];
+    for await (const evt of runCycleStream(host, stimulus)) {
+      if (evt.kind === 'text-delta' && evt.text) streamed.push(evt.text);
+    }
+    const text = streamed.join('');
+    expect(text).toContain('The krone is Norway currency unit.');
+    expect(text).not.toContain('No grounded derivations available.');
+  });
+
   it('recalled episodic context counts as support for entailment', async () => {
     const host = makeHost({
       cortex: {

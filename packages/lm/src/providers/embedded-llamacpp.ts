@@ -35,10 +35,20 @@ import {
   isLoaded,
 } from '../runtime/llama-runtime';
 import { discoverLocalGguf } from '../env-config';
+import {
+  embeddedToolCallPart,
+  embeddedToolCatalog,
+  parseEmbeddedToolCall,
+  renderEmbeddedToolPrompt,
+  type EmbeddedToolCall,
+} from './embedded-tools';
 import { grammarScope } from './llamacpp';
 import { getLMSettings } from './settings';
 
 const logger = createLogger({ scope: 'lm:providers:embedded-llamacpp' });
+
+/** Tool-call ids minted by the text protocol (unique per call, AI SDK requirement). */
+let toolCallSeq = 0;
 
 function extractSystemPrompt(prompt: LanguageModelV3CallOptions['prompt']): string | undefined {
   if (!prompt || prompt.length === 0) return undefined;
@@ -176,17 +186,27 @@ export function createEmbeddedLlamaCppLanguageModel(task: LMTask): LanguageModel
     stopReason: Parameters<typeof finishReasonFor>[0];
     inputTokens: number;
     outputTokens: number;
+    toolCall?: EmbeddedToolCall;
   }> => {
     await ensureRuntimeLoaded();
     const _context = await getContext();
     const sequence = await createSequence();
-    const systemPrompt = extractSystemPrompt(options.prompt);
+    const baseSystemPrompt = extractSystemPrompt(options.prompt);
 
     // Grammar-constrained output must bypass thinking-model wrappers: their
     // auto-opened thinking segments swallow the entire constrained JSON, so
     // both visibleText and responseText come back empty. A non-segmenting
     // wrapper emits the raw constrained text as-is.
     const grammar = await buildGrammar(options);
+    // Tool mode (Batch 9): the session cannot emit native tool calls, so
+    // offer the catalogue in the system prompt and parse one strict JSON
+    // call out of the reply. Grammar/JSON-response calls stay text-only.
+    const functionTools = (options.tools ?? []).filter((tool) => tool.type === 'function');
+    const toolMode = functionTools.length > 0 && !grammar;
+    const toolNames = new Set(functionTools.map((tool) => tool.name));
+    const systemPrompt = toolMode
+      ? [baseSystemPrompt, embeddedToolCatalog(functionTools)].filter(Boolean).join('\n\n')
+      : baseSystemPrompt;
     const temperature = options.temperature ?? defaultTemperature(task);
     const maxTokens = options.maxOutputTokens ?? defaultMaxTokens(task);
 
@@ -201,7 +221,11 @@ export function createEmbeddedLlamaCppLanguageModel(task: LMTask): LanguageModel
     let outputTokens = 0;
     let result: Awaited<ReturnType<typeof session.promptWithMeta>>;
     try {
-      result = await session.promptWithMeta(extractLastUserMessage(options.prompt), {
+      result = await session.promptWithMeta(
+        toolMode
+          ? renderEmbeddedToolPrompt(options.prompt)
+          : extractLastUserMessage(options.prompt),
+        {
         grammar,
         temperature,
         topK: options.topK ?? 40,
@@ -247,7 +271,8 @@ export function createEmbeddedLlamaCppLanguageModel(task: LMTask): LanguageModel
     const text = (
       grammar ? result.responseText || rawChunks : visibleText(result.response) || rawChunks
     ).trim();
-    return { text, stopReason: result.stopReason, inputTokens, outputTokens };
+    const toolCall = toolMode ? (parseEmbeddedToolCall(text, toolNames) ?? undefined) : undefined;
+    return { text, stopReason: result.stopReason, inputTokens, outputTokens, toolCall };
   };
 
   const run = (
@@ -260,10 +285,14 @@ export function createEmbeddedLlamaCppLanguageModel(task: LMTask): LanguageModel
   const doGenerate: LanguageModelV3['doGenerate'] = async (
     options: LanguageModelV3CallOptions
   ): Promise<LanguageModelV3GenerateResult> => {
-    const { text, stopReason, inputTokens, outputTokens } = await run(options);
+    const { text, stopReason, inputTokens, outputTokens, toolCall } = await run(options);
     return {
-      content: [{ type: 'text', text }],
-      finishReason: finishReasonFor(stopReason),
+      content: toolCall
+        ? [embeddedToolCallPart(toolCall, `embedded-tool-${++toolCallSeq}`)]
+        : [{ type: 'text', text }],
+      finishReason: toolCall
+        ? { unified: 'tool-calls', raw: 'tool-calls' }
+        : finishReasonFor(stopReason),
       usage: {
         inputTokens: { total: inputTokens, noCache: inputTokens, cacheRead: 0, cacheWrite: 0 },
         outputTokens: { total: outputTokens, text: outputTokens, reasoning: 0 },
@@ -276,13 +305,36 @@ export function createEmbeddedLlamaCppLanguageModel(task: LMTask): LanguageModel
     options: LanguageModelV3CallOptions
   ): Promise<LanguageModelV3StreamResult> => {
     const chunks: LanguageModelV3StreamPart[] = [{ type: 'text-start', id: '0' }];
-    const { stopReason, inputTokens, outputTokens } = await run(options, (text) => {
+    // Tool mode buffers the reply: streaming the raw JSON protocol to the
+    // user would leak it, so deltas are suppressed and the parsed call (or
+    // the plain answer) is emitted whole at the end.
+    const toolMode =
+      (options.tools?.some((tool) => tool.type === 'function') ?? false) &&
+      options.responseFormat?.type !== 'json';
+    const { text, stopReason, inputTokens, outputTokens, toolCall } = await run(
+      options,
+      toolMode
+        ? undefined
+        : (delta) => {
+            chunks.push({ type: 'text-delta', id: '0', delta });
+          }
+    );
+    if (toolCall) {
+      chunks.push({
+        type: 'tool-call',
+        toolCallId: `embedded-tool-${++toolCallSeq}`,
+        toolName: toolCall.toolName,
+        input: JSON.stringify(toolCall.args),
+      });
+    } else if (toolMode && text) {
       chunks.push({ type: 'text-delta', id: '0', delta: text });
-    });
+    }
     chunks.push({ type: 'text-end', id: '0' });
     chunks.push({
       type: 'finish',
-      finishReason: finishReasonFor(stopReason),
+      finishReason: toolCall
+        ? { unified: 'tool-calls', raw: 'tool-calls' }
+        : finishReasonFor(stopReason),
       usage: {
         inputTokens: { total: inputTokens, noCache: inputTokens, cacheRead: 0, cacheWrite: 0 },
         outputTokens: { total: outputTokens, text: outputTokens, reasoning: 0 },

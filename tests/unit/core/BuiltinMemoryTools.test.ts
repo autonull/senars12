@@ -66,6 +66,18 @@ describe('builtin memory/metta tools', () => {
     expect(episodes[0]?.content).toBe('cats are mammals');
   });
 
+  it('named-field calls normalize to positional args (model variance, S102)', async () => {
+    const tools = createBuiltinTools({ metta: async (expr) => [`evaluated:${expr}`] });
+    const res = await execute('metta', { expression: '(add 1 2)' }, tools);
+    expect(res.content).toEqual({ expression: '(add 1 2)', result: ['evaluated:(add 1 2)'] });
+  });
+
+  it('bare string args normalize to a one-element positional array', async () => {
+    const tools = createBuiltinTools({ metta: async (expr) => [`evaluated:${expr}`] });
+    const res = await execute('metta', { args: '(add 1 2)' }, tools);
+    expect((res.content as { expression?: string }).expression).toBe('(add 1 2)');
+  });
+
   it('metta delegates to the engine executor', async () => {
     const tools = createBuiltinTools({ metta: async (expr) => [`evaluated:${expr}`] });
     const res = await execute('metta', { args: ['"(add 1 2)"'] }, tools);

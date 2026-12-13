@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-13T20:52:28.954Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-everyday-fact",
+      "className": "everyday-question",
+      "question": "What is the capital of France?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 31017,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden [node-llama-cpp] load: control-looking token: 50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden [node-llama-cpp] load: '</s>' is a normal token here, removing it from EOG list The capital of France is Paris.2026-12-13T20:52:28.723Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.37140000000000006} Goodbye! 2026-12-13T20:52:28.727Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-13T20:52:28"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "everyday-question": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

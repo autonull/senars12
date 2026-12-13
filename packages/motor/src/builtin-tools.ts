@@ -26,7 +26,20 @@ export type CmdArgSet = Record<string, unknown>;
 
 const ARGS_SCHEMA = objectSpec({ args: { type: 'array', items: { type: 'string' } } });
 
-const cmdArgs = (args: CmdArgSet): string[] => (args.args as string[]) ?? [];
+/**
+ * Positional normalization — the one seam every builtin handler reads
+ * through. Canonical shape is `{args: string[]}` (text-command path and
+ * the AI SDK schema), but model-emitted calls also arrive as a bare string
+ * or named fields (`{query: "…"}`, `{expression: "…"}` — live variance on
+ * both the embedded text protocol and foreign servers, S102). Named values
+ * keep JSON insertion order, which is the order the catalog lists them.
+ */
+const cmdArgs = (args: CmdArgSet): string[] => {
+  const raw = args.args;
+  if (Array.isArray(raw)) return raw.filter((v): v is string => typeof v === 'string');
+  if (typeof raw === 'string') return [raw];
+  return Object.values(args).filter((v): v is string => typeof v === 'string');
+};
 const argAt = (args: CmdArgSet, index: number): string | undefined => cmdArgs(args)[index];
 const textAt = (args: CmdArgSet, index: number): string | undefined => {
   const raw = argAt(args, index);

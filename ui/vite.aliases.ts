@@ -1390,6 +1390,8 @@ export const resolveAliases = [
 { find: '@senars/io/connections/reply-target.js', replacement: resolve(root, '../packages/io/src/connections/reply-target.ts') },
 { find: '@senars/lm/context/trace-abstractor', replacement: resolve(root, '../packages/lm/src/context/trace-abstractor.ts') },
 { find: '@senars/lm/context/trace-abstractor.js', replacement: resolve(root, '../packages/lm/src/context/trace-abstractor.ts') },
+{ find: '@senars/lm/providers/embedded-tools', replacement: resolve(root, '../packages/lm/src/providers/embedded-tools.ts') },
+{ find: '@senars/lm/providers/embedded-tools.js', replacement: resolve(root, '../packages/lm/src/providers/embedded-tools.ts') },
 { find: '@senars/lm/rule-templates/fallbacks', replacement: resolve(root, '../packages/lm/src/rule-templates/fallbacks.ts') },
 { find: '@senars/lm/rule-templates/fallbacks.js', replacement: resolve(root, '../packages/lm/src/rule-templates/fallbacks.ts') },
 { find: '@senars/lm/system-one/head-ontology', replacement: resolve(root, '../packages/lm/src/system-one/head-ontology.ts') },

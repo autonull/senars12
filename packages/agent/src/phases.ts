@@ -17,6 +17,7 @@ import type { ToolResult } from '@senars/types/engine';
 import { toolError } from '@senars/types/engine';
 import type { LMTask } from '@senars/types/llm';
 import { contextEntryText } from '@senars/cortex/LLMCortex';
+import { DEFAULT_MAX_TOOL_RESULT_CHARS } from './ModelRunner';
 import { storedEpisodesForQuery } from './recall';
 import { drain } from '@senars/util/async';
 import { egressVerdict } from '@senars/util/cognitive-schemas';
@@ -247,7 +248,12 @@ const narrateStreaming = async (ctx: MacroContext): Promise<void> => {
       if (evt.kind === 'tool-result') {
         const raw =
           typeof evt.toolResult === 'string' ? evt.toolResult : JSON.stringify(evt.toolResult);
-        if (raw) toolEvidence.push(`${evt.toolName ?? 'tool'}: ${raw.slice(0, 500)}`);
+        // Support is what the model actually consumed: slice to the
+        // ModelRunner tool-result cap, not an arbitrary 500 chars that
+        // cut the answering evidence out from under the entailment check
+        // (S102 live: bing:5 results in hand, krone past the slice →
+        // correct narration fell back to "No grounded derivations").
+        if (raw) toolEvidence.push(`${evt.toolName ?? 'tool'}: ${raw.slice(0, DEFAULT_MAX_TOOL_RESULT_CHARS)}`);
       }
       stream.push(evt);
     });

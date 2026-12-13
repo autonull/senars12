@@ -77,7 +77,8 @@ export interface ModelRunnerDeps {
 }
 
 const DEFAULT_MAX_TOOL_RESULT_ENTRIES = 20;
-const DEFAULT_MAX_TOOL_RESULT_CHARS = 8_000;
+/** Tool-result cap the model consumes — egress support slices to the same bound (Batch 9). */
+export const DEFAULT_MAX_TOOL_RESULT_CHARS = 8_000;
 
 export class ModelRunner {
   private readonly modelProvider?: ModelProvider;

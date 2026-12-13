@@ -1384,6 +1384,8 @@ export const aliases = [
 { find: '@senars/io/connections/reply-target.js', replacement: path.resolve(import.meta.dirname, './packages/io/src/connections/reply-target.ts') },
 { find: '@senars/lm/context/trace-abstractor', replacement: path.resolve(import.meta.dirname, './packages/lm/src/context/trace-abstractor.ts') },
 { find: '@senars/lm/context/trace-abstractor.js', replacement: path.resolve(import.meta.dirname, './packages/lm/src/context/trace-abstractor.ts') },
+{ find: '@senars/lm/providers/embedded-tools', replacement: path.resolve(import.meta.dirname, './packages/lm/src/providers/embedded-tools.ts') },
+{ find: '@senars/lm/providers/embedded-tools.js', replacement: path.resolve(import.meta.dirname, './packages/lm/src/providers/embedded-tools.ts') },
 { find: '@senars/lm/rule-templates/fallbacks', replacement: path.resolve(import.meta.dirname, './packages/lm/src/rule-templates/fallbacks.ts') },
 { find: '@senars/lm/rule-templates/fallbacks.js', replacement: path.resolve(import.meta.dirname, './packages/lm/src/rule-templates/fallbacks.ts') },
 { find: '@senars/lm/system-one/head-ontology', replacement: path.resolve(import.meta.dirname, './packages/lm/src/system-one/head-ontology.ts') },
