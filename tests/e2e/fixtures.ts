@@ -59,12 +59,21 @@ type DeepPartial<T> = T extends readonly unknown[]
     ? { [K in keyof T]?: DeepPartial<T[K]> }
     : T;
 
-/** Polls `predicate` until it yields a defined value; rejects on timeout. */
+/**
+ * Polls `predicate` until it yields a defined value; rejects on timeout.
+ * A throwing predicate rejects too: on a timer tick the throw would
+ * otherwise escape uncaught and the promise would never settle (S69).
+ */
 export const waitFor = <T>(predicate: () => T | undefined, timeoutMs = 15_000): Promise<T> =>
   new Promise((resolve, reject) => {
     const start = Date.now();
     const check = () => {
-      const result = predicate();
+      let result: T | undefined;
+      try {
+        result = predicate();
+      } catch (err) {
+        return reject(err instanceof Error ? err : new Error(String(err)));
+      }
       if (result !== undefined) return resolve(result);
       if (Date.now() - start > timeoutMs) return reject(new Error('waitFor timed out'));
       setTimeout(check, 20);
