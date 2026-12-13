@@ -83,6 +83,58 @@ describe('recordCli', () => {
     expect(outputText).toContain('hello');
     expect(outputText).toContain('world');
   });
+
+  it('should reject (not crash) when the output stream cannot be opened (S74 audit)', async () => {
+    // recordCli attached no 'error' listener to the asciicast write stream:
+    // an unwritable outputPath emitted an unhandled stream 'error' and
+    // crashed the host process instead of rejecting the recording.
+    await expect(
+      recordCli({
+        command: 'echo',
+        args: ['hello'],
+        outputPath: join(TEST_OUTPUT_DIR, 'no-such-dir', 'out.cast'),
+      })
+    ).rejects.toThrow();
+  });
+
+  it('should detach process listeners when recording settles (S74 audit)', async () => {
+    // The stdin-forwarding and signal handlers were never removed: every
+    // recording leaked a process.stdin 'data' listener (forwarding to a
+    // dead child and an ended stream forever) plus SIGINT/SIGTERM handlers
+    // retaining the dead child.
+    const before = {
+      stdin: process.stdin.listenerCount('data'),
+      sigint: process.listenerCount('SIGINT'),
+      sigterm: process.listenerCount('SIGTERM'),
+    };
+    const result = await recordCli({
+      command: 'node',
+      args: ['-e', 'process.exit(0);'],
+      outputPath: join(TEST_OUTPUT_DIR, 'detach.cast'),
+      captureStdin: true,
+    });
+    expect(result.size).toBeGreaterThan(0);
+    expect(process.stdin.listenerCount('data')).toBe(before.stdin);
+    expect(process.listenerCount('SIGINT')).toBe(before.sigint);
+    expect(process.listenerCount('SIGTERM')).toBe(before.sigterm);
+  });
+
+  it('should swallow stdin EPIPE when the recorded child dies mid-forward (S74 audit)', async () => {
+    // With captureStdin, forwarded input was written with no 'error'
+    // listener on the child stdin stream: input still flushing when the
+    // recorded program exits fails EPIPE as an unhandled stream 'error',
+    // crashing the recorder instead of settling on the child's close.
+    const recording = recordCli({
+      command: 'node',
+      args: ['-e', 'setTimeout(() => process.exit(3), 250);'],
+      outputPath: join(TEST_OUTPUT_DIR, 'epipe.cast'),
+      captureStdin: true,
+    });
+    await new Promise((r) => setTimeout(r, 60));
+    process.stdin.emit('data', Buffer.alloc(1_000_000, 120));
+    const result = await recording;
+    expect(result.size).toBeGreaterThan(0);
+  });
 });
 
 describe('parseAsciicast', () => {

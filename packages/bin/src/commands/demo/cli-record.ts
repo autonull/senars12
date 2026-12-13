@@ -107,39 +107,72 @@ export async function recordCli(options: CliRecordOptions): Promise<CliRecordRes
     child.stdout?.on('data', (data) => writeOutput(data, 'o'));
     child.stderr?.on('data', (data) => writeOutput(data, 'o'));
 
-    if (captureStdin && child.stdin) {
-      process.stdin.on('data', (data) => {
-        writeOutput(data, 'i');
-        child.stdin?.write(data);
-      });
-    }
-
-    child.on('error', (err) => {
-      stream.end();
-      reject(err);
-    });
-
-    child.on('close', async (code) => {
-      const duration = (Date.now() - startTime) / 1000;
-      stream.end(() => {
-        // Use dynamic import to avoid require in ES module
-        import('node:fs').then(({ statSync }) => {
-          const stats = statSync(outputPath);
-          resolvePromise({
-            outputPath,
-            duration,
-            eventCount,
-            size: stats.size,
-          });
-        });
-      });
-    });
-
+    // The recording settles exactly once and detaches its process-level
+    // listeners on settle (S74 audit): previously the asciicast stream had
+    // no 'error' listener (an unwritable outputPath crashed the host
+    // instead of rejecting), the stdin/signal listeners leaked per
+    // recording, and a spawn 'error' followed by 'close' double-settled.
+    let settled = false;
+    const onStdinData = (data: Buffer) => {
+      writeOutput(data, 'i');
+      child.stdin?.write(data);
+    };
     // Handle process termination
     const cleanup = () => {
       child.kill('SIGTERM');
       setTimeout(() => child.kill('SIGKILL'), 1000);
     };
+    const detach = () => {
+      if (captureStdin) process.stdin.off('data', onStdinData);
+      process.off('SIGINT', cleanup);
+      process.off('SIGTERM', cleanup);
+    };
+    const settleReject = (err: Error) => {
+      if (settled) return;
+      settled = true;
+      detach();
+      stream.end();
+      reject(err);
+    };
+
+    stream.on('error', settleReject);
+
+    if (captureStdin && child.stdin) {
+      // Forwarded input still flushing when the recorded program exits
+      // fails EPIPE on the child stdin stream — unhandled it crashes the
+      // recorder instead of settling on close (S72/S73 stdin-settle class).
+      child.stdin.on('error', () => undefined);
+      process.stdin.on('data', onStdinData);
+    }
+
+    child.on('error', settleReject);
+
+    child.on('close', () => {
+      if (settled) return;
+      settled = true;
+      detach();
+      const duration = (Date.now() - startTime) / 1000;
+      stream.end(() => {
+        // Use dynamic import to avoid require in ES module
+        import('node:fs').then(
+          ({ statSync }) => {
+            try {
+              const stats = statSync(outputPath);
+              resolvePromise({
+                outputPath,
+                duration,
+                eventCount,
+                size: stats.size,
+              });
+            } catch (err) {
+              reject(err instanceof Error ? err : new Error(String(err)));
+            }
+          },
+          (err: unknown) => reject(err instanceof Error ? err : new Error(String(err)))
+        );
+      });
+    });
+
     process.on('SIGINT', cleanup);
     process.on('SIGTERM', cleanup);
   });
