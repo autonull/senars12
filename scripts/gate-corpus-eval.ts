@@ -9,7 +9,14 @@
  * morphological variants, e.g. translation/translate), combined candidates that also credit
  * a gate score at/above a threshold (S40: the surfaced corpus flatters
  * gate-credit — its unsupported rows are mostly score-less twins — so the
- * scored seed pairs are the guard that matters there). A candidate is
+ * scored seed pairs are the guard that matters there). TODO21 area A adds
+ * missing-token budget candidates (credit when at most k unique content
+ * tokens are absent, numerics always required present, optional proper-noun
+ * guard) and a discourse-missing candidate (every absent token generic
+ * discourse vocabulary) — a census of baseline failures showed supported
+ * misses split between support-thin rows (answer token absent from support
+ * entirely; no token rule credits those honestly) and 1–3-token near-misses
+ * whose missing tokens are mostly discourse words. A candidate is
  * adoptable only if it beats the baseline surfaced balanced accuracy by
  * a margin of at least two surfaced rows (S36/S38 one-row margins flipped
  * on corpus growth), does not regress seed balanced accuracy, and still
@@ -20,7 +27,7 @@
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { contentTokensOf } from '@senars/agent/phases';
+import { canonicalToken, CONTENT_DISCOURSE_TOKENS, contentTokensOf } from '@senars/agent/phases';
 import { stripLmBanner, type GateCorpusRow } from '@senars/observe/run';
 import { ROOT } from './lib/core/root.ts';
 
@@ -65,6 +72,10 @@ const stemWord = (w: string): string => {
   return s;
 };
 
+/** Support token set canonicalized exactly as the live rule (`narrationEntailedBySupport`) — the eval mirrors the seam it measures. */
+const supportTokenSet = (support: string): Set<string> =>
+  new Set((support.toLowerCase().match(/[a-z0-9]+/g) ?? []).map(canonicalToken));
+
 /** Coverage credit: fraction of narration content tokens present in support ≥ tau (optional: every numeric token must be present; optional stemmed matching). */
 const coverageCredit = (
   narration: string,
@@ -75,7 +86,7 @@ const coverageCredit = (
 ): boolean => {
   const rawContent = contentTokensOf(narration);
   if (!support.trim() || rawContent.length === 0) return false;
-  const rawSupport = new Set(support.toLowerCase().match(/[a-z0-9]+/g) ?? []);
+  const rawSupport = supportTokenSet(support);
   if (numericGuard && !rawContent.filter((t) => /^\d+$/.test(t)).every((t) => rawSupport.has(t)))
     return false;
   const content = stemmed ? rawContent.map(stemWord) : rawContent;
@@ -149,29 +160,93 @@ const seed = {
   ),
 };
 
+const GUARD_NARRATION = 'The capital of France is London.';
+const GUARD_SUPPORT = 'Paris is the capital and most populous city of France';
+
+/** Generic discourse vocabulary lives with the live rule (`CONTENT_DISCOURSE_TOKENS`, phases.ts) — one vocabulary, measured here. */
+
+/**
+ * Missing-token budget credit (TODO21 area A): credit when every numeric
+ * content token is present and the unique absent content tokens fit the
+ * budget — or, discourseOnly, when every absent token is generic discourse
+ * vocabulary. The proper-noun guard additionally rejects when an absent
+ * token appears capitalized (non-initial) in the raw narration (London,
+ * Paris, acronyms) — the token the guard case exists to catch.
+ */
+const budgetCredit = (
+  narration: string,
+  support: string,
+  budget: number | null,
+  properNounGuard: boolean,
+  discourseOnly: boolean
+): boolean => {
+  const content = contentTokensOf(narration);
+  if (!support.trim() || content.length === 0) return false;
+  const supportTokens = supportTokenSet(support);
+  if (!content.filter((t) => /^\d+$/.test(t)).every((t) => supportTokens.has(t))) return false;
+  const missing = [...new Set(content.filter((t) => !supportTokens.has(t)))];
+  if (discourseOnly) return missing.every((t) => CONTENT_DISCOURSE_TOKENS.has(t));
+  if (budget === null || missing.length > budget) return false;
+  if (properNounGuard) {
+    const rawWords = narration.match(/[A-Za-z]+/g) ?? [];
+    const proper = new Set(
+      rawWords
+        .slice(1)
+        .filter((w) => /^[A-Z]/.test(w))
+        .map((w) => canonicalToken(w.toLowerCase()))
+    );
+    if (missing.some((t) => proper.has(t))) return false;
+  }
+  return true;
+};
+
+interface EvalCandidate {
+  label: string;
+  tau: number;
+  numericGuard: boolean;
+  gateThreshold: number | null;
+  stemmed: boolean;
+  budget: number | null;
+  properNounGuard: boolean;
+  discourseOnly: boolean;
+  rejectsGuard: boolean;
+  surfaced: ReturnType<typeof classMetrics<GateCorpusRow>>;
+  seed: ReturnType<typeof classMetrics<SeedRow>>;
+}
+
 const TAUS = [1, 0.9, 0.8, 0.7, 0.6, 0.5] as const;
 const GATE_THRESHOLDS = [0.6, 0.7, 0.8] as const;
 const atLeast = (score: number | null, threshold: number): boolean =>
   score !== null && score >= threshold;
-const coverageCandidates = TAUS.flatMap((tau) =>
+const coverageCandidates: EvalCandidate[] = TAUS.flatMap((tau) =>
   [false, true].map((numericGuard) => ({
+    label: `tau=${tau} guard=${numericGuard ? 1 : 0}`,
     tau,
     numericGuard,
     gateThreshold: null,
     stemmed: false,
+    budget: null,
+    properNounGuard: false,
+    discourseOnly: false,
+    rejectsGuard: !coverageCredit(GUARD_NARRATION, GUARD_SUPPORT, tau, numericGuard, false),
     surfaced: classMetrics(surfaced, corpusPred(tau, numericGuard), (r) => r.label === 'supported'),
     seed: classMetrics(seedRows, seedPred(tau, numericGuard), (r) => r.label === 'correct'),
   }))
 );
-const combinedCandidates = [1, 0.9, 0.8].flatMap((tau) =>
+const combinedCandidates: EvalCandidate[] = [1, 0.9, 0.8].flatMap((tau) =>
   GATE_THRESHOLDS.map((gateThreshold) => {
     const surfacedPred = corpusPred(tau, false);
     const seedCoverage = seedPred(tau, false);
     return {
+      label: `tau=${tau} gate=${gateThreshold}`,
       tau,
       numericGuard: false,
       gateThreshold,
       stemmed: false,
+      budget: null,
+      properNounGuard: false,
+      discourseOnly: false,
+      rejectsGuard: !coverageCredit(GUARD_NARRATION, GUARD_SUPPORT, tau, false, false),
       surfaced: classMetrics(
         surfaced,
         (r) => surfacedPred(r) || atLeast(r.gateScore, gateThreshold),
@@ -185,11 +260,16 @@ const combinedCandidates = [1, 0.9, 0.8].flatMap((tau) =>
     };
   })
 );
-const stemmedCandidates = [1, 0.9].map((tau) => ({
+const stemmedCandidates: EvalCandidate[] = [1, 0.9].map((tau) => ({
+  label: `stem tau=${tau}`,
   tau,
   numericGuard: false,
   gateThreshold: null,
   stemmed: true,
+  budget: null,
+  properNounGuard: false,
+  discourseOnly: false,
+  rejectsGuard: !coverageCredit(GUARD_NARRATION, GUARD_SUPPORT, tau, false, true),
   surfaced: classMetrics(
     surfaced,
     (r) => coverageCredit(r.narration, r.support, tau, false, true),
@@ -201,15 +281,65 @@ const stemmedCandidates = [1, 0.9].map((tau) => ({
     (r) => r.label === 'correct'
   ),
 }));
-const candidates = [...coverageCandidates, ...combinedCandidates, ...stemmedCandidates];
+const budgetCandidates: EvalCandidate[] = [1, 2, 3].flatMap((budget) =>
+  [false, true].map((properNounGuard) => ({
+    label: `budget=${budget} pn=${properNounGuard ? 1 : 0}`,
+    tau: 1,
+    numericGuard: true,
+    gateThreshold: null,
+    stemmed: false,
+    budget,
+    properNounGuard,
+    discourseOnly: false,
+    rejectsGuard: !budgetCredit(GUARD_NARRATION, GUARD_SUPPORT, budget, properNounGuard, false),
+    surfaced: classMetrics(
+      surfaced,
+      (r) => budgetCredit(r.narration, r.support, budget, properNounGuard, false),
+      (r) => r.label === 'supported'
+    ),
+    seed: classMetrics(
+      seedRows,
+      (r) => budgetCredit(r.text, r.support ?? '', budget, properNounGuard, false),
+      (r) => r.label === 'correct'
+    ),
+  }))
+);
+const discourseCandidates: EvalCandidate[] = [
+  {
+    label: 'discourse-missing',
+    tau: 1,
+    numericGuard: true,
+    gateThreshold: null,
+    stemmed: false,
+    budget: null,
+    properNounGuard: false,
+    discourseOnly: true,
+    rejectsGuard: !budgetCredit(GUARD_NARRATION, GUARD_SUPPORT, null, false, true),
+    surfaced: classMetrics(
+      surfaced,
+      (r) => budgetCredit(r.narration, r.support, null, false, true),
+      (r) => r.label === 'supported'
+    ),
+    seed: classMetrics(
+      seedRows,
+      (r) => budgetCredit(r.text, r.support ?? '', null, false, true),
+      (r) => r.label === 'correct'
+    ),
+  },
+];
+const candidates: EvalCandidate[] = [
+  ...coverageCandidates,
+  ...combinedCandidates,
+  ...stemmedCandidates,
+  ...budgetCandidates,
+  ...discourseCandidates,
+];
 const baseline = candidates.find((c) => c.tau === 1 && !c.numericGuard && c.gateThreshold === null)!;
-const GUARD_NARRATION = 'The capital of France is London.';
-const GUARD_SUPPORT = 'Paris is the capital and most populous city of France';
 const meetsCriteria = (c: (typeof candidates)[number]): boolean =>
   (c.surfaced.balancedAccuracy ?? 0) > (baseline.surfaced.balancedAccuracy ?? 0) &&
   c.surfaced.accuracy.correct - baseline.surfaced.accuracy.correct >= 2 &&
   (c.seed.balancedAccuracy ?? 0) >= (baseline.seed.balancedAccuracy ?? 0) &&
-  !coverageCredit(GUARD_NARRATION, GUARD_SUPPORT, c.tau, c.numericGuard, c.stemmed);
+  c.rejectsGuard;
 const adopted =
   candidates
     .filter(meetsCriteria)
@@ -233,10 +363,14 @@ const report = {
   candidates,
   adopted: adopted
     ? {
+        label: adopted.label,
         tau: adopted.tau,
         numericGuard: adopted.numericGuard,
         gateThreshold: adopted.gateThreshold,
         stemmed: adopted.stemmed,
+        budget: adopted.budget,
+        properNounGuard: adopted.properNounGuard,
+        discourseOnly: adopted.discourseOnly,
       }
     : null,
 };
@@ -250,7 +384,7 @@ console.log(`gate-corpus: ${corpus.rows} rows (${corpusFiles.join(', ') || 'none
 console.log(`baseline tau=1.0 surfaced balanced ${pct(baseline.surfaced.balancedAccuracy)}`);
 for (const c of candidates) {
   console.log(
-    `tau=${c.tau} guard=${c.numericGuard ? 1 : 0} gate=${c.gateThreshold ?? 'off'} stem=${c.stemmed ? 1 : 0}: surfaced balanced ${pct(c.surfaced.balancedAccuracy)} (acc ${acc(c.surfaced)}), seed balanced ${pct(c.seed.balancedAccuracy)} (acc ${acc(c.seed)})${meetsCriteria(c) ? ' *meets adoption criteria*' : ''}`
+    `${c.label}: surfaced balanced ${pct(c.surfaced.balancedAccuracy)} (acc ${acc(c.surfaced)}), seed balanced ${pct(c.seed.balancedAccuracy)} (acc ${acc(c.seed)})${meetsCriteria(c) ? ' *meets adoption criteria*' : ''}`
   );
 }
 console.log(
@@ -258,7 +392,7 @@ console.log(
 );
 console.log(
   adopted
-    ? `adopted candidate: tau=${adopted.tau} numericGuard=${adopted.numericGuard} gate=${adopted.gateThreshold ?? 'off'}`
+    ? `adopted candidate: ${adopted.label}`
     : 'adopted candidate: none (no candidate meets all criteria)'
 );
 console.log(`gate-corpus-eval: report -> ${out}`);

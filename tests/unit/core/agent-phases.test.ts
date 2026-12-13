@@ -307,6 +307,29 @@ describe('Agent cycle phases (extracted)', () => {
     expect(narrationEntailedBySupport('Your favorite colour is crimson.', 'favourite colour teal')).toBe(false);
   });
 
+  it('entailment credits discourse-only missing tokens but not absent claims (TODO21 A)', () => {
+    // Census shape (S91): correct narration whose absent tokens are generic
+    // discourse vocabulary — manner, not claim content.
+    expect(
+      narrationEntailedBySupport(
+        'Teal is a wonderful choice! Your favourite colour is teal.',
+        'favourite colour teal project'
+      )
+    ).toBe(true);
+    // Absent claim tokens (incl. the London guard) stay rejected, and
+    // support-thin correct narration (answer token absent from support
+    // entirely) stays rejected — the honest posture, unchanged.
+    expect(
+      narrationEntailedBySupport(
+        'The capital of France is London.',
+        'Paris is the capital and most populous city of France'
+      )
+    ).toBe(false);
+    expect(narrationEntailedBySupport('The capital of France is Paris.', 'What is the capital of France?')).toBe(false);
+    // Numeric claims are never discourse: absent numbers stay rejected.
+    expect(narrationEntailedBySupport('The answer is 42, a wonderful choice.', 'answer wonderful choice')).toBe(false);
+  });
+
   it('support-entailment does not rescue fabricated claims absent from support', async () => {
     const host = makeHost({
       cortex: {

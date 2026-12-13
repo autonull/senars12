@@ -132,8 +132,10 @@ const reason = async (
  * not separable on matched correct/fabricated narration (calibration probe:
  * fabricated median above correct), so when cycle support exists, a
  * narration whose every content token appears in that support is
- * credited regardless of head score. Fabricated tokens absent from
- * support stay rejected. (A tau=0.9 coverage credit was adopted at S36
+ * credited regardless of head score, with one measured exception (TODO21
+ * area A, S92): absent tokens confined to generic discourse vocabulary
+ * (`CONTENT_DISCOURSE_TOKENS`) do not defeat credit. Fabricated or topical
+ * tokens absent from support stay rejected. (A tau=0.9 coverage credit was adopted at S36
  * on a one-row corpus margin and reverted at S38 when the grown corpus
  * stopped meeting the pre-registered adoption criteria — see
  * `pnpm gate:corpus:eval`.)
@@ -145,12 +147,26 @@ const CONTENT_STOPWORDS = new Set([
 ]);
 
 /**
+ * Generic discourse vocabulary: evaluative adjectives, epistemic hedges and
+ * reporting verbs — manner, not claim content (TODO21 area A census of
+ * baseline failures). Absent tokens from this set alone do not defeat
+ * support credit; absent claim tokens (topical words, numbers, names)
+ * still do. Adopted at the pre-registered criteria (`pnpm gate:corpus:eval`:
+ * surfaced balanced 77%→80%, +4 rows, seed unchanged, London guard intact).
+ */
+export const CONTENT_DISCOURSE_TOKENS = new Set([
+  'wonderful', 'lovely', 'great', 'nice', 'excellent', 'good', 'choice', 'noted', 'unable',
+  'find', 'finds', 'appears', 'seems', 'information', 'publicly', 'available', 'currently',
+  'unfortunately', 'sorry', 'really', 'actually', 'basically', 'simply', 'answer', 'question',
+]);
+
+/**
  * Symmetric spelling canonicalization for entailment matching: UK/US
  * variants (-our-/-or-, -ise/-ize) are the same claim token, so a correct
  * narration is not rejected for spelling 'favorite' against a stored
  * 'favourite'. Applied to both sides — absent claims stay absent.
  */
-const canonicalToken = (t: string): string =>
+export const canonicalToken = (t: string): string =>
   /^\d+$/.test(t)
     ? t
     : t.replace(/our/g, 'or').replace(/iz(e|ed|ing)$/, 'is$1').replace(/yz(e|ed|ing)$/, 'ys$1');
@@ -167,7 +183,13 @@ export const narrationEntailedBySupport = (narration: string, support: string): 
     (support.toLowerCase().match(/[a-z0-9]+/g) ?? []).map(canonicalToken)
   );
   const content = contentTokensOf(narration);
-  return content.length > 0 && content.every((t) => supportTokens.has(t));
+  if (content.length === 0) return false;
+  // Numeric claims are always required present; topical absences reject;
+  // generic discourse absences alone still credit (TODO21 area A).
+  if (!content.filter((t) => /^\d+$/.test(t)).every((t) => supportTokens.has(t))) return false;
+  return content
+    .filter((t) => !supportTokens.has(t))
+    .every((t) => CONTENT_DISCOURSE_TOKENS.has(t));
 };
 
 /** Fail-safe template verbalization when the egress gate rejects or abstains. */
