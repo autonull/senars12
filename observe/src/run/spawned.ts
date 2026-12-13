@@ -101,6 +101,11 @@ async function driveCli(
   let output = '';
   child.stdout?.on('data', (d: Buffer) => (output += d.toString()));
   child.stderr?.on('data', (d: Buffer) => (output += d.toString()));
+  // A child that exits before consuming the payload leaves the stdin flush
+  // to fail EPIPE — unhandled, that stream 'error' crashes the executor
+  // instead of settling on the child's exit (S72 audit); the exit settles
+  // the run, stdin errors carry no outcome.
+  child.stdin?.on('error', () => undefined);
   if (program.stdin?.length) child.stdin?.end(program.stdin.join('\n') + '\n');
   else child.stdin?.end();
   const exitCode = await new Promise<number>((res) => {
@@ -143,6 +148,10 @@ async function driveBot(
     if (firstOutputMs < 0) firstOutputMs = Date.now() - started;
     output += d.toString();
   });
+  // As in driveCli (S72 audit): a bot dying mid-drive leaves pending line
+  // writes to fail EPIPE on the stdin stream — unhandled, that crashes the
+  // executor; the child's exit settles the run.
+  child.stdin?.on('error', () => undefined);
   // Settle on spawn 'error' too (as driveServe does, S67): a binary that
   // cannot be resolved emits 'error', not 'exit' — unhandled it crashes
   // the executor process instead of yielding a failed run (S71 audit).

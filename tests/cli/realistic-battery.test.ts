@@ -430,6 +430,62 @@ describe('battery classifier (hermetic)', () => {
     expect(run.passed).toBe(false);
   }, 90_000);
 
+  it('spawned cli driver survives stdin EPIPE when the child exits before consuming its payload (S72 audit)', async () => {
+    // driveCli ends stdin with the whole payload at spawn, with no 'error'
+    // listener on the stdin stream: a child that exits before consuming it
+    // (a crash-on-boot CLI — exactly the failure a spawned run exists to
+    // diagnose) leaves the flush to fail EPIPE, and an unhandled stream
+    // 'error' crashes the executor process instead of yielding the child's
+    // real exit code. The payload exceeds the pipe buffer so the write is
+    // still in flight when the child dies — small payloads fit the buffer
+    // and mask the defect.
+    const dir = await mkdtemp(join(tmpdir(), 'senars-epipe-cli-'));
+    const fake = join(dir, 'fake-cli.mjs');
+    try {
+      await writeFile(fake, [`process.exit(3);`].join('\n'));
+      const declared = (await getSpawnedProgram('root-version'))!;
+      const program = {
+        ...declared,
+        stdin: ['x'.repeat(1_000_000)],
+        observe: { ...declared.observe, timeoutMs: 20_000 },
+      };
+      const started = Date.now();
+      const run = await runSpawnedProgram(program, { senarsBin: fake });
+      const elapsed = Date.now() - started;
+      expect(run.result.exitCode, 'real exit code survives the stdin EPIPE').toBe(3);
+      expect(elapsed, `instant-exit wall ${elapsed}ms must fail fast`).toBeLessThan(15_000);
+      expect(run.passed).toBe(false);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  }, 90_000);
+
+  it('spawned bot driver survives stdin EPIPE when the bot dies before consuming its lines (S72 audit)', async () => {
+    // driveBot writes stdin lines with no 'error' listener on the stdin
+    // stream (the S72 cli sibling): a bot that dies mid-drive leaves the
+    // pending line flush to fail EPIPE as an unhandled stream 'error',
+    // crashing the executor instead of settling on the child's exit.
+    const dir = await mkdtemp(join(tmpdir(), 'senars-epipe-bot-'));
+    const fake = join(dir, 'fake-bot.mjs');
+    try {
+      await writeFile(fake, [`process.exit(3);`].join('\n'));
+      const declared = (await getSpawnedProgram('battery-arithmetic-word-form'))!;
+      const program = {
+        ...declared,
+        stdin: ['x'.repeat(1_000_000), '/exit'],
+        observe: { ...declared.observe, timeoutMs: 20_000 },
+      };
+      const started = Date.now();
+      const run = await runSpawnedProgram(program, { senarsBin: fake });
+      const elapsed = Date.now() - started;
+      expect(run.result.exitCode, 'real exit code survives the stdin EPIPE').toBe(3);
+      expect(elapsed, `instant-exit wall ${elapsed}ms must fail fast`).toBeLessThan(15_000);
+      expect(run.passed).toBe(false);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  }, 90_000);
+
   it('gate corpus rows: delivered-with-score, rejected-but-correct, and wrong labels parse from transcripts', () => {
     const base = {
       className: 'everyday-question' as const,
