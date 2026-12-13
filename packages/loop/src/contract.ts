@@ -650,8 +650,18 @@ export class ContractMonitor {
   start(context: ContractContext, intervalMs = 1000): void {
     this.context = context;
     this.interval = setInterval(async () => {
-      if (this.context) {
+      if (!this.context) return;
+      // Tick checks are unattended: catch here or a throwing registry check
+      // escapes as an unhandled rejection and crashes the host (handlers
+      // below are already individually guarded). checkOnce still
+      // propagates (S77 audit).
+      try {
         await this.checkAndHandle(this.context);
+      } catch (error) {
+        logger.error(
+          'Contract check failed:',
+          error instanceof Error ? error : undefined
+        );
       }
     }, intervalMs);
   }

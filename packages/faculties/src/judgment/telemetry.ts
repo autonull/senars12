@@ -5,8 +5,11 @@
 import { promises as fs } from 'fs';
 import { join } from 'path';
 import { createDefaultIDGenerator, createWallClock, type Clock, type IDGenerator } from '@senars/kernel/env';
+import { createLogger } from '@senars/util/logger';
 import type { CalibrationResult } from './calibration';
 import type { JudgmentCandidate, JudgmentContext, JudgmentResult, JudgmentStage } from './cascade';
+
+const logger = createLogger({ scope: 'faculties:judgment:telemetry' });
 
 /** Telemetry event types. */
 export const TELEMETRY_EVENT_TYPES = [
@@ -214,7 +217,14 @@ export class ConsoleTelemetrySink implements TelemetrySink {
   private flushInterval: ReturnType<typeof setInterval> | null = null;
 
   constructor(private flushMs = 1000) {
-    this.flushInterval = setInterval(() => this.flush(), flushMs);
+    this.flushInterval = setInterval(() => {
+      // Tick flushes are unattended: catch here or a rejection (unwritable
+      // dir, unserializable event) escapes as an unhandled rejection and
+      // crashes the host. Direct flush()/close() still propagate (S77 audit).
+      this.flush().catch((error) =>
+        logger.error('telemetry flush failed', error instanceof Error ? error : undefined)
+      );
+    }, flushMs);
   }
 
   async write(event: AnyTelemetryEvent): Promise<void> {
@@ -250,7 +260,14 @@ export class FileTelemetrySink implements TelemetrySink {
     private flushMs = 5000,
     private maxFileSize = 100 * 1024 * 1024 // 100MB
   ) {
-    this.flushInterval = setInterval(() => this.flush(), flushMs);
+    this.flushInterval = setInterval(() => {
+      // Tick flushes are unattended: catch here or a rejection (unwritable
+      // dir, unserializable event) escapes as an unhandled rejection and
+      // crashes the host. Direct flush()/close() still propagate (S77 audit).
+      this.flush().catch((error) =>
+        logger.error('telemetry flush failed', error instanceof Error ? error : undefined)
+      );
+    }, flushMs);
   }
 
   private async ensureFile(): Promise<void> {
