@@ -6,6 +6,9 @@
 
 import { SenarsError } from '@senars/errors/senars-error';
 import { type Clock, systemClock } from './clock';
+import { createLogger } from './logger';
+
+const logger = createLogger({ scope: 'util:async' });
 
 /** Raised by {@link withTimeout} unless a domain error is supplied. */
 export class TimeoutError extends SenarsError {
@@ -163,9 +166,45 @@ const blocking = disposer;
  * did not. The disposer is idempotent, so a `stop` that both `close` and an error
  * path call needs no guard, and assigning the result to a field replaces any
  * previous timer rather than leaking it.
+ *
+ * Ticks settle at this seam and never overlap: a task slower than its interval
+ * skips ticks while in flight (every call site is level-triggered state work —
+ * probe, drain, flush, save — so a skipped tick is picked up by the next, and
+ * concurrent self-overlap is how one heartbeat step or enrichment cycle raced
+ * itself), and a failure — sync throw or async rejection — is caught + logged
+ * here instead of escaping the timer callback uncaught/unhandled. Call-site
+ * catches still fire first and log once; this is the backstop for the sites
+ * that have none.
  */
-export const periodic = (task: () => void, intervalMs: number): (() => void) =>
-  disarmed(setInterval(task, intervalMs));
+export const periodic = (
+  task: () => void | Promise<unknown>,
+  intervalMs: number
+): (() => void) => {
+  let inFlight = false;
+  const tick = (): void => {
+    if (inFlight) return;
+    let result: void | Promise<unknown>;
+    try {
+      result = task();
+    } catch (error) {
+      logger.error('periodic task failed', error instanceof Error ? error : undefined);
+      return;
+    }
+    if (result && typeof result.then === 'function') {
+      inFlight = true;
+      void result.then(
+        () => {
+          inFlight = false;
+        },
+        (error: unknown) => {
+          inFlight = false;
+          logger.error('periodic task failed', error instanceof Error ? error : undefined);
+        }
+      );
+    }
+  };
+  return disarmed(setInterval(tick, intervalMs));
+};
 
 /**
  * Run `onExpire` once after `timeoutMs`, unless the returned disposer runs first
