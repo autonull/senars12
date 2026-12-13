@@ -143,7 +143,18 @@ async function driveBot(
     if (firstOutputMs < 0) firstOutputMs = Date.now() - started;
     output += d.toString();
   });
-  const exited = new Promise<number>((res) => child.on('exit', (c) => res(c ?? 1)));
+  // Settle on spawn 'error' too (as driveServe does, S67): a binary that
+  // cannot be resolved emits 'error', not 'exit' — unhandled it crashes
+  // the executor process instead of yielding a failed run (S71 audit).
+  let settledExit: number | null = null;
+  const exited = new Promise<number>((res) => {
+    const settle = (code: number) => {
+      settledExit ??= code;
+      res(settledExit);
+    };
+    child.on('exit', (c) => settle(c ?? 1));
+    child.on('error', () => settle(-1));
+  });
   // timeoutMs bounds the whole drive from spawn (as in driveCli/driveServe),
   // not just the post-loop exit wait: per-line caps are pace backstops inside
   // that budget, and a silent bot is killed at the deadline instead of
@@ -191,7 +202,7 @@ async function driveBot(
         // the reply and judging still reads the complete output at exit.
         break;
       }
-      if (child.exitCode !== null) break;
+      if (child.exitCode !== null || settledExit !== null) break;
     }
   }
   const exitCode = await Promise.race([

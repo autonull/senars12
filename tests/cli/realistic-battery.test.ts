@@ -411,6 +411,25 @@ describe('battery classifier (hermetic)', () => {
     }
   }, 90_000);
 
+  it('spawned bot driver survives a spawn failure as a failed run, not a crash (S71 audit)', async () => {
+    // driveBot listened only for 'exit'; a spawn failure (the node/pnpm
+    // binary unresolvable via PATH) emits 'error' instead — unhandled, it
+    // crashes the executor process. driveCli and driveServe already
+    // settle spawn errors into a -1 outcome (S67); driveBot is the odd
+    // sibling. PATH='' makes the node lookup fail deterministically.
+    const declared = (await getSpawnedProgram('battery-arithmetic-word-form'))!;
+    const program = { ...declared, observe: { ...declared.observe, timeoutMs: 8_000 } };
+    const started = Date.now();
+    const run = await runSpawnedProgram(program, {
+      senarsBin: join(process.cwd(), 'package.json'),
+      env: { PATH: '' },
+    });
+    const elapsed = Date.now() - started;
+    expect(run.result.exitCode).toBe(-1);
+    expect(elapsed, `spawn-failure wall ${elapsed}ms must stay near the 8s declared timeout`).toBeLessThan(60_000);
+    expect(run.passed).toBe(false);
+  }, 90_000);
+
   it('gate corpus rows: delivered-with-score, rejected-but-correct, and wrong labels parse from transcripts', () => {
     const base = {
       className: 'everyday-question' as const,
