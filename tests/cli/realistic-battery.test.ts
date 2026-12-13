@@ -166,6 +166,45 @@ describe('battery classifier (hermetic)', () => {
     });
   });
 
+  it('TODO21 area B classes (tool-use, long multi-turn, deeper planning/summarisation/coding)', () => {
+    const toolUse = batterySpecFor('battery-tool-use-search-facts')!;
+    expect(
+      classifyBatteryOutput(toolUse, 'Oslo is the capital; Norway uses the krone.', ['oslo', 'krone'])
+    ).toMatchObject({ outcome: 'correct' });
+    // answersAll: one fact alone is not the two-step outcome.
+    expect(classifyBatteryOutput(toolUse, 'The capital is Oslo.', ['oslo', 'krone'])).toMatchObject({
+      outcome: 'empty',
+    });
+    const longMemory = batterySpecFor('battery-memory-long-multiturn')!;
+    expect(classifyBatteryOutput(longMemory, 'Your harbour code is silver-42.', ['silver-42']))
+      .toMatchObject({ outcome: 'correct' });
+    expect(classifyBatteryOutput(longMemory, 'Teal.', ['silver-42'])).toMatchObject({
+      outcome: 'wrong',
+      failureClass: 'wrong-answer',
+    });
+    const planDepth = batterySpecFor('battery-planning-multileg')!;
+    expect(
+      classifyBatteryOutput(planDepth, 'Yes, you arrive by 17:30 with time to spare.', ['yes'])
+    ).toMatchObject({ outcome: 'correct' });
+    const summaryDepth = batterySpecFor('battery-summarise-depth')!;
+    expect(
+      classifyBatteryOutput(summaryDepth, 'Upper Drayton’s windmill, built in 1821, still grinds flour.', [
+        'drayton',
+        '1821',
+      ])
+    ).toMatchObject({ outcome: 'correct' });
+    expect(classifyBatteryOutput(summaryDepth, 'A restored windmill still grinds flour.', ['drayton', '1821']))
+      .toMatchObject({ outcome: 'empty' });
+    const codingDepth = batterySpecFor('battery-coding-expression')!;
+    expect(classifyBatteryOutput(codingDepth, 'It prints 14.', ['14'])).toMatchObject({
+      outcome: 'correct',
+    });
+    expect(classifyBatteryOutput(codingDepth, 'It prints 7.', ['14'])).toMatchObject({
+      outcome: 'wrong',
+      failureClass: 'wrong-answer',
+    });
+  });
+
   it('runner aggregates per-class outcomes over a fake drive', async () => {
     const fact = (await getSpawnedProgram('battery-everyday-fact'))!;
     const moon = (await getSpawnedProgram('battery-false-premise'))!;

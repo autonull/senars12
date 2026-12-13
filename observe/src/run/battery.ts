@@ -33,7 +33,8 @@ export type BatteryClassName =
   | 'coding-help'
   | 'summarisation'
   | 'planning'
-  | 'translation';
+  | 'translation'
+  | 'tool-use';
 
 export type BatteryOutcome = 'correct' | 'wrong' | 'empty' | 'honest' | 'invalid';
 
@@ -80,6 +81,13 @@ export const BATTERY_SPECS: readonly BatterySpec[] = [
   { name: 'battery-summarise-passage', className: 'summarisation', kind: 'answer', answersAll: true },
   { name: 'battery-planning-fit', className: 'planning', kind: 'answer' },
   { name: 'battery-translate-french', className: 'translation', kind: 'answer', wrongAnswers: ['guten'] },
+  // TODO21 area B owner decision (S92): deeper/new application classes —
+  // evidence only, one bundle-audited harvest each, no pass floors.
+  { name: 'battery-tool-use-search-facts', className: 'tool-use', kind: 'answer', answersAll: true },
+  { name: 'battery-memory-long-multiturn', className: 'multi-turn-memory', kind: 'answer', wrongAnswers: ['teal', 'priya', 'thursday'] },
+  { name: 'battery-planning-multileg', className: 'planning', kind: 'answer' },
+  { name: 'battery-summarise-depth', className: 'summarisation', kind: 'answer', answersAll: true },
+  { name: 'battery-coding-expression', className: 'coding-help', kind: 'answer', wrongAnswers: ['7', '16'] },
 ];
 
 export const batterySpecFor = (name: string): BatterySpec | undefined =>

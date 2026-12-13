@@ -66,6 +66,11 @@ const EXCLUDED = [
   'battery-summarise-passage',
   'battery-planning-fit',
   'battery-translate-french',
+  'battery-tool-use-search-facts',
+  'battery-memory-long-multiturn',
+  'battery-planning-multileg',
+  'battery-summarise-depth',
+  'battery-coding-expression',
 ] as const;
 
 /** `requiresModel` programs (per observe/programs.json) gated on the model file. */

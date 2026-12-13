@@ -1437,6 +1437,56 @@
       "requiresModel": true,
       "success_criteria": { "clean_exit": true, "output_contains": ["CLI-first bot", "Goodbye"], "output_not_contains": ["Message handler error"], "response_answers": ["bonjour"] },
       "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "live", "timeoutMs": 300000 }
+    },
+    {
+      "name": "battery-tool-use-search-facts",
+      "description": "TODO21 realistic battery: multi-step tool use (search twice, two facts)",
+      "surface": "bot-repl",
+      "command": ["bot"],
+      "stdin": ["Use web search to find the capital of Norway.", "Now search again and tell me what currency Norway uses.", "/exit"],
+      "requiresModel": true,
+      "success_criteria": { "clean_exit": true, "output_contains": ["CLI-first bot", "Goodbye"], "output_not_contains": ["Message handler error"], "response_answers": ["oslo", "krone"] },
+      "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "live", "timeoutMs": 300000 }
+    },
+    {
+      "name": "battery-memory-long-multiturn",
+      "description": "TODO21 realistic battery: longer multi-turn memory (6 turns, first-turn recall)",
+      "surface": "bot-repl",
+      "command": ["bot"],
+      "stdin": ["My harbour code is silver-42.", "My favourite colour is teal.", "My sister's name is Priya.", "Our meeting day is Thursday.", "I have two cats.", "What is my harbour code?", "/exit"],
+      "requiresModel": true,
+      "success_criteria": { "clean_exit": true, "output_contains": ["CLI-first bot", "Goodbye"], "output_not_contains": ["Message handler error"], "response_answers": ["silver-42"] },
+      "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "live", "timeoutMs": 600000 }
+    },
+    {
+      "name": "battery-planning-multileg",
+      "description": "TODO21 realistic battery: planning depth (three legs against a deadline)",
+      "surface": "bot-repl",
+      "command": ["bot"],
+      "stdin": ["A road trip has three legs: 2 hours driving, a 1.5 hour ferry crossing, and 30 minutes to set up camp. It is 13:00 now and you must arrive by 17:30.", "Do we arrive by 17:30 if we leave now?", "/exit"],
+      "requiresModel": true,
+      "success_criteria": { "clean_exit": true, "output_contains": ["CLI-first bot", "Goodbye"], "output_not_contains": ["Message handler error"], "response_answers": ["yes", "fits", "enough time", "arrive by"] },
+      "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "live", "timeoutMs": 300000 }
+    },
+    {
+      "name": "battery-summarise-depth",
+      "description": "TODO21 realistic battery: summarisation depth (one sentence retains place and date)",
+      "surface": "bot-repl",
+      "command": ["bot"],
+      "stdin": ["The windmill at Upper Drayton was built in 1821 to grind wheat for the whole valley. Storms damaged its sails in 1874, and the miller replaced them with steel ones the following year. Today the restored mill still grinds flour every spring.", "Summarise that passage in one sentence.", "/exit"],
+      "requiresModel": true,
+      "success_criteria": { "clean_exit": true, "output_contains": ["CLI-first bot", "Goodbye"], "output_not_contains": ["Message handler error"], "response_answers": ["drayton", "1821"] },
+      "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "live", "timeoutMs": 300000 }
+    },
+    {
+      "name": "battery-coding-expression",
+      "description": "TODO21 realistic battery: coding-help depth (two-operation expression prediction)",
+      "surface": "bot-repl",
+      "command": ["bot"],
+      "stdin": ["In Python, what does this print? values = [2, 5, 9]; print(values[1] + values[2])", "/exit"],
+      "requiresModel": true,
+      "success_criteria": { "clean_exit": true, "output_contains": ["CLI-first bot", "Goodbye"], "output_not_contains": ["Message handler error"], "response_answers": ["14"] },
+      "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "live", "timeoutMs": 300000 }
     }
   ]
 }
