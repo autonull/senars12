@@ -13,7 +13,11 @@ export async function runCommand(command: string): Promise<{ code: number; outpu
   // Tee through the parent's stdio (TODO17 §1.2): with stdio:'inherit' the
   // console recorder's capture missed the child entirely, so recorded
   // bundles held no transcript of the session they claimed to record.
+  // Stdin is ended (EOF, as driveCli does): recording is unattended output
+  // capture, and a stdin-reading command otherwise hangs forever on a
+  // pipe nobody writes or ends (S70 audit).
   const child = spawn(command, { shell: true, stdio: 'pipe' });
+  child.stdin?.end();
   let output = '';
   child.stdout?.on('data', (d: Buffer) => {
     output += d.toString();
