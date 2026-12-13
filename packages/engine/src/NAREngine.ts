@@ -2,6 +2,7 @@ import type { CognitiveEvent } from '@senars/schemas';
 import type { CognitiveStimulus, Context, Derivation, EngineId, ToolResult } from '@senars/types';
 import { hasVariable } from '@senars/terms';
 import { asBeliefTruth } from '@senars/terms/truth';
+import { unique } from '@senars/util/collections';
 import { DisposalRegistry } from '@senars/util/disposal';
 import { errMsg } from '@senars/util/error';
 import { createLogger } from '@senars/util/logger';
@@ -20,11 +21,8 @@ const normalizeTerm = (t: string): string =>
   t.replace(/\s+/g, '').replace(/[.!?]+$/, '').toLowerCase();
 
 /** Relevance atoms of a stimulus term: word tokens (≥2 chars, so `a` cannot substring-match `animal`). */
-const stimulusAtoms = (terms: readonly string[]): string[] => [
-  ...new Set(
-    terms.flatMap((t) => t.toLowerCase().match(/[a-z][a-z0-9_-]*|\d{2,}/g) ?? [])
-  ),
-];
+const stimulusAtoms = (terms: readonly string[]): string[] =>
+  unique(terms.flatMap((t) => t.toLowerCase().match(/[a-z][a-z0-9_-]*|\d{2,}/g) ?? []));
 
 export class NAREngine extends BaseEngine {
   readonly id: EngineId = 'nar';

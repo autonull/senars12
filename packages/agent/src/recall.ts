@@ -1,3 +1,5 @@
+import { unique } from '@senars/util/collections';
+import { flooredRatio } from '@senars/util/numeric';
 import { filterFolded } from '@senars/util/text';
 
 interface EpisodeLike {
@@ -26,11 +28,7 @@ export const recallEpisodes = async (
 
 /** Query terms salient enough to search stored episodes for (short words match everything). */
 const salientTerms = (query: string): string[] =>
-  [
-    ...new Set(
-      (query.toLowerCase().match(/[a-z0-9]+/g) ?? []).filter((t) => t.length >= 4)
-    ),
-  ].slice(0, 8);
+  unique((query.toLowerCase().match(/[a-z0-9]+/g) ?? []).filter((t) => t.length >= 4)).slice(0, 8);
 
 /**
  * Persistent-episode recall for a stimulus: episodes from the durable
@@ -61,7 +59,7 @@ export const storedEpisodesForQuery = async (
     );
     for (const tokens of tokenSets)
       for (const t of terms) if (tokens.has(t)) df.set(t, (df.get(t) ?? 0) + 1);
-    const weight = (t: string): number => episodes.length / Math.max(1, df.get(t) ?? 1);
+    const weight = (t: string): number => flooredRatio(episodes.length, df.get(t) ?? 1);
     const scored = episodes
       .map((e, index) => {
         const tokens = tokenSets[index]!;

@@ -10,6 +10,7 @@
  * triplicated mode/decomposition/suggestion logic over `core/composer-modes`.
  */
 
+import { unique } from '@senars/util/collections';
 import { css, html } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
@@ -470,7 +471,7 @@ export class SenarsComposer extends BaseComponent {
   }
 
   private applyRefsMode(refs?: string[], mode?: string) {
-    if (refs?.length) this.contextRefs = [...new Set(refs)];
+    if (refs?.length) this.contextRefs = unique(refs);
     if (mode && availableComposerModes($capabilities.get()).some((m) => m.id === mode)) {
       this.mode = mode as ComposerMode;
     }
