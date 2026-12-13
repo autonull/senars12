@@ -69,6 +69,10 @@
       "types": "./src/commands/meta.ts",
       "import": "./src/commands/meta.ts"
     },
+    "./commands/metrics": {
+      "types": "./src/commands/metrics.ts",
+      "import": "./src/commands/metrics.ts"
+    },
     "./tour": {
       "types": "./src/tour.ts",
       "import": "./src/tour.ts"
