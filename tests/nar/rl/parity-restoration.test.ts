@@ -26,7 +26,7 @@
  * The acceptance rule is `nar/src/rl/parity-acceptance.ts`, shared with the runner.
  */
 
-import { execSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as parityAcceptance from '@senars/rl/parity-acceptance';
@@ -79,39 +79,43 @@ const ENVIRONMENTS: Array<{ env: string; baseline: string; mode: string }> = [
   { env: 'nonstationary', baseline: 'epsilon-greedy', mode: 'both' },
 ];
 
-const cachedResults: Map<string, ParityResult> = new Map();
-
-function runParityExperiment(env: string, baseline: string, mode: string): ParityResult {
-  const key = `${env}-${baseline}-${mode}`;
-  if (cachedResults.has(key)) {
-    return cachedResults.get(key)!;
-  }
-
-  const cmd = `tsx scripts/rl-parity.ts --env ${env} --baseline ${baseline} --mode ${mode} --seeds ${SMOKE_CONFIG.seeds} --episodes ${SMOKE_CONFIG.episodesPerSeed} --steps ${SMOKE_CONFIG.stepsPerEpisode}`;
-
-  try {
-    execSync(cmd, {
-      cwd: process.cwd(),
-      stdio: 'pipe',
-      timeout: 600000,
-      encoding: 'utf8',
+// Async execFile, not execSync: vitest hook/test timeouts cannot fire while
+// the event loop is blocked in a synchronous spawn (S65 audit), and the
+// per-environment 600s spawn budget is the bound the hook budget sums from.
+async function runParityExperiment(
+  env: string,
+  baseline: string,
+  mode: string
+): Promise<ParityResult> {
+  const args = [
+    'scripts/rl-parity.ts',
+    '--env',
+    env,
+    '--baseline',
+    baseline,
+    '--mode',
+    mode,
+    '--seeds',
+    String(SMOKE_CONFIG.seeds),
+    '--episodes',
+    String(SMOKE_CONFIG.episodesPerSeed),
+    '--steps',
+    String(SMOKE_CONFIG.stepsPerEpisode),
+  ];
+  await new Promise<void>((resolve) => {
+    execFile('tsx', args, { cwd: process.cwd(), timeout: 600_000 }, () => {
+      // rl-parity exits non-zero on a failed run, but the summary file is
+      // the finding either way (read below, as before).
+      resolve();
     });
-  } catch {
-    // rl-parity exits with code 1 on failure, but we still want to read the summary
-  }
+  });
 
   const summaryPath = join(REPORTS_DIR, `summary-${env}-${baseline}-${mode}.json`);
-  let result: ParityResult;
-
   try {
-    const content = readFileSync(summaryPath, 'utf8');
-    result = JSON.parse(content);
+    return JSON.parse(readFileSync(summaryPath, 'utf8')) as ParityResult;
   } catch {
     throw new Error(`Summary file not found: ${summaryPath}. Run rl-parity.ts first.`);
   }
-
-  cachedResults.set(key, result);
-  return result;
 }
 
 const computeSeedPassRate = (result: ParityResult): number =>
@@ -119,18 +123,28 @@ const computeSeedPassRate = (result: ParityResult): number =>
 
 describe.skipIf(!process.env.VITEST_PARITY)(
   "RL Parity Restoration — Live Assertions (1C') @load-sensitive (env-gated)",
-  { timeout: 900000 },
   () => {
-    beforeAll(async () => {
-      console.log(
-        'Running RL parity experiments for all 3 environments (20 seeds × 20 eps × 30 steps)...'
-      );
-    });
+    // All experiments run once here: 3 environments × 600s spawn budget
+    // sequential + margin. Its are then pure asserts, so an isolated
+    // `-t` run of the aggregate it pays the same coherent hook budget
+    // instead of summing 1800s of waits inside a 900s test timeout (S65).
+    const results = new Map<string, ParityResult>();
+    beforeAll(
+      async () => {
+        console.log(
+          'Running RL parity experiments for all 3 environments (20 seeds × 20 eps × 30 steps)...'
+        );
+        for (const { env, baseline, mode } of ENVIRONMENTS) {
+          results.set(env, await runParityExperiment(env, baseline, mode));
+        }
+      },
+      1_920_000
+    );
 
     for (const { env, baseline, mode } of ENVIRONMENTS) {
       const acceptance = ACCEPTANCE[env]!;
       it(`should achieve parity for ${env} (aggregate ratio >= ${acceptance.minAggregateRatio}, seed pass rate >= ${(acceptance.minSeedPassRate * 100).toFixed(0)}%)`, async () => {
-        const result = runParityExperiment(env, baseline, mode);
+        const result = results.get(env)!;
         const seedPassRate = computeSeedPassRate(result);
 
         console.log(`\n=== ${env.toUpperCase()} PARITY RESULT ===`);
@@ -161,11 +175,10 @@ describe.skipIf(!process.env.VITEST_PARITY)(
     }
 
     it('should have all 3 environments meet fast-loop parity criteria (1E)', async () => {
-      const allResults = ENVIRONMENTS.map(({ env, baseline, mode }) => ({
-        env,
-        ...runParityExperiment(env, baseline, mode),
-        seedPassRate: computeSeedPassRate(runParityExperiment(env, baseline, mode)),
-      }));
+      const allResults = ENVIRONMENTS.map(({ env }) => {
+        const result = results.get(env)!;
+        return { env, ...result, seedPassRate: computeSeedPassRate(result) };
+      });
 
       const allMeetRatio = allResults.every((r) => r.ratio >= ACCEPTANCE[r.env]!.minAggregateRatio);
       const allMeetSeedPass = allResults.every(
