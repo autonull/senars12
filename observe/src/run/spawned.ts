@@ -69,8 +69,25 @@ export function resolveCommand(
   };
 }
 
-const childEnv = (opts: SpawnedRunOptions, program: SpawnedProgram): NodeJS.ProcessEnv => {
-  const env: NodeJS.ProcessEnv = { ...process.env, ...program.env };
+/**
+ * Child environment with per-run bot-state isolation (TODO21 Batch 10):
+ * bot-repl children get `SENARS_CACHE_DIR` + `EPISODIC_MEMORY_PATH`
+ * inside their own bundle dir, so sequential battery items cannot steer
+ * each other through the shared repo `.cache` persisted state (S102:
+ * premise-deduction wug/zib beliefs hijacked the tool-use arm's turn 2).
+ * Cwd stays the repo root — `.models` discovery is unaffected. Explicit
+ * program/opts env always wins; non-bot surfaces (doctor, memory) keep
+ * reading the real persisted state.
+ */
+export const childEnv = (opts: SpawnedRunOptions, program: SpawnedProgram): NodeJS.ProcessEnv => {
+  const isolation: NodeJS.ProcessEnv =
+    program.surface === 'bot-repl' && opts.bundleDir
+      ? {
+          SENARS_CACHE_DIR: join(opts.bundleDir, 'cache'),
+          EPISODIC_MEMORY_PATH: join(opts.bundleDir, 'episodes'),
+        }
+      : {};
+  const env: NodeJS.ProcessEnv = { ...process.env, ...isolation, ...program.env };
   for (const [k, v] of Object.entries(opts.env ?? {})) {
     if (v === undefined) delete env[k];
     else env[k] = v;
@@ -299,6 +316,14 @@ export async function runSpawnedProgram(
   const runId = generateId();
   const bundleDir = opts.bundleDir ?? join(Paths.cacheObservations, runId);
   await fs.mkdir(bundleDir, { recursive: true });
+  // Pre-create the isolated bot-state dirs (childEnv points the child at
+  // them): a bot that finds its cache/episodes dirs present needs no
+  // mkdir race against its own first persist.
+  if (program.surface === 'bot-repl') {
+    await fs.mkdir(join(bundleDir, 'cache'), { recursive: true });
+    await fs.mkdir(join(bundleDir, 'episodes'), { recursive: true });
+  }
+  const runOpts: SpawnedRunOptions = { ...opts, bundleDir };
   const timeoutMs = program.observe.timeoutMs ?? 300_000;
 
   const bus = new EventBus();
@@ -312,13 +337,13 @@ export async function runSpawnedProgram(
   });
   bus.emit('session:start', { program: program.name, surface: program.surface });
 
-  const { file, args } = resolveCommand(program, opts);
+  const { file, args } = resolveCommand(program, runOpts);
   const outcome =
     program.surface === 'serve-http'
-      ? await driveServe(program, file, args, opts, timeoutMs)
+      ? await driveServe(program, file, args, runOpts, timeoutMs)
       : program.surface === 'bot-repl'
-        ? await driveBot(program, file, args, opts, timeoutMs)
-        : await driveCli(program, file, args, opts, timeoutMs);
+        ? await driveBot(program, file, args, runOpts, timeoutMs)
+        : await driveCli(program, file, args, runOpts, timeoutMs);
 
   bus.emit('session:output', { data: outcome.output.slice(0, 65_536) });
   bus.emit('session:exit', { exitCode: outcome.exitCode, httpStatus: outcome.httpStatus });

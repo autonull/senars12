@@ -38,7 +38,7 @@ export {
   renderBatchSummaryReport,
 } from './batch.js';
 export { observeRecord, runCommand } from './record.js';
-export { runSpawnedProgram, resolveCommand, type SpawnedRunOptions, type SpawnedRunResult } from './spawned.js';
+export { runSpawnedProgram, resolveCommand, childEnv, type SpawnedRunOptions, type SpawnedRunResult } from './spawned.js';
 export {
   MODEL_BENCHMARK_PREFIX,
   runModelBenchmark,

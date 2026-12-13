@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-13T21:03:43.863Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-premise-deduction",
+      "className": "premise-use",
+      "question": "What follows from zib being a wug?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 84157,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "s provided, if **zib** is a **wug**, it follows that **mip** is likely true with a high probability ($f=0.99$) and a confidence score of $c=0.77$. This is derived from the rule: `(wug-->mip) (f=0.99, c=0.77)`. [narration not entailed by cycle derivations — preferring grounded verbalization (score 0.77)] Derivations: (mip<->zib); (wug-->mip); (zib-->mip); (wug-->zib); (mip-->wug)2026-12-13T21:03:42.738Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.384} Goodbye! 2026-12-13T21:03:42.742Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-13T21:03"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 1,
+    "byClass": {
+      "premise-use": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

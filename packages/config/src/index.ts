@@ -64,7 +64,7 @@ export {
   type ParameterSpec,
   ParameterTable,
 } from './parameter-table';
-export { CACHE_DIR, cachePath } from './paths';
+export { CACHE_DIR, cachePath, cacheRoot } from './paths';
 export { PRESSURE } from './pressure';
 export type { AppConfig, BotConfig, BotProfile, LmConfig, NarCoreConfig } from './schema';
 export {

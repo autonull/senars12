@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-13T21:04:54.116Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-tool-use-search-facts",
+      "className": "tool-use",
+      "question": "Now search again and tell me what currency Norway uses.",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 63451,
+      "searchStatus": "bing:5",
+      "answerExcerpt": "ello! I'd be happy to tell you. After searching, I found out that the official currency in Norway is the **Norwegian krone**, which has the currency code **NOK**. Sometimes it's also referred to as \"crown\" in English! [tool:search] [tool-result:search bing results=5] [egress gate rejected narration (score 0.60) — falling back to grounded verbalization] No grounded derivations available.2026-12-13T21:04:53.086Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0} Goodbye! 2026-12-13T21:04:53.090Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-13T21:04:"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "tool-use": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}
