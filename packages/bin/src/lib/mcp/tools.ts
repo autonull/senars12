@@ -3,6 +3,7 @@
  * Consolidated from mcp-tools.ts + mcp-dialogue-tools.ts
  */
 
+import type { Server } from 'node:http';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { positiveInt } from '@senars/config';
 import type { NAR } from '@senars/nar';
@@ -11,6 +12,7 @@ import type { ReadOnlyLookup } from '@senars/util/collections';
 import { takeLast, unique } from '@senars/util/collections';
 import { evaluateExpression } from '@senars/util/eval';
 import { parseJsonOr } from '@senars/util/fs';
+import { createLogger } from '@senars/util/logger';
 import { filterFolded } from '@senars/util/text';
 import { z } from 'zod';
 import type { ExtendedAgent as Agent, ChatStreamEvent } from '@senars/agent/index';
@@ -633,6 +635,98 @@ export interface ObserveToolsOptions {
   deps: import('@senars/tools/adapters/scenario-execute').ScenarioRunnerDeps;
 }
 
+const logger = createLogger({ scope: 'bin:mcp:tools' });
+
+/**
+ * Answer a failed bundle-serve request instead of floating the rejection:
+ * an async `createServer` handler's throw escapes the HTTP server entirely
+ * (unhandled rejection + a response that never ends) (S81 audit, the
+ * transports `failRequest` shape).
+ */
+const failServeRequest = (res: import('node:http').ServerResponse, error: unknown): void => {
+  logger.error('bundle serve handler failed', error instanceof Error ? error : undefined);
+  if (res.headersSent) {
+    res.end();
+    return;
+  }
+  res.writeHead(500).end('Internal Server Error');
+};
+
+/** Serve a recorded observe bundle directory over HTTP (the `observe_replay` serve mode). */
+export const serveBundleDirectory = async (bundleDir: string, port: number): Promise<Server> => {
+  const { createServer } = await import('node:http');
+  const { createReadStream, statSync } = await import('node:fs');
+  const { join, extname } = await import('node:path');
+
+  const mimeTypes: Record<string, string> = {
+    '.webm': 'video/webm',
+    '.cast': 'application/octet-stream',
+    '.json': 'application/json',
+    '.md': 'text/markdown',
+    '.jpg': 'image/jpeg',
+    '.jsonl': 'application/json',
+  };
+
+  const server = createServer(async (req, res) => {
+    try {
+      const url = new URL(req.url ?? '/', `http://localhost:${port}`);
+      let filePath = join(bundleDir, url.pathname.slice(1));
+      if (!filePath.startsWith(bundleDir)) {
+        res.writeHead(403);
+        res.end('Forbidden');
+        return;
+      }
+      try {
+        const stat = statSync(filePath);
+        if (stat.isDirectory()) filePath = join(filePath, 'index.html');
+      } catch {
+        res.writeHead(404);
+        res.end('Not found');
+        return;
+      }
+      const ext = extname(filePath);
+      const contentType = mimeTypes[ext] || 'application/octet-stream';
+      // Headers wait for the stream to open: a file lost between statSync
+      // and the read (or a missing index.html) errors before 'open', while
+      // the failure can still answer 500 — an unhandled stream 'error'
+      // here crashed the host (S81 audit).
+      const stream = createReadStream(filePath);
+      let opened = false;
+      stream.once('error', (error) => {
+        if (opened) {
+          logger.error('bundle serve stream failed', error);
+          res.destroy(error);
+          return;
+        }
+        failServeRequest(res, error);
+      });
+      stream.once('open', () => {
+        opened = true;
+        res.writeHead(200, { 'Content-Type': contentType });
+        stream.pipe(res);
+      });
+    } catch (error) {
+      failServeRequest(res, error);
+    }
+  });
+
+  // Await listening (the `startHttp` shape): a bind failure rejects into the
+  // tool's error response instead of crashing as an unhandled server 'error'
+  // after a "Serving …" success was already returned (S81 audit).
+  await new Promise<void>((resolve, reject) => {
+    const onError = (error: Error): void => reject(error);
+    server.once('error', onError);
+    server.listen(port, () => {
+      server.off('error', onError);
+      resolve();
+    });
+  });
+  server.on('error', (error) =>
+    logger.error('bundle serve server error', error instanceof Error ? error : undefined)
+  );
+  return server;
+};
+
 export function registerObserveTools(server: McpServer, options: ObserveToolsOptions): void {
   const { deps } = options;
 
@@ -1079,43 +1173,8 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
         if (!bundleDir) throw new Error(`Bundle not found: ${runId}`);
 
         if (serve) {
-          const { createServer } = await import('node:http');
-          const { createReadStream, statSync } = await import('node:fs');
-          const { join, extname } = await import('node:path');
-
           const servePort = port ?? 8080;
-          const mimeTypes: Record<string, string> = {
-            '.webm': 'video/webm',
-            '.cast': 'application/octet-stream',
-            '.json': 'application/json',
-            '.md': 'text/markdown',
-            '.jpg': 'image/jpeg',
-            '.jsonl': 'application/json',
-          };
-
-          const server = createServer(async (req, res) => {
-            const url = new URL(req.url ?? '/', `http://localhost:${servePort}`);
-            let filePath = join(bundleDir, url.pathname.slice(1));
-            if (!filePath.startsWith(bundleDir)) {
-              res.writeHead(403);
-              res.end('Forbidden');
-              return;
-            }
-            try {
-              const stat = statSync(filePath);
-              if (stat.isDirectory()) filePath = join(filePath, 'index.html');
-            } catch {
-              res.writeHead(404);
-              res.end('Not found');
-              return;
-            }
-            const ext = extname(filePath);
-            const contentType = mimeTypes[ext] || 'application/octet-stream';
-            res.writeHead(200, { 'Content-Type': contentType });
-            createReadStream(filePath).pipe(res);
-          });
-
-          server.listen(servePort);
+          await serveBundleDirectory(bundleDir, servePort);
           return createMCPResponse(
             `Serving ${runId} at http://localhost:${servePort} (UI video, console cast, report)`,
             { message: `http://localhost:${servePort}` }
