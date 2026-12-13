@@ -55,9 +55,11 @@ export function runCommand(
       });
     }, timeout);
 
+    // Signal-killed children close with code null: that is a failure
+    // (code 1), never success 0 (S75 audit; mirrors proc/record/spawned).
     child.on('close', (code) => {
       clearTimeout(timer);
-      resolve({ stdout, stderr, code: code ?? 0 });
+      resolve({ stdout, stderr, code: code ?? 1 });
     });
 
     child.on('error', (err) => {
