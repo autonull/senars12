@@ -15,6 +15,10 @@
  * late subscribe cannot outlive the component it belongs to.
  */
 
+import { createLogger } from './logger';
+
+const logger = createLogger({ scope: 'util:disposal' });
+
 export type Teardown = () => void | Promise<void>;
 
 /** Every undo a component owes, in one list — teardown is a single `disposeAll()`. */
@@ -34,7 +38,19 @@ export class DisposalRegistry {
   /** Register a teardown. Runs at once if the registry is already disposed. */
   add(teardown: Teardown): void {
     if (this.#disposed) {
-      void teardown();
+      // Late registration (a subscribe racing disposal): the teardown still
+      // runs at once — sync stays sync — but its failure is logged here,
+      // never floated as an unhandled rejection or thrown out of `add()`
+      // into the racing subscribe path (S82 audit).
+      try {
+        const result = teardown();
+        if (result)
+          void Promise.resolve(result).catch((error) =>
+            logger.error('late teardown failed', error instanceof Error ? error : undefined)
+          );
+      } catch (error) {
+        logger.error('late teardown failed', error instanceof Error ? error : undefined);
+      }
       return;
     }
     this.#teardown.push(teardown);

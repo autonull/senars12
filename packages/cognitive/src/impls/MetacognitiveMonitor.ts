@@ -7,9 +7,12 @@
 import { periodic } from '@senars/util/async';
 import { pushCapped, takeLast } from '@senars/util/collections';
 import { DisposalRegistry } from '@senars/util/disposal';
+import { createLogger } from '@senars/util/logger';
 import { mean, perSecond, softFalloff, stdDev } from '@senars/util/numeric';
 import type { SelfHost } from '@senars/self/host';
 import type { ReasoningStep } from '../types';
+
+const logger = createLogger({ scope: 'MetacognitiveMonitor' });
 
 /** Rolling window of per-metric values kept for stability/trend analysis. */
 const MONITOR_HISTORY = 50;
@@ -200,7 +203,17 @@ export class MetacognitiveMonitor {
     this.reasoningTrace = [];
     this.performanceHistory = [];
     this.performanceMonitors.clear();
-    void this.disposal.disposeAll();
+    // Disposal failures settle here, logged — never floated: disposeAll
+    // surfaces its first failure by design, so a voided async rejection
+    // crashed the host as unhandled and a sync teardown throw escaped
+    // shutdown() into the caller's own teardown (S82 audit).
+    try {
+      void this.disposal.disposeAll().catch((error) =>
+        logger.error('monitor disposal failed', error instanceof Error ? error : undefined)
+      );
+    } catch (error) {
+      logger.error('monitor disposal failed', error instanceof Error ? error : undefined);
+    }
   }
 
   private setupMonitoring(): void {
