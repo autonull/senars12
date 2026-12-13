@@ -140,7 +140,7 @@ export async function main(flags: CommonFlags): Promise<void> {
       const guard = new HttpGuard({ apiKey: resolvedApiKey, rateLimitPerMinute: rateLimit });
       if (!resolvedApiKey) logger.info(`MCP API key (client x-api-key header): ${guard.activeKey}`);
       closeTransport =
-        transportType === 'sse' ? startSse(port, guard, server) : startHttp(port, guard, server);
+        transportType === 'sse' ? startSse(port, guard, server) : await startHttp(port, guard, server);
       logger.info(
         `SeNARS MCP Server started on ${transportType.toUpperCase()} at http://${host}:${port}/mcp`
       );

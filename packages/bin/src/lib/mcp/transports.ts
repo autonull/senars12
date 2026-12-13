@@ -13,7 +13,10 @@ import { BoundedMap } from '@senars/util/bounded-map';
 import { envNum, envStrOr } from '@senars/config/env';
 import type { Teardown } from '@senars/util/disposal';
 import { generateId } from '@senars/util/id';
+import { createLogger } from '@senars/util/logger';
 import { SlidingWindowRateLimiter } from '@senars/util/rate-limit';
+
+const logger = createLogger({ scope: 'bin:mcp:transports' });
 
 /** HTTP request guard with API key validation and rate limiting. */
 export class HttpGuard {
@@ -54,6 +57,20 @@ const rejectWithStatus = (
   res.writeHead(status).end(reason);
 };
 
+/**
+ * Answer a failed request handler instead of floating the rejection: an
+ * async `createServer` handler's throw escapes the HTTP server entirely
+ * (unhandled rejection + a response that never ends) (S78 audit).
+ */
+const failRequest = (res: ServerResponse, error: unknown): void => {
+  logger.error('MCP request handler failed', error instanceof Error ? error : undefined);
+  if (res.headersSent) {
+    res.end();
+    return;
+  }
+  res.writeHead(500).end('Internal Server Error');
+};
+
 /** Start SSE transport server. */
 export const startSse = (port: number, guard: HttpGuard, server: McpServer): Teardown => {
   const sessions = new BoundedMap<string, SSEServerTransport>({
@@ -62,30 +79,36 @@ export const startSse = (port: number, guard: HttpGuard, server: McpServer): Tea
   });
 
   const httpServer = createServer(async (req: IncomingMessage, res: ServerResponse) => {
-    const url = new URL(req.url ?? '/', `http://localhost:${port}`);
-    const rejected = guard.check(req, ['/mcp/sse']);
-    if (rejected) {
-      rejectWithStatus(res, rejected);
-      return;
-    }
-    if (req.method === 'GET' && url.pathname === '/mcp/sse') {
-      const transport = new SSEServerTransport('/mcp/messages', res);
-      sessions.set(transport.sessionId, transport);
-      res.on('close', () => sessions.delete(transport.sessionId));
-      await server.connect(transport);
-      return;
-    }
-    if (req.method === 'POST' && url.pathname === '/mcp/messages') {
-      const sessionId = url.searchParams.get('sessionId');
-      const transport = sessionId ? sessions.get(sessionId) : undefined;
-      if (!transport) {
-        res.writeHead(404).end('Unknown session');
+    try {
+      const url = new URL(req.url ?? '/', `http://localhost:${port}`);
+      const rejected = guard.check(req, ['/mcp/sse']);
+      if (rejected) {
+        rejectWithStatus(res, rejected);
         return;
       }
-      await transport.handlePostMessage(req, res);
-      return;
+      if (req.method === 'GET' && url.pathname === '/mcp/sse') {
+        const transport = new SSEServerTransport('/mcp/messages', res);
+        sessions.set(transport.sessionId, transport);
+        res.on('close', () => sessions.delete(transport.sessionId));
+        // One transport per McpServer (SDK Protocol): a second SSE client
+        // rejects here — answered 500 by the catch instead of hanging (S78).
+        await server.connect(transport);
+        return;
+      }
+      if (req.method === 'POST' && url.pathname === '/mcp/messages') {
+        const sessionId = url.searchParams.get('sessionId');
+        const transport = sessionId ? sessions.get(sessionId) : undefined;
+        if (!transport) {
+          res.writeHead(404).end('Unknown session');
+          return;
+        }
+        await transport.handlePostMessage(req, res);
+        return;
+      }
+      res.writeHead(404).end('Not found');
+    } catch (error) {
+      failRequest(res, error);
     }
-    res.writeHead(404).end('Not found');
   });
 
   httpServer.listen(port);
@@ -95,22 +118,33 @@ export const startSse = (port: number, guard: HttpGuard, server: McpServer): Tea
 };
 
 /** Start Streamable HTTP transport server. */
-export const startHttp = (port: number, guard: HttpGuard, server: McpServer): Teardown => {
+export const startHttp = async (
+  port: number,
+  guard: HttpGuard,
+  server: McpServer
+): Promise<Teardown> => {
   const httpTransport = new StreamableHTTPServerTransport({
     sessionIdGenerator: () => generateId('session'),
   });
-  void server.connect(httpTransport);
+  // Awaited before listening (as startStdio does): a refused connect (server
+  // already bound to a transport) surfaces at startup instead of floating
+  // as an unhandled rejection behind a serving-but-unconnected HTTP server.
+  await server.connect(httpTransport);
 
   const httpServer = createServer(async (req, res) => {
-    const rejected = guard.check(req);
-    if (rejected) {
-      rejectWithStatus(res, rejected);
-      return;
-    }
-    if (req.url?.startsWith('/mcp')) {
-      await httpTransport.handleRequest(req, res);
-    } else {
-      res.writeHead(404).end('Not found');
+    try {
+      const rejected = guard.check(req);
+      if (rejected) {
+        rejectWithStatus(res, rejected);
+        return;
+      }
+      if (req.url?.startsWith('/mcp')) {
+        await httpTransport.handleRequest(req, res);
+      } else {
+        res.writeHead(404).end('Not found');
+      }
+    } catch (error) {
+      failRequest(res, error);
     }
   });
 
