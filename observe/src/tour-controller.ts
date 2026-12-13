@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import { periodic } from '@senars/util/async';
 import { findBundle, Paths, readBundle } from './bundle.js';
 import { getLogger } from './logger.js';
 import type { ObserveProgram } from './programs.js';
@@ -19,6 +20,8 @@ export interface TourControllerOptions {
   keyframeMarks: string[];
   maxFrames: number;
   captureIntervalMs: number;
+  /** Recorder construction seam (fake-recorder harness, TODO21 area C). */
+  recorderFactory?: () => UIRecorder;
 }
 
 export interface TourControllerState {
@@ -33,7 +36,7 @@ export interface TourControllerState {
 export class TourController {
   #options: TourControllerOptions;
   #state: TourControllerState;
-  #markTimer: NodeJS.Timeout | null = null;
+  #markStop: (() => void) | null = null;
 
   constructor(options: TourControllerOptions) {
     this.#options = options;
@@ -56,21 +59,20 @@ export class TourController {
     this.#state.isRunning = true;
     logger.info('Starting tour controller', { uiUrl: this.#options.uiUrl });
 
-    this.#state.recorder = new UIRecorder({
-      bundleDir: this.#options.bundleDir,
-      videoStartTime: Date.now(),
-      keyframeMarks: this.#options.keyframeMarks,
-      maxFrames: this.#options.maxFrames,
-      uiUrl: this.#options.uiUrl,
-    });
+    this.#state.recorder =
+      this.#options.recorderFactory?.() ??
+      new UIRecorder({
+        bundleDir: this.#options.bundleDir,
+        videoStartTime: Date.now(),
+        keyframeMarks: this.#options.keyframeMarks,
+        maxFrames: this.#options.maxFrames,
+        uiUrl: this.#options.uiUrl,
+      });
 
     await this.#state.recorder.start();
     this.#state.recorderState = this.#state.recorder.state;
 
-    this.#markTimer = setInterval(
-      () => this.#capturePeriodicMark(),
-      this.#options.captureIntervalMs
-    );
+    this.#markStop = periodic(() => this.#capturePeriodicMark(), this.#options.captureIntervalMs);
   }
 
   async mark(label: string): Promise<string> {
@@ -103,10 +105,8 @@ export class TourController {
 
     this.#state.isRunning = false;
 
-    if (this.#markTimer) {
-      clearInterval(this.#markTimer);
-      this.#markTimer = null;
-    }
+    this.#markStop?.();
+    this.#markStop = null;
 
     if (this.#state.recorder) {
       this.#state.recorderState = await this.#state.recorder.stop();

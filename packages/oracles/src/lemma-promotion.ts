@@ -14,6 +14,7 @@ import { createDefaultClock, createDefaultRNG } from '@senars/kernel/env';
 import type { ConstantTerm, Term } from '@senars/terms/kernel-terms';
 import { termFactory } from '@senars/terms/kernel-terms';
 import type { TruthValue } from '@senars/kernel/truth';
+import { periodic } from '@senars/util/async';
 import { createLogger } from '@senars/util/logger';
 import type { OraclePin, OraclePinStore } from './pins';
 import { createOraclePinStore } from './pins';
@@ -138,7 +139,7 @@ export class LemmaPromotionManager {
   private pinStore: OraclePinStore;
   private clock: Clock;
   private rng: RNG;
-  private promotionTimer?: ReturnType<typeof setInterval>;
+  private promotionTimer?: () => void;
 
   constructor(
     config: LemmaPromotionConfig = defaultLemmaPromotionConfig,
@@ -152,23 +153,24 @@ export class LemmaPromotionManager {
     this.rng = rng ?? createDefaultRNG();
   }
 
-  /** Start auto-promotion. */
+  /** Start auto-promotion (rides `periodic`: ticks never overlap, failures settle at the seam). */
   start(): void {
     if (this.config.autoPromoteIntervalMs) {
-      this.promotionTimer = setInterval(() => {
-        this.promote().catch((error) =>
-          logger.error('auto-promotion failed', error instanceof Error ? error : undefined)
-        );
-      }, this.config.autoPromoteIntervalMs);
+      this.promotionTimer?.();
+      this.promotionTimer = periodic(
+        () =>
+          this.promote().catch((error) =>
+            logger.error('auto-promotion failed', error instanceof Error ? error : undefined)
+          ),
+        this.config.autoPromoteIntervalMs
+      );
     }
   }
 
   /** Stop auto-promotion. */
   stop(): void {
-    if (this.promotionTimer) {
-      clearInterval(this.promotionTimer);
-      this.promotionTimer = undefined;
-    }
+    this.promotionTimer?.();
+    this.promotionTimer = undefined;
   }
 
   /** Track oracle pin usage for promotion candidacy. */

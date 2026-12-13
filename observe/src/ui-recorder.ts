@@ -1,5 +1,6 @@
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
+import { periodic } from '@senars/util/async';
 import { getLogger } from './logger.js';
 
 const logger = getLogger('UIRecorder');
@@ -20,7 +21,12 @@ export interface UIRecorderState {
   frameCounter: number;
   lastFrameHash: string;
   identicalFrameCount: number;
-  frameCaptureInterval: NodeJS.Timeout | null;
+  frameCaptureStop: (() => void) | null;
+}
+
+/** Structural seam over the Playwright page fields keyframe capture drives. */
+export interface KeyframePage {
+  screenshot(options: { fullPage: boolean; type: string; quality: number }): Promise<Buffer>;
 }
 
 export class UIRecorder {
@@ -39,7 +45,7 @@ export class UIRecorder {
       frameCounter: 0,
       lastFrameHash: '',
       identicalFrameCount: 0,
-      frameCaptureInterval: null,
+      frameCaptureStop: null,
     };
   }
 
@@ -57,7 +63,7 @@ export class UIRecorder {
       this.#page = await this.#context.newPage();
       this.#page.on('websocket', () => logger.debug('WebSocket opened'));
       this.#page.on('framenavigated', () => this.#captureKeyframe('navigation'));
-      this.#state.frameCaptureInterval = setInterval(() => this.#captureKeyframe('periodic'), 5000);
+      this.#state.frameCaptureStop = periodic(() => this.#captureKeyframe('periodic'), 5000);
 
       if (this.#options.uiUrl) {
         try {
@@ -77,46 +83,14 @@ export class UIRecorder {
   }
 
   async #captureKeyframe(markId: string): Promise<void> {
-    const { maxFrames, keyframeMarks } = this.#options;
-    const state = this.#state;
-
-    if (state.frameCounter >= maxFrames || !this.#page) return;
-
-    if (!keyframeMarks.includes(markId) && markId !== 'navigation' && markId !== 'periodic') return;
-
-    try {
-      const { hashShort } = await import('./bundle.js');
-      const hash = hashShort(
-        await this.#page.screenshot({ fullPage: true, type: 'jpeg', quality: 80 })
-      );
-
-      if (hash === state.lastFrameHash) {
-        state.identicalFrameCount++;
-        if (state.identicalFrameCount >= 6)
-          logger.debug('Frozen UI', { markId, identicalFrames: state.identicalFrameCount });
-        return;
-      }
-      state.identicalFrameCount = 0;
-      state.lastFrameHash = hash;
-
-      await fs.writeFile(
-        join(
-          state.framesDir,
-          `frame_${state.frameCounter.toString().padStart(4, '0')}_${markId}.jpg`
-        ),
-        Buffer.from(hash, 'hex')
-      );
-      state.frameHashes.push({ hash, timestamp: Date.now(), markId });
-      state.frameCounter++;
-    } catch (e) {
-      logger.warn('Keyframe capture failed', { markId, error: e });
-    }
+    await captureKeyframeInto(this.#page, this.#options, this.#state, markId);
   }
+
 
   async stop(): Promise<UIRecorderState> {
     const state = this.#state;
-    state.frameCaptureInterval && clearInterval(state.frameCaptureInterval);
-    state.frameCaptureInterval = null;
+    state.frameCaptureStop?.();
+    state.frameCaptureStop = null;
 
     if (this.#context) {
       await this.#context.tracing.stop({ path: state.tracePath }).catch(() => {});
@@ -132,3 +106,51 @@ export class UIRecorder {
     return this.#state;
   }
 }
+
+/**
+ * Keyframe capture over an injected page (fake-page harness seam, TODO21
+ * area C): guards and the internal catch are the settle contract —
+ * screenshot/fs failures log a warn and resolve; a missing page or an
+ * unlisted mark is a no-op. The class delegates here (tick and direct
+ * `captureKeyframe` alike).
+ */
+export const captureKeyframeInto = async (
+  page: KeyframePage | null,
+  options: UIRecorderOptions,
+  state: UIRecorderState,
+  markId: string
+): Promise<void> => {
+  const { maxFrames, keyframeMarks } = options;
+
+  if (state.frameCounter >= maxFrames || !page) return;
+
+  if (!keyframeMarks.includes(markId) && markId !== 'navigation' && markId !== 'periodic') return;
+
+  try {
+    const { hashShort } = await import('./bundle.js');
+    const hash = hashShort(
+      await page.screenshot({ fullPage: true, type: 'jpeg', quality: 80 })
+    );
+
+    if (hash === state.lastFrameHash) {
+      state.identicalFrameCount++;
+      if (state.identicalFrameCount >= 6)
+        logger.debug('Frozen UI', { markId, identicalFrames: state.identicalFrameCount });
+      return;
+    }
+    state.identicalFrameCount = 0;
+    state.lastFrameHash = hash;
+
+    await fs.writeFile(
+      join(
+        state.framesDir,
+        `frame_${state.frameCounter.toString().padStart(4, '0')}_${markId}.jpg`
+      ),
+      Buffer.from(hash, 'hex')
+    );
+    state.frameHashes.push({ hash, timestamp: Date.now(), markId });
+    state.frameCounter++;
+  } catch (e) {
+    logger.warn('Keyframe capture failed', { markId, error: e });
+  }
+};
