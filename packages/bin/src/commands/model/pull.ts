@@ -7,6 +7,11 @@ import type { CommonFlags } from '../../lib/cli-utils';
 import { runCommandModule } from '../../lib/cli-utils';
 import { createCommandModule, flagHelpers, handleErrors } from '../../lib/command-base';
 import { envStrOr } from '@senars/config/env';
+import {
+  fetchLocalModels,
+  LOCAL_MODEL_CATALOGUE,
+  resolveLocalModelTargets,
+} from '@senars/lm/providers/model-fetch';
 
 export const sections = createCommandModule(
   {
@@ -14,17 +19,22 @@ export const sections = createCommandModule(
     description: 'Pull/download a model',
     usage: 'senars model pull <model> [options]',
     sections: [
-      { lines: ['<model>                Model identifier (e.g., llama3.2, qwen2.5:7b)'] },
       {
         lines: [
-          '--provider <name>      Provider: ollama (default: ollama)',
+          '<model>                Ollama: model identifier (e.g., llama3.2). Embedded: gemma, qwen, all, or an hf:/https: GGUF URI',
+        ],
+      },
+      {
+        lines: [
+          '--provider <name>      Provider: ollama (default) or llamacpp-embedded (local .models/ GGUF)',
           '--json                 Output machine-readable JSON',
         ],
       },
     ],
     examples: [
       'senars model pull llama3.2',
-      'senars model pull qwen2.5:7b --provider ollama',
+      'senars model pull gemma --provider llamacpp-embedded',
+      'senars setup --fetch',
     ],
   },
   async (flags: CommonFlags, positional: string[], rawFlags): Promise<void> => {
@@ -47,7 +57,25 @@ export const sections = createCommandModule(
           error?: string;
         };
 
-        if (provider === 'ollama') {
+        if (provider === 'llamacpp-embedded' || provider === 'embedded') {
+          try {
+            const targets = resolveLocalModelTargets(model);
+            const paths = await fetchLocalModels(targets);
+            result = {
+              success: true,
+              model,
+              provider: 'llamacpp-embedded',
+              path: paths.join(', '),
+            };
+          } catch (e) {
+            result = {
+              success: false,
+              model,
+              provider: 'llamacpp-embedded',
+              error: `${String(e)} — check network access to huggingface.co, or run \`senars setup\` for guided fixes (catalogue: ${Object.keys(LOCAL_MODEL_CATALOGUE).join(', ')})`,
+            };
+          }
+        } else if (provider === 'ollama') {
           try {
             const host = envStrOr('http://localhost:11434', 'OLLAMA_HOST');
             const response = await fetch(`${host}/api/pull`, {
@@ -68,7 +96,7 @@ export const sections = createCommandModule(
               success: false,
               model,
               provider: 'ollama',
-              error: `${String(e)} — is ollama running? Start it (https://ollama.com) or use the embedded path: set LM_LLAMACPP_MODEL or run \`pnpm fetch:model\``,
+              error: `${String(e)} — is ollama running? Start it (https://ollama.com) or use the embedded path: set LM_LLAMACPP_MODEL or run \`senars setup --fetch\``,
             };
           }
         } else {

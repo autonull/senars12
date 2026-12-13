@@ -13,59 +13,48 @@
  *
  * Resolved paths land in `.models/`, which the runtime auto-discovers
  * (`discoverLocalGguf`, largest file wins); `LM_LLAMACPP_MODEL` overrides.
+ * The catalogue + fetch seam live in `@senars/lm` (`providers/model-fetch`)
+ * so the installed-CLI surfaces (`senars setup --fetch`,
+ * `senars model pull --provider llamacpp-embedded`) resolve identically.
  */
-import { existsSync, mkdirSync } from 'node:fs';
-import { basename, join, resolve } from 'node:path';
-import { resolveModelFile } from 'node-llama-cpp';
-
-const MODELS = {
-  qwen: {
-    uri: 'hf:ggml-org/Qwen3.5-0.8B-GGUF/Qwen3.5-0.8B-Q4_0.gguf',
-    fileName: 'Qwen3.5-0.8B-Q4_0.gguf',
-  },
-  gemma: {
-    uri: 'hf:ggml-org/gemma-4-E2B-it-GGUF/gemma-4-E2B-it-Q4_0.gguf',
-    fileName: 'gemma-4-E2B_q4_0-it.gguf',
-  },
-} as const;
-
-type ModelKey = keyof typeof MODELS;
+import { existsSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import {
+  fetchLocalModel,
+  resolveLocalModelTargets,
+  type LocalModelTarget,
+} from '@senars/lm/providers/model-fetch';
 
 const args = process.argv.slice(2);
 const flag = (name: string): string | undefined =>
   args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 const has = (name: string): boolean => args.includes(`--${name}`);
 
-const modelArg = flag('model');
-const targets: Array<{ uri: string; fileName: string }> = has('all')
-  ? Object.values(MODELS)
-  : modelArg && modelArg in MODELS
-    ? [MODELS[modelArg as ModelKey]]
-    : modelArg
-      ? [{ uri: modelArg, fileName: flag('name') ?? basename(modelArg) }]
-      : [MODELS.gemma];
-
 const dir = resolve(join(process.cwd(), '.models'));
-mkdirSync(dir, { recursive: true });
+const targets: LocalModelTarget[] = resolveLocalModelTargets(has('all') ? 'all' : flag('model'));
+const named: LocalModelTarget[] =
+  flag('name') && targets.length === 1
+    ? [{ uri: targets[0]!.uri, fileName: flag('name')! }]
+    : targets;
 
 const resolved: string[] = [];
 let failed = false;
-for (const { uri, fileName } of targets) {
+for (const { uri, fileName } of named) {
   const present = existsSync(join(dir, fileName));
   console.log(`${present ? 'present' : 'fetching'} ${fileName} <- ${uri}`);
   try {
-    const path = await resolveModelFile(uri, {
-      directory: dir,
-      fileName,
-      download: 'auto',
-      verify: true,
-      onProgress: ({ downloadedSize, totalSize }) => {
-        if (totalSize > 0)
-          process.stdout.write(
-            `\r  ${((100 * downloadedSize) / totalSize) | 0}% (${downloadedSize}/${totalSize} bytes)  `
-          );
-      },
-    });
+    const path = await fetchLocalModel(
+      { uri, fileName },
+      {
+        dir,
+        onProgress: ({ downloadedSize, totalSize }) => {
+          if (totalSize > 0)
+            process.stdout.write(
+              `\r  ${((100 * downloadedSize) / totalSize) | 0}% (${downloadedSize}/${totalSize} bytes)  `
+            );
+        },
+      }
+    );
     process.stdout.write('\n');
     console.log(`resolved: ${path}`);
     resolved.push(path);

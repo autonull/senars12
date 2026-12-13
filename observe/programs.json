@@ -601,7 +601,7 @@
     },
     {
       "name": "bot-no-model",
-      "description": "Cold-start bot task: no model discovered — loud warning naming the fetch:model remedy, banner, clean /exit",
+      "description": "Cold-start bot task: no model discovered — loud warning naming the senars setup remedy, banner, clean /exit",
       "surface": "bot-repl",
       "command": ["bot"],
       "stdin": ["/exit"],
@@ -609,7 +609,7 @@
       "success_criteria": {
         "duration_ms_max": 60000,
         "clean_exit": true,
-        "output_contains": ["no LM is available", "pnpm fetch:model", "CLI-first bot"]
+        "output_contains": ["no LM is available", "senars setup", "CLI-first bot"]
       },
       "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "hermetic", "timeoutMs": 180000 }
     },
@@ -628,14 +628,14 @@
     },
     {
       "name": "run-no-model-warning",
-      "description": "Run task with discovery disabled: warns none available + fetch:model guidance (no-model-legs pattern)",
+      "description": "Run task with discovery disabled: warns none available + senars setup guidance (no-model-legs pattern)",
       "surface": "cli-oneshot",
       "command": ["run", "--profile", "agent"],
       "stdin": [],
       "env": { "SENARS_DISABLE_MODEL_DISCOVERY": "1", "LM_PROVIDER": "llamacpp-embedded" },
       "success_criteria": {
         "duration_ms_max": 60000,
-        "output_contains": ["none is available", "pnpm fetch:model"]
+        "output_contains": ["none is available", "senars setup"]
       },
       "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "hermetic", "timeoutMs": 180000 }
     },
@@ -912,7 +912,7 @@
         "duration_ms_max": 120000,
         "output_contains": [
           "requires LM but none is available",
-          "pnpm fetch:model"
+          "senars setup"
         ]
       },
       "observe": {
@@ -1487,6 +1487,19 @@
       "requiresModel": true,
       "success_criteria": { "clean_exit": true, "output_contains": ["CLI-first bot", "Goodbye"], "output_not_contains": ["Message handler error"], "response_answers": ["14"] },
       "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "live", "timeoutMs": 300000 }
+    },
+    {
+      "name": "setup-no-model",
+      "description": "Guided setup task (TODO21 H): with discovery disabled and no model, setup names the fetch remedy + BYO fixes, no stack trace, non-zero exit is the honest signal (remedy is the criterion)",
+      "surface": "cli-oneshot",
+      "command": ["setup"],
+      "env": { "SENARS_DISABLE_MODEL_DISCOVERY": "1", "LM_PROVIDER": "llamacpp-embedded", "LM_LLAMACPP_MODEL": "" },
+      "success_criteria": {
+        "duration_ms_max": 60000,
+        "output_contains": ["senars setup --fetch", "LM_LLAMACPP_MODEL="],
+        "output_not_contains": ["at Object."]
+      },
+      "observe": { "surfaces": ["console"], "keyframeMarks": [], "maxFrames": 12, "lane": "hermetic", "timeoutMs": 120000 }
     }
   ]
 }

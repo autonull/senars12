@@ -131,7 +131,7 @@ export async function ensureRuntimeLoaded(): Promise<void> {
   const modelPath = settings.llamacppModelPath ?? discoverLocalGguf();
   if (!modelPath) {
     throw new SenarsError(
-      'LM_LLAMACPP_MODEL not set and no GGUF discovered in .models/. Run `pnpm fetch:model` first.',
+      'LM_LLAMACPP_MODEL not set and no GGUF discovered in .models/. Run `senars setup` first.',
       'OPERATION_ERROR'
     );
   }
@@ -305,7 +305,7 @@ export async function probeEmbeddedLlama(): Promise<{ available: boolean; detail
   if (!modelPath)
     return {
       available: false,
-      detail: 'no GGUF configured or discovered in .models/ (pnpm fetch:model)',
+      detail: 'no GGUF configured or discovered in .models/',
     };
   if (!existsSync(modelPath)) return { available: false, detail: `Model not found: ${modelPath}` };
   try {

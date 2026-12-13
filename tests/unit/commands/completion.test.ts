@@ -35,6 +35,7 @@ describe('completion generator (R21: wired from the live registry)', () => {
 describe('command manifest (R23/R21)', () => {
   it('registers only real commands', () => {
     expect(commandManifest.map((e) => e.name)).toEqual([
+      'setup',
       'run',
       'bot',
       'serve',

@@ -195,6 +195,11 @@ export async function main(flags: CommonFlags): Promise<void> {
       `Embedded llama.cpp: ${(output.embeddedLlama as { available: boolean; detail: string }).available ? '✓ ' + (output.embeddedLlama as { available: boolean; detail: string }).detail : '✗ ' + (output.embeddedLlama as { available: boolean; detail: string }).detail}`
     );
     console.log(`Ollama daemon (local OpenAI-compatible): ${output.ollama}`);
+    if (!(output.lm as { available: boolean }).available) {
+      console.log(
+        'No reachable LM. Guided fixes: `senars setup` (add --fetch to download the default local model).'
+      );
+    }
     console.log(`CPUs: ${output.cpus}`);
     console.log(
       `Config: ${(output.config as { valid: boolean; error?: string }).valid ? 'valid' : 'invalid'}${(output.config as { valid: boolean; error?: string }).error ? ` (${(output.config as { valid: boolean; error?: string }).error})` : ''}`

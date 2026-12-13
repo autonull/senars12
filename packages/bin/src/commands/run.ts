@@ -76,7 +76,7 @@ export async function main(flags: CommonFlags): Promise<void> {
     const envConfig = readAppEnvConfig();
     if (!envConfig.enableWebUI && !(await probeLMAvailability(resolveLMSettings()))) {
       console.warn(
-        'Warning: Profile requires LM but none is available. Set LM_API_KEY or LM_ENDPOINT, set LM_LLAMACPP_MODEL, or run `pnpm fetch:model` (.models/*.gguf is auto-discovered).'
+        'Warning: Profile requires LM but none is available. Set LM_API_KEY or LM_ENDPOINT, set LM_LLAMACPP_MODEL, or run `senars setup` to fetch a local model (.models/*.gguf is auto-discovered).'
       );
     }
   }

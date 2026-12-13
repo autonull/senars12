@@ -200,7 +200,7 @@ describe('provider registry and task chains', () => {
     };
     expect(() =>
       getModelForTask(registry as never, 'fast', { provider: 'transformers' })
-    ).toThrow(/No model available for task: fast.*pnpm fetch:model/s);
+    ).toThrow(/No model available for task: fast.*senars setup/s);
   });
 
   it('resolveActiveProvider rejects the retired mock provider (ADR 0013)', async () => {

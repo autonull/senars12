@@ -73,7 +73,7 @@ export const sections = createCommandModule(
               success: false,
               model,
               provider: 'ollama',
-              error: `${String(e)} — is ollama running? Start it (https://ollama.com) or use the embedded path: set LM_LLAMACPP_MODEL or run \`pnpm fetch:model\``,
+              error: `${String(e)} — is ollama running? Start it (https://ollama.com) or use the embedded path: set LM_LLAMACPP_MODEL or run \`senars setup --fetch\``,
             };
           }
         } else {

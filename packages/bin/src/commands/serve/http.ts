@@ -52,7 +52,7 @@ export async function main(_flags: CommonFlags): Promise<void> {
   const profile = argv.str('--profile', '');
   if (profile === 'agent' && !(await probeLMAvailability(resolveLMSettings()))) {
     console.warn(
-      'Warning: profile "agent" requires LM but none is available. Set LM_API_KEY or LM_ENDPOINT, set LM_LLAMACPP_MODEL, or run `pnpm fetch:model` (.models/*.gguf is auto-discovered). The HTTP/UI server will start; generation-dependent features will fail until a model is reachable.'
+      'Warning: profile "agent" requires LM but none is available. Set LM_API_KEY or LM_ENDPOINT, set LM_LLAMACPP_MODEL, or run `senars setup` to fetch a local model (.models/*.gguf is auto-discovered). The HTTP/UI server will start; generation-dependent features will fail until a model is reachable.'
     );
   }
 

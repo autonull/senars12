@@ -46,6 +46,7 @@ const PROGRAMS = [
   'observe-list',
   'logic-prove-help',
   'logic-convert-help',
+  'setup-no-model',
 ] as const;
 
 /** Declared programs owned by a dedicated suite instead of this generic set. */

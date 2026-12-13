@@ -121,6 +121,15 @@ export {
   setRouting,
 } from './providers';
 export { probeEmbeddedLlama } from './providers/embedded-llamacpp';
+export {
+  DEFAULT_LOCAL_MODEL,
+  fetchLocalModel,
+  fetchLocalModels,
+  LOCAL_MODEL_CATALOGUE,
+  type LocalModelKey,
+  type LocalModelTarget,
+  resolveLocalModelTargets,
+} from './providers/model-fetch';
 export { resetCircuitBreakers } from './providers/health';
 export {
   createLlamaCppFetch,

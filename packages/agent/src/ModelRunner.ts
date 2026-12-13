@@ -148,7 +148,7 @@ export class ModelRunner {
     if (!model) {
       return {
         ...empty,
-        text: 'No model available — run `pnpm fetch:model` or set LM_PROVIDER / LM_LLAMACPP_MODEL.',
+        text: 'No model available — run `senars setup` or set LM_PROVIDER / LM_LLAMACPP_MODEL.',
       };
     }
 

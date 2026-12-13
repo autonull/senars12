@@ -102,7 +102,7 @@ async function main(): Promise<void> {
   const { resolveLMSettings } = await import('@senars/lm');
   if (!(await probeLMAvailability(resolveLMSettings()))) {
     console.warn(
-      'Warning: no LM is available for the configured provider. Set LM_API_KEY or LM_ENDPOINT, set LM_LLAMACPP_MODEL, or run `pnpm fetch:model` (.models/*.gguf is auto-discovered). Chat will still start; generation-dependent replies may fail until a model is reachable.'
+      'Warning: no LM is available for the configured provider. Set LM_API_KEY or LM_ENDPOINT, set LM_LLAMACPP_MODEL, or run `senars setup` to fetch a local model (.models/*.gguf is auto-discovered). Chat will still start; generation-dependent replies may fail until a model is reachable.'
     );
   }
 

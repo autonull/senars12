@@ -18,7 +18,7 @@ const REMEDIATIONS: Remediation[] = [
   {
     match: (err) => err instanceof Error && err.name === 'LMUnavailableError',
     hint: (err) =>
-      `${errMsg(err)}\n  Check provider availability, or run 'pnpm doctor' for a connectivity probe.\n  Local model: fetch a GGUF with 'pnpm fetch:model' (resolves into .models/, auto-discovered) or set LM_LLAMACPP_MODEL. LM_OFFLINE=1 skips probes (generation still needs a real provider).`,
+      `${errMsg(err)}\n  Check provider availability, or run 'pnpm doctor' for a connectivity probe.\n  Local model: run 'senars setup --fetch' (resolves into .models/, auto-discovered) or set LM_LLAMACPP_MODEL. LM_OFFLINE=1 skips probes (generation still needs a real provider).`,
   },
   {
     match: (err) => err instanceof ConfigurationError,

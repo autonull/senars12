@@ -6,7 +6,8 @@ pnpm run dev       # Development mode (watch)
 pnpm run start     # Run once
 pnpm bot              # Unified CLI-first bot (REPL + all diagnostics; see §Bot)
 pnpm senars bot       # Same REPL via the command manifest (also: senars doctor|logic|serve|…)
-pnpm fetch:model      # Download a local GGUF into .models/ (auto-discovered at runtime)
+pnpm senars setup     # Guided first run: detect a local model, fetch one if missing (--fetch)
+pnpm fetch:model      # Dev alias: download a local GGUF into .models/ (auto-discovered at runtime)
 pnpm status        # Live System One manifold health, head calibration, LM spend
 pnpm doctor        # Onboarding: credentials, lm api probe, effective LM/routing matrix
 pnpm bench:system-one            # System One on/off latency + token benchmark
@@ -19,12 +20,20 @@ pnpm run typecheck # Type check
 pnpm run lint      # Lint
 ```
 
-First run, honestly: chat needs a reachable LM. Run `pnpm doctor` to see
-what is configured and reachable; with no model, `pnpm fetch:model`
-downloads the embedded default into `.models/` (auto-discovered), or set
-`LM_LLAMACPP_MODEL` / `LM_API_KEY` / `LM_ENDPOINT` for a remote provider.
-`senars doctor check` reports `available=false` with that guidance when
-nothing answers.
+First run, honestly: chat needs a reachable LM. Run `senars setup` —
+the guided front door (TODO21 H). It detects what answers (an embedded
+GGUF in `.models/`, your own `llama-server`, Ollama, or cloud
+credentials), fetches the default local model when you ask
+(`senars setup --fetch`, or say yes at the prompt), and otherwise prints
+the plain fixes: bring your own GGUF via `LM_LLAMACPP_MODEL`, start a
+`llama-server` and set `LM_LLAMACPP_HOST`, or configure a provider. When
+a model answers it exits 0 and names the first question (`senars bot`);
+still missing, it exits non-zero with the remedies. `senars doctor
+check` remains the deeper probe (routing matrix, circuit breakers), and
+`pnpm fetch:model` is the dev-tree alias for the same fetch. Publishing
+is deliberately un-taken (S91): install from source or a private
+tarball channel, run `senars setup`, done — no cloud spend, best-effort
+open-source support, AGPLv3 terms unchanged.
 
 ### Bot
 
@@ -34,11 +43,11 @@ prompt with the full command set (NAR/memory/LM/System One/diagnostics)
 and **no network connections by default**. Inside the REPL, `.help` lists
 commands; `/exit` (or `.exit`, `/quit`) quits cleanly; anything else is
 chat. If no LM is reachable the bot warns at startup with the
-`pnpm fetch:model` remedy instead of stalling silently.
+`senars setup` remedy instead of stalling silently.
 
 ```bash
 cp .env.example .env  # Fill in your LM provider credentials
-pnpm fetch:model      # …or fetch the embedded local model instead
+senars setup --fetch  # …or fetch the embedded local model instead
 pnpm bot              # CLI only — type .help for commands, or just chat
 ```
 

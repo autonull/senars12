@@ -66,6 +66,15 @@ export {
   mockModel,
   setBuiltinProgressCallback,
 } from './providers/model-factory';
+export {
+  DEFAULT_LOCAL_MODEL,
+  fetchLocalModel,
+  fetchLocalModels,
+  LOCAL_MODEL_CATALOGUE,
+  type LocalModelKey,
+  type LocalModelTarget,
+  resolveLocalModelTargets,
+} from './providers/model-fetch';
 export { fetchBounded, probeModelsEndpoint } from './providers/probe';
 export type { CandidateScore, ModelReliability } from './providers/routing';
 export {

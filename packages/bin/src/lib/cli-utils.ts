@@ -3,7 +3,7 @@
  */
 
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { type Flags, parseFlags } from '@senars/util/cli';
 import { errMsg } from '@senars/util/error';
 import type { CommandModule } from './cli';
@@ -59,16 +59,29 @@ export function showHelpAndExit(sections: HelpSection[], code = 0): never {
   process.exit(code);
 }
 
-/** Get package version from package.json. */
-export function getVersion(): string {
-  try {
-    const pkg = JSON.parse(readFileSync(join(process.cwd(), 'package.json'), 'utf-8')) as {
-      version?: string;
-    };
-    return pkg.version ?? '0.0.0';
-  } catch {
-    return '0.0.0';
+/**
+ * Get the `senars` package version by walking up from this module — never
+ * from `process.cwd()`, which on an installed CLI is the user's directory
+ * (the old cwd-relative read reported `0.0.0` everywhere outside the repo).
+ * Prefers the package literally named `senars`; otherwise the nearest
+ * non-`0.0.0` version found on the way up.
+ */
+export function getVersion(startDir: string = import.meta.dirname): string {
+  let fallback: string | undefined;
+  for (let dir = startDir, depth = 0; depth < 10; depth++, dir = dirname(dir)) {
+    try {
+      const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf-8')) as {
+        name?: string;
+        version?: string;
+      };
+      if (pkg.name === 'senars' && pkg.version) return pkg.version;
+      fallback ??= pkg.version && pkg.version !== '0.0.0' ? pkg.version : undefined;
+    } catch {
+      /* keep walking */
+    }
+    if (dirname(dir) === dir) break;
   }
+  return fallback ?? '0.0.0';
 }
 
 /** Standard entry point sections. */

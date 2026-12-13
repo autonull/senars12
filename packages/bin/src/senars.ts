@@ -46,6 +46,8 @@ async function buildRootHelpSections(): Promise<HelpSection[]> {
       lines: commandLines.length > 0 ? commandLines : ['  (no commands registered)'],
     },
     standardSections.examples([
+      'senars setup',
+      'senars setup --fetch',
       'senars run --profile agent',
       'senars run --profile logic',
       'senars serve mcp --port 3000',
