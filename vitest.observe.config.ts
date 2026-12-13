@@ -37,6 +37,7 @@ export default defineConfig({
       '**/tests/nar/unit/**/*.test.ts',
       '**/tests/obligations/**/*.test.ts',
       '**/tests/package-exports.test.ts',
+      '**/tests/suites-live/**/*.test.ts',
       '**/tests/unit/**/*.test.ts',
     ],
   },

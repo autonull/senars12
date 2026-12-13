@@ -10,7 +10,7 @@
  * Defaults: model `.models/gemma-4-E2B_q4_0-it.gguf`, repeats 3, report
  * `benchmarks/model-benchmark-report.json`. Exit 0 when the report was
  * produced (variance is data; the arithmetic floor gate lives in
- * tests/cli/model-benchmark.test.ts).
+ * tests/suites-live/model-benchmark-live.test.ts).
  */
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';

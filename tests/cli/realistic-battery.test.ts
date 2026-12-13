@@ -2,12 +2,12 @@
  * TODO20 realistic-task battery (items 2+4): `battery-*` declared programs
  * through the spawned substrate, classified correct/wrong/empty/honest per
  * application class (`scripts/realistic-battery.ts` is the on-demand full
- * run; this suite hermetic-tests the classifier/presenter and live-runs a
- * representative subset asserting report integrity — pass floors stay with
- * the bot suites, outcomes here are evidence for item 3).
+ * run; this suite hermetic-tests the classifier/presenter/fake-bot
+ * drivers — the live subset asserting report integrity lives in
+ * `tests/suites-live/realistic-battery-live.test.ts`, full lane only (TODO21 area D); pass
+ * floors stay with the bot suites, outcomes there are evidence).
  */
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -26,10 +26,6 @@ import {
   type SpawnedRunResult,
 } from '@senars/observe/run';
 import { describe, expect, it } from 'vitest';
-
-const MODEL = join(process.cwd(), '.models/gemma-4-E2B_q4_0-it.gguf');
-const hasModel = existsSync(MODEL);
-const modelEnv = { LM_PROVIDER: 'llamacpp-embedded', LM_LLAMACPP_MODEL: MODEL };
 
 const fakeRun = (output: string, durationMs = 100): SpawnedRunResult =>
   ({
@@ -828,36 +824,4 @@ describe('battery classifier (hermetic)', () => {
     });
     expect(bare.some((l) => l.includes('no derivation lines'))).toBe(true);
   });
-});
-
-describe.skipIf(!hasModel)('realistic battery (live subset, integrity only)', () => {
-  it(
-    'tier0 subset items classify into the outcome taxonomy with excerpts and walls',
-    async () => {
-      const names = [
-        'battery-arithmetic-word-form',
-        'battery-memory-premise',
-        'battery-false-premise',
-      ] as const;
-      const programs = await Promise.all(names.map((n) => getSpawnedProgram(n)));
-      expect(programs.every(Boolean)).toBe(true);
-      const report = await runBattery({
-        programs: programs as SpawnedProgram[],
-        modelLabel: MODEL,
-        env: modelEnv,
-      });
-      expect(report.items).toHaveLength(3);
-      for (const item of report.items) {
-        expect(['correct', 'wrong', 'empty', 'honest']).toContain(item.outcome);
-        expect(typeof item.answerExcerpt).toBe('string');
-        expect(item.wallsMs).toBeGreaterThan(0);
-        if (item.outcome === 'correct' || item.outcome === 'honest') expect(item.failureClass).toBeNull();
-        else expect(item.failureClass).toBeTruthy();
-      }
-      expect(report.summary.items).toBe(3);
-    },
-    // 3 sequential programs × 300s declared drive budget + overhead (S64):
-    // the drive timeout bounds each program whole, so this sum is the bound.
-    1_020_000
-  );
 });

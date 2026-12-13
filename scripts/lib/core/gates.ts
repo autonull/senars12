@@ -218,6 +218,17 @@ export const TEST_TIERS: readonly TestTier[] = [
   { name: 'nar', command: vitestRun('--config', 'vitest.nar.config.ts', '--maxWorkers=2'), exclusive: true },
   { name: 'observe', command: vitestRun('--config', 'vitest.observe.config.ts') },
   { name: 'suites', command: vitestRun('--config', 'vitest.suites.config.ts') },
+  // TODO21 area D: duplicate live legs (battery live subset, model-benchmark
+  // frozen items) shed from the fast lane — full lane only, where they run
+  // exclusively (live LM generation is load-sensitive, N2 class). The
+  // same programs run at full length via `battery:realistic` /
+  // `model:benchmark` evidence lanes; coverage is not dropped, it moves.
+  {
+    name: 'suites-live',
+    command: vitestRun('--config', 'vitest.suites-live.config.ts'),
+    exclusive: true,
+    full: true,
+  },
   { name: 'mcp', command: pnpmRun('mcptest') },
   // Clean-env tarball journey + manifest-enumerated smokes (TODO16 U5/U6):
   // full-lane evidence — needs staged tarballs and a plain-node runtime.
@@ -296,4 +307,8 @@ export const VITEST_TIERS: readonly VitestTier[] = [
       'tests/package-exports.test.ts',
     ],
   },
+  // TODO21 area D: live legs split out of the suites tier above (see
+  // TEST_TIERS suites-live). The generator excludes this glob from every
+  // other tier config, so the fast `suites` tier never re-collects them.
+  { name: 'suites-live', include: ['tests/suites-live/**/*.test.ts'] },
 ];

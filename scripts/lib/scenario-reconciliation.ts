@@ -74,16 +74,20 @@ export const CLI_TEST_CLASSIFICATION: Record<string, { kind: 'spawned' | 'unit';
   'spawned-programs.test.ts': {
     kind: 'spawned',
     reason:
-      'every declared spawned program except bot-chat (owned by bot-command.test.ts), the model-benchmark items (owned by model-benchmark.test.ts) and the battery items (owned by realistic-battery.test.ts) spawned and judged by shared criteria; claims via listSpawnedPrograms()',
+      'every declared spawned program except bot-chat (owned by bot-command.test.ts), the model-benchmark items (owned by model-benchmark-live.test.ts) and the battery items (owned by realistic-battery-live.test.ts) spawned and judged by shared criteria; claims via listSpawnedPrograms()',
   },
   'model-benchmark.test.ts': {
     kind: 'spawned',
-    reason: 'G9 frozen benchmark items (model-benchmark-*) run through the spawned-program substrate with recorded variance',
+    reason: 'G9 frozen benchmark hermetic scoring over the declared model-benchmark-* programs via injected drives; live items in model-benchmark-live.test.ts',
   },
   'realistic-battery.test.ts': {
     kind: 'spawned',
     reason:
-      'TODO20 realistic-task battery items (battery-*) run through the spawned-program substrate; outcomes are classified evidence (correct/wrong/empty/honest), pass floors stay with the bot suites',
+      'TODO20 realistic-task battery hermetic classifier/presenter/fake-bot drivers over the declared battery-* programs; live subset in realistic-battery-live.test.ts',
+  },
+  'verify-lanes.test.ts': {
+    kind: 'unit',
+    reason: 'verify lane composition pins over the TEST_TIERS/VITEST_TIERS registry data (TODO21 area D); spawns nothing',
   },
 };
 

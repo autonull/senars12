@@ -5,20 +5,16 @@
  * expire before generation lands (S22 Tier-0 receipt, load 8.9 — N2 class),
  * and formalizer acceptance varies run to run. The deterministic arithmetic
  * floor already gates Tier-0 via bot-command's bot-chat item (same
- * MeTTa-grounded path, N13-S3); here passes are data.
+ * MeTTa-grounded path, N13-S3); here passes are data. The live items
+ * moved to `tests/suites-live/model-benchmark-live.test.ts` (full lane only, TODO21 area
+ * D); this file hermetic-tests the scoring runner.
  */
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
 import { getSpawnedProgram } from '@senars/observe/programs';
 import {
   runModelBenchmark,
   type SpawnedRunResult,
 } from '@senars/observe/run';
 import { describe, expect, it } from 'vitest';
-
-const MODEL = join(process.cwd(), '.models/gemma-4-E2B_q4_0-it.gguf');
-const hasModel = existsSync(MODEL);
-const modelEnv = { LM_PROVIDER: 'llamacpp-embedded', LM_LLAMACPP_MODEL: MODEL };
 
 const fakeRun = (passed: boolean, durationMs = 10): SpawnedRunResult =>
   ({
@@ -55,46 +51,4 @@ describe('model benchmark runner (hermetic scoring)', () => {
   it('rejects repeats < 1 instead of recording an empty benchmark', async () => {
     await expect(runModelBenchmark({ programs: [], repeats: 0 })).rejects.toThrow(/repeats/);
   });
-});
-
-describe.skipIf(!hasModel)('model benchmark (live, frozen items)', () => {
-  it(
-    'arithmetic item records its variance (floor gated by bot-command — N2 class)',
-    async () => {
-      const program = await getSpawnedProgram('model-benchmark-arithmetic');
-      const report = await runModelBenchmark({
-        programs: [program!],
-        repeats: 1,
-        modelLabel: MODEL,
-        env: modelEnv,
-      });
-      const item = report.items[0]!;
-      expect(item.name).toBe('model-benchmark-arithmetic');
-      expect(item.repeats).toBe(1);
-      expect(item.passes).toBeLessThanOrEqual(1);
-      expect(item.wallsMs).toHaveLength(1);
-      expect(item.criteriaResults).toHaveLength(1);
-    },
-    600_000
-  );
-
-  it(
-    'taxonomy item records its variance (no pass floor — N2 class)',
-    async () => {
-      const program = await getSpawnedProgram('model-benchmark-taxonomy');
-      const report = await runModelBenchmark({
-        programs: [program!],
-        repeats: 1,
-        modelLabel: MODEL,
-        env: modelEnv,
-      });
-      const item = report.items[0]!;
-      expect(item.name).toBe('model-benchmark-taxonomy');
-      expect(item.repeats).toBe(1);
-      expect(item.passes).toBeLessThanOrEqual(1);
-      expect(item.wallsMs).toHaveLength(1);
-    },
-    // Declared drive budget is 600s; margin covers recorder/verdict (S64).
-    660_000
-  );
 });

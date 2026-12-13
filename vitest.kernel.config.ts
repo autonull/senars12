@@ -37,6 +37,7 @@ export default defineConfig({
       '**/tests/obligations/**/*.test.ts',
       '**/tests/observe/**/*.test.ts',
       '**/tests/package-exports.test.ts',
+      '**/tests/suites-live/**/*.test.ts',
       '**/tests/unit/**/*.test.ts',
     ],
   },
