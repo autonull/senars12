@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-13T21:43:25.015Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-tool-use-search-facts",
+      "className": "tool-use",
+      "question": "Now search again and tell me what currency Norway uses.",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 71083,
+      "searchStatus": "bing:5",
+      "answerExcerpt": "nteresting facts …Read more (https://www.mapsofworld.com/where-is/oslo.html)2026-12-13T21:43:15.380Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0} Norway uses the **Norwegian krone** (also known as the Norwegian crown), which has the ISO code **NOK**. [tool:search] [tool-result:search bing results=5] [egress score 0.84 — delivered] 2026-12-13T21:43:24.740Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.25120800000000004} Goodbye! 2026-12-13T21:43:24.743Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-13T21:43:24."
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "tool-use": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

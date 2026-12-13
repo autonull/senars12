@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-13T22:00:21.555Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-summarise-passage",
+      "className": "summarisation",
+      "question": "Summarise that passage in one sentence.",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 74214,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "2-13T21:59:29.215Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0} The harbour town of Bellwick became wealthy during the 18th century due to tin trade, featuring a lighthouse built in 1740 and an enduring customs house by the pier. [egress gate rejected narration (score 0.35) — falling back to grounded verbalization] No grounded derivations available.2026-12-13T22:00:21.319Z INFO [conversation-tick] ConversationGame tick {\"action\":\"defer\",\"reward\":0} Goodbye! 2026-12-13T22:00:21.324Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-13T22:00:2"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "summarisation": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-13T22:06:33.486Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-memory-long-multiturn",
+      "className": "multi-turn-memory",
+      "question": "What is my harbour code?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 161570,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "sounds wonderful. Do you have names for them? [egress gate rejected narration (score 0.47) — falling back to grounded verbalization] Derivations: (priya-->my_sister)2026-12-13T22:06:18.376Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0} senars> My harbour code is silver-42. [egress score 0.51 — entailed by support, delivered] 2026-12-13T22:06:33.173Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.25575000000000003} Goodbye! 2026-12-13T22:06:33.177Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-13T22:06:33"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 1,
+    "byClass": {
+      "multi-turn-memory": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

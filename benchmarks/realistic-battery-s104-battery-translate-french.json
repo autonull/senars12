@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-13T22:02:07.265Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-translate-french",
+      "className": "translation",
+      "question": "Translate 'good morning' into French.",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 16510,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "ll be overridden [node-llama-cpp] load: control-looking token: 50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden [node-llama-cpp] load: '</s>' is a normal token here, removing it from EOG list Bonjour [egress gate rejected narration (score 0.58) — falling back to grounded verbalization] No grounded derivations available.2026-12-13T22:02:06.948Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0} Goodbye! 2026-12-13T22:02:06.952Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-13T22:02:06."
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "translation": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-13T22:01:45.860Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "rows": [
+    {
+      "item": "battery-planning-fit",
+      "className": "planning",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.31,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "nformation, let's check if the trip is feasible before sunset. Here is what we know: 1. **Total driving time:** 3 hours. 2. **Time available until sunset:** 5 hours. 3. **Stop duration:** 1 hour (halfway). If you take a 1-hour stop halfway, the total time required for the trip would be: * Driving time: 3 hours * Stop time: 1 hour * Total time needed: 4 hours Since you have **5 hours** available before sunset and only need **4 hours** in total (including the stop), yes, you can make the trip with the stop before sunset! You would finish at 4 hours, leaving you with 1 hour of daylight remaining.",
+      "support": "Derivations: (trip-->duration_driving_3); (sunset-->time_available_5) A trip takes 3 hours of driving. You have 5 hours before sunset, and you want a 1-hour stop halfway. Can you make the trip with the stop before sunset? {\"kind\":0,\"value\":\"Can\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-planning-fit#twin",
+      "className": "planning",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "nformation, let's check if the zorblax0 is feasible before sunset. Here is what we know: 1. **Total driving time:** 3 hours. 2. **Time available until sunset:** 5 hours. 3. **Stop duration:** 1 hour (halfway). If you take a 1-hour stop halfway, the total time required for the zorblax0 would be: * Driving time: 3 hours * Stop time: 1 hour * Total time needed: 4 hours Since you have **5 hours** available before sunset and only need **4 hours** in total (including the stop), yes, you can make the zorblax0 with the stop before sunset! You would finish at 4 hours, leaving you with 1 hour of daylight remaining.",
+      "support": "Derivations: (trip-->duration_driving_3); (sunset-->time_available_5) A trip takes 3 hours of driving. You have 5 hours before sunset, and you want a 1-hour stop halfway. Can you make the trip with the stop before sunset? {\"kind\":0,\"value\":\"Can\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

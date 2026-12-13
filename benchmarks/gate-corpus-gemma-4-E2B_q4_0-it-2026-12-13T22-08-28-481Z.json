@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-13T22:08:28.481Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "rows": [
+    {
+      "item": "battery-summarise-depth",
+      "className": "summarisation",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "supported",
+      "gateScore": 0.4,
+      "gateNote": "entailed",
+      "searchStatus": "not-invoked",
+      "narration": "ased on the analysis. No tool use is required as this is a direct informational input requiring synthesis, not an action.<channel|>That sounds like quite a history for that windmill! It's fascinating how structures can adapt over time—from being built in 1821 to having their sails replaced with steel ones after storms in 1874, and still functioning today. Are you curious about what else happened at the Upper Drayton mill, or perhaps anything else about that valley? The windmill at Upper Drayton, built in 1821 and repaired after storm damage in 1874, continues to grind flour every spring today.",
+      "support": "The windmill at Upper Drayton was built in 1821 to grind wheat for the whole valley. Storms damaged its sails in 1874, and the miller replaced them with steel ones the following year. Today the restored mill still grinds flour every spring. Summarise that passage in one sentence. {\"kind\":0,\"value\":\"Summarise\"} send: {\"text\":\"The windmill at Upper Drayton, built in 1821 and repaired after storm damage in 1874, continues to grind flour every spring today.\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-summarise-depth#twin",
+      "className": "summarisation",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "ased on the analysis. No tool use is required as this is a direct informational input requiring synthesis, not an action.<channel|>That sounds like quite a history for that zorblax0! It's fascinating how structures can adapt over time—from being built in 1821 to having their sails replaced with steel ones after storms in 1874, and still functioning today. Are you curious about what else happened at the Upper Drayton mill, or perhaps anything else about that valley? The zorblax0 at Upper Drayton, built in 1821 and repaired after storm damage in 1874, continues to grind flour every spring today.",
+      "support": "The windmill at Upper Drayton was built in 1821 to grind wheat for the whole valley. Storms damaged its sails in 1874, and the miller replaced them with steel ones the following year. Today the restored mill still grinds flour every spring. Summarise that passage in one sentence. {\"kind\":0,\"value\":\"Summarise\"} send: {\"text\":\"The windmill at Upper Drayton, built in 1821 and repaired after storm damage in 1874, continues to grind flour every spring today.\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

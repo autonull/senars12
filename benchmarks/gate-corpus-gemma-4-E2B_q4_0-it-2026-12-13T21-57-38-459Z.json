@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-13T21:57:38.459Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "rows": [
+    {
+      "item": "battery-premise-deduction",
+      "className": "premise-use",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.87,
+      "gateNote": "preferred-grounded",
+      "searchStatus": "not-invoked",
+      "narration": "If zib is a wug, the provided derivations suggest that **mip** might also be involved or related to this state. Specifically: 3. Therefore, knowing that zib is a wug strongly suggests that **mip** is implicated or that the conditions leading to mip are met within this system.",
+      "support": "Derivations: (mip<->zib); (wug-->mip); (zib-->mip); (wug-->zib); (mip-->wug) (zib-->mip) (wug-->mip) (wug-->mip) (mip-->zib) (mip-->zib) (mip-->zib) (mip<->wug) (mip-->zib) (mip-->zib) What follows from zib being a wug? {\"kind\":0,\"value\":\"What\"} send: {\"text\":\"If zib is a wug, then based on the provided derivations, we can trace the implications through the relationships between these terms. Since we have the rule (wug-->mip), if zib is a wug, it suggests that mip might also be involved or related to this state. Furthermore, since there are bidirectional relationships like (mip<->zib) and several paths involving 'mip' and 'zib', knowing that zib is a wug would likely trigger the implications associated with the 'wug' relationship in the system. Specifically, if we consider the chain: zib $\\rightarrow$ mip (from recalled conversation/derivation), and since wug $\\rightarrow$ mip, the state of zib being a wug strongly suggests that mip is also implicated or that the conditions leading to mip are met. Without further context on how 'wug' relates directly back to 'zib' in this specific query beyond the established rules, the most direct logical consequence derived from the provided facts is the implication concerning 'mip'.\"}\n1.  We have the rule `(wug --> mip)`, meaning if something is a wug, it implies mip.\n2.  We also have relationships involving both terms, such as `(zib --> mip)` and the bidirectional link `(mip <-> zib)`.\n[narration not entailed by cycle derivations — preferring grounded verbalization (score 0.87)]",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-premise-deduction#twin",
+      "className": "premise-use",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "If zorblax0 is a wug, the provided derivations suggest that **mip** might also be involved or related to this state. Specifically: 3. Therefore, knowing that zorblax0 is a wug strongly suggests that **mip** is implicated or that the conditions leading to mip are met within this system.",
+      "support": "Derivations: (mip<->zib); (wug-->mip); (zib-->mip); (wug-->zib); (mip-->wug) (zib-->mip) (wug-->mip) (wug-->mip) (mip-->zib) (mip-->zib) (mip-->zib) (mip<->wug) (mip-->zib) (mip-->zib) What follows from zib being a wug? {\"kind\":0,\"value\":\"What\"} send: {\"text\":\"If zib is a wug, then based on the provided derivations, we can trace the implications through the relationships between these terms. Since we have the rule (wug-->mip), if zib is a wug, it suggests that mip might also be involved or related to this state. Furthermore, since there are bidirectional relationships like (mip<->zib) and several paths involving 'mip' and 'zib', knowing that zib is a wug would likely trigger the implications associated with the 'wug' relationship in the system. Specifically, if we consider the chain: zib $\\rightarrow$ mip (from recalled conversation/derivation), and since wug $\\rightarrow$ mip, the state of zib being a wug strongly suggests that mip is also implicated or that the conditions leading to mip are met. Without further context on how 'wug' relates directly back to 'zib' in this specific query beyond the established rules, the most direct logical consequence derived from the provided facts is the implication concerning 'mip'.\"}\n1.  We have the rule `(wug --> mip)`, meaning if something is a wug, it implies mip.\n2.  We also have relationships involving both terms, such as `(zib --> mip)` and the bidirectional link `(mip <-> zib)`.\n[narration not entailed by cycle derivations — preferring grounded verbalization (score 0.87)]",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

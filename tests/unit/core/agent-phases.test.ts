@@ -5,6 +5,7 @@ import {
   narrationEntailedBySupport,
   runCycle,
   runCycleStream,
+  verbalizeToolEvidence,
 } from '@senars/agent/phases';
 import { storedEpisodesForQuery } from '@senars/agent/recall';
 import type { CycleHost } from '@senars/budget';
@@ -398,6 +399,65 @@ describe('Agent cycle phases (extracted)', () => {
     } finally {
       vi.unstubAllEnvs();
     }
+  });
+
+  it('verbalizeToolEvidence renders structured search results verbatim, other evidence not at all', () => {
+    const outcome = {
+      query: 'capital of France',
+      via: 'bing',
+      results: [
+        { title: 'Paris - Wikipedia', url: 'https://example.test/paris', snippet: 'Paris is the capital and most populous city of France' },
+        { title: '', url: 'https://example.test/x', snippet: '' },
+      ],
+    };
+    expect(verbalizeToolEvidence([`search: ${JSON.stringify(outcome)}`])).toContain(
+      'Paris - Wikipedia — Paris is the capital and most populous city of France (https://example.test/paris)'
+    );
+    // ToolResult-wrapped shape ({success, content}) reaches the same seam.
+    expect(
+      verbalizeToolEvidence([`search: ${JSON.stringify({ success: true, content: outcome })}`])
+    ).toContain('most populous city of France');
+    // Truncated-at-cap JSON still yields its snippets (regex fallback).
+    const truncated = `search: ${JSON.stringify(outcome).slice(0, 190)}`;
+    expect(verbalizeToolEvidence([truncated])).toContain('most populous city');
+    // Plain-string and non-search evidence never render as an answer.
+    expect(verbalizeToolEvidence(['search: Paris is the capital of France'])).toBe('');
+    expect(verbalizeToolEvidence(['memory: [{"content":"hello"}]'])).toBe('');
+    expect(verbalizeToolEvidence([])).toBe('');
+  });
+
+  it('egress rejection with search evidence and no derivations falls back to the evidence, not the vacuous message (S102/S103 live)', async () => {
+    const host = makeHost({
+      cortex: {
+        synthesizeStream: async function* () {
+          yield {
+            kind: 'tool-result',
+            toolName: 'search',
+            toolResult: {
+              query: 'currency Norway',
+              via: 'bing',
+              results: [
+                {
+                  title: 'Norwegian krone - Wikipedia',
+                  url: 'https://example.test/krone',
+                  snippet: 'The krone is the official currency of Norway, code NOK',
+                },
+              ],
+            },
+          };
+          yield { kind: 'text-delta', text: 'The capital of Norway is London, obviously.' };
+        },
+      } as never,
+      groundednessGate: vi.fn(async () => ({ grounded: false, score: 0.6 })) as never,
+    });
+    const streamed: string[] = [];
+    for await (const evt of runCycleStream(host, stimulus)) {
+      if (evt.kind === 'text-delta' && evt.text) streamed.push(evt.text);
+    }
+    const text = streamed.join('');
+    expect(text).toContain('egress gate rejected narration');
+    expect(text).toContain('official currency of Norway, code NOK');
+    expect(text).not.toContain('No grounded derivations available.');
   });
 
   it('support-entailment does not rescue fabricated claims absent from support', async () => {

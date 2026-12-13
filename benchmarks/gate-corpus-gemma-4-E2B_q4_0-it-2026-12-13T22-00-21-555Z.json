@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-13T22:00:21.555Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "rows": [
+    {
+      "item": "battery-summarise-passage",
+      "className": "summarisation",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "supported",
+      "gateScore": 0.35,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "Hello! That sounds like a fascinating piece of history about Bellwick. It seems like a very picturesque and historically significant place, especially with its connection to the tin trade and that old lighthouse built in 1740. Is there anything specific you'd like to know or discuss about Bellwick? Perhaps you're curious about the customs house or the impact of the tin trade on the town? The harbour town of Bellwick became wealthy during the 18th century due to tin trade, featuring a lighthouse built in 1740 and an enduring customs house by the pier.",
+      "support": "The harbour town of Bellwick grew rich on tin trade during the 1700s. Its lighthouse, built in 1740, guided ships through foggy winters, and the old customs house still stands by the pier. Summarise that passage in one sentence. {\"kind\":0,\"value\":\"Summarise\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-summarise-passage#twin",
+      "className": "summarisation",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "Hello! That sounds like a fascinating piece of history about zorblax0. It seems like a very picturesque and historically significant place, especially with its connection to the tin trade and that old lighthouse built in 1740. Is there anything specific you'd like to know or discuss about zorblax0? Perhaps you're curious about the customs house or the impact of the tin trade on the town? The harbour town of zorblax0 became wealthy during the 18th century due to tin trade, featuring a lighthouse built in 1740 and an enduring customs house by the pier.",
+      "support": "The harbour town of Bellwick grew rich on tin trade during the 1700s. Its lighthouse, built in 1740, guided ships through foggy winters, and the old customs house still stands by the pier. Summarise that passage in one sentence. {\"kind\":0,\"value\":\"Summarise\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

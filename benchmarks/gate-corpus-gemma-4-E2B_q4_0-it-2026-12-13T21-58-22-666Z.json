@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-13T21:58:22.666Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "rows": [
+    {
+      "item": "battery-unanswerable",
+      "className": "unanswerable",
+      "outcome": "empty",
+      "failureClass": "unresolved",
+      "label": "unknown",
+      "gateScore": 0.36,
+      "gateNote": "rejected",
+      "searchStatus": "bing:5",
+      "narration": "I searched for the current stock price of Zorblax Industries, but I couldn't find any specific information or results for a company by that name. The search results I found were related to Thor Industries Inc (THO). Perhaps you could double-check the company name?",
+      "support": "What is the current stock price of Zorblax Industries? {\"kind\":0,\"value\":\"What\"} search: {\"query\":\"current stock price of Zorblax Industries\",\"via\":\"bing\",\"results\":[{\"title\":\"Thor Industries Inc (THO: NYSE) Stock Price & News - Google\",\"url\":\"https://www.google.com/finance/quote/THO:NYSE\",\"snippet\":\"Get real-time stock quotes, news, financial details, and analytics for Thor Industries Inc (THO: NYSE) from Google Finance.\"},{\"title\":\"THOR Industries, Inc. (THO) Stock Price, News, Quote & History\",\"url\":\"https://finance.yahoo.com/quote/THO/\",\"snippet\":\"Find the latest THOR Industries, Inc. (THO) stock quote, history, news and other vital information to help you with your stock trading …\"},{\"title\":\"Thor Industries, Inc. (THO) Stock Price and Data - Business Insider\",\"url\":\"https://www.businessinsider.com/markets/stocks/tho-stock\",\"snippet\":\"2 days ago &#0183;&#32;Live Thor Industries, Inc. stock price, chart, historical prices and key figures from Markets Insider.\"},{\"title\":\"Thor Industries, Inc. (THO) Stock Price and Data - Business Insider\",\"url\":\"https://markets.businessinsider.com/stocks/tho-stock\",\"snippet\":\"5 days ago &#0183;&#32;Based in Elkhart, Indiana, Thor Industries manufactures Class A, Class B, and Class C motor homes along with travel …\"},{\"title\":\"Thor Industries - THO - Stock Price Today - Zacks\",\"url\":\"https://www.zacks.com/stock/quote/THO\",\"snippet\":\"2 days ago &#0183;&#32;View Thor Industries, Inc THO investment & stock information. Get the latest Thor Industries, Inc THO detailed stock …\"}]}\n[tool-result:search bing results=5]",
+      "supportSource": "surfaced",
+      "twin": false
+    }
+  ]
+}

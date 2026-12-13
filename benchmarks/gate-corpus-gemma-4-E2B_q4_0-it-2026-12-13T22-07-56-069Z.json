@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-13T22:07:56.069Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "rows": [
+    {
+      "item": "battery-planning-multileg",
+      "className": "planning",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "supported",
+      "gateScore": 0.59,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "ently 13:00, if you start immediately, you will arrive at **17:00**. This means you would have 30 minutes of buffer time before your required arrival time of 17:30! Does that sound like a good plan? Let's calculate that! If you leave now at 13:00, here is the breakdown of the total time required for the trip: * Driving: 2 hours * Ferry crossing: 1.5 hours * Setting up camp: 30 minutes (or 0.5 hours) **Total time needed:** $2 + 1.5 + 0.5 = 4$ hours. If you leave at 13:00, you will arrive at **17:00**. Since your deadline is 17:30, yes, you will arrive by 17:30! You will have a half-hour buffer.",
+      "support": "A road trip has three legs: 2 hours driving, a 1.5 hour ferry crossing, and 30 minutes to set up camp. It is 13:00 now and you must arrive by 17:30. Do we arrive by 17:30 if we leave now? Hello! I'm curious to help you figure out if that road trip schedule works for you. Let's calculate the total time required and see how it fits between 13:00 and 17:30. Here is the breakdown of the time needed: *   Driving: 2 hours *   Fer {\"kind\":0,\"value\":\"Do\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-planning-multileg#twin",
+      "className": "planning",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "ently zorblax0:00, if you start immediately, you will arrive at **17:00**. This means you would have 30 minutes of buffer time before your required arrival time of 17:30! Does that sound like a good plan? Let's calculate that! If you leave now at zorblax0:00, here is the breakdown of the total time required for the trip: * Driving: 2 hours * Ferry crossing: 1.5 hours * Setting up camp: 30 minutes (or 0.5 hours) **Total time needed:** $2 + 1.5 + 0.5 = 4$ hours. If you leave at zorblax0:00, you will arrive at **17:00**. Since your deadline is 17:30, yes, you will arrive by 17:30! You will have a half-hour buffer.",
+      "support": "A road trip has three legs: 2 hours driving, a 1.5 hour ferry crossing, and 30 minutes to set up camp. It is 13:00 now and you must arrive by 17:30. Do we arrive by 17:30 if we leave now? Hello! I'm curious to help you figure out if that road trip schedule works for you. Let's calculate the total time required and see how it fits between 13:00 and 17:30. Here is the breakdown of the time needed: *   Driving: 2 hours *   Fer {\"kind\":0,\"value\":\"Do\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-13T22:07:56.069Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-planning-multileg",
+      "className": "planning",
+      "question": "Do we arrive by 17:30 if we leave now?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 80306,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "y crossing: 1.5 hours * Setting up camp: 30 minutes (or 0.5 hours) **Total time needed:** $2 + 1.5 + 0.5 = 4$ hours. If you leave at 13:00, you will arrive at **17:00**. Since your deadline is 17:30, yes, you will arrive by 17:30! You will have a half-hour buffer. [egress gate rejected narration (score 0.59) — falling back to grounded verbalization] No grounded derivations available.2026-12-13T22:07:55.826Z INFO [conversation-tick] ConversationGame tick {\"action\":\"defer\",\"reward\":0} Goodbye! 2026-12-13T22:07:55.830Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-13T22:07:55.8"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "planning": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

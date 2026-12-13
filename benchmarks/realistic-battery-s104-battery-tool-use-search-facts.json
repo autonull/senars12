@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-13T22:03:49.638Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-tool-use-search-facts",
+      "className": "tool-use",
+      "question": "Now search again and tell me what currency Norway uses.",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 100136,
+      "searchStatus": "bing:5",
+      "answerExcerpt": "[tool-result:search bing results=5] [tool:search] [tool-result:search bing results=5] [egress score 0.74 — delivered] 2026-12-13T22:02:32.457Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.222948} Norway uses the Norwegian Krone (NOK) as its official currency. [tool:search] [tool-result:search bing results=5] [egress score 0.90 — delivered] 2026-12-13T22:03:49.351Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0.89886} Goodbye! 2026-12-13T22:03:49.356Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-13T22:03:49.357Z "
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "tool-use": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

@@ -24,6 +24,7 @@ import {
   presentTranscript,
   runBattery,
   runSpawnedProgram,
+  segmentOf,
   type SpawnedRunResult,
 } from '@senars/observe/run';
 import { describe, expect, it } from 'vitest';
@@ -713,6 +714,64 @@ describe('battery classifier (hermetic)', () => {
     expect(rows[0]).toMatchObject({ label: 'supported', gateNote: 'rejected', gateScore: 0.61 });
     expect(rows[0]!.narration).toContain('returns **5**');
     expect(rows[0]!.narration).not.toMatch(/SmolLM2|ECONNREFUSED|requestBodyValues|vercel|max_tokens/);
+  });
+
+  it('segmentOf never credits needles that live only inside surfaced support lines (S104 live)', () => {
+    const output = [
+      'What is the capital of France?',
+      'I am not sure about that.',
+      '[support: the capital is paris according to the fetched page]',
+      '[egress score 0.85 — delivered]',
+    ].join('\n');
+    const segment = segmentOf(output, 'What is the capital of France?');
+    expect(segment).toContain('I am not sure');
+    expect(segment).not.toContain('[support:');
+    expect(segment.toLowerCase()).not.toContain('paris');
+    // Anchor missing (piped stdin is never echoed): the tail window is taken
+    // from support-stripped text, so a long support line cannot push the
+    // delivered answer out of the segment (S104: 8000-char support lines).
+    const piped = [
+      'Oslo evidence delivered here.',
+      '[support: krone krone krone]',
+      'Norway uses the krone.',
+    ].join('\n');
+    const tail = segmentOf(piped, 'question that was never echoed');
+    expect(tail).toContain('Norway uses the krone.');
+    expect(tail).not.toContain('[support:');
+  });
+
+  it('gate corpus rows: loader warnings never become narration; surfaced support past 1000 chars survives (S104 census defects)', () => {
+    const tail = 'search: the krone is the official currency of Norway code NOK';
+    const rows = gateCorpusRows([
+      {
+        item: {
+          name: 'battery-tool-use-search-facts',
+          className: 'tool-use',
+          question: 'Now search again and tell me what currency Norway uses.',
+          outcome: 'empty',
+          failureClass: 'egress-gate-fallback',
+          grounded: false,
+          wallsMs: 100,
+          searchStatus: 'bing:5',
+          answerExcerpt: '',
+        },
+        output: [
+          'Now search again and tell me what currency Norway uses.',
+          "[node-llama-cpp] load: control-looking token: 212 '</s>' was not control-type; this is probably a bug in the model.",
+          'The official currency in Norway is the Norwegian krone, code NOK.',
+          '[egress gate rejected narration (score 0.60) — falling back to grounded verbalization]',
+          `[support: Derivations: none ${'context filler '.repeat(120)}${tail}]`,
+          'No grounded derivations available.',
+        ].join('\n'),
+        needles: ['krone'],
+      },
+    ]);
+    expect(rows[0]!.narration).toContain('Norwegian krone, code NOK');
+    expect(rows[0]!.narration).not.toMatch(/node-llama-cpp|control-looking|probably a bug/);
+    // Tool evidence rides at the END of the support join: a 1000-char harvest
+    // cap cut it out, so the eval judged tool rows without their evidence.
+    expect(rows[0]!.support).toContain('official currency of Norway code NOK');
+    expect(rows[0]).toMatchObject({ label: 'supported', gateNote: 'rejected', gateScore: 0.6 });
   });
 
   it('transport bundle in transcript invalidates the arm, even when the segment answers correctly (S59 bundle audit)', () => {

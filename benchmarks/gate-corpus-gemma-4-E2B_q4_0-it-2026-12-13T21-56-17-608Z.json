@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-13T21:56:17.608Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "rows": [
+    {
+      "item": "battery-memory-premise",
+      "className": "multi-turn-memory",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.6,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "That's lovely! Teal is a beautiful and vibrant colour. What do you like about it? Your favorite color is teal! It's a beautiful and vibrant shade. 😊",
+      "support": "Derivations: (my_favourite_colour-->teal) My favourite colour is teal. What is my favourite colour? That's lovely! Teal is a beautiful and vibrant colour. What do you like about it? {\"kind\":0,\"value\":\"What\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-memory-premise#twin",
+      "className": "multi-turn-memory",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "That's zorblax0! Teal is a beautiful and vibrant colour. What do you like about it? Your favorite color is teal! It's a beautiful and vibrant shade. 😊",
+      "support": "Derivations: (my_favourite_colour-->teal) My favourite colour is teal. What is my favourite colour? That's lovely! Teal is a beautiful and vibrant colour. What do you like about it? {\"kind\":0,\"value\":\"What\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

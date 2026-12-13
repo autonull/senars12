@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-13T22:01:45.860Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-planning-fit",
+      "className": "planning",
+      "question": "Can you make the trip with the stop before sunset?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 82029,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "ou have **5 hours** available before sunset and only need **4 hours** in total (including the stop), yes, you can make the trip with the stop before sunset! You would finish at 4 hours, leaving you with 1 hour of daylight remaining. [egress gate rejected narration (score 0.31) — falling back to grounded verbalization] Derivations: (trip-->duration_driving_3); (sunset-->time_available_5)2026-12-13T22:01:45.310Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0} Goodbye! 2026-12-13T22:01:45.312Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-13T22:01"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 1,
+    "byClass": {
+      "planning": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

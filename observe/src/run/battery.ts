@@ -248,12 +248,15 @@ export const segmentOf = (output: string, question: string): string => {
   // First occurrence: the bot echoes the question at input, then may repeat
   // it throughout a long reasoning dump — the answer segment is everything
   // from that first echo on (premise turns precede it and stay excluded).
-  // Surfaced `[support: …]` lines repeat the raw question AFTER the
-  // narration; anchoring inside one drops the answer (S34 regression), so
-  // support lines are masked (length-preserving) for the search.
-  const masked = output.replace(/^\[support:.*$/gm, (m) => ' '.repeat(m.length));
-  const at = question ? masked.indexOf(question) : -1;
-  return at >= 0 ? output.slice(at + question.length) : output.slice(-800);
+  // Surfaced `[support: …]` lines are stripped outright (S104): they repeat
+  // the raw question AFTER the narration (anchoring inside one drops the
+  // answer, S34 regression), and their evidence text must never credit
+  // answer needles the user never saw — with support lines now up to the
+  // 8000-char tool cap, the old unmasked tail slice also landed inside the
+  // support line and pushed the delivered answer out of the segment.
+  const stripped = output.replace(/^\[support:.*$/gm, '');
+  const at = question ? stripped.indexOf(question) : -1;
+  return at >= 0 ? stripped.slice(at + question.length) : stripped.slice(-800);
 };
 
 const excerptOf = (output: string, question: string): string =>
@@ -421,7 +424,11 @@ export interface GateCorpusInput {
 
 const EGRESS_NOTE_RE =
   /\[egress gate rejected narration[^\]]*\]|\[narration not entailed[^\]]*\]|\[egress score ([\d.]+|n\/a) — (entailed by support, )?delivered\]/g;
-const WARNING_LINE = /Warning|\(node:\d+\)|trace-warnings|conversation-tick/;
+// Surfaced-support parity cap: matches the ModelRunner tool-result cap the
+// live support surface uses (S104) — a 1000-char harvest cap cut tool
+// evidence (joined last) out of rows the live gate judged with it in hand.
+const SUPPORT_SURFACE_CHARS = 8000;
+const WARNING_LINE = /Warning|\(node:\d+\)|trace-warnings|conversation-tick|node-llama-cpp/;
 const LOG_LINE = /^\d{4}-\d{2}-\d{2}T.*\b(INFO|WARN)\b/;
 // AI-SDK error dumps (dead-server retry storms) land in bot transcripts:
 // stack frames and inspect keys are not narration — extracting them as
@@ -528,7 +535,9 @@ export const gateCorpusRows = (inputs: readonly GateCorpusInput[]): GateCorpusRo
       const last =
         [...notes]
           .reverse()
-          .find((m) => surfacedLine(output.slice(m.index, m.index + 4000)) !== undefined) ??
+          .find(
+            (m) => surfacedLine(output.slice(m.index, m.index + SUPPORT_SURFACE_CHARS + 1000)) !== undefined
+          ) ??
         notes[notes.length - 1]!;
       const note = last[0];
       const scoreText = note.match(/score\s+([\d.]+)/)?.[1];
@@ -546,18 +555,18 @@ export const gateCorpusRows = (inputs: readonly GateCorpusInput[]): GateCorpusRo
       const windowStart = Math.max(last.index - 4000, promptAt >= 0 ? promptAt + 'senars>'.length : 0);
       const before = output.slice(Math.max(0, windowStart), last.index);
       narration = cleanNarration(proseLines(before)).slice(-600);
-      const after = output.slice(last.index, last.index + 4000);
+      const after = output.slice(last.index, last.index + SUPPORT_SURFACE_CHARS + 1000);
       const surfacedText = surfacedLine(after);
       surfaced = surfacedText !== undefined ? [surfacedText] : [];
       support = [...surfaced, ...legacySupport(before), ...legacySupport(after)]
         .join('\n')
-        .slice(0, 1000);
+        .slice(0, SUPPORT_SURFACE_CHARS);
     } else {
       const segment = segmentOf(output, item.question);
       narration = cleanNarration(proseLines(segment)).slice(0, 600);
       const surfacedText = surfacedLine(segment);
       surfaced = surfacedText !== undefined ? [surfacedText] : [];
-      support = [...surfaced, ...legacySupport(segment)].join('\n').slice(0, 1000);
+      support = [...surfaced, ...legacySupport(segment)].join('\n').slice(0, SUPPORT_SURFACE_CHARS);
     }
     return {
       item: item.name,

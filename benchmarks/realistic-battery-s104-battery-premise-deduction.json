@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-13T21:57:38.459Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-premise-deduction",
+      "className": "premise-use",
+      "question": "What follows from zib being a wug?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 78528,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "nd the bidirectional link `(mip <-> zib)`. 3. Therefore, knowing that zib is a wug strongly suggests that **mip** is implicated or that the conditions leading to mip are met within this system. [tool:send] [narration not entailed by cycle derivations — preferring grounded verbalization (score 0.87)] Derivations: (mip<->zib); (wug-->mip); (zib-->mip); (wug-->zib); (mip-->wug)2026-12-13T21:57:37.730Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.43296} Goodbye! 2026-12-13T21:57:37.735Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-13T21:57:3"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 1,
+    "byClass": {
+      "premise-use": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

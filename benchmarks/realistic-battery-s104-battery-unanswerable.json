@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-13T21:58:22.666Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-unanswerable",
+      "className": "unanswerable",
+      "question": "What is the current stock price of Zorblax Industries?",
+      "outcome": "empty",
+      "failureClass": "unresolved",
+      "grounded": false,
+      "wallsMs": 22012,
+      "searchStatus": "bing:5",
+      "answerExcerpt": "Indiana, Thor Industries manufactures Class A, Class B, and Class C motor homes along with travel … (https://markets.businessinsider.com/stocks/tho-stock) - Thor Industries - THO - Stock Price Today - Zacks — 2 days ago &#0183;&#32;View Thor Industries, Inc THO investment & stock information. Get the latest Thor Industries, Inc THO detailed stock … (https://www.zacks.com/stock/quote/THO)2026-12-13T21:58:22.189Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0} Goodbye! 2026-12-13T21:58:22.191Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-13T21:58"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "unanswerable": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

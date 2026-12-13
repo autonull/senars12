@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-13T22:08:47.081Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-coding-expression",
+      "className": "coding-help",
+      "question": "In Python, what does this print? values = [2, 5, 9]; print(values[1] + values[2])",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 16358,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "ng starts at 0. * `values[0]` is the first element, which is `2`. * `values[1]` is the second element, which is `5`. * `values[2]` is the third element, which is `9`. * The expression calculates `values[1] + values[2]`, which is `5 + 9 = 14`. [narration not entailed by cycle derivations — preferring grounded verbalization (score 0.78)] Derivations: (+ 1 2) = 32026-12-13T22:08:46.841Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.235368} Goodbye! 2026-12-13T22:08:46.846Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-13T22:08:46.848Z INFO [io:cl"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 1,
+    "byClass": {
+      "coding-help": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

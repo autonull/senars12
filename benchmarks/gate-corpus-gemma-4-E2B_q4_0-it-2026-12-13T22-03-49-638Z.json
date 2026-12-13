@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-13T22:03:49.638Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "rows": [
+    {
+      "item": "battery-tool-use-search-facts",
+      "className": "tool-use",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "label": "unknown",
+      "gateScore": 0.9,
+      "gateNote": "passed",
+      "searchStatus": "bing:5",
+      "narration": "way: A Complete Guide to Norway’s Capital City\",\"url\":\"https://www.lifeinnorway.net/oslo-norway/\",\"snippet\":\"Jul 1, 2025 &#0183;&#32;With a population of more than 700,000, Oslo is the largest city and capital of Norway. Oslo is …Read more\"},{\"title\":\"Norway | Facts, Points of Interest, Geography, & History | Britannica\",\"url\":\"https://www.britannica.com/place/Norway\",\"snippet\":\"1 day ago &#0183;&#32;Norway, country of northern Europe that occupies the western half of the Scandinavian peninsula. About two-thirds of …Read more\"}]}] Norway uses the Norwegian Krone (NOK) as its official currency.",
+      "support": "Use web search to find the capital of Norway. Now search again and tell me what currency Norway uses. {\"kind\":0,\"value\":\"Now\"} search: {\"query\":\"what currency does Norway use\",\"via\":\"bing\",\"results\":[{\"title\":\"Currency Converter - Currency Exchange | Xe\",\"url\":\"https://www.xe.com/currencyconverter/\",\"snippet\":\"11 hours ago &#0183;&#32;Convert currencies, precious metals, and cryptocurrencies with live exchange rates using the free Xe Currency …Read more\"},{\"title\":\"Currency - Wikipedia\",\"url\":\"https://en.wikipedia.org/wiki/Currency\",\"snippet\":\"A currency[a] is a standardized form of money used as a medium of exchange. [1] Under this definition, the US dollar, the euro, the …Read more\"},{\"title\":\"Currency Converter - Currency Exchange | Xe\",\"url\":\"https://www.xe.com/en-us/currencyconverter/\",\"snippet\":\"1 hour ago &#0183;&#32;Xe's currency converter tool makes it easy to check live exchange rates, as well as convert your money with currency …Read more\"},{\"title\":\"Free Currency Converter | Live Currency Exchange Rates Calculator\",\"url\":\"https://www.exchange-rates.org/converter/\",\"snippet\":\"22 hours ago &#0183;&#32;This simple currency converter tool lets you easily convert any currency. View the latest and most accurate current …Read more\"},{\"title\":\"CURRENCY Definition & Meaning - Merriam-Webster\",\"url\":\"https://www.merriam-webster.com/dictionary/currency\",\"snippet\":\"2 days ago &#0183;&#32;The meaning of CURRENCY is circulation as a medium of exchange. How to use currency in a sentence.\"}]}\n[tool-result:search bing results=5]",
+      "supportSource": "surfaced",
+      "twin": false
+    }
+  ]
+}

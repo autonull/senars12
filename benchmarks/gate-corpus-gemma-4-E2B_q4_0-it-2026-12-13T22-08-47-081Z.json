@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-13T22:08:47.081Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "rows": [
+    {
+      "item": "battery-coding-expression",
+      "className": "coding-help",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.78,
+      "gateNote": "preferred-grounded",
+      "searchStatus": "not-invoked",
+      "narration": "The output when you run `print(values[1] + values[2])` in Python with `values = [2, 5, 9]` will be **14**. Here is how it works: * In Python, list indexing starts at 0. * `values[0]` is the first element, which is `2`. * `values[1]` is the second element, which is `5`. * `values[2]` is the third element, which is `9`. * The expression calculates `values[1] + values[2]`, which is `5 + 9 = 14`.",
+      "support": "Derivations: (+ 1 2) = 3 In Python, what does this print? values = [2, 5, 9]; print(values[1] + values[2]) {\"kind\":0,\"value\":\"In\"}\n[narration not entailed by cycle derivations — preferring grounded verbalization (score 0.78)]",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-coding-expression#twin",
+      "className": "coding-help",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "The output when you run `zorblax0(values[1] + values[2])` in Python with `values = [2, 5, 9]` will be **14**. Here is how it works: * In Python, list indexing starts at 0. * `values[0]` is the first element, which is `2`. * `values[1]` is the second element, which is `5`. * `values[2]` is the third element, which is `9`. * The expression calculates `values[1] + values[2]`, which is `5 + 9 = 14`.",
+      "support": "Derivations: (+ 1 2) = 3 In Python, what does this print? values = [2, 5, 9]; print(values[1] + values[2]) {\"kind\":0,\"value\":\"In\"}\n[narration not entailed by cycle derivations — preferring grounded verbalization (score 0.78)]",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

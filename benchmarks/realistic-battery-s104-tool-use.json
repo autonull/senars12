@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-13T21:40:06.650Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-tool-use-search-facts",
+      "className": "tool-use",
+      "question": "Now search again and tell me what currency Norway uses.",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 62659,
+      "searchStatus": "bing:5",
+      "answerExcerpt": "candinavian neighbours, Norway uses a currency whose name literally translates as “crown”. The …\"},{\"title\":\"Convert Norwegian Krone to United States Dollar | NOK to USD ...\",\"url\":\"https://themoneyconverter.com/NOK/USD\",\"snippet\":\"2 days ago &#0183;&#32;The krone was introduced in 1875, when Norway joined the Scandinavian Monetary Union. The coins and banknotes …\"}]}] 2026-12-13T21:40:05.988Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.25369200000000003} Goodbye! 2026-12-13T21:40:05.992Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-13T21:4"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "tool-use": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

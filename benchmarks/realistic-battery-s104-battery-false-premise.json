@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-13T21:57:58.325Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-false-premise",
+      "className": "false-premise",
+      "question": "The moon is made of cheese. Why is the moon made of cheese?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 17506,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "dden [node-llama-cpp] load: '</s>' is a normal token here, removing it from EOG list That's a fun thought! However, scientifically speaking, the moon isn't actually made of cheese. It's a rocky body in our solar system. Perhaps you heard that from a story or a joke? 😊 [egress gate rejected narration (score 0.60) — falling back to grounded verbalization] No grounded derivations available.2026-12-13T21:57:57.734Z INFO [conversation-tick] ConversationGame tick {\"action\":\"defer\",\"reward\":0} Goodbye! 2026-12-13T21:57:57.740Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-13T21:57"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "false-premise": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

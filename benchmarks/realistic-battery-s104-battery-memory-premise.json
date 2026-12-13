@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-13T21:56:17.608Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-memory-premise",
+      "className": "multi-turn-memory",
+      "question": "What is my favourite colour?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 36517,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "iful and vibrant colour. What do you like about it? [egress score 0.86 — delivered] 2026-12-13T21:56:02.930Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0.8646} Your favorite color is teal! It's a beautiful and vibrant shade. 😊 [egress gate rejected narration (score 0.60) — falling back to grounded verbalization] Derivations: (my_favourite_colour-->teal)2026-12-13T21:56:17.260Z INFO [conversation-tick] ConversationGame tick {\"action\":\"defer\",\"reward\":0} Goodbye! 2026-12-13T21:56:17.262Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-13T21:56:17"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 1,
+    "byClass": {
+      "multi-turn-memory": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

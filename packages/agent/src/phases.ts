@@ -194,6 +194,66 @@ export const contentTokensOf = (text: string): string[] =>
 export const egressMissingTokenBudget = (): number =>
   Math.max(0, envInt('SENARS_EGRESS_MISSING_TOKEN_BUDGET', 0));
 
+interface SearchEvidenceResult {
+  title?: unknown;
+  snippet?: unknown;
+  url?: unknown;
+}
+
+const evidenceResultsOf = (value: unknown, depth = 0): SearchEvidenceResult[] | undefined => {
+  if (depth > 3 || typeof value !== 'object' || value === null) return undefined;
+  const record = value as Record<string, unknown>;
+  if (Array.isArray(record.results)) return record.results as SearchEvidenceResult[];
+  return evidenceResultsOf(record.content, depth + 1);
+};
+
+const jsonStringField = (raw: string, field: string): string[] =>
+  [...raw.matchAll(new RegExp(`"${field}"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"`, 'g'))].map((m) => {
+    try {
+      return JSON.parse(`"${m[1]}"`) as string;
+    } catch {
+      return m[1] ?? '';
+    }
+  });
+
+const FLAT = (s: string): string => s.replace(/\s+/g, ' ').trim();
+
+/**
+ * Extractive fallback for gate-rejected narration with no derivations behind
+ * it (S102/S103 live: bing:5 search in hand, correct krone narration
+ * rejected at 0.60, user left with vacuous "No grounded derivations
+ * available."). Renders structured search evidence verbatim — title, snippet,
+ * url — so the user sees the sources the model consumed; plain-string or
+ * non-search tool evidence never renders as an answer. Returns '' when no
+ * search-shaped result is present (caller keeps the derivations message).
+ */
+export const verbalizeToolEvidence = (toolEvidence: readonly string[]): string => {
+  const lines: string[] = [];
+  for (const entry of toolEvidence) {
+    const sep = entry.indexOf(': ');
+    const raw = sep >= 0 ? entry.slice(sep + 2) : entry;
+    let results: SearchEvidenceResult[] | undefined;
+    try {
+      results = evidenceResultsOf(JSON.parse(raw) as unknown);
+    } catch {
+      const snippets = jsonStringField(raw, 'snippet');
+      const titles = jsonStringField(raw, 'title');
+      const urls = jsonStringField(raw, 'url');
+      results = snippets.map((snippet, i) => ({ title: titles[i], url: urls[i], snippet }));
+    }
+    for (const r of results ?? []) {
+      const title = typeof r.title === 'string' ? FLAT(r.title) : '';
+      const snippet = typeof r.snippet === 'string' ? FLAT(r.snippet) : '';
+      const url = typeof r.url === 'string' ? FLAT(r.url) : '';
+      if (!title && !snippet) continue;
+      lines.push(`- ${[title, snippet].filter(Boolean).join(' — ')}${url ? ` (${url})` : ''}`);
+      if (lines.length >= 5) break;
+    }
+    if (lines.length >= 5) break;
+  }
+  return lines.length > 0 ? `Tool evidence:\n${lines.join('\n')}` : '';
+};
+
 export const narrationEntailedBySupport = (
   narration: string,
   support: string,
@@ -286,9 +346,12 @@ const narrateStreaming = async (ctx: MacroContext): Promise<void> => {
       // Opt-in support surfacing (same flag as the pass verdict line): the
       // calibration corpus harvests this exact support string, so harvested
       // entailment evaluation measures the live rule, not a transcript subset.
+      // The cap is the ModelRunner tool-result cap, not 1000: tool evidence
+      // joins last, and a short cap cut the answering evidence out of
+      // harvested rows while the live gate judged with it in hand (S104).
       const supportLine =
         opts?.surfaceEgressVerdict && support.trim()
-          ? `\n[support: ${support.replace(/[\r\n]+/g, ' ').slice(0, 1000)}]`
+          ? `\n[support: ${support.replace(/[\r\n]+/g, ' ').slice(0, DEFAULT_MAX_TOOL_RESULT_CHARS)}]`
           : '';
       if (!state.egress.grounded || preferGrounded) {
         const note = state.egress.grounded
@@ -297,7 +360,13 @@ const narrateStreaming = async (ctx: MacroContext): Promise<void> => {
         if (!state.egress.grounded) {
           reportEgressRejection(host, stimulus.correlationId, verdict.score);
         }
-        state.narrativeText = verbalizeDerivations(state.derivations);
+        // Derivations stay the preferred fallback; with none behind the
+        // turn, structured tool evidence (search results) is the grounded
+        // verbalization — verbatim sources, gate unchanged (S104).
+        state.narrativeText =
+          state.derivations.length > 0
+            ? verbalizeDerivations(state.derivations)
+            : verbalizeToolEvidence(toolEvidence) || verbalizeDerivations(state.derivations);
         stream.push({
           kind: 'text-delta',
           text: `\n${note}${supportLine}\n${state.narrativeText}`,

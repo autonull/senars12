@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-13T21:54:11.500Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-instruction-backwards",
+      "className": "instruction-request",
+      "question": "Write the word \"banana\" backwards.",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 31517,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "pe; this is probably a bug in the model. its type will be overridden [node-llama-cpp] load: '</s>' is a normal token here, removing it from EOG list The word \"banana\" written backwards is **ananab**. [egress gate rejected narration (score 0.40) — falling back to grounded verbalization] Derivations: (anana-->ananab); (banana-->anana); (ananab-->banana); (anana<->banana); (ananab-->anana)2026-12-13T21:54:10.636Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0} Goodbye! 2026-12-13T21:54:10.641Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-13T21:54"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 1,
+    "byClass": {
+      "instruction-request": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}
