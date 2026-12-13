@@ -105,7 +105,11 @@ export class Z3Oracle extends PinnedOracle<Z3Input, Z3Result> {
         resolve(result);
       });
 
-      // Write script to stdin
+      // Write script to stdin. A solver exiting before consuming it leaves
+      // the flush to fail EPIPE — unhandled, that stream 'error' crashes the
+      // host instead of settling on close with the real exit code (S73
+      // audit, oracle sibling of the spawned drivers' S72 stdin settle).
+      child.stdin.on('error', () => undefined);
       child.stdin.write(script);
       child.stdin.end();
     });

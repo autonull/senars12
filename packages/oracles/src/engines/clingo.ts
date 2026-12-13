@@ -122,6 +122,10 @@ export class ClingoOracle extends PinnedOracle<ClingoInput, ClingoResult> {
         resolve(result);
       });
 
+      // As in z3 (S73 audit): a solver exiting before consuming the program
+      // fails the stdin flush EPIPE — unhandled, that crashes the host
+      // instead of settling on close with the real exit code.
+      child.stdin.on('error', () => undefined);
       child.stdin.write(program);
       child.stdin.end();
     });
