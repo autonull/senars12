@@ -234,7 +234,8 @@
     "verify-derivation": "tsx --tsconfig tsconfig.root.json scripts/verify-derivation.ts",
     "soak": "tsx --tsconfig tsconfig.root.json scripts/soak.ts",
     "refs:scan": "tsx --tsconfig tsconfig.root.json scripts/refs-scan.ts",
-    "scenario:reconcile": "tsx --tsconfig tsconfig.root.json scripts/scenario-reconcile.ts"
+    "scenario:reconcile": "tsx --tsconfig tsconfig.root.json scripts/scenario-reconcile.ts",
+    "search:audit": "tsx --tsconfig tsconfig.root.json scripts/search-crutch-audit.ts"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.99",

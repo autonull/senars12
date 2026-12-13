@@ -57,6 +57,7 @@ export {
   fabricatedTwins,
   gateCorpusRows,
   hasTransportBundle,
+  auditSearchCrutch,
   presentTranscript,
   runBattery,
   stripLmBanner,
@@ -71,6 +72,8 @@ export {
   type GateCorpusLabel,
   type GateCorpusRow,
   type GateNoteKind,
+  type SearchAuditItem,
+  type SearchCrutchAudit,
 } from './battery.js';
 
 export interface ObserveRunOptions {

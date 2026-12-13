@@ -1444,6 +1444,8 @@ export const resolveAliases = [
 { find: '@senars/scripts/induction-inventory.js', replacement: resolve(root, '../scripts/induction-inventory.ts') },
 { find: '@senars/scripts/lib/codegen/imports', replacement: resolve(root, '../scripts/lib/codegen/imports.ts') },
 { find: '@senars/scripts/lib/codegen/imports.js', replacement: resolve(root, '../scripts/lib/codegen/imports.ts') },
+{ find: '@senars/scripts/search-crutch-audit', replacement: resolve(root, '../scripts/search-crutch-audit.ts') },
+{ find: '@senars/scripts/search-crutch-audit.js', replacement: resolve(root, '../scripts/search-crutch-audit.ts') },
 { find: '@senars/strategies/derivation/index', replacement: resolve(root, '../packages/strategies/src/derivation/index.ts') },
 { find: '@senars/strategies/derivation/index.js', replacement: resolve(root, '../packages/strategies/src/derivation/index.ts') },
 { find: '@senars/surface/mcp/tools.generated', replacement: resolve(root, '../packages/surface/src/mcp/tools.generated.ts') },

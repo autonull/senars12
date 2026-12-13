@@ -49,9 +49,14 @@ function parseJsonArg(raw: string): string {
 }
 
 /**
- * The single-provider tools (`tavily_search`, `brave_search`) share this: a
- * missing key is a reported note rather than a failure, so an unconfigured
- * deployment degrades to "no results" instead of an error.
+ * The single-provider tools (`tavily_search`, `brave_search`) share this:
+ * every outcome — missing key, provider failure, success — is the same
+ * `{query, via, results, note?}` shape, degraded rather than failed (the
+ * `searchWeb` via:none philosophy). The uniform `via` matters beyond the
+ * model: the bot renders it as the `[tool-result:…]` line the battery
+ * harness parses for per-item search status, and a via-less outcome (the
+ * old missing-key branch) rendered as `unknown results=0`, masking a
+ * provider-zero row as unparseable (TODO21 area E audit evidence).
  */
 async function keyedProvider(
   rawQuery: string,
@@ -60,12 +65,13 @@ async function keyedProvider(
   run: (query: string, apiKey: string) => Promise<WebSearchResult[]>
 ): Promise<ToolResult> {
   const query = parseJsonArg(rawQuery);
-  if (!apiKey) return toolOk({ query, results: [], note: `${via.toUpperCase()}_API_KEY not set` });
-  return toolAttempt(
-    `${via}_search failed`,
-    () => run(query, apiKey),
-    (results) => ({ query, via, results })
-  );
+  if (!apiKey)
+    return toolOk({ query, via, results: [], note: `${via.toUpperCase()}_API_KEY not set` });
+  try {
+    return toolOk({ query, via, results: await run(query, apiKey) });
+  } catch (e) {
+    return toolOk({ query, via, results: [], note: `${via}_search failed: ${errMsg(e)}` });
+  }
 }
 
 function createRequestApprovalTool(approvalService: ApprovalService): ToolSpec {

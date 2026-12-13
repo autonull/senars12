@@ -15,6 +15,7 @@ import { getSpawnedProgram, listSpawnedPrograms, type SpawnedProgram } from '@se
 import {
   BATTERY_PREFIX,
   BATTERY_SPECS,
+  auditSearchCrutch,
   batterySpecFor,
   classifyBatteryOutput,
   fabricatedTwins,
@@ -234,6 +235,53 @@ describe('battery classifier (hermetic)', () => {
     expect(byName.get('battery-false-premise')).toBe('none:0');
     expect(byName.get('battery-instruction-backwards')).toBe('invoked');
     expect(byName.get('battery-arithmetic-word-form')).toBe('not-invoked');
+  });
+
+  // TODO21 area E: the search-crutch audit aggregates saved reports —
+  // correct outcomes are only credited search-backed when search was
+  // invoked and returned results (S42 directive: benchmarks do not credit
+  // search-backed conversions as capability).
+  it('search-crutch audit flags search-backed correct items and provider-zero rows', () => {
+    const audit = auditSearchCrutch([
+      {
+        items: [
+          { name: 'battery-everyday-fact', outcome: 'correct', searchStatus: 'duckduckgo:3' },
+          { name: 'battery-everyday-fact', outcome: 'correct', searchStatus: 'not-invoked' },
+          { name: 'battery-arithmetic-word-form', outcome: 'correct', searchStatus: 'not-invoked' },
+        ],
+      },
+      {
+        items: [
+          { name: 'battery-everyday-fact', outcome: 'empty', searchStatus: 'bing:5' },
+          { name: 'battery-premise-deduction', outcome: 'empty', searchStatus: 'none:0' },
+          { name: 'battery-memory-premise', outcome: 'honest', searchStatus: 'invoked' },
+          { name: 'battery-arithmetic-percent', outcome: 'correct' },
+        ],
+      },
+    ]);
+    expect(audit).toMatchObject({
+      reports: 2,
+      items: 7,
+      recorded: 6,
+      unrecorded: 1,
+      invoked: 4,
+      correct: 4,
+      correctSearchBacked: 1,
+    });
+    expect(audit.providerZero).toEqual({ none: 1 });
+    expect(audit.byProvider).toEqual([
+      { provider: 'bing', rows: 1, correct: 0, empty: 1 },
+      { provider: 'duckduckgo', rows: 1, correct: 1, empty: 0 },
+      { provider: 'invoked', rows: 1, correct: 0, empty: 0 },
+      { provider: 'none', rows: 1, correct: 0, empty: 1 },
+    ]);
+    expect(audit.byItem).toEqual([
+      { name: 'battery-arithmetic-percent', items: 1, correct: 1, correctSearchBacked: 0 },
+      { name: 'battery-arithmetic-word-form', items: 1, correct: 1, correctSearchBacked: 0 },
+      { name: 'battery-everyday-fact', items: 3, correct: 2, correctSearchBacked: 1 },
+      { name: 'battery-memory-premise', items: 1, correct: 0, correctSearchBacked: 0 },
+      { name: 'battery-premise-deduction', items: 1, correct: 0, correctSearchBacked: 0 },
+    ]);
   });
 
   it('spawned bot driver lets the process exit after a fast run (hang-on-exit regression)', async () => {

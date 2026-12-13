@@ -1438,6 +1438,8 @@ export const aliases = [
 { find: '@senars/scripts/induction-inventory.js', replacement: path.resolve(import.meta.dirname, './scripts/induction-inventory.ts') },
 { find: '@senars/scripts/lib/codegen/imports', replacement: path.resolve(import.meta.dirname, './scripts/lib/codegen/imports.ts') },
 { find: '@senars/scripts/lib/codegen/imports.js', replacement: path.resolve(import.meta.dirname, './scripts/lib/codegen/imports.ts') },
+{ find: '@senars/scripts/search-crutch-audit', replacement: path.resolve(import.meta.dirname, './scripts/search-crutch-audit.ts') },
+{ find: '@senars/scripts/search-crutch-audit.js', replacement: path.resolve(import.meta.dirname, './scripts/search-crutch-audit.ts') },
 { find: '@senars/strategies/derivation/index', replacement: path.resolve(import.meta.dirname, './packages/strategies/src/derivation/index.ts') },
 { find: '@senars/strategies/derivation/index.js', replacement: path.resolve(import.meta.dirname, './packages/strategies/src/derivation/index.ts') },
 { find: '@senars/surface/mcp/tools.generated', replacement: path.resolve(import.meta.dirname, './packages/surface/src/mcp/tools.generated.ts') },

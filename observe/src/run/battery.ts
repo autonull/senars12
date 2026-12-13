@@ -268,6 +268,123 @@ const searchStatusOf = (output: string): string => {
   return status ?? (SEARCH_INVOKED.test(output) ? 'invoked' : 'not-invoked');
 };
 
+/**
+ * One saved battery-report item, as the crutch audit reads it. `searchStatus`
+ * is absent on reports saved before per-item search recording existed.
+ */
+export interface SearchAuditItem {
+  readonly name: string;
+  readonly outcome: BatteryOutcome;
+  readonly searchStatus?: string;
+}
+
+export interface SearchCrutchAudit {
+  readonly reports: number;
+  readonly items: number;
+  /** Items whose report recorded a search status. */
+  readonly recorded: number;
+  /** Recorded items from the pre-recording era (no status field). */
+  readonly unrecorded: number;
+  /** Recorded items where search was invoked (any status but `not-invoked`). */
+  readonly invoked: number;
+  readonly correct: number;
+  /** Correct items whose search was invoked and returned results — flagged,
+   * never credited as capability (S42 directive; TODO21 area E). */
+  readonly correctSearchBacked: number;
+  /** Provider → invoked rows that returned zero results. */
+  readonly providerZero: Readonly<Record<string, number>>;
+  readonly byProvider: ReadonlyArray<{
+    readonly provider: string;
+    readonly rows: number;
+    readonly correct: number;
+    readonly empty: number;
+  }>;
+  readonly byItem: ReadonlyArray<{
+    readonly name: string;
+    readonly items: number;
+    readonly correct: number;
+    readonly correctSearchBacked: number;
+  }>;
+};
+
+const parseSearchStatus = (
+  status: string
+): { provider: string; count: number | null } | undefined => {
+  if (status === 'not-invoked') return undefined;
+  const m = /^(.+):(\d+)$/.exec(status);
+  if (m) return { provider: m[1]!, count: Number(m[2]) };
+  return { provider: status, count: null };
+};
+
+/**
+ * Search-crutch audit over saved battery reports (TODO21 area E): offline
+ * measurement hygiene over `benchmarks/realistic-battery-*.json`, answering
+ * whether correct battery outcomes ride on web search. Search stays in the
+ * product path; this audit only keeps benchmark credit honest.
+ */
+export const auditSearchCrutch = (
+  reports: readonly { readonly items: readonly SearchAuditItem[] }[]
+): SearchCrutchAudit => {
+  let items = 0;
+  let recorded = 0;
+  let invoked = 0;
+  let correct = 0;
+  let correctSearchBacked = 0;
+  const providerZero: Record<string, number> = {};
+  const providers = new Map<string, { rows: number; correct: number; empty: number }>();
+  const byItemMap = new Map<
+    string,
+    { items: number; correct: number; correctSearchBacked: number }
+  >();
+  for (const report of reports) {
+    for (const item of report.items) {
+      items++;
+      const row = byItemMap.get(item.name) ?? { items: 0, correct: 0, correctSearchBacked: 0 };
+      row.items++;
+      const isCorrect = item.outcome === 'correct';
+      if (isCorrect) {
+        correct++;
+        row.correct++;
+      }
+      if (item.searchStatus !== undefined) recorded++;
+      const parsed = item.searchStatus ? parseSearchStatus(item.searchStatus) : undefined;
+      if (parsed) {
+        invoked++;
+        const agg = providers.get(parsed.provider) ?? { rows: 0, correct: 0, empty: 0 };
+        agg.rows++;
+        if (isCorrect) agg.correct++;
+        if (item.outcome === 'empty') agg.empty++;
+        providers.set(parsed.provider, agg);
+        if (parsed.count === 0)
+          providerZero[parsed.provider] = (providerZero[parsed.provider] ?? 0) + 1;
+        if (isCorrect && parsed.count !== null && parsed.count > 0 && parsed.provider !== 'none') {
+          correctSearchBacked++;
+          row.correctSearchBacked++;
+        }
+      }
+      byItemMap.set(item.name, row);
+    }
+  }
+  const byProvider = [...providers.entries()]
+    .map(([provider, a]) => ({ provider, ...a }))
+    .sort((a, b) => a.provider.localeCompare(b.provider));
+  const byItem = [...byItemMap.entries()]
+    .map(([name, a]) => ({ name, ...a }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  return {
+    reports: reports.length,
+    items,
+    recorded,
+    unrecorded: items - recorded,
+    invoked,
+    correct,
+    correctSearchBacked,
+    providerZero,
+    byProvider,
+    byItem,
+  };
+};
+
 export type GateCorpusLabel = 'supported' | 'unsupported' | 'unknown';
 export type GateNoteKind = 'passed' | 'rejected' | 'entailed' | 'preferred-grounded' | null;
 
