@@ -8,6 +8,7 @@ import type { Clock } from '@senars/kernel/env';
 import type { Term } from '@senars/terms/kernel-terms';
 import type { Truth } from '@senars/kernel/truth';
 import type { Task } from '@senars/kernel/types';
+import { periodic } from '@senars/util/async';
 import { createLogger } from '@senars/util/logger';
 import { IdRegistry } from '@senars/util/registry';
 import type { RepairLoopConfig } from './repair';
@@ -633,7 +634,7 @@ export type ContractViolationHandler = (
 /** Contract monitor — runs checks and handles violations. */
 export class ContractMonitor {
   private handlers: ContractViolationHandler[] = [];
-  private interval: ReturnType<typeof setInterval> | null = null;
+  private interval: (() => void) | null = null;
   private context: ContractContext | null = null;
   private readonly registry: ContractRegistry;
 
@@ -649,12 +650,14 @@ export class ContractMonitor {
   /** Start monitoring. */
   start(context: ContractContext, intervalMs = 1000): void {
     this.context = context;
-    this.interval = setInterval(async () => {
+    this.interval?.();
+    // Rides the `periodic` substrate: a tick slower than its interval is
+    // skipped while in flight instead of overlapping itself and handing
+    // the same violation snapshot to handlers twice (S87 audit). The site
+    // catch keeps its message and fires first (S77 audit); the substrate
+    // catch is the backstop. checkOnce still propagates.
+    this.interval = periodic(async () => {
       if (!this.context) return;
-      // Tick checks are unattended: catch here or a throwing registry check
-      // escapes as an unhandled rejection and crashes the host (handlers
-      // below are already individually guarded). checkOnce still
-      // propagates (S77 audit).
       try {
         await this.checkAndHandle(this.context);
       } catch (error) {
@@ -669,7 +672,7 @@ export class ContractMonitor {
   /** Stop monitoring. */
   stop(): void {
     if (this.interval) {
-      clearInterval(this.interval);
+      this.interval();
       this.interval = null;
     }
   }
