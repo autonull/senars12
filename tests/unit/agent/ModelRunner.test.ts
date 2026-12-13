@@ -4,7 +4,7 @@ import { ModelRunner } from '@senars/agent';
 import { createMockLMService } from '@senars/lm';
 import { jsonSchema, type LanguageModel, type ModelMessage, type ToolSet, tool } from 'ai';
 import { MockLanguageModelV3, simulateReadableStream } from 'ai/test';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 function makeComposed(messages: ModelMessage[], tools: ToolSet = {}): ComposedRequest {
   return {
@@ -78,6 +78,28 @@ describe('ModelRunner', () => {
     }
     expect(events).toContain('text-delta');
     expect(result?.text).toBe('hello world');
+  });
+
+  it('failing stream finishes without the AI-SDK default onError dump (S61 dump emitter)', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      const lmService = createMockLMService({
+        generateTextFn: () => {
+          throw new Error('stream boom');
+        },
+      });
+      const runner = new ModelRunner({ modelProvider: lmService });
+      const composed = makeComposed([{ role: 'user', content: 'hi' }]);
+      const result = await runner.runToCompletion(composed);
+      expect(result.errors).toBeDefined();
+      // AI-SDK v7 streamText defaults onError to console.error(error) — a
+      // bare inspect dump on stderr. The runner handles stream errors
+      // itself (errMsg text), so it must pass an explicit onError (S61).
+      const dumped = errorSpy.mock.calls.some((call) => call[0] instanceof Error);
+      expect(dumped).toBe(false);
+    } finally {
+      errorSpy.mockRestore();
+    }
   });
 
   it('executes a tool loop and reports tool-call events', async () => {

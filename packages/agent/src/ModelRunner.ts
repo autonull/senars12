@@ -173,6 +173,11 @@ export class ModelRunner {
         messages: this.toMessages(composed),
         instructions: composed.system || undefined,
         tools: hasTools ? composed.tools : undefined,
+        // Explicit onError: AI-SDK v7 streamText otherwise defaults to
+        // console.error(error) — a bare inspect dump on stderr for every
+        // stream failure (S61 emitter). The catch below already surfaces
+        // errMsg(e) as the outcome text, so the dump adds nothing.
+        onError: () => undefined,
         stopWhen: hasTools ? stepCountIs(this.maxLoops) : stepCountIs(1),
         maxOutputTokens: this.maxOutputTokens,
         abortSignal: signal,

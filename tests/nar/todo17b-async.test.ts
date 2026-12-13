@@ -1,11 +1,12 @@
 import type { ExtendedAgent } from '@senars/agent/index';
 import { createAgent } from '@senars/agent/index';
 import { LMService, LMUnavailableError } from '@senars/lm/lm-service';
+import { createMockModel } from '@senars/lm/providers/mock-model';
 import { fakeRegistry } from './helpers/fake-registry';
 import type { ConsolidatorDeps } from '@senars/memory/retrieval-verified';
 import { consolidateEpisodes } from '@senars/memory/retrieval-verified';
 import type { Episode } from '@senars/types/episodic-memory';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 /**
  * Bench 37 — Async Honesty (TODO17b Phase A)
@@ -51,6 +52,28 @@ describe('Bench 37 — Async Honesty', () => {
     await expect(async () => {
       for await (const _chunk of service.stream('hi')) void _chunk;
     }).rejects.toThrow(LMUnavailableError);
+  });
+
+  it('D5 — failing stream rejects once, with no AI-SDK default onError dump (S61 dump emitter)', async () => {
+    const failing = createMockModel({
+      generateTextFn: () => {
+        throw new Error('stream boom');
+      },
+    });
+    const service = new LMService({ languageModel: () => failing } as never);
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      await expect(async () => {
+        for await (const _chunk of service.stream('hi')) void _chunk;
+      }).rejects.toThrow();
+      // AI-SDK v7 streamText defaults onError to console.error(error) — a
+      // bare inspect dump on stderr (S59 dead-server transcripts). stream()
+      // already settles + rethrows, so it must pass an explicit onError.
+      const dumped = errorSpy.mock.calls.some((call) => call[0] instanceof Error);
+      expect(dumped).toBe(false);
+    } finally {
+      errorSpy.mockRestore();
+    }
   });
 
   it('D5 — stream records spend for the served provider', async () => {

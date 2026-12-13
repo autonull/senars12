@@ -313,7 +313,16 @@ export class LMService implements ILMService {
     // yielded (post-yield retries would duplicate output).
     for (let attempt = 0; attempt < 2 && !yielded; attempt++) {
       try {
-        const result = streamText({ model, prompt, abortSignal: opts?.signal });
+        // Explicit onError: AI-SDK v7 streamText otherwise defaults to
+        // console.error(error) — a bare inspect dump on stderr for every
+        // stream failure (S61 emitter; S59 dead-server transcripts). This
+        // path already settles + rethrows below, so the dump adds nothing.
+        const result = streamText({
+          model,
+          prompt,
+          abortSignal: opts?.signal,
+          onError: () => undefined,
+        });
         for await (const chunk of result.textStream) {
           yielded = true;
           out += chunk.length;
