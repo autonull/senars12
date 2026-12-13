@@ -351,6 +351,41 @@ describe('battery classifier (hermetic)', () => {
     }
   }, 90_000);
 
+  it('spawned serve driver bounds the health fetch by the declared timeout (hung-endpoint regression, S64)', async () => {
+    // driveServe fetched /health with no signal, so an accepting but
+    // never-responding server hung the drive past its declared budget
+    // (S64 audit; the live serve legs only cover fast responders). The
+    // fake announces a port promptly, then answers 20s late — past the
+    // declared 4s budget, the fetch must abort inside it.
+    const dir = await mkdtemp(join(tmpdir(), 'senars-hung-serve-'));
+    const fake = join(dir, 'fake-serve.mjs');
+    try {
+      await writeFile(
+        fake,
+        [
+          `import { createServer } from 'node:http';`,
+          `const server = createServer((req, res) => {`,
+          `  setTimeout(() => { res.writeHead(200); res.end('ok'); }, 20_000);`,
+          `});`,
+          `server.listen(0, '127.0.0.1', () => {`,
+          `  console.log('listening on 127.0.0.1:' + server.address().port);`,
+          `});`,
+        ].join('\n')
+      );
+      const declared = (await getSpawnedProgram('serve-http-health'))!;
+      const program = { ...declared, observe: { ...declared.observe, timeoutMs: 4_000 } };
+      const started = Date.now();
+      const run = await runSpawnedProgram(program, { senarsBin: fake });
+      const elapsed = Date.now() - started;
+      expect(run.result.output).toContain('listening on 127.0.0.1:');
+      expect(run.result.httpStatus, 'late health response must not land inside a 4s budget').toBeUndefined();
+      expect(elapsed, `hung-health wall ${elapsed}ms must stay near the 4s declared timeout`).toBeLessThan(15_000);
+      expect(run.passed).toBe(false);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  }, 90_000);
+
   it('gate corpus rows: delivered-with-score, rejected-but-correct, and wrong labels parse from transcripts', () => {
     const base = {
       className: 'everyday-question' as const,

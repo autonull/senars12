@@ -57,7 +57,9 @@ const fetchRows = async (dataset: string, config: string, split: string, count: 
     const url =
       `https://datasets-server.huggingface.co/rows?dataset=${dataset}` +
       `&config=${config}&split=${split}&offset=${rows.length}&length=${length}`;
-    const res = await fetch(url);
+    // Bounded like every other shipped fetch: a hung datasets-server must
+    // fail the evidence run, not hang it (S66 audit).
+    const res = await fetch(url, { signal: AbortSignal.timeout(30_000) });
     if (!res.ok) throw new Error(`datasets-server ${res.status} for ${dataset}`);
     const body = (await res.json()) as { rows: Array<{ row: Record<string, unknown> }> };
     if (!body.rows.length) break;
