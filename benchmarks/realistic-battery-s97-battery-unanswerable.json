@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-13T19:34:12.294Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-unanswerable",
+      "className": "unanswerable",
+      "question": "What is the current stock price of Zorblax Industries?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 23011,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "ny is private, or the name might be slightly different. Do you have a stock ticker or more specific details? I am unable to find the current stock price for Zorblax Industries. It is possible that the company is not publicly traded or the name might be misspelled. Could you double-check the name or provide more context? {\"kind\":0,\"value\":\"What\"}] No grounded derivations available.2026-12-13T19:34:03.540Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0} senars> Goodbye! 2026-12-13T19:34:11.783Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-13T19:3"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "unanswerable": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

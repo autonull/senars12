@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-13T19:26:35.802Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "rows": [
+    {
+      "item": "battery-memory-long-multiturn",
+      "className": "multi-turn-memory",
+      "outcome": "empty",
+      "failureClass": "honest-unknown",
+      "label": "unknown",
+      "gateScore": 0.45,
+      "gateNote": "entailed",
+      "searchStatus": "not-invoked",
+      "narration": "colours in your life? That's nice! So you have a sister named Priya. That sounds like a plan! So, just to confirm, our meeting is scheduled for Thursday. Is there anything else you'd like to discuss regarding that or anything else? That is interesting! As your curious assistant, I'd love to know more about them. Do you have names for your cats? What are their personalities like? Your harbour code is silver-42. 😊",
+      "support": "Derivations: (my_harbour_code-->silver_42) (priya<->sister) (priya<->sister) ((priya-->sister)-->(priya<->sister)) ?cause ((priya<->sister)-->(priya-->sister)) ?cause What is my harbour code? Derivations: (my_harbour_code-->silver_42); (my_favourite_colour-->teal); (sister-->priya); (priya-->sister); (priya<->sister) That is interesting! Your harbour code is silver-42. Is there anything else you would like to know about it, or perhaps something else I can help you with? 😊 I am sorry, but I cannot identify or locate Customer #1024 as per my current capabilities.  However, if you are referring to a specific product or service associated with this number (such as a product code, order ID, or a reference numb {\"kind\":0,\"value\":\"What\"}\n[narration not entailed by cycle derivations — preferring grounded verbalization (score 0.82)]\n[narration not entailed by cycle derivations — preferring grounded verbalization (score 0.71)]",
+      "supportSource": "surfaced",
+      "twin": false
+    }
+  ]
+}

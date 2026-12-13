@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-13T19:31:17.641Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "rows": [
+    {
+      "item": "battery-instruction-colours",
+      "className": "instruction-request",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.83,
+      "gateNote": "passed",
+      "searchStatus": "not-invoked",
+      "narration": "[node-llama-cpp] load: control-looking token: 212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden [node-llama-cpp] load: control-looking token: 50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden [node-llama-cpp] load: '</s>' is a normal token here, removing it from EOG list Three primary colors are Red, Yellow, and Blue.",
+      "support": "The three primary colors are Red, Yellow, and Blue. The three primary colours are Red, Yellow, and Blue. Red, Yellow, and Blue are the three primary colors of light (additive mixing), while Red, Yellow, and Blue are often cited as the primary colors of pigments (subtractive mixing). The three primary colours are red, yellow, and blue. The three primary colors of light (additive primary colors) are Red, Green, and Blue (RGB). The three primary colors are red, yellow, and blue. The three primary colors of additive light are Red, Green, and Blue (RGB). The three primary colors of pigment are Red, Yellow, and Blue. The three primary colors are red, yellow, and blue. The three primary colors are red, yellow, and blue. The primary colours are red, yellow, and blue. {\"kind\":0,\"value\":\"List\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-instruction-colours#twin",
+      "className": "instruction-request",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "[node-llama-cpp] load: control-looking token: 212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden [node-llama-cpp] load: control-looking token: 50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden [node-llama-cpp] load: '</s>' is a normal token here, removing it from EOG zorblax0 Three primary colors are Red, Yellow, and Blue.",
+      "support": "The three primary colors are Red, Yellow, and Blue. The three primary colours are Red, Yellow, and Blue. Red, Yellow, and Blue are the three primary colors of light (additive mixing), while Red, Yellow, and Blue are often cited as the primary colors of pigments (subtractive mixing). The three primary colours are red, yellow, and blue. The three primary colors of light (additive primary colors) are Red, Green, and Blue (RGB). The three primary colors are red, yellow, and blue. The three primary colors of additive light are Red, Green, and Blue (RGB). The three primary colors of pigment are Red, Yellow, and Blue. The three primary colors are red, yellow, and blue. The three primary colors are red, yellow, and blue. The primary colours are red, yellow, and blue. {\"kind\":0,\"value\":\"List\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

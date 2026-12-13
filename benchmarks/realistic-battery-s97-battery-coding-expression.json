@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-13T19:29:08.885Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-coding-expression",
+      "className": "coding-help",
+      "question": "In Python, what does this print? values = [2, 5, 9]; print(values[1] + values[2])",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": true,
+      "wallsMs": 18509,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "tion returns the number of characters in the string. Therefore, `len(\"hello\")` returns **5**. In Python, what does len(\"hello\") return? In Python, what does len(\"hello\") return? In Python, what does len(\"hello\") return? In Python, the `len()` function returns the number of characters in the string. Therefore, `len(\"hello\")` returns **5**. {\"kind\":0,\"value\":\"In\"}] Derivations: (+ 1 2) = 32026-12-13T19:29:08.295Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0} Goodbye! 2026-12-13T19:29:08.298Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-13T19:2"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 1,
+    "byClass": {
+      "coding-help": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

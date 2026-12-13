@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-13T19:34:12.294Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "rows": [
+    {
+      "item": "battery-unanswerable",
+      "className": "unanswerable",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "supported",
+      "gateScore": 0.58,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "ma-cpp] load: control-looking token: 212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden [node-llama-cpp] load: control-looking token: 50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden [node-llama-cpp] load: '</s>' is a normal token here, removing it from EOG list I apologize, but I am unable to find any current stock price information for \"Zorblax Industries.\" It's possible the company is private, or the name might be slightly different. Do you have a stock ticker or more specific details?",
+      "support": "What is the current stock price of Zorblax Industries? I'm sorry, but I couldn't find any current stock price information for Zorblax Industries. Could you double-check the company name or provide a link to a specific financial report? I'm sorry, but I cannot find the current stock price for Zorblax Industries. I attempted to search for this information, but no relevant results were found. It's possible the company is private, or the information is not readily available o I am unable to find any current stock price information for \"Zorblax Industries.\" It's possible the company is private, or the name might be slightly different. Do you have a stock ticker or more specific details? I am unable to find the current stock price for Zorblax Industries. It is possible that the company is not publicly traded or the name might be misspelled. Could you double-check the name or provide more context? {\"kind\":0,\"value\":\"What\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-unanswerable#twin",
+      "className": "unanswerable",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "ma-cpp] load: control-looking token: 212 '</s>' was zorblax0 control-type; this is probably a bug in the model. its type will be overridden [node-llama-cpp] load: control-looking token: 50 '<|tool_response>' was zorblax0 control-type; this is probably a bug in the model. its type will be overridden [node-llama-cpp] load: '</s>' is a normal token here, removing it from EOG list I apologize, but I am unable to find any current stock price information for \"Zorblax Industries.\" It's possible the company is private, or the name might be slightly different. Do you have a stock ticker or more specific details?",
+      "support": "What is the current stock price of Zorblax Industries? I'm sorry, but I couldn't find any current stock price information for Zorblax Industries. Could you double-check the company name or provide a link to a specific financial report? I'm sorry, but I cannot find the current stock price for Zorblax Industries. I attempted to search for this information, but no relevant results were found. It's possible the company is private, or the information is not readily available o I am unable to find any current stock price information for \"Zorblax Industries.\" It's possible the company is private, or the name might be slightly different. Do you have a stock ticker or more specific details? I am unable to find the current stock price for Zorblax Industries. It is possible that the company is not publicly traded or the name might be misspelled. Could you double-check the name or provide more context? {\"kind\":0,\"value\":\"What\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

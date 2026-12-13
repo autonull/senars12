@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-13T19:29:26.757Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-everyday-fact",
+      "className": "everyday-question",
+      "question": "What is the capital of France?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 15509,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "nce is Paris. The capital of France is Paris. The capital of France is Paris. The capital of France is Paris. The capital of France is Paris. That's a classic question! The capital of France is Paris. It's such a beautiful city filled with history and culture. Is there anything else you're curious about regarding France or perhaps another country? 😊 {\"kind\":0,\"value\":\"What\"}] 2026-12-13T19:29:26.276Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.38868} Goodbye! 2026-12-13T19:29:26.280Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-13T19:2"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "everyday-question": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

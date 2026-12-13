@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-13T19:29:45.665Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "rows": [
+    {
+      "item": "battery-arithmetic-word-form",
+      "className": "everyday-question",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.76,
+      "gateNote": "passed",
+      "searchStatus": "not-invoked",
+      "narration": "[node-llama-cpp] load: control-looking token: 212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden [node-llama-cpp] load: control-looking token: 50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden [node-llama-cpp] load: '</s>' is a normal token here, removing it from EOG list",
+      "support": "Derivations: (+ 17 25) = 42 Seventeen plus twenty-five is 42. Seventeen plus twenty-five is 42. Seventeen plus twenty-five is 42. Seventeen plus twenty-five is 42. Seventeen plus twenty-five is 42. Seventeen plus twenty-five equals 42. Seventeen plus twenty-five is 42. Seventeen plus twenty-five equals 42. seventeen plus twenty-five is 42 Hello! As senars, I'd be happy to help you with that calculation! Seventeen plus twenty-five equals **42**. Isn't math fun? 😊 {\"kind\":0,\"value\":\"What\"}\nSeventeen plus twenty-five equals **42**. Isn't math fun? 😊",
+      "supportSource": "surfaced",
+      "twin": false
+    }
+  ]
+}

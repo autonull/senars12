@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-13T19:30:07.254Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-arithmetic-percent",
+      "className": "everyday-question",
+      "question": "What is 20% of 85?",
+      "outcome": "empty",
+      "failureClass": "honest-unknown",
+      "grounded": false,
+      "wallsMs": 17009,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "\"What is 2+2?\" is 4. I can't answer \"What is 2+2?\" directly as it's a mathematical question, not one I need to derive or reason through based on the provided context. However, I am an AI assistant with cognitive capabilities and symbolic reasoning engines. I am senars, and based on my knowledge of mathematics, the answer to \"What is 2+2?\" is **4**. Hello! I am senars, a curi] 2026-12-13T19:30:06.848Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.42759} Goodbye! 2026-12-13T19:30:06.850Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-13T19:30"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "everyday-question": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

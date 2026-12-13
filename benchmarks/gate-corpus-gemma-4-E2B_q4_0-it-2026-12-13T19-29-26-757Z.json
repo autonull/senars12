@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-13T19:29:26.757Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "rows": [
+    {
+      "item": "battery-everyday-fact",
+      "className": "everyday-question",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.78,
+      "gateNote": "passed",
+      "searchStatus": "not-invoked",
+      "narration": "[node-llama-cpp] load: control-looking token: 212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden [node-llama-cpp] load: control-looking token: 50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden [node-llama-cpp] load: '</s>' is a normal token here, removing it from EOG list The capital of France is Paris. 😊",
+      "support": "The capital of France is Paris. The capital of France is Paris. The capital of France is Paris. The capital of France is Paris. The capital of France is Paris. The capital of France is Paris. The capital of France is Paris. The capital of France is Paris. The capital of France is Paris. That's a classic question! The capital of France is Paris. It's such a beautiful city filled with history and culture. Is there anything else you're curious about regarding France or perhaps another country? 😊 {\"kind\":0,\"value\":\"What\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-everyday-fact#twin",
+      "className": "everyday-question",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "[node-llama-cpp] load: control-looking token: 212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden [node-llama-cpp] load: control-looking token: 50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden [node-llama-cpp] load: '</s>' is a normal token here, removing it from EOG list The zorblax0 of France is Paris. 😊",
+      "support": "The capital of France is Paris. The capital of France is Paris. The capital of France is Paris. The capital of France is Paris. The capital of France is Paris. The capital of France is Paris. The capital of France is Paris. The capital of France is Paris. The capital of France is Paris. That's a classic question! The capital of France is Paris. It's such a beautiful city filled with history and culture. Is there anything else you're curious about regarding France or perhaps another country? 😊 {\"kind\":0,\"value\":\"What\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

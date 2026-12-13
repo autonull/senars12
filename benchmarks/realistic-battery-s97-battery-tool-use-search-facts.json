@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-13T19:24:10.862Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-tool-use-search-facts",
+      "className": "tool-use",
+      "question": "Now search again and tell me what currency Norway uses.",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": true,
+      "wallsMs": 95999,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "port: Use web search to find the capital of Norway. Now search again and tell me what currency Norway uses. The user is asking for a logical deduction based on the provided knowledge/derivations. The relevant premises are: 1. `(wug-->zib)`: If wug, then zib. 2. `(wug-->mip)`: If wug, then mip. The query is: \"What follows from zib being a wug?\" ( {\"kind\":0,\"value\":\"Now\"}] 2026-12-13T19:24:10.181Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0.7394400000000001} Goodbye! 2026-12-13T19:24:10.185Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-13T19:2"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 1,
+    "byClass": {
+      "tool-use": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

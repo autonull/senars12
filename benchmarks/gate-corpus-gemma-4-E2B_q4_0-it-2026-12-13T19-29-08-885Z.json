@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-13T19:29:08.885Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "rows": [
+    {
+      "item": "battery-coding-expression",
+      "className": "coding-help",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "label": "unknown",
+      "gateScore": 0.58,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "[node-llama-cpp] load: control-looking token: 212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden [node-llama-cpp] load: control-looking token: 50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden [node-llama-cpp] load: '</s>' is a normal token here, removing it from EOG list That would print **14**. Here's how it works: 1. The list `values` is defined as `[2, 5, 9]`. 2. `values[1]` accesses the element at index 1, which is **5**. 3. `values[2]` accesses the element at index 2, which is **9**.",
+      "support": "Derivations: (+ 1 2) = 3 In Python, what does this print? values = [2, 5, 9]; print(values[1] + values[2]) In Python, what does len(\"hello\") return? In Python, the `len()` function returns the number of characters in the string. Therefore, `len(\"hello\")` returns **5**. In Python, what does len(\"hello\") return? In Python, what does len(\"hello\") return? In Python, what does len(\"hello\") return? In Python, the `len()` function returns the number of characters in the string. Therefore, `len(\"hello\")` returns **5**. {\"kind\":0,\"value\":\"In\"}\n4.  The code then calculates $5 + 9$, which equals **14**, and prints that result to the console.",
+      "supportSource": "surfaced",
+      "twin": false
+    }
+  ]
+}

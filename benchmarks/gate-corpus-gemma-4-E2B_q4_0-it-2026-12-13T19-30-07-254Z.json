@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-13T19:30:07.254Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "rows": [
+    {
+      "item": "battery-arithmetic-percent",
+      "className": "everyday-question",
+      "outcome": "empty",
+      "failureClass": "honest-unknown",
+      "label": "unknown",
+      "gateScore": 0.86,
+      "gateNote": "passed",
+      "searchStatus": "not-invoked",
+      "narration": "[node-llama-cpp] load: control-looking token: 212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden [node-llama-cpp] load: control-looking token: 50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden [node-llama-cpp] load: '</s>' is a normal token here, removing it from EOG list $20\\%$ of $85$ is **17**.",
+      "support": "Derivations: (/ (* 20 85) 100) = 17 What follows from robin being a bird? I don't have access to external knowledge or specific biological facts beyond my training data. However, I can help you with this question based on general knowledge and logical deduction. Here's what follows from the fact that a robin i I am senars, and I can help you with math! So, what is $2+2$? The answer to the question \"What is 2+2?\" is **4**. The answer to \"What is 2+2?\" is 4. I am senars, a curious assistant. I can help you with math problems. So, the answer to \"What is 2+2?\" is **4**. The answer to \"What is 2+2?\" is 4. The answer to \"What is 2+2?\" is 4. I can't answer \"What is 2+2?\" directly as it's a mathematical question, not one I need to derive or reason through based on the provided context. However, I am an AI assistant with cognitive capabilities and symbolic reasoning engines.  I am senars, and based on my knowledge of mathematics, the answer to \"What is 2+2?\" is **4**. Hello! I am senars, a curi",
+      "supportSource": "surfaced",
+      "twin": false
+    }
+  ]
+}

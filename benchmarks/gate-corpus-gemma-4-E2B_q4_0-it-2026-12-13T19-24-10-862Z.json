@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-13T19:24:10.862Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "rows": [
+    {
+      "item": "battery-tool-use-search-facts",
+      "className": "tool-use",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "label": "unknown",
+      "gateScore": 0.74,
+      "gateNote": "passed",
+      "searchStatus": "not-invoked",
+      "narration": "[node-llama-cpp] load: control-looking token: 212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden [node-llama-cpp] load: control-looking token: 50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden [node-llama-cpp] load: '</s>' is a normal token here, removing it from EOG list The capital of Norway is Oslo. Norway uses the Norwegian Krone (NOK) as its official currency.",
+      "support": "Use web search to find the capital of Norway. Now search again and tell me what currency Norway uses. The user is asking for a logical deduction based on the provided knowledge/derivations. The relevant premises are: 1. `(wug-->zib)`: If wug, then zib. 2. `(wug-->mip)`: If wug, then mip. The query is: \"What follows from zib being a wug?\" ( {\"kind\":0,\"value\":\"Now\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    }
+  ]
+}

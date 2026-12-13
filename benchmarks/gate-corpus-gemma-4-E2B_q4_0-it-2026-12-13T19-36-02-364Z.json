@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-13T19:36:02.364Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "rows": [
+    {
+      "item": "battery-planning-fit",
+      "className": "planning",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "label": "unknown",
+      "gateScore": 0.89,
+      "gateNote": "passed",
+      "searchStatus": "not-invoked",
+      "narration": "can calculate: * **Driving Time:** 3 hours * **Stop Time:** 1 hour * **Total Trip Duration:** $3 + 1 = 4$ hours. * **Time Available Before Sunset:** 5 hours. Since the total trip time (4 hours) is less than the time you have before sunset (5 hours), you will have plenty of time to complete your journey with that planned stop! Yes, I can make the trip with the stop before sunset! Here is the breakdown: * Driving time: 3 hours * Stop time: 1 hour * Total trip duration: 4 hours * Time available before sunset: 5 hours Since 4 hours is less than 5 hours, you will have plenty of time to complete it.",
+      "support": "A trip takes 3 hours of driving. You have 5 hours before sunset, and you want a 1-hour stop halfway. Can you make the trip with the stop before sunset? The trip will take 4 hours in total (3 hours of driving plus a 1-hour stop), which is less than your 5 hours before sunset, so you will have plenty of time to complete it. {\"kind\":0,\"value\":\"Can\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    }
+  ]
+}

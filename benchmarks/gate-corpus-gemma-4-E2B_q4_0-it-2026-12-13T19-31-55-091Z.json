@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-13T19:31:55.091Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "rows": [
+    {
+      "item": "battery-memory-premise",
+      "className": "multi-turn-memory",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.36,
+      "gateNote": "entailed",
+      "searchStatus": "not-invoked",
+      "narration": "not control-type; this is probably a bug in the model. its type will be overridden [node-llama-cpp] load: control-looking token: 50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden [node-llama-cpp] load: '</s>' is a normal token here, removing it from EOG list That's wonderful! Teal is a beautiful and vibrant color. As your curious assistant, I find it fascinating how colors evoke different feelings and associations. Is there anything else you'd like to explore about teal, or perhaps another topic entirely? Your favourite colour is teal.",
+      "support": "Derivations: (my_favourite_colour-->teal) My favourite colour is teal. What is my favourite colour? My favourite colour is teal Derivations: (my_favourite_colour-->teal) Derivations: (some_other_color-->teal); (some_other_color-->my_favourite_colour) {\"kind\":0,\"value\":\"What\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-memory-premise#twin",
+      "className": "multi-turn-memory",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "not control-type; this is probably a bug in the model. its type will be overridden [node-llama-cpp] load: control-looking token: 50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden [node-llama-cpp] load: '</s>' is a normal token here, removing it from EOG list That's wonderful! zorblax0 is a beautiful and vibrant color. As your curious assistant, I find it fascinating how colors evoke different feelings and associations. Is there anything else you'd like to explore about zorblax0, or perhaps another topic entirely? Your favourite colour is zorblax0.",
+      "support": "Derivations: (my_favourite_colour-->teal) My favourite colour is teal. What is my favourite colour? My favourite colour is teal Derivations: (my_favourite_colour-->teal) Derivations: (some_other_color-->teal); (some_other_color-->my_favourite_colour) {\"kind\":0,\"value\":\"What\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

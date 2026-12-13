@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-13T19:36:02.364Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-planning-fit",
+      "className": "planning",
+      "question": "Can you make the trip with the stop before sunset?",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 45526,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "score 0.89 — delivered] [support: A trip takes 3 hours of driving. You have 5 hours before sunset, and you want a 1-hour stop halfway. Can you make the trip with the stop before sunset? The trip will take 4 hours in total (3 hours of driving plus a 1-hour stop), which is less than your 5 hours before sunset, so you will have plenty of time to complete it. {\"kind\":0,\"value\":\"Can\"}] 2026-12-13T19:36:01.912Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.26595} Goodbye! 2026-12-13T19:36:01.915Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-13T19:3"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "planning": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-13T19:36:21.736Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-translate-french",
+      "className": "translation",
+      "question": "Translate 'good morning' into French.",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 17010,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "ng \"robin\" to \"bird.\" From a cognitive perspective, this could mean several things depending on the system we are using: 1. **Classification:** A robin *is* Oh, that's a very direct mapping! It suggests a clear relationship where **Robin is a type of bird**, or perhaps it describes an action where a robin transforms into a bird (though the former] No grounded derivations available.2026-12-13T19:36:21.189Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0} Goodbye! 2026-12-13T19:36:21.193Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-13T19:36:"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "translation": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-13T19:31:17.641Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-instruction-colours",
+      "className": "instruction-request",
+      "question": "List three primary colours.",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 19697,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "nd Blue (RGB). The three primary colors are red, yellow, and blue. The three primary colors of additive light are Red, Green, and Blue (RGB). The three primary colors of pigment are Red, Yellow, and Blue. The three primary colors are red, yellow, and blue. The three primary colors are red, yellow, and blue. The primary colours are red, yellow, and blue. {\"kind\":0,\"value\":\"List\"}] 2026-12-13T19:31:17.397Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.249588} Goodbye! 2026-12-13T19:31:17.400Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-13T19:3"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "instruction-request": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

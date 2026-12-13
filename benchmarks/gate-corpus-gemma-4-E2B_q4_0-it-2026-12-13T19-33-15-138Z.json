@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-13T19:33:15.138Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "rows": [
+    {
+      "item": "battery-premise-deduction",
+      "className": "premise-use",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "label": "unknown",
+      "gateScore": 0.38,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "Based on the information I have access to, there is a relationship indicated between \"mip\" and \"zib,\" specifically that they are equivalent (`(mip<->zib)`), with associated values of f=0.61 and c=0.62. However, you asked what follows from **zib being a wug**. I do not have any specific knowledge or derivation linking the concept of \"wug\" to \"zib.\" Therefore, based *only* on the provided data, I cannot determine what logically follows from that premise.",
+      "support": "Derivations: (mip<->zib) What follows from robin being a bird? What follows from robin being a bird? What follows from robin being a bird? What follows from robin being a bird? What follows from robin being a bird? What follows from robin being a bird? What follows from robin being a bird? What follows from robin being a bird? What follows from robin being a bird? What follows from robin being a bird? {\"kind\":0,\"value\":\"What\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    }
+  ]
+}

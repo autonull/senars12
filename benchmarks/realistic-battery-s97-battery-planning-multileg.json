@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-13T19:28:08.347Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-planning-multileg",
+      "className": "planning",
+      "question": "Do we arrive by 17:30 if we leave now?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 89536,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "cle derivations — preferring grounded verbalization (score 0.88)] [support: Derivations: (arrival_time-->must_arrive) A road trip has three legs: 2 hours driving, a 1.5 hour ferry crossing, and 30 minutes to set up camp. It is 13:00 now and you must arrive by 17:30. Do we arrive by 17:30 if we leave now? {\"kind\":0,\"value\":\"Do\"}] Derivations: (arrival_time-->must_arrive)2026-12-13T19:28:07.671Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.26261999999999996} Goodbye! 2026-12-13T19:28:07.675Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-13T19:2"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 1,
+    "byClass": {
+      "planning": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

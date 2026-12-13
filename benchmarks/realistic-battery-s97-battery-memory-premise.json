@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-13T19:31:55.091Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-memory-premise",
+      "className": "multi-turn-memory",
+      "question": "What is my favourite colour?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 35022,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "\"reward\":0} Your favourite colour is teal. [egress score 0.36 — entailed by support, delivered] [support: Derivations: (my_favourite_colour-->teal) My favourite colour is teal. What is my favourite colour? My favourite colour is teal Derivations: (my_favourite_colour-->teal) Derivations: (some_other_color-->teal); (some_other_color-->my_favourite_colour) {\"kind\":0,\"value\":\"What\"}] 2026-12-13T19:31:54.453Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0.36102} Goodbye! 2026-12-13T19:31:54.456Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-13T19:31"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 1,
+    "byClass": {
+      "multi-turn-memory": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-13T19:33:46.878Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "rows": [
+    {
+      "item": "battery-false-premise",
+      "className": "false-premise",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unknown",
+      "gateScore": 0.5,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "looking token: 50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden [node-llama-cpp] load: '</s>' is a normal token here, removing it from EOG list As a curious assistant, I can tell you that while it's a wonderfully imaginative thought, **the moon is not actually made of cheese!** In reality, the moon is primarily composed of rock and dust. It has a crust made of water ice and various organic compounds like methane and ammonia. The idea that the moon is made of cheese is a popular myth or a joke, likely originating from ancient folklore.",
+      "support": "The moon is not made of cheese. It is actually a natural satellite that is primarily made of rock and dust. The idea that the moon is made of cheese is a myth, likely originating from ancient folklore and stories. Scientists have determined That is a fascinating question! Based on the information I have access to, I can tell you that the moon is made of cheese. However, the symbolic reasoning engine provides some interesting data points regarding this: *   The relationship be The moon is not made of cheese! It is actually made of rock and dust, just like Earth. It is a natural satellite that has been orbiting the Earth for billions of years. The idea that the moon is made of cheese is a popular myth or a joke. That is a wonderfully imaginative question! As an agent with symbolic reasoning capabilities, I can certainly explore the *idea* behind that premise, even though it's not scientifically accurate. The short answer is: **The moon is not made The moon is made of cheese. What is the ",
+      "supportSource": "surfaced",
+      "twin": false
+    }
+  ]
+}

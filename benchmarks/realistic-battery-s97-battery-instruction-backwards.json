@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-13T19:30:55.602Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-instruction-backwards",
+      "className": "instruction-request",
+      "question": "Write the word \"banana\" backwards.",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 46024,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "kwards is \"ananab\". The word \"banana\" written backwards is \"ananab\". The word \"banana\" backwards is \"ananab\". The word \"banana\" written backwards is \"ananab\". The word \"banana\" written backwards is \"ananab\". The word \"banana\" written backwards is \"ananab\". The word \"banana\" written backwards is \"ananab\". The word \"banana\" written backwards is \"ananab\". {\"kind\":0,\"value\":\"Write\"}] 2026-12-13T19:30:55.278Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.236502} Goodbye! 2026-12-13T19:30:55.282Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-13T19:3"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "instruction-request": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

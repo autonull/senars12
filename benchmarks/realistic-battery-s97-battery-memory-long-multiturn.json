@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-13T19:26:35.802Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-memory-long-multiturn",
+      "className": "multi-turn-memory",
+      "question": "What is my harbour code?",
+      "outcome": "empty",
+      "failureClass": "honest-unknown",
+      "grounded": false,
+      "wallsMs": 141806,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "2. Is there anything else you would like to know about it, or perhaps something else I can help you with? 😊 I am sorry, but I cannot identify or locate Customer #1024 as per my current capabilities. However, if you are referring to a specific product or service associated with this number (such as a product code, order ID, or a reference numb {\"kind\":0,\"value\":\"What\"}] 2026-12-13T19:26:35.031Z INFO [conversation-tick] ConversationGame tick {\"action\":\"defer\",\"reward\":0.04458600000000001} Goodbye! 2026-12-13T19:26:35.040Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-13T19:26"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "multi-turn-memory": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}
