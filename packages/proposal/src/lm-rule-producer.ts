@@ -58,8 +58,11 @@ import type { RuleDeclaration } from '@senars/schemas/rule-table';
 import type { LMBackend, StreamReasoner, StreamReasonerStats } from '@senars/stream/reasoner';
 import type { Task } from '@senars/types';
 import { SerialQueue } from '@senars/util/async';
+import { createLogger } from '@senars/util/logger';
 import { ProposalLifecycle } from './lifecycle';
 import { resolvePolicyProgram } from './policy-dsl';
+
+const logger = createLogger({ scope: 'LMProposalProducer' });
 
 /** Applies one staged unit of work. Structurally `RuleProcessor`. */
 export interface ModelRuleWorkApplicator {
@@ -363,13 +366,26 @@ export class LMProposalProducer implements ModelRuleWorkSink {
     const effects = egress.map((kind, i) => ({ id: `${correlationId}:${i}`, kind }));
     for (const effect of effects) this.effectContexts.set(effect.id, proposal);
     this.effects.enqueue(effects);
-    void this.flushes.run(async () => {
-      const outcomes = await this.effects.drain('producer');
-      for (const outcome of outcomes) {
-        const context = this.effectContexts.get(outcome.effectId);
-        if (context) this.onEffectOutcome?.(outcome, context);
-      }
-    });
+    // The drain floats on the serial queue (the lane tail would swallow a
+    // rejection silently): guard the standing-wiring observer per outcome so
+    // one throwing callback cannot suppress the rest, and catch the drain
+    // itself at this seam. `reclaimEffects` is caller-awaited and propagates.
+    void this.flushes
+      .run(async () => {
+        const outcomes = await this.effects.drain('producer');
+        for (const outcome of outcomes) {
+          const context = this.effectContexts.get(outcome.effectId);
+          if (!context) continue;
+          try {
+            this.onEffectOutcome?.(outcome, context);
+          } catch (error) {
+            logger.error('effect outcome reporting failed', error instanceof Error ? error : undefined);
+          }
+        }
+      })
+      .catch((error) =>
+        logger.error('effect drain failed', error instanceof Error ? error : undefined)
+      );
   }
 
   /** The effect executor's transition log + records (inspection/tests). */
