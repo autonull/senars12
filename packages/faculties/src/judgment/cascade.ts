@@ -29,6 +29,7 @@ import type { OracleOutput } from '@senars/oracles/oracle';
 import type { OraclePinStore } from '@senars/oracles/pins';
 import type { Term } from '@senars/terms/kernel-terms';
 import { TermOp, findSubterms } from '@senars/terms/kernel-terms/intern';
+import { withTimeout as utilWithTimeout } from '@senars/util/async';
 import { mapToRecord } from '@senars/util/collections';
 import { errMsg } from '@senars/util/error';
 import { createLogger } from '@senars/util/logger';
@@ -975,14 +976,17 @@ Provide scores 0-1 for each criterion.
     }
   }
 
-  /** Timeout wrapper. */
+  /**
+   * Timeout wrapper. The hand-rolled race this replaces kept no timer
+   * handle: on every fast stage the losing timer stayed armed — holding
+   * the event loop until it fired (the S31 hang-on-exit class) — and
+   * rejected into the void. The util helper disposes and unrefs the loser
+   * timer on every exit path (S76 audit).
+   */
   private async withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
-    return Promise.race([
-      promise,
-      new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new SenarsError(`Stage timeout after ${ms}ms`, 'TIMEOUT')), ms)
-      ),
-    ]);
+    return utilWithTimeout(promise, ms, () =>
+      new SenarsError(`Stage timeout after ${ms}ms`, 'TIMEOUT')
+    );
   }
 
   /** Get cascade statistics. */
