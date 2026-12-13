@@ -225,6 +225,18 @@ async function driveServe(
   let output = '';
   child.stdout?.on('data', (d: Buffer) => (output += d.toString()));
   child.stderr?.on('data', (d: Buffer) => (output += d.toString()));
+  // Track exit from spawn (as driveBot does): attaching the listener only
+  // at the end misses an early crash entirely — the port wait then burned
+  // the whole budget and the kill-timer masked the real exit code (S67).
+  let settledExit: number | null = null;
+  const exited = new Promise<number>((res) => {
+    const settle = (code: number) => {
+      settledExit ??= code;
+      res(settledExit);
+    };
+    child.on('exit', (c) => settle(c ?? 1));
+    child.on('error', () => settle(-1));
+  });
   let port = 0;
   while (Date.now() - started < timeoutMs && !port) {
     port = Number(output.match(/(?:localhost|127\.0\.0\.1|0\.0\.0\.0):(\d{2,5})\b/)?.[1] ?? 0);
@@ -234,6 +246,7 @@ async function driveServe(
     // startup logs mentioning "started" cannot cut the http port wait.
     if (!port && /(?:listening on \S+:0\b|started on stdio|started on \w+ at \S+:0\/)/.test(output))
       break;
+    if (settledExit !== null) break;
     if (!port) await sleep(200);
   }
   const walls: Record<string, number> = { serveBootMs: Date.now() - started };
@@ -249,7 +262,7 @@ async function driveServe(
   child.kill('SIGTERM');
   const killTimer = cancellableDelay(5000);
   const exitCode = await Promise.race([
-    new Promise<number>((res) => child.on('exit', (c) => res(c ?? 1))),
+    exited,
     killTimer.promise.then(() => {
       child.kill('SIGKILL');
       return -1;

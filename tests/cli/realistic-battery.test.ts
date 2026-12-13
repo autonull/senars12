@@ -386,6 +386,31 @@ describe('battery classifier (hermetic)', () => {
     }
   }, 90_000);
 
+  it('spawned serve driver fails fast when the server dies before announcing a port (S67 audit)', async () => {
+    // driveServe polled for the port until the full declared budget even
+    // when the child had already exited, and attached its 'exit' listener
+    // only after the wait — a crashed server burned timeoutMs + 5s and
+    // reported the kill-timer -1 instead of its real exit code.
+    const dir = await mkdtemp(join(tmpdir(), 'senars-dead-serve-'));
+    const fake = join(dir, 'fake-serve.mjs');
+    try {
+      await writeFile(fake, [`process.exit(3);`].join('\n'));
+      const declared = (await getSpawnedProgram('serve-http-health'))!;
+      const program = { ...declared, observe: { ...declared.observe, timeoutMs: 20_000 } };
+      const started = Date.now();
+      const run = await runSpawnedProgram(program, { senarsBin: fake });
+      const elapsed = Date.now() - started;
+      expect(run.result.exitCode, 'real exit code survives (not the kill-timer -1)').toBe(3);
+      expect(elapsed, `dead-serve wall ${elapsed}ms must fail fast, not burn the 20s budget + 5s`).toBeLessThan(
+        15_000
+      );
+      expect(run.result.httpStatus).toBeUndefined();
+      expect(run.passed).toBe(false);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  }, 90_000);
+
   it('gate corpus rows: delivered-with-score, rejected-but-correct, and wrong labels parse from transcripts', () => {
     const base = {
       className: 'everyday-question' as const,
