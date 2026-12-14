@@ -46,6 +46,19 @@ function genTwoTruths(): [TruthValue, TruthValue] {
   return [genTruth(), genTruth()];
 }
 
+/**
+ * Random truth below revision saturation: c < 0.99 bounds each evidence
+ * weight under 99, so any triple's total weight stays under the
+ * MAX_CONFIDENCE cap weight (999) at every sub-revision — the domain
+ * where revision is exact evidence addition (see revision_associativity).
+ */
+function genUnsaturatedTruth(): TruthValue {
+  return {
+    f: Math.random(),
+    c: Math.random() * 0.99,
+  };
+}
+
 /** Check if two truth values are equal within epsilon. */
 function truthEqual(t1: TruthValue | null, t2: TruthValue | null, eps = 1e-9): boolean {
   if (!t1 && !t2) return true;
@@ -113,16 +126,22 @@ export const NAL_LAWS: readonly (BinaryLawCase | UnaryLawCase)[] = [
     },
   },
 
-  // Revision associativity: rev(rev(A, B), C) = rev(A, rev(B, C))
+  // Revision associativity: rev(rev(A, B), C) = rev(A, rev(B, C)).
+  // Scoped below saturation (S111): revision is evidence-weight addition
+  // — associative exactly — but its MAX_CONFIDENCE saturation branch is
+  // lossy (capped confidence, confidence-weighted frequency), so once a
+  // sub-revision saturates the two associations diverge in frequency.
+  // Uniform random triples hit saturation ~5 times per 100k (all observed
+  // failures clamp-involved), flaking this law at ~0.5% per verifyLaws run.
   {
     name: 'revision_associativity',
     arity: 2,
     fn: (t1: TruthValue, t2: TruthValue) => Truth.revision(Truth.revision(t1, t2), genTruth()),
     gen: () => [genTruth(), genTruth()],
     check: (_r1: TruthValue | null, _r2: TruthValue | null) => {
-      const t1 = genTruth();
-      const t2 = genTruth();
-      const t3 = genTruth();
+      const t1 = genUnsaturatedTruth();
+      const t2 = genUnsaturatedTruth();
+      const t3 = genUnsaturatedTruth();
       const r1 = Truth.revision(Truth.revision(t1, t2), t3);
       const r2 = Truth.revision(t1, Truth.revision(t2, t3));
       return truthEqual(r1, r2);

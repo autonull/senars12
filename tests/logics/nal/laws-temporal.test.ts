@@ -27,6 +27,19 @@ describe('NAL laws', () => {
     expect(failing).toEqual([]);
   });
 
+  it('revision associativity holds just below saturation (deterministic vectors)', () => {
+    // Evidence weights 99+99+99 stay under the cap weight (999) at every
+    // sub-revision: the unsaturated domain the law claims (S111 — above
+    // saturation the lossy MAX_CONFIDENCE branch breaks associativity).
+    const a = { f: 0.9, c: 0.99 };
+    const b = { f: 0.2, c: 0.99 };
+    const c = { f: 0.6, c: 0.99 };
+    const left = Truth.revision(Truth.revision(a, b), c);
+    const right = Truth.revision(a, Truth.revision(b, c));
+    expect(Math.abs(left.f - right.f)).toBeLessThan(1e-9);
+    expect(Math.abs(left.c - right.c)).toBeLessThan(1e-9);
+  });
+
   it('reference vectors: all hold', () => {
     const { vectors, summary } = runVerification(Truth);
     const failing = vectors.filter((r) => !r.holds).map((r) => r.law).sort();
