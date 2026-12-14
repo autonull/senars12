@@ -308,9 +308,6 @@
       "@senars/focus/*": [
         "../packages/focus/src/*"
       ],
-      "@senars/formats/*": [
-        "../packages/formats/src/*"
-      ],
       "@senars/game/*": [
         "../packages/game/src/*"
       ],

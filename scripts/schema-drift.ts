@@ -10,7 +10,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from './lib/core/root.ts';
 
-const GENOME_SCRIPT = join(ROOT, 'packages/formats/src/genome/index.ts');
+const GENOME_SCRIPT = join(ROOT, 'packages/schemas/src/genome/index.ts');
 const GEN_DIR = join(ROOT, 'packages/generated/src');
 
 function runGenome(): void {
@@ -56,7 +56,7 @@ try {
     for (const file of changed) {
       console.error(`  ${file}`);
     }
-    console.error('\nRegenerate with: tsx packages/formats/src/genome/index.ts');
+    console.error('\nRegenerate with: tsx packages/schemas/src/genome/index.ts');
     console.error('Then commit the changes.');
     process.exit(1);
   }

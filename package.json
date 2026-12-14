@@ -277,7 +277,6 @@
     "@senars/faculties": "workspace:*",
     "@senars/feedback": "workspace:*",
     "@senars/focus": "workspace:*",
-    "@senars/formats": "workspace:*",
     "@senars/game": "workspace:*",
     "@senars/generated": "workspace:*",
     "@senars/governance": "workspace:*",

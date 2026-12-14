@@ -50,7 +50,6 @@ graph TD
   faculties_judgment["faculties/judgment"]
   feedback["feedback"]
   focus["focus"]
-  formats_genome["formats/genome"]
   game["game"]
   game_impls["game/impls"]
   generated["generated"]
@@ -136,6 +135,7 @@ graph TD
   rules_impls["rules/impls"]
   rules_nal["rules/nal"]
   schemas["schemas"]
+  schemas_genome["schemas/genome"]
   self["self"]
   state["state"]
   strategies["strategies"]
@@ -539,12 +539,6 @@ graph TD
   focus --> terms
   focus --> types
   focus --> util
-  formats_genome --> errors
-  formats_genome --> kernel
-  formats_genome --> logics_axiomatic
-  formats_genome --> schemas
-  formats_genome --> terms_kernel-terms
-  formats_genome --> util
   game --> agent
   game --> config
   game --> errors
@@ -996,6 +990,12 @@ graph TD
   rules_impls --> util
   rules_nal --> terms
   schemas --> generated
+  schemas_genome --> errors
+  schemas_genome --> kernel
+  schemas_genome --> logics_axiomatic
+  schemas_genome --> schemas
+  schemas_genome --> terms_kernel-terms
+  schemas_genome --> util
   self --> cognitive
   self --> cognitive_impls
   self --> imagination

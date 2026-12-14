@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-14T20:13:03.622Z",
+  "generatedAt": "2026-12-14T21:02:27.896Z",
   "capabilities": [
     {
       "id": "faculty.grounding",
@@ -3389,12 +3389,12 @@
       "active": true,
       "proof": [
         "gate:schema",
-        "spawned:tests/formats/genome.test.ts",
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/nar/e2e/13-delegation.test.ts",
-        "spawned:tests/nar/todo16-device-profile.test.ts"
+        "spawned:tests/nar/todo16-device-profile.test.ts",
+        "spawned:tests/schemas-genome.test.ts"
       ],
-      "hash": "1335cbd69c700c37"
+      "hash": "a6a2c65d222a1c91"
     },
     {
       "id": "schema.reasoning-budget",
@@ -3411,12 +3411,12 @@
       "active": true,
       "proof": [
         "gate:schema",
-        "spawned:tests/formats/genome.test.ts",
         "spawned:tests/nar/todo29a-a11.test.ts",
         "spawned:tests/nar/todo29a-a7.test.ts",
+        "spawned:tests/schemas-genome.test.ts",
         "spawned:tests/unit/core/budget-gate-accounting.test.ts"
       ],
-      "hash": "d608e160eda13e3e"
+      "hash": "6aca8d3ed722068c"
     },
     {
       "id": "schema.cognitive-events",
@@ -3433,12 +3433,12 @@
       "active": true,
       "proof": [
         "gate:schema",
-        "spawned:tests/formats/genome.test.ts",
         "spawned:tests/nar/taskmanager-types.test.ts",
         "spawned:tests/nar/unit/budget-trace-projection.test.ts",
+        "spawned:tests/schemas-genome.test.ts",
         "spawned:tests/unit/server/event-catalog.test.ts"
       ],
-      "hash": "9a8e1c17460a821d"
+      "hash": "66a5a2e5f5722f5f"
     },
     {
       "id": "schema.governance",
@@ -3456,11 +3456,11 @@
       "proof": [
         "gate:schema",
         "spawned:observe/tests/contracts/schema-contracts.test.ts",
-        "spawned:tests/formats/genome.test.ts",
         "spawned:tests/nar/core19-c5.test.ts",
-        "spawned:tests/observe/contracts/observe-schemas.test.ts"
+        "spawned:tests/observe/contracts/observe-schemas.test.ts",
+        "spawned:tests/schemas-genome.test.ts"
       ],
-      "hash": "02163ef09bdb5240"
+      "hash": "60e256ea5f84e9ad"
     },
     {
       "id": "schema.gate-io",
@@ -3477,10 +3477,10 @@
       "active": true,
       "proof": [
         "gate:schema",
-        "spawned:tests/formats/genome.test.ts",
-        "spawned:tests/gates/schema-drift.test.ts"
+        "spawned:tests/gates/schema-drift.test.ts",
+        "spawned:tests/schemas-genome.test.ts"
       ],
-      "hash": "fb001f56c236b7a5"
+      "hash": "3e5edba03477aafb"
     },
     {
       "id": "schema.proposal",
@@ -3497,12 +3497,12 @@
       "active": true,
       "proof": [
         "gate:schema",
-        "spawned:tests/formats/genome.test.ts",
         "spawned:tests/kernel/pure-kernel.test.ts",
         "spawned:tests/nar/todo29a-a10.test.ts",
-        "spawned:tests/nar/todo29a-a11.test.ts"
+        "spawned:tests/nar/todo29a-a11.test.ts",
+        "spawned:tests/nar/todo29a-a3.test.ts"
       ],
-      "hash": "4846327ea14b1622"
+      "hash": "65a104b608532492"
     },
     {
       "id": "schema.rule-table",
@@ -3519,11 +3519,11 @@
       "active": true,
       "proof": [
         "gate:schema",
-        "spawned:tests/formats/genome.test.ts",
         "spawned:tests/gates/schema-drift.test.ts",
-        "spawned:tests/nar/todo29a-a10.test.ts"
+        "spawned:tests/nar/todo29a-a10.test.ts",
+        "spawned:tests/schemas-genome.test.ts"
       ],
-      "hash": "9889f19dccf63a44"
+      "hash": "0e97f6a3d27f666b"
     },
     {
       "id": "schema.task",
@@ -3540,12 +3540,12 @@
       "active": true,
       "proof": [
         "gate:schema",
-        "spawned:tests/formats/genome.test.ts",
         "spawned:tests/gates/schema-drift.test.ts",
+        "spawned:tests/schemas-genome.test.ts",
         "spawned:tests/unit/core/task-vocabulary.test.ts",
         "spawned:tests/unit/nar/vocabulary-single-source.test.ts"
       ],
-      "hash": "d1869b69460b7cbd"
+      "hash": "879fe9c6a32cf8f3"
     },
     {
       "id": "schema.derivation-records",
@@ -3562,12 +3562,12 @@
       "active": true,
       "proof": [
         "gate:schema",
-        "spawned:tests/formats/genome.test.ts",
         "spawned:tests/nar/full-replay.test.ts",
         "spawned:tests/nar/record-hydration.test.ts",
+        "spawned:tests/schemas-genome.test.ts",
         "spawned:tests/unit/nl/explanation.test.ts"
       ],
-      "hash": "51fde9c2dd905a3d"
+      "hash": "218c9a11ea9d7d9b"
     },
     {
       "id": "schema.formalization",
@@ -3584,12 +3584,12 @@
       "active": true,
       "proof": [
         "gate:schema",
-        "spawned:tests/formats/genome.test.ts",
+        "spawned:tests/schemas-genome.test.ts",
         "spawned:tests/unit/core/ambiguity-vocabulary.test.ts",
         "spawned:tests/unit/nar/vocabulary-single-source.test.ts",
         "spawned:tests/unit/nl/clarification.test.ts"
       ],
-      "hash": "5354484059a817c2"
+      "hash": "cec08c257ec1aa9f"
     },
     {
       "id": "mining.schema-induction",
@@ -7452,12 +7452,12 @@
       "active": true,
       "proof": [
         "gate:schema",
-        "spawned:tests/formats/genome.test.ts",
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/nar/e2e/13-delegation.test.ts",
-        "spawned:tests/nar/todo16-device-profile.test.ts"
+        "spawned:tests/nar/todo16-device-profile.test.ts",
+        "spawned:tests/schemas-genome.test.ts"
       ],
-      "hash": "1335cbd69c700c37"
+      "hash": "a6a2c65d222a1c91"
     },
     "schema.reasoning-budget": {
       "id": "schema.reasoning-budget",
@@ -7474,12 +7474,12 @@
       "active": true,
       "proof": [
         "gate:schema",
-        "spawned:tests/formats/genome.test.ts",
         "spawned:tests/nar/todo29a-a11.test.ts",
         "spawned:tests/nar/todo29a-a7.test.ts",
+        "spawned:tests/schemas-genome.test.ts",
         "spawned:tests/unit/core/budget-gate-accounting.test.ts"
       ],
-      "hash": "d608e160eda13e3e"
+      "hash": "6aca8d3ed722068c"
     },
     "schema.cognitive-events": {
       "id": "schema.cognitive-events",
@@ -7496,12 +7496,12 @@
       "active": true,
       "proof": [
         "gate:schema",
-        "spawned:tests/formats/genome.test.ts",
         "spawned:tests/nar/taskmanager-types.test.ts",
         "spawned:tests/nar/unit/budget-trace-projection.test.ts",
+        "spawned:tests/schemas-genome.test.ts",
         "spawned:tests/unit/server/event-catalog.test.ts"
       ],
-      "hash": "9a8e1c17460a821d"
+      "hash": "66a5a2e5f5722f5f"
     },
     "schema.governance": {
       "id": "schema.governance",
@@ -7519,11 +7519,11 @@
       "proof": [
         "gate:schema",
         "spawned:observe/tests/contracts/schema-contracts.test.ts",
-        "spawned:tests/formats/genome.test.ts",
         "spawned:tests/nar/core19-c5.test.ts",
-        "spawned:tests/observe/contracts/observe-schemas.test.ts"
+        "spawned:tests/observe/contracts/observe-schemas.test.ts",
+        "spawned:tests/schemas-genome.test.ts"
       ],
-      "hash": "02163ef09bdb5240"
+      "hash": "60e256ea5f84e9ad"
     },
     "schema.gate-io": {
       "id": "schema.gate-io",
@@ -7540,10 +7540,10 @@
       "active": true,
       "proof": [
         "gate:schema",
-        "spawned:tests/formats/genome.test.ts",
-        "spawned:tests/gates/schema-drift.test.ts"
+        "spawned:tests/gates/schema-drift.test.ts",
+        "spawned:tests/schemas-genome.test.ts"
       ],
-      "hash": "fb001f56c236b7a5"
+      "hash": "3e5edba03477aafb"
     },
     "schema.proposal": {
       "id": "schema.proposal",
@@ -7560,12 +7560,12 @@
       "active": true,
       "proof": [
         "gate:schema",
-        "spawned:tests/formats/genome.test.ts",
         "spawned:tests/kernel/pure-kernel.test.ts",
         "spawned:tests/nar/todo29a-a10.test.ts",
-        "spawned:tests/nar/todo29a-a11.test.ts"
+        "spawned:tests/nar/todo29a-a11.test.ts",
+        "spawned:tests/nar/todo29a-a3.test.ts"
       ],
-      "hash": "4846327ea14b1622"
+      "hash": "65a104b608532492"
     },
     "schema.rule-table": {
       "id": "schema.rule-table",
@@ -7582,11 +7582,11 @@
       "active": true,
       "proof": [
         "gate:schema",
-        "spawned:tests/formats/genome.test.ts",
         "spawned:tests/gates/schema-drift.test.ts",
-        "spawned:tests/nar/todo29a-a10.test.ts"
+        "spawned:tests/nar/todo29a-a10.test.ts",
+        "spawned:tests/schemas-genome.test.ts"
       ],
-      "hash": "9889f19dccf63a44"
+      "hash": "0e97f6a3d27f666b"
     },
     "schema.task": {
       "id": "schema.task",
@@ -7603,12 +7603,12 @@
       "active": true,
       "proof": [
         "gate:schema",
-        "spawned:tests/formats/genome.test.ts",
         "spawned:tests/gates/schema-drift.test.ts",
+        "spawned:tests/schemas-genome.test.ts",
         "spawned:tests/unit/core/task-vocabulary.test.ts",
         "spawned:tests/unit/nar/vocabulary-single-source.test.ts"
       ],
-      "hash": "d1869b69460b7cbd"
+      "hash": "879fe9c6a32cf8f3"
     },
     "schema.derivation-records": {
       "id": "schema.derivation-records",
@@ -7625,12 +7625,12 @@
       "active": true,
       "proof": [
         "gate:schema",
-        "spawned:tests/formats/genome.test.ts",
         "spawned:tests/nar/full-replay.test.ts",
         "spawned:tests/nar/record-hydration.test.ts",
+        "spawned:tests/schemas-genome.test.ts",
         "spawned:tests/unit/nl/explanation.test.ts"
       ],
-      "hash": "51fde9c2dd905a3d"
+      "hash": "218c9a11ea9d7d9b"
     },
     "schema.formalization": {
       "id": "schema.formalization",
@@ -7647,12 +7647,12 @@
       "active": true,
       "proof": [
         "gate:schema",
-        "spawned:tests/formats/genome.test.ts",
+        "spawned:tests/schemas-genome.test.ts",
         "spawned:tests/unit/core/ambiguity-vocabulary.test.ts",
         "spawned:tests/unit/nar/vocabulary-single-source.test.ts",
         "spawned:tests/unit/nl/clarification.test.ts"
       ],
-      "hash": "5354484059a817c2"
+      "hash": "cec08c257ec1aa9f"
     },
     "mining.schema-induction": {
       "id": "mining.schema-induction",

@@ -82,7 +82,7 @@ const EXCLUDE_FILES = new Set([
   'packages/agent/src/cognitive-agent.ts', // test fixtures
   'packages/lm/src/rule-builders.ts', // rule builder examples
   'packages/generated/src/schemas.ts', // generated output: projection templates use ~ shorthand, substituted structurally
-  'packages/formats/src/genome/defs.ts', // projection template language (~ negation token), not Narsese literals
+  'packages/schemas/src/genome/defs.ts', // projection template language (~ negation token), not Narsese literals
   'packages/verification/src/vectors.ts', // programmatic term construction: strings are atom names
   'packages/oracles/src/engines/metta.ts', // MeTTa syntax, not Narsese
   'packages/bin/src/commands/doctor/check.ts', // prose log line matched across regex alternation

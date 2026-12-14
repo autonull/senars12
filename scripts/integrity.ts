@@ -95,7 +95,6 @@ const ALIAS_ROOTS: Readonly<Record<string, string>> = {
   learning: 'packages/learning/src',
   mining: 'packages/mining/src',
   logic: 'packages/logic/src',
-  formats: 'packages/formats/src',
   otel: 'packages/otel/src',
   proposal: 'packages/proposal/src',
   governance: 'packages/governance/src',

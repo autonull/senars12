@@ -6,7 +6,7 @@ export default defineConfig({
   ...baseConfig,
   test: {
     ...baseConfig.test,
-    include: ['tests/admit/**/*.test.ts', 'tests/benchmark/**/*.test.ts', 'tests/cli/**/*.test.ts', 'tests/config/**/*.test.ts', 'tests/faculties/**/*.test.ts', 'tests/formats/**/*.test.ts', 'tests/generated/**/*.test.ts', 'tests/io/**/*.test.ts', 'tests/logic/**/*.test.ts', 'tests/logics/**/*.test.ts', 'tests/loop/**/*.test.ts', 'tests/package-exports.test.ts'],
+    include: ['tests/admit/**/*.test.ts', 'tests/benchmark/**/*.test.ts', 'tests/cli/**/*.test.ts', 'tests/config/**/*.test.ts', 'tests/faculties/**/*.test.ts', 'tests/schemas-genome.test.ts', 'tests/generated/**/*.test.ts', 'tests/io/**/*.test.ts', 'tests/logic/**/*.test.ts', 'tests/logics/**/*.test.ts', 'tests/loop/**/*.test.ts', 'tests/package-exports.test.ts'],
     exclude: [
       ...(baseConfig.test?.exclude || []),
       '**/tests/cognitive/**/*.test.ts',

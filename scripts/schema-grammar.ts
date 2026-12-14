@@ -51,35 +51,35 @@ const DECLARED: readonly { readonly file: string; readonly reason: string }[] = 
     reason: 'config schema definitions',
   },
   {
-    file: 'packages/formats/src/genome/index.ts',
+    file: 'packages/schemas/src/genome/index.ts',
     reason: 'genome format schemas',
   },
   {
-    file: 'packages/formats/src/genome/defs.ts',
+    file: 'packages/schemas/src/genome/defs.ts',
     reason: 'genome primitive definitions for code generation',
   },
   {
-    file: 'packages/formats/src/genome/primitives.ts',
+    file: 'packages/schemas/src/genome/primitives.ts',
     reason: 'genome primitive generators for code generation',
   },
   {
-    file: 'packages/formats/src/genome/schemas/basic.ts',
+    file: 'packages/schemas/src/genome/schemas/basic.ts',
     reason: 'genome basic schema definitions',
   },
   {
-    file: 'packages/formats/src/genome/schemas/events/cognitive.ts',
+    file: 'packages/schemas/src/genome/schemas/events/cognitive.ts',
     reason: 'genome cognitive event schema definitions',
   },
   {
-    file: 'packages/formats/src/genome/schemas/kernel.ts',
+    file: 'packages/schemas/src/genome/schemas/kernel.ts',
     reason: 'genome kernel schema definitions',
   },
   {
-    file: 'packages/formats/src/genome/schemas/oracle.ts',
+    file: 'packages/schemas/src/genome/schemas/oracle.ts',
     reason: 'genome oracle schema definitions',
   },
   {
-    file: 'packages/formats/src/genome/schemas/book.ts',
+    file: 'packages/schemas/src/genome/schemas/book.ts',
     reason: 'genome .sbook wire schema definitions',
   },
   {

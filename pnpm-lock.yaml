@@ -242,9 +242,6 @@ importers:
       '@senars/focus':
         specifier: workspace:*
         version: link:packages/focus
-      '@senars/formats':
-        specifier: workspace:*
-        version: link:packages/formats
       '@senars/game':
         specifier: workspace:*
         version: link:packages/game
@@ -532,21 +529,48 @@ importers:
       '@senars/agent':
         specifier: workspace:*
         version: link:../packages/agent
+      '@senars/config':
+        specifier: workspace:*
+        version: link:../packages/config
+      '@senars/decision':
+        specifier: workspace:*
+        version: link:../packages/decision
+      '@senars/events':
+        specifier: workspace:*
+        version: link:../packages/events
       '@senars/generated':
         specifier: workspace:*
         version: link:../packages/generated
       '@senars/governance':
         specifier: workspace:*
         version: link:../packages/governance
+      '@senars/lm':
+        specifier: workspace:*
+        version: link:../packages/lm
+      '@senars/log':
+        specifier: workspace:*
+        version: link:../packages/log
       '@senars/metrics':
         specifier: workspace:*
         version: link:../packages/metrics
       '@senars/nar':
         specifier: workspace:*
         version: link:../packages/nar
+      '@senars/otel':
+        specifier: workspace:*
+        version: link:../packages/otel
+      '@senars/schemas':
+        specifier: workspace:*
+        version: link:../packages/schemas
+      '@senars/terms':
+        specifier: workspace:*
+        version: link:../packages/terms
       '@senars/tools':
         specifier: workspace:*
         version: link:../packages/tools
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../packages/util
       canvas:
         specifier: ^3.2.3
         version: 3.2.3
@@ -1435,18 +1459,6 @@ importers:
       '@senars/types':
         specifier: workspace:*
         version: link:../types
-      '@senars/util':
-        specifier: workspace:*
-        version: link:../util
-      zod:
-        specifier: ^4.6.7
-        version: 4.6.7
-
-  packages/formats:
-    dependencies:
-      '@senars/schemas':
-        specifier: workspace:*
-        version: link:../schemas
       '@senars/util':
         specifier: workspace:*
         version: link:../util
@@ -2395,6 +2407,9 @@ importers:
       '@senars/generated':
         specifier: workspace:*
         version: link:../generated
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
       zod:
         specifier: ^4.6.7
         version: 4.6.7

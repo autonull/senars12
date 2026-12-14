@@ -298,7 +298,7 @@ export const VITEST_TIERS: readonly VitestTier[] = [
       'tests/cli/**/*.test.ts',
       'tests/config/**/*.test.ts',
       'tests/faculties/**/*.test.ts',
-      'tests/formats/**/*.test.ts',
+      'tests/schemas-genome.test.ts',
       'tests/generated/**/*.test.ts',
       'tests/io/**/*.test.ts',
       'tests/logic/**/*.test.ts',
