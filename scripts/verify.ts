@@ -23,6 +23,7 @@
 import { spawn } from 'node:child_process';
 import { ACTIVE_GATES, TEST_TIERS, type Gate, type TestTier } from './lib/core/gates.ts';
 import { ROOT } from './lib/core/root.ts';
+import { runBounded } from './lib/core/pool.ts';
 
 const FULL = process.argv.includes('--full');
 const JOBS = Math.max(1, Number.parseInt(process.env.VERIFY_JOBS ?? '2', 10) || 2);
@@ -83,33 +84,21 @@ const runStep = (step: Step): Promise<StepResult> =>
     });
   });
 
-const runPool = async (pool: Step[], jobs: number): Promise<StepResult[]> => {
-  const results: StepResult[] = [];
-  let next = 0;
-  const workers = Array.from({ length: Math.min(jobs, pool.length) }, async () => {
-    for (;;) {
-      const step = pool[next++];
-      if (!step) return;
-      results.push(await runStep(step));
-    }
-  });
-  await Promise.all(workers);
-  return results;
-};
-
 console.log(
   `verify (${FULL ? 'full' : 'fast'} lane, ${steps.length} steps, jobs=${JOBS}): ${steps.map((s) => s.label).join(' ')}`
 );
 
 const startedAll = performance.now();
 const results: StepResult[] = [
-  ...(await runPool(
+  ...(await runBounded(
     steps.filter((s) => !s.exclusive),
-    JOBS
+    JOBS,
+    runStep
   )),
-  ...(await runPool(
+  ...(await runBounded(
     steps.filter((s) => s.exclusive),
-    1
+    1,
+    runStep
   )),
 ];
 

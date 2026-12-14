@@ -12,9 +12,9 @@
  * Scenario entities carry a per-run nonce, so no arm can pass from
  * knowledge left behind by earlier runs.
  */
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { type ScenarioProfile, type SpawnedProgram } from '@senars/observe/programs';
 import {
   classifyBatteryOutput,
@@ -24,24 +24,13 @@ import {
   type BatteryOutcome,
   type BatterySpec,
 } from '@senars/observe/run';
-import { ROOT } from './lib/core/root.ts';
+import { flagArg, liveRun, writeJsonReport } from './lib/core/live-run.ts';
 
-const arg = (flag: string): string | undefined => {
-  const at = process.argv.indexOf(flag);
-  return at >= 0 ? process.argv[at + 1] : undefined;
-};
-
-const server = arg('--server');
-const model = arg('--model') ?? join(ROOT, '.models/gemma-4-E2B_q4_0-it.gguf');
-if (!server && !existsSync(model)) {
-  console.error(`integration-demo: model not found: ${model} (pass --model <gguf> or --server <url>)`);
-  process.exit(2);
-}
-const label = server ? 'server' : (model.split('/').pop()?.replace(/\.gguf$/, '') ?? 'model');
-const out = arg('--out') ?? join(ROOT, `benchmarks/integration-demo-${label}.json`);
-const baseEnv: Record<string, string> = server
-  ? { LM_PROVIDER: 'llamacpp', LM_LLAMACPP_HOST: server }
-  : { LM_PROVIDER: 'llamacpp-embedded', LM_LLAMACPP_MODEL: model };
+const { server, model, out, env: baseEnv } = liveRun(process.argv, {
+  tool: 'integration-demo',
+  mode: 'server-or-default',
+  reportName: (l) => `integration-demo-${l}.json`,
+});
 
 // Letters only: digit-bearing nonce entities leak numbers into the
 // exact-eval seam (junk derivations like `(- 91 -91) = 182` on premise
@@ -197,7 +186,7 @@ const runBot = async (
   };
 };
 
-const only = arg('--scenario');
+const only = flagArg(process.argv, '--scenario');
 const results: ArmResult[] = [];
 
 // Deduction: the NAL engine is the part under test.
@@ -251,12 +240,11 @@ for (const r of results) {
   );
 }
 
-mkdirSync(dirname(out), { recursive: true });
-writeFileSync(out, `${JSON.stringify({
+writeJsonReport(out, {
   generatedAt: new Date().toISOString(),
   model: server ?? model,
   nonce,
   codename,
   results,
-}, null, 2)}\n`);
+});
 console.log(`integration-demo: report -> ${out}`);

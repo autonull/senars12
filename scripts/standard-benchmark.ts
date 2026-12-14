@@ -13,33 +13,20 @@
  * models run through this same runner; they are not comparable to published
  * numbers (different prompts, quantisation, sampling).
  */
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
-import { ROOT } from './lib/core/root.ts';
+import { flagArg, liveRun, writeJsonReport } from './lib/core/live-run.ts';
 
-const arg = (flag: string): string | undefined => {
-  const at = process.argv.indexOf(flag);
-  return at >= 0 ? process.argv[at + 1] : undefined;
-};
-
-const modelArg = arg('--model');
-if (!modelArg) {
-  console.error('standard-benchmark: pass --model <gguf>');
-  process.exit(2);
-}
-const modelPath = resolve(ROOT, modelArg);
-if (!existsSync(modelPath)) {
-  console.error(`standard-benchmark: model not found: ${modelPath}`);
-  process.exit(2);
-}
-const limit = Number(arg('--limit') ?? 50);
-const suites = (arg('--suite') ?? 'gsm8k,arc').split(',').map((s) => s.trim()).filter(Boolean);
-const label = modelPath.split('/').pop()?.replace(/\.gguf$/, '') ?? 'model';
-const out = arg('--out') ?? join(ROOT, `benchmarks/standard-${label}.json`);
+const { out, env } = liveRun(process.argv, {
+  tool: 'standard-benchmark',
+  mode: 'required',
+  reportName: (l) => `standard-${l}.json`,
+});
+// Report records the invoked --model arg verbatim (not the resolved path).
+const modelArg = flagArg(process.argv, '--model');
+const limit = Number(flagArg(process.argv, '--limit') ?? 50);
+const suites = (flagArg(process.argv, '--suite') ?? 'gsm8k,arc').split(',').map((s) => s.trim()).filter(Boolean);
 
 // Env before first provider resolution; service imported lazily below.
-process.env.LM_PROVIDER = 'llamacpp-embedded';
-process.env.LM_LLAMACPP_MODEL = modelPath;
+Object.assign(process.env, env);
 
 const { createLMService } = await import('@senars/lm');
 
@@ -149,6 +136,5 @@ if (suites.includes('arc')) {
   console.log(`arc-easy: ${result.passes}/${result.limit} passed (walls ${result.wallsMs}ms)`);
 }
 
-mkdirSync(dirname(out), { recursive: true });
-writeFileSync(out, `${JSON.stringify(report, null, 2)}\n`);
+writeJsonReport(out, report);
 console.log(`standard-benchmark: report -> ${out}`);

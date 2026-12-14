@@ -23,8 +23,7 @@
  * presenter transcript per scenario item as each run completes, then the
  * raw model answering the same question in one black-box generation.
  */
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { listSpawnedPrograms, type SpawnedProgram } from '@senars/observe/programs';
 import {
   BATTERY_PREFIX,
@@ -38,29 +37,18 @@ import {
   type SpawnedRunResult,
 } from '@senars/observe/run';
 import { ROOT } from './lib/core/root.ts';
+import { flagArg, hasFlag, liveRun, modelEnv, writeJsonReport } from './lib/core/live-run.ts';
 
-const arg = (flag: string): string | undefined => {
-  const at = process.argv.indexOf(flag);
-  return at >= 0 ? process.argv[at + 1] : undefined;
-};
-
-const server = arg('--server');
-const model = arg('--model') ?? join(ROOT, '.models/gemma-4-E2B_q4_0-it.gguf');
-if (!server && !existsSync(model)) {
-  console.error(`realistic-battery: model not found: ${model} (pass --model <gguf> or --server <url>)`);
-  process.exit(2);
-}
-const demo = process.argv.includes('--demo');
-const label = server ? 'server' : (model.split('/').pop()?.replace(/\.gguf$/, '') ?? 'model');
-const out = arg('--out') ?? join(ROOT, `benchmarks/realistic-battery-${demo ? 'demo-' : ''}${label}.json`);
-const corpus = process.argv.includes('--corpus');
-const env = {
-  ...(server
-    ? { LM_PROVIDER: 'llamacpp', LM_LLAMACPP_HOST: server }
-    : { LM_PROVIDER: 'llamacpp-embedded', LM_LLAMACPP_MODEL: model }),
-  ...(corpus ? { SENARS_BOT_EGRESS_VERDICT: '1' } : {}),
-};
-const itemArg = arg('--item');
+const demo = hasFlag(process.argv, '--demo');
+const corpus = hasFlag(process.argv, '--corpus');
+const live = liveRun(process.argv, {
+  tool: 'realistic-battery',
+  mode: 'server-or-default',
+  reportName: (l) => `realistic-battery-${demo ? 'demo-' : ''}${l}.json`,
+});
+const { server, model, label, out } = live;
+const env = { ...live.env, ...(corpus ? { SENARS_BOT_EGRESS_VERDICT: '1' } : {}) };
+const itemArg = flagArg(process.argv, '--item');
 
 const all = await listSpawnedPrograms();
 const wanted = demo ? new Set<string>(DEMO_BATTERY_ITEMS) : itemArg ? new Set([itemArg]) : null;
@@ -84,15 +72,11 @@ const report = await runBattery({
   },
 });
 
-mkdirSync(dirname(out), { recursive: true });
-writeFileSync(out, `${JSON.stringify(report, null, 2)}\n`);
+writeJsonReport(out, report);
 
 if (corpus) {
   const answersByName = new Map(
-    programs.map((p) => [
-      p.name,
-      (p.success_criteria.response_answers ?? []) as readonly string[],
-    ])
+    programs.map((p) => [p.name, (p.success_criteria.response_answers ?? []) as readonly string[]])
   );
   const harvested = gateCorpusRows(
     report.items.map((item) => ({
@@ -111,10 +95,7 @@ if (corpus) {
     ROOT,
     `benchmarks/gate-corpus-${label}-${report.generatedAt.replace(/[:.]/g, '-')}.json`
   );
-  writeFileSync(
-    corpusOut,
-    `${JSON.stringify({ generatedAt: report.generatedAt, model: report.model, rows }, null, 2)}\n`
-  );
+  writeJsonReport(corpusOut, { generatedAt: report.generatedAt, model: report.model, rows });
   console.log(`realistic-battery: gate corpus (${rows.length} rows) -> ${corpusOut}`);
 }
 
@@ -133,13 +114,7 @@ if (!demo) {
 } else {
   // Item 4: same scenario through both arms. Full stack shows its stages;
   // the raw arm is a single opaque generation (standard-benchmark pattern).
-  if (server) {
-    process.env.LM_PROVIDER = 'llamacpp';
-    process.env.LM_LLAMACPP_HOST = server;
-  } else {
-    process.env.LM_PROVIDER = 'llamacpp-embedded';
-    process.env.LM_LLAMACPP_MODEL = model;
-  }
+  Object.assign(process.env, modelEnv(server, model));
   const { createLMService } = await import('@senars/lm');
   const service = createLMService();
   for (const item of report.items) {

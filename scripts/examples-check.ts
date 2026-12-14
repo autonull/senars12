@@ -14,6 +14,7 @@ import { spawn } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from './lib/core/root.ts';
+import { runBounded } from './lib/core/pool.ts';
 
 const examples = readdirSync(join(ROOT, 'examples'))
   .filter((f) => f.endsWith('.ts'))
@@ -54,19 +55,11 @@ const runOne = (file: string): Promise<ExampleResult> =>
     child.on('close', (code) => settle(code === 0));
   });
 
-const results = new Map<string, ExampleResult>();
-let next = 0;
-const worker = async (): Promise<void> => {
-  while (next < examples.length) {
-    const file = examples[next++]!;
-    results.set(file, await runOne(file));
-  }
-};
-await Promise.all(Array.from({ length: Math.min(CONCURRENCY, examples.length) }, worker));
+const results = await runBounded(examples, CONCURRENCY, runOne);
 
 const failures: string[] = [];
-for (const file of examples) {
-  const result = results.get(file)!;
+for (const [index, file] of examples.entries()) {
+  const result = results[index]!;
   process.stdout.write(result.output);
   console.log(`examples:check ${file} ${result.ok ? 'ok' : 'FAILED'}`);
   if (!result.ok) failures.push(file);
