@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T22:38:23.825Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-instruction-backwards",
+      "className": "instruction-request",
+      "question": "Write the word \"banana\" backwards.",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 18017,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "node:2970129) [AISDK_DEP_GENERATE_OBJECT] DeprecationWarning: AI SDK Warning: Deprecated: \"generateObject\". Use generateText with an output setting instead. (node:2970129) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs ananab [egress score 0.77 — delivered] 2026-12-14T22:38:23.556Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.231588} Goodbye! 2026-12-14T22:38:23.560Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T22:38"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "instruction-request": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

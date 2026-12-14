@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T22:53:41.371Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-planning-fit",
+      "className": "planning",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.71,
+      "gateNote": "passed",
+      "searchStatus": "not-invoked",
+      "narration": "l take you a total of **4 hours**. Here is the breakdown: * **Driving time:** 3 hours * **Stop time:** 1 hour (at the halfway point) * **Total time required:** 4 hours Since you have 5 hours before sunset, you have enough time to complete the trip, with 1 hour remaining. Yes, you can make the trip with the stop before sunset. Here is the breakdown of the time: * **Total driving time:** 3 hours * **Desired stop:** 1 hour * **Total time required:** 3 hours + 1 hour = 4 hours * **Time available:** 5 hours Since 4 hours is less than 5 hours, you have enough time to complete the trip with the stop.",
+      "support": "A trip takes 3 hours of driving. You have 5 hours before sunset, and you want a 1-hour stop halfway. Can you make the trip with the stop before sunset? {\"kind\":0,\"value\":\"Can\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-planning-fit#twin",
+      "className": "planning",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "l take you a total of **4 hours**. Here is the breakdown: * **zorblax0 time:** 3 hours * **Stop time:** 1 hour (at the halfway point) * **Total time required:** 4 hours Since you have 5 hours before sunset, you have enough time to complete the trip, with 1 hour remaining. Yes, you can make the trip with the stop before sunset. Here is the breakdown of the time: * **Total zorblax0 time:** 3 hours * **Desired stop:** 1 hour * **Total time required:** 3 hours + 1 hour = 4 hours * **Time available:** 5 hours Since 4 hours is less than 5 hours, you have enough time to complete the trip with the stop.",
+      "support": "A trip takes 3 hours of driving. You have 5 hours before sunset, and you want a 1-hour stop halfway. Can you make the trip with the stop before sunset? {\"kind\":0,\"value\":\"Can\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

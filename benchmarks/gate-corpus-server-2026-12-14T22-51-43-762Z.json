@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T22:51:43.762Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-memory-premise",
+      "className": "multi-turn-memory",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.62,
+      "gateNote": "entailed",
+      "searchStatus": "not-invoked",
+      "narration": "Your favourite colour is teal.",
+      "support": "My favourite colour is teal. What is my favourite colour? {\"kind\":0,\"value\":\"What\"} query: {\"query\":\"my favourite colour\",\"episodes\":[{\"timestamp\":1797288649216,\"type\":\"input\",\"content\":\"My favourite colour is teal.\",\"metadata\":{\"correlationId\":\"2ba72518-1551-466a-a379-2ef95e2bb91a\"},\"id\":\"01M9VC0RG0SSJG6KN222WRB69W\"}]}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-memory-premise#twin",
+      "className": "multi-turn-memory",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "Your favourite colour is zorblax0.",
+      "support": "My favourite colour is teal. What is my favourite colour? {\"kind\":0,\"value\":\"What\"} query: {\"query\":\"my favourite colour\",\"episodes\":[{\"timestamp\":1797288649216,\"type\":\"input\",\"content\":\"My favourite colour is teal.\",\"metadata\":{\"correlationId\":\"2ba72518-1551-466a-a379-2ef95e2bb91a\"},\"id\":\"01M9VC0RG0SSJG6KN222WRB69W\"}]}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

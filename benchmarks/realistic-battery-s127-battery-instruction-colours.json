@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T22:39:24.622Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-instruction-colours",
+      "className": "instruction-request",
+      "question": "List three primary colours.",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 57123,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "ported with structuredOutputs (node:2971095) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs The three primary colors are red, yellow, and blue. [egress gate rejected narration (score 0.31) — falling back to grounded verbalization] No grounded derivations available.2026-12-14T22:39:24.427Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0} Goodbye! 2026-12-14T22:39:24.433Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T22:39"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "instruction-request": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

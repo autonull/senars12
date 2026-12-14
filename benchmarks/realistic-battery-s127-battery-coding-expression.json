@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T22:32:00.576Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-coding-expression",
+      "className": "coding-help",
+      "question": "In Python, what does this print? values = [2, 5, 9]; print(values[1] + values[2])",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 191734,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "created) (node:2931808) [AISDK_DEP_GENERATE_OBJECT] DeprecationWarning: AI SDK Warning: Deprecated: \"generateObject\". Use generateText with an output setting instead. (node:2931808) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs [chat timed out after 180s with no reply — the reasoning cycle did not settle. Remedy: try again, or run .doctor to check LM availability.] Goodbye! 2026-12-14T22:31:55.983Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T22:31"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "coding-help": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-14T22:32:00.576Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-coding-expression",
+      "className": "coding-help",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "created) [chat timed out after 180s with no reply — the reasoning cycle did not settle. Remedy: try again, or run .doctor to check LM availability.] Goodbye!",
+      "support": "",
+      "supportSource": "transcript",
+      "twin": false
+    }
+  ]
+}

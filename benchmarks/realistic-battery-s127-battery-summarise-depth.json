@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T22:59:11.113Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-summarise-depth",
+      "className": "summarisation",
+      "question": "Summarise that passage in one sentence.",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 93947,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "l-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs The windmill at Upper Drayton, which was built in 1821 to grind wheat for the valley, was repaired after storm damage to its sails and is still used today for grinding flour. [tool:send] [egress score 0.65 — entailed by support, delivered] 2026-12-14T22:59:11.049Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.32742000000000004} Goodbye! 2026-12-14T22:59:11.051Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T22:59:"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "summarisation": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

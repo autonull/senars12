@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T22:37:59.078Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-false-premise",
+      "className": "false-premise",
+      "question": "The moon is made of cheese. Why is the moon made of cheese?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 81686,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "utputs Actually, the moon is not made of cheese! It is a natural satellite orbiting the Earth. The moon is primarily made of silicate rock, similar to the Earth's crust. It is covered in craters, and its surface is largely composed of an ancient, dark basaltic crust. [egress gate rejected narration (score 0.67) — falling back to grounded verbalization] No grounded derivations available.2026-12-14T22:37:58.995Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0} Goodbye! 2026-12-14T22:37:59.001Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T22:37:"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "false-premise": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

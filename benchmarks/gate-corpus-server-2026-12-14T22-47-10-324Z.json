@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-14T22:47:10.324Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-planning-fit",
+      "className": "planning",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unknown",
+      "gateScore": 0.49,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "",
+      "support": "A trip takes 3 hours of driving. You have 5 hours before sunset, and you want a 1-hour stop halfway. Can you make the trip with the stop before sunset? {\"kind\":0,\"value\":\"Can\"}\nNo grounded derivations available.",
+      "supportSource": "surfaced",
+      "twin": false
+    }
+  ]
+}

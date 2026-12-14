@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T23:00:42.956Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-summarise-passage",
+      "className": "summarisation",
+      "question": "Summarise that passage in one sentence.",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 88875,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "ture \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs The harbour town of Bellwick became prosperous in the 1700s through tin trade, and it is still notable for its 1740 lighthouse and historic customs house. [egress gate rejected narration (score 0.43) — falling back to grounded verbalization] No grounded derivations available.2026-12-14T23:00:42.895Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0} Goodbye! 2026-12-14T23:00:42.897Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T23:00"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "summarisation": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

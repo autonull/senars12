@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T22:53:41.371Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-planning-fit",
+      "className": "planning",
+      "question": "Can you make the trip with the stop before sunset?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 111461,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "s Yes, you can make the trip with the stop before sunset. Here is the breakdown of the time: * **Total driving time:** 3 hours * **Desired stop:** 1 hour * **Total time required:** 3 hours + 1 hour = 4 hours * **Time available:** 5 hours Since 4 hours is less than 5 hours, you have enough time to complete the trip with the stop. [egress score 0.71 — delivered] 2026-12-14T22:53:41.274Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0.7078800000000001} Goodbye! 2026-12-14T22:53:41.277Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T22:53:41.277Z I"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "planning": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

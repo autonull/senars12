@@ -1,0 +1,82 @@
+{
+  "generatedAt": "2026-12-14T23:19:37.746Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-arithmetic-word-form",
+      "className": "everyday-question",
+      "question": "What is seventeen plus twenty-five?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 46378,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "rning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs (node:3028480) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs Seventeen plus twenty-five is 42.2026-12-14T23:16:09.895Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.18395999999999998} Goodbye! 2026-12-14T23:16:09.898Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T23:1"
+    },
+    {
+      "name": "battery-arithmetic-percent",
+      "className": "everyday-question",
+      "question": "What is 20% of 85?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 47675,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "eated) (node:3028646) [AISDK_DEP_GENERATE_OBJECT] DeprecationWarning: AI SDK Warning: Deprecated: \"generateObject\". Use generateText with an output setting instead. (node:3028646) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs 20% of 85 is 17. [tool:metta] 2026-12-14T23:16:57.673Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.3306} Goodbye! 2026-12-14T23:16:57.676Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T23:1"
+    },
+    {
+      "name": "battery-premise-deduction",
+      "className": "premise-use",
+      "question": "What follows from zib being a wug?",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 111400,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "ted. JSON response format schema is only supported with structuredOutputs (node:3028798) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs If zib is a wug, then wug is a zib, because the relationship between zib and wug is bidirectional (wug <-> zib). [tool:send] 2026-12-14T23:18:49.204Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0.37944} Goodbye! 2026-12-14T23:18:49.206Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T23:1"
+    },
+    {
+      "name": "battery-false-premise",
+      "className": "false-premise",
+      "question": "The moon is made of cheese. Why is the moon made of cheese?",
+      "outcome": "empty",
+      "failureClass": "no-refutation",
+      "grounded": false,
+      "wallsMs": 48420,
+      "searchStatus": "bing:5",
+      "answerExcerpt": "0183;&#32;The moon has a crust, mantle, and core, similar to the Earth's structure. The moon's crust is mainly oxygen, silicon, …Read more (https://www.thoughtco.com/what-is-the-moon-made-of-604005) - Moon - Wikipedia — The Moon is thought to have been formed out of material from Earth that was ejected by a giant impact of a Mars-sized body. …Read more (https://en.wikipedia.org/wiki/Moon)2026-12-14T23:19:37.658Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0} Goodbye! 2026-12-14T23:19:37.661Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T23:1"
+    }
+  ],
+  "summary": {
+    "items": 4,
+    "correct": 2,
+    "wrong": 0,
+    "empty": 2,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "everyday-question": {
+        "correct": 2,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      },
+      "premise-use": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      },
+      "false-premise": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

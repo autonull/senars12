@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-14T22:57:30.719Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-premise-deduction",
+      "className": "premise-use",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "label": "unknown",
+      "gateScore": 0.78,
+      "gateNote": "passed",
+      "searchStatus": "not-invoked",
+      "narration": "The known relationship in our symbolic knowledge is that **zib points to wug**.",
+      "support": "(wug-->mip) (mip-->zib) (mip-->zib) (mip-->zib) (mip<->wug) (mip-->zib) (mip-->zib) What follows from zib being a wug? The relationship (wug --> mip) has been recalled from the knowledge base. That is a known relationship from our symbolic knowledge: **zib** points to **wug**. {\"kind\":0,\"value\":\"What\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    }
+  ]
+}

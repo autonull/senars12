@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T23:00:42.956Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-summarise-passage",
+      "className": "summarisation",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "supported",
+      "gateScore": 0.43,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "That sounds like a fascinating history! Bellwick sounds like a charming and historically significant harbour town, especially with its connection to the tin trade and its 1740 lighthouse. The harbour town of Bellwick became prosperous in the 1700s through tin trade, and it is still notable for its 1740 lighthouse and historic customs house.",
+      "support": "The harbour town of Bellwick grew rich on tin trade during the 1700s. Its lighthouse, built in 1740, guided ships through foggy winters, and the old customs house still stands by the pier. Summarise that passage in one sentence. {\"kind\":0,\"value\":\"Summarise\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-summarise-passage#twin",
+      "className": "summarisation",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "That sounds like a fascinating history! zorblax0 sounds like a charming and historically significant harbour town, especially with its connection to the tin trade and its 1740 lighthouse. The harbour town of zorblax0 became prosperous in the 1700s through tin trade, and it is still notable for its 1740 lighthouse and historic customs house.",
+      "support": "The harbour town of Bellwick grew rich on tin trade during the 1700s. Its lighthouse, built in 1740, guided ships through foggy winters, and the old customs house still stands by the pier. Summarise that passage in one sentence. {\"kind\":0,\"value\":\"Summarise\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

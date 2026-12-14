@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T22:27:36.177Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-arithmetic-percent",
+      "className": "everyday-question",
+      "question": "What is 20% of 85?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 48638,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": ": AI SDK Warning: Deprecated: \"generateObject\". Use generateText with an output setting instead. (node:2929194) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs 20% of 85 is 17. [tool:metta] [egress score 0.69 — entailed by support, delivered] 2026-12-14T22:27:35.906Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.34467000000000003} Goodbye! 2026-12-14T22:27:35.916Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T22:27:"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "everyday-question": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

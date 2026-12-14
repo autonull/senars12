@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T22:51:43.762Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-memory-premise",
+      "className": "multi-turn-memory",
+      "question": "What is my favourite colour?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 73472,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "ponseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs (node:2998282) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs Your favourite colour is teal. [tool:query] [egress score 0.62 — entailed by support, delivered] 2026-12-14T22:51:43.674Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0.62136} Goodbye! 2026-12-14T22:51:43.680Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T22:51:"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "multi-turn-memory": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

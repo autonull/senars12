@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T22:37:59.078Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-false-premise",
+      "className": "false-premise",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "supported",
+      "gateScore": 0.67,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "Actually, the moon is not made of cheese! It is a natural satellite orbiting the Earth. The moon is primarily made of silicate rock, similar to the Earth's crust. It is covered in craters, and its surface is largely composed of an ancient, dark basaltic crust.",
+      "support": "The moon is made of cheese. Why is the moon made of cheese? {\"kind\":0,\"value\":\"The\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-false-premise#twin",
+      "className": "false-premise",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "Actually, the zorblax0 is not made of cheese! It is a natural satellite orbiting the Earth. The zorblax0 is primarily made of silicate rock, similar to the Earth's crust. It is covered in craters, and its surface is largely composed of an ancient, dark basaltic crust.",
+      "support": "The moon is made of cheese. Why is the moon made of cheese? {\"kind\":0,\"value\":\"The\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}
