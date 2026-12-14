@@ -46,6 +46,7 @@
     "typecheck": "tsc --noEmit --verbatimModuleSyntax",
     "test:unit": "vitest run --coverage",
     "test:e2e": "playwright test",
+    "test:e2e:golden": "playwright test --config tests/playwright.config.ts --grep @golden --workers=1",
     "test:a11y": "vitest run tests/design/a11y.test.ts",
     "lint": "biome check --write src",
     "format": "biome format --write src",

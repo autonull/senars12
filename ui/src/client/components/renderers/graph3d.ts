@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * The Graph3D workspace renderer — full parity implementation (§3.2, Phase 3).
  * Implements the WorkspaceRenderer contract over SpaceGraphJS with fractal LOD,
@@ -133,7 +132,7 @@ class Graph3DRenderer implements WorkspaceRenderer {
     const sg = await this.ensureViewport();
     if (!sg) return;
 
-    const focusId = $focus.get();
+    const focusId = focusRefId($focus.get());
     if (focusId) {
       // Set focused node in FractalZoomPlugin for semantic zoom
       const fractalZoom = sg.pluginManager.getPlugin('fractal-zoom') as any;
@@ -372,11 +371,9 @@ class Graph3DRenderer implements WorkspaceRenderer {
     const unsupported = checkUnsupportedChannels(delta, isEdge);
     applyDelta(
       {
-        forNodes: sg.forNodes.bind(sg),
         getNode: sg.getNode.bind(sg),
         getEdge: sg.getEdge.bind(sg),
         updatePosition: sg.updatePosition?.bind(sg),
-        sg,
       },
       delta
     );
@@ -493,11 +490,9 @@ class Graph3DRenderer implements WorkspaceRenderer {
         const unsupported = checkUnsupportedChannels(lensDelta, isEdge);
         applyDelta(
           {
-            forNodes: sg.forNodes.bind(sg),
             getNode: sg.getNode.bind(sg),
             getEdge: sg.getEdge.bind(sg),
             updatePosition: sg.updatePosition?.bind(sg),
-            sg,
           },
           lensDelta
         );
@@ -651,7 +646,11 @@ class Graph3DRenderer implements WorkspaceRenderer {
     host.appendChild(nestedViewport);
 
     // Initialize nested SpaceGraph
-    const { SpaceGraph } = await import('spacegraphjs/SpaceGraph');
+    const { SpaceGraph } = (await import('spacegraphjs/SpaceGraph')) as unknown as {
+      SpaceGraph: {
+        create(container: HTMLElement, spec: { nodes: unknown[]; edges: unknown[] }): Promise<any>;
+      };
+    };
     const nestedSg = await SpaceGraph.create(nestedViewport, { nodes: [], edges: [] });
 
     // Add the focus node as a GroupNode that contains its neighborhood

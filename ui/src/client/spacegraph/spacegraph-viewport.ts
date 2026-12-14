@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { css, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 // Dynamic import SpaceGraphJS (source-level via Vite alias)
@@ -37,16 +36,19 @@ import {
   $graphNodes,
   $layoutScope,
   $lensViewport,
+  $selectedEdgeId,
   $selectedNodeId,
   $selectedNodeIds,
   $viewport,
   $workspaceGraph,
+  applyWorkspaceOps,
   coalesce,
   evaluateLens,
   eventBus,
   mountTestApi,
   projectWorkspaceGraph,
   setWorkspaceFocus,
+  setWorkspaceSelection,
   workspaceGridAnchor,
   workspaceGridPositions,
 } from '../core/index';
@@ -98,7 +100,7 @@ export class SpaceGraphViewport extends BaseComponent {
     .tooltip-divider { height: 1px; background: var(--colors-semantic-border-subtle); margin: var(--spacing-scale-1) 0; }
   `;
 
-  public sg: SpaceGraph | null = null;
+  public sg: InstanceType<typeof SpaceGraph> | null = null;
   /** Recent derivation traces, newest last; older ones stay dimmed for comparison. */
   private traceOverlays: TraceGraph[] = [];
   private traceGeneration = 0;
@@ -128,10 +130,21 @@ export class SpaceGraphViewport extends BaseComponent {
         const isEdge = (id: string) => $graphEdges.get().has(id);
         const unsupported = checkUnsupportedChannels(delta, isEdge);
         this.showUnsupportedWarning(unsupported);
-        applyDelta({ sg, updatePosition: (id, pos) => this.updatePosition(id, pos) }, delta);
+        applyDelta(
+          {
+            getNode: sg.getNode.bind(sg),
+            getEdge: sg.getEdge.bind(sg),
+            updatePosition: (id, pos) => this.updatePosition(id, pos),
+          },
+          delta
+        );
         this.viewportSync?.restoreLensViewport();
       },
       applyGraphFilter: () => this.applyGraphFilter(),
+      applyWorkspaceOps: (ops) => {
+        $workspaceGraph.set(applyWorkspaceOps($workspaceGraph.get(), ops));
+        this.syncGraph();
+      },
       restoreViewport: (vp) => this.viewportSync?.restoreViewport(vp),
       centerOnNode: (id) => this.centerOnNode(id),
     });
@@ -158,12 +171,12 @@ export class SpaceGraphViewport extends BaseComponent {
       getEdgeData: (source: string, target: string) =>
         $graphEdges.get().get(`${source}->${target}`) ?? null,
       getAllNodeIds: () => [...(this.sg?.graph.nodes.keys() ?? [])],
-      clickNode: (id: string) => this.sg?.getNode(id)?.object?.dispatchEvent?.(new Event('click')),
+      clickNode: (id: string) => this.sg?.events.emit('node:click', { id }),
       clickEdge: (source: string, target: string) => {
         const edge = [...(this.sg?.graph.edges.values() ?? [])].find(
           (e: any) => e.source?.id === source && e.target?.id === target
         );
-        edge?.object?.dispatchEvent?.(new Event('click'));
+        this.sg?.events.emit('edge:click', { id: edge?.id ?? `${source}->${target}` });
       },
       focusNode: (id: string) => this.sg?.focusNode(id, 100, 0.4),
       trace: (payload: TracePayload) => this.traceDerivation(payload),
@@ -263,6 +276,31 @@ export class SpaceGraphViewport extends BaseComponent {
       }
     });
 
+    // Node/edge/background click → shared selection store (2D tap parity).
+    // The interaction plugin emits {id} from raycasts and {node}/{edge}
+    // from programmatic nodes — accept both shapes. Selection sync must
+    // ride these events, not DOM click: canvas clicks bubble to the
+    // container, whose old @click clear ran after every node selection.
+    this.sg.events.on('node:click', (data: { id?: string; node?: { id: string } }) => {
+      const id = data.id ?? data.node?.id;
+      if (!id) return;
+      $selectedNodeId.set(id);
+      setWorkspaceSelection([id]);
+    });
+    this.sg.events.on('edge:click', (data: { id?: string; edge?: { id: string } }) => {
+      const id = data.id ?? data.edge?.id;
+      if (!id) return;
+      $selectedEdgeId.set(id);
+      $selectedNodeId.set(null);
+      setWorkspaceSelection([]);
+    });
+    this.sg.events.on('background:click', () => {
+      this.sg?.selection.clear();
+      $selectedNodeId.set(null);
+      $selectedEdgeId.set(null);
+      setWorkspaceSelection([]);
+    });
+
     // Replay current stores into the fresh surface: sync is store-change
     // driven, so a renderer switch after data already landed would otherwise
     // leave SG empty until the next mutation (probe: 178 blocks, 0 SG nodes).
@@ -276,10 +314,7 @@ export class SpaceGraphViewport extends BaseComponent {
   override render() {
     const meta = $graphMeta.get();
     return html`
-            <div id="sg-container" @click=${() => {
-              this.sg?.selection.clear();
-              $selectedNodeId.set(null);
-            }}></div>
+            <div id="sg-container"></div>
             ${meta?.truncated ? html`<div class="warning">▼ ${meta.totalHidden} lower-priority concepts hidden</div>` : ''}
             ${this.unsupportedChannelsWarning ? html`<div class="warning">${this.unsupportedChannelsWarning}</div>` : ''}
             ${
@@ -335,7 +370,16 @@ export class SpaceGraphViewport extends BaseComponent {
    * and animates the camera flying through the proof path.
    */
   private traceDerivation = async (payload: TracePayload): Promise<void> => {
-    if (!this.sg) return;
+    // The test-api namespace registers at connect, before SpaceGraph
+    // finishes initializing in firstUpdated — a trace arriving in that
+    // window waits for the viewport instead of dropping (golden-lane
+    // race; same readiness poll as the graph3d renderer's ensureViewport).
+    if (!this.sg) {
+      await new Promise<void>((resolve) => {
+        const check = (): void => (this.sg ? resolve() : void setTimeout(check, 50));
+        check();
+      });
+    }
 
     const graph = buildTraceGraph(payload, this.traceGeneration++);
 
@@ -468,7 +512,9 @@ export class SpaceGraphViewport extends BaseComponent {
     const wsEdgeIds = new Set(wsProjection.edges.keys());
 
     // Diff and apply
-    const currentNodeIds = new Set(this.sg.graph.nodes.keys());
+    const currentNodeIds = new Set<string>(
+      this.sg.graph.nodes.keys() as unknown as Iterable<string>
+    );
     const targetNodeIds = new Set(nodes.keys());
 
     // Remove nodes no longer present — derivation traces are overlays, not store data.
@@ -488,7 +534,7 @@ export class SpaceGraphViewport extends BaseComponent {
         });
       } else {
         // Add new
-        const nodeType = nd.nodeType === 'message' ? 'HtmlNode' : 'ShapeNode';
+        const nodeType = 'ShapeNode';
         const position: [number, number, number] = nd.layout
           ? [nd.layout.x ?? 0, nd.layout.y ?? 0, 0]
           : [0, 0, 0];
@@ -504,10 +550,6 @@ export class SpaceGraphViewport extends BaseComponent {
           size: 40,
         };
 
-        if (nodeType === 'HtmlNode' && nd.html) {
-          nodeData.html = nd.html;
-        }
-
         this.sg.addNode({
           id: nodeId,
           type: nodeType,
@@ -519,7 +561,9 @@ export class SpaceGraphViewport extends BaseComponent {
     }
 
     // Sync edges
-    const currentEdgeKeys = new Set(Array.from(this.sg.graph.edges.keys()));
+    const currentEdgeKeys = new Set<string>(
+      Array.from(this.sg.graph.edges.keys()) as unknown as string[]
+    );
     const targetEdgeKeys = new Set(edges.keys());
 
     for (const key of currentEdgeKeys) {
@@ -579,7 +623,14 @@ export class SpaceGraphViewport extends BaseComponent {
     const isEdgeCheck = (id: string) => $graphEdges.get().has(id);
     const unsupported = checkUnsupportedChannels(delta, isEdgeCheck);
     this.showUnsupportedWarning(unsupported);
-    applyDelta({ sg: this.sg, updatePosition: (id, pos) => this.updatePosition(id, pos) }, delta);
+    applyDelta(
+      {
+        getNode: this.sg.getNode.bind(this.sg),
+        getEdge: this.sg.getEdge.bind(this.sg),
+        updatePosition: (id, pos) => this.updatePosition(id, pos),
+      },
+      delta
+    );
     this.applyGraphFilter();
 
     // Run layout if needed

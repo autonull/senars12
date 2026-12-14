@@ -7,6 +7,19 @@ declare module 'spacegraphjs' {
 
 declare module 'spacegraphjs/SpaceGraph' {
   export function createSpaceGraph(container: HTMLElement, options: any): Promise<any>;
+  export const SpaceGraph: any;
+}
+
+declare module 'spacegraphjs/plugins/MinimapPlugin' {
+  export class MinimapPlugin {
+    constructor(options: any);
+  }
+}
+
+declare module 'spacegraphjs/plugins/LODPlugin' {
+  export class LODPlugin {
+    constructor(options: any);
+  }
 }
 
 declare module 'spacegraphjs/plugins/mermaid/MermaidPlugin' {

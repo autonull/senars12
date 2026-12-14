@@ -25,7 +25,7 @@ export class TestApiClient {
       const api = (window as Record<string, unknown>).__testApi as
         | Record<string, unknown>
         | undefined;
-      return Number(api?.graph?.getNodeCount?.() ?? 0);
+      return Number((api?.graph ?? api?.spacegraph)?.getNodeCount?.() ?? 0);
     });
   }
 
@@ -34,7 +34,7 @@ export class TestApiClient {
       const api = (window as Record<string, unknown>).__testApi as
         | Record<string, unknown>
         | undefined;
-      return Number(api?.graph?.getEdgeCount?.() ?? 0);
+      return Number((api?.graph ?? api?.spacegraph)?.getEdgeCount?.() ?? 0);
     });
   }
 
@@ -43,7 +43,7 @@ export class TestApiClient {
       const api = (window as Record<string, unknown>).__testApi as
         | Record<string, unknown>
         | undefined;
-      return (api?.graph?.getNodeData?.(id) ?? {}) as Record<string, unknown>;
+      return ((api?.graph ?? api?.spacegraph)?.getNodeData?.(id) ?? {}) as Record<string, unknown>;
     }, nodeId);
   }
 
@@ -52,7 +52,7 @@ export class TestApiClient {
       const api = (window as Record<string, unknown>).__testApi as
         | Record<string, unknown>
         | undefined;
-      api?.graph?.clickNode?.(id);
+      (api?.graph ?? api?.spacegraph)?.clickNode?.(id);
     }, nodeId);
   }
 
@@ -62,7 +62,7 @@ export class TestApiClient {
         const api = (window as Record<string, unknown>).__testApi as
           | Record<string, unknown>
           | undefined;
-        api?.graph?.clickEdge?.(s, t);
+        (api?.graph ?? api?.spacegraph)?.clickEdge?.(s, t);
       },
       [source, target]
     );
@@ -73,7 +73,7 @@ export class TestApiClient {
       const api = (window as Record<string, unknown>).__testApi as
         | Record<string, unknown>
         | undefined;
-      return (api?.graph?.getAllNodeIds?.() ?? []) as string[];
+      return ((api?.graph ?? api?.spacegraph)?.getAllNodeIds?.() ?? []) as string[];
     });
   }
 
@@ -82,7 +82,7 @@ export class TestApiClient {
       const api = (window as Record<string, unknown>).__testApi as
         | Record<string, unknown>
         | undefined;
-      return (api?.graph?.getAllEdgeIds?.() ?? []) as string[];
+      return ((api?.graph ?? api?.spacegraph)?.getAllEdgeIds?.() ?? []) as string[];
     });
   }
 
@@ -91,7 +91,7 @@ export class TestApiClient {
       const api = (window as Record<string, unknown>).__testApi as
         | Record<string, unknown>
         | undefined;
-      return (api?.graph?.getAllEdges?.() ?? []) as { id: string; source: string; target: string }[];
+      return ((api?.graph ?? api?.spacegraph)?.getAllEdges?.() ?? []) as { id: string; source: string; target: string }[];
     });
   }
 
@@ -101,7 +101,7 @@ export class TestApiClient {
         const api = (window as Record<string, unknown>).__testApi as
           | Record<string, unknown>
           | undefined;
-        return (api?.graph?.getEdgeData?.(s, t) ?? {}) as Record<string, unknown>;
+        return ((api?.graph ?? api?.spacegraph)?.getEdgeData?.(s, t) ?? {}) as Record<string, unknown>;
       },
       [source, target]
     );
