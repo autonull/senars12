@@ -360,7 +360,14 @@ defineSurface(
     capability: 'reasoning' as Capability,
     presentation: {
       hiddenInPalette: true,
-      window: { draggable: true, resizable: true, minimize: true, persist: true },
+      window: {
+        draggable: true,
+        resizable: true,
+        minimize: true,
+        persist: true,
+        // Docked top-right by default (Batch 20, G4) — opposite the inspector, no overlap.
+        defaultBounds: { anchor: 'top-right', y: 48, width: 440, height: 520 },
+      },
     },
   },
   ExplainView

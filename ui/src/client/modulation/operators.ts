@@ -1,3 +1,4 @@
+import { getChannel } from './channel-registry';
 import type { Channel, ChannelValue, Delta, Item, Modulation, View } from './types';
 
 export function evaluateModulation(mod: Modulation, item: Item, view: View): Delta {
@@ -31,6 +32,14 @@ function applyChannel(
   view: View,
   out: Delta
 ): void {
+  // Channel-target seam (G2): a node-only channel (`size`, `z`, …) assigned
+  // to an edge has nothing to paint — drop it here so renderer warnings only
+  // report genuinely unpaintable custom mappings. Unregistered channels
+  // pass through (their `of` is unknown; the warning remains the feedback).
+  const target = getChannel(channel)?.of;
+  const isEdge = item.nodeType === 'edge';
+  if (target === 'node' && isEdge) return;
+  if (target === 'edge' && !isEdge) return;
   const value = resolveModulationValue(child, item, view);
   if (value === undefined) return;
   let record = out.get(item.id);

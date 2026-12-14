@@ -41,6 +41,14 @@ export interface OverlayEntry {
     readonly resizable?: boolean;
     readonly minimize?: boolean;
     readonly persist?: boolean;
+    /** First-open dock (anchor + size); persisted bounds win once they exist. */
+    readonly defaultBounds?: {
+      readonly anchor?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+      readonly x?: number;
+      readonly y?: number;
+      readonly width?: number;
+      readonly height?: number;
+    };
   };
 }
 
@@ -126,14 +134,18 @@ export class OverlayManager {
     entry.element.toggleAttribute('data-minimized', false);
     entry.element.toggleAttribute('data-maximized', false);
 
-    // Load saved bounds or use defaults
+    // Load saved bounds, else the overlay's declared dock, else the cascade.
     const saved = this.#bounds[entry.id];
-    const bounds: OverlayBounds = saved ?? {
-      x: 50 + this.#stack.length * 20,
-      y: 50 + this.#stack.length * 20,
-      width: DEFAULT_WIDTH,
-      height: DEFAULT_HEIGHT,
-    };
+    const bounds: OverlayBounds =
+      saved ??
+      (entry.window?.defaultBounds
+        ? this.#resolveDefaultBounds(entry.window.defaultBounds)
+        : {
+            x: 50 + this.#stack.length * 20,
+            y: 50 + this.#stack.length * 20,
+            width: DEFAULT_WIDTH,
+            height: DEFAULT_HEIGHT,
+          });
 
     const overlay: OpenOverlay = {
       ...entry,
@@ -496,6 +508,27 @@ export class OverlayManager {
       startHeight: rect.height,
     };
     return true;
+  }
+
+  /**
+   * Resolve a declared first-open dock against the live viewport: the anchor
+   * pins the named corner (16px inset), explicit x/y win per axis, and the
+   * size clamps so the window always fits the viewport.
+   */
+  #resolveDefaultBounds(db: NonNullable<OverlayEntry['window']>['defaultBounds']): OverlayBounds {
+    const doc = this.#doc;
+    const vw = doc?.documentElement.clientWidth || 1200;
+    const vh = doc?.documentElement.clientHeight || 800;
+    const anchor = db?.anchor ?? 'top-left';
+    const width = Math.min(db?.width ?? DEFAULT_WIDTH, Math.max(MIN_WIDTH, vw - 32));
+    const x = db?.x ?? (anchor.endsWith('right') ? vw - width - 16 : 16);
+    const y = db?.y ?? (anchor.startsWith('bottom') ? vh - 16 : 16);
+    const height = Math.min(
+      db?.height ?? DEFAULT_HEIGHT,
+      Math.max(MIN_HEIGHT, vh - y - (anchor.startsWith('bottom') ? 16 : 8))
+    );
+    const finalY = anchor.startsWith('bottom') && db?.y === undefined ? vh - height - 16 : y;
+    return { x, y: finalY, width, height };
   }
 
   #applyBounds(overlay: OpenOverlay): void {

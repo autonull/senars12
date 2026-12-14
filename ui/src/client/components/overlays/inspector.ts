@@ -105,7 +105,14 @@ defineSurface(
     ...INSPECTOR_SURFACE,
     presentation: {
       autoFocus: false,
-      window: { draggable: true, resizable: true, minimize: true, persist: true },
+      window: {
+        draggable: true,
+        resizable: true,
+        minimize: true,
+        persist: true,
+        // Docked top-left by default (Batch 20, G4) — never stacked under another window.
+        defaultBounds: { anchor: 'top-left', x: 16, y: 48, width: 400, height: 480 },
+      },
     },
   },
   InspectorView

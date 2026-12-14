@@ -30,6 +30,14 @@ export interface OverlayWindowOptions {
   readonly minimize?: boolean;
   /** Persist position/size/pinned state to sessionStorage. */
   readonly persist?: boolean;
+  /** First-open dock (anchor + size); persisted bounds win once they exist. */
+  readonly defaultBounds?: {
+    readonly anchor?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+    readonly x?: number;
+    readonly y?: number;
+    readonly width?: number;
+    readonly height?: number;
+  };
 }
 
 /** Overlay-specific presentation options (subset of unified Presentation). */

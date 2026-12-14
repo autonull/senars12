@@ -158,6 +158,69 @@ describe('overlay manager', () => {
     expect(manager.hasModal()).toBe(false);
   });
 
+  describe('window default bounds (Batch 20, G4)', () => {
+    it('docks a top-right default to the viewport edge', () => {
+      const manager = makeManager();
+      const vw = document.documentElement.clientWidth || 1200;
+      manager.open({
+        id: 'explain',
+        element: makeOverlay(),
+        window: {
+          draggable: true,
+          persist: true,
+          defaultBounds: { anchor: 'top-right', y: 48, width: 440, height: 520 },
+        },
+      });
+      expect(manager.getBounds('explain')).toEqual({
+        x: vw - 440 - 16,
+        y: 48,
+        width: 440,
+        height: 520,
+      });
+    });
+
+    it('docks a top-left default at the given offset, clear of the cascade', () => {
+      const manager = makeManager();
+      manager.open({
+        id: 'inspector',
+        element: makeOverlay(),
+        window: {
+          draggable: true,
+          persist: true,
+          defaultBounds: { anchor: 'top-left', x: 16, y: 48, width: 400, height: 480 },
+        },
+      });
+      manager.open({
+        id: 'explain',
+        element: makeOverlay(),
+        window: {
+          draggable: true,
+          persist: true,
+          defaultBounds: { anchor: 'top-right', y: 48, width: 440, height: 520 },
+        },
+      });
+      const inspector = manager.getBounds('inspector')!;
+      const explain = manager.getBounds('explain')!;
+      expect(inspector.x).toBe(16);
+      expect(explain.x).toBeGreaterThanOrEqual(inspector.x + inspector.width);
+    });
+
+    it('clamps default height to the viewport', () => {
+      const manager = makeManager();
+      const vh = document.documentElement.clientHeight || 800;
+      manager.open({
+        id: 'explain',
+        element: makeOverlay(),
+        window: {
+          draggable: true,
+          persist: true,
+          defaultBounds: { anchor: 'top-left', x: 16, y: 48, width: 400, height: 100_000 },
+        },
+      });
+      expect(manager.getBounds('explain')!.height).toBeLessThanOrEqual(vh - 48 - 8);
+    });
+  });
+
   describe('modal scrim', () => {
     const scrim = () => document.querySelector<HTMLElement>('.overlay-scrim');
 

@@ -109,6 +109,21 @@ export class SpaceGraphViewport extends BaseComponent {
   @state() private tooltip: { x: number; y: number; content: string } | null = null;
   private tooltipTimer: ReturnType<typeof setTimeout> | null = null;
   private prevNodeCount = 0;
+  /**
+   * Camera ownership (Batch 20, G1): until the user (or a programmatic
+   * focus/trace) takes the camera, every relayout reframes the whole graph —
+   * the streamed-in graph grows past any one-shot first fit, which is how the
+   * default paint ended up clipped at the left edge on an untouched camera.
+   */
+  private userOrbited = false;
+  private minimapPlugin: {
+    settings: { enabled: boolean };
+    setEnabled: (enabled: boolean) => void;
+  } | null = null;
+  private readonly toggleMinimap = (): void => {
+    const plugin = this.minimapPlugin;
+    if (plugin) plugin.setEnabled(!plugin.settings.enabled);
+  };
   /** A burst of store notifications is one sync per frame, not one per message. */
   private readonly syncFrame = coalesce(() => this.applyGraphSync());
   @state() private unsupportedChannelsWarning: string | null = null;
@@ -155,6 +170,7 @@ export class SpaceGraphViewport extends BaseComponent {
     eventBus.on('graph:pan-to', this.panTo);
     eventBus.on('graph:zoom-in', this.zoomIn);
     eventBus.on('graph:zoom-out', this.zoomOut);
+    eventBus.on('graph:minimap-toggle', this.toggleMinimap);
     eventBus.on('derivation:trace', this.traceDerivation);
     mountTestApi('spacegraph', {
       getNodeCount: () => this.sg?.nodeCount ?? 0,
@@ -205,6 +221,7 @@ export class SpaceGraphViewport extends BaseComponent {
     eventBus.off('graph:pan-to', this.panTo);
     eventBus.off('graph:zoom-in', this.zoomIn);
     eventBus.off('graph:zoom-out', this.zoomOut);
+    eventBus.off('graph:minimap-toggle', this.toggleMinimap);
     eventBus.off('derivation:trace', this.traceDerivation);
     this.sg?.dispose();
   }
@@ -213,16 +230,20 @@ export class SpaceGraphViewport extends BaseComponent {
     const container = this.shadowRoot?.getElementById('sg-container');
     if (!container) return;
 
-    // Load and add MinimapPlugin for overview navigation
+    // MinimapPlugin for overview navigation — hidden by default (Batch 20,
+    // G3): its scene pass renders WebGL meshes only, while workspace cards
+    // are DOM HtmlNodes, so the overview smeared into a cyan blob on first
+    // paint. The toolbar toggle (graph:minimap-toggle) opts in.
     const MinimapPluginClass = await loadMinimapPlugin();
     const minimapPlugin = new MinimapPluginClass({
       position: 'bottom-right',
       size: 160,
       margin: 12,
       alpha: 0.8,
-      enabled: true,
+      enabled: false,
       intervalMs: 100,
     });
+    this.minimapPlugin = minimapPlugin;
 
     // Load and add LODPlugin for level-of-detail rendering with large graphs
     const LODPluginClass = await loadLODPlugin();
@@ -306,6 +327,13 @@ export class SpaceGraphViewport extends BaseComponent {
     // leave SG empty until the next mutation (probe: 178 blocks, 0 SG nodes).
     this.syncGraph();
 
+    // Camera ownership: a real pointer/wheel gesture ends auto-framing (G1).
+    const ownCamera = (): void => {
+      this.userOrbited = true;
+    };
+    container.addEventListener('pointerdown', ownCamera, { passive: true });
+    container.addEventListener('wheel', ownCamera, { passive: true });
+
     // Viewport sync from SpaceGraph camera
     this.sg.events.on('camera:change', this.onCameraChange);
     this.sg.events.on('preRender', this.onPreRender);
@@ -349,7 +377,12 @@ export class SpaceGraphViewport extends BaseComponent {
     layoutRegistry.runSurface(this.sg, layoutName, { animate: true, duration: 1.0 });
   };
 
-  private fitGraph = () => this.sg?.fitView(undefined, 0.3);
+  private fitGraph = () => {
+    // An explicit Fit is a one-off command, not a mode: stop auto-framing so a
+    // later streamed relayout cannot yank the camera back without consent.
+    this.userOrbited = true;
+    this.sg?.fitView(undefined, 0.3);
+  };
 
   private panTo = ({ x, y }: { x: number; y: number }) => this.sg?.center(x, 0, y);
 
@@ -381,6 +414,8 @@ export class SpaceGraphViewport extends BaseComponent {
       });
     }
 
+    // The trace owns the camera for its fly-through; auto-framing stays out.
+    this.userOrbited = true;
     const graph = buildTraceGraph(payload, this.traceGeneration++);
 
     // Fade and push back earlier traces so two proofs compare side by side.
@@ -495,6 +530,7 @@ export class SpaceGraphViewport extends BaseComponent {
 
   private centerOnNode(id: string | null): void {
     if (!id || !this.sg) return;
+    this.userOrbited = true;
     this.sg.focusNode(id, 100, 1);
   }
 
@@ -645,6 +681,15 @@ export class SpaceGraphViewport extends BaseComponent {
     // Layout moves every node; restore the trace overlay positions afterwards.
     this.reapplyTraceOverlays();
     this.prevNodeCount = currentNodeCount;
+
+    // First-paint framing (G1): while the camera is unowned, every sync
+    // reframes the whole graph (cards + glyphs, extents included in
+    // fitView's bounds). Gating on relayout misses streamed growth — the
+    // relayout heuristic compares consecutive syncs, and the workspace grid
+    // keeps expanding left as blocks arrive, clipping past a one-shot fit.
+    if (!this.userOrbited && currentNodeCount > 0) {
+      this.sg.fitView(undefined, 0);
+    }
 
     // Update multi-select styles
     const selectedIds = $selectedNodeIds.get();

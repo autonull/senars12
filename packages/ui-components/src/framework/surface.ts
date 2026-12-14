@@ -13,6 +13,15 @@ import { createIdRegistry, type Registry } from '@senars/ui-contract/core';
 /** Where the surface mounts in the app shell. */
 export type Placement = 'viewport' | 'panel' | 'overlay' | 'inline';
 
+/** First-open placement for a windowed overlay: a viewport anchor plus size hints. */
+export interface WindowDefaultBounds {
+  readonly anchor?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+  readonly x?: number;
+  readonly y?: number;
+  readonly width?: number;
+  readonly height?: number;
+}
+
 /** Presentation options derived from placement. */
 export interface Presentation {
   /** Dock position for panel placement. */
@@ -33,6 +42,8 @@ export interface Presentation {
     readonly resizable?: boolean;
     readonly minimize?: boolean;
     readonly persist?: boolean;
+    /** First-open dock: where/size the window opens before any persisted bounds exist. */
+    readonly defaultBounds?: WindowDefaultBounds;
   };
 }
 

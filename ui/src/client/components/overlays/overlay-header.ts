@@ -66,23 +66,22 @@ export class OverlayHeader extends BaseComponent {
     }
     .title {
       flex: 1;
+      min-width: 0;
       font-family: var(--typography-fontFamilies-ui);
       font-size: var(--typography-scale-sm);
       font-weight: var(--typography-fontWeights-semibold);
       color: var(--colors-semantic-text-primary);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      overflow-wrap: anywhere;
     }
     .crumbs {
       flex: 1;
+      min-width: 0;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: var(--spacing-scale-1);
-      overflow: hidden;
       font-family: var(--typography-fontFamilies-ui);
       font-size: var(--typography-scale-sm);
-      white-space: nowrap;
     }
     .crumb {
       border: none;
@@ -94,8 +93,7 @@ export class OverlayHeader extends BaseComponent {
       text-decoration: underline;
       text-underline-offset: 2px;
       transition: var(--transitions-fast);
-      overflow: hidden;
-      text-overflow: ellipsis;
+      overflow-wrap: anywhere;
     }
     .crumb:hover {
       color: var(--colors-semantic-accent-primary);
