@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T18:06:27.343Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-memory-premise",
+      "className": "multi-turn-memory",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.77,
+      "gateNote": "passed",
+      "searchStatus": "not-invoked",
+      "narration": "Hello! I have noted that your favorite color is teal. I will keep that in mind! Is there anything else I can help you with today? Your favorite colour is teal.",
+      "support": "My favourite colour is teal. What is my favourite colour? {\"kind\":0,\"value\":\"What\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-memory-premise#twin",
+      "className": "multi-turn-memory",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "Hello! I have noted that your favorite color is zorblax0. I will keep that in mind! Is there anything else I can help you with today? Your favorite colour is zorblax0.",
+      "support": "My favourite colour is teal. What is my favourite colour? {\"kind\":0,\"value\":\"What\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

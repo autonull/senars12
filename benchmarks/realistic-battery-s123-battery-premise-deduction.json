@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T18:08:38.235Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-premise-deduction",
+      "className": "premise-use",
+      "question": "What follows from zib being a wug?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 125653,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "ds to `mip`. 3. `mip` is equivalent to `wug` (`mip <-> wug`). This means that since `zib` leads to `mip`, and `mip` is the same as `wug`, it follows that **zib is related to wug** (specifically, `zib --> mip` and `mip <-> wug` implies `zib --> wug`). If we assume `zib` *is* a `wug`, then it follows that `zib` would also lead to `mip`. [tool:send] [egress score 0.77 — delivered] 2026-12-14T18:08:38.108Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0.77256} Goodbye! 2026-12-14T18:08:38.112Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T18:08:38"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 1,
+    "byClass": {
+      "premise-use": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

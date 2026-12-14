@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T18:03:23.708Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-arithmetic-word-form",
+      "className": "everyday-question",
+      "question": "What is seventeen plus twenty-five?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 22526,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "rateText with an output setting instead. (node:2207578) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs The result of seventeen plus twenty-five is 42. [egress gate rejected narration (score 0.31) — falling back to grounded verbalization] Derivations: (+ 17 25) = 422026-12-14T18:03:23.162Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0} Goodbye! 2026-12-14T18:03:23.167Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T18:03"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 1,
+    "byClass": {
+      "everyday-question": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

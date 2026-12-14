@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T18:14:24.504Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-planning-fit",
+      "className": "planning",
+      "question": "Can you make the trip with the stop before sunset?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 99417,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "ed. JSON response format schema is only supported with structuredOutputs Yes, the trip is feasible. Here is the breakdown: * **Driving Time:** 3 hours * **Stop Time:** 1 hour * **Total Time Required:** 4 hours Since you have 5 hours before sunset, you have 1 hour of buffer time remaining. You can make the trip with the stop before sunset. [egress score 0.81 — delivered] 2026-12-14T18:14:24.407Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.243252} Goodbye! 2026-12-14T18:14:24.412Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T18:14:24.412Z "
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "planning": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

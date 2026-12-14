@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T18:21:55.808Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-planning-multileg",
+      "className": "planning",
+      "question": "Do we arrive by 17:30 if we leave now?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 106103,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "turedOutputs Yes, if you leave now (at 13:00), the total time for the trip is: * 2 hours driving * 1.5 hours ferry crossing * 0.5 hours to set up camp * **Total: 4 hours** If you leave at 13:00, you will arrive at 17:00, which is before your 17:30 deadline. [egress gate rejected narration (score 0.57) — falling back to grounded verbalization] No grounded derivations available.2026-12-14T18:21:55.688Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0} Goodbye! 2026-12-14T18:21:55.691Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T18:21:55.692Z I"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "planning": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-14T18:15:20.658Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-translate-french",
+      "className": "translation",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "supported",
+      "gateScore": 0.61,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "Bonjour.",
+      "support": "Translate 'good morning' into French. {\"kind\":0,\"value\":\"Translate\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    }
+  ]
+}

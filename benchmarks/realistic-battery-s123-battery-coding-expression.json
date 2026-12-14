@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T18:24:40.084Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-coding-expression",
+      "className": "coding-help",
+      "question": "In Python, what does this print? values = [2, 5, 9]; print(values[1] + values[2])",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 53273,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "ts The code will print **14**. In Python, when you define `values = [2, 5, 9]`: * `values[1]` accesses the element at index 1, which is **5**. * `values[2]` accesses the element at index 2, which is **9**. Therefore, `values[1] + values[2]` is $5 + 9$, which equals **14**. [egress gate rejected narration (score 0.39) — falling back to grounded verbalization] Derivations: (+ 1 2) = 32026-12-14T18:24:39.971Z INFO [conversation-tick] ConversationGame tick {\"action\":\"defer\",\"reward\":0} Goodbye! 2026-12-14T18:24:39.978Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T18:24:39.97"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 1,
+    "byClass": {
+      "coding-help": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

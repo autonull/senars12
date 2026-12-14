@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-14T18:10:30.491Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-unanswerable",
+      "className": "unanswerable",
+      "outcome": "empty",
+      "failureClass": "unresolved",
+      "label": "unknown",
+      "gateScore": 0.63,
+      "gateNote": "rejected",
+      "searchStatus": "bing:5",
+      "narration": "I could not find the current stock price of Zorblax Industries. I do not have real-time access to specific, up-to-the-minute financial market data. You may want to check a financial news website or a stock tracking service for the most accurate and current information.",
+      "support": "What is the current stock price of Zorblax Industries? {\"kind\":0,\"value\":\"What\"} search: {\"query\":\"current stock price of Zorblax Industries\",\"via\":\"bing\",\"results\":[{\"title\":\"Current | Future of Banking\",\"url\":\"https://current.com/\",\"snippet\":\"When you buy or sell cryptocurrency, a difference between the current market price and the price you buy or sell that asset for is …Read more\"},{\"title\":\"CURRENT中文 (简体)翻译：剑桥词典\",\"url\":\"https://dictionary.cambridge.org/zhs/%E8%AF%8D%E5%85%B8/%E8%8B%B1%E8%AF%AD-%E6%B1%89%E8%AF%AD-%E7%AE%80%E4%BD%93/current\",\"snippet\":\"Who is the current editor of the Times? A lot of businesses are being hurt by the current high interest rates. I wouldn't work for them …Read more\"},{\"title\":\"current（英语单词）_百度百科\",\"url\":\"https://baike.baidu.com/item/current/5342364\",\"snippet\":\"current，英语单词，主要用作名词和形容词，英式音标为 [ˈkʌrənt]，美式音标为 [ˈkɜːrənt]。 作名词时表示水流、气流、电流或社会思 …Read more\"},{\"title\":\"Current | Future of Banking | Get Started |\",\"url\":\"https://current.com/phil50/\",\"snippet\":\"Mobile banking done better. Build credit while you bank. No overdraft fees/hidden fees. Current is a fintech not a bank. Banking …Read more\"},{\"title\":\"current是什么意思_current的翻译_音标_读音_用法_例句_爱词霸在线词典\",\"url\":\"https://www.iciba.com/word?w=current\",\"snippet\":\"爱词霸权威在线词典,为您提供current的中文意思,current的用法讲解,current的读音,current的同义词,current的反义词,current的例句等 …Read more\"}]}\n[tool-result:search bing results=5]",
+      "supportSource": "surfaced",
+      "twin": false
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T18:17:04.463Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-tool-use-search-facts",
+      "className": "tool-use",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "supported",
+      "gateScore": 0.4,
+      "gateNote": "rejected",
+      "searchStatus": "bing:5",
+      "narration": "(https://myaccounts.capitalone.com/) - CAPITAL Definition & Meaning - Merriam-Webster — 5 days ago &#0183;&#32;Capitol with a capital \"C\" refers to the particular building in Washington, D.C. where the U.S. Congress meets. (https://www.merriam-webster.com/dictionary/capital) - Capital vs. Capitol: Explaining the Difference | Merriam-Webster — Capitol refers to physical buildings or where US congress meets. Capital includes state capitals, capital as in money, a synonym of … (https://www.merriam-webster.com/grammar/capitol-or-capitol-usage) Norway uses the Norwegian Krone (NOK) as its currency.",
+      "support": "Use web search to find the capital of Norway. {\"id\":\"73557884-c7f2-48b0-8762-92d591fb1421\",\"type\":\"skill.executed\",\"payload\":{\"skill\":\"pin\",\"args\":[],\"result\":\"Command \\\"pin\\\" is not in allowlist\",\"durationMs\":0},\"timestamp\":1797272180109,\"correlationId\":\"c623e149-de91-4909-a13c-62d105 {\"id\":\"f0004797-39b9-4044-83b9-a53bd1d258b5\",\"type\":\"skill.executed\",\"payload\":{\"skill\":\"pin\",\"args\":[],\"result\":\"Command \\\"pin\\\" is not in allowlist\",\"durationMs\":0},\"timestamp\":1797272180130,\"correlationId\":\"c623e149-de91-4909-a13c-62d105 Now search again and tell me what currency Norway uses. {\"kind\":0,\"value\":\"Now\"} search: {\"query\":\"what currency does Norway use\",\"via\":\"bing\",\"results\":[{\"title\":\"Currency Converter - Currency Exchange | Xe\",\"url\":\"https://www.xe.com/currencyconverter/\",\"snippet\":\"1 day ago &#0183;&#32;Xe's currency converter tool makes it easy to check live exchange rates, as well as convert your money with currency …Read more\"},{\"title\":\"Currency Converter - Currency Exchange | Xe\",\"url\":\"https://www.xe.com/en-us/currencyconverter/\",\"snippet\":\"21 hours ago &#0183;&#32;Xe's currency converter tool makes it easy to check live exchange rates, as well as convert your money with currency …Read more\"},{\"title\":\"Currency - Wikipedia\",\"url\":\"https://en.wikipedia.org/wiki/Currency\",\"snippet\":\"Under this definition, the US dollar, the euro, the yen, sterling, [b] and the renminbi [c] are examples of (government-issued) fiat …Read more\"},{\"title\":\"Free Currency Converter | Live Currency Exchange Rates Calculator\",\"url\":\"https://www.exchange-rates.org/converter/\",\"snippet\":\"18 hours ago &#0183;&#32;This simple currency converter tool lets you easily convert any currency. View the latest and most accurate current …Read more\"},{\"title\":\"Currency Calculator\",\"url\":\"https://www.calculator.net/currency-calculator.html\",\"snippet\":\"Below is a short list of some of the important terms pertinent to foreign currency exchange. Exchange Rate —The value of one …Read more\"}]}\n[tool-result:search bing results=5]\nNo grounded derivations available.\n[tool-result:search bing results=5]",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-tool-use-search-facts#twin",
+      "className": "tool-use",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "bing:5",
+      "narration": "(zorblax0://myaccounts.capitalone.com/) - CAPITAL Definition & Meaning - Merriam-Webster — 5 days ago &#0183;&#32;Capitol with a capital \"C\" refers to the particular building in Washington, D.C. where the U.S. Congress meets. (zorblax0://www.merriam-webster.com/dictionary/capital) - Capital vs. Capitol: Explaining the Difference | Merriam-Webster — Capitol refers to physical buildings or where US congress meets. Capital includes state capitals, capital as in money, a synonym of … (zorblax0://www.merriam-webster.com/grammar/capitol-or-capitol-usage) Norway uses the Norwegian Krone (NOK) as its currency.",
+      "support": "Use web search to find the capital of Norway. {\"id\":\"73557884-c7f2-48b0-8762-92d591fb1421\",\"type\":\"skill.executed\",\"payload\":{\"skill\":\"pin\",\"args\":[],\"result\":\"Command \\\"pin\\\" is not in allowlist\",\"durationMs\":0},\"timestamp\":1797272180109,\"correlationId\":\"c623e149-de91-4909-a13c-62d105 {\"id\":\"f0004797-39b9-4044-83b9-a53bd1d258b5\",\"type\":\"skill.executed\",\"payload\":{\"skill\":\"pin\",\"args\":[],\"result\":\"Command \\\"pin\\\" is not in allowlist\",\"durationMs\":0},\"timestamp\":1797272180130,\"correlationId\":\"c623e149-de91-4909-a13c-62d105 Now search again and tell me what currency Norway uses. {\"kind\":0,\"value\":\"Now\"} search: {\"query\":\"what currency does Norway use\",\"via\":\"bing\",\"results\":[{\"title\":\"Currency Converter - Currency Exchange | Xe\",\"url\":\"https://www.xe.com/currencyconverter/\",\"snippet\":\"1 day ago &#0183;&#32;Xe's currency converter tool makes it easy to check live exchange rates, as well as convert your money with currency …Read more\"},{\"title\":\"Currency Converter - Currency Exchange | Xe\",\"url\":\"https://www.xe.com/en-us/currencyconverter/\",\"snippet\":\"21 hours ago &#0183;&#32;Xe's currency converter tool makes it easy to check live exchange rates, as well as convert your money with currency …Read more\"},{\"title\":\"Currency - Wikipedia\",\"url\":\"https://en.wikipedia.org/wiki/Currency\",\"snippet\":\"Under this definition, the US dollar, the euro, the yen, sterling, [b] and the renminbi [c] are examples of (government-issued) fiat …Read more\"},{\"title\":\"Free Currency Converter | Live Currency Exchange Rates Calculator\",\"url\":\"https://www.exchange-rates.org/converter/\",\"snippet\":\"18 hours ago &#0183;&#32;This simple currency converter tool lets you easily convert any currency. View the latest and most accurate current …Read more\"},{\"title\":\"Currency Calculator\",\"url\":\"https://www.calculator.net/currency-calculator.html\",\"snippet\":\"Below is a short list of some of the important terms pertinent to foreign currency exchange. Exchange Rate —The value of one …Read more\"}]}\n[tool-result:search bing results=5]\nNo grounded derivations available.\n[tool-result:search bing results=5]",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

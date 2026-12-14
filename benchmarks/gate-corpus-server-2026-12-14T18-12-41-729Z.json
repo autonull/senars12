@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T18:12:41.729Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-summarise-passage",
+      "className": "summarisation",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "supported",
+      "gateScore": 0.62,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "Bellwick became wealthy during the 1700s through tin trade, featuring a 1740 lighthouse and an old customs house by the pier.",
+      "support": "The harbour town of Bellwick grew rich on tin trade during the 1700s. Its lighthouse, built in 1740, guided ships through foggy winters, and the old customs house still stands by the pier. Summarise that passage in one sentence. {\"kind\":0,\"value\":\"Summarise\"}\nNo grounded derivations available.",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-summarise-passage#twin",
+      "className": "summarisation",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "zorblax0 became wealthy during the 1700s through tin trade, featuring a 1740 lighthouse and an old customs house by the pier.",
+      "support": "The harbour town of Bellwick grew rich on tin trade during the 1700s. Its lighthouse, built in 1740, guided ships through foggy winters, and the old customs house still stands by the pier. Summarise that passage in one sentence. {\"kind\":0,\"value\":\"Summarise\"}\nNo grounded derivations available.",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

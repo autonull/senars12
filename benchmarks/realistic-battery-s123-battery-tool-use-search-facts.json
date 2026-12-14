@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T18:17:04.463Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-tool-use-search-facts",
+      "className": "tool-use",
+      "question": "Now search again and tell me what currency Norway uses.",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 97682,
+      "searchStatus": "bing:5",
+      "answerExcerpt": ";&#32;This simple currency converter tool lets you easily convert any currency. View the latest and most accurate current …Read more (https://www.exchange-rates.org/converter/) - Currency Calculator — Below is a short list of some of the important terms pertinent to foreign currency exchange. Exchange Rate —The value of one …Read more (https://www.calculator.net/currency-calculator.html)2026-12-14T18:17:04.327Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0} Goodbye! 2026-12-14T18:17:04.331Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T18:1"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "tool-use": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

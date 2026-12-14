@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T18:08:38.235Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-premise-deduction",
+      "className": "premise-use",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.77,
+      "gateNote": "passed",
+      "searchStatus": "not-invoked",
+      "narration": "Based on the established relationships in our history: We know: 1. `wug` leads to `mip`. 2. `zib` leads to `mip`. 3. `mip` is equivalent to `wug` (`mip <-> wug`). If we assume `zib` *is* a `wug`, then it follows that `zib` would also lead to `mip`.",
+      "support": "(zib-->mip) (wug-->mip) (wug-->mip) (mip-->zib) (mip-->zib) (mip-->zib) (mip<->wug) (mip-->zib) (mip-->zib) What follows from zib being a wug? {\"kind\":0,\"value\":\"What\"} send: {\"text\":\"Based on the established relationships:\"}\nThis means that since `zib` leads to `mip`, and `mip` is the same as `wug`, it follows that **zib is related to wug** (specifically, `zib --> mip` and `mip <-> wug` implies `zib --> wug`).",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-premise-deduction#twin",
+      "className": "premise-use",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "zorblax0 on the established relationships in our history: We know: 1. `wug` leads to `mip`. 2. `zib` leads to `mip`. 3. `mip` is equivalent to `wug` (`mip <-> wug`). If we assume `zib` *is* a `wug`, then it follows that `zib` would also lead to `mip`.",
+      "support": "(zib-->mip) (wug-->mip) (wug-->mip) (mip-->zib) (mip-->zib) (mip-->zib) (mip<->wug) (mip-->zib) (mip-->zib) What follows from zib being a wug? {\"kind\":0,\"value\":\"What\"} send: {\"text\":\"Based on the established relationships:\"}\nThis means that since `zib` leads to `mip`, and `mip` is the same as `wug`, it follows that **zib is related to wug** (specifically, `zib --> mip` and `mip <-> wug` implies `zib --> wug`).",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T18:15:20.658Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-translate-french",
+      "className": "translation",
+      "question": "Translate 'good morning' into French.",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 49385,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "ecated: \"generateObject\". Use generateText with an output setting instead. (node:2245871) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs Bonjour. [egress gate rejected narration (score 0.61) — falling back to grounded verbalization] No grounded derivations available.2026-12-14T18:15:20.568Z INFO [conversation-tick] ConversationGame tick {\"action\":\"defer\",\"reward\":0} Goodbye! 2026-12-14T18:15:20.571Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T18:15"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "translation": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}
