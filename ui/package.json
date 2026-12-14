@@ -59,7 +59,6 @@
     "@preact/signals": "catalog:",
     "@senars/ui-components": "workspace:*",
     "@senars/ui-contract": "workspace:*",
-    "@senars/ui-server": "workspace:*",
     "@tanstack/store": "catalog:",
     "chart.js": "catalog:",
     "chartjs-adapter-date-fns": "catalog:",

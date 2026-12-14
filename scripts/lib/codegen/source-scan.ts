@@ -73,7 +73,6 @@ export const WORKSPACE_SOURCE_ROOTS = [
   'packages/feedback/src',
   'packages/learning/src',
   'packages/mining/src',
-  'packages/observability/src',
   'packages/logic/src',
   'packages/formats/src',
   'packages/otel/src',

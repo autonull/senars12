@@ -10,7 +10,6 @@ export const baseConfig = defineConfig({
   resolve: {
     alias: {
       '@senars/ui-components': resolve(__dirname, 'ui-components/src'),
-      '@senars/ui-server': resolve(__dirname, 'ui-server/src'),
     },
   },
   css: {

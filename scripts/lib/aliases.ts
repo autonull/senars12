@@ -214,6 +214,7 @@ export const tsconfigPaths = (prefix: './' | '../'): Record<string, string[]> =>
     paths[spec] = [`${prefix}${target}`];
   }
   for (const pkg of workspacePackages()) {
+    if (!existsSync(join(ROOT, pkg.srcDir))) continue;
     paths[`@senars/${pkg.short}/*`] = [`${prefix}${pkg.srcDir}/*`];
   }
   // Runtime-only patterns (spacegraphjs/@spacegraphjs) stay out of tsconfig:

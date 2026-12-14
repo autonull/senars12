@@ -111,7 +111,6 @@ graph TD
   nar_trace["nar/trace"]
   nl["nl"]
   nl_prompts["nl/prompts"]
-  observability_metrics["observability/metrics"]
   observe["observe"]
   observe_commands["observe/commands"]
   oracles["oracles"]
@@ -877,9 +876,6 @@ graph TD
   nl --> util
   nl_prompts --> terms
   nl_prompts --> util
-  observability_metrics --> governance_gates
-  observability_metrics --> otel
-  observability_metrics --> schemas
   oracles --> admit
   oracles --> budget
   oracles --> config

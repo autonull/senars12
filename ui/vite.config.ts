@@ -55,10 +55,6 @@ export default mergeConfig(baseConfig, {
         .filter((a) => typeof a.find === 'string' && existsSync(a.replacement as string))
         .sort((a, b) => (b.find as string).length - (a.find as string).length),
       ...nodeBuiltinAliases,
-      {
-        find: '@senars/ui-server',
-        replacement: resolve(__dirname, '../../packages/ui-server/src'),
-      },
     ],
   },
   build: {

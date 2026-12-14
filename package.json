@@ -298,7 +298,6 @@
     "@senars/motor": "workspace:*",
     "@senars/nar": "workspace:*",
     "@senars/nl": "workspace:*",
-    "@senars/observability": "workspace:*",
     "@senars/observe": "workspace:*",
     "@senars/oracles": "workspace:*",
     "@senars/otel": "workspace:*",

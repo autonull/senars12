@@ -36,7 +36,6 @@ export const PUBLISHABLE_PACKAGES: readonly PublishablePackage[] = [
   pkg('packages/terms', '@senars/terms'),
   pkg('packages/types', '@senars/types'),
   pkg('packages/ui-components', '@senars/ui-components'),
-  pkg('packages/ui-server', '@senars/ui-server'),
   pkg('packages/ui-webllm', '@senars/ui-webllm'),
   pkg('packages/util', '@senars/util'),
   pkg('packages/worlds', '@senars/worlds'),

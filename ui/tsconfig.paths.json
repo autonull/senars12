@@ -140,9 +140,6 @@
       "@senars/nl": [
         "../packages/nl/src/index.ts"
       ],
-      "@senars/observability": [
-        "../packages/observability/src/index.ts"
-      ],
       "@senars/observe": [
         "../observe/src/index.ts"
       ],
@@ -223,9 +220,6 @@
       ],
       "@senars/ui-contract": [
         "../ui-contract/src/index.ts"
-      ],
-      "@senars/ui-server": [
-        "../packages/ui-server/src/index.ts"
       ],
       "@senars/util": [
         "../packages/util/src/index.ts"
@@ -377,9 +371,6 @@
       "@senars/nl/*": [
         "../packages/nl/src/*"
       ],
-      "@senars/observability/*": [
-        "../packages/observability/src/*"
-      ],
       "@senars/oracles/*": [
         "../packages/oracles/src/*"
       ],
@@ -452,9 +443,6 @@
       "@senars/ui-components/*": [
         "../packages/ui-components/src/*"
       ],
-      "@senars/ui-server/*": [
-        "../packages/ui-server/src/*"
-      ],
       "@senars/ui-webllm/*": [
         "../packages/ui-webllm/src/*"
       ],
@@ -463,9 +451,6 @@
       ],
       "@senars/verification/*": [
         "../packages/verification/src/*"
-      ],
-      "@senars/vite-config/*": [
-        "../packages/vite-config/src/*"
       ],
       "@senars/worlds/*": [
         "../packages/worlds/src/*"

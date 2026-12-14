@@ -69,9 +69,6 @@ catalogs:
     gsap:
       specifier: ^3.15.1
       version: 3.15.1
-    hono:
-      specifier: ^4.13.0
-      version: 4.13.23
     isomorphic-dompurify:
       specifier: ^2.0.1
       version: 2.36.0
@@ -308,9 +305,6 @@ importers:
       '@senars/nl':
         specifier: workspace:*
         version: link:packages/nl
-      '@senars/observability':
-        specifier: workspace:*
-        version: link:packages/observability
       '@senars/observe':
         specifier: workspace:*
         version: link:observe
@@ -2081,12 +2075,6 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
 
-  packages/observability:
-    dependencies:
-      '@senars/schemas':
-        specifier: workspace:*
-        version: link:../schemas
-
   packages/oracles:
     dependencies:
       '@senars/admit':
@@ -2751,61 +2739,6 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.25.12)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
-  packages/ui-server:
-    dependencies:
-      '@hono/node-server':
-        specifier: 2.1.11
-        version: 2.1.11(hono@4.13.23)
-      '@hono/zod-validator':
-        specifier: 0.9.1
-        version: 0.9.1(hono@4.13.23)(zod@4.6.7)
-      '@preact/signals':
-        specifier: 'catalog:'
-        version: 2.11.4(preact@11.3.0)
-      '@senars/ui-contract':
-        specifier: workspace:*
-        version: link:../../ui-contract
-      '@tanstack/store':
-        specifier: 'catalog:'
-        version: 0.7.7
-      hono:
-        specifier: 'catalog:'
-        version: 4.13.23
-      ws:
-        specifier: 'catalog:'
-        version: 8.23.1
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
-    devDependencies:
-      '@biomejs/biome':
-        specifier: 'catalog:'
-        version: 2.6.10
-      '@types/node':
-        specifier: ^26.6.11
-        version: 26.6.11
-      '@types/ws':
-        specifier: ^8.5.10
-        version: 8.18.2
-      '@vitest/coverage-v8':
-        specifier: 'catalog:'
-        version: 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
-      tsdown:
-        specifier: 'catalog:'
-        version: 0.23.8(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)
-      tsx:
-        specifier: 'catalog:'
-        version: 4.23.15
-      typescript:
-        specifier: 'catalog:'
-        version: 7.0.2
-      typescript-eslint:
-        specifier: 'catalog:'
-        version: 8.74.0(eslint@10.16.0(jiti@2.7.0))(typescript@7.0.2)
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-
   packages/ui-webllm:
     dependencies:
       '@ai-sdk/provider':
@@ -2921,9 +2854,6 @@ importers:
       '@senars/ui-contract':
         specifier: workspace:*
         version: link:../ui-contract
-      '@senars/ui-server':
-        specifier: workspace:*
-        version: link:../packages/ui-server
       '@tanstack/store':
         specifier: 'catalog:'
         version: 0.7.7
