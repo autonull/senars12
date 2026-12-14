@@ -470,8 +470,35 @@ export function projectDerivationRecords(
     const links: SemanticLink[] = [];
     const roots: Ref[] = [];
 
+    // Repeat-record dedup (Batch 22): the recorder emits one record per rule
+    // sweep, so a conclusion re-derived every cycle mints a new card each
+    // time for the same proof (census S120: 95 record cards, 42 distinct
+    // derivations). Collapse by structural signature (goal + step
+    // rule/premises/conclusion chain), keeping the latest record so its
+    // truth/evidence lineage is the one shown. Engine rings keep the full
+    // audit trail; this is display dedup at the minting seam.
+    const recordOf = (event: CognitiveEvent) =>
+      event.payload as { goalTerm: string; timestamp: number; steps: Array<{
+        ruleId: string; premises: string[]; conclusion: string;
+      }> };
+    const latestBySignature = new Map<string, CognitiveEvent>();
     for (const event of events) {
       if (event.type !== 'derivation.record') continue;
+      const record = recordOf(event);
+      const signature = JSON.stringify([
+        record.goalTerm,
+        record.steps.map((s) => [s.ruleId, s.premises, s.conclusion]),
+      ]);
+      const previous = latestBySignature.get(signature);
+      if (!previous || record.timestamp >= recordOf(previous).timestamp) {
+        latestBySignature.set(signature, event);
+      }
+    }
+    const kept = [...latestBySignature.values()].sort(
+      (a, b) => recordOf(a).timestamp - recordOf(b).timestamp
+    );
+
+    for (const event of kept) {
       const record = event.payload as {
         derivationId: string;
         taskId: string;

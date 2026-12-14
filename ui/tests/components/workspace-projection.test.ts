@@ -239,13 +239,17 @@ describe('workspace projection', () => {
 });
 
 describe('derivation-record provenance', () => {
-  const record = (premises: string[], conclusion: string): CognitiveEvent =>
+  const record = (
+    premises: string[],
+    conclusion: string,
+    over: { derivationId?: string; timestamp?: number; confidence?: number } = {}
+  ): CognitiveEvent =>
     mintCognitiveEvent('derivation.record', {
       engine: 'nar',
-      timestamp: 0,
+      timestamp: over.timestamp ?? 0,
       correlationId: 'derive',
       payload: {
-        derivationId: 'd1',
+        derivationId: over.derivationId ?? 'd1',
         taskId: 't1',
         goalTerm: conclusion,
         steps: [
@@ -255,15 +259,15 @@ describe('derivation-record provenance', () => {
             ruleCategory: 'structural',
             premises,
             conclusion,
-            truth: { frequency: 0.8, confidence: 0.4 },
+            truth: { frequency: 0.8, confidence: over.confidence ?? 0.4 },
             evidenceLineage: [],
             independence: 'independent',
           },
         ],
-        finalTruth: { frequency: 0.8, confidence: 0.4 },
+        finalTruth: { frequency: 0.8, confidence: over.confidence ?? 0.4 },
         totalCycles: 1,
         maxDepthReached: 1,
-        timestamp: 0,
+        timestamp: over.timestamp ?? 0,
         engine: 'nar',
       },
     });
@@ -287,6 +291,27 @@ describe('derivation-record provenance', () => {
         .map((link) => link.source)
         .sort()
     ).toEqual([claimId('(bird-->animal)'), claimId('(robin-->bird)')]);
+  });
+
+  it('dedupes repeat records of the same derivation, keeping the latest (Batch 22)', () => {
+    const fragment = projectDerivationRecords([
+      record(['(a-->b)', '(b-->c)'], '(a-->c)', {
+        derivationId: 'd-old',
+        timestamp: 10,
+        confidence: 0.4,
+      }),
+      record(['(a-->b)', '(b-->c)'], '(a-->c)', {
+        derivationId: 'd-new',
+        timestamp: 20,
+        confidence: 0.9,
+      }),
+      record(['(a-->b)'], '(a-->c)', { derivationId: 'd-other', timestamp: 15 }),
+    ]);
+    const records = fragment.blocks.filter((b) => b.kind === 'derivation-record');
+    expect(records).toHaveLength(2);
+    const kept = records.find((b) => b.id === 'derivation-record:d-new');
+    expect(kept).toBeDefined();
+    expect((kept!.data as { finalTruth: { confidence: number } }).finalTruth.confidence).toBe(0.9);
   });
 
   it('drops every link without a resolver, keeping the record block and its proof body', () => {

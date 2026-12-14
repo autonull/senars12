@@ -1,5 +1,5 @@
 import { Concept, Memory } from '@senars/memory';
-import { Stamp, TermBuilder, Truth } from '@senars/terms';
+import { Stamp, termKey, TermBuilder, Truth } from '@senars/terms';
 import { createTaskWeight } from '@senars/types';
 import fc from 'fast-check';
 
@@ -173,7 +173,7 @@ describe('Memory/Concept invariants (property)', () => {
       derived: fc.boolean(),
     });
 
-    it('adding task increases totalTasks', () => {
+    it('adding task increases totalTasks by distinct terms (Batch 22 dedup)', () => {
       fc.assert(
         fc.property(
           fc.array(taskArb, { minLength: 1, maxLength: 20 }),
@@ -188,7 +188,10 @@ describe('Memory/Concept invariants (property)', () => {
             for (const task of tasks) {
               concept.addTask(type, task);
             }
-            expect(concept.totalTasks).toBe(initialTotal + tasks.length);
+            // Repeat adds of the same term refresh one entry (goal/question
+            // term-keyed dedup), so the count grows by distinct terms only.
+            const distinct = new Set(tasks.map((t) => termKey(t.term))).size;
+            expect(concept.totalTasks).toBe(initialTotal + distinct);
           }
         ),
         { numRuns: 50 }
@@ -211,7 +214,8 @@ describe('Memory/Concept invariants (property)', () => {
             }
             const getFn =
               type === 'goal' ? concept.getGoals.bind(concept) : concept.getQuestions.bind(concept);
-            expect(getFn().length).toBe(tasks.length);
+            // One entry per distinct term (Batch 22 dedup refreshes repeats).
+            expect(getFn().length).toBe(new Set(tasks.map((t) => termKey(t.term))).size);
           }
         ),
         { numRuns: 50 }

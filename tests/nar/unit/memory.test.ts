@@ -57,6 +57,20 @@ describe('Memory', () => {
       expect(result).toBe(true);
       expect(mem.getConcept(term)?.goalBag.size).toBe(1);
     });
+
+    test('dedupes repeat goal/question tasks by term (Batch 22)', () => {
+      const goal = TermBuilder.atom('fly');
+      mem.addTask(goal, 'goal', undefined, createTaskWeight(0.5));
+      mem.addTask(goal, 'goal', undefined, createTaskWeight(0.9));
+      const goals = mem.getConcept(goal)!.goalBag.all();
+      expect(goals).toHaveLength(1);
+      expect(goals[0]!.priority).toBeCloseTo(0.9);
+
+      const question = TermBuilder.atom('swim');
+      mem.addTask(question, 'question', undefined, createTaskWeight(0.5));
+      mem.addTask(question, 'question', undefined, createTaskWeight(0.7));
+      expect(mem.getConcept(question)!.questionBag.size).toBe(1);
+    });
   });
 
   describe('removeConcept', () => {

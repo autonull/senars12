@@ -145,6 +145,15 @@ export class Concept {
   private readonly onRevision?: RevisionCallback;
   /** Term-keyed index for O(1) belief lookup. Maps termKey -> belief item. */
   private readonly beliefIndex = new Map<string, TaskData>();
+  /**
+   * Term-keyed indexes for goal/question bags (Batch 22): re-adding the same
+   * term refreshes the one entry instead of accumulating duplicates under
+   * fresh ids (the bag itself dedupes by id only). Same staleness contract
+   * as `beliefIndex`: a bag eviction can orphan an entry, and the next add
+   * of that term removes-by-id (miss tolerated), re-adds, and re-indexes.
+   */
+  private readonly goalIndex = new Map<string, TaskData>();
+  private readonly questionIndex = new Map<string, TaskData>();
 
   /**
    * The store's own clock, taken from the bag slot it was built with.
@@ -251,8 +260,23 @@ export class Concept {
     // the same answer {@link bag} gives, so the two cannot disagree.
     const bag = this.bag(type);
     if (!bag) return false;
-    const item = { ...stamped, id: makeId(), priority: data.budget.priority } as TaskData;
+    // Term-keyed dedup (Batch 22): a repeat goal/question for the same term
+    // refreshes the existing entry (keeping its id, mirroring belief
+    // revision) instead of piling up duplicates under fresh ids.
+    const index = type === 'goal' ? this.goalIndex : this.questionIndex;
+    const key = termKey(data.term);
+    const existing = index.get(key);
+    if (existing) {
+      bag.remove(existing.id);
+      index.delete(key);
+    }
+    const item = {
+      ...stamped,
+      id: existing?.id ?? makeId(),
+      priority: data.budget.priority,
+    } as TaskData;
     const added = bag.add(item);
+    if (added) index.set(key, item);
     added && this.recordAccess();
     return added;
   }
@@ -315,10 +339,16 @@ export class Concept {
         if (added) this.beliefIndex.set(termKey(belief.term), belief);
       }
       for (const goal of other.goalBag.values()) {
-        this.goalBag.add(goal);
+        const key = termKey(goal.term);
+        const existing = this.goalIndex.get(key);
+        if (existing) this.goalBag.remove(existing.id);
+        if (this.goalBag.add(goal)) this.goalIndex.set(key, goal);
       }
       for (const question of other.questionBag.values()) {
-        this.questionBag.add(question);
+        const key = termKey(question.term);
+        const existing = this.questionIndex.get(key);
+        if (existing) this.questionBag.remove(existing.id);
+        if (this.questionBag.add(question)) this.questionIndex.set(key, question);
       }
     }
 
