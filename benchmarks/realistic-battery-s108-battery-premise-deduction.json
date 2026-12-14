@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T00:54:41.698Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-premise-deduction",
+      "className": "premise-use",
+      "question": "What follows from zib being a wug?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": true,
+      "wallsMs": 67030,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "\" Since the existing data only shows relationships *to* 'mip' (`zib-->mip`, `wug-->mip`), and we know they are related to each other through 'mip', if we assume that in this symbolic system, **being a wug implies having the same relationship structure as zib**, then what follows is that **zib must also be related to mip**. However, without explicit rules defining the nature of \"wug\" or the consequence of one entity *being* another (as opposed to just being related to it), the most direct logical inference based on the provided data points is: **If zib and wug are both connected to mip, then if"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 1,
+    "byClass": {
+      "premise-use": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

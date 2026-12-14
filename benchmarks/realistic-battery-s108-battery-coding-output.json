@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T00:47:24.740Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-coding-output",
+      "className": "coding-help",
+      "question": "In Python, what does len(\"hello\") return?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 19514,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "ll be overridden [node-llama-cpp] load: '</s>' is a normal token here, removing it from EOG list The `len()` function in Python returns the number of items in an object. When applied to a string like `\"hello\"`, it returns the length of the string, which is **5**. [egress gate rejected narration (score 0.30) — falling back to grounded verbalization] No grounded derivations available.2026-12-14T00:47:24.521Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0} Goodbye! 2026-12-14T00:47:24.523Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T00:47"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "coding-help": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

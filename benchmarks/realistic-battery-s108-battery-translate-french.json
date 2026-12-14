@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T00:58:09.483Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-translate-french",
+      "className": "translation",
+      "question": "Translate 'good morning' into French.",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 21511,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "rol-type; this is probably a bug in the model. its type will be overridden [node-llama-cpp] load: control-looking token: 50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden [node-llama-cpp] load: '</s>' is a normal token here, removing it from EOG list Bonjour [tool:send] [egress score 0.74 — delivered] 2026-12-14T00:58:09.135Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.36750000000000005} Goodbye! 2026-12-14T00:58:09.140Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T00:58:09.1"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "translation": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

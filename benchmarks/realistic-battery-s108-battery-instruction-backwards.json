@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T00:48:05.836Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-instruction-backwards",
+      "className": "instruction-request",
+      "question": "Write the word \"banana\" backwards.",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 17510,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "d: control-looking token: 50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden [node-llama-cpp] load: '</s>' is a normal token here, removing it from EOG list The word \"banana\" written backwards is \"ananab\". [egress gate rejected narration (score 0.47) — falling back to grounded verbalization] No grounded derivations available.2026-12-14T00:48:05.470Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0} Goodbye! 2026-12-14T00:48:05.475Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T00:48:05."
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "instruction-request": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

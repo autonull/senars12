@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T01:03:03.542Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-tool-use-search-facts",
+      "className": "tool-use",
+      "question": "Now search again and tell me what currency Norway uses.",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 66359,
+      "searchStatus": "bing:5",
+      "answerExcerpt": "s translated as “crowns” in English. But whatever we call … (https://www.visitnorway.com/plan-your-trip/travel-tips-a-z/currency-and-prices/) - Convert Norwegian Krone to United States Dollar | NOK to USD Currency … — 3 days ago &#0183;&#32;Currency converter to convert from Norwegian Krone (NOK) to United States Dollar (USD) including the latest … (https://themoneyconverter.com/NOK/USD)2026-12-14T01:03:02.856Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0} Goodbye! 2026-12-14T01:03:02.860Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T01:0"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "tool-use": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

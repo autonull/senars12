@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T00:47:02.903Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "rows": [
+    {
+      "item": "battery-coding-expression",
+      "className": "coding-help",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.88,
+      "gateNote": "preferred-grounded",
+      "searchStatus": "not-invoked",
+      "narration": " 5. `values[2]` is the element at index 2, which is 9. The operation is `values[1] + values[2]`, which is $5 + 9$. $5 + 9 = 14$. I can also check if I have a direct answer stored or if I need to use a tool. Since this is a simple calculation based on known Python syntax, no external search or complex reasoning engine is required beyond basic symbolic computation. The result is 14.<channel|>In Python, that code will print **14**. Here's why: 1. `values = [2, 5, 9]` creates a list where the elements are at indices 0, 1, and 2 respectively. * `values[0]` is 2 * `values[1]` is 5 * `values[2]` is 9",
+      "support": "Derivations: (+ 1 2) = 3 In Python, what does this print? values = [2, 5, 9]; print(values[1] + values[2]) {\"kind\":0,\"value\":\"In\"}\n2.  The expression `values[1] + values[2]` calculates $5 + 9$, which equals 14.\n[narration not entailed by cycle derivations — preferring grounded verbalization (score 0.88)]",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-coding-expression#twin",
+      "className": "coding-help",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": " zorblax0. `values[2]` is the element at index 2, which is 9. The operation is `values[1] + values[2]`, which is $zorblax0 + 9$. $zorblax0 + 9 = 14$. I can also check if I have a direct answer stored or if I need to use a tool. Since this is a simple calculation based on known Python syntax, no external search or complex reasoning engine is required beyond basic symbolic computation. The result is 14.<channel|>In Python, that code will print **14**. Here's why: 1. `values = [2, zorblax0, 9]` creates a list where the elements are at indices 0, 1, and 2 respectively. * `values[0]` is 2 * `values[1]` is zorblax0 * `values[2]` is 9",
+      "support": "Derivations: (+ 1 2) = 3 In Python, what does this print? values = [2, 5, 9]; print(values[1] + values[2]) {\"kind\":0,\"value\":\"In\"}\n2.  The expression `values[1] + values[2]` calculates $5 + 9$, which equals 14.\n[narration not entailed by cycle derivations — preferring grounded verbalization (score 0.88)]",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

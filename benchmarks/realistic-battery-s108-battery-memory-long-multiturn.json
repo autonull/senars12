@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T00:51:10.360Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-memory-long-multiturn",
+      "className": "multi-turn-memory",
+      "question": "What is my harbour code?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": true,
+      "wallsMs": 111044,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "o grounded verbalization] No grounded derivations available.2026-12-14T00:50:52.885Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0} senars> I see that your harbour code is **silver-42**. [egress gate rejected narration (score 0.50) — falling back to grounded verbalization] Derivations: (my_harbour_code-->silver_42); (my_harbour_code-->not_silver_42)2026-12-14T00:51:09.667Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0} Goodbye! 2026-12-14T00:51:09.672Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T00:51:09"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 1,
+    "byClass": {
+      "multi-turn-memory": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

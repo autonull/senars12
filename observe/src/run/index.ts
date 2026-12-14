@@ -54,6 +54,7 @@ export {
   batterySpecFor,
   classifyBatteryOutput,
   segmentOf,
+  turnSegmentsOf,
   fabricatedTwins,
   gateCorpusRows,
   hasTransportBundle,

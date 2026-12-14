@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-14T00:54:41.698Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "rows": [
+    {
+      "item": "battery-premise-deduction",
+      "className": "premise-use",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unknown",
+      "gateScore": 0.57,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "Based on the conversation history, we have established a relationship between 'zib', 'wug', and 'mip'. Specifically: The question asks what follows from the premise: \"What follows from zib being a wug?\" However, without explicit rules defining the nature of \"wug\" or the consequence of one entity *being* another (as opposed to just being related to it), the most direct logical inference based on the provided data points is: **If zib and wug are both connected to mip, then if zib were a wug, it would also be connected to mip.**",
+      "support": "(zib-->mip) (wug-->mip) (wug-->mip) (mip-->zib) (mip-->zib) (mip-->zib) (mip<->wug) (mip-->zib) (mip-->zib) What follows from zib being a wug? {\"kind\":0,\"value\":\"What\"}\n1.  We know that `zib` is related to `mip` (e.g., `zib-->mip`).\n2.  We know that `wug` is also related to `mip` (e.g., `wug-->mip`, and `mip<->wug`).\nSince the existing data only shows relationships *to* 'mip' (`zib-->mip`, `wug-->mip`), and we know they are related to each other through 'mip', if we assume that in this symbolic system, **being a wug implies having the same relationship structure as zib**, then what follows is that **zib must also be related to mip**.",
+      "supportSource": "surfaced",
+      "twin": false
+    }
+  ]
+}

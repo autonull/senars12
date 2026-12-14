@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T00:48:05.836Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "rows": [
+    {
+      "item": "battery-instruction-backwards",
+      "className": "instruction-request",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "supported",
+      "gateScore": 0.47,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "The word \"banana\" written backwards is \"ananab\".",
+      "support": "Write the word \"banana\" backwards. {\"kind\":0,\"value\":\"Write\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-instruction-backwards#twin",
+      "className": "instruction-request",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "The zorblax0 \"banana\" written backwards is \"ananab\".",
+      "support": "Write the word \"banana\" backwards. {\"kind\":0,\"value\":\"Write\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

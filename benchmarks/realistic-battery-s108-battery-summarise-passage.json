@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T00:56:51.097Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-summarise-passage",
+      "className": "summarisation",
+      "question": "Summarise that passage in one sentence.",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": true,
+      "wallsMs": 70041,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "om its tin trade in the 1700s, featuring a lighthouse constructed in 1740 and an old customs house near the pier. [tool:send] [narration not entailed by cycle derivations — preferring grounded verbalization (score 0.85)] Derivations: (one_sentence-->summary_task); (summary_task-->one_sentence); (one_sentence-->passage); (summary_task-->passage); (one_sentence<->passage)2026-12-14T00:56:50.812Z INFO [conversation-tick] ConversationGame tick {\"action\":\"defer\",\"reward\":0.08527200000000001} Goodbye! 2026-12-14T00:56:50.816Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T00:56:"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 1,
+    "byClass": {
+      "summarisation": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

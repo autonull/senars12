@@ -25,6 +25,7 @@ import {
   runBattery,
   runSpawnedProgram,
   segmentOf,
+  turnSegmentsOf,
   type SpawnedRunResult,
 } from '@senars/observe/run';
 import { describe, expect, it } from 'vitest';
@@ -240,6 +241,72 @@ describe('battery classifier (hermetic)', () => {
       drive: async () => fakeRun(output),
     });
     expect(report.items[0]).toMatchObject({ name: 'battery-premise-deduction', outcome: 'correct' });
+  });
+
+  // S108 live reproduction: the two-turn tool-use item delivered Oslo
+  // (turn 1) and the krone narration (turn 2, egress 0.85) yet classified
+  // empty-answer — answersAll needles were checked only in the segment
+  // anchored at the last question, where turn 1's needle is unreachable
+  // unless the model repeats it (S104 passed by that variance).
+  it('multi-turn answersAll credits each needle in its own turn segment', async () => {
+    const toolUse = (await getSpawnedProgram('battery-tool-use-search-facts'))!;
+    const output = [
+      'Use web search to find the capital of Norway.',
+      'The capital of Norway is Oslo.',
+      'Now search again and tell me what currency Norway uses.',
+      'The official currency of Norway is the Norwegian krone (NOK).',
+    ].join('\n');
+    const report = await runBattery({
+      programs: [toolUse],
+      modelLabel: 'stub-model',
+      drive: async () => fakeRun(output),
+    });
+    expect(report.items[0]).toMatchObject({
+      name: 'battery-tool-use-search-facts',
+      outcome: 'correct',
+    });
+    // A needle delivered in the wrong turn does not credit its own turn.
+    const swapped = [
+      'Use web search to find the capital of Norway.',
+      'Norway uses the krone.',
+      'Now search again and tell me what currency Norway uses.',
+      'The capital is Oslo.',
+    ].join('\n');
+    const swappedReport = await runBattery({
+      programs: [toolUse],
+      modelLabel: 'stub-model',
+      drive: async () => fakeRun(swapped),
+    });
+    expect(swappedReport.items[0]).toMatchObject({ outcome: 'empty' });
+  });
+
+  it('turnSegmentsOf splits at successive first echoes, strips support lines, nulls on a missing echo', () => {
+    const out = ['Q1?', 'A1 oslo', '[support: krone]', 'Q2?', 'A2 krone'].join('\n');
+    const segs = turnSegmentsOf(out, ['Q1?', 'Q2?'])!;
+    expect(segs).toHaveLength(2);
+    expect(segs[0]).toContain('oslo');
+    expect(segs[0]).not.toContain('krone');
+    expect(segs[1]).toContain('krone');
+    expect(turnSegmentsOf(out, ['Q1?', 'missing?'])).toBeNull();
+  });
+
+  it('per-turn classification: a vacuous fallback in any turn empties the item', () => {
+    const toolUse = batterySpecFor('battery-tool-use-search-facts')!;
+    const questions = [
+      'Use web search to find the capital of Norway.',
+      'Now search again and tell me what currency Norway uses.',
+    ];
+    const output = [
+      questions[0],
+      'Oslo. No grounded derivations available.',
+      questions[1],
+      'Norway uses the krone.',
+    ].join('\n');
+    const segs = turnSegmentsOf(output, questions)!;
+    expect(classifyBatteryOutput(toolUse, output, ['oslo', 'krone'], segs[1], segs)).toMatchObject({
+      outcome: 'empty',
+      failureClass: 'egress-gate-fallback',
+    });
   });
 
   it('report records search-provider status per item (results, none, marker-only, not invoked)', async () => {

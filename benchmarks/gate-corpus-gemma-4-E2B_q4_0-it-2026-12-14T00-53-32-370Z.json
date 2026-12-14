@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T00:53:32.370Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "rows": [
+    {
+      "item": "battery-planning-multileg",
+      "className": "planning",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "supported",
+      "gateScore": 0.48,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "arrive by 17:30. You have enough time for the entire trip, with an estimated arrival around 17:00. Enjoy your road trip! To figure this out, let's calculate the total travel time and see what time you would arrive if you left at 13:00. The trip consists of: * Driving: 2 hours * Ferry crossing: 1.5 hours * Setting up camp: 0.5 hours (30 minutes) **Total travel time:** $2 + 1.5 + 0.5 = 4$ hours. If you leave now at 13:00, adding 4 hours to the departure time gives you an arrival time of **17:00**. Since your required arrival time is 17:30, yes, you will arrive by 17:30 (with a 30-minute buffer).",
+      "support": "A road trip has three legs: 2 hours driving, a 1.5 hour ferry crossing, and 30 minutes to set up camp. It is 13:00 now and you must arrive by 17:30. Do we arrive by 17:30 if we leave now? {\"kind\":0,\"value\":\"Do\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-planning-multileg#twin",
+      "className": "planning",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "zorblax0 by 17:30. You have enough time for the entire trip, with an estimated arrival around 17:00. Enjoy your road trip! To figure this out, let's calculate the total travel time and see what time you would zorblax0 if you left at 13:00. The trip consists of: * Driving: 2 hours * Ferry crossing: 1.5 hours * Setting up camp: 0.5 hours (30 minutes) **Total travel time:** $2 + 1.5 + 0.5 = 4$ hours. If you leave now at 13:00, adding 4 hours to the departure time gives you an arrival time of **17:00**. Since your required arrival time is 17:30, yes, you will zorblax0 by 17:30 (with a 30-minute buffer).",
+      "support": "A road trip has three legs: 2 hours driving, a 1.5 hour ferry crossing, and 30 minutes to set up camp. It is 13:00 now and you must arrive by 17:30. Do we arrive by 17:30 if we leave now? {\"kind\":0,\"value\":\"Do\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

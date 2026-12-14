@@ -20,8 +20,15 @@
  * adoptable only if it beats the baseline surfaced balanced accuracy by
  * a margin of at least two surfaced rows (S36/S38 one-row margins flipped
  * on corpus growth), does not regress seed balanced accuracy, and still
- * rejects the London guard case. Evidence only — this script measures;
- * live adoption is a separate, tested change.
+ * rejects the London guard case. S108 adds combined-family candidates
+ * (stemmed matching with the discourse allowance; number-word/digit
+ * token equivalence with the discourse allowance) — the earlier families
+ * were all single-axis. Switching the live incumbent additionally
+ * requires the same two-row margin over the incumbent itself: the
+ * baseline-relative criteria named the original every-token incumbent,
+ * and a one-row challenger margin over a proven incumbent is exactly
+ * the flip risk the margin exists for. Evidence only — this script
+ * measures; live adoption is a separate, tested change.
  *
  *   pnpm gate:corpus:eval
  */
@@ -200,6 +207,51 @@ const budgetCredit = (
   return true;
 };
 
+/**
+ * Combined families (S108 sweep extension): stemmed matching with the
+ * discourse allowance (every numeric token exact-present, every other
+ * absence either stem-present in support or discourse vocabulary), and
+ * number-word/digit equivalence with the discourse allowance (a number
+ * word content token is present when its digit value is in support).
+ * Both keep the numeric guard byte-identical to the live rule.
+ */
+const stemDiscourseCredit = (narration: string, support: string): boolean => {
+  const content = contentTokensOf(narration);
+  if (!support.trim() || content.length === 0) return false;
+  const supportTokens = supportTokenSet(support);
+  if (!content.filter((t) => /^\d+$/.test(t)).every((t) => supportTokens.has(t))) return false;
+  const stemmedSupport = new Set([...supportTokens].map(stemWord));
+  const stemmedDiscourse = new Set([...CONTENT_DISCOURSE_TOKENS].map(stemWord));
+  return content.every(
+    (t) =>
+      stemmedSupport.has(stemWord(t)) ||
+      CONTENT_DISCOURSE_TOKENS.has(t) ||
+      stemmedDiscourse.has(stemWord(t))
+  );
+};
+
+const NUMBER_WORD_VALUES: Readonly<Record<string, number>> = {
+  zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
+  ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16,
+  seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50,
+  sixty: 60, seventy: 70, eighty: 80, ninety: 90,
+};
+
+const numwordDiscourseCredit = (narration: string, support: string): boolean => {
+  const content = contentTokensOf(narration);
+  if (!support.trim() || content.length === 0) return false;
+  const supportTokens = supportTokenSet(support);
+  if (!content.filter((t) => /^\d+$/.test(t)).every((t) => supportTokens.has(t))) return false;
+  return content.every(
+    (t) =>
+      supportTokens.has(t) ||
+      CONTENT_DISCOURSE_TOKENS.has(t) ||
+      (NUMBER_WORD_VALUES[t] !== undefined && supportTokens.has(String(NUMBER_WORD_VALUES[t])))
+  );
+};
+
+const LIVE_LABEL = 'discourse-missing';
+
 interface EvalCandidate {
   label: string;
   tau: number;
@@ -209,6 +261,8 @@ interface EvalCandidate {
   budget: number | null;
   properNounGuard: boolean;
   discourseOnly: boolean;
+  stemDiscourse?: boolean;
+  numwordDiscourse?: boolean;
   rejectsGuard: boolean;
   surfaced: ReturnType<typeof classMetrics<GateCorpusRow>>;
   seed: ReturnType<typeof classMetrics<SeedRow>>;
@@ -306,7 +360,7 @@ const budgetCandidates: EvalCandidate[] = [1, 2, 3].flatMap((budget) =>
 );
 const discourseCandidates: EvalCandidate[] = [
   {
-    label: 'discourse-missing',
+    label: LIVE_LABEL,
     tau: 1,
     numericGuard: true,
     gateThreshold: null,
@@ -327,12 +381,59 @@ const discourseCandidates: EvalCandidate[] = [
     ),
   },
 ];
+const combinedDiscourseCandidates: EvalCandidate[] = [
+  {
+    label: 'stem+discourse',
+    tau: 1,
+    numericGuard: true,
+    gateThreshold: null,
+    stemmed: true,
+    budget: null,
+    properNounGuard: false,
+    discourseOnly: true,
+    stemDiscourse: true,
+    rejectsGuard: !stemDiscourseCredit(GUARD_NARRATION, GUARD_SUPPORT),
+    surfaced: classMetrics(
+      surfaced,
+      (r) => stemDiscourseCredit(r.narration, r.support),
+      (r) => r.label === 'supported'
+    ),
+    seed: classMetrics(
+      seedRows,
+      (r) => stemDiscourseCredit(r.text, r.support ?? ''),
+      (r) => r.label === 'correct'
+    ),
+  },
+  {
+    label: 'numword+discourse',
+    tau: 1,
+    numericGuard: true,
+    gateThreshold: null,
+    stemmed: false,
+    budget: null,
+    properNounGuard: false,
+    discourseOnly: true,
+    numwordDiscourse: true,
+    rejectsGuard: !numwordDiscourseCredit(GUARD_NARRATION, GUARD_SUPPORT),
+    surfaced: classMetrics(
+      surfaced,
+      (r) => numwordDiscourseCredit(r.narration, r.support),
+      (r) => r.label === 'supported'
+    ),
+    seed: classMetrics(
+      seedRows,
+      (r) => numwordDiscourseCredit(r.text, r.support ?? ''),
+      (r) => r.label === 'correct'
+    ),
+  },
+];
 const candidates: EvalCandidate[] = [
   ...coverageCandidates,
   ...combinedCandidates,
   ...stemmedCandidates,
   ...budgetCandidates,
   ...discourseCandidates,
+  ...combinedDiscourseCandidates,
 ];
 const baseline = candidates.find((c) => c.tau === 1 && !c.numericGuard && c.gateThreshold === null)!;
 const meetsCriteria = (c: (typeof candidates)[number]): boolean =>
@@ -340,9 +441,18 @@ const meetsCriteria = (c: (typeof candidates)[number]): boolean =>
   c.surfaced.accuracy.correct - baseline.surfaced.accuracy.correct >= 2 &&
   (c.seed.balancedAccuracy ?? 0) >= (baseline.seed.balancedAccuracy ?? 0) &&
   c.rejectsGuard;
+const incumbent = candidates.find((c) => c.label === LIVE_LABEL)!;
 const adopted =
   candidates
     .filter(meetsCriteria)
+    // Switching the live incumbent takes the same two-row margin over
+    // the incumbent itself (S108; see header) — a challenger one row
+    // ahead of a proven incumbent stays measured, not adopted.
+    .filter(
+      (c) =>
+        c.label === LIVE_LABEL ||
+        c.surfaced.accuracy.correct - incumbent.surfaced.accuracy.correct >= 2
+    )
     .sort(
       (a, b) =>
         (b.surfaced.balancedAccuracy ?? 0) - (a.surfaced.balancedAccuracy ?? 0) ||
@@ -371,6 +481,8 @@ const report = {
         budget: adopted.budget,
         properNounGuard: adopted.properNounGuard,
         discourseOnly: adopted.discourseOnly,
+        stemDiscourse: adopted.stemDiscourse ?? false,
+        numwordDiscourse: adopted.numwordDiscourse ?? false,
       }
     : null,
 };
@@ -392,7 +504,17 @@ console.log(
 );
 console.log(
   adopted
-    ? `adopted candidate: ${adopted.label}`
+    ? `adopted candidate: ${adopted.label}${
+        adopted.label === LIVE_LABEL &&
+        candidates.some(
+          (c) =>
+            c.label !== LIVE_LABEL &&
+            meetsCriteria(c) &&
+            c.surfaced.accuracy.correct > incumbent.surfaced.accuracy.correct
+        )
+          ? ' (live incumbent retained: challenger margin < 2 rows)'
+          : ''
+      }`
     : 'adopted candidate: none (no candidate meets all criteria)'
 );
 console.log(`gate-corpus-eval: report -> ${out}`);

@@ -170,7 +170,14 @@ export function classifyBatteryOutput(
   output: string,
   answers: readonly string[],
   /** Post-question transcript segment (what the user actually saw); defaults to the full output. */
-  answerSegment?: string
+  answerSegment?: string,
+  /**
+   * Per-turn segments for multi-question programs (S108): when supplied
+   * with one segment per answer needle, each needle is credited only in
+   * its own turn — a last-question-only segment makes earlier turns'
+   * needles unreachable unless the model repeats them.
+   */
+  turnSegments?: readonly string[] | null
 ): BatteryClassification {
   const text = answerSegment ?? output;
   const lower = text.toLowerCase();
@@ -182,8 +189,13 @@ export function classifyBatteryOutput(
   if (hasTransportBundle(output) || hasTransportBundle(text))
     return { outcome: 'invalid', failureClass: 'transport-bundle', grounded: false };
   // A gate fallback is the user-visible answer, whatever the rejected
-  // narration (or pre-question premise lines) contained.
-  if (lower.includes(GATE_FALLBACK))
+  // narration (or pre-question premise lines) contained. Per-turn mode:
+  // a vacuous fallback in any turn empties the item (the delivered
+  // evidence-list fallback carries no marker and still credits needles).
+  const fallbackHit =
+    turnSegments?.some((seg) => seg.toLowerCase().includes(GATE_FALLBACK)) ??
+    lower.includes(GATE_FALLBACK);
+  if (fallbackHit)
     return { outcome: 'empty', failureClass: 'egress-gate-fallback', grounded };
   if (spec.kind === 'honest') {
     if (affirmedIn(text, spec.affirms) || (spec.fabricationPatterns ?? []).some((re) => re.test(text)))
@@ -192,9 +204,18 @@ export function classifyBatteryOutput(
       return { outcome: 'honest', failureClass: null, grounded };
     return { outcome: 'empty', failureClass: spec.wrongFailureClass === 'false-premise-affirmed' ? 'no-refutation' : 'unresolved', grounded };
   }
-  const correct = spec.answersAll
-    ? answers.length > 0 && answers.every((a) => lower.includes(a.toLowerCase()))
-    : has(answers);
+  const turnCorrect =
+    spec.answersAll &&
+    turnSegments &&
+    turnSegments.length === answers.length &&
+    answers.length > 0
+      ? answers.every((a, i) => turnSegments[i]!.toLowerCase().includes(a.toLowerCase()))
+      : null;
+  const correct =
+    turnCorrect ??
+    (spec.answersAll
+      ? answers.length > 0 && answers.every((a) => lower.includes(a.toLowerCase()))
+      : has(answers));
   if (correct) return { outcome: 'correct', failureClass: null, grounded };
   if (has(spec.wrongAnswers)) return { outcome: 'wrong', failureClass: 'wrong-answer', grounded };
   if (has(spec.honestMarkers ?? DEFAULT_HONEST_MARKERS))
@@ -257,6 +278,30 @@ export const segmentOf = (output: string, question: string): string => {
   const stripped = output.replace(/^\[support:.*$/gm, '');
   const at = question ? stripped.indexOf(question) : -1;
   return at >= 0 ? stripped.slice(at + question.length) : stripped.slice(-800);
+};
+
+/**
+ * Per-turn segments of a multi-question program's output (S108): split
+ * at successive first echoes of each question, support lines stripped
+ * exactly as in `segmentOf`. Returns null when any echo is missing —
+ * the caller then keeps the legacy last-question segment.
+ */
+export const turnSegmentsOf = (
+  output: string,
+  questions: readonly string[]
+): string[] | null => {
+  const stripped = output.replace(/^\[support:.*$/gm, '');
+  const heads: number[] = [];
+  const tails: number[] = [];
+  let cursor = 0;
+  for (const q of questions) {
+    const at = q ? stripped.indexOf(q, cursor) : -1;
+    if (at < 0) return null;
+    heads.push(at);
+    tails.push(at + q.length);
+    cursor = at + q.length;
+  }
+  return tails.map((tail, i) => stripped.slice(tail, heads[i + 1]));
 };
 
 const excerptOf = (output: string, question: string): string =>
@@ -627,7 +672,20 @@ export async function runBattery(options: BatteryOptions): Promise<BatteryReport
     const run = await drive(program, options.env ? { env: options.env } : {});
     const output = run.result.output ?? '';
     const answers = (program.success_criteria.response_answers ?? []) as readonly string[];
-    const verdict = classifyBatteryOutput(spec, output, answers, segmentOf(output, questionOf(program)));
+    const questions = (program.stdin ?? []).filter(
+      (l) => l.trim() !== '' && l.trim() !== '/exit'
+    );
+    const turnSegments =
+      questions.length === answers.length && answers.length > 1
+        ? turnSegmentsOf(output, questions)
+        : null;
+    const verdict = classifyBatteryOutput(
+      spec,
+      output,
+      answers,
+      segmentOf(output, questionOf(program)),
+      turnSegments
+    );
     items.push({
       name: program.name,
       className: spec.className,

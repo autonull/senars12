@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T01:04:20.200Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-tool-use-search-facts",
+      "className": "tool-use",
+      "question": "Now search again and tell me what currency Norway uses.",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 64790,
+      "searchStatus": "bing:5",
+      "answerExcerpt": "b, I found out that the capital of Norway is **Oslo**. It's also the largest city in the country! [tool:search] [tool-result:search bing results=5] 2026-12-14T01:03:42.642Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.241506} Norway uses the Norwegian Krone (NOK) as its currency. [tool:search] [tool-result:search bing results=5] 2026-12-14T01:04:19.422Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.42873000000000006} Goodbye! 2026-12-14T01:04:19.427Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T01:04:19"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "tool-use": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

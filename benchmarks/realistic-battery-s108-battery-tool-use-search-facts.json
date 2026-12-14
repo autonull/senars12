@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T00:57:45.640Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-tool-use-search-facts",
+      "className": "tool-use",
+      "question": "Now search again and tell me what currency Norway uses.",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 52281,
+      "searchStatus": "bing:5",
+      "answerExcerpt": "ered by Finland and Russia to …Read more (https://en.wikipedia.org/wiki/Norway)2026-12-14T00:57:10.139Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0} The official currency of Norway is the Norwegian krone (NOK), which is sometimes translated as \"crown.\" [tool:search] [tool-result:search bing results=5] [egress score 0.85 — delivered] 2026-12-14T00:57:45.378Z INFO [conversation-tick] ConversationGame tick {\"action\":\"defer\",\"reward\":0.08527200000000001} Goodbye! 2026-12-14T00:57:45.383Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T00:57:45."
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "tool-use": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

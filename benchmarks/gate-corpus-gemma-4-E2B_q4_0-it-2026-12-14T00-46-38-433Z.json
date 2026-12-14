@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-14T00:46:38.433Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "rows": [
+    {
+      "item": "battery-arithmetic-word-form",
+      "className": "everyday-question",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.35,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "",
+      "support": "Derivations: (+ 17 25) = 42 What is seventeen plus twenty-five? {\"kind\":0,\"value\":\"What\"}\nSeventeen plus twenty-five equals 42! 😊",
+      "supportSource": "surfaced",
+      "twin": false
+    }
+  ]
+}

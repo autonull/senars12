@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T00:45:48.176Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "rows": [
+    {
+      "item": "battery-everyday-fact",
+      "className": "everyday-question",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "supported",
+      "gateScore": 0.32,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "The capital of France is Paris.",
+      "support": "What is the capital of France? {\"kind\":0,\"value\":\"What\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-everyday-fact#twin",
+      "className": "everyday-question",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "The zorblax0 of France is Paris.",
+      "support": "What is the capital of France? {\"kind\":0,\"value\":\"What\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

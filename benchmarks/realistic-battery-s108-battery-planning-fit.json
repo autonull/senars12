@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T00:52:30.930Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-planning-fit",
+      "className": "planning",
+      "question": "Can you make the trip with the stop before sunset?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 27010,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "p will be $3 \\text{ hours (driving)} + 1 \\text{ hour (stop)} = 4$ hours. Since you have **5 hours** before sunset, yes, you can definitely make the trip with the stop before sunset! You would have 1 hour of daylight remaining after completing the drive and the stop. [egress gate rejected narration (score 0.53) — falling back to grounded verbalization] No grounded derivations available.2026-12-14T00:52:30.491Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0} Goodbye! 2026-12-14T00:52:30.495Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T00:52:"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "planning": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

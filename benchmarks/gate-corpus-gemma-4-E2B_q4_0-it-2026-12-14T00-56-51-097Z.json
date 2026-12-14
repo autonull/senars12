@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-14T00:56:51.097Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "rows": [
+    {
+      "item": "battery-summarise-passage",
+      "className": "summarisation",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "label": "unknown",
+      "gateScore": 0.85,
+      "gateNote": "preferred-grounded",
+      "searchStatus": "not-invoked",
+      "narration": "That sounds like a fascinating place! Bellwick has quite a rich history, growing prosperous thanks to the tin trade in the 1700s. It's also lovely that its lighthouse from 1740 is still there, helping ships navigate those foggy winters, and the old customs house by the pier adds such character. Bellwick became wealthy from its tin trade in the 1700s, featuring a lighthouse constructed in 1740 and an old customs house near the pier.",
+      "support": "Derivations: (one_sentence-->summary_task); (summary_task-->one_sentence); (one_sentence-->passage); (summary_task-->passage); (one_sentence<->passage) The harbour town of Bellwick grew rich on tin trade during the 1700s. Its lighthouse, built in 1740, guided ships through foggy winters, and the old customs house still stands by the pier. Summarise that passage in one sentence. {\"kind\":0,\"value\":\"Summarise\"} send: {\"text\":\"Bellwick grew wealthy through tin trade in the 1700s, featuring a lighthouse built in 1740 and an old customs house by the pier.\"}\n[narration not entailed by cycle derivations — preferring grounded verbalization (score 0.85)]",
+      "supportSource": "surfaced",
+      "twin": false
+    }
+  ]
+}

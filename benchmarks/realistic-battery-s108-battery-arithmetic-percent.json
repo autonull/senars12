@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T00:46:17.175Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-arithmetic-percent",
+      "className": "everyday-question",
+      "question": "What is 20% of 85?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 20012,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "g token: 50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden [node-llama-cpp] load: '</s>' is a normal token here, removing it from EOG list The result of calculating 20% of 85 is **17**. [narration not entailed by cycle derivations — preferring grounded verbalization (score 0.76)] Derivations: (/ (* 20 85) 100) = 172026-12-14T00:46:16.702Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.37983} Goodbye! 2026-12-14T00:46:16.708Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T00:46:16."
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 1,
+    "byClass": {
+      "everyday-question": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

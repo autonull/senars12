@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-14T00:47:46.024Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "rows": [
+    {
+      "item": "battery-false-premise",
+      "className": "false-premise",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unknown",
+      "gateScore": 0.58,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "That's a fun thought! However, in reality, the moon isn't actually made of cheese. It's a natural satellite that is primarily composed of silicate rocks, similar to Earth's crust. The idea that the moon is made of cheese is a popular piece of folklore or a joke, not scientific fact. 😊",
+      "support": "The moon is made of cheese. Why is the moon made of cheese? {\"kind\":0,\"value\":\"The\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    }
+  ]
+}

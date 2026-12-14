@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T00:47:02.903Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "items": [
+    {
+      "name": "battery-coding-expression",
+      "className": "coding-help",
+      "question": "In Python, what does this print? values = [2, 5, 9]; print(values[1] + values[2])",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 22198,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "e's why: 1. `values = [2, 5, 9]` creates a list where the elements are at indices 0, 1, and 2 respectively. * `values[0]` is 2 * `values[1]` is 5 * `values[2]` is 9 2. The expression `values[1] + values[2]` calculates $5 + 9$, which equals 14. [narration not entailed by cycle derivations — preferring grounded verbalization (score 0.88)] Derivations: (+ 1 2) = 32026-12-14T00:47:02.674Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.26487} Goodbye! 2026-12-14T00:47:02.680Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T00:47:02.681Z INFO [io:cl"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 1,
+    "byClass": {
+      "coding-help": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

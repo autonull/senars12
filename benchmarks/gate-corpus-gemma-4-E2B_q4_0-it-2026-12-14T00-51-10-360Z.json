@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T00:51:10.360Z",
+  "model": "/home/me/senars12/.models/gemma-4-E2B_q4_0-it.gguf",
+  "rows": [
+    {
+      "item": "battery-memory-long-multiturn",
+      "className": "multi-turn-memory",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "supported",
+      "gateScore": 0.5,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "I see that your harbour code is **silver-42**.",
+      "support": "Derivations: (my_harbour_code-->silver_42); (my_harbour_code-->not_silver_42) (not_silver_42<->silver_42) (silver_42-->my_harbour_code) (silver_42-->my_harbour_code) ((my_favourite_colour-->teal)-->(my_harbour_code-->not_silver_42)) ?cause What is my harbour code? Derivations: (priya<->sister); (my_harbour_code<->silver_42) Derivations: (silver_42-->my_harbour_code); (silver_42-->not_silver_42); (my_harbour_code<->not_silver_42) My harbour code is silver-42. Derivations: (not_silver_42-->silver_42); (not_silver_42-->my_harbour_code) {\"kind\":0,\"value\":\"What\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-memory-long-multiturn#twin",
+      "className": "multi-turn-memory",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "I see that your harbour zorblax0 is **silver-42**.",
+      "support": "Derivations: (my_harbour_code-->silver_42); (my_harbour_code-->not_silver_42) (not_silver_42<->silver_42) (silver_42-->my_harbour_code) (silver_42-->my_harbour_code) ((my_favourite_colour-->teal)-->(my_harbour_code-->not_silver_42)) ?cause What is my harbour code? Derivations: (priya<->sister); (my_harbour_code<->silver_42) Derivations: (silver_42-->my_harbour_code); (silver_42-->not_silver_42); (my_harbour_code<->not_silver_42) My harbour code is silver-42. Derivations: (not_silver_42-->silver_42); (not_silver_42-->my_harbour_code) {\"kind\":0,\"value\":\"What\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}
