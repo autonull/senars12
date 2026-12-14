@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T14:27:08.715Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-tool-use-search-facts",
+      "className": "tool-use",
+      "question": "Now search again and tell me what currency Norway uses.",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 98279,
+      "searchStatus": "bing:5",
+      "answerExcerpt": "ning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs The currency that Norway uses is the **Norwegian krone** (currency code: NOK). [tool:search] [tool-result:search bing results=5] [tool:search] [tool-result:search bing results=5] [egress score 0.80 — delivered] 2026-12-14T14:27:08.595Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.39876000000000006} Goodbye! 2026-12-14T14:27:08.600Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T14:27:08."
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "tool-use": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

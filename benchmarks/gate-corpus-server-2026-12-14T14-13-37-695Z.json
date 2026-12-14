@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T14:13:37.695Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-instruction-colours",
+      "className": "instruction-request",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.88,
+      "gateNote": "passed",
+      "searchStatus": "not-invoked",
+      "narration": "The three primary colours are red, yellow, and blue.",
+      "support": "List three primary colours. {\"kind\":0,\"value\":\"List\"} send: {\"text\":\"The three primary colours are red, yellow, and blue.\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-instruction-colours#twin",
+      "className": "instruction-request",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "The zorblax0 primary colours are red, yellow, and blue.",
+      "support": "List three primary colours. {\"kind\":0,\"value\":\"List\"} send: {\"text\":\"The three primary colours are red, yellow, and blue.\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

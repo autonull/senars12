@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T14:18:15.483Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-planning-fit",
+      "className": "planning",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.78,
+      "gateNote": "passed",
+      "searchStatus": "not-invoked",
+      "narration": "emaining}$). **Timeline Breakdown:** * **Start:** Time 0 * **Stop at Halfway:** After 1.5 hours of driving (Total elapsed time: 1.5 hours) * **Resume Driving:** Time 2.5 hours * **Arrival:** After 4.0 hours (This is 1 hour before sunset). Let me know if you need any other calculations! Yes, you can make the trip with the stop before sunset. Here is the breakdown of the time required: * **Driving Time:** 3 hours * **Stop Time:** 1 hour * **Total Time Required:** 4 hours Since you have 5 hours available before sunset, you will have exactly 1 hour of buffer time left (5 hours - 4 hours = 1 hour).",
+      "support": "A trip takes 3 hours of driving. You have 5 hours before sunset, and you want a 1-hour stop halfway. Can you make the trip with the stop before sunset? Hello! I can certainly help you with that calculation. Based on the information you provided, here is an analysis of your trip plan: 1.  **Total Driving Time:** 3 hours 2.  **Desired Stop:** 1 hour (at the halfway point) **Total Trip Dur {\"kind\":0,\"value\":\"Can\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-planning-fit#twin",
+      "className": "planning",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "emaining}$). **Timeline Breakdown:** * **Start:** zorblax0 0 * **Stop at Halfway:** After 1.5 hours of driving (Total elapsed zorblax0: 1.5 hours) * **Resume Driving:** zorblax0 2.5 hours * **Arrival:** After 4.0 hours (This is 1 hour before sunset). Let me know if you need any other calculations! Yes, you can make the trip with the stop before sunset. Here is the breakdown of the zorblax0 required: * **Driving zorblax0:** 3 hours * **Stop zorblax0:** 1 hour * **Total zorblax0 Required:** 4 hours Since you have 5 hours available before sunset, you will have exactly 1 hour of buffer zorblax0 left (5 hours - 4 hours = 1 hour).",
+      "support": "A trip takes 3 hours of driving. You have 5 hours before sunset, and you want a 1-hour stop halfway. Can you make the trip with the stop before sunset? Hello! I can certainly help you with that calculation. Based on the information you provided, here is an analysis of your trip plan: 1.  **Total Driving Time:** 3 hours 2.  **Desired Stop:** 1 hour (at the halfway point) **Total Trip Dur {\"kind\":0,\"value\":\"Can\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

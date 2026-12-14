@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T14:19:51.323Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-planning-multileg",
+      "className": "planning",
+      "question": "Do we arrive by 17:30 if we leave now?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 93009,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "p.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs Yes, if you leave now at 13:00, you will arrive at 17:00. Since your deadline is 17:30, you will arrive with 30 minutes to spare! [egress gate rejected narration (score 0.30) — falling back to grounded verbalization] No grounded derivations available.2026-12-14T14:19:51.241Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0} Goodbye! 2026-12-14T14:19:51.244Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T14:19"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "planning": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T14:10:45.463Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-coding-output",
+      "className": "coding-help",
+      "question": "In Python, what does len(\"hello\") return?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 46180,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "nseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs The `len()` function in Python returns the number of items in an object. Therefore, `len(\"hello\")` returns **5**, as the string \"hello\" has five characters. [tool:send] [egress gate rejected narration (score 0.47) — falling back to grounded verbalization] No grounded derivations available.2026-12-14T14:10:45.412Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0} Goodbye! 2026-12-14T14:10:45.415Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T14:10:"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "coding-help": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

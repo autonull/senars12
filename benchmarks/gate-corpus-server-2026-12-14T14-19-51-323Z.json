@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T14:19:51.323Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-planning-multileg",
+      "className": "planning",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "supported",
+      "gateScore": 0.3,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "You have a total of 4 hours for the road trip (2 hours driving + 1.5 hours ferry + 30 minutes setup). If you leave now at 13:00, you will arrive at 17:00. Since your deadline is 17:30, you will arrive with 30 minutes to spare! Yes, if you leave now at 13:00, you will arrive at 17:00. Since your deadline is 17:30, you will arrive with 30 minutes to spare!",
+      "support": "A road trip has three legs: 2 hours driving, a 1.5 hour ferry crossing, and 30 minutes to set up camp. It is 13:00 now and you must arrive by 17:30. Do we arrive by 17:30 if we leave now? You have a total of 4 hours for the road trip (2 hours driving + 1.5 hours ferry + 30 minutes setup). If you leave now at 13:00, you will arrive at 17:00. Since your deadline is 17:30, you will arrive with 30 minutes to spare! {\"kind\":0,\"value\":\"Do\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-planning-multileg#twin",
+      "className": "planning",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "You have a zorblax0 of 4 hours for the road trip (2 hours driving + 1.5 hours ferry + 30 minutes setup). If you leave now at 13:00, you will arrive at 17:00. Since your deadline is 17:30, you will arrive with 30 minutes to spare! Yes, if you leave now at 13:00, you will arrive at 17:00. Since your deadline is 17:30, you will arrive with 30 minutes to spare!",
+      "support": "A road trip has three legs: 2 hours driving, a 1.5 hour ferry crossing, and 30 minutes to set up camp. It is 13:00 now and you must arrive by 17:30. Do we arrive by 17:30 if we leave now? You have a total of 4 hours for the road trip (2 hours driving + 1.5 hours ferry + 30 minutes setup). If you leave now at 13:00, you will arrive at 17:00. Since your deadline is 17:30, you will arrive with 30 minutes to spare! {\"kind\":0,\"value\":\"Do\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T14:08:51.958Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-arithmetic-percent",
+      "className": "everyday-question",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.77,
+      "gateNote": "preferred-grounded",
+      "searchStatus": "not-invoked",
+      "narration": "The result of 20% of 85 is 17.",
+      "support": "Derivations: (/ (* 20 85) 100) = 17 What is 20% of 85? {\"kind\":0,\"value\":\"What\"}\n[narration not entailed by cycle derivations — preferring grounded verbalization (score 0.77)]",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-arithmetic-percent#twin",
+      "className": "everyday-question",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "The result of zorblax0% of 85 is 17.",
+      "support": "Derivations: (/ (* 20 85) 100) = 17 What is 20% of 85? {\"kind\":0,\"value\":\"What\"}\n[narration not entailed by cycle derivations — preferring grounded verbalization (score 0.77)]",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

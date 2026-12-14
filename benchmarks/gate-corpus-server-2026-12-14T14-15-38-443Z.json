@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T14:15:38.443Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-memory-long-multiturn",
+      "className": "multi-turn-memory",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.64,
+      "gateNote": "entailed",
+      "searchStatus": "not-invoked",
+      "narration": "That’s lovely! You have two cats. Your harbour code is silver-42.",
+      "support": "My harbour code is silver-42. My favourite colour is teal. My sister's name is Priya. Our meeting day is Thursday. I have two cats. What is my harbour code? Noted. Your harbour code is silver-42. {\"kind\":0,\"value\":\"What\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-memory-long-multiturn#twin",
+      "className": "multi-turn-memory",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "That’s lovely! You have zorblax0 cats. Your harbour code is silver-42.",
+      "support": "My harbour code is silver-42. My favourite colour is teal. My sister's name is Priya. Our meeting day is Thursday. I have two cats. What is my harbour code? Noted. Your harbour code is silver-42. {\"kind\":0,\"value\":\"What\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

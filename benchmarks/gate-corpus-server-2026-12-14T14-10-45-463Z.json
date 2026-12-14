@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T14:10:45.463Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-coding-output",
+      "className": "coding-help",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "supported",
+      "gateScore": 0.47,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "The `len()` function in Python returns the number of items in an object. Therefore, `len(\"hello\")` returns **5**, as the string \"hello\" has five characters.",
+      "support": "In Python, what does len(\"hello\") return? {\"kind\":0,\"value\":\"In\"} send: {\"text\":\"The len() function in Python returns the number of items in an object. Therefore, len(\\\"hello\\\") returns 5.\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-coding-output#twin",
+      "className": "coding-help",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "The `zorblax0()` function in Python returns the number of items in an object. Therefore, `zorblax0(\"hello\")` returns **5**, as the string \"hello\" has five characters.",
+      "support": "In Python, what does len(\"hello\") return? {\"kind\":0,\"value\":\"In\"} send: {\"text\":\"The len() function in Python returns the number of items in an object. Therefore, len(\\\"hello\\\") returns 5.\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

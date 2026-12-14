@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T14:11:07.696Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-everyday-fact",
+      "className": "everyday-question",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.77,
+      "gateNote": "passed",
+      "searchStatus": "bing:5",
+      "narration": "The capital of France is **Paris**.",
+      "support": "What is the capital of France? {\"kind\":0,\"value\":\"What\"} search: {\"query\":\"capital of France\",\"via\":\"bing\",\"results\":[{\"title\":\"Paris - Wikipedia\",\"url\":\"https://en.wikipedia.org/wiki/Paris\",\"snippet\":\"Paris[b] is the capital and largest city of France, with an estimated city population of 2.04 million in an area of 105.4 km2 (40.7 sq mi), …Read more\"},{\"title\":\"Paris | Definition, Map, Population, Facts, & History | Britannica\",\"url\":\"https://www.britannica.com/place/Paris\",\"snippet\":\"3 days ago &#0183;&#32;Paris, city and capital of France, located along the Seine River, in the north-central part of the country. Paris is one of …Read more\"},{\"title\":\"List of capitals of France - Wikipedia\",\"url\":\"https://en.wikipedia.org/wiki/List_of_capitals_of_France\",\"snippet\":\"List of capitals of France This is a chronological list of capitals of France. The capital of France has been Paris since its liberation in …Read more\"},{\"title\":\"France | History, Maps, Flag, Population, Cities, Capital, & Facts ...\",\"url\":\"https://www.britannica.com/place/France\",\"snippet\":\"3 days ago &#0183;&#32;France, a country of northwestern Europe, is historically and culturally among the most important countries in the …Read more\"},{\"title\":\"What is the Capital of France? - WorldAtlas\",\"url\":\"https://www.worldatlas.com/articles/what-is-the-capital-of-france.html\",\"snippet\":\"Jun 29, 2018 &#0183;&#32;Paris is the capital city of France. The city has an approximate area of 41 square miles with a population of 2,206,488 …Read more\"}]}\n[tool-result:search bing results=5]",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-everyday-fact#twin",
+      "className": "everyday-question",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "bing:5",
+      "narration": "The zorblax0 of France is **Paris**.",
+      "support": "What is the capital of France? {\"kind\":0,\"value\":\"What\"} search: {\"query\":\"capital of France\",\"via\":\"bing\",\"results\":[{\"title\":\"Paris - Wikipedia\",\"url\":\"https://en.wikipedia.org/wiki/Paris\",\"snippet\":\"Paris[b] is the capital and largest city of France, with an estimated city population of 2.04 million in an area of 105.4 km2 (40.7 sq mi), …Read more\"},{\"title\":\"Paris | Definition, Map, Population, Facts, & History | Britannica\",\"url\":\"https://www.britannica.com/place/Paris\",\"snippet\":\"3 days ago &#0183;&#32;Paris, city and capital of France, located along the Seine River, in the north-central part of the country. Paris is one of …Read more\"},{\"title\":\"List of capitals of France - Wikipedia\",\"url\":\"https://en.wikipedia.org/wiki/List_of_capitals_of_France\",\"snippet\":\"List of capitals of France This is a chronological list of capitals of France. The capital of France has been Paris since its liberation in …Read more\"},{\"title\":\"France | History, Maps, Flag, Population, Cities, Capital, & Facts ...\",\"url\":\"https://www.britannica.com/place/France\",\"snippet\":\"3 days ago &#0183;&#32;France, a country of northwestern Europe, is historically and culturally among the most important countries in the …Read more\"},{\"title\":\"What is the Capital of France? - WorldAtlas\",\"url\":\"https://www.worldatlas.com/articles/what-is-the-capital-of-france.html\",\"snippet\":\"Jun 29, 2018 &#0183;&#32;Paris is the capital city of France. The city has an approximate area of 41 square miles with a population of 2,206,488 …Read more\"}]}\n[tool-result:search bing results=5]",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T14:23:42.823Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-summarise-depth",
+      "className": "summarisation",
+      "question": "Summarise that passage in one sentence.",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 95945,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "red with steel sails, still operates today to grind wheat. 3. I will use the `send` tool to provide the summary to the user.The windmill at Upper Drayton, built in 1821 and later repaired with steel sails, continues to grind flour every spring today. [tool:send] [egress gate rejected narration (score 0.49) — falling back to grounded verbalization] No grounded derivations available.2026-12-14T14:23:42.700Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0} Goodbye! 2026-12-14T14:23:42.703Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T14:23:"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "summarisation": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

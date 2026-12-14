@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T14:09:07.269Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-arithmetic-word-form",
+      "className": "everyday-question",
+      "question": "What is seventeen plus twenty-five?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 13009,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "Warning: Deprecated: \"generateObject\". Use generateText with an output setting instead. (node:1768846) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs Seventeen plus twenty-five is 42. [tool:send] [egress score 0.44 — entailed by support, delivered] 2026-12-14T14:09:06.624Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.131796} senars> Goodbye! 2026-12-14T14:09:06.757Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T14:09:"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "everyday-question": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

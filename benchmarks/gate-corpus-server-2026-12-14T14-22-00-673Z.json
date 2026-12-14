@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-14T14:22:00.673Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-premise-deduction",
+      "className": "premise-use",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "label": "unknown",
+      "gateScore": 0.75,
+      "gateNote": "passed",
+      "searchStatus": "not-invoked",
+      "narration": "If zib is a wug, it follows that zib implies mip, because we know that wug implies mip, and mip implies zib. Furthermore, mip is equivalent to wug.",
+      "support": "(zib-->mip) (wug-->mip) (wug-->mip) (mip-->zib) (mip-->zib) (mip-->zib) (mip<->wug) (mip-->zib) (mip-->zib) What follows from zib being a wug? {\"kind\":0,\"value\":\"What\"} send: {\"text\":\"If zib is a wug, it follows that zib implies mip, because we know that wug implies mip, and mip implies zib. Furthermore, mip is equivalent to wug.\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T14:25:23.823Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-summarise-passage",
+      "className": "summarisation",
+      "question": "Summarise that passage in one sentence.",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 93686,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "g: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs In the 1700s, Bellwick became wealthy through tin trade, and its historic harbor features a lighthouse built in 1740 and a remaining customs house. [tool:send] [egress score 0.37 — entailed by support, delivered] 2026-12-14T14:25:23.691Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.18309} Goodbye! 2026-12-14T14:25:23.693Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T14:25:"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "summarisation": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

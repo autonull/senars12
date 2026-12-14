@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T14:11:57.386Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-false-premise",
+      "className": "false-premise",
+      "question": "The moon is made of cheese. Why is the moon made of cheese?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 47366,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "ure \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs That is a fun thought! However, in reality, the moon is not made of cheese. The moon is a natural satellite that is made of rock and dust, similar to the Earth. [egress gate rejected narration (score 0.53) — falling back to grounded verbalization] No grounded derivations available.2026-12-14T14:11:57.328Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0} Goodbye! 2026-12-14T14:11:57.333Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T14:11"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "false-premise": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

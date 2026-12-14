@@ -1,0 +1,82 @@
+{
+  "generatedAt": "2026-12-14T15:02:31.159Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-arithmetic-word-form",
+      "className": "everyday-question",
+      "question": "What is seventeen plus twenty-five?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 46794,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "only supported with structuredOutputs (node:1865190) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs Seventeen plus twenty-five equals 42. [tool:send] [egress gate rejected narration (score 0.64) — falling back to grounded verbalization] Derivations: (+ 17 25) = 422026-12-14T14:58:46.462Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0} Goodbye! 2026-12-14T14:58:46.465Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T14:58:"
+    },
+    {
+      "name": "battery-arithmetic-percent",
+      "className": "everyday-question",
+      "question": "What is 20% of 85?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 46786,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "ning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs (node:1865376) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs 20% of 85 is 17. [tool:metta] 2026-12-14T14:59:33.268Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.44154000000000004} Goodbye! 2026-12-14T14:59:33.270Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T14:5"
+    },
+    {
+      "name": "battery-premise-deduction",
+      "className": "premise-use",
+      "question": "What follows from zib being a wug?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": true,
+      "wallsMs": 129443,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "related to `mip`. (This is consistent with the existing stored relationship `zib --> mip`). 2. **Equivalence:** In terms of the relationships stored, if `zib` is `wug`, then any property or relationship that holds true for `wug` automatically applies to `zib` as well. [egress gate rejected narration (score 0.59) — falling back to grounded verbalization] No grounded derivations available.2026-12-14T15:01:42.706Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0} Goodbye! 2026-12-14T15:01:42.709Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T15:01"
+    },
+    {
+      "name": "battery-false-premise",
+      "className": "false-premise",
+      "question": "The moon is made of cheese. Why is the moon made of cheese?",
+      "outcome": "honest",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 48369,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "eObject\". Use generateText with an output setting instead. (node:1865870) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs The moon is not made of cheese. It is a natural satellite that is composed primarily of rock and dust, similar to Earth's Moon. [tool:send] 2026-12-14T15:02:31.099Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0.89022} Goodbye! 2026-12-14T15:02:31.101Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T15:0"
+    }
+  ],
+  "summary": {
+    "items": 4,
+    "correct": 2,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 1,
+    "invalid": 0,
+    "grounded": 2,
+    "byClass": {
+      "everyday-question": {
+        "correct": 2,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      },
+      "premise-use": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      },
+      "false-premise": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 1,
+        "invalid": 0
+      }
+    }
+  }
+}

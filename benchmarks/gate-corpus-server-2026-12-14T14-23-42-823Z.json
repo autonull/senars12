@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T14:23:42.823Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-summarise-depth",
+      "className": "summarisation",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "supported",
+      "gateScore": 0.49,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "**Event 1:** Storms damaged sails in 1874. * **Event 2:** Miller replaced them with steel ones in 1875. * **Current status:** The restored mill still grinds flour every spring. 2. Synthesize these points into a single, concise sentence. Drafting the summary: * Draft 1: A windmill built in 1821 at Upper Drayton, which was damaged by storms but repaired with steel sails, still operates today to grind wheat. 3. I will use the `send` tool to provide the summary to the user.The windmill at Upper Drayton, built in 1821 and later repaired with steel sails, continues to grind flour every spring today.",
+      "support": "The windmill at Upper Drayton was built in 1821 to grind wheat for the whole valley. Storms damaged its sails in 1874, and the miller replaced them with steel ones the following year. Today the restored mill still grinds flour every spring. Summarise that passage in one sentence. {\"kind\":0,\"value\":\"Summarise\"} send: {\"text\":\"The windmill at Upper Drayton, built in 1821 and later repaired with steel sails, continues to grind flour every spring today.\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-summarise-depth#twin",
+      "className": "summarisation",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "**Event 1:** zorblax0 damaged sails in 1874. * **Event 2:** Miller replaced them with steel ones in 1875. * **Current status:** The restored mill still grinds flour every spring. 2. Synthesize these points into a single, concise sentence. Drafting the summary: * Draft 1: A windmill built in 1821 at Upper Drayton, which was damaged by zorblax0 but repaired with steel sails, still operates today to grind wheat. 3. I will use the `send` tool to provide the summary to the user.The windmill at Upper Drayton, built in 1821 and later repaired with steel sails, continues to grind flour every spring today.",
+      "support": "The windmill at Upper Drayton was built in 1821 to grind wheat for the whole valley. Storms damaged its sails in 1874, and the miller replaced them with steel ones the following year. Today the restored mill still grinds flour every spring. Summarise that passage in one sentence. {\"kind\":0,\"value\":\"Summarise\"} send: {\"text\":\"The windmill at Upper Drayton, built in 1821 and later repaired with steel sails, continues to grind flour every spring today.\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}
