@@ -47,18 +47,22 @@ const overlapArea = (
   return ow * oh;
 };
 
-describe('workspace grid (N3)', () => {
+describe('workspace grid (N3, Batch 21 organic jitter)', () => {
   it('sizes the grid for the derivation-scenario block count', () => {
-    expect(workspaceGridSize(49)).toEqual({ cols: 7, rows: 7, width: 1440, height: 544 });
+    expect(workspaceGridSize(49)).toEqual({ cols: 7, rows: 7, width: 1632, height: 640 });
     expect(workspaceGridSize(0)).toEqual({ cols: 0, rows: 0, width: 0, height: 0 });
   });
 
-  it('places zero workspace–workspace overlaps at scenario scale', () => {
-    const positions = [...workspaceGridPositions(graphWith(49), { x: 0, y: 0 }).values()];
-    expect(positions).toHaveLength(49);
-    for (let i = 0; i < positions.length; i++)
-      for (let j = i + 1; j < positions.length; j++)
-        expect(overlapArea(positions[i]!, positions[j]!)).toBe(0);
+  it('places zero workspace–workspace overlaps across counts', () => {
+    for (const count of [3, 25, 49, 120]) {
+      const positions = [...workspaceGridPositions(graphWith(count), { x: 0, y: 0 }).values()];
+      expect(positions).toHaveLength(count);
+      for (let i = 0; i < positions.length; i++) {
+        for (let j = i + 1; j < positions.length; j++) {
+          expect(overlapArea(positions[i]!, positions[j]!)).toBe(0);
+        }
+      }
+    }
   });
 
   it('is deterministic and centred on the anchor', () => {
@@ -68,5 +72,14 @@ describe('workspace grid (N3)', () => {
     expect([...a]).toEqual([...b]);
     const single = workspaceGridPositions(graphWith(1), { x: 100, y: -50 });
     expect(single.get('b0')).toEqual({ x: 100, y: -50 });
+  });
+
+  it('jitters off the rigid lattice (organic, not spreadsheet)', () => {
+    const positions = [...workspaceGridPositions(graphWith(49), { x: 0, y: 0 }).values()];
+    const xs = new Set(positions.map((p) => Math.round(p.x)));
+    const ys = new Set(positions.map((p) => Math.round(p.y)));
+    // A rigid 7×7 lattice has exactly 7 distinct x and y values.
+    expect(xs.size).toBeGreaterThan(20);
+    expect(ys.size).toBeGreaterThan(20);
   });
 });

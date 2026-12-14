@@ -41,6 +41,12 @@ import {
 } from '../../core/workspace-renderer';
 import { focusRefId } from '../../framework/coordinates';
 import type { Channel } from '../../modulation/types';
+import {
+  grayEdgeData,
+  kindCoding,
+  spaceGraphTheme,
+  workspaceCardStyle,
+} from '../../spacegraph/adapter-3d';
 import { getSpaceGraphViewport } from '../../spacegraph/spacegraph-viewport';
 import { theme } from '../../utils/theme';
 
@@ -230,13 +236,13 @@ class Graph3DRenderer implements WorkspaceRenderer {
     const isContradiction = (block.data as any)?.isContradiction === true || block.kind === 'error';
 
     const nodeData: Record<string, unknown> = {
-      color: theme.colors.accentCyan,
+      color: theme.colors.textSecondary,
       priority: (block.data as any)?.priority ?? 0.5,
       confidence: (block.data as any)?.confidence ?? 1,
       isContradiction,
       label: block.title ?? block.id,
       shape: 'sphere',
-      size: 40,
+      size: 56,
       width: WORKSPACE_RECT.width,
       height: WORKSPACE_RECT.height,
       workspace: true,
@@ -247,7 +253,9 @@ class Graph3DRenderer implements WorkspaceRenderer {
     };
 
     if (isMessageLike && block.text) {
-      nodeData.html = block.text;
+      nodeData.html = `${kindCoding(block.kind).emoji} ${block.text}`;
+      nodeData.style = workspaceCardStyle(block.kind);
+      nodeData.color = theme.colors.panelHover;
     }
 
     if (block.data) {
@@ -295,11 +303,11 @@ class Graph3DRenderer implements WorkspaceRenderer {
       source: link.source,
       target: link.target,
       type: edgeTypeMap[link.kind] ?? 'CurvedEdge',
-      data: {
+      data: grayEdgeData({
         linkKind: link.kind,
         label: link.label,
         confidence: link.confidence,
-      },
+      }),
     };
   }
 
@@ -648,10 +656,17 @@ class Graph3DRenderer implements WorkspaceRenderer {
     // Initialize nested SpaceGraph
     const { SpaceGraph } = (await import('spacegraphjs/SpaceGraph')) as unknown as {
       SpaceGraph: {
-        create(container: HTMLElement, spec: { nodes: unknown[]; edges: unknown[] }): Promise<any>;
+        create(
+          container: HTMLElement,
+          spec: { nodes: unknown[]; edges: unknown[]; theme?: ReturnType<typeof spaceGraphTheme> }
+        ): Promise<any>;
       };
     };
-    const nestedSg = await SpaceGraph.create(nestedViewport, { nodes: [], edges: [] });
+    const nestedSg = await SpaceGraph.create(nestedViewport, {
+      nodes: [],
+      edges: [],
+      theme: spaceGraphTheme(),
+    });
 
     // Add the focus node as a GroupNode that contains its neighborhood
     const focusNode = sg.getNode(refId);
@@ -697,7 +712,7 @@ class Graph3DRenderer implements WorkspaceRenderer {
         source: `group_${refId}`,
         target: nodeId,
         type: 'CurvedEdge',
-        data: { isFractalEdge: true },
+        data: grayEdgeData({ isFractalEdge: true }),
       });
     }
 

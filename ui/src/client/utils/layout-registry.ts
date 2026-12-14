@@ -52,6 +52,8 @@ export interface LayoutDefinition {
   glyphsOnly?: boolean;
   /** SpaceGraph (3D) plugin name; null keeps the current node positions. */
   surface: string | null;
+  /** Extra SpaceGraph layout options merged under the call-site options (Batch 21 organic tuning). */
+  surfaceOpts?: Record<string, unknown>;
 }
 
 /** The subset of SpaceGraph the registry drives for 3D layouts. */
@@ -160,7 +162,7 @@ class LayoutRegistryImpl {
   /** Run a layout in the 3D (SpaceGraph) renderer. */
   runSurface(sg: SurfaceApi, layoutId: string, opts?: Record<string, unknown>): void {
     const name = this.surfaceFor(layoutId);
-    if (name) void sg.layout(name, opts);
+    if (name) void sg.layout(name, { ...this.get(layoutId)?.surfaceOpts, ...opts });
   }
 
   /**
@@ -213,6 +215,18 @@ layoutRegistry.register({
     };
   },
   surface: 'force-layout',
+  // Organic spread (Batch 21): the SG defaults (spacing 120, gravity 0.1,
+  // 50 iterations) collapse glyphs into an overlapping pile at the origin;
+  // wider spacing, near-zero gravity, and a longer hotter run let clusters
+  // settle apart like a flock instead of a heap.
+  surfaceOpts: {
+    spacing: 170,
+    gravity: 0.08,
+    repulsion: 16000,
+    attraction: 0.008,
+    temperature: 140,
+    iterations: 90,
+  },
 });
 
 layoutRegistry.register({

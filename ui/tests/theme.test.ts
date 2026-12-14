@@ -85,9 +85,10 @@ describe('theme facade', () => {
   it('reads numeric tokens with a fallback, and the shared truth-hue scale', () => {
     expect(numericToken('colors.truth.hue-max')).toBe(120);
     expect(numericToken('does.not.exist', 7)).toBe(7);
-    expect(truthColor(0)).toBe('hsl(0, 70%, 50%)');
-    expect(truthColor(0.5)).toBe('hsl(60, 70%, 50%)');
-    expect(truthColor(1)).toBe('hsl(120, 70%, 50%)');
+    // Batch 21 grayscale-first: truth hue stays as coding, saturation muted.
+    expect(truthColor(0)).toBe('hsl(0, 38%, 58%)');
+    expect(truthColor(0.5)).toBe('hsl(60, 38%, 58%)');
+    expect(truthColor(1)).toBe('hsl(120, 38%, 58%)');
   });
 
   it('switches theme values and the document attribute', () => {

@@ -86,6 +86,12 @@ export const theme = {
     get textMuted() {
       return token('colors.primitive.text-dim');
     },
+    get borderBright() {
+      return token('colors.primitive.border-bright');
+    },
+    get panelHover() {
+      return token('colors.primitive.panel-hover');
+    },
     get borderDefault() {
       return token('colors.primitive.border-default');
     },

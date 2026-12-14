@@ -61,7 +61,14 @@ import {
 import { layoutRegistry } from '../utils/layout-registry';
 import { theme } from '../utils/theme';
 import { createViewportSync, persistViewport } from '../utils/viewport-utils';
-import { applyDelta, checkUnsupportedChannels, clearNodeStyles, workspaceNodeSpec } from './adapter-3d';
+import {
+  applyDelta,
+  checkUnsupportedChannels,
+  clearNodeStyles,
+  grayEdgeData,
+  spaceGraphTheme,
+  workspaceNodeSpec,
+} from './adapter-3d';
 
 const MAX_TRACE_OVERLAYS = 2;
 
@@ -257,6 +264,8 @@ export class SpaceGraphViewport extends BaseComponent {
     this.sg = await SpaceGraph.create(container, {
       nodes: [],
       edges: [],
+      // Grayscale-first defaults (Batch 21); lens channels repaint coding hues.
+      theme: spaceGraphTheme(),
     });
 
     // Add plugins
@@ -493,7 +502,14 @@ export class SpaceGraphViewport extends BaseComponent {
     // Raycast on click
     object.userData = { ...object.userData, nodeId: node.id };
 
-    // Three.js raycast handles clicks — we'll wire in render()
+    // Label legibility (Batch 21): SG sprites bake term text at 26px on a
+    // 256px canvas and scale it by node size — illegible at focus zoom.
+    // Scale the sprite up host-side (text texture unchanged, just larger).
+    for (const child of object.children ?? []) {
+      if (child.isSprite && child.scale) {
+        child.scale.set(child.scale.x * 1.7, child.scale.y * 1.7, 1);
+      }
+    }
   }
 
   private handleNodeUpdate(node: any, changes: any): void {
@@ -576,14 +592,16 @@ export class SpaceGraphViewport extends BaseComponent {
           : [0, 0, 0];
 
         const nodeData: Record<string, unknown> = {
-          color: theme.colors.accentCyan,
+          color: theme.colors.textSecondary,
           priority: nd.priority,
           confidence: nd.confidence,
           isContradiction: nd.isContradiction,
           label: nd.label,
           html: nd.html,
           shape: 'sphere',
-          size: 40,
+          // Larger glyphs (Batch 21): the label sprite scales with node size,
+          // so 56 keeps term labels readable at focus zoom.
+          size: 56,
         };
 
         this.sg.addNode({
@@ -619,7 +637,7 @@ export class SpaceGraphViewport extends BaseComponent {
           source,
           target,
           type: ed.type ?? 'Edge',
-          data: ed.data,
+          data: grayEdgeData((ed.data ?? {}) as Record<string, unknown>),
         });
       }
     }
@@ -648,7 +666,7 @@ export class SpaceGraphViewport extends BaseComponent {
           source: ed.source,
           target: ed.target,
           type: 'CurvedEdge',
-          data: { label: ed.label, workspace: true },
+          data: grayEdgeData({ label: ed.label, workspace: true }),
         });
       }
     }

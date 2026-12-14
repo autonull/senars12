@@ -81,4 +81,25 @@ describe('glyphs-only seam (N3)', () => {
     // Widest-glyph floor (40 + gutter) vs the 192px workspace rect floor.
     expect(edge).toBeLessThan(150);
   });
+
+  it('cose surface run carries organic force parameters (Batch 21)', () => {
+    const calls: { name: string; opts: Record<string, unknown> }[] = [];
+    const fakeSurface = {
+      layout: (name: string, opts: Record<string, unknown>) => {
+        calls.push({ name, opts });
+      },
+    };
+    layoutRegistry.runSurface(fakeSurface, 'cose', { animate: true, duration: 1.0 });
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.name).toBe('force-layout');
+    const opts = calls[0]!.opts;
+    // Call-site options still win...
+    expect(opts.animate).toBe(true);
+    expect(opts.duration).toBe(1.0);
+    // ...over the layout's declared organic defaults: wider spacing, weaker
+    // gravity (clusters spread instead of collapsing), more iterations.
+    expect(Number(opts.spacing)).toBeGreaterThan(120);
+    expect(Number(opts.gravity)).toBeLessThan(0.1);
+    expect(Number(opts.iterations)).toBeGreaterThan(50);
+  });
 });

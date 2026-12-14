@@ -206,8 +206,12 @@ const sourceView = (blocks: readonly SemanticBlock[]): ConversationPositions => 
  */
 export const WORKSPACE_RECT = { width: 192, height: 64 } as const;
 
-/** World-space gutter between workspace rects (matches the graph NODE_GUTTER token). */
-export const WORKSPACE_GUTTER = 16;
+/**
+ * Workspace cell (Batch 21): larger than the rect by a generous gutter, so
+ * the deterministic per-block jitter below can breathe without ever
+ * overlapping a neighbour (worst-case centre distance stays ≥ rect size).
+ */
+export const WORKSPACE_CELL = { width: 240, height: 96 } as const;
 
 export interface WorkspaceGridSize {
   readonly cols: number;
@@ -223,17 +227,29 @@ export const workspaceGridSize = (count: number): WorkspaceGridSize => {
   return {
     cols,
     rows,
-    width: cols * (WORKSPACE_RECT.width + WORKSPACE_GUTTER) - WORKSPACE_GUTTER,
-    height: rows * (WORKSPACE_RECT.height + WORKSPACE_GUTTER) - WORKSPACE_GUTTER,
+    width: cols * WORKSPACE_CELL.width - (WORKSPACE_CELL.width - WORKSPACE_RECT.width),
+    height: rows * WORKSPACE_CELL.height - (WORKSPACE_CELL.height - WORKSPACE_RECT.height),
   };
 };
 
+/** FNV-1a hash of a block id in [0, 1) — the deterministic jitter source (same pattern as graph-minimap). */
+const hash01 = (s: string): number => {
+  let hash = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    hash ^= s.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0) / 2 ** 32;
+};
+
 /**
- * Deterministic workspace-block grid (N3): every block on a fixed lattice
- * (cell larger than the rect), centred on `anchor`. Renderer-agnostic — the
- * Cytoscape viewport strips blocks here after glyph-only layouts, SpaceGraph
- * pins them here — so workspace–workspace overlap is zero by construction on
- * either surface, whatever the glyph layout does.
+ * Deterministic workspace-block grid (N3, Batch 21 organic jitter): blocks
+ * sit on a fixed lattice, each nudged by an id-hashed offset within the
+ * cell slack (mean-recentred so the cloud stays centred on `anchor`).
+ * Renderer-agnostic — the Cytoscape viewport strips blocks here after
+ * glyph-only layouts, SpaceGraph pins them here — so workspace–workspace
+ * overlap is zero by construction on either surface, whatever the glyph
+ * layout does, while the eye no longer reads a spreadsheet.
  */
 export function workspaceGridPositions(
   graph: WorkspaceGraph,
@@ -241,13 +257,31 @@ export function workspaceGridPositions(
 ): ConversationPositions {
   const blocks = blocksInOrder(graph);
   const { cols, width, height } = workspaceGridSize(blocks.length);
-  const cellW = WORKSPACE_RECT.width + WORKSPACE_GUTTER;
-  const cellH = WORKSPACE_RECT.height + WORKSPACE_GUTTER;
+  const slackX = (WORKSPACE_CELL.width - WORKSPACE_RECT.width) / 2;
+  const slackY = (WORKSPACE_CELL.height - WORKSPACE_RECT.height) / 2;
+  const jitters = blocks.map((block) => ({
+    x: (hash01(block.id) - 0.5) * 2 * slackX,
+    y: (hash01(`${block.id}:y`) - 0.5) * 2 * slackY,
+  }));
+  const meanX = jitters.reduce((sum, j) => sum + j.x, 0) / Math.max(1, jitters.length);
+  const meanY = jitters.reduce((sum, j) => sum + j.y, 0) / Math.max(1, jitters.length);
   const positions: ConversationPositions = new Map();
   blocks.forEach((block, i) => {
     positions.set(block.id, {
-      x: anchor.x - width / 2 + WORKSPACE_RECT.width / 2 + (i % cols) * cellW,
-      y: anchor.y - height / 2 + WORKSPACE_RECT.height / 2 + Math.floor(i / cols) * cellH,
+      x:
+        anchor.x -
+        width / 2 +
+        WORKSPACE_RECT.width / 2 +
+        (i % cols) * WORKSPACE_CELL.width +
+        jitters[i]!.x -
+        meanX,
+      y:
+        anchor.y -
+        height / 2 +
+        WORKSPACE_RECT.height / 2 +
+        Math.floor(i / cols) * WORKSPACE_CELL.height +
+        jitters[i]!.y -
+        meanY,
     });
   });
   return positions;

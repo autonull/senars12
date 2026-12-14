@@ -131,7 +131,7 @@ export {
   conversationLayoutIdsWhere,
   conversationPositions,
   type Point,
-  WORKSPACE_GUTTER,
+  WORKSPACE_CELL,
   WORKSPACE_RECT,
   type WorkspaceGridSize,
   workspaceGridAnchor,

@@ -15,14 +15,14 @@
       "text-secondary": "#a0a0a0",
       "text-dim": "#6a6a6a",
       "text-inverse": "#000000",
-      "accent-cyan": "#00f3ff",
-      "accent-cyan-dim": "#00c5cc",
-      "accent-cyan-subtle": "#003d40",
+      "accent-cyan": "#46b8cc",
+      "accent-cyan-dim": "#2f8fa3",
+      "accent-cyan-subtle": "#0d3238",
       "accent-magenta": "#ff00aa",
       "accent-magenta-dim": "#cc0088",
       "accent-amber": "#ffaa00",
       "accent-amber-dim": "#cc8800",
-      "focus-ring": "#00f3ff",
+      "focus-ring": "#46b8cc",
       "error": "#ff4444",
       "warning": "#ffaa00",
       "success": "#00cc88",
@@ -80,8 +80,8 @@
     "truth": {
       "hue-min": "0",
       "hue-max": "120",
-      "saturation": "70%",
-      "lightness": "50%"
+      "saturation": "38%",
+      "lightness": "58%"
     },
     "confidence": {
       "opacity-min": "0.3",

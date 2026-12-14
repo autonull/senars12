@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { WORKSPACE_RECT } from '../../src/client/core/conversation-layout';
 import { projectWorkspaceGraph } from '../../src/client/core/graph-projection';
 import {
@@ -6,7 +6,7 @@ import {
   emptyWorkspaceGraph,
   type SemanticBlock,
 } from '../../src/client/core/workspace-graph';
-import { workspaceNodeSpec } from '../../src/client/spacegraph/adapter-3d';
+import { applyDelta, workspaceNodeSpec } from '../../src/client/spacegraph/adapter-3d';
 
 const block = (id: string, over: Partial<SemanticBlock> = {}): SemanticBlock => ({
   id,
@@ -40,5 +40,33 @@ describe('SpaceGraph workspace node spec (N3)', () => {
     });
     expect(String(spec.data.html)).toContain('&lt;b');
     expect(String(spec.data.html)).not.toContain('<b');
+  });
+
+  it('paints cards grayscale-first with emoji kind coding (Batch 21)', () => {
+    const graph = applyWorkspaceOps(emptyWorkspaceGraph(), [
+      { op: 'block.add', block: block('d1', { kind: 'derivation-record', title: 'Proof' }) },
+    ]);
+    const node = projectWorkspaceGraph(graph).nodes.get('d1');
+    if (!node) throw new Error('projection missing d1');
+
+    const spec = workspaceNodeSpec(node, [0, 0, 0]);
+    // Neutral dark panel, never the cyan accent wash.
+    expect(String(spec.data.color)).not.toBe('#00f3ff');
+    const style = spec.data.style as Record<string, string>;
+    expect(style.color).toBeTruthy();
+    expect(style.borderLeft).toContain('solid');
+    expect(style.fontSize).toBeTruthy();
+    // Emoji kind coding leads the label.
+    expect(String(spec.data.html)).toMatch(/^\p{Extended_Pictographic}/u);
+  });
+
+  it('repaints edge colour through setColor (SG Edge has no single material)', () => {
+    const setColor = vi.fn();
+    const sg = {
+      getEdge: () => ({ setColor }),
+      getNode: () => undefined,
+    };
+    applyDelta(sg, new Map([['a->b', { color: 'hsl(120, 38%, 58%)' }]]));
+    expect(setColor).toHaveBeenCalledWith('hsl(120, 38%, 58%)');
   });
 });
