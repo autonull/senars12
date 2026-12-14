@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T12:20:51.701Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-arithmetic-word-form",
+      "className": "everyday-question",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.44,
+      "gateNote": "entailed",
+      "searchStatus": "not-invoked",
+      "narration": "Seventeen plus twenty-five is 42.",
+      "support": "Derivations: (+ 17 25) = 42 What is seventeen plus twenty-five? {\"kind\":0,\"value\":\"What\"} send: {\"text\":42}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-arithmetic-word-form#twin",
+      "className": "everyday-question",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "zorblax0 plus twenty-five is 42.",
+      "support": "Derivations: (+ 17 25) = 42 What is seventeen plus twenty-five? {\"kind\":0,\"value\":\"What\"} send: {\"text\":42}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

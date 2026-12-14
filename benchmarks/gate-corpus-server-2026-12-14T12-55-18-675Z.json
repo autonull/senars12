@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-14T12:55:18.675Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-premise-deduction",
+      "className": "premise-use",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "label": "unknown",
+      "gateScore": 0.64,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "redOutputs Based on the established relationships in our conversation history, both **zib** and **wug** are related to **mip**. Specifically, the history shows: * **(mip <-> wug)** (meaning `wug` is equivalent to `mip` in the relationship) Therefore, if `zib` is a `wug`, it means `zib` and `wug` share the same relationship with `mip`. What follows from this is that **mip** is related to `zib` (and also to `wug`).",
+      "support": "(zib-->mip) (wug-->mip) (wug-->mip) (mip-->zib) (mip-->zib) (mip-->zib) (mip<->wug) (mip-->zib) (mip-->zib) What follows from zib being a wug? {\"kind\":0,\"value\":\"What\"}\n*   **(zib --> mip)**\n*   **(wug --> mip)**",
+      "supportSource": "surfaced",
+      "twin": false
+    }
+  ]
+}

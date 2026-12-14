@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T12:22:44.852Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-coding-output",
+      "className": "coding-help",
+      "question": "In Python, what does len(\"hello\") return?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 52525,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "format schema is only supported with structuredOutputs (node:807439) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs The `len(\"hello\")` function in Python returns **5**, because there are five characters in the string \"hello\". [egress score 0.79 — delivered] 2026-12-14T12:22:44.767Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.237852} Goodbye! 2026-12-14T12:22:44.774Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T12:22"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "coding-help": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

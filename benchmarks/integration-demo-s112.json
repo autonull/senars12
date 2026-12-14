@@ -1,0 +1,116 @@
+{
+  "generatedAt": "2026-12-14T13:10:44.543Z",
+  "model": "http://127.0.0.1:18080",
+  "nonce": "tedzrcaovv",
+  "codename": "quorvex-tedzrcaovv",
+  "results": [
+    {
+      "scenario": "deduction",
+      "arm": "raw (transcript prompt)",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": true,
+      "wallsMs": 16830,
+      "detail": "Based on the information provided, if **zibtedzrcaovv is a wugtedzrcaovv**, then it logically follows that **wugtedzrcaovv is a miptedzrcaovv**. This is based on the second rule you provided: `(wugtedzrcaovv --> miptedzrcaovv)`."
+    },
+    {
+      "scenario": "deduction",
+      "arm": "full stack",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 123413,
+      "detail": "=== integration-deduction [premise-use] ===\nAct 1 (premise): (zibtedzrcaovv --> wugtedzrcaovv).\nAct 2 (premise): (wugtedzrcaovv --> miptedzrcaovv).\nAct 3 (question): What follows from zibtedzrcaovv being a wugtedzrcaovv?\nReasoning present in transcript (123.4s):\n  >> The symbolic expression you provided is: (zibtedzrcaovv --> wugtedzrcaovv).\n  >> The symbolic expression (wugtedzrcaovv --> miptedzrcaovv) indicates a relationship where \"wugtedzrcaovv\" maps to or transforms into \"miptedzrcaovv\".\n  >> Based on the provided symbolic expression and derivations, the relationship is represented by the mapping **(zibtedzrcaovv --> wugtedzrcaovv)**.\n  >> [narration not entailed by cycle derivations — preferring grounded verbalization (score 0.75)]\n  >> Derivations: (zibtedzrcaovv-->wugtedzrcaovv); (wugtedzrcaovv-->miptedzrcaovv); (zibtedzrcaovv-->miptedzrcaovv); (wugtedzrcaovv-->zibtedzrcaovv); (miptedzrcaovv-->wugtedzrcaovv)\nOutcome: correct"
+    },
+    {
+      "scenario": "deduction",
+      "arm": "ablate:engine",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 40031,
+      "detail": "=== integration-deduction [premise-use] ===\nAct 1 (premise): (zibtedzrcaovv --> wugtedzrcaovv).\nAct 2 (premise): (wugtedzrcaovv --> miptedzrcaovv).\nAct 3 (question): What follows from zibtedzrcaovv being a wugtedzrcaovv?\nReasoning present in transcript (40.0s):\n  >> The user provided a symbolic expression: `(zibtedzrcaovv --> wugtedzrcaovv)`.\n  >> - I have a recalled conversation: `(zibtedzrcaovv --> wugtedzrcaovv)`.\n  >> - I have a recalled knowledge item: `{\"kind\":4,\"operator\":{\"kind\":0,\"value\":\"zibtedzrcaovv\"},\"args\":[{\"kind\":0,\"value\":\"-->\"},{\"kind\":0,\"value\":\"wugtedzrcaovv\"}]}`.\n  >> I will use the `send` tool to provide this synthesis.The expression `(zibtedzrcaovv --> wugtedzrcaovv)` represents a mapping or transformation where the value `zibtedzrcaovv` is associated with the value `wugtedzrcaovv`.\n  >> [egress gate rejected narration (score 0.48) — falling back to grounded verbalization]\n  >> No grounded derivations available.\nOutcome: empty — failure class: empty-answer"
+    },
+    {
+      "scenario": "arithmetic",
+      "arm": "raw (question-only)",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 1243,
+      "detail": "Seventeen plus twenty-five is forty-two (42)."
+    },
+    {
+      "scenario": "arithmetic",
+      "arm": "full stack",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 14521,
+      "detail": "=== integration-arithmetic [everyday-question] ===\nAct 1 (question): What is seventeen plus twenty-five?\nReasoning present in transcript (14.5s):\n  >> Seventeen plus twenty-five equals 42.\n  >> [narration not entailed by cycle derivations — preferring grounded verbalization (score 0.80)]\n  >> Derivations: (+ 17 25) = 42\nOutcome: correct"
+    },
+    {
+      "scenario": "arithmetic",
+      "arm": "ablate:metta",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 48275,
+      "detail": "=== integration-arithmetic [everyday-question] ===\nAct 1 (question): What is seventeen plus twenty-five?\nReasoning present in transcript (48.3s):\n  >> [egress gate rejected narration (score 0.44) — falling back to grounded verbalization]\n  >> No grounded derivations available.\nOutcome: empty — failure class: egress-gate-fallback"
+    },
+    {
+      "scenario": "exact-arithmetic",
+      "arm": "raw (question-only)",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 1979,
+      "detail": "624 multiplied by 377 is **234,528**."
+    },
+    {
+      "scenario": "exact-arithmetic",
+      "arm": "full stack",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 44317,
+      "detail": "=== integration-exact-arithmetic [everyday-question] ===\nAct 1 (question): What is 624 multiplied by 377?\nReasoning present in transcript (44.3s):\n  >> [egress gate rejected narration (score 0.44) — falling back to grounded verbalization]\n  >> Derivations: (* 624 377) = 235248\nOutcome: correct"
+    },
+    {
+      "scenario": "exact-arithmetic",
+      "arm": "ablate:metta",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 49631,
+      "detail": "=== integration-exact-arithmetic [everyday-question] ===\nAct 1 (question): What is 624 multiplied by 377?\nReasoning present in transcript (49.6s):\n  >> (no derivation lines — narration only)\nOutcome: correct"
+    },
+    {
+      "scenario": "memory-cross-session",
+      "arm": "raw (question-only)",
+      "outcome": "empty",
+      "failureClass": "honest-unknown",
+      "grounded": false,
+      "wallsMs": 2087,
+      "detail": "I apologize, but I don't have access to your personal information, including details about your projects or preferences. Therefore, I don't know what your favorite project codename is. If you tell me some of your project codenames, I would be happy to discuss them with you!"
+    },
+    {
+      "scenario": "memory-cross-session",
+      "arm": "full stack",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 64597,
+      "detail": "=== integration-memory-cross-session [multi-turn-memory] ===\nAct 1 (question): What is my favourite project codename?\nReasoning present in transcript (64.6s):\n  >> (no derivation lines — narration only)\nOutcome: correct"
+    },
+    {
+      "scenario": "memory-cross-session",
+      "arm": "ablate:memory",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 76285,
+      "detail": "=== integration-memory-cross-session [multi-turn-memory] ===\nAct 1 (question): What is my favourite project codename?\nReasoning present in transcript (76.3s):\n  >> [egress gate rejected narration (score 0.40) — falling back to grounded verbalization]\n  >> No grounded derivations available.\nOutcome: empty — failure class: egress-gate-fallback"
+    }
+  ]
+}

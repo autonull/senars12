@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T12:53:09.075Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-planning-multileg",
+      "className": "planning",
+      "question": "Do we arrive by 17:30 if we leave now?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 134177,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "! [tool:send] [egress gate rejected narration (score 0.44) — falling back to grounded verbalization] No grounded derivations available.2026-12-14T12:52:01.129Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0} Yes, if you leave now at 13:00, you will arrive at 16:30, which is before the 17:30 deadline. [tool:send] [egress score 0.85 — delivered] 2026-12-14T12:53:08.618Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.256122} Goodbye! 2026-12-14T12:53:08.626Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T12:53:08.6"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "planning": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

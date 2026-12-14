@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T12:45:25.148Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-instruction-colours",
+      "className": "instruction-request",
+      "question": "List three primary colours.",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 51227,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "t\" is not supported. JSON response format schema is only supported with structuredOutputs (node:1622460) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs The three primary colors are typically red, yellow, and blue. [tool:send] [egress score 0.78 — delivered] 2026-12-14T12:45:24.895Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.23436} Goodbye! 2026-12-14T12:45:24.900Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T12:45:"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "instruction-request": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

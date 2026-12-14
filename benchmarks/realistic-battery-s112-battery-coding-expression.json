@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T12:21:46.063Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-coding-expression",
+      "className": "coding-help",
+      "question": "In Python, what does this print? values = [2, 5, 9]; print(values[1] + values[2])",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 51609,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "reakdown: 1. `values = [2, 5, 9]` creates a list where the elements are at indices 0, 1, and 2: * `values[0]` is 2 * `values[1]` is 5 * `values[2]` is 9 2. `values[1] + values[2]` calculates $5 + 9$, which equals **14**. [tool:send] [narration not entailed by cycle derivations — preferring grounded verbalization (score 0.86)] Derivations: (+ 1 2) = 32026-12-14T12:21:45.696Z INFO [conversation-tick] ConversationGame tick {\"action\":\"defer\",\"reward\":0.08636400000000002} Goodbye! 2026-12-14T12:21:45.703Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T12:21:45.704Z INFO [io:cli"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 1,
+    "byClass": {
+      "coding-help": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T12:48:05.539Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-memory-long-multiturn",
+      "className": "multi-turn-memory",
+      "question": "What is my harbour code?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 156522,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "[conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.30390000000000006} (node:1622992) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs Your harbour code is silver-42. [tool:send] [egress score 0.44 — entailed by support, delivered] 2026-12-14T12:48:05.435Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.132894} Goodbye! 2026-12-14T12:48:05.439Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T12:48:05"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "multi-turn-memory": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

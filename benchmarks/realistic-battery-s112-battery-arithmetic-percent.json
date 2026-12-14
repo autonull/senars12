@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T12:20:35.872Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-arithmetic-percent",
+      "className": "everyday-question",
+      "question": "What is 20% of 85?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 47235,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "eature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs (node:747999) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs 20% of 85 is 17. [tool:send] [egress score 0.36 — entailed by support, delivered] 2026-12-14T12:20:35.809Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.17847} Goodbye! 2026-12-14T12:20:35.811Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T12:20:"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "everyday-question": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

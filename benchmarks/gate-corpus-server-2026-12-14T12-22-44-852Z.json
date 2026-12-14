@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T12:22:44.852Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-coding-output",
+      "className": "coding-help",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.79,
+      "gateNote": "passed",
+      "searchStatus": "not-invoked",
+      "narration": "The `len(\"hello\")` function in Python returns **5**, because there are five characters in the string \"hello\".",
+      "support": "In Python, what does len(\"hello\") return? {\"kind\":0,\"value\":\"In\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-coding-output#twin",
+      "className": "coding-help",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "The `zorblax0(\"hello\")` function in Python returns **5**, because there are five characters in the string \"hello\".",
+      "support": "In Python, what does len(\"hello\") return? {\"kind\":0,\"value\":\"In\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

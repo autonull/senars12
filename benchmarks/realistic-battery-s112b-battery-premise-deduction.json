@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T12:55:18.675Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-premise-deduction",
+      "className": "premise-use",
+      "question": "What follows from zib being a wug?",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 125941,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": ")** * **(mip <-> wug)** (meaning `wug` is equivalent to `mip` in the relationship) Therefore, if `zib` is a `wug`, it means `zib` and `wug` share the same relationship with `mip`. What follows from this is that **mip** is related to `zib` (and also to `wug`). [egress gate rejected narration (score 0.64) — falling back to grounded verbalization] No grounded derivations available.2026-12-14T12:55:18.479Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0} Goodbye! 2026-12-14T12:55:18.487Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T12:55:18."
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "premise-use": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

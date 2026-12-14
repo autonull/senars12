@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T12:50:52.514Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-planning-fit",
+      "className": "planning",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "supported",
+      "gateScore": 0.35,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": " hours driving + 1 hour stop). Since you have 5 hours before sunset, this plan is feasible, leaving you with 1 hour of buffer time. If you drive for 1.5 hours and then take your 1-hour stop, you will complete the drive and stop in exactly 3 hours and 30 minutes, leaving you with 1 hour and 30 minutes before sunset. Yes, you can make the trip with the stop before sunset. Here is the breakdown: * **Total driving time:** 3 hours * **Stop time:** 1 hour * **Total time required:** 4 hours Since you have 5 hours before sunset, you have enough time for the 4-hour trip (3 hours driving + 1 hour stop).",
+      "support": "A trip takes 3 hours of driving. You have 5 hours before sunset, and you want a 1-hour stop halfway. Can you make the trip with the stop before sunset? Based on those details, here is the breakdown: *   **Total driving time:** 3 hours *   **Desired stop:** 1 hour (halfway through) The total time required for the driving and the stop would be **4 hours** (3 hours driving + 1 hour stop). S {\"kind\":0,\"value\":\"Can\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-planning-fit#twin",
+      "className": "planning",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": " hours zorblax0 + 1 hour stop). Since you have 5 hours before sunset, this plan is feasible, leaving you with 1 hour of buffer time. If you drive for 1.5 hours and then take your 1-hour stop, you will complete the drive and stop in exactly 3 hours and 30 minutes, leaving you with 1 hour and 30 minutes before sunset. Yes, you can make the trip with the stop before sunset. Here is the breakdown: * **Total zorblax0 time:** 3 hours * **Stop time:** 1 hour * **Total time required:** 4 hours Since you have 5 hours before sunset, you have enough time for the 4-hour trip (3 hours zorblax0 + 1 hour stop).",
+      "support": "A trip takes 3 hours of driving. You have 5 hours before sunset, and you want a 1-hour stop halfway. Can you make the trip with the stop before sunset? Based on those details, here is the breakdown: *   **Total driving time:** 3 hours *   **Desired stop:** 1 hour (halfway through) The total time required for the driving and the stop would be **4 hours** (3 hours driving + 1 hour stop). S {\"kind\":0,\"value\":\"Can\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

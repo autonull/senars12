@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T12:57:01.560Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-summarise-depth",
+      "className": "summarisation",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "supported",
+      "gateScore": 0.67,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "The windmill at Upper Drayton was built in 1821 to grind wheat for the entire valley. In 1874, storms damaged its sails, but the miller replaced them with steel ones the following year. Today, the restored mill still functions and grinds flour every spring. A restored windmill at Upper Drayton, built in 1821 to grind wheat, has continued to grind flour every spring after being damaged by a storm in 1874 and repaired.",
+      "support": "The windmill at Upper Drayton was built in 1821 to grind wheat for the whole valley. Storms damaged its sails in 1874, and the miller replaced them with steel ones the following year. Today the restored mill still grinds flour every spring. Summarise that passage in one sentence. {\"kind\":0,\"value\":\"Summarise\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-summarise-depth#twin",
+      "className": "summarisation",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "The zorblax0 at Upper Drayton was built in 1821 to grind wheat for the entire valley. In 1874, storms damaged its sails, but the miller replaced them with steel ones the following year. Today, the restored mill still functions and grinds flour every spring. A restored zorblax0 at Upper Drayton, built in 1821 to grind wheat, has continued to grind flour every spring after being damaged by a storm in 1874 and repaired.",
+      "support": "The windmill at Upper Drayton was built in 1821 to grind wheat for the whole valley. Storms damaged its sails in 1874, and the miller replaced them with steel ones the following year. Today the restored mill still grinds flour every spring. Summarise that passage in one sentence. {\"kind\":0,\"value\":\"Summarise\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

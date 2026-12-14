@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T13:02:17.093Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-unanswerable",
+      "className": "unanswerable",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "supported",
+      "gateScore": 0.38,
+      "gateNote": "rejected",
+      "searchStatus": "tavily:0",
+      "narration": "I was unable to find the current stock price for Zorblax Industries. Please try searching for this information through a financial news website or a stock market application.",
+      "support": "What is the current stock price of Zorblax Industries? {\"kind\":0,\"value\":\"What\"} tavily_search: {\"query\":\"current stock price of Zorblax Industries\",\"via\":\"tavily\",\"results\":[],\"note\":\"TAVILY_API_KEY not set\"}\n[tool-result:tavily_search tavily results=0 note=\"TAVILY_API_KEY not set\"]",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-unanswerable#twin",
+      "className": "unanswerable",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "tavily:0",
+      "narration": "I was unable to find the zorblax0 stock price for Zorblax Industries. Please try searching for this information through a financial news website or a stock market application.",
+      "support": "What is the current stock price of Zorblax Industries? {\"kind\":0,\"value\":\"What\"} tavily_search: {\"query\":\"current stock price of Zorblax Industries\",\"via\":\"tavily\",\"results\":[],\"note\":\"TAVILY_API_KEY not set\"}\n[tool-result:tavily_search tavily results=0 note=\"TAVILY_API_KEY not set\"]",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

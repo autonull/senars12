@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T12:48:05.539Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-memory-long-multiturn",
+      "className": "multi-turn-memory",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.44,
+      "gateNote": "entailed",
+      "searchStatus": "not-invoked",
+      "narration": "Understood. Your sister's name is Priya. Got it. Our meeting day is Thursday. That's nice! Do you have names for them? Your harbour code is silver-42.",
+      "support": "My harbour code is silver-42. My favourite colour is teal. My sister's name is Priya. Our meeting day is Thursday. I have two cats. What is my harbour code? {\"kind\":0,\"value\":\"What\"} send: {\"text\":\"Your harbour code is silver-42.\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-memory-long-multiturn#twin",
+      "className": "multi-turn-memory",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "Understood. Your zorblax0's name is Priya. Got it. Our meeting day is Thursday. That's nice! Do you have names for them? Your harbour code is silver-42.",
+      "support": "My harbour code is silver-42. My favourite colour is teal. My sister's name is Priya. Our meeting day is Thursday. I have two cats. What is my harbour code? {\"kind\":0,\"value\":\"What\"} send: {\"text\":\"Your harbour code is silver-42.\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}
