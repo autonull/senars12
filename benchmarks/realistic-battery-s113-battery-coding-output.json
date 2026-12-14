@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T13:26:38.485Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-coding-output",
+      "className": "coding-help",
+      "question": "In Python, what does len(\"hello\") return?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 49505,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "y supported with structuredOutputs In Python, `len(\"hello\")` returns **5** because the string \"hello\" consists of five characters. The `len()` function is used to get the number of items in an object, and for a string, it counts the number of characters. [tool:send] [egress gate rejected narration (score 0.34) — falling back to grounded verbalization] No grounded derivations available.2026-12-14T13:26:38.427Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0} Goodbye! 2026-12-14T13:26:38.430Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T13:26:"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "coding-help": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T13:36:53.085Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-planning-multileg",
+      "className": "planning",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.73,
+      "gateNote": "passed",
+      "searchStatus": "not-invoked",
+      "narration": "If you start at 13:00, you will arrive at 17:00. This is within your deadline of 17:30, so you have 30 minutes to spare! Yes, you will arrive by 17:30. The total duration of the trip (2 hours driving + 1.5 hours ferry + 30 minutes camp setup) is 4 hours. If you leave at 13:00, you will arrive at 17:00, which is 30 minutes before your deadline of 17:30.",
+      "support": "A road trip has three legs: 2 hours driving, a 1.5 hour ferry crossing, and 30 minutes to set up camp. It is 13:00 now and you must arrive by 17:30. Do we arrive by 17:30 if we leave now? The total duration of your road trip is 2 hours (driving) + 1.5 hours (ferry crossing) + 30 minutes (camp setup), which equals 4 hours. If you start at 13:00, you will arrive at 17:00. This is within your deadline of 17:30, so you have 30  {\"kind\":0,\"value\":\"Do\"}\nThe total duration of your road trip is 2 hours (driving) + 1.5 hours (ferry crossing) + 30 minutes (camp setup), which equals 4 hours.",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-planning-multileg#twin",
+      "className": "planning",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "If you zorblax0 at 13:00, you will arrive at 17:00. This is within your deadline of 17:30, so you have 30 minutes to spare! Yes, you will arrive by 17:30. The total duration of the trip (2 hours driving + 1.5 hours ferry + 30 minutes camp setup) is 4 hours. If you leave at 13:00, you will arrive at 17:00, which is 30 minutes before your deadline of 17:30.",
+      "support": "A road trip has three legs: 2 hours driving, a 1.5 hour ferry crossing, and 30 minutes to set up camp. It is 13:00 now and you must arrive by 17:30. Do we arrive by 17:30 if we leave now? The total duration of your road trip is 2 hours (driving) + 1.5 hours (ferry crossing) + 30 minutes (camp setup), which equals 4 hours. If you start at 13:00, you will arrive at 17:00. This is within your deadline of 17:30, so you have 30  {\"kind\":0,\"value\":\"Do\"}\nThe total duration of your road trip is 2 hours (driving) + 1.5 hours (ferry crossing) + 30 minutes (camp setup), which equals 4 hours.",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

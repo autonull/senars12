@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-14T13:39:01.138Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-premise-deduction",
+      "className": "premise-use",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unknown",
+      "gateScore": 0.34,
+      "gateNote": "entailed",
+      "searchStatus": "not-invoked",
+      "narration": "Based on the stored symbolic relationships, both 'zib' and 'wug' are linked to 'mip', and 'mip' is linked back to both 'zib' and 'wug'. Therefore, if 'zib' is a 'wug', it implies that they share the same functional relationship with 'mip'.",
+      "support": "(zib-->mip) (wug-->mip) (wug-->mip) (mip-->zib) (mip-->zib) (mip-->zib) (mip<->wug) (mip-->zib) (mip-->zib) What follows from zib being a wug? {\"kind\":0,\"value\":\"What\"} send: {\"text\":\"Based on the stored symbolic relationships, both 'zib' and 'wug' are linked to 'mip', and 'mip' is linked back to both 'zib' and 'wug'. Therefore, if 'zib' is a 'wug', it implies that they share the same functional relationship with 'mip'.\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    }
+  ]
+}

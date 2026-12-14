@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T13:25:46.281Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-coding-expression",
+      "className": "coding-help",
+      "question": "In Python, what does this print? values = [2, 5, 9]; print(values[1] + values[2])",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 49001,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "utputs (node:1693213) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs If values = [2, 5, 9], then `values[1]` is 5 and `values[2]` is 9. Therefore, `values[1] + values[2]` equals 14. [tool:send] [egress score 0.51 — entailed by support, delivered] 2026-12-14T13:25:46.220Z INFO [conversation-tick] ConversationGame tick {\"action\":\"defer\",\"reward\":0.050592000000000005} Goodbye! 2026-12-14T13:25:46.223Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T13:25:"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 1,
+    "byClass": {
+      "coding-help": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

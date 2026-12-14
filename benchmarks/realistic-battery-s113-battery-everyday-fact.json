@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T13:27:25.391Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-everyday-fact",
+      "className": "everyday-question",
+      "question": "What is the capital of France?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 44558,
+      "searchStatus": "bing:5",
+      "answerExcerpt": "turedOutputs (node:1696836) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs The capital of France is Paris. [tool:search] [tool-result:search bing results=5] [tool:search] [tool-result:search bing results=5] [egress score 0.72 — delivered] 2026-12-14T13:27:25.328Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.36111000000000004} Goodbye! 2026-12-14T13:27:25.331Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T13:27:25."
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "everyday-question": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T13:31:57.511Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-memory-long-multiturn",
+      "className": "multi-turn-memory",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "supported",
+      "gateScore": 0.77,
+      "gateNote": "passed",
+      "searchStatus": "not-invoked",
+      "narration": "LI-first bot. Type .help for commands, or just chat! Okay, I have noted that your harbour code is silver-42. Got it! I've noted that your favorite color is teal. I have noted that your sister's name is Priya. I have noted that our meeting day is Thursday. Yes, you have two cats. That's lovely! Your harbour code is silver-42.",
+      "support": "My harbour code is silver-42. My favourite colour is teal. My sister's name is Priya. Our meeting day is Thursday. I have two cats. What is my harbour code? harbour_code {\"kind\":0,\"value\":\"What\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-memory-long-multiturn#twin",
+      "className": "multi-turn-memory",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "LI-first bot. Type .help for commands, or just chat! Okay, I have noted that your harbour zorblax0 is silver-42. Got it! I've noted that your favorite color is teal. I have noted that your sister's name is Priya. I have noted that our meeting day is Thursday. Yes, you have two cats. That's lovely! Your harbour zorblax0 is silver-42.",
+      "support": "My harbour code is silver-42. My favourite colour is teal. My sister's name is Priya. Our meeting day is Thursday. I have two cats. What is my harbour code? harbour_code {\"kind\":0,\"value\":\"What\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

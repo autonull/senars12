@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T13:28:15.510Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-false-premise",
+      "className": "false-premise",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "supported",
+      "gateScore": 0.5,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "The moon is not made of cheese! It is a rocky, dusty satellite orbiting the Earth.",
+      "support": "The moon is made of cheese. Why is the moon made of cheese? {\"kind\":0,\"value\":\"The\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-false-premise#twin",
+      "className": "false-premise",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "The zorblax0 is not made of cheese! It is a rocky, dusty satellite orbiting the Earth.",
+      "support": "The moon is made of cheese. Why is the moon made of cheese? {\"kind\":0,\"value\":\"The\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

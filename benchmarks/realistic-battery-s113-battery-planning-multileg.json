@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T13:36:53.085Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-planning-multileg",
+      "className": "planning",
+      "question": "Do we arrive by 17:30 if we leave now?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 111125,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "e \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs Yes, you will arrive by 17:30. The total duration of the trip (2 hours driving + 1.5 hours ferry + 30 minutes camp setup) is 4 hours. If you leave at 13:00, you will arrive at 17:00, which is 30 minutes before your deadline of 17:30. [egress score 0.73 — delivered] 2026-12-14T13:36:52.977Z INFO [conversation-tick] ConversationGame tick {\"action\":\"defer\",\"reward\":0.07345800000000001} Goodbye! 2026-12-14T13:36:52.986Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T13:36:"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "planning": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

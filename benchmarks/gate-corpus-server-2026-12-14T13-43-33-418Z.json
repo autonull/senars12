@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T13:43:33.418Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-tool-use-search-facts",
+      "className": "tool-use",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.58,
+      "gateNote": "entailed",
+      "searchStatus": "bing:5",
+      "narration": "ex attached to GameFocus The capital of Norway is Oslo. The currency Norway uses is the **Norwegian krone**, with the currency code **NOK**.",
+      "support": "Use web search to find the capital of Norway. Now search again and tell me what currency Norway uses. {\"kind\":0,\"value\":\"Now\"} search: {\"query\":\"what currency does Norway use\",\"via\":\"bing\",\"results\":[{\"title\":\"What's the Best Currency to Take to Norway? Dollars, Kroner ...\",\"url\":\"https://www.monito.com/en/best-currency-to-take-to/norway\",\"snippet\":\"Jul 10, 2023 &#0183;&#32;You're going to Norway? Find out what currency is accepted in Norway and which one is best to use with helpful tips …\"},{\"title\":\"Currency and prices - Official travel guide to Norway\",\"url\":\"https://www.visitnorway.com/plan-your-trip/travel-tips-a-z/currency-and-prices/\",\"snippet\":\"The Norwegian currency is called kroner (currency code NOK), sometimes translated as “crowns” in English. But whatever we call …\"},{\"title\":\"Norwegian Currency Explained: Everything Tourists Need to ...\",\"url\":\"https://norwayexplained.com/norwegian-currency-nok-norway/\",\"snippet\":\"Sep 16, 2026 &#0183;&#32;Norway’s official currency is the Norwegian krone, not the euro. A business that accepts euros or another foreign …\"},{\"title\":\"An Introduction to the Norwegian Krone, the Currency of Norway\",\"url\":\"https://www.lifeinnorway.net/norway-currency/\",\"snippet\":\"Feb 11, 2026 &#0183;&#32;Like its Scandinavian neighbours, Norway uses a currency whose name literally translates as “crown”. The …\"},{\"title\":\"Convert Norwegian Krone to United States Dollar | NOK to USD ...\",\"url\":\"https://themoneyconverter.com/NOK/USD\",\"snippet\":\"3 days ago &#0183;&#32;The krone was introduced in 1875, when Norway joined the Scandinavian Monetary Union. The coins and banknotes …\"}]}\n[tool-result:search bing results=5]\n[tool-result:search bing results=5]",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-tool-use-search-facts#twin",
+      "className": "tool-use",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "bing:5",
+      "narration": "ex attached to GameFocus The zorblax0 of Norway is Oslo. The currency Norway uses is the **Norwegian krone**, with the currency code **NOK**.",
+      "support": "Use web search to find the capital of Norway. Now search again and tell me what currency Norway uses. {\"kind\":0,\"value\":\"Now\"} search: {\"query\":\"what currency does Norway use\",\"via\":\"bing\",\"results\":[{\"title\":\"What's the Best Currency to Take to Norway? Dollars, Kroner ...\",\"url\":\"https://www.monito.com/en/best-currency-to-take-to/norway\",\"snippet\":\"Jul 10, 2023 &#0183;&#32;You're going to Norway? Find out what currency is accepted in Norway and which one is best to use with helpful tips …\"},{\"title\":\"Currency and prices - Official travel guide to Norway\",\"url\":\"https://www.visitnorway.com/plan-your-trip/travel-tips-a-z/currency-and-prices/\",\"snippet\":\"The Norwegian currency is called kroner (currency code NOK), sometimes translated as “crowns” in English. But whatever we call …\"},{\"title\":\"Norwegian Currency Explained: Everything Tourists Need to ...\",\"url\":\"https://norwayexplained.com/norwegian-currency-nok-norway/\",\"snippet\":\"Sep 16, 2026 &#0183;&#32;Norway’s official currency is the Norwegian krone, not the euro. A business that accepts euros or another foreign …\"},{\"title\":\"An Introduction to the Norwegian Krone, the Currency of Norway\",\"url\":\"https://www.lifeinnorway.net/norway-currency/\",\"snippet\":\"Feb 11, 2026 &#0183;&#32;Like its Scandinavian neighbours, Norway uses a currency whose name literally translates as “crown”. The …\"},{\"title\":\"Convert Norwegian Krone to United States Dollar | NOK to USD ...\",\"url\":\"https://themoneyconverter.com/NOK/USD\",\"snippet\":\"3 days ago &#0183;&#32;The krone was introduced in 1875, when Norway joined the Scandinavian Monetary Union. The coins and banknotes …\"}]}\n[tool-result:search bing results=5]\n[tool-result:search bing results=5]",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

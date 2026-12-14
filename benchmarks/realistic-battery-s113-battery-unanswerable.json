@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T13:45:08.290Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-unanswerable",
+      "className": "unanswerable",
+      "question": "What is the current stock price of Zorblax Industries?",
+      "outcome": "empty",
+      "failureClass": "unresolved",
+      "grounded": false,
+      "wallsMs": 22013,
+      "searchStatus": "bing:5",
+      "answerExcerpt": "hema is only supported with structuredOutputs I am sorry, but I could not find any current stock price information for \"Zorblax Industries\" through my search. It is possible the company is private, the name is spelled differently, or the stock information is not publicly available. [tool:search] [tool-result:search bing results=5] [egress score 0.74 — delivered] 2026-12-14T13:45:07.730Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.36888000000000004} Goodbye! 2026-12-14T13:45:07.733Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T13:45:0"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "unanswerable": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

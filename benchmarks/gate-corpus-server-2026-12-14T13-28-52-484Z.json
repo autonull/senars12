@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-14T13:28:52.484Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-instruction-backwards",
+      "className": "instruction-request",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "label": "unknown",
+      "gateScore": 0.82,
+      "gateNote": "passed",
+      "searchStatus": "not-invoked",
+      "narration": "ana nanab",
+      "support": "Write the word \"banana\" backwards. {\"kind\":0,\"value\":\"Write\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    }
+  ]
+}

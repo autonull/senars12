@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T13:34:55.165Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-planning-fit",
+      "className": "planning",
+      "question": "Can you make the trip with the stop before sunset?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": true,
+      "wallsMs": 97832,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "Here is the breakdown: 1. **Total driving time:** 3 hours 2. **Stop time:** 1 hour 3. **Total trip time:** 3 hours (driving) + 1 hour (stop) = **4 hours** Since you have 5 hours before sunset, the 4-hour trip including the stop will finish with 1 hour to spare. [egress gate rejected narration (score 0.44) — falling back to grounded verbalization] No grounded derivations available.2026-12-14T13:34:54.987Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0} Goodbye! 2026-12-14T13:34:54.992Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T13:34:54.993"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 1,
+    "byClass": {
+      "planning": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

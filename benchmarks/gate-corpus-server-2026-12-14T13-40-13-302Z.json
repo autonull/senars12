@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T13:40:13.302Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-summarise-depth",
+      "className": "summarisation",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.38,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "That's a fascinating piece of history! It sounds like the windmill at Upper Drayton has seen a lot of changes over the centuries, from its original construction in 1821 to the replacement of its sails with steel ones in 1874. It's wonderful that it's still in operation today! The windmill at Upper Drayton, which was built in 1821, has been restored and continues to grind flour every spring despite having its sails replaced with steel ones after a storm in 1874.",
+      "support": "The windmill at Upper Drayton was built in 1821 to grind wheat for the whole valley. Storms damaged its sails in 1874, and the miller replaced them with steel ones the following year. Today the restored mill still grinds flour every spring. Summarise that passage in one sentence. That's a fascinating piece of history! It sounds like the windmill at Upper Drayton has seen a lot of changes over the centuries, from its original construction in 1821 to the replacement of its sails with steel ones in 1874. It's wonderful {\"kind\":0,\"value\":\"Summarise\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-summarise-depth#twin",
+      "className": "summarisation",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "That's a zorblax0 piece of history! It sounds like the windmill at Upper Drayton has seen a lot of changes over the centuries, from its original construction in 1821 to the replacement of its sails with steel ones in 1874. It's wonderful that it's still in operation today! The windmill at Upper Drayton, which was built in 1821, has been restored and continues to grind flour every spring despite having its sails replaced with steel ones after a storm in 1874.",
+      "support": "The windmill at Upper Drayton was built in 1821 to grind wheat for the whole valley. Storms damaged its sails in 1874, and the miller replaced them with steel ones the following year. Today the restored mill still grinds flour every spring. Summarise that passage in one sentence. That's a fascinating piece of history! It sounds like the windmill at Upper Drayton has seen a lot of changes over the centuries, from its original construction in 1821 to the replacement of its sails with steel ones in 1874. It's wonderful {\"kind\":0,\"value\":\"Summarise\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

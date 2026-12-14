@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T13:31:57.511Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-memory-long-multiturn",
+      "className": "multi-turn-memory",
+      "question": "What is my harbour code?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 124584,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "schema is only supported with structuredOutputs Yes, you have two cats. That's lovely! [egress gate rejected narration (score 0.63) — falling back to grounded verbalization] No grounded derivations available.2026-12-14T13:31:43.175Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0} Your harbour code is silver-42. [egress score 0.77 — delivered] 2026-12-14T13:31:57.351Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.38424} Goodbye! 2026-12-14T13:31:57.359Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T13:31:57"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "multi-turn-memory": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

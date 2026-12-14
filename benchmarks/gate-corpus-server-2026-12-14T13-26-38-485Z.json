@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T13:26:38.485Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-coding-output",
+      "className": "coding-help",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "supported",
+      "gateScore": 0.34,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "In Python, `len(\"hello\")` returns **5** because the string \"hello\" consists of five characters. The `len()` function is used to get the number of items in an object, and for a string, it counts the number of characters.",
+      "support": "In Python, what does len(\"hello\") return? {\"kind\":0,\"value\":\"In\"} send: {\"text\":\"In Python, len(\\\"hello\\\") returns 5 because the string \\\"hello\\\" has five characters. The len() function calculates and returns the number of items in an object, which in this case is the number of characters in the string.\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-coding-output#twin",
+      "className": "coding-help",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "In zorblax0, `len(\"hello\")` returns **5** because the string \"hello\" consists of five characters. The `len()` function is used to get the number of items in an object, and for a string, it counts the number of characters.",
+      "support": "In Python, what does len(\"hello\") return? {\"kind\":0,\"value\":\"In\"} send: {\"text\":\"In Python, len(\\\"hello\\\") returns 5 because the string \\\"hello\\\" has five characters. The len() function calculates and returns the number of items in an object, which in this case is the number of characters in the string.\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

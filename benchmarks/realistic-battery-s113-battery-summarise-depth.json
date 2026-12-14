@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T13:40:13.302Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-summarise-depth",
+      "className": "summarisation",
+      "question": "Summarise that passage in one sentence.",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 65112,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "supported. JSON response format schema is only supported with structuredOutputs The windmill at Upper Drayton, which was built in 1821, has been restored and continues to grind flour every spring despite having its sails replaced with steel ones after a storm in 1874. [egress gate rejected narration (score 0.38) — falling back to grounded verbalization] No grounded derivations available.2026-12-14T13:40:13.228Z INFO [conversation-tick] ConversationGame tick {\"action\":\"defer\",\"reward\":0} Goodbye! 2026-12-14T13:40:13.231Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T13:40:"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "summarisation": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}
