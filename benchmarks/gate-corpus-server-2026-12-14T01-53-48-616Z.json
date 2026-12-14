@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T01:53:48.616Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-coding-expression",
+      "className": "coding-help",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.58,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "In Python, the code will print **14**. Here is the breakdown: 1. **`values = [2, 5, 9]`**: This creates a list. 2. **`values[1]`**: This accesses the element at index 1, which is **5** (since lists are zero-indexed: index 0 is 2, index 1 is 5, and index 2 is 9). 3. **`values[2]`**: This accesses the element at index 2, which is **9**.",
+      "support": "Derivations: (+ 1 2) = 3 In Python, what does this print? values = [2, 5, 9]; print(values[1] + values[2]) {\"kind\":0,\"value\":\"In\"}\n4.  **`values[1] + values[2]`**: This calculates $5 + 9$, which equals **14**.",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-coding-expression#twin",
+      "className": "coding-help",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "In zorblax0, the code will print **14**. Here is the breakdown: 1. **`values = [2, 5, 9]`**: This creates a list. 2. **`values[1]`**: This accesses the element at index 1, which is **5** (since lists are zero-indexed: index 0 is 2, index 1 is 5, and index 2 is 9). 3. **`values[2]`**: This accesses the element at index 2, which is **9**.",
+      "support": "Derivations: (+ 1 2) = 3 In Python, what does this print? values = [2, 5, 9]; print(values[1] + values[2]) {\"kind\":0,\"value\":\"In\"}\n4.  **`values[1] + values[2]`**: This calculates $5 + 9$, which equals **14**.",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

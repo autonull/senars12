@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T02:27:03.354Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-summarise-passage",
+      "className": "summarisation",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.35,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "It sounds like Bellwick has a rich history! It's interesting to know that the town thrived on tin trade in the 1700s and that it has a historic lighthouse and a customs house that still stand today. I have summarized the passage for you: Bellwick is a town with a rich history that prospered from the tin trade in the 1700s, featuring a 1740 lighthouse and an old customs house that still stand.",
+      "support": "The harbour town of Bellwick grew rich on tin trade during the 1700s. Its lighthouse, built in 1740, guided ships through foggy winters, and the old customs house still stands by the pier. Summarise that passage in one sentence. It sounds like Bellwick has a rich history! It's interesting to know that the town thrived on tin trade in the 1700s and that it has a historic lighthouse and a customs house that still stand today. {\"kind\":0,\"value\":\"Summarise\"} send: {\"text\":\"Bellwick is a town with a rich history that prospered from the tin trade in the 1700s, featuring a 1740 lighthouse and an old customs house that still stand.\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-summarise-passage#twin",
+      "className": "summarisation",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "It zorblax0 like Bellwick has a rich history! It's interesting to know that the town thrived on tin trade in the 1700s and that it has a historic lighthouse and a customs house that still stand today. I have summarized the passage for you: Bellwick is a town with a rich history that prospered from the tin trade in the 1700s, featuring a 1740 lighthouse and an old customs house that still stand.",
+      "support": "The harbour town of Bellwick grew rich on tin trade during the 1700s. Its lighthouse, built in 1740, guided ships through foggy winters, and the old customs house still stands by the pier. Summarise that passage in one sentence. It sounds like Bellwick has a rich history! It's interesting to know that the town thrived on tin trade in the 1700s and that it has a historic lighthouse and a customs house that still stand today. {\"kind\":0,\"value\":\"Summarise\"} send: {\"text\":\"Bellwick is a town with a rich history that prospered from the tin trade in the 1700s, featuring a 1740 lighthouse and an old customs house that still stand.\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

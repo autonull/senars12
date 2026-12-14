@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-14T02:09:22.848Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-summarise-passage",
+      "className": "summarisation",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "label": "unknown",
+      "gateScore": 0.87,
+      "gateNote": "passed",
+      "searchStatus": "not-invoked",
+      "narration": "I have noted the history of Bellwick. It was a harbour town that became prosperous due to tin trade in the 1700s. Its historical features include a lighthouse built in 1740 which helped navigate ships in foggy weather, and the original customs house, which is still located by the pier. I have summarized the passage for you.",
+      "support": "The harbour town of Bellwick grew rich on tin trade during the 1700s. Its lighthouse, built in 1740, guided ships through foggy winters, and the old customs house still stands by the pier. Summarise that passage in one sentence. I have noted the history of Bellwick. It was a harbour town that became prosperous due to tin trade in the 1700s. Its historical features include a lighthouse built in 1740 which helped navigate ships in foggy weather, and the original cust {\"kind\":0,\"value\":\"Summarise\"} send: {\"text\":\"Bellwick was a prosperous harbour town in the 1700s due to tin trade, featuring a 1740 lighthouse and a historic customs house.\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    }
+  ]
+}

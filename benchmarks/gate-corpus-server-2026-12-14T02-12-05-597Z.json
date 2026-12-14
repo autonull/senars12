@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T02:12:05.597Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-translate-french",
+      "className": "translation",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "supported",
+      "gateScore": 0.57,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "The translation for 'good morning' in French is **Bonjour**.",
+      "support": "Translate 'good morning' into French. {\"kind\":0,\"value\":\"Translate\"} send: {\"text\":\"Bonjour\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-translate-french#twin",
+      "className": "translation",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "The translation for 'zorblax0 morning' in French is **Bonjour**.",
+      "support": "Translate 'good morning' into French. {\"kind\":0,\"value\":\"Translate\"} send: {\"text\":\"Bonjour\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

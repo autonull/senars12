@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-14T02:32:43.446Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-premise-deduction",
+      "className": "premise-use",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "label": "unknown",
+      "gateScore": 0.82,
+      "gateNote": "passed",
+      "searchStatus": "not-invoked",
+      "narration": "g (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs Based on the established rule **(wug<->zib)**, if zib is a wug, then wug is a zib, and vice versa, because they are logically equivalent.",
+      "support": "Derivations: (mip<->wug); (mip<->zib) (mip-->zib) (mip-->wug) (zib-->wug) (zib-->wug) (zib-->wug) (wug<->zib) (zib-->mip) (wug-->mip) (wug-->mip) What follows from zib being a wug? {\"kind\":0,\"value\":\"What\"} send: {\"text\":\"Based on the established rule (wug<->zib), if zib is a wug, then wug is a zib, and vice versa, because they are logically equivalent.\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    }
+  ]
+}

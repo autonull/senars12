@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T02:04:16.107Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-planning-multileg",
+      "className": "planning",
+      "question": "Do we arrive by 17:30 if we leave now?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 95337,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "Format\" is not supported. JSON response format schema is only supported with structuredOutputs Yes, we will arrive by 17:30 if we leave now. Here is the breakdown: 1. **Depart:** 13:00 2. **Driving (2 hours):** 15:00 3. **Ferry (1.5 hours):** 16:30 4. **Camp setup (30 minutes):** 17:00 We will arrive at 17:00, which is before the 17:30 deadline. [egress score 0.89 — delivered] 2026-12-14T02:04:16.046Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.267462} Goodbye! 2026-12-14T02:04:16.048Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T02:04:1"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "planning": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

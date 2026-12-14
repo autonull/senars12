@@ -355,6 +355,25 @@ describe('Agent cycle phases (extracted)', () => {
     expect(narrationEntailedBySupport('The answer is 42, a wonderful choice.', 'answer wonderful choice')).toBe(false);
   });
 
+  it('entailment credits stem variants of supported tokens (TODO21 A, S110 adoption)', () => {
+    // Held-out S110 shapes: correct narration rejected live because claim
+    // tokens appear in support only as morphological variants
+    // (translation/translate) or as a stem of a discourse token (answers).
+    expect(
+      narrationEntailedBySupport(
+        "The translation for 'good morning' in French is Bonjour.",
+        'Translate good morning into French: bonjour'
+      )
+    ).toBe(true);
+    expect(narrationEntailedBySupport('The answers are teal.', 'teal')).toBe(true);
+    // Stemming invents no support: absent claims stay rejected and
+    // numerics stay exact at any budget.
+    expect(
+      narrationEntailedBySupport('Your favorite colour is crimson.', 'favourite colour teal')
+    ).toBe(false);
+    expect(narrationEntailedBySupport('The answer is 1740.', 'answer 1741', 5)).toBe(false);
+  });
+
   // TODO21 area A tolerance surface: strict 0-wrong is the default posture;
   // loosening is an explicit config act (SENARS_EGRESS_MISSING_TOKEN_BUDGET),
   // never a silent drift. Numerics are never tolerated at any budget.

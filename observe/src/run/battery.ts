@@ -283,25 +283,44 @@ export const segmentOf = (output: string, question: string): string => {
 /**
  * Per-turn segments of a multi-question program's output (S108): split
  * at successive first echoes of each question, support lines stripped
- * exactly as in `segmentOf`. Returns null when any echo is missing —
- * the caller then keeps the legacy last-question segment.
+ * exactly as in `segmentOf`. Pipe capture never echoes fed lines (S110:
+ * piped stdin is not a TTY), so when echo anchoring fails the split
+ * falls back to the per-turn markers those transcripts carry — the
+ * `[support: …]` line closing each turn, else each `[egress …]` verdict
+ * line. Returns null when no anchoring yields exactly one segment per
+ * question — the caller then keeps the legacy last-question segment.
  */
 export const turnSegmentsOf = (
   output: string,
   questions: readonly string[]
 ): string[] | null => {
-  const stripped = output.replace(/^\[support:.*$/gm, '');
+  const stripSupport = (text: string): string => text.replace(/^\[support:.*$/gm, '');
+  const stripped = stripSupport(output);
   const heads: number[] = [];
   const tails: number[] = [];
   let cursor = 0;
   for (const q of questions) {
     const at = q ? stripped.indexOf(q, cursor) : -1;
-    if (at < 0) return null;
+    if (at < 0) break;
     heads.push(at);
     tails.push(at + q.length);
     cursor = at + q.length;
   }
-  return tails.map((tail, i) => stripped.slice(tail, heads[i + 1]));
+  if (heads.length === questions.length)
+    return tails.map((tail, i) => stripped.slice(tail, heads[i + 1]));
+  const lineSpans = (re: RegExp): Array<{ start: number; end: number }> =>
+    [...output.matchAll(re)].map((m) => ({ start: m.index!, end: m.index! + m[0].length }));
+  const bySupport = lineSpans(/^\[support:.*$/gm);
+  if (bySupport.length === questions.length)
+    return bySupport.map((span, i) =>
+      stripSupport(output.slice(i === 0 ? 0 : bySupport[i - 1]!.end, span.start))
+    );
+  const byEgress = lineSpans(/^\[(?:egress (?:score|gate rejected)|narration not entailed)[^\n]*$/gm);
+  if (byEgress.length === questions.length)
+    return byEgress.map((span, i) =>
+      stripSupport(output.slice(i === 0 ? 0 : byEgress[i - 1]!.end, span.start))
+    );
+  return null;
 };
 
 const excerptOf = (output: string, question: string): string =>

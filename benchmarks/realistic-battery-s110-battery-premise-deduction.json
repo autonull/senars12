@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T02:06:17.814Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-premise-deduction",
+      "className": "premise-use",
+      "question": "What follows from zib being a wug?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 119022,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "SON response format schema is only supported with structuredOutputs Based on the established patterns, if zib is a wug, then **mip** follows. This is because the conversation shows that both zib and wug lead to mip, and mip and wug are mutually related. [tool:send] [egress gate rejected narration (score 0.37) — falling back to grounded verbalization] No grounded derivations available.2026-12-14T02:06:17.684Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0} Goodbye! 2026-12-14T02:06:17.687Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T02:06:1"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "premise-use": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

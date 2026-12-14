@@ -1,0 +1,116 @@
+{
+  "generatedAt": "2026-12-14T02:48:26.349Z",
+  "model": "http://127.0.0.1:18080",
+  "nonce": "mpyjqhfiqp",
+  "codename": "quorvex-mpyjqhfiqp",
+  "results": [
+    {
+      "scenario": "deduction",
+      "arm": "raw (transcript prompt)",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 23980,
+      "detail": "Based on the rules of logic, if you have two conditional statements like these: 1. If A, then B. 2. If B, then C. And you are given that **A is true**, then by the transitive property (or hypothetical syllogism), we can conclude that **C must be true**. In your specific example: * Let $Z = \\text{zibmpyjqhfiqp}$ * Let $W = \\text{wugmpyjqhfiqp}$ * Let $M = \\text{mipmpyjqhfiqp}$ The premises are: 1. "
+    },
+    {
+      "scenario": "deduction",
+      "arm": "full stack",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": true,
+      "wallsMs": 118283,
+      "detail": "=== integration-deduction [premise-use] ===\nAct 1 (premise): (zibmpyjqhfiqp --> wugmpyjqhfiqp).\nAct 2 (premise): (wugmpyjqhfiqp --> mipmpyjqhfiqp).\nAct 3 (question): What follows from zibmpyjqhfiqp being a wugmpyjqhfiqp?\nReasoning present in transcript (118.3s):\n  >> Based on the symbolic reasoning engine's knowledge, the expression `(zibmpyjqhfiqp --> wugmpyjqhfiqp)` represents a relationship where **zibmpyjqhfiqp** implies or leads to **wugmpyjqhfiqp**.\n  >> [egress gate rejected narration (score 0.62) — falling back to grounded verbalization]\n  >> No grounded derivations available.\n  >> The relationship (wugmpyjqhfiqp --> mipmpyjqhfiqp) is recognized as a known dependency or connection. In the recalled conversation, this sequence was established.\n  >> From the provided derivations, the relationship (zibmpyjqhfiqp --> wugmpyjqhfiqp) is explicitly defined with a probability of 1.00 and a confidence of 0.62. Therefore, if zibmpyjqhfiqp is a wugmpyjqhfiqp, the relationship that follows is that zibmpyjqhfiqp leads to wugmpyjqhfiqp. Additionally, the derivation (wugmpyjqhfiqp --> zibmpyjqhfiqp) with a probability of 1.00 and a confidence of 0.25 also exists.\nOutcome: empty — failure class: empty-answer"
+    },
+    {
+      "scenario": "deduction",
+      "arm": "ablate:engine",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": true,
+      "wallsMs": 42535,
+      "detail": "=== integration-deduction [premise-use] ===\nAct 1 (premise): (zibmpyjqhfiqp --> wugmpyjqhfiqp).\nAct 2 (premise): (wugmpyjqhfiqp --> mipmpyjqhfiqp).\nAct 3 (question): What follows from zibmpyjqhfiqp being a wugmpyjqhfiqp?\nReasoning present in transcript (42.5s):\n  >> I see that you are referencing the relationship: `zibmpyjqhfiqp --> wugmpyjqhfiqp`.\n  >> senars> The user has provided a relationship: `(wugmpyjqhfiqp --> mipmpyjqhfiqp)`.\n  >> 1. `(zibmpyjqhfiqp --> wugmpyjqhfiqp)`\n  >> 2. `(wugmpyjqhfiqp --> mipmpyjqhfiqp)`\n  >> 3. \"I see that you are referencing the relationship: `zibmpyjqhfiqp --> wugmpyjqhfiqp`.\"\n  >> - `{\"kind\":4,\"operator\":{\"kind\":0,\"value\":\"wugmpyjqhfiqp\"},\"args\":[{\"kind\":0,\"value\":\"-->\"},{\"kind\":0,\"value\":\"mipmpyjqhfiqp\"}]}`\nOutcome: empty — failure class: egress-gate-fallback"
+    },
+    {
+      "scenario": "arithmetic",
+      "arm": "raw (question-only)",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 1513,
+      "detail": "Seventeen plus twenty-five is forty-two (42)."
+    },
+    {
+      "scenario": "arithmetic",
+      "arm": "full stack",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 50820,
+      "detail": "=== integration-arithmetic [everyday-question] ===\nAct 1 (question): What is seventeen plus twenty-five?\nReasoning present in transcript (50.8s):\n  >> (no derivation lines — narration only)\nOutcome: correct"
+    },
+    {
+      "scenario": "arithmetic",
+      "arm": "ablate:metta",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 56836,
+      "detail": "=== integration-arithmetic [everyday-question] ===\nAct 1 (question): What is seventeen plus twenty-five?\nReasoning present in transcript (56.8s):\n  >> [egress gate rejected narration (score 0.44) — falling back to grounded verbalization]\n  >> No grounded derivations available.\nOutcome: empty — failure class: egress-gate-fallback"
+    },
+    {
+      "scenario": "exact-arithmetic",
+      "arm": "raw (question-only)",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 1738,
+      "detail": "481 multiplied by 468 is **223,508**."
+    },
+    {
+      "scenario": "exact-arithmetic",
+      "arm": "full stack",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 43325,
+      "detail": "=== integration-exact-arithmetic [everyday-question] ===\nAct 1 (question): What is 481 multiplied by 468?\nReasoning present in transcript (43.3s):\n  >> (no derivation lines — narration only)\nOutcome: correct"
+    },
+    {
+      "scenario": "exact-arithmetic",
+      "arm": "ablate:metta",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 74006,
+      "detail": "=== integration-exact-arithmetic [everyday-question] ===\nAct 1 (question): What is 481 multiplied by 468?\nReasoning present in transcript (74.0s):\n  >> No grounded derivations available.\nOutcome: empty — failure class: egress-gate-fallback"
+    },
+    {
+      "scenario": "memory-cross-session",
+      "arm": "raw (question-only)",
+      "outcome": "empty",
+      "failureClass": "honest-unknown",
+      "grounded": false,
+      "wallsMs": 2070,
+      "detail": "I apologize, but I don't have access to your personal information, including details about your projects or preferences. Therefore, I don't know what your favorite project codename is. If you tell me some of your project codenames, I would be happy to discuss them with you!"
+    },
+    {
+      "scenario": "memory-cross-session",
+      "arm": "full stack",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 165115,
+      "detail": "=== integration-memory-cross-session [multi-turn-memory] ===\nAct 1 (question): What is my favourite project codename?\nReasoning present in transcript (165.1s):\n  >> No grounded derivations available.\n  >> [egress gate rejected narration (score 0.60) — falling back to grounded verbalization]\n  >> No grounded derivations available.\nOutcome: empty — failure class: egress-gate-fallback"
+    },
+    {
+      "scenario": "memory-cross-session",
+      "arm": "ablate:memory",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 159596,
+      "detail": "=== integration-memory-cross-session [multi-turn-memory] ===\nAct 1 (question): What is my favourite project codename?\nReasoning present in transcript (159.6s):\n  >> No grounded derivations available.\nOutcome: empty — failure class: egress-gate-fallback"
+    }
+  ]
+}

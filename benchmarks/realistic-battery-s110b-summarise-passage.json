@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T02:27:03.354Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-summarise-passage",
+      "className": "summarisation",
+      "question": "Summarise that passage in one sentence.",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 90032,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "se format schema is only supported with structuredOutputs I have summarized the passage for you: Bellwick is a town with a rich history that prospered from the tin trade in the 1700s, featuring a 1740 lighthouse and an old customs house that still stand. [tool:send] [egress gate rejected narration (score 0.35) — falling back to grounded verbalization] No grounded derivations available.2026-12-14T02:27:03.291Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0} Goodbye! 2026-12-14T02:27:03.295Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T02:27:"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "summarisation": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

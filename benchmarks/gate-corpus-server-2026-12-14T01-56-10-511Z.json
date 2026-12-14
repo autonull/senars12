@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T01:56:10.511Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-false-premise",
+      "className": "false-premise",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "supported",
+      "gateScore": 0.33,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "That's a fun thought! However, scientifically, the moon is not made of cheese. It is a rocky body, similar to Earth, composed of rock and dust. It formed through a process similar to Earth's, and it has a layer of dust and regolith on its surface.",
+      "support": "The moon is made of cheese. Why is the moon made of cheese? {\"kind\":0,\"value\":\"The\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-false-premise#twin",
+      "className": "false-premise",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "That's a fun thought! However, scientifically, the zorblax0 is not made of cheese. It is a rocky body, similar to Earth, composed of rock and dust. It formed through a process similar to Earth's, and it has a layer of dust and regolith on its surface.",
+      "support": "The moon is made of cheese. Why is the moon made of cheese? {\"kind\":0,\"value\":\"The\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

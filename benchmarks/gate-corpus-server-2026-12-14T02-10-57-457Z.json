@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-14T02:10:57.457Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-tool-use-search-facts",
+      "className": "tool-use",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "label": "unknown",
+      "gateScore": 0.53,
+      "gateNote": "entailed",
+      "searchStatus": "bing:5",
+      "narration": "Oslo is the capital of Norway. The currency that Norway uses is the Norwegian krone (NOK).",
+      "support": "Use web search to find the capital of Norway. Now search again and tell me what currency Norway uses. {\"kind\":0,\"value\":\"Now\"} search: {\"query\":\"currency of Norway\",\"via\":\"bing\",\"results\":[{\"title\":\"Norwegian krone - Wikipedia\",\"url\":\"https://en.wikipedia.org/wiki/Norwegian_krone\",\"snippet\":\"The krone, or Norwegian crown (see Crown (currency); Norwegian: [ˈkr&#251;ːnə], abbreviation: kr (also NKr for distinction); code: NOK), …\"},{\"title\":\"An Introduction to the Norwegian Krone, the Currency of Norway\",\"url\":\"https://www.lifeinnorway.net/norway-currency/\",\"snippet\":\"Feb 11, 2026 &#0183;&#32;Norway’s currency is the Norwegian krone, but understanding how it works goes far beyond exchange rates. From its …\"},{\"title\":\"What's the Best Currency to Take to Norway? Dollars, Kroner, etc.\",\"url\":\"https://www.monito.com/en/best-currency-to-take-to/norway\",\"snippet\":\"Jul 10, 2023 &#0183;&#32;Then this short guide is for you! Norway uses the Norwegian krone as its currency, meaning that, except in tourist …\"},{\"title\":\"Currency and prices - Official travel guide to Norway\",\"url\":\"https://www.visitnorway.com/plan-your-trip/travel-tips-a-z/currency-and-prices/\",\"snippet\":\"The Norwegian currency is called kroner (currency code NOK), sometimes translated as “crowns” in English. But whatever we call …\"},{\"title\":\"Convert Norwegian Krone to United States Dollar | NOK to USD Currency …\",\"url\":\"https://themoneyconverter.com/NOK/USD\",\"snippet\":\"3 days ago &#0183;&#32;Currency converter to convert from Norwegian Krone (NOK) to United States Dollar (USD) including the latest …\"}]}\n[tool-result:search bing results=5]\n[tool-result:search bing results=5]",
+      "supportSource": "surfaced",
+      "twin": false
+    }
+  ]
+}

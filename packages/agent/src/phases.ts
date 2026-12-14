@@ -180,6 +180,33 @@ export const contentTokensOf = (text: string): string[] =>
     .map(canonicalToken);
 
 /**
+ * Light suffix stemmer for entailment matching (TODO21 area A, S110
+ * adoption): a claim token credits when its stem appears in support
+ * (translation against translate) or in stemmed discourse vocabulary
+ * (answers against answer). Adopted live under the pre-registered
+ * criteria over the discourse incumbent (`pnpm gate:corpus:eval`:
+ * +3 surfaced rows, +2 on held-out S110 harvest rows with zero negative
+ * flips, seed balanced accuracy unchanged, London guard intact).
+ * Numerics are never stemmed — the numeric guard stays exact.
+ */
+export const stemToken = (t: string): string => {
+  if (/^\d+$/.test(t) || t.length <= 3) return t;
+  let s = t;
+  if (s.endsWith('ies') && s.length > 4) s = `${s.slice(0, -3)}y`;
+  else if (s.endsWith('ion') && s.length > 5) s = s.slice(0, -3);
+  else if (s.endsWith('ingly') && s.length > 7) s = s.slice(0, -5);
+  else if (s.endsWith('edly') && s.length > 6) s = s.slice(0, -4);
+  else if (s.endsWith('ing') && s.length > 5) s = s.slice(0, -3);
+  else if (s.endsWith('ed') && s.length > 4) s = s.slice(0, -2);
+  else if (s.endsWith('es') && s.length > 4) s = s.slice(0, -2);
+  else if (s.endsWith('s') && !s.endsWith('ss') && s.length > 3) s = s.slice(0, -1);
+  if (s.endsWith('e') && s.length > 3) s = s.slice(0, -1);
+  return s;
+};
+
+const STEMMED_DISCOURSE_TOKENS = new Set([...CONTENT_DISCOURSE_TOKENS].map(stemToken));
+
+/**
  * Configurable wrong-answer tolerance (TODO21 area A, S92 decision): the
  * maximum number of absent claim tokens support credit tolerates beyond
  * generic discourse absences. Default 0 — the strict 0-wrong posture is
@@ -266,10 +293,17 @@ export const narrationEntailedBySupport = (
   const content = contentTokensOf(narration);
   if (content.length === 0) return false;
   // Numeric claims are always required present; topical absences reject;
-  // generic discourse absences alone still credit (TODO21 area A).
+  // generic discourse absences alone still credit (TODO21 area A), as do
+  // stem variants of supported/discourse tokens (S110 adoption above).
   if (!content.filter((t) => /^\d+$/.test(t)).every((t) => supportTokens.has(t))) return false;
+  const stemmedSupport = new Set([...supportTokens].map(stemToken));
   const absentClaims = new Set(
-    content.filter((t) => !supportTokens.has(t) && !CONTENT_DISCOURSE_TOKENS.has(t))
+    content.filter(
+      (t) =>
+        !stemmedSupport.has(stemToken(t)) &&
+        !CONTENT_DISCOURSE_TOKENS.has(t) &&
+        !STEMMED_DISCOURSE_TOKENS.has(stemToken(t))
+    )
   );
   return absentClaims.size <= Math.max(0, missingTokenBudget);
 };

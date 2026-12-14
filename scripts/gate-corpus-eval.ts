@@ -28,13 +28,17 @@
  * baseline-relative criteria named the original every-token incumbent,
  * and a one-row challenger margin over a proven incumbent is exactly
  * the flip risk the margin exists for. Evidence only — this script
- * measures; live adoption is a separate, tested change.
+ * measures; live adoption is a separate, tested change. S110:
+ * stem+discourse met the switch criteria over the discourse incumbent
+ * (+3 surfaced rows in-sample, +2 on held-out S110 harvest rows with
+ * zero negative flips, seed unchanged, London guard intact) and was
+ * adopted live — it is now the incumbent (`LIVE_LABEL`).
  *
  *   pnpm gate:corpus:eval
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { canonicalToken, CONTENT_DISCOURSE_TOKENS, contentTokensOf } from '@senars/agent/phases';
+import { canonicalToken, CONTENT_DISCOURSE_TOKENS, contentTokensOf, stemToken } from '@senars/agent/phases';
 import { stripLmBanner, type GateCorpusRow } from '@senars/observe/run';
 import { ROOT } from './lib/core/root.ts';
 
@@ -63,23 +67,7 @@ const seedRows: SeedRow[] = existsSync(seedPath)
   ? ((JSON.parse(readFileSync(seedPath, 'utf8')) as { rows?: SeedRow[] }).rows ?? [])
   : [];
 
-/** Light suffix stemmer for the stemmed-matching candidate family (S49). */
-const stemWord = (w: string): string => {
-  if (/^\d+$/.test(w) || w.length <= 3) return w;
-  let s = w;
-  if (s.endsWith('ies') && s.length > 4) s = `${s.slice(0, -3)}y`;
-  else if (s.endsWith('ion') && s.length > 5) s = s.slice(0, -3);
-  else if (s.endsWith('ingly') && s.length > 7) s = s.slice(0, -5);
-  else if (s.endsWith('edly') && s.length > 6) s = s.slice(0, -4);
-  else if (s.endsWith('ing') && s.length > 5) s = s.slice(0, -3);
-  else if (s.endsWith('ed') && s.length > 4) s = s.slice(0, -2);
-  else if (s.endsWith('es') && s.length > 4) s = s.slice(0, -2);
-  else if (s.endsWith('s') && !s.endsWith('ss') && s.length > 3) s = s.slice(0, -1);
-  if (s.endsWith('e') && s.length > 3) s = s.slice(0, -1);
-  return s;
-};
-
-/** Support token set canonicalized exactly as the live rule (`narrationEntailedBySupport`) — the eval mirrors the seam it measures. */
+/** Support token set canonicalized exactly as the live rule (`narrationEntailedBySupport`) — the eval mirrors the seam it measures. The stemmer likewise lives with the live rule (`stemToken`, adopted S110) — one stemmer, measured and live. */
 const supportTokenSet = (support: string): Set<string> =>
   new Set((support.toLowerCase().match(/[a-z0-9]+/g) ?? []).map(canonicalToken));
 
@@ -96,8 +84,8 @@ const coverageCredit = (
   const rawSupport = supportTokenSet(support);
   if (numericGuard && !rawContent.filter((t) => /^\d+$/.test(t)).every((t) => rawSupport.has(t)))
     return false;
-  const content = stemmed ? rawContent.map(stemWord) : rawContent;
-  const supportTokens = stemmed ? new Set([...rawSupport].map(stemWord)) : rawSupport;
+  const content = stemmed ? rawContent.map(stemToken) : rawContent;
+  const supportTokens = stemmed ? new Set([...rawSupport].map(stemToken)) : rawSupport;
   return content.filter((t) => supportTokens.has(t)).length / content.length >= tau;
 };
 
@@ -220,13 +208,13 @@ const stemDiscourseCredit = (narration: string, support: string): boolean => {
   if (!support.trim() || content.length === 0) return false;
   const supportTokens = supportTokenSet(support);
   if (!content.filter((t) => /^\d+$/.test(t)).every((t) => supportTokens.has(t))) return false;
-  const stemmedSupport = new Set([...supportTokens].map(stemWord));
-  const stemmedDiscourse = new Set([...CONTENT_DISCOURSE_TOKENS].map(stemWord));
+  const stemmedSupport = new Set([...supportTokens].map(stemToken));
+  const stemmedDiscourse = new Set([...CONTENT_DISCOURSE_TOKENS].map(stemToken));
   return content.every(
     (t) =>
-      stemmedSupport.has(stemWord(t)) ||
+      stemmedSupport.has(stemToken(t)) ||
       CONTENT_DISCOURSE_TOKENS.has(t) ||
-      stemmedDiscourse.has(stemWord(t))
+      stemmedDiscourse.has(stemToken(t))
   );
 };
 
@@ -250,7 +238,7 @@ const numwordDiscourseCredit = (narration: string, support: string): boolean => 
   );
 };
 
-const LIVE_LABEL = 'discourse-missing';
+const LIVE_LABEL = 'stem+discourse';
 
 interface EvalCandidate {
   label: string;
@@ -360,7 +348,7 @@ const budgetCandidates: EvalCandidate[] = [1, 2, 3].flatMap((budget) =>
 );
 const discourseCandidates: EvalCandidate[] = [
   {
-    label: LIVE_LABEL,
+    label: 'discourse-missing',
     tau: 1,
     numericGuard: true,
     gateThreshold: null,
@@ -383,7 +371,7 @@ const discourseCandidates: EvalCandidate[] = [
 ];
 const combinedDiscourseCandidates: EvalCandidate[] = [
   {
-    label: 'stem+discourse',
+    label: LIVE_LABEL,
     tau: 1,
     numericGuard: true,
     gateThreshold: null,

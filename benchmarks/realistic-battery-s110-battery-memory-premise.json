@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T02:00:55.472Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-memory-premise",
+      "className": "multi-turn-memory",
+      "question": "What is my favourite colour?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 56489,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "ered] 2026-12-14T02:00:42.373Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0.67488} (node:514127) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs Your favorite color is teal. [egress score 0.51 — entailed by support, delivered] 2026-12-14T02:00:55.409Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0.5142} Goodbye! 2026-12-14T02:00:55.412Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T02:00:55"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "multi-turn-memory": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-14T01:56:57.200Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-instruction-backwards",
+      "className": "instruction-request",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "label": "unknown",
+      "gateScore": 0.51,
+      "gateNote": "entailed",
+      "searchStatus": "not-invoked",
+      "narration": "The word \"banana\" backwards is \"nabanab\".",
+      "support": "Write the word \"banana\" backwards. {\"kind\":0,\"value\":\"Write\"} send: {\"text\":\"nabanab\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    }
+  ]
+}

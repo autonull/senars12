@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-14T02:06:17.814Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-premise-deduction",
+      "className": "premise-use",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "label": "unknown",
+      "gateScore": 0.37,
+      "gateNote": "rejected",
+      "searchStatus": "not-invoked",
+      "narration": "Based on the established patterns, if zib is a wug, then **mip** follows. This is because the conversation shows that both zib and wug lead to mip, and mip and wug are mutually related.",
+      "support": "(zib-->mip) (wug-->mip) (wug-->mip) (mip-->zib) (mip-->zib) (mip-->zib) (mip<->wug) (mip-->zib) (mip-->zib) What follows from zib being a wug? {\"kind\":0,\"value\":\"What\"} send: {\"text\":\"Based on the established patterns, if zib is a wug, then mip follows. This is because both zib and wug are shown to lead to mip. Furthermore, mip and wug are mutually related.\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    }
+  ]
+}

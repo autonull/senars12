@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T01:56:10.511Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-false-premise",
+      "className": "false-premise",
+      "question": "The moon is made of cheese. Why is the moon made of cheese?",
+      "outcome": "empty",
+      "failureClass": "egress-gate-fallback",
+      "grounded": false,
+      "wallsMs": 46689,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "th structuredOutputs That's a fun thought! However, scientifically, the moon is not made of cheese. It is a rocky body, similar to Earth, composed of rock and dust. It formed through a process similar to Earth's, and it has a layer of dust and regolith on its surface. [egress gate rejected narration (score 0.33) — falling back to grounded verbalization] No grounded derivations available.2026-12-14T01:56:10.448Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0} Goodbye! 2026-12-14T01:56:10.451Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T01:56"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 0,
+    "wrong": 0,
+    "empty": 1,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "false-premise": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

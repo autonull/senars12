@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T02:31:04.745Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-translate-french",
+      "className": "translation",
+      "question": "Translate 'good morning' into French.",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 45830,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "3) [AISDK_DEP_GENERATE_OBJECT] DeprecationWarning: AI SDK Warning: Deprecated: \"generateObject\". Use generateText with an output setting instead. (node:557873) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs Bonjour [tool:send] [egress score 0.82 — delivered] 2026-12-14T02:31:04.681Z INFO [conversation-tick] ConversationGame tick {\"action\":\"defer\",\"reward\":0.082398} Goodbye! 2026-12-14T02:31:04.685Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T02:31:"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "translation": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

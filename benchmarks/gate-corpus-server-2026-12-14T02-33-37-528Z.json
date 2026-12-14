@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-14T02:33:37.528Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-false-premise",
+      "className": "false-premise",
+      "outcome": "empty",
+      "failureClass": "no-refutation",
+      "label": "unknown",
+      "gateScore": 0.38,
+      "gateNote": "rejected",
+      "searchStatus": "bing:5",
+      "narration": "That's a fun thought! However, the moon is actually not made of cheese. The moon is a rocky world, much like Earth, and is primarily composed of silicate rocks. It's made up of minerals, which are the building blocks of most planets and moons in our solar system. So, while it's certainly fascinating to think about different materials, the moon is mostly made of stone, not dairy!",
+      "support": "The moon is made of cheese. Why is the moon made of cheese? {\"kind\":0,\"value\":\"The\"} search: {\"query\":\"why is the moon not made of cheese\",\"via\":\"bing\",\"results\":[{\"title\":\"WHY | English meaning - Cambridge Dictionary\",\"url\":\"https://dictionary.cambridge.org/dictionary/english/why\",\"snippet\":\"When we ask for reasons in speaking, we can use the phrase why is that? In informal conversations we often say why’s that?: …\"},{\"title\":\"WHY Definition & Meaning - Merriam-Webster\",\"url\":\"https://www.merriam-webster.com/dictionary/why\",\"snippet\":\"Jul 2, 2026 &#0183;&#32;The meaning of WHY is for what cause, reason, or purpose. How to use why in a sentence.\"},{\"title\":\"Why - Wikipedia\",\"url\":\"https://en.m.wikipedia.org/wiki/Why\",\"snippet\":\"This disambiguation page lists articles associated with the title Why. If an internal link incorrectly led you here, you may wish to …\"},{\"title\":\"Why - Grammar - Cambridge Dictionary\",\"url\":\"https://dictionary.cambridge.org/grammar/british-grammar/why-and-why-not\",\"snippet\":\"Why - English Grammar Today - a reference to written and spoken English grammar and usage - Cambridge Dictionary\"},{\"title\":\"Why - definition of why by The Free Dictionary\",\"url\":\"https://www.thefreedictionary.com/why\",\"snippet\":\"a. for what reason, purpose, or cause?: why are you here?. b. (used in indirect questions): tell me why you're here.\"}]} search: {\"query\":\"composition of the moon\",\"via\":\"bing\",\"results\":[{\"title\":\"Rod&#233;sia: A grande trai&#231;&#227;o - Stormfront\",\"url\":\"https://www.stormfront.org/forum/t633539/\",\"snippet\":\"Feb 21, 2018 &#0183;&#32;A Grande Trai&#231;&#227;o &#233; o t&#237;tulo das mem&#243;rias publicadas em 1997 por Ian Smith, &#250;ltimo primeiro-ministro da Rod&#233;sia. …\"},{\"title\":\"What if Heinrich Himmler was Fuhrer? - Stormfront\",\"url\":\"https://www.stormfront.org/forum/t1057232/\",\"snippet\":\"Aug 13, 2014 &#0183;&#32;What do you think the Third Reich would have been like if Heinrich Himmler was the Fuhrer of the whole thing, rather …\"},{\"title\":\"Early Primitive European Art - Stormfront\",\"url\":\"https://www.stormfront.org/forum/t123015/\",\"snippet\":\"Mar 21, 2004 &#0183;&#32;Several years ago I was in a museum looking at some of the primitive art that Michael Rockefeller was collecting in …\"},{\"title\":\"VIDEO: David Cole and Mark Weber on the Montel Williams Show\",\"url\":\"https://www.stormfront.org/forum/t793040-2/\",\"snippet\":\"Apr 15, 2011 &#0183;&#32;Quote: Originally Posted by CanadianMike the Ukrainian spoke about the jews who murdered his people during the …\"},{\"title\":\"The Walking Dead season 4-5 - Page 10 - Stormfront\",\"url\":\"https://www.stormfront.org/forum/t999313-10/\",\"snippet\":\"Nov 19, 2013 &#0183;&#32;All times are GMT -4. The time now is 08:42 PM.\"}]}\n[tool-result:search bing results=5]\n[tool-result:search bing results=5]",
+      "supportSource": "surfaced",
+      "twin": false
+    }
+  ]
+}

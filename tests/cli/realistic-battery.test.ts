@@ -309,6 +309,94 @@ describe('battery classifier (hermetic)', () => {
     });
   });
 
+  // S110 live reproduction (pipe capture): driveBot feeds stdin over a pipe,
+  // so questions are never echoed — successive-echo anchoring finds nothing
+  // and the legacy tail window made per-turn credit luck (tool-use delivered
+  // Oslo + krone both turns, classified empty-answer). The per-turn
+  // [support:] / [egress …] markers pipe transcripts do carry are the anchors.
+  const pipedToolUse = (turn1: string, turn2: string): string =>
+    [
+      'senars — CLI-first bot. Type .help for commands, or just chat!',
+      turn1,
+      '[tool:search]',
+      '[tool-result:search bing results=5]',
+      '[egress score 0.36 — entailed by support, delivered]',
+      '[support: Use web search to find the capital of Norway. search: {"query":"capital of Norway","results":[{"title":"Oslo - Wikipedia","snippet":"Oslo is the capital of Norway"}]}]',
+      turn2,
+      '[tool:search]',
+      '[tool-result:search bing results=5]',
+      '[egress score 0.63 — entailed by support, delivered]',
+      '[support: Use web search to find the capital of Norway. Now search again and tell me what currency Norway uses. search: {"query":"currency of Norway"}]',
+      'Goodbye!',
+    ].join('\n');
+
+  it('pipe capture: multi-turn answersAll credits needles anchored on per-turn support markers', async () => {
+    const toolUse = (await getSpawnedProgram('battery-tool-use-search-facts'))!;
+    const questions = [
+      'Use web search to find the capital of Norway.',
+      'Now search again and tell me what currency Norway uses.',
+    ];
+    const output = pipedToolUse(
+      'The capital of Norway is Oslo.',
+      'Norway uses the Norwegian krone (NOK).'
+    );
+    const segs = turnSegmentsOf(output, questions)!;
+    expect(segs).toHaveLength(2);
+    expect(segs[0]).toContain('Oslo');
+    expect(segs[0]!.toLowerCase()).not.toContain('krone');
+    expect(segs[0]).not.toContain('[support:');
+    expect(segs[1]).toContain('krone');
+    const report = await runBattery({
+      programs: [toolUse],
+      modelLabel: 'stub-model',
+      drive: async () => fakeRun(output),
+    });
+    expect(report.items[0]).toMatchObject({
+      name: 'battery-tool-use-search-facts',
+      outcome: 'correct',
+    });
+  });
+
+  it('pipe capture: wrong-turn needles and support-only needles never credit', async () => {
+    const toolUse = (await getSpawnedProgram('battery-tool-use-search-facts'))!;
+    const swapped = pipedToolUse(
+      'Norway uses the Norwegian krone (NOK).',
+      'The capital of Norway is Oslo.'
+    );
+    const swappedReport = await runBattery({
+      programs: [toolUse],
+      modelLabel: 'stub-model',
+      drive: async () => fakeRun(swapped),
+    });
+    expect(swappedReport.items[0]).toMatchObject({ outcome: 'empty' });
+    // Oslo appears only inside the surfaced support snippet, never narrated.
+    const leaked = pipedToolUse(
+      'I could not determine the capital from the results.',
+      'Norway uses the Norwegian krone (NOK).'
+    );
+    const leakedReport = await runBattery({
+      programs: [toolUse],
+      modelLabel: 'stub-model',
+      drive: async () => fakeRun(leaked),
+    });
+    expect(leakedReport.items[0]).toMatchObject({ outcome: 'empty' });
+  });
+
+  it('turnSegmentsOf falls back to egress markers when support markers do not align', () => {
+    const output = [
+      'The capital of Norway is Oslo.',
+      '[egress score 0.36 — entailed by support, delivered]',
+      '[support: capital of Norway search results]',
+      'Norway uses the Norwegian krone (NOK).',
+      '[egress score 0.63 — entailed by support, delivered]',
+    ].join('\n');
+    const segs = turnSegmentsOf(output, ['Q1?', 'Q2?'])!;
+    expect(segs).toHaveLength(2);
+    expect(segs[0]).toContain('Oslo');
+    expect(segs[1]).toContain('krone');
+    expect(turnSegmentsOf('narration only, no markers at all', ['Q1?', 'Q2?'])).toBeNull();
+  });
+
   it('report records search-provider status per item (results, none, marker-only, not invoked)', async () => {
     const names = [
       'battery-everyday-fact',

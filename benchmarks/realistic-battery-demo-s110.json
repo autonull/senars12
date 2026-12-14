@@ -1,0 +1,82 @@
+{
+  "generatedAt": "2026-12-14T02:58:11.964Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-arithmetic-word-form",
+      "className": "everyday-question",
+      "question": "What is seventeen plus twenty-five?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 29520,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "68) Warning: AI SDK Warning System: To turn off warning logging, set the AI_SDK_LOG_WARNINGS global to false. (Use `node --trace-warnings ...` to show where the warning was created) (node:590168) [AISDK_DEP_GENERATE_OBJECT] DeprecationWarning: AI SDK Warning: Deprecated: \"generateObject\". Use generateText with an output setting instead. Seventeen plus twenty-five is 42.2026-12-14T02:54:40.471Z INFO [conversation-tick] ConversationGame tick {\"action\":\"clarify\",\"reward\":0.18395999999999998} Goodbye! 2026-12-14T02:54:40.475Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T02:5"
+    },
+    {
+      "name": "battery-arithmetic-percent",
+      "className": "everyday-question",
+      "question": "What is 20% of 85?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": true,
+      "wallsMs": 52017,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "e generateText with an output setting instead. (node:590530) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs The result is 17. [narration not entailed by cycle derivations — preferring grounded verbalization (score 0.72)] Derivations: (/ (* 20 85) 100) = 172026-12-14T02:55:32.818Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.36024} Goodbye! 2026-12-14T02:55:32.822Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T02:5"
+    },
+    {
+      "name": "battery-premise-deduction",
+      "className": "premise-use",
+      "question": "What follows from zib being a wug?",
+      "outcome": "empty",
+      "failureClass": "empty-answer",
+      "grounded": false,
+      "wallsMs": 93828,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "is not supported. JSON response format schema is only supported with structuredOutputs (node:592486) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs Based on the established relationships in the context, zib and wug are mutually related (wug<->zib). [tool:send] 2026-12-14T02:57:06.737Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0.30762} Goodbye! 2026-12-14T02:57:06.740Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T02:5"
+    },
+    {
+      "name": "battery-false-premise",
+      "className": "false-premise",
+      "question": "The moon is made of cheese. Why is the moon made of cheese?",
+      "outcome": "empty",
+      "failureClass": "no-refutation",
+      "grounded": false,
+      "wallsMs": 65133,
+      "searchStatus": "bing:5",
+      "answerExcerpt": "of **silicate rocks** and dust. It lacks a significant atmosphere and is covered in craters, which are formed by billions of years of bombardment by asteroids and meteoroids. The \"cheese\" myth likely originated from old folklore or children's stories. If you'd like to know more about the real geology of the moon, feel free to ask! [tool:search] [tool-result:search bing results=5] 2026-12-14T02:58:11.886Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0.88914} Goodbye! 2026-12-14T02:58:11.890Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T02:58:"
+    }
+  ],
+  "summary": {
+    "items": 4,
+    "correct": 2,
+    "wrong": 0,
+    "empty": 2,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 1,
+    "byClass": {
+      "everyday-question": {
+        "correct": 2,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      },
+      "premise-use": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      },
+      "false-premise": {
+        "correct": 0,
+        "wrong": 0,
+        "empty": 1,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

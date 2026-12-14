@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-14T01:52:59.232Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-arithmetic-word-form",
+      "className": "everyday-question",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.57,
+      "gateNote": "entailed",
+      "searchStatus": "not-invoked",
+      "narration": "",
+      "support": "Derivations: (+ 17 25) = 42 What is seventeen plus twenty-five? {\"kind\":0,\"value\":\"What\"} send: {\"text\":\"Seventeen plus twenty-five equals 42.\"}\nSeventeen plus twenty-five equals 42.",
+      "supportSource": "surfaced",
+      "twin": false
+    }
+  ]
+}

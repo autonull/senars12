@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T02:02:32.758Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-planning-fit",
+      "className": "planning",
+      "question": "Can you make the trip with the stop before sunset?",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 94401,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs Yes, you have enough time to complete the trip. The total time required is 4 hours (3 hours of driving + 1 hour stop), and since you have 5 hours before sunset, you will have 1 hour of daylight remaining. [tool:send] [egress score 0.47 — entailed by support, delivered] 2026-12-14T02:02:32.615Z INFO [conversation-tick] ConversationGame tick {\"action\":\"answer\",\"reward\":0.46824} Goodbye! 2026-12-14T02:02:32.619Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T02:02:3"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "planning": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

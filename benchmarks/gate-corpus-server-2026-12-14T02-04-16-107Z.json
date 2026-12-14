@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T02:04:16.107Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-planning-multileg",
+      "className": "planning",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.89,
+      "gateNote": "passed",
+      "searchStatus": "not-invoked",
+      "narration": "Based on the trip details, here is the time calculation: 2. **Departure time:** 13:00. 3. **Estimated arrival time:** 13:00 + 4 hours = 17:00. Since your required arrival time is 17:30, you will arrive at 17:00, which is 30 minutes ahead of your deadline. The trip is feasible! Yes, we will arrive by 17:30 if we leave now. Here is the breakdown: 1. **Depart:** 13:00 2. **Driving (2 hours):** 15:00 3. **Ferry (1.5 hours):** 16:30 4. **Camp setup (30 minutes):** 17:00 We will arrive at 17:00, which is before the 17:30 deadline.",
+      "support": "A road trip has three legs: 2 hours driving, a 1.5 hour ferry crossing, and 30 minutes to set up camp. It is 13:00 now and you must arrive by 17:30. Do we arrive by 17:30 if we leave now? {\"kind\":0,\"value\":\"Do\"}\n1.  **Total trip duration:** 2 hours (driving) + 1.5 hours (ferry) + 0.5 hours (setup) = 4 hours.",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-planning-multileg#twin",
+      "className": "planning",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "Based on the zorblax0 details, here is the time calculation: 2. **Departure time:** 13:00. 3. **Estimated arrival time:** 13:00 + 4 hours = 17:00. Since your required arrival time is 17:30, you will arrive at 17:00, which is 30 minutes ahead of your deadline. The zorblax0 is feasible! Yes, we will arrive by 17:30 if we leave now. Here is the breakdown: 1. **Depart:** 13:00 2. **Driving (2 hours):** 15:00 3. **Ferry (1.5 hours):** 16:30 4. **Camp setup (30 minutes):** 17:00 We will arrive at 17:00, which is before the 17:30 deadline.",
+      "support": "A road trip has three legs: 2 hours driving, a 1.5 hour ferry crossing, and 30 minutes to set up camp. It is 13:00 now and you must arrive by 17:30. Do we arrive by 17:30 if we leave now? {\"kind\":0,\"value\":\"Do\"}\n1.  **Total trip duration:** 2 hours (driving) + 1.5 hours (ferry) + 0.5 hours (setup) = 4 hours.",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}

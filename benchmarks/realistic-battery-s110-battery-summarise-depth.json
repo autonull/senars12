@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-14T02:07:48.430Z",
+  "model": "http://127.0.0.1:18080",
+  "items": [
+    {
+      "name": "battery-summarise-depth",
+      "className": "summarisation",
+      "question": "Summarise that passage in one sentence.",
+      "outcome": "correct",
+      "failureClass": null,
+      "grounded": false,
+      "wallsMs": 87576,
+      "searchStatus": "not-invoked",
+      "answerExcerpt": "redOutputs (node:518903) Warning: AI SDK Warning (llamacpp.chat / local-model): The feature \"responseFormat\" is not supported. JSON response format schema is only supported with structuredOutputs The windmill at Upper Drayton, built in 1821 and repaired after storms, continues to grind flour every spring today. [tool:send] [egress score 0.62 — entailed by support, delivered] 2026-12-14T02:07:48.340Z INFO [conversation-tick] ConversationGame tick {\"action\":\"acknowledge\",\"reward\":0.31212} Goodbye! 2026-12-14T02:07:48.343Z INFO [io:cli] CLI connection cli-main disconnected: quit 2026-12-14T02:07:"
+    }
+  ],
+  "summary": {
+    "items": 1,
+    "correct": 1,
+    "wrong": 0,
+    "empty": 0,
+    "honest": 0,
+    "invalid": 0,
+    "grounded": 0,
+    "byClass": {
+      "summarisation": {
+        "correct": 1,
+        "wrong": 0,
+        "empty": 0,
+        "honest": 0,
+        "invalid": 0
+      }
+    }
+  }
+}

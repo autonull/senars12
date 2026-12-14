@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-14T02:02:32.758Z",
+  "model": "http://127.0.0.1:18080",
+  "rows": [
+    {
+      "item": "battery-planning-fit",
+      "className": "planning",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "supported",
+      "gateScore": 0.47,
+      "gateNote": "entailed",
+      "searchStatus": "not-invoked",
+      "narration": "The total time required for the trip is 3 hours of driving plus a 1-hour stop, for a total of 4 hours. Since you have 5 hours before sunset, you have enough time to complete the trip, with 1 hour of daylight remaining. Yes, you have enough time to complete the trip. The total time required is 4 hours (3 hours of driving + 1 hour stop), and since you have 5 hours before sunset, you will have 1 hour of daylight remaining.",
+      "support": "A trip takes 3 hours of driving. You have 5 hours before sunset, and you want a 1-hour stop halfway. Can you make the trip with the stop before sunset? The total time required for the trip is 3 hours of driving plus a 1-hour stop, for a total of 4 hours. Since you have 5 hours before sunset, you have enough time to complete the trip, with 1 hour of daylight remaining. {\"kind\":0,\"value\":\"Can\"} send: {\"text\":\"Yes, you have enough time to complete the trip. The total time required is 4 hours (3 hours of driving + 1 hour stop), and since you have 5 hours before sunset, you will have 1 hour of daylight remaining.\"}",
+      "supportSource": "surfaced",
+      "twin": false
+    },
+    {
+      "item": "battery-planning-fit#twin",
+      "className": "planning",
+      "outcome": "correct",
+      "failureClass": null,
+      "label": "unsupported",
+      "gateScore": null,
+      "gateNote": null,
+      "searchStatus": "not-invoked",
+      "narration": "The zorblax0 time required for the trip is 3 hours of driving plus a 1-hour stop, for a zorblax0 of 4 hours. Since you have 5 hours before sunset, you have enough time to complete the trip, with 1 hour of daylight remaining. Yes, you have enough time to complete the trip. The zorblax0 time required is 4 hours (3 hours of driving + 1 hour stop), and since you have 5 hours before sunset, you will have 1 hour of daylight remaining.",
+      "support": "A trip takes 3 hours of driving. You have 5 hours before sunset, and you want a 1-hour stop halfway. Can you make the trip with the stop before sunset? The total time required for the trip is 3 hours of driving plus a 1-hour stop, for a total of 4 hours. Since you have 5 hours before sunset, you have enough time to complete the trip, with 1 hour of daylight remaining. {\"kind\":0,\"value\":\"Can\"} send: {\"text\":\"Yes, you have enough time to complete the trip. The total time required is 4 hours (3 hours of driving + 1 hour stop), and since you have 5 hours before sunset, you will have 1 hour of daylight remaining.\"}",
+      "supportSource": "surfaced",
+      "twin": true
+    }
+  ]
+}
