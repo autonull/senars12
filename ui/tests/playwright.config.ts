@@ -31,13 +31,9 @@ export default defineConfig({
     video: 'retain-on-failure',
   },
 
-  projects: isCI
-    ? [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }]
-    : [
-        { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-        { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
-        { name: 'webkit', use: { ...devices['Desktop Safari'] } },
-      ],
+  // Chromium-only lane (owner S118): firefox/webkit executables are not
+  // part of the dev/verify environment; the F bound is Chromium-only.
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
 
   timeout: 30000,
   expect: { timeout: 15000 },
