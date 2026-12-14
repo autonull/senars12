@@ -6,9 +6,10 @@
  * identities, formula-derived vectors), so this test now requires zero
  * failures — any regression here is a real defect, not a pin to update.
  */
+import { DeterministicRNG } from '@senars/kernel/env';
 import { Truth } from '@senars/kernel/truth';
 import { termInterner } from '@senars/terms/kernel-terms/intern';
-import { runVerification, verifyLaws } from '@senars/logics/nal/laws';
+import { NAL_LAWS, runVerification, verifyLaws } from '@senars/logics/nal/laws';
 import {
   AllenRelation,
   allenRelation,
@@ -25,6 +26,13 @@ describe('NAL laws', () => {
     expect(results.length).toBeGreaterThan(0);
     const failing = results.filter((r) => !r.holds).map((r) => r.law).sort();
     expect(failing).toEqual([]);
+  });
+
+  it('law generators draw from the injected RNG (seeded replay)', () => {
+    const law = NAL_LAWS.find((l) => l.name === 'revision_commutativity');
+    if (!law || law.arity !== 2) throw new Error('revision_commutativity law not found');
+    expect(law.gen(new DeterministicRNG(42))).toEqual(law.gen(new DeterministicRNG(42)));
+    expect(law.gen(new DeterministicRNG(42))).not.toEqual(law.gen(new DeterministicRNG(43)));
   });
 
   it('revision associativity holds just below saturation (deterministic vectors)', () => {

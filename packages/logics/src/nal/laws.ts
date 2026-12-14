@@ -5,15 +5,17 @@
  * They serve as the specification that both the engine and interpreter must satisfy.
  */
 
+import { DeterministicRNG, type RNG } from '@senars/kernel/env';
 import { Truth, type TruthValue } from '@senars/kernel/truth';
+import { ambientRng } from '@senars/util/random';
 
 /** Test case for a binary law. */
 interface BinaryLawCase {
   readonly name: string;
   readonly arity: 2;
-  readonly fn: (t1: TruthValue, t2: TruthValue) => TruthValue | null;
-  readonly gen: () => [TruthValue, TruthValue];
-  readonly check: (r1: TruthValue | null, r2: TruthValue | null) => boolean;
+  readonly fn: (t1: TruthValue, t2: TruthValue, rng: RNG) => TruthValue | null;
+  readonly gen: (rng: RNG) => [TruthValue, TruthValue];
+  readonly check: (r1: TruthValue | null, r2: TruthValue | null, rng: RNG) => boolean;
 }
 
 /** Test case for a unary law. */
@@ -21,7 +23,7 @@ interface UnaryLawCase {
   readonly name: string;
   readonly arity: 1;
   readonly fn: (t: TruthValue) => TruthValue;
-  readonly gen: () => TruthValue;
+  readonly gen: (rng: RNG) => TruthValue;
   readonly check: (r1: TruthValue, r2: TruthValue) => boolean;
 }
 
@@ -34,16 +36,16 @@ export interface LawResult {
 }
 
 /** Generate random truth values for testing. */
-function genTruth(): TruthValue {
+function genTruth(rng: RNG): TruthValue {
   return {
-    f: Math.random(),
-    c: Math.random() * 0.999,
+    f: rng.next(),
+    c: rng.next() * 0.999,
   };
 }
 
 /** Generate two random truth values. */
-function genTwoTruths(): [TruthValue, TruthValue] {
-  return [genTruth(), genTruth()];
+function genTwoTruths(rng: RNG): [TruthValue, TruthValue] {
+  return [genTruth(rng), genTruth(rng)];
 }
 
 /**
@@ -52,10 +54,10 @@ function genTwoTruths(): [TruthValue, TruthValue] {
  * MAX_CONFIDENCE cap weight (999) at every sub-revision — the domain
  * where revision is exact evidence addition (see revision_associativity).
  */
-function genUnsaturatedTruth(): TruthValue {
+function genUnsaturatedTruth(rng: RNG): TruthValue {
   return {
-    f: Math.random(),
-    c: Math.random() * 0.99,
+    f: rng.next(),
+    c: rng.next() * 0.99,
   };
 }
 
@@ -118,8 +120,8 @@ export const NAL_LAWS: readonly (BinaryLawCase | UnaryLawCase)[] = [
     arity: 2,
     fn: (t1: TruthValue, t2: TruthValue) => Truth.revision(t1, t2),
     gen: genTwoTruths,
-    check: (r1: TruthValue | null, r2: TruthValue | null) => {
-      const [t1, t2] = genTwoTruths();
+    check: (r1: TruthValue | null, r2: TruthValue | null, rng: RNG) => {
+      const [t1, t2] = genTwoTruths(rng);
       const rev1 = Truth.revision(t1, t2);
       const rev2 = Truth.revision(t2, t1);
       return truthEqual(rev1, rev2);
@@ -136,12 +138,13 @@ export const NAL_LAWS: readonly (BinaryLawCase | UnaryLawCase)[] = [
   {
     name: 'revision_associativity',
     arity: 2,
-    fn: (t1: TruthValue, t2: TruthValue) => Truth.revision(Truth.revision(t1, t2), genTruth()),
-    gen: () => [genTruth(), genTruth()],
-    check: (_r1: TruthValue | null, _r2: TruthValue | null) => {
-      const t1 = genUnsaturatedTruth();
-      const t2 = genUnsaturatedTruth();
-      const t3 = genUnsaturatedTruth();
+    fn: (t1: TruthValue, t2: TruthValue, rng: RNG) =>
+      Truth.revision(Truth.revision(t1, t2), genTruth(rng)),
+    gen: (rng: RNG) => [genTruth(rng), genTruth(rng)],
+    check: (_r1: TruthValue | null, _r2: TruthValue | null, rng: RNG) => {
+      const t1 = genUnsaturatedTruth(rng);
+      const t2 = genUnsaturatedTruth(rng);
+      const t3 = genUnsaturatedTruth(rng);
       const r1 = Truth.revision(Truth.revision(t1, t2), t3);
       const r2 = Truth.revision(t1, Truth.revision(t2, t3));
       return truthEqual(r1, r2);
@@ -174,8 +177,8 @@ export const NAL_LAWS: readonly (BinaryLawCase | UnaryLawCase)[] = [
     arity: 2,
     fn: (t1: TruthValue, t2: TruthValue) => Truth.analogy(t1, t2),
     gen: genTwoTruths,
-    check: (r1: TruthValue | null, r2: TruthValue | null) => {
-      const [t1, t2] = genTwoTruths();
+    check: (r1: TruthValue | null, r2: TruthValue | null, rng: RNG) => {
+      const [t1, t2] = genTwoTruths(rng);
       return truthEqual(Truth.analogy(t1, t2), Truth.analogy(t2, t1));
     },
   },
@@ -186,8 +189,8 @@ export const NAL_LAWS: readonly (BinaryLawCase | UnaryLawCase)[] = [
     arity: 2,
     fn: (t1: TruthValue, t2: TruthValue) => Truth.resemblance(t1, t2),
     gen: genTwoTruths,
-    check: (r1: TruthValue | null, r2: TruthValue | null) => {
-      const [t1, t2] = genTwoTruths();
+    check: (r1: TruthValue | null, r2: TruthValue | null, rng: RNG) => {
+      const [t1, t2] = genTwoTruths(rng);
       return truthEqual(Truth.resemblance(t1, t2), Truth.resemblance(t2, t1));
     },
   },
@@ -198,8 +201,8 @@ export const NAL_LAWS: readonly (BinaryLawCase | UnaryLawCase)[] = [
     arity: 2,
     fn: (t1: TruthValue, t2: TruthValue) => Truth.intersection(t1, t2),
     gen: genTwoTruths,
-    check: (r1: TruthValue | null, r2: TruthValue | null) => {
-      const [t1, t2] = genTwoTruths();
+    check: (r1: TruthValue | null, r2: TruthValue | null, rng: RNG) => {
+      const [t1, t2] = genTwoTruths(rng);
       return truthEqual(Truth.intersection(t1, t2), Truth.intersection(t2, t1));
     },
   },
@@ -210,8 +213,8 @@ export const NAL_LAWS: readonly (BinaryLawCase | UnaryLawCase)[] = [
     arity: 2,
     fn: (t1: TruthValue, t2: TruthValue) => Truth.union(t1, t2),
     gen: genTwoTruths,
-    check: (r1: TruthValue | null, r2: TruthValue | null) => {
-      const [t1, t2] = genTwoTruths();
+    check: (r1: TruthValue | null, r2: TruthValue | null, rng: RNG) => {
+      const [t1, t2] = genTwoTruths(rng);
       return truthEqual(Truth.union(t1, t2), Truth.union(t2, t1));
     },
   },
@@ -222,8 +225,8 @@ export const NAL_LAWS: readonly (BinaryLawCase | UnaryLawCase)[] = [
     arity: 2,
     fn: (t1: TruthValue, t2: TruthValue) => Truth.negation(Truth.intersection(t1, t2)),
     gen: genTwoTruths,
-    check: (r1: TruthValue | null, r2: TruthValue | null) => {
-      const [t1, t2] = genTwoTruths();
+    check: (r1: TruthValue | null, r2: TruthValue | null, rng: RNG) => {
+      const [t1, t2] = genTwoTruths(rng);
       const left = Truth.negation(Truth.intersection(t1, t2));
       const right = Truth.union(Truth.negation(t1), Truth.negation(t2));
       return truthEqual(left, right);
@@ -236,8 +239,8 @@ export const NAL_LAWS: readonly (BinaryLawCase | UnaryLawCase)[] = [
     arity: 2,
     fn: (t1: TruthValue, t2: TruthValue) => Truth.negation(Truth.union(t1, t2)),
     gen: genTwoTruths,
-    check: (r1: TruthValue | null, r2: TruthValue | null) => {
-      const [t1, t2] = genTwoTruths();
+    check: (r1: TruthValue | null, r2: TruthValue | null, rng: RNG) => {
+      const [t1, t2] = genTwoTruths(rng);
       const left = Truth.negation(Truth.union(t1, t2));
       const right = Truth.intersection(Truth.negation(t1), Truth.negation(t2));
       return truthEqual(left, right);
@@ -252,8 +255,8 @@ export const NAL_LAWS: readonly (BinaryLawCase | UnaryLawCase)[] = [
     arity: 2,
     fn: (t1: TruthValue, t2: TruthValue) => Truth.induction(t1, t2),
     gen: genTwoTruths,
-    check: (r1: TruthValue | null, r2: TruthValue | null) => {
-      const [t1, t2] = genTwoTruths();
+    check: (r1: TruthValue | null, r2: TruthValue | null, rng: RNG) => {
+      const [t1, t2] = genTwoTruths(rng);
       const ind = Truth.induction(t1, t2);
       const abd = Truth.abduction(t2, t1);
       return truthEqual(ind, abd);
@@ -268,8 +271,8 @@ export const NAL_LAWS: readonly (BinaryLawCase | UnaryLawCase)[] = [
     arity: 2,
     fn: (t1: TruthValue, t2: TruthValue) => Truth.detachment(Truth.deduction(t1, t2), t1),
     gen: genTwoTruths,
-    check: (r1: TruthValue | null, r2: TruthValue | null) => {
-      const [t1, t2] = genTwoTruths();
+    check: (r1: TruthValue | null, r2: TruthValue | null, rng: RNG) => {
+      const [t1, t2] = genTwoTruths(rng);
       const ded = Truth.deduction(t1, t2);
       const det = Truth.detachment(ded, t1);
       return Math.abs(det.f - t1.f) < 1e-9;
@@ -354,7 +357,10 @@ export const OPENNARS_REFERENCE_VECTORS: Readonly<Record<string, readonly number
 };
 
 /** Verify all algebraic laws. */
-export function verifyLaws(engine: typeof Truth): LawResult[] {
+export function verifyLaws(
+  engine: typeof Truth,
+  rng: RNG = new DeterministicRNG(Math.floor(ambientRng() * 0x1_0000_0000))
+): LawResult[] {
   const results: LawResult[] = [];
 
   for (const law of NAL_LAWS) {
@@ -365,7 +371,7 @@ export function verifyLaws(engine: typeof Truth): LawResult[] {
     for (let i = 0; i < 100; i++) {
       if (law.arity === 1) {
         // Unary law
-        const t = law.gen();
+        const t = law.gen(rng);
         const r1 = law.fn(t);
         const r2 = law.fn(t); // Same input, should be deterministic
         if (!law.check(r1, r2)) {
@@ -375,10 +381,10 @@ export function verifyLaws(engine: typeof Truth): LawResult[] {
         }
       } else {
         // Binary law
-        const [t1, t2] = law.gen();
-        const r1 = law.fn(t1, t2);
-        const r2 = law.fn(t1, t2);
-        if (!law.check(r1, r2)) {
+        const [t1, t2] = law.gen(rng);
+        const r1 = law.fn(t1, t2, rng);
+        const r2 = law.fn(t1, t2, rng);
+        if (!law.check(r1, r2, rng)) {
           holds = false;
           counterexample = { t1, t2, r1, r2 };
           break;
@@ -463,12 +469,12 @@ export function verifyReferenceVectors(engine: typeof Truth): LawResult[] {
 }
 
 /** Run complete verification suite. */
-export function runVerification(engine: typeof Truth = Truth): {
+export function runVerification(engine: typeof Truth = Truth, rng?: RNG): {
   laws: LawResult[];
   vectors: LawResult[];
   summary: { passed: number; failed: number; total: number };
 } {
-  const laws = verifyLaws(engine);
+  const laws = verifyLaws(engine, rng);
   const vectors = verifyReferenceVectors(engine);
 
   const all = [...laws, ...vectors];
