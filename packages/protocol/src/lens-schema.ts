@@ -1,4 +1,4 @@
-import { nonEmpty } from '@senars/config';
+import { nonEmpty } from '@senars/config/boundary';
 import { z } from 'zod';
 
 /** JSON-serializable form of a Modulation AST node. Defined manually to avoid circular type inference. */

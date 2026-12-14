@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { CognitiveDelta, IncomingFromServer } from '@senars/agent';
-import { Agent, NAREngine } from '@senars/agent';
-import { InMemoryEventLog } from '@senars/log';
+import { createAgent } from '@senars/agent';
 import { startAgentUI } from '@senars/ui/server';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
@@ -10,18 +9,16 @@ import { waitFor } from './fixtures';
 
 describe('Production loop: agent deltas reach the graph', () => {
   let server: Awaited<ReturnType<typeof startAgentUI>>;
-  let agent: Agent;
+  let agent: Awaited<ReturnType<typeof createAgent>>;
   let port: number;
   let ws: WebSocket;
   const received: IncomingFromServer[] = [];
 
   beforeAll(async () => {
-    const narEngine = new NAREngine();
-    await narEngine.initialize();
-
-    agent = new Agent({ id: 'production-loop-test', log: new InMemoryEventLog() });
-    agent.registerEngine('nar', narEngine);
-    await agent.start();
+    // Production composition (createAgent wires the NAR→cognitive bridge
+    // emitter into the engine — hand-rolled Agent+NAREngine never emits
+    // concept/derivation events, so no delta can ever follow a chat).
+    agent = await createAgent();
 
     const ui = await startAgentUI(agent);
     server = ui;

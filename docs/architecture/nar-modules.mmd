@@ -113,6 +113,7 @@ graph TD
   nl_prompts["nl/prompts"]
   observability_metrics["observability/metrics"]
   observe["observe"]
+  observe_commands["observe/commands"]
   oracles["oracles"]
   oracles_engines["oracles/engines"]
   otel["otel"]
@@ -291,20 +292,16 @@ graph TD
   bin_bot --> lm
   bin_bot --> lm_system-one
   bin_bot --> metrics
-  bin_bot --> metta
   bin_bot --> nl
   bin_bot --> query
-  bin_bot --> reflex
   bin_bot --> types
   bin_bot --> util
-  bin_commands --> autonomy
-  bin_commands --> bin_bot
   bin_commands --> cli
   bin_commands --> config
   bin_commands --> dialogue
   bin_commands --> io
   bin_commands --> lm
-  bin_commands --> profiles
+  bin_commands --> lm_providers
   bin_commands --> query
   bin_commands --> types
   bin_commands --> util
@@ -335,11 +332,8 @@ graph TD
   bin_commands_memory --> util
   bin_commands_model --> config
   bin_commands_model --> lm
-  bin_commands_observe --> observe
-  bin_commands_serve --> config
-  bin_commands_serve --> dialogue
-  bin_commands_serve --> io
-  bin_commands_serve --> lm
+  bin_commands_model --> lm_providers
+  bin_commands_observe --> observe_commands
   bin_commands_serve --> util
   bin_commands_systemone --> bin_lib
   bin_commands_systemone --> cli
@@ -353,8 +347,10 @@ graph TD
   bin_lib --> config
   bin_lib --> errors
   bin_lib --> facade
+  bin_lib --> game_impls
   bin_lib --> health
   bin_lib --> lm
+  bin_lib --> lm_providers
   bin_lib --> memory
   bin_lib --> metta
   bin_lib --> otel

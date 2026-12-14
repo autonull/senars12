@@ -31,7 +31,7 @@ export const LOCAL_MODEL_CATALOGUE = {
 
 export type LocalModelKey = keyof typeof LOCAL_MODEL_CATALOGUE;
 
-/** The generation default a bare fetch (no model named) resolves. */
+/** The generation default a bare model request — none named — resolves to. */
 export const DEFAULT_LOCAL_MODEL: LocalModelKey = 'gemma';
 
 /**

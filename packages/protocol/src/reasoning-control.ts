@@ -4,7 +4,7 @@
  * and perform authoring actions (retract/revise/add goal/adjust budget/provider).
  */
 
-import { intBetween, nonEmpty, positiveInt, unitInterval } from '@senars/config';
+import { intBetween, nonEmpty, positiveInt, unitInterval } from '@senars/config/boundary';
 import { z } from 'zod';
 import { msg } from './envelope';
 

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-10T15:46:55.214Z",
+  "generatedAt": "2026-12-13T23:45:18.441Z",
   "capabilities": [
     {
       "id": "faculty.grounding",
@@ -649,9 +649,10 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/loop/contracts/schemas.test.ts",
+        "spawned:tests/unit/oracles/solver-stdin-epipe.test.ts"
       ],
-      "hash": "61f29c10eebe19b8"
+      "hash": "809e1fe3ef54a394"
     },
     {
       "id": "oracle.engine.clingo",
@@ -671,9 +672,10 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/loop/contracts/schemas.test.ts",
+        "spawned:tests/unit/oracles/solver-stdin-epipe.test.ts"
       ],
-      "hash": "d6017858c0d7c67c"
+      "hash": "edaafd926926f285"
     },
     {
       "id": "oracle.engine.minisat",
@@ -1657,6 +1659,24 @@
       "since": "0.1.0",
       "active": true,
       "proof": [
+        "program:battery-arithmetic-percent",
+        "program:battery-arithmetic-word-form",
+        "program:battery-coding-expression",
+        "program:battery-coding-output",
+        "program:battery-everyday-fact",
+        "program:battery-false-premise",
+        "program:battery-instruction-backwards",
+        "program:battery-instruction-colours",
+        "program:battery-memory-long-multiturn",
+        "program:battery-memory-premise",
+        "program:battery-planning-fit",
+        "program:battery-planning-multileg",
+        "program:battery-premise-deduction",
+        "program:battery-summarise-depth",
+        "program:battery-summarise-passage",
+        "program:battery-tool-use-search-facts",
+        "program:battery-translate-french",
+        "program:battery-unanswerable",
         "program:bot-chat",
         "program:bot-no-model",
         "program:completion-bash",
@@ -1673,6 +1693,8 @@
         "program:logic-help-example",
         "program:logic-prove-help",
         "program:memory-export",
+        "program:model-benchmark-arithmetic",
+        "program:model-benchmark-taxonomy",
         "program:model-list",
         "program:model-list-no-ollama",
         "program:model-pull-no-ollama",
@@ -1682,12 +1704,14 @@
         "program:root-version",
         "program:run-no-model-warning",
         "program:run-with-model-no-warning",
+        "program:setup-no-model",
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/loop/contracts/schemas.test.ts",
+        "spawned:tests/unit/surface/repl.test.ts"
       ],
-      "hash": "352bc1510d00f3a0"
+      "hash": "d0c5e7079677ad94"
     },
     {
       "id": "oracle.transport.http",
@@ -1806,12 +1830,15 @@
       "active": true,
       "proof": [
         "program:serve-mcp-boot",
+        "spawned:tests/cli/cli-surface.test.ts",
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/loop/contracts/schemas.test.ts",
+        "spawned:tests/unit/mcp/serve-bundle-settle.test.ts",
+        "spawned:tests/unit/mcp/transports-settle.test.ts"
       ],
-      "hash": "57b109d17f06e669"
+      "hash": "3583906a02592aeb"
     },
     {
       "id": "game.snake",
@@ -2280,12 +2307,14 @@
       "since": "0.1.0",
       "active": true,
       "proof": [
+        "spawned:tests/cli/cli-surface.test.ts",
         "spawned:tests/nar/game-registry.test.ts",
         "spawned:tests/nar/property/games.test.ts",
+        "spawned:tests/nar/todo17-games.test.ts",
         "spawned:tests/nar/todo19-gates.test.ts",
         "spawned:tests/nar/todo19-profiles.test.ts"
       ],
-      "hash": "1f52a0c5e6b5bec9"
+      "hash": "d9ef0506ba2cac90"
     },
     {
       "id": "game.metagame",
@@ -2977,9 +3006,10 @@
       "active": true,
       "proof": [
         "spawned:tests/nar/focus-game-reflex/kernel-slice1.test.ts",
-        "spawned:tests/nar/todo17-scheduler.test.ts"
+        "spawned:tests/nar/todo17-scheduler.test.ts",
+        "spawned:tests/unit/focus/focus-scheduler-tick-settle.test.ts"
       ],
-      "hash": "f0f91c4992fb4f4e"
+      "hash": "60933c97aad20663"
     },
     {
       "id": "focus.game-focus",
@@ -3004,12 +3034,12 @@
       "since": "0.1.0",
       "active": true,
       "proof": [
+        "spawned:tests/cli/cli-surface.test.ts",
         "spawned:tests/nar/focus-game-reflex/kernel-slice1.test.ts",
         "spawned:tests/nar/focus-game-reflex/m35-gridworld-validation.test.ts",
-        "spawned:tests/nar/focus-game-reflex/meta-game-sandbox.test.ts",
-        "spawned:tests/nar/refactor2-strategy-consensus.test.ts"
+        "spawned:tests/nar/focus-game-reflex/meta-game-sandbox.test.ts"
       ],
-      "hash": "a11623031e8d8402"
+      "hash": "847b1db0f947e3ec"
     },
     {
       "id": "focus.meta-focus",
@@ -3612,6 +3642,24 @@
       "since": "0.1.0",
       "active": true,
       "proof": [
+        "program:battery-arithmetic-percent",
+        "program:battery-arithmetic-word-form",
+        "program:battery-coding-expression",
+        "program:battery-coding-output",
+        "program:battery-everyday-fact",
+        "program:battery-false-premise",
+        "program:battery-instruction-backwards",
+        "program:battery-instruction-colours",
+        "program:battery-memory-long-multiturn",
+        "program:battery-memory-premise",
+        "program:battery-planning-fit",
+        "program:battery-planning-multileg",
+        "program:battery-premise-deduction",
+        "program:battery-summarise-depth",
+        "program:battery-summarise-passage",
+        "program:battery-tool-use-search-facts",
+        "program:battery-translate-french",
+        "program:battery-unanswerable",
         "program:bot-chat",
         "program:bot-no-model",
         "program:completion-bash",
@@ -3628,6 +3676,8 @@
         "program:logic-help-example",
         "program:logic-prove-help",
         "program:memory-export",
+        "program:model-benchmark-arithmetic",
+        "program:model-benchmark-taxonomy",
         "program:model-list",
         "program:model-list-no-ollama",
         "program:model-pull-no-ollama",
@@ -3636,9 +3686,11 @@
         "program:root-help",
         "program:root-version",
         "program:run-no-model-warning",
-        "program:run-with-model-no-warning"
+        "program:run-with-model-no-warning",
+        "program:setup-no-model",
+        "spawned:tests/unit/surface/repl.test.ts"
       ],
-      "hash": "7a6fd91519fc5806"
+      "hash": "019d99bbf50f6b5d"
     },
     {
       "id": "transport.http",
@@ -3735,9 +3787,12 @@
       "since": "0.1.0",
       "active": true,
       "proof": [
-        "program:serve-mcp-boot"
+        "program:serve-mcp-boot",
+        "spawned:tests/cli/cli-surface.test.ts",
+        "spawned:tests/unit/mcp/serve-bundle-settle.test.ts",
+        "spawned:tests/unit/mcp/transports-settle.test.ts"
       ],
-      "hash": "825fa597d76f82fe"
+      "hash": "198c96c3c58a9e4a"
     },
     {
       "id": "premise.selection",
@@ -4657,9 +4712,10 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/loop/contracts/schemas.test.ts",
+        "spawned:tests/unit/oracles/solver-stdin-epipe.test.ts"
       ],
-      "hash": "61f29c10eebe19b8"
+      "hash": "809e1fe3ef54a394"
     },
     "oracle.engine.clingo": {
       "id": "oracle.engine.clingo",
@@ -4679,9 +4735,10 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/loop/contracts/schemas.test.ts",
+        "spawned:tests/unit/oracles/solver-stdin-epipe.test.ts"
       ],
-      "hash": "d6017858c0d7c67c"
+      "hash": "edaafd926926f285"
     },
     "oracle.engine.minisat": {
       "id": "oracle.engine.minisat",
@@ -5665,6 +5722,24 @@
       "since": "0.1.0",
       "active": true,
       "proof": [
+        "program:battery-arithmetic-percent",
+        "program:battery-arithmetic-word-form",
+        "program:battery-coding-expression",
+        "program:battery-coding-output",
+        "program:battery-everyday-fact",
+        "program:battery-false-premise",
+        "program:battery-instruction-backwards",
+        "program:battery-instruction-colours",
+        "program:battery-memory-long-multiturn",
+        "program:battery-memory-premise",
+        "program:battery-planning-fit",
+        "program:battery-planning-multileg",
+        "program:battery-premise-deduction",
+        "program:battery-summarise-depth",
+        "program:battery-summarise-passage",
+        "program:battery-tool-use-search-facts",
+        "program:battery-translate-french",
+        "program:battery-unanswerable",
         "program:bot-chat",
         "program:bot-no-model",
         "program:completion-bash",
@@ -5681,6 +5756,8 @@
         "program:logic-help-example",
         "program:logic-prove-help",
         "program:memory-export",
+        "program:model-benchmark-arithmetic",
+        "program:model-benchmark-taxonomy",
         "program:model-list",
         "program:model-list-no-ollama",
         "program:model-pull-no-ollama",
@@ -5690,12 +5767,14 @@
         "program:root-version",
         "program:run-no-model-warning",
         "program:run-with-model-no-warning",
+        "program:setup-no-model",
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/loop/contracts/schemas.test.ts",
+        "spawned:tests/unit/surface/repl.test.ts"
       ],
-      "hash": "352bc1510d00f3a0"
+      "hash": "d0c5e7079677ad94"
     },
     "oracle.transport.http": {
       "id": "oracle.transport.http",
@@ -5814,12 +5893,15 @@
       "active": true,
       "proof": [
         "program:serve-mcp-boot",
+        "spawned:tests/cli/cli-surface.test.ts",
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/loop/contracts/schemas.test.ts",
+        "spawned:tests/unit/mcp/serve-bundle-settle.test.ts",
+        "spawned:tests/unit/mcp/transports-settle.test.ts"
       ],
-      "hash": "57b109d17f06e669"
+      "hash": "3583906a02592aeb"
     },
     "game.snake": {
       "id": "game.snake",
@@ -6288,12 +6370,14 @@
       "since": "0.1.0",
       "active": true,
       "proof": [
+        "spawned:tests/cli/cli-surface.test.ts",
         "spawned:tests/nar/game-registry.test.ts",
         "spawned:tests/nar/property/games.test.ts",
+        "spawned:tests/nar/todo17-games.test.ts",
         "spawned:tests/nar/todo19-gates.test.ts",
         "spawned:tests/nar/todo19-profiles.test.ts"
       ],
-      "hash": "1f52a0c5e6b5bec9"
+      "hash": "d9ef0506ba2cac90"
     },
     "game.metagame": {
       "id": "game.metagame",
@@ -6985,9 +7069,10 @@
       "active": true,
       "proof": [
         "spawned:tests/nar/focus-game-reflex/kernel-slice1.test.ts",
-        "spawned:tests/nar/todo17-scheduler.test.ts"
+        "spawned:tests/nar/todo17-scheduler.test.ts",
+        "spawned:tests/unit/focus/focus-scheduler-tick-settle.test.ts"
       ],
-      "hash": "f0f91c4992fb4f4e"
+      "hash": "60933c97aad20663"
     },
     "focus.game-focus": {
       "id": "focus.game-focus",
@@ -7012,12 +7097,12 @@
       "since": "0.1.0",
       "active": true,
       "proof": [
+        "spawned:tests/cli/cli-surface.test.ts",
         "spawned:tests/nar/focus-game-reflex/kernel-slice1.test.ts",
         "spawned:tests/nar/focus-game-reflex/m35-gridworld-validation.test.ts",
-        "spawned:tests/nar/focus-game-reflex/meta-game-sandbox.test.ts",
-        "spawned:tests/nar/refactor2-strategy-consensus.test.ts"
+        "spawned:tests/nar/focus-game-reflex/meta-game-sandbox.test.ts"
       ],
-      "hash": "a11623031e8d8402"
+      "hash": "847b1db0f947e3ec"
     },
     "focus.meta-focus": {
       "id": "focus.meta-focus",
@@ -7620,6 +7705,24 @@
       "since": "0.1.0",
       "active": true,
       "proof": [
+        "program:battery-arithmetic-percent",
+        "program:battery-arithmetic-word-form",
+        "program:battery-coding-expression",
+        "program:battery-coding-output",
+        "program:battery-everyday-fact",
+        "program:battery-false-premise",
+        "program:battery-instruction-backwards",
+        "program:battery-instruction-colours",
+        "program:battery-memory-long-multiturn",
+        "program:battery-memory-premise",
+        "program:battery-planning-fit",
+        "program:battery-planning-multileg",
+        "program:battery-premise-deduction",
+        "program:battery-summarise-depth",
+        "program:battery-summarise-passage",
+        "program:battery-tool-use-search-facts",
+        "program:battery-translate-french",
+        "program:battery-unanswerable",
         "program:bot-chat",
         "program:bot-no-model",
         "program:completion-bash",
@@ -7636,6 +7739,8 @@
         "program:logic-help-example",
         "program:logic-prove-help",
         "program:memory-export",
+        "program:model-benchmark-arithmetic",
+        "program:model-benchmark-taxonomy",
         "program:model-list",
         "program:model-list-no-ollama",
         "program:model-pull-no-ollama",
@@ -7644,9 +7749,11 @@
         "program:root-help",
         "program:root-version",
         "program:run-no-model-warning",
-        "program:run-with-model-no-warning"
+        "program:run-with-model-no-warning",
+        "program:setup-no-model",
+        "spawned:tests/unit/surface/repl.test.ts"
       ],
-      "hash": "7a6fd91519fc5806"
+      "hash": "019d99bbf50f6b5d"
     },
     "transport.http": {
       "id": "transport.http",
@@ -7743,9 +7850,12 @@
       "since": "0.1.0",
       "active": true,
       "proof": [
-        "program:serve-mcp-boot"
+        "program:serve-mcp-boot",
+        "spawned:tests/cli/cli-surface.test.ts",
+        "spawned:tests/unit/mcp/serve-bundle-settle.test.ts",
+        "spawned:tests/unit/mcp/transports-settle.test.ts"
       ],
-      "hash": "825fa597d76f82fe"
+      "hash": "198c96c3c58a9e4a"
     },
     "premise.selection": {
       "id": "premise.selection",

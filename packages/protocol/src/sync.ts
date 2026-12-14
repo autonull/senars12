@@ -2,7 +2,7 @@
  * Synchronization, viewport, telemetry, focus, cognitive events schemas
  */
 
-import { nonNegativeInt } from '@senars/config';
+import { nonNegativeInt } from '@senars/config/boundary';
 import { z } from 'zod';
 import type { CognitiveEvent } from '@senars/schemas/cognitive-events';
 import { ConfigField } from './config';

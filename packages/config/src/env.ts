@@ -46,10 +46,15 @@ export type EnvKey = string | undefined;
  * and reading it as `''` is what made `Boolean(process.env.KEY)` report a
  * credential that does not exist. The one accessor means one answer.
  */
+/** The host env table when a host process exists; absent in browsers, where every read resolves absent (S107: config barrel reached client bundles via protocol ports — unguarded `process` crashed studio boot). */
+const hostEnv = (): Record<string, string | undefined> | undefined =>
+  (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
+
 export const envFirst = (...keys: readonly EnvKey[]): string | undefined => {
+  const env = hostEnv();
   for (const key of keys) {
     if (key === undefined) continue;
-    const value = process.env[key];
+    const value = env?.[key];
     if (value !== undefined && value !== '') return value;
   }
   return undefined;
@@ -64,7 +69,8 @@ export const envStr = (...keys: readonly EnvKey[]): string | undefined => envFir
  * composition root's single module. Takes effect on restart by design.
  */
 export function setEnvValue(key: string, value: string): void {
-  process.env[key] = value;
+  const env = hostEnv();
+  if (env) env[key] = value;
 }
 
 /** {@link envStr} with a fallback for the caller that wants a value, not a fact. */
@@ -84,7 +90,7 @@ export const envBool = (key: EnvKey, fallback = false): boolean => {
 };
 
 export const envInt = (key: string, fallback: number): number => {
-  const value = process.env[key];
+  const value = envFirst(key);
   if (value === undefined) return fallback;
   const parsed = Number.parseInt(value, 10);
   return Number.isNaN(parsed) ? fallback : parsed;
@@ -125,7 +131,7 @@ export function parseEnvValue(value: string): unknown {
   return toFiniteNumber(value) ?? value;
 }
 
-export function readEnvOverrides(env: NodeJS.ProcessEnv = process.env): Record<string, unknown> {
+export function readEnvOverrides(env: NodeJS.ProcessEnv = hostEnv() ?? {}): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [envKey, configPath] of Object.entries(SENARS_ENV_MAP)) {
     const envValue = env[envKey];

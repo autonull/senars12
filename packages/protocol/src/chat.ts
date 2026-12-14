@@ -2,7 +2,7 @@
  * Chat protocol schemas
  */
 
-import { nonEmpty } from '@senars/config';
+import { nonEmpty } from '@senars/config/boundary';
 import { TaskPunctuationSchema } from '@senars/schemas/task';
 import { MessageRoleSchema } from '@senars/types';
 import { BeliefTruthSchema as TruthValueSchema } from '@senars/util/truth-schema';

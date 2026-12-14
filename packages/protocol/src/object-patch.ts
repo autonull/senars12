@@ -2,7 +2,7 @@
  * Object/node patch schemas
  */
 
-import { unitInterval } from '@senars/config';
+import { unitInterval } from '@senars/config/boundary';
 import { BeliefTruthSchema as TruthValueSchema } from '@senars/util/truth-schema';
 import { z } from 'zod';
 import { msg } from './envelope';

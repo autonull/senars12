@@ -144,7 +144,7 @@ for (const violation of violations) {
 }
 
 report('one:oracle', findings.verdicts, {
-  lines: (finding) => [finding.detail],
+  lines: (finding) => [`${finding.at} — ${finding.detail}`],
   remedy:
     'Route the external call through the oracle seam (src/oracles/). ' +
     'If the growth is deliberate, re-record with `pnpm run one:oracle -- --update`.',
