@@ -2,6 +2,7 @@ graph TD
   _["."]
   admit["admit"]
   agent["agent"]
+  agent_plugins["agent/plugins"]
   autonomy["autonomy"]
   bag["bag"]
   bin["bin"]
@@ -21,7 +22,6 @@ graph TD
   bin_commands_systemone["bin/commands/systemone"]
   bin_lib["bin/lib"]
   bin_lib_mcp["bin/lib/mcp"]
-  bridge["bridge"]
   budget["budget"]
   capability["capability"]
   cli["cli"]
@@ -54,10 +54,8 @@ graph TD
   game["game"]
   game_impls["game/impls"]
   generated["generated"]
-  genome["genome"]
   governance["governance"]
   governance_gates["governance/gates"]
-  health["health"]
   imagination["imagination"]
   imagination_impls["imagination/impls"]
   io["io"]
@@ -86,6 +84,7 @@ graph TD
   loop["loop"]
   loop_contracts["loop/contracts"]
   loop_repair["loop/repair"]
+  mcp["mcp"]
   memory["memory"]
   memory_fold["memory/fold"]
   memory_lifecycle["memory/lifecycle"]
@@ -109,6 +108,7 @@ graph TD
   motor["motor"]
   nar["nar"]
   nar_kernel["nar/kernel"]
+  nar_trace["nar/trace"]
   nl["nl"]
   nl_prompts["nl/prompts"]
   observability_metrics["observability/metrics"]
@@ -117,7 +117,6 @@ graph TD
   oracles["oracles"]
   oracles_engines["oracles/engines"]
   otel["otel"]
-  plugins["plugins"]
   ports["ports"]
   profiles["profiles"]
   proposal["proposal"]
@@ -148,9 +147,9 @@ graph TD
   strategies_premise["strategies/premise"]
   strategies_sampling["strategies/sampling"]
   stream["stream"]
+  surface_genome["surface/genome"]
   surface_mcp["surface/mcp"]
   task["task"]
-  telemetry["telemetry"]
   terms["terms"]
   terms_impls["terms/impls"]
   terms_kernel-terms["terms/kernel-terms"]
@@ -160,7 +159,6 @@ graph TD
   tools_adapters["tools/adapters"]
   tools_adapters_self["tools/adapters/self"]
   tools_impls["tools/impls"]
-  trace["trace"]
   types["types"]
   util["util"]
   util_collections["util/collections"]
@@ -270,6 +268,12 @@ graph TD
   agent --> types
   agent --> util
   agent --> verification
+  agent_plugins --> engine
+  agent_plugins --> errors
+  agent_plugins --> motor
+  agent_plugins --> protocol
+  agent_plugins --> schemas
+  agent_plugins --> util
   autonomy --> memory
   autonomy --> rlfp
   autonomy --> terms
@@ -319,7 +323,6 @@ graph TD
   bin_commands_dialogue --> query
   bin_commands_dialogue --> util
   bin_commands_doctor --> config
-  bin_commands_doctor --> health
   bin_commands_doctor --> lm
   bin_commands_doctor --> lm_providers
   bin_commands_doctor --> rlfp
@@ -347,8 +350,9 @@ graph TD
   bin_lib --> config
   bin_lib --> errors
   bin_lib --> facade
+  bin_lib --> focus
   bin_lib --> game_impls
-  bin_lib --> health
+  bin_lib --> governance_gates
   bin_lib --> lm
   bin_lib --> lm_providers
   bin_lib --> memory
@@ -371,9 +375,6 @@ graph TD
   bin_lib_mcp --> proposal
   bin_lib_mcp --> types
   bin_lib_mcp --> util
-  bridge --> protocol
-  bridge --> schemas
-  bridge --> util
   budget --> events
   budget --> schemas
   budget --> util
@@ -529,13 +530,13 @@ graph TD
   focus --> errors
   focus --> game
   focus --> game_impls
+  focus --> governance
   focus --> governance_gates
   focus --> learning
   focus --> lm_system-one
   focus --> otel
   focus --> reflex
   focus --> schemas
-  focus --> telemetry
   focus --> terms
   focus --> types
   focus --> util
@@ -568,6 +569,8 @@ graph TD
   governance --> generated
   governance --> kernel
   governance --> logic
+  governance --> metrics
+  governance --> otel
   governance --> rlfp
   governance --> schemas
   governance --> util
@@ -578,13 +581,8 @@ graph TD
   governance_gates --> kernel
   governance_gates --> nl
   governance_gates --> schemas
-  governance_gates --> telemetry
   governance_gates --> terms
   governance_gates --> util
-  health --> focus
-  health --> governance_gates
-  health --> types
-  health --> util
   imagination --> terms
   imagination --> terms_impls
   imagination --> types
@@ -599,10 +597,11 @@ graph TD
   io --> types
   io --> util
   io_bridge --> agent
-  io_bridge --> bridge
   io_bridge --> commands
   io_bridge --> config
   io_bridge --> memory
+  io_bridge --> protocol
+  io_bridge --> schemas
   io_bridge --> types
   io_bridge --> util
   io_commands --> commands
@@ -862,11 +861,12 @@ graph TD
   nar --> terms
   nar --> terms_impls
   nar --> tools
-  nar --> trace
   nar --> types
   nar --> util
   nar_kernel --> governance_gates
   nar_kernel --> kernel
+  nar_trace --> proposal
+  nar_trace --> util
   nl --> lm
   nl --> lm_context
   nl --> lm_rule-templates
@@ -902,13 +902,6 @@ graph TD
   oracles_engines --> metta_types
   otel --> errors
   otel --> util
-  plugins --> agent
-  plugins --> engine
-  plugins --> errors
-  plugins --> motor
-  plugins --> protocol
-  plugins --> schemas
-  plugins --> util
   ports --> decision
   ports --> kernel
   ports --> types
@@ -1060,10 +1053,13 @@ graph TD
   stream --> terms_impls
   stream --> types
   stream --> util
+  surface_genome --> errors
+  surface_genome --> log
+  surface_genome --> mcp
+  surface_genome --> util
   surface_mcp --> admit
   surface_mcp --> config
   surface_mcp --> errors
-  surface_mcp --> genome
   surface_mcp --> mining
   surface_mcp --> profiles
   surface_mcp --> util
@@ -1075,10 +1071,6 @@ graph TD
   task --> terms_impls
   task --> types
   task --> util
-  telemetry --> kernel
-  telemetry --> metrics
-  telemetry --> otel
-  telemetry --> schemas
   terms --> errors
   terms --> terms_impls
   terms --> types
@@ -1123,8 +1115,6 @@ graph TD
   tools_impls --> terms_impls
   tools_impls --> types
   tools_impls --> util
-  trace --> proposal
-  trace --> util
   types --> budget
   types --> config
   types --> errors

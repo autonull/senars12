@@ -166,7 +166,7 @@ export async function main(flags: CommonFlags): Promise<void> {
   if (deep) {
     const { nar, dispose } = await createDiagnosticNAR({ withLM: true });
     try {
-      const { runHealthChecks } = await import('@senars/health/index');
+      const { runHealthChecks } = await import('../../lib/health');
       const { probeLMProvider: probeLM } = await import('../../lib/diagnostics');
       const report = await runHealthChecks({
         gates: nar.gates,

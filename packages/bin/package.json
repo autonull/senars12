@@ -28,8 +28,6 @@
     "@senars/events": "workspace:*",
     "@senars/facade": "workspace:*",
     "@senars/game": "workspace:*",
-    "@senars/genome": "workspace:*",
-    "@senars/health": "workspace:*",
     "@senars/imagination": "workspace:*",
     "@senars/io": "workspace:*",
     "@senars/kernel": "workspace:*",

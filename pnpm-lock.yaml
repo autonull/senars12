@@ -182,9 +182,6 @@ importers:
       '@senars/bin':
         specifier: workspace:*
         version: link:packages/bin
-      '@senars/bridge':
-        specifier: workspace:*
-        version: link:packages/bridge
       '@senars/budget':
         specifier: workspace:*
         version: link:packages/budget
@@ -257,15 +254,9 @@ importers:
       '@senars/generated':
         specifier: workspace:*
         version: link:packages/generated
-      '@senars/genome':
-        specifier: workspace:*
-        version: link:packages/genome
       '@senars/governance':
         specifier: workspace:*
         version: link:packages/governance
-      '@senars/health':
-        specifier: workspace:*
-        version: link:packages/health
       '@senars/imagination':
         specifier: workspace:*
         version: link:packages/imagination
@@ -329,9 +320,6 @@ importers:
       '@senars/otel':
         specifier: workspace:*
         version: link:packages/otel
-      '@senars/plugins':
-        specifier: workspace:*
-        version: link:packages/plugins
       '@senars/ports':
         specifier: workspace:*
         version: link:packages/ports
@@ -386,18 +374,12 @@ importers:
       '@senars/task':
         specifier: workspace:*
         version: link:packages/task
-      '@senars/telemetry':
-        specifier: workspace:*
-        version: link:packages/telemetry
       '@senars/terms':
         specifier: workspace:*
         version: link:packages/terms
       '@senars/tools':
         specifier: workspace:*
         version: link:packages/tools
-      '@senars/trace':
-        specifier: workspace:*
-        version: link:packages/trace
       '@senars/types':
         specifier: workspace:*
         version: link:packages/types
@@ -872,12 +854,6 @@ importers:
       '@senars/game':
         specifier: workspace:*
         version: link:../game
-      '@senars/genome':
-        specifier: workspace:*
-        version: link:../genome
-      '@senars/health':
-        specifier: workspace:*
-        version: link:../health
       '@senars/imagination':
         specifier: workspace:*
         version: link:../imagination
@@ -974,18 +950,6 @@ importers:
       zod:
         specifier: ^4.6.7
         version: 4.6.7
-
-  packages/bridge:
-    dependencies:
-      '@senars/protocol':
-        specifier: workspace:*
-        version: link:../protocol
-      '@senars/schemas':
-        specifier: workspace:*
-        version: link:../schemas
-      '@senars/util':
-        specifier: workspace:*
-        version: link:../util
 
   packages/budget:
     dependencies:
@@ -1390,9 +1354,6 @@ importers:
       '@senars/schemas':
         specifier: workspace:*
         version: link:../schemas
-      '@senars/telemetry':
-        specifier: workspace:*
-        version: link:../telemetry
       '@senars/terms':
         specifier: workspace:*
         version: link:../terms
@@ -1474,9 +1435,6 @@ importers:
       '@senars/schemas':
         specifier: workspace:*
         version: link:../schemas
-      '@senars/telemetry':
-        specifier: workspace:*
-        version: link:../telemetry
       '@senars/terms':
         specifier: workspace:*
         version: link:../terms
@@ -1541,21 +1499,6 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
 
-  packages/genome:
-    dependencies:
-      '@senars/errors':
-        specifier: workspace:*
-        version: link:../errors
-      '@senars/log':
-        specifier: workspace:*
-        version: link:../log
-      '@senars/util':
-        specifier: workspace:*
-        version: link:../util
-      zod:
-        specifier: ^4.6.7
-        version: 4.6.7
-
   packages/governance:
     dependencies:
       '@senars/budget':
@@ -1579,6 +1522,9 @@ importers:
       '@senars/nl':
         specifier: workspace:*
         version: link:../nl
+      '@senars/otel':
+        specifier: workspace:*
+        version: link:../otel
       '@senars/schemas':
         specifier: workspace:*
         version: link:../schemas
@@ -1591,21 +1537,6 @@ importers:
       '@senars/verification':
         specifier: workspace:*
         version: link:../verification
-
-  packages/health:
-    dependencies:
-      '@senars/focus':
-        specifier: workspace:*
-        version: link:../focus
-      '@senars/governance':
-        specifier: workspace:*
-        version: link:../governance
-      '@senars/types':
-        specifier: workspace:*
-        version: link:../types
-      '@senars/util':
-        specifier: workspace:*
-        version: link:../util
 
   packages/imagination:
     dependencies:
@@ -1627,9 +1558,6 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: 1.32.2
         version: 1.32.2(zod@4.6.7)
-      '@senars/bridge':
-        specifier: workspace:*
-        version: link:../bridge
       '@senars/commands':
         specifier: workspace:*
         version: link:../commands
@@ -1645,6 +1573,12 @@ importers:
       '@senars/memory':
         specifier: workspace:*
         version: link:../memory
+      '@senars/protocol':
+        specifier: workspace:*
+        version: link:../protocol
+      '@senars/schemas':
+        specifier: workspace:*
+        version: link:../schemas
       '@senars/types':
         specifier: workspace:*
         version: link:../types
@@ -2122,9 +2056,6 @@ importers:
       '@senars/tools':
         specifier: workspace:*
         version: link:../tools
-      '@senars/trace':
-        specifier: workspace:*
-        version: link:../trace
       '@senars/types':
         specifier: workspace:*
         version: link:../types
@@ -2227,30 +2158,6 @@ importers:
       '@senars/errors':
         specifier: workspace:*
         version: link:../errors
-      '@senars/util':
-        specifier: workspace:*
-        version: link:../util
-
-  packages/plugins:
-    dependencies:
-      '@senars/agent':
-        specifier: workspace:*
-        version: link:../agent
-      '@senars/engine':
-        specifier: workspace:*
-        version: link:../engine
-      '@senars/errors':
-        specifier: workspace:*
-        version: link:../errors
-      '@senars/motor':
-        specifier: workspace:*
-        version: link:../motor
-      '@senars/protocol':
-        specifier: workspace:*
-        version: link:../protocol
-      '@senars/schemas':
-        specifier: workspace:*
-        version: link:../schemas
       '@senars/util':
         specifier: workspace:*
         version: link:../util
@@ -2593,9 +2500,6 @@ importers:
       '@senars/errors':
         specifier: workspace:*
         version: link:../errors
-      '@senars/genome':
-        specifier: workspace:*
-        version: link:../genome
       '@senars/mining':
         specifier: workspace:*
         version: link:../mining
@@ -2629,18 +2533,6 @@ importers:
       '@senars/util':
         specifier: workspace:*
         version: link:../util
-
-  packages/telemetry:
-    dependencies:
-      '@senars/kernel':
-        specifier: workspace:*
-        version: link:../kernel
-      '@senars/metrics':
-        specifier: workspace:*
-        version: link:../metrics
-      '@senars/schemas':
-        specifier: workspace:*
-        version: link:../schemas
 
   packages/terms:
     dependencies:
@@ -2710,15 +2602,6 @@ importers:
       zod:
         specifier: ^4.6.7
         version: 4.6.7
-
-  packages/trace:
-    dependencies:
-      '@senars/proposal':
-        specifier: workspace:*
-        version: link:../proposal
-      '@senars/util':
-        specifier: workspace:*
-        version: link:../util
 
   packages/types:
     dependencies:
@@ -9235,6 +9118,25 @@ snapshots:
       - utf-8-validate
       - vite
 
+  '@vitest/browser@5.1.2(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(vitest@5.1.2)':
+    dependencies:
+      '@blazediff/core': 1.10.0
+      '@vitest/mocker': 5.1.2(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+      '@vitest/ui': 5.1.2(vitest@5.1.2)
+      '@vitest/utils': 5.1.2
+      magic-string: 1.4.5
+      pngjs: 7.0.0
+      sirv: 3.0.2
+      tinyrainbow: 3.2.0
+      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+      ws: 8.23.1
+    transitivePeerDependencies:
+      - bufferutil
+      - msw
+      - utf-8-validate
+      - vite
+    optional: true
+
   '@vitest/coverage-v8@5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)':
     dependencies:
       '@bcoe/v8-coverage': 1.0.2
@@ -9245,9 +9147,9 @@ snapshots:
       obug: 3.0.0
       std-env: 4.3.0
       tinyrainbow: 3.2.0
-      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.25.12)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
     optionalDependencies:
-      '@vitest/browser': 5.1.2(vite@8.4.1(@types/node@26.6.11)(esbuild@0.25.12)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(vitest@5.1.2)
+      '@vitest/browser': 5.1.2(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(vitest@5.1.2)
 
   '@vitest/expect@2.0.5':
     dependencies:
@@ -9306,7 +9208,7 @@ snapshots:
       pathe: 2.0.3
       sirv: 3.0.2
       tinyrainbow: 3.2.0
-      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.25.12)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
   '@vitest/utils@2.0.5':
     dependencies:

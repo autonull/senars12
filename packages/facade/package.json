@@ -39,7 +39,6 @@
     "@senars/rlfp": "workspace:*",
     "@senars/rules": "workspace:*",
     "@senars/schemas": "workspace:*",
-    "@senars/telemetry": "workspace:*",
     "@senars/terms": "workspace:*",
     "@senars/tools": "workspace:*",
     "@senars/types": "workspace:*",

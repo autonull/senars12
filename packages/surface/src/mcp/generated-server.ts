@@ -5,7 +5,7 @@
  * Replaces mock + legacy server (parity-gated).
  */
 
-import { createGenomeRegistry, type GenomeRegistry, type GenomeSchema } from '@senars/genome/index';
+import { createGenomeRegistry, type GenomeRegistry, type GenomeSchema } from '../genome/index';
 import { createProfileRegistry, PROFILE_KINDS, type ProfileArtifact } from '@senars/profiles/index';
 import type {
   CallToolParams,

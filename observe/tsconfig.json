@@ -263,12 +263,6 @@
       "@senars/verification/*": [
         "../src/verification/*"
       ],
-      "@senars/bridge": [
-        "../src/bridge/index.ts"
-      ],
-      "@senars/bridge/*": [
-        "../src/bridge/*"
-      ],
       "@senars/schemas": [
         "../src/schemas/index.ts"
       ],
@@ -455,12 +449,6 @@
       "@senars/reflex/*": [
         "../src/reflex/*"
       ],
-      "@senars/health": [
-        "../src/health/index.ts"
-      ],
-      "@senars/health/*": [
-        "../src/health/*"
-      ],
       "@senars/otel": [
         "../src/otel/index.ts"
       ],
@@ -494,12 +482,6 @@
       "@senars/eval/*": [
         "../src/eval/*"
       ],
-      "@senars/plugins": [
-        "../src/plugins/index.ts"
-      ],
-      "@senars/plugins/*": [
-        "../src/plugins/*"
-      ],
       "@senars/game": [
         "../src/game/index.ts"
       ],
@@ -520,18 +502,6 @@
       ],
       "@senars/budget/*": [
         "../src/budget/*"
-      ],
-      "@senars/trace": [
-        "../src/trace/index.ts"
-      ],
-      "@senars/trace/*": [
-        "../src/trace/*"
-      ],
-      "@senars/telemetry": [
-        "../src/telemetry/index.ts"
-      ],
-      "@senars/telemetry/*": [
-        "../src/telemetry/*"
       ],
       "@senars/capability": [
         "../src/capability/index.ts"

@@ -1,7 +1,7 @@
 import { joinKey, splitKey } from '@senars/util/collections';
 import { readJsonFileSync, writeJsonFileSync } from '@senars/util/fs';
 import { withSpan } from '@senars/otel/index';
-import { recordSchemaPromotion } from '@senars/telemetry/index';
+import { recordSchemaPromotion } from '@senars/governance/telemetry';
 import type { PromotedSchema } from './episode-schemas';
 
 /**

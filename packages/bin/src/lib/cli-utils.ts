@@ -160,12 +160,12 @@ export function profileHelpSection(
 }
 
 /** Memoized genome registry accessor to avoid repeated instantiation. */
-let _genomeRegistry: ReturnType<typeof import('@senars/genome/index').createGenomeRegistry> | null =
+let _genomeRegistry: ReturnType<typeof import('@senars/surface/genome/index').createGenomeRegistry> | null =
   null;
 
 export function getGenomeRegistry() {
   if (!_genomeRegistry) {
-    _genomeRegistry = import('@senars/genome/index').then((m) => m.createGenomeRegistry());
+    _genomeRegistry = import('@senars/surface/genome/index').then((m) => m.createGenomeRegistry());
   }
   return _genomeRegistry;
 }

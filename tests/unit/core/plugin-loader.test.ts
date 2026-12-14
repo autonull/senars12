@@ -6,7 +6,7 @@ import {
   createTransportPlugin,
   PluginLoader,
   type TransportRegistry,
-} from '@senars/plugins';
+} from '@senars/agent/plugins';
 import type { Connection, ConnectionConfig, ConnectionDeps } from '@senars/types/transport';
 import { describe, expect, it, vi } from 'vitest';
 

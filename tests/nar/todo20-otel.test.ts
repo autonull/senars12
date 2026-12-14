@@ -1,7 +1,7 @@
 import type { ReadableSpan } from '@opentelemetry/sdk-trace-node';
 import { createLogger } from '@senars/agent';
 import { SchemaStore } from '@senars/focus';
-import { runHealthChecks } from '@senars/health';
+import { runHealthChecks } from '@senars/bin/lib/health';
 import { KernelActionGate } from '@senars/governance/gates/KernelActionGate';
 import { KernelBudgetGate } from '@senars/governance/gates/KernelBudgetGate';
 import { KernelPerceptionGate } from '@senars/governance/gates/KernelPerceptionGate';

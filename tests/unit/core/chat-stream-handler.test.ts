@@ -1,5 +1,5 @@
 import type { Agent } from '@senars/agent';
-import { aggregateChatResponse } from '@senars/bridge';
+import { aggregateChatResponse } from '@senars/io/bridge/ChatStreamHandler';
 import { describe, expect, it } from 'vitest';
 
 function fakeAgent(parts: string[]): Agent {

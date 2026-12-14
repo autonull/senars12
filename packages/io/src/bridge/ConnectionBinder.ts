@@ -1,5 +1,5 @@
 import type { Agent } from '@senars/agent';
-import { aggregateChatResponse } from '@senars/bridge';
+import { aggregateChatResponse } from './ChatStreamHandler';
 import { InMemorySessionManager } from '@senars/memory';
 import type { BridgeOptions } from '@senars/types/agent';
 import type { Connection, IOMessage } from '@senars/types/transport';

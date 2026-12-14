@@ -17,7 +17,7 @@ import {
 } from '@senars/reflex/Negotiator';
 import type { ActionProposal, LearningEvent, Reflex } from '@senars/reflex/Reflex';
 import type { DerivationRecord, ReasoningBudget } from '@senars/schemas';
-import { pressureToNumber, recordBagPressure, recordHandover } from '@senars/telemetry/index';
+import { pressureToNumber, recordBagPressure, recordHandover } from '@senars/governance/telemetry';
 import type { TermTruth } from '@senars/terms/truth';
 import { asBeliefTruth } from '@senars/terms/truth';
 import type { NarEventBus } from '@senars/types/events';

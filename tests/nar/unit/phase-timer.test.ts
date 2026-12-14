@@ -1,5 +1,5 @@
 import type { CycleStageEvent } from '@senars/schemas/cognitive-events';
-import { summarizeRegions } from '@senars/trace';
+import { summarizeRegions } from '@senars/nar/trace';
 import { describe, expect, it } from 'vitest';
 
 const region = (

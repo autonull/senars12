@@ -17,9 +17,6 @@
       "@senars/bin": [
         "../packages/bin/src"
       ],
-      "@senars/bridge": [
-        "../packages/bridge/src/index.ts"
-      ],
       "@senars/budget": [
         "../packages/budget/src/index.ts"
       ],
@@ -92,14 +89,8 @@
       "@senars/generated": [
         "../packages/generated/src/index.ts"
       ],
-      "@senars/genome": [
-        "../packages/genome/src/index.ts"
-      ],
       "@senars/governance": [
         "../packages/governance/src/index.ts"
-      ],
-      "@senars/health": [
-        "../packages/health/src/index.ts"
       ],
       "@senars/imagination": [
         "../packages/imagination/src/index.ts"
@@ -161,9 +152,6 @@
       "@senars/otel": [
         "../packages/otel/src/index.ts"
       ],
-      "@senars/plugins": [
-        "../packages/plugins/src/index.ts"
-      ],
       "@senars/ports": [
         "../packages/ports/src/index.ts"
       ],
@@ -218,17 +206,11 @@
       "@senars/task": [
         "../packages/task/src/index.ts"
       ],
-      "@senars/telemetry": [
-        "../packages/telemetry/src/index.ts"
-      ],
       "@senars/terms": [
         "../packages/terms/src/index.ts"
       ],
       "@senars/tools": [
         "../packages/tools/src/index.ts"
-      ],
-      "@senars/trace": [
-        "../packages/trace/src/index.ts"
       ],
       "@senars/types": [
         "../packages/types/src/index.ts"
@@ -268,9 +250,6 @@
       ],
       "@senars/bin/*": [
         "../packages/bin/src/*"
-      ],
-      "@senars/bridge/*": [
-        "../packages/bridge/src/*"
       ],
       "@senars/budget/*": [
         "../packages/budget/src/*"
@@ -344,14 +323,8 @@
       "@senars/generated/*": [
         "../packages/generated/src/*"
       ],
-      "@senars/genome/*": [
-        "../packages/genome/src/*"
-      ],
       "@senars/governance/*": [
         "../packages/governance/src/*"
-      ],
-      "@senars/health/*": [
-        "../packages/health/src/*"
       ],
       "@senars/imagination/*": [
         "../packages/imagination/src/*"
@@ -413,9 +386,6 @@
       "@senars/otel/*": [
         "../packages/otel/src/*"
       ],
-      "@senars/plugins/*": [
-        "../packages/plugins/src/*"
-      ],
       "@senars/ports/*": [
         "../packages/ports/src/*"
       ],
@@ -470,17 +440,11 @@
       "@senars/task/*": [
         "../packages/task/src/*"
       ],
-      "@senars/telemetry/*": [
-        "../packages/telemetry/src/*"
-      ],
       "@senars/terms/*": [
         "../packages/terms/src/*"
       ],
       "@senars/tools/*": [
         "../packages/tools/src/*"
-      ],
-      "@senars/trace/*": [
-        "../packages/trace/src/*"
       ],
       "@senars/types/*": [
         "../packages/types/src/*"

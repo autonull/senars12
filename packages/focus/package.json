@@ -22,7 +22,6 @@
     "@senars/otel": "workspace:*",
     "@senars/reflex": "workspace:*",
     "@senars/schemas": "workspace:*",
-    "@senars/telemetry": "workspace:*",
     "@senars/terms": "workspace:*",
     "@senars/types": "workspace:*",
     "@senars/util": "workspace:*",

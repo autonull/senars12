@@ -19,6 +19,7 @@
     "@senars/kernel": "workspace:*",
     "@senars/logic": "workspace:*",
     "@senars/nl": "workspace:*",
+    "@senars/otel": "workspace:*",
     "@senars/schemas": "workspace:*",
     "@senars/terms": "workspace:*",
     "@senars/util": "workspace:*",

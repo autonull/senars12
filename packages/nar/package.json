@@ -40,7 +40,6 @@
     "@senars/task": "workspace:*",
     "@senars/terms": "workspace:*",
     "@senars/tools": "workspace:*",
-    "@senars/trace": "workspace:*",
     "@senars/types": "workspace:*",
     "@senars/util": "workspace:*"
   }

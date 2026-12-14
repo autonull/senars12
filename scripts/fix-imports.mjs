@@ -28,7 +28,7 @@ const replacements = [
   [/@senars\/core\/metta-port/g, '@senars/agent'],
   [/@senars\/core\/motor/g, '@senars/motor'],
   [/@senars\/core\/verify-derivation/g, '@senars/verification'],
-  [/@senars\/core\/bridge\/chat-stream-handler/g, '@senars/bridge'],
+  [/@senars\/core\/bridge\/chat-stream-handler/g, '@senars/io/bridge/ChatStreamHandler'],
   [/@senars\/core\/agent/g, '@senars/agent'],
 ];
 
