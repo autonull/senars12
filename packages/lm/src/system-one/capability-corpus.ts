@@ -7,6 +7,7 @@
  * scoring rule both lanes share, and its digest pins corpus identity for
  * training/promotion consumers (Q1 dataset digests).
  */
+import { type EvalMetrics, evalMetrics, headMetrics, type FrozenEvalRow } from './eval-set';
 import { datasetDigestOf } from './training-seam';
 
 export const CAPABILITY_CLASSES = [
@@ -178,6 +179,26 @@ export const scoreCapabilityRun = (
     { correct: 0, wrong: 0, empty: 0, honest: 0, total: 0 }
   );
   return { perClass, totals, verdicts };
+};
+
+/**
+ * Map a scored run onto the frozen eval-set metrics Q1.3 promotion consumes:
+ * every probe is a task that should succeed (observed 1); correct scores 1,
+ * wrong/empty/honest score 0, so Brier is the miss rate.
+ */
+export const capabilityEvalMetrics = (
+  corpus: readonly CapabilityScenario[],
+  report: CapabilityReport
+): { totals: EvalMetrics; perClass: Partial<Record<CapabilityClass, EvalMetrics>> } => {
+  const classById = new Map(corpus.map((s) => [s.id, s.capabilityClass]));
+  const rows: FrozenEvalRow[] = report.verdicts.flatMap(({ scenarioId, verdicts }) =>
+    verdicts.map((verdict) => ({
+      headId: classById.get(scenarioId) ?? 'unknown',
+      predicted: verdict === 'correct' ? 1 : 0,
+      observed: 1,
+    }))
+  );
+  return { totals: evalMetrics(rows), perClass: headMetrics(rows) as Partial<Record<CapabilityClass, EvalMetrics>> };
 };
 
 /** Content digest pinning the exact corpus version (scenario order-insensitive via row sort). */

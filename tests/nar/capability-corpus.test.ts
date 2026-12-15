@@ -2,6 +2,7 @@ import {
   CAPABILITY_CLASSES,
   CAPABILITY_CORPUS,
   capabilityCorpusDigest,
+  capabilityEvalMetrics,
   scoreCapabilityRun,
   type CapabilityOutput,
 } from '@senars/lm/system-one/capability-corpus';
@@ -51,6 +52,17 @@ describe('capability corpus (Q2 hermetic core)', () => {
     expect(cls.honest).toBeGreaterThanOrEqual(1);
     expect(cls.correct + cls.wrong + cls.empty + cls.honest).toBe(Math.min(4, scenario.probes.length));
     expect(report.totals.total).toBe(cls.total);
+  });
+
+  it('maps verdict rows onto the frozen EvalMetrics shape for Q1.3 promotion', () => {
+    const report = scoreCapabilityRun(CAPABILITY_CORPUS, {
+      'five-turn-recall': outputs('hi', 'hi', 'Ada', 'Oslo', 'tea', 'none mentioned'),
+    });
+    const metrics = capabilityEvalMetrics(CAPABILITY_CORPUS, report);
+    expect(metrics.totals.count).toBe(report.totals.total);
+    expect(metrics.totals.brier).toBeCloseTo(1 - report.totals.correct / report.totals.total, 5);
+    expect(metrics.perClass['multi-turn']?.count).toBe(6);
+    expect(metrics.perClass['multi-turn']?.brier).toBe(0);
   });
 
   it('missing outputs score as empty, never correct', () => {
