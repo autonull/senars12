@@ -52,7 +52,12 @@
     "format": "biome format --write src",
     "check": "pnpm typecheck && pnpm lint && pnpm test:unit",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "test:craft": "vitest run tests/craft",
+    "test:design": "vitest run tests/design",
+    "verify": "pnpm typecheck && pnpm test:unit && pnpm test:design && pnpm test:craft && pnpm test:e2e:golden && pnpm ui:gallery",
+    "ui:gallery": "tsx scripts/build-gallery.ts",
+    "generate:visual-cells": "tsx scripts/generate-visual-cells.ts"
   },
   "dependencies": {
     "@lit/context": "catalog:",

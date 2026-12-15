@@ -26,6 +26,9 @@
   "scripts": {
     "build": "tsdown",
     "typecheck": "tsc --noEmit",
+    "lint": "biome check --write src",
+    "format": "biome format --write src",
+    "check": "pnpm typecheck && pnpm lint",
     "test:unit": "vitest run --passWithNoTests"
   },
   "devDependencies": {

@@ -235,13 +235,24 @@ export function scanRefs(root: string): RefsScanResult {
     join(root, 'ui/package.json'),
   ].filter((f) => existsSync(f));
   const scriptFile = /(?<![\w@/-])((?:\.{1,2}\/)?[\w./-]+\.(?:tsx|ts|mjs|js|sh))(?![A-Za-z0-9])/g;
+  const manifestData: { relPath: string; dirKey: string; name?: string; scripts: Record<string, string> }[] =
+    [];
   for (const manifestPath of scriptManifests) {
-    let manifest: { scripts?: Record<string, string> };
+    let manifest: { name?: string; scripts?: Record<string, string> };
     try {
-      manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as { scripts?: Record<string, string> };
+      manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
+        name?: string;
+        scripts?: Record<string, string>;
+      };
     } catch {
       continue;
     }
+    manifestData.push({
+      relPath: rel(root, manifestPath),
+      dirKey: rel(root, dirname(manifestPath)) || '.',
+      name: manifest.name,
+      scripts: manifest.scripts ?? {},
+    });
     const base = dirname(manifestPath);
     for (const [name, value] of Object.entries(manifest.scripts ?? {})) {
       for (const m of value.matchAll(scriptFile)) {
@@ -258,6 +269,72 @@ export function scanRefs(root: string): RefsScanResult {
           violations.push(
             `script "${name}" references missing file ${tok}: ${rel(root, manifestPath)}`
           );
+        }
+      }
+    }
+  }
+
+  // Subsidiary-invocation census: a manifest script that invokes another
+  // workspace package (`pnpm --dir/--filter … <script>`, or `pnpm run <script>`
+  // in its own manifest) must name a script the target actually declares.
+  // Recursive (`-r`) invocations silently skip packages missing the script,
+  // so without `--if-present` every matched package must declare it; pnpm
+  // builtins in script position (`pack`, `exec`, …) are exempt (TODO22 Batch 33).
+  // `test`/`start`/`stop`/`restart` are aliases for same-named scripts, not
+  // builtins — only genuinely script-less pnpm verbs are exempt.
+  const pnpmBuiltins = new Set(['add', 'dlx', 'exec', 'install', 'pack', 'publish', 'remove', 'update']);
+  const scriptsByName = new Map<string, Record<string, string>>();
+  const scriptsByDir = new Map<string, Record<string, string>>();
+  for (const m of manifestData) {
+    scriptsByDir.set(m.dirKey, m.scripts);
+    if (m.name) scriptsByName.set(m.name, m.scripts);
+  }
+  const filterMatches = (name: string, pattern: string): boolean => {
+    // pnpm filters match the full scoped name or the scope-stripped name.
+    const bare = name.replace(/^@[^/]+\//, '');
+    const re = new RegExp(
+      `^${pattern.replace(/[.*+?^${}()|[\]\\]/g, (c) => (c === '*' ? '.*' : `\\${c}`))}$`
+    );
+    return re.test(name) || re.test(bare);
+  };
+  const dirInvoke = /pnpm\s+(?:-r\s+)?--dir\s+(\S+)\s+(?:run\s+)?([\w:-]+)/g;
+  const filterInvoke =
+    /pnpm\s+(-r\s+)?((?:--filter\s+"?[\w@/*-]+"?\s*)+)(--if-present\s+)?(?:run\s+)?([\w:-]+)/g;
+  const runInvoke = /pnpm\s+run\s+([\w:-]+)/g;
+  for (const m of manifestData) {
+    for (const [name, value] of Object.entries(m.scripts)) {
+      for (const hit of value.matchAll(runInvoke)) {
+        if (!(hit[1]! in m.scripts)) {
+          violations.push(`script "${name}" runs missing same-manifest script "${hit[1]}": ${m.relPath}`);
+        }
+      }
+      for (const hit of value.matchAll(dirInvoke)) {
+        const [, dir, script] = hit as unknown as [string, string, string];
+        if (pnpmBuiltins.has(script)) continue;
+        const target = scriptsByDir.get(dir);
+        if (!target) violations.push(`script "${name}" --dir ${dir} is not a workspace package: ${m.relPath}`);
+        else if (!(script in target))
+          violations.push(`script "${name}" invokes missing script "${script}" in --dir ${dir}: ${m.relPath}`);
+      }
+      for (const hit of value.matchAll(filterInvoke)) {
+        const recursive = hit[1] !== undefined;
+        const ifPresent = hit[3] !== undefined;
+        const script = hit[4]!;
+        if (pnpmBuiltins.has(script)) continue;
+        const patterns = [...hit[2]!.matchAll(/--filter\s+"?([\w@/*-]+)"?/g)].map((p) => p[1]!);
+        const targets = [...scriptsByName.keys()].filter((n) => patterns.some((p) => filterMatches(n, p)));
+        if (targets.length === 0) {
+          violations.push(`script "${name}" --filter ${patterns.join(' ')} matches no package: ${m.relPath}`);
+        } else if (!recursive || ifPresent) {
+          if (targets.every((n) => !(script in scriptsByName.get(n)!))) {
+            violations.push(`script "${name}" invokes missing script "${script}" in ${targets.join(', ')}: ${m.relPath}`);
+          }
+        } else {
+          for (const n of targets) {
+            if (!(script in scriptsByName.get(n)!)) {
+              violations.push(`script "${name}" recursive invocation skips "${script}" in ${n}: ${m.relPath}`);
+            }
+          }
         }
       }
     }
