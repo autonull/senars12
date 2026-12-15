@@ -32,11 +32,7 @@ export default defineConfig({
   },
   // Exclude problematic native modules from transformation
   deps: {
-    external: [
-      'node-llama-cpp',
-      'src/lm/providers/embedded-llamacpp.ts',
-      'src/lm/providers/llamacpp.ts',
-    ],
+    external: ['node-llama-cpp'],
     include: ['@senars/metrics/prometheus', '@senars/tools/adapters/self/context'],
   },
   test: {

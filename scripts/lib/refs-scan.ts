@@ -242,6 +242,7 @@ export function scanRefs(root: string): RefsScanResult {
     name?: string;
     scripts: Record<string, string>;
     catalogRefs: { name: string; catalog: string }[];
+    depNames: string[];
   }[] = [];
   for (const manifestPath of scriptManifests) {
     let manifest: {
@@ -258,15 +259,14 @@ export function scanRefs(root: string): RefsScanResult {
     } catch {
       continue;
     }
-    const catalogRefs = (
-      [
-        manifest.dependencies,
-        manifest.devDependencies,
-        manifest.peerDependencies,
-        manifest.optionalDependencies,
-        manifest.pnpm?.overrides,
-      ].flatMap((deps) => Object.entries(deps ?? {}))
-    )
+    const depEntries = [
+      manifest.dependencies,
+      manifest.devDependencies,
+      manifest.peerDependencies,
+      manifest.optionalDependencies,
+      manifest.pnpm?.overrides,
+    ].flatMap((deps) => Object.entries(deps ?? {}));
+    const catalogRefs = depEntries
       .filter(([, v]) => typeof v === 'string' && v.startsWith('catalog:'))
       .map(([name, v]) => ({ name, catalog: (v as string).slice('catalog:'.length) }));
     manifestData.push({
@@ -275,6 +275,7 @@ export function scanRefs(root: string): RefsScanResult {
       name: manifest.name,
       scripts: manifest.scripts ?? {},
       catalogRefs,
+      depNames: depEntries.map(([name]) => name),
     });
     const base = dirname(manifestPath);
     for (const [name, value] of Object.entries(manifest.scripts ?? {})) {
@@ -667,6 +668,52 @@ export function scanRefs(root: string): RefsScanResult {
     }
   } catch {
     violations.push('pnpm-workspace.yaml/pnpm-lock.yaml unreadable (lockfile census skipped)');
+  }
+
+  // Vitest deps census: file-path entries in the base config's
+  // `deps.external`/`deps.include` must exist on disk, `@senars/*` entries
+  // must be generated-alias specs, and bare entries must be declared
+  // dependencies — dead strings externalize/include nothing, silently
+  // (TODO22 Batch 39). Scope: the hand-written root base config only
+  // (tier overlays are generated; ui configs run loud lanes).
+  try {
+    const vcText = readFileSync(join(root, 'vitest.config.ts'), 'utf8');
+    const depsBlock = /deps:\s*\{([\s\S]*?)\n\s*\},/.exec(vcText)?.[1];
+    if (!depsBlock) {
+      violations.push('vitest.config deps block unreadable (deps census skipped)');
+    } else {
+      const aliasText = readFileSync(join(root, 'vitest.aliases.ts'), 'utf8');
+      const depNames = new Set(manifestData.flatMap((m) => m.depNames));
+      for (const field of ['external', 'include'] as const) {
+        const arr = new RegExp(`${field}:\\s*\\[([^\\]]*)\\]`).exec(depsBlock)?.[1] ?? '';
+        for (const entry of [...arr.matchAll(/'([^']+)'/g)].map((m) => m[1]!)) {
+          const fileLike =
+            entry.startsWith('.') ||
+            (entry.includes('/') && /\.(?:ts|tsx|js|mjs)$/.test(entry));
+          if (fileLike) {
+            const j = normalize(entry.replace(/^\.\//, '')).split(sep).join('/');
+            if (!fileSet.has(j)) {
+              violations.push(`vitest.config deps.${field} path missing on disk: ${entry}`);
+            }
+          } else if (entry.startsWith('@senars/')) {
+            if (!aliasText.includes(`find: '${entry}'`)) {
+              violations.push(
+                `vitest.config deps.${field} entry not in generated aliases: ${entry}`
+              );
+            }
+          } else {
+            const pkg = entry.startsWith('@') ? entry.split('/').slice(0, 2).join('/') : entry;
+            if (!depNames.has(pkg)) {
+              violations.push(
+                `vitest.config deps.${field} entry not a declared dependency: ${entry}`
+              );
+            }
+          }
+        }
+      }
+    }
+  } catch {
+    violations.push('vitest.config unreadable (deps census skipped)');
   }
 
   // Flake registry: every named test still exists with its name present.
