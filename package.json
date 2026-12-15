@@ -37,6 +37,7 @@
     "config:check": "pnpm run senars config validate",
     "config:validate": "pnpm run senars config validate",
     "config:generate": "tsx --tsconfig tsconfig.root.json scripts/config-generate.ts",
+    "config:generate:check": "tsx --tsconfig tsconfig.root.json scripts/config-generate.ts --check",
     "env:check": "NODE_NO_WARNINGS=1 tsx --env-file=.env -e \"import('./packages/util/src/env-validate.js').then(m => m.assertValidEnv())\"",
     "mcp": "pnpm run senars serve mcp",
     "mcptest": "NODE_NO_WARNINGS=1 tsx tests/mcp/integration-test.ts",

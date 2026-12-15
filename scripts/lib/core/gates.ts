@@ -82,6 +82,7 @@ export const GATE_GROUPS: readonly GateGroup[] = [
       'lint',
       'aliases:probe',
       'vitest-configs:check',
+      'config:generate:check',
       'env:grammar',
       'primitives:grammar',
       'schema:grammar',
