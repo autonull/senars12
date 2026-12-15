@@ -769,6 +769,44 @@ export function scanRefs(root: string): RefsScanResult {
     }
   }
 
+  // Ui vite heavyDeps census: every package named by the hand-written
+  // `heavyDeps` external list in ui/vite.config.ts must be live — declared
+  // by some workspace manifest, present in the lockfile (transitive-live),
+  // or a generated ui alias spec (vendored spacegraphjs) — dead strings
+  // externalize nothing, silently (TODO22 Batch 42). Scope: the
+  // `heavyDeps` array only (exact package-name semantics); the
+  // `id.includes` substring chains elsewhere in the config match
+  // transitive-graph ids and scope prefixes, a different liveness rule.
+  try {
+    const viteText = readFileSync(join(root, 'ui/vite.config.ts'), 'utf8');
+    const heavyBlock = /heavyDeps\s*=\s*\[([^\]]*)\]/.exec(viteText)?.[1];
+    if (!heavyBlock) {
+      violations.push('ui/vite.config heavyDeps block unreadable (heavyDeps census skipped)');
+    } else {
+      const depNames = new Set(manifestData.flatMap((m) => m.depNames));
+      const uiAliasText = readFileSync(join(root, 'ui/vite.aliases.ts'), 'utf8');
+      const lockText = readFileSync(join(root, 'pnpm-lock.yaml'), 'utf8');
+      const lockHas = (pkg: string): boolean =>
+        lockText.includes(`/${pkg}@`) ||
+        lockText.includes(`\n  ${pkg}@`) ||
+        lockText.includes(`\n  '${pkg}@`);
+      const aliasHas = (pkg: string): boolean =>
+        uiAliasText.includes(`find: '${pkg}'`) || uiAliasText.includes(`find: '${pkg}/`);
+      const seenPkgs = new Set<string>();
+      for (const entry of [...heavyBlock.matchAll(/'([^']+)'/g)].map((m) => m[1]!)) {
+        const bare = entry.replace(/\/$/, '');
+        const pkg = bare.startsWith('@') ? bare.split('/').slice(0, 2).join('/') : bare.split('/')[0]!;
+        if (seenPkgs.has(pkg)) continue;
+        seenPkgs.add(pkg);
+        if (!depNames.has(pkg) && !lockHas(pkg) && !aliasHas(pkg)) {
+          violations.push(`ui/vite.config heavyDeps entry not a live package: ${pkg}`);
+        }
+      }
+    }
+  } catch {
+    violations.push('ui/vite.config unreadable (heavyDeps census skipped)');
+  }
+
   // Flake registry: every named test still exists with its name present.
   for (const entry of FLAKE_REGISTRY) {
     const abs = join(root, entry.file);
