@@ -82,7 +82,7 @@ export async function main(flags: CommonFlags): Promise<void> {
   const transportType = getTransportType(argv);
   const port = getHttpPort(argv);
   const host = argv.str('--host', '0.0.0.0');
-  const apiKey = argv.str('--api-key', envStr('MCP_API_KEY'));
+  const apiKey = argv.str('--api-key', envStr('MCP_API_KEY') ?? '');
   const rateLimit = argv.num(
     '--rate-limit',
     envStr('MCP_RATE_LIMIT') ? parseInt(envStr('MCP_RATE_LIMIT')!, 10) : 30
@@ -94,7 +94,8 @@ export async function main(flags: CommonFlags): Promise<void> {
 
   // Single shared NAR/agent instance — MCP tools, resources and the agent
   // all operate on the same cognitive core.
-  const { nar, agent, appConfig, episodicMemory, sessionManager } = await createAgentFromEnv();
+  const { nar, agent, appConfig, episodicMemory, sessionManager, lmService } =
+    await createAgentFromEnv();
   const jobs = new JobManager();
   await sessionManager.restore();
 
@@ -102,7 +103,7 @@ export async function main(flags: CommonFlags): Promise<void> {
   registerMCPResources(server, { nar, agent, jobs, sessions: sessionManager });
   registerMCPPrompts(server);
   registerObserveTools(server, {
-    deps: { nar, episodicMemory, rlfpLearner: agent.rlfpLearner, lmService: agent.lmService },
+    deps: { nar, episodicMemory, rlfpLearner: nar.getRLFP(), lmService },
   });
 
   // Federation coprocessor sync (TODO16 P6): .sbook export/import/cosign over

@@ -7,7 +7,8 @@ import { join } from 'node:path';
 import { parseFlags } from '@senars/util/cli';
 import type { CommandModule } from '../../lib/cli';
 import { type HelpSection, runCommandModule, standardSections } from '../../lib/cli-utils';
-import { findManifest, loadManifest, type Manifest } from './lib/manifest';
+import { findManifest, loadManifest } from './lib/manifest';
+import type { Manifest } from './lib/types';
 import { getDemoBaselinesDir, getDemoRoot, getDemoRunsDir } from './lib/paths';
 import { getAllTourIds } from './tours';
 
@@ -25,7 +26,7 @@ async function replayCli(castPath: string): Promise<void> {
   const content = readFileSync(castPath, 'utf-8');
   const lines = content.trim().split('\n');
 
-  const header = JSON.parse(lines[0]);
+  const header = JSON.parse(lines[0] ?? '{}');
   console.log(`Title: ${header.title ?? 'Untitled'}`);
   console.log(`Resolution: ${header.width}x${header.height}`);
   console.log(`Recorded: ${new Date(header.timestamp * 1000).toISOString()}`);
@@ -33,7 +34,7 @@ async function replayCli(castPath: string): Promise<void> {
   console.log('---');
 
   for (let i = 1; i < lines.length; i++) {
-    const [time, type, data] = JSON.parse(lines[i]);
+    const [time, type, data] = JSON.parse(lines[i] ?? '[]');
     const prefix = type === 'o' ? '▶' : type === 'i' ? '▷' : '⟳';
     process.stdout.write(`${prefix} [${time.toFixed(3)}s] `);
     process.stdout.write(data);
@@ -42,7 +43,7 @@ async function replayCli(castPath: string): Promise<void> {
   console.log('Replay complete');
 }
 
-async function showTourInfo(manifest: Manifest): void {
+async function showTourInfo(manifest: Manifest): Promise<void> {
   console.log(`Tour: ${manifest.tourId}`);
   console.log(`Run ID: ${manifest.runId}`);
   console.log(`Recorded: ${manifest.recordedAt}`);
@@ -100,7 +101,7 @@ export const demoReplayModule: CommandModule = {
 
     const baseDir = runName
       ? join(getDemoRunsDir(ROOT), runName)
-      : join(getDemoBaselinesDir(ROOT), baselineName);
+      : join(getDemoBaselinesDir(ROOT), baselineName ?? '');
 
     if (!existsSync(baseDir)) {
       console.error(`Directory not found: ${baseDir}`);

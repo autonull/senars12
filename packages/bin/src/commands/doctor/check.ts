@@ -51,7 +51,7 @@ export const sections: HelpSection[] = [
 
 export async function main(flags: CommonFlags): Promise<void> {
   const argv = parseFlags();
-  const jsonOutput = jsonMode(argv);
+  const jsonOutput = jsonMode(argv.argv);
   const showDegradation = argv.has('--degradation');
   const showRoutingLog = argv.has('--routing-log');
   const showBenchmarks = argv.has('--benchmarks');
@@ -189,8 +189,8 @@ export async function main(flags: CommonFlags): Promise<void> {
   if (jsonOutput) {
     console.log(JSON.stringify(output, null, 2));
   } else {
-    console.log(`\nLM Provider: ${output.lm.provider}`);
-    console.log(`LM Model: ${output.lm.model}`);
+    console.log(`\nLM Provider: ${(output.lm as { provider: string }).provider}`);
+    console.log(`LM Model: ${(output.lm as { model: string }).model}`);
     console.log(
       `Embedded llama.cpp: ${(output.embeddedLlama as { available: boolean; detail: string }).available ? '✓ ' + (output.embeddedLlama as { available: boolean; detail: string }).detail : '✗ ' + (output.embeddedLlama as { available: boolean; detail: string }).detail}`
     );

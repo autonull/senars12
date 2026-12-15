@@ -3,6 +3,7 @@
  * Consolidated from mcp-tools.ts + mcp-dialogue-tools.ts
  */
 
+import { join } from 'node:path';
 import type { Server } from 'node:http';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { positiveInt } from '@senars/config';
@@ -751,9 +752,9 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
     async ({ program, live }) => {
       try {
         const { getObserveProgram } = await import('@senars/observe/programs.js');
-        const { observeRun } = await import('@senars/observe/run.js');
+        const { observeRun } = await import('@senars/observe/run');
 
-        const observeProgram = getObserveProgram(program as any, `mcp-${Date.now()}`);
+        const observeProgram = await getObserveProgram(program as any, `mcp-${Date.now()}`);
         observeProgram.observe.lane = live ? 'live' : 'hermetic';
 
         const result = await observeRun({ program: observeProgram, deps, runReview: true });
@@ -845,7 +846,7 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
         accepted: z.boolean(),
         runId: z.string(),
         criteria: z.object({
-          resolve: z.record(z.boolean()),
+          resolve: z.record(z.string(), z.boolean()),
           noNewFindings: z.boolean(),
           checksPass: z.boolean(),
           durationOk: z.boolean(),
@@ -965,7 +966,7 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
     },
     async ({ runId }) => {
       try {
-        const { promoteRun } = await import('@senars/observe/promote.js');
+        const { promoteRun } = await import('@senars/observe/promote');
         const result = await promoteRun(runId);
 
         return createMCPResponse(`Promoted ${runId} to fixture: ${result.profileName}`, {
@@ -1237,19 +1238,20 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
         const { getObserveProgram, listObservePrograms } = await import(
           '@senars/observe/programs.js'
         );
-        const { observeRunBatch } = await import('@senars/observe/run.js');
+        const { observeRunBatch } = await import('@senars/observe/run');
 
         const allPrograms = await listObservePrograms();
         const programMap = new Map(allPrograms.map((p) => [p.name, p]));
 
-        const observePrograms = programs.map((name) => {
+        const observePrograms = programs.flatMap((name) => {
           const base = programMap.get(name) ?? allPrograms[0];
+          if (!base) return [];
           const p = {
             ...base,
-            observe: { ...base.observe, lane: live ? 'live' : ('hermetic' as const) },
+            observe: { ...base.observe, lane: (live ? 'live' : 'hermetic') as 'live' | 'hermetic' },
           };
           if (surfaces) p.observe.surfaces = surfaces;
-          return p;
+          return [p];
         });
 
         const result = await observeRunBatch({ programs: observePrograms, deps, runReview: true });
@@ -1303,7 +1305,7 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
             name: z.string(),
             description: z.string(),
             durationSteps: z.number(),
-            successCriteria: z.record(z.unknown()),
+            successCriteria: z.record(z.string(), z.unknown()),
             keyframeMarks: z.array(z.string()),
             surfaces: z.array(z.string()),
             maxFrames: z.number(),
@@ -1367,7 +1369,7 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
     },
     async ({ runIds }) => {
       try {
-        const { promoteRunBatch } = await import('@senars/observe/promote.js');
+        const { promoteRunBatch } = await import('@senars/observe/promote');
 
         const result = await promoteRunBatch({ runIds });
 

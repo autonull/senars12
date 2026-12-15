@@ -1,5 +1,6 @@
 import { observeCommandMetas } from '@senars/observe/commands/meta';
-import type { CommandModule, CommonFlags } from '../lib/cli';
+import type { CommandModule } from '../../lib/cli';
+import type { CommonFlags } from '../../lib/cli-utils';
 
 // Heavy observe graphs (CLI, DI container) load inside main() only, so
 // `senars observe --help` pays no runtime cost (TODO17 S3 pattern).

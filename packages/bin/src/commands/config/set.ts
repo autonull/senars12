@@ -59,7 +59,8 @@ export const sections = createCommandModule(
         const parentPath = parts.slice(0, -1).join('.');
         const parent = parentPath ? getNested(rawConfig, parentPath) : rawConfig;
 
-        if (!parent || typeof parent !== 'object' || !(parts[parts.length - 1] in parent)) {
+        const leaf = parts.at(-1);
+        if (!parent || typeof parent !== 'object' || leaf === undefined || !(leaf in parent)) {
           const result = { error: `Cannot set key: ${key} (path does not exist in raw config)` };
           if (jsonOutput) console.log(JSON.stringify(result, null, 2));
           else console.error(result.error);

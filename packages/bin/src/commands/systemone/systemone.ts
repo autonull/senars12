@@ -21,13 +21,13 @@ import { dispatchSub } from '../args';
 import type { BotRuntime } from '../context';
 import { datasetPathOf, EVAL_SET_PATH } from './constants';
 
-const statusHandlers: Record<string, SubHandler> = {
-  status: (rt: BotRuntime) => formatSystemOneStatus(rt.wired.nar, rt.conversationGame),
-  heads: (rt: BotRuntime) => formatSystemOneHeads(rt.wired.nar),
-  dispatcher: (rt: BotRuntime) => formatSystemOneDispatcher(rt.wired.nar),
-  cortex: (rt: BotRuntime) => formatSystemOneCortex(rt.wired.nar),
-  reflexes: (rt: BotRuntime) => formatSystemOneReflexes(rt.wired.nar),
-  'eval-set': async (rt: BotRuntime, [action]) => {
+const statusHandlersFor = (rt: BotRuntime): Record<string, SubHandler> => ({
+  status: () => formatSystemOneStatus(rt.wired.nar, rt.conversationGame),
+  heads: () => formatSystemOneHeads(rt.wired.nar),
+  dispatcher: () => formatSystemOneDispatcher(rt.wired.nar),
+  cortex: () => formatSystemOneCortex(rt.wired.nar),
+  reflexes: () => formatSystemOneReflexes(rt.wired.nar),
+  'eval-set': async ([action]) => {
     if (action === 'create' || action === 'regenerate') {
       const set = createFrozenEvalSet(await JudgmentDataset.load(datasetPathOf(rt)));
       await writeEvalSet(set, EVAL_SET_PATH);
@@ -50,7 +50,7 @@ const statusHandlers: Record<string, SubHandler> = {
     }
     return 'Usage: .systemone eval-set create|show|regenerate (regenerate is explicit + logged)';
   },
-};
+});
 
 export const systemoneCommand = cmdFactory(
   'systemone',
@@ -65,7 +65,7 @@ export const systemoneCommand = cmdFactory(
       if (!nar.isSystemOneEnabled?.()) {
         return 'System One: disabled (enable via config systemOne.enabled + restart)';
       }
-      return dispatchSub(args, statusHandlers, {
+      return dispatchSub(args, statusHandlersFor(rt), {
         defaults: ['status'],
         usage: 'Usage: .systemone heads|dispatcher|cortex|reflexes|eval-set',
       });

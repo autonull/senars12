@@ -11,11 +11,13 @@ import type { CommonFlags } from '../../lib/cli-utils';
 import { runCommandModule } from '../../lib/cli-utils';
 import { createCommandModule, flagHelpers, handleErrors } from '../../lib/command-base';
 
+type TuneParams = RLFPLearner['currentParams'];
+
 interface TuneResult {
   iterations: number;
   bestReward: number;
-  bestParams: Record<string, number>;
-  history: Array<{ iteration: number; reward: number; params: Record<string, number> }>;
+  bestParams: TuneParams;
+  history: Array<{ iteration: number; reward: number; params: TuneParams }>;
 }
 
 export const sections = createCommandModule(
@@ -61,11 +63,11 @@ export const sections = createCommandModule(
         const rlfp = new RLFPLearner({ currentParams: { ...DEFAULT_COGNITIVE_PARAMETERS } });
 
         let best = -Infinity;
-        let bestParams: Record<string, number> = {};
+        let bestParams: TuneParams = { ...DEFAULT_COGNITIVE_PARAMETERS };
         const history: Array<{
           iteration: number;
           reward: number;
-          params: Record<string, number>;
+          params: TuneParams;
         }> = [];
 
         for (let i = 0; i < iterations; i++) {

@@ -38,6 +38,7 @@ export {
   NEUTRAL_BUDGET,
 } from './core';
 export type { Engine, EngineId, ToolResult } from './engine';
+export type { ToolSchema, ToolSchemaProperty } from './tools';
 export { toolError, toolOk } from './engine';
 export type { EventMap, EventReceiver, EventUnsubscribe, NAREventMap } from './events';
 export { NarEventBus } from './events';

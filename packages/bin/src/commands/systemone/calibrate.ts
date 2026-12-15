@@ -3,7 +3,7 @@
 import { fileInfo, formatBytes } from '@senars/bin/lib/diagnostics';
 import { attempted, cmdFactory } from '@senars/cli';
 import type { BotRuntime } from '../context';
-import { datasetPathOf } from './constants';
+import { datasetPathOf, EVAL_SET_PATH } from './constants';
 
 export const calibrateCommand = cmdFactory(
   'calibrate',
@@ -53,7 +53,6 @@ export const calibrateCommand = cmdFactory(
           return `Calibration lock refit: ${perHead.size} head(s), holdout ECE improved=${improved}, frozen-set metrics=${lock.eval ? 'embedded' : 'absent (run .systemone eval-set create)'}\nRestart required to apply the lock to the manifold.`;
         });
       }
-      const { EVAL_SET_PATH } = await import('@senars/lm/system-one');
       const lockInfo = fileInfo(CALIBRATION_LOCK_PATH);
       if (!lockInfo.exists) {
         return 'No calibration lock (heads unfitted — pass-through mode)';

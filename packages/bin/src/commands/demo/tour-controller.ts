@@ -23,6 +23,7 @@ import type {
   TourStep,
   VideoMode,
   VideoOnFailure,
+  VideoStatus,
 } from './lib/types';
 
 export interface BrowserControllerOptions {
@@ -382,6 +383,7 @@ export class TourController {
       tracePath: this.tracePath,
       assertionResults: {},
       marks: this.marks,
+      videoStatus: videoResult.status,
     };
   }
 

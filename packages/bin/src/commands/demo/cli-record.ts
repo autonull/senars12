@@ -183,7 +183,7 @@ export async function recordCliSimple(
   outputPath: string,
   options: Partial<CliRecordOptions> = {}
 ): Promise<CliRecordResult> {
-  const [cmd, ...args] = command.split(' ');
+  const [cmd = '', ...args] = command.split(' ');
   return recordCli({ command: cmd, args, outputPath, ...options });
 }
 
@@ -214,5 +214,5 @@ export function parseAsciicast(filePath: string): {
 export function getAsciicastDuration(filePath: string): number {
   const { events } = parseAsciicast(filePath);
   if (events.length === 0) return 0;
-  return events[events.length - 1].time;
+  return events.at(-1)?.time ?? 0;
 }

@@ -100,8 +100,10 @@ const collect = async (): Promise<StatusReport> => {
   // Manifold
   const manifold = nar.getSystemOneManifold();
   if (manifold && 'health' in manifold) {
+    const manifoldConfig = systemOneConfig.manifold;
     report.manifold = {
-      provider: systemOneConfig.manifold.provider,
+      provider:
+        manifoldConfig && 'provider' in manifoldConfig ? manifoldConfig.provider : 'unknown',
       health: manifold.health() as unknown as Record<string, unknown>,
     };
     const sysManifold = manifold as SystemOneManifold;

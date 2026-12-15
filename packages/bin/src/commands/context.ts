@@ -93,7 +93,8 @@ export interface BotRuntime {
   readonly provisional: ProvisionalState;
   /** Profile captured at startup — commands that rewrite config do not rebind it. */
   readonly profile: BotProfile;
-  readonly tier: ChatTier;
+  /** Rebound by the tier-switch command; startup value is the profile's narrate tier. */
+  tier: ChatTier;
   readonly secretIds: Set<string>;
   /** Replaced wholesale by `.config-reload` / `.s1-config reload`. */
   appConfig: AppConfig;

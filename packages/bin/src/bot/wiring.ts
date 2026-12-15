@@ -137,7 +137,7 @@ export async function buildRuntimeState(wired: AgentFromEnvResult): Promise<{
 /** Attach conversation game and rebuild enrich/dialogue with it. */
 export async function attachGameAndRebuild(
   wired: AgentFromEnvResult,
-  runtimeState: ReturnType<typeof buildRuntimeState>
+  runtimeState: Awaited<ReturnType<typeof buildRuntimeState>>
 ): Promise<{
   conversationGame: AttachedGame | null;
   enrich: ReturnType<typeof buildEnrich>;
@@ -197,13 +197,13 @@ export function createBotRuntime(
         { emit: () => undefined, logger: createLogger({ scope: 'bot-attach' }) }
       );
       bindAgentToConnection(
-        deps.wired.agent as never,
+        wired.agent as never,
         conn as never,
         {
           auth: deps.auth,
           commandRegistry: deps.registry,
-          sessionManager: deps.wired.sessionManager,
-          episodicMemory: deps.wired.episodicMemory,
+          sessionManager: wired.sessionManager,
+          episodicMemory: wired.episodicMemory,
           manager: deps.cm,
         } as never
       );
@@ -217,6 +217,7 @@ export function setupCLIConnection(
   rt: BotRuntime,
   sessionManager: AgentFromEnvResult['sessionManager']
 ): CLIConnection {
+  const logger = createLogger({ scope: 'bot-cli' });
   let currentSession = sessionManager.getOrCreate('default');
 
   const core = buildCommands(
@@ -346,6 +347,6 @@ export async function printBanner(
     }`
   );
   const { createConnectionConfigsFromEnv: createConfigs } = await import('@senars/io');
-  const autoConns = createConfigs({ irc: rt.appConfig.connections?.irc });
+  const autoConns = createConfigs({ irc: rt.appConfig.irc });
   createLogger({ scope: 'bot' }).info(`Bot ready: ${autoConns.length} auto-connection(s)`);
 }

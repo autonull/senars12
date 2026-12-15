@@ -4,7 +4,7 @@
  * Uses stringified check functions for portability (can be serialized to JSON).
  */
 
-import type { TourAssertion, TourStep } from './types';
+import type { TourStep } from './types';
 
 export interface TourConfig {
   id: string;
@@ -13,7 +13,7 @@ export interface TourConfig {
   cliCommand: string;
   uiUrl: string;
   steps: TourStep[];
-  assertions: TourAssertion[];
+  assertions: SerializableTourAssertion[];
   defaultDurationSec: number;
   resolution: { width: number; height: number };
   fps: number;

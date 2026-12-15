@@ -2,7 +2,7 @@
  * Shared CLI utilities for demo commands.
  */
 
-import { parseFlags } from '@senars/util/cli';
+import { type Flags, parseFlags } from '@senars/util/cli';
 import type { CommandModule } from '../../../lib/cli';
 import { type HelpSection, standardSections } from '../../../lib/cli-utils';
 
@@ -21,12 +21,7 @@ export interface DemoCommandOptions {
   metricsFilter?: string;
 }
 
-export function parseDemoFlags(): {
-  has: (...flags: string[]) => boolean;
-  str: (flag: string, fallback?: string) => string;
-  list: (flag: string, fallback?: string[]) => string[];
-  positional: string[];
-} {
+export function parseDemoFlags(): Flags {
   return parseFlags();
 }
 

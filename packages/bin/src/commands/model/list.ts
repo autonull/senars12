@@ -31,7 +31,11 @@ export const sections = createCommandModule(
         const provider = flagHelpers.str(rawFlags, '--provider', '');
         const settings = resolveLMSettings();
 
-        const output: Record<string, unknown> = {
+        const output: {
+          currentProvider: string;
+          currentModel: string | undefined;
+          providers: Record<string, unknown>;
+        } = {
           currentProvider: settings.provider,
           currentModel: settings.model,
           providers: {},

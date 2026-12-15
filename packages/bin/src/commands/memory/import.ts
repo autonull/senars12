@@ -2,6 +2,7 @@
  * `senars memory import` — Import memory from file.
  */
 
+import { EPISODE_TYPES, type EpisodeType } from '@senars/types/episodic-memory';
 import { readJsonlAsync } from '@senars/util/fs';
 import type { CommandModule } from '../../lib/cli';
 import type { CommonFlags } from '../../lib/cli-utils';
@@ -37,7 +38,7 @@ export const sections = createCommandModule(
           process.exit(1);
         }
 
-        const { nar, agent } = await createAgentFromEnv();
+        const { nar, episodicMemory } = await createAgentFromEnv();
 
         try {
           let imported = 0;
@@ -48,8 +49,16 @@ export const sections = createCommandModule(
               (value) => value as Record<string, unknown>
             );
             for (const row of rows) {
-              if (row.type === 'episode' && row.content) {
-                await nar.addEpisode?.(row.content, row.metadata ?? {}, row.type as string);
+              if (
+                typeof row.type === 'string' &&
+                (EPISODE_TYPES as readonly string[]).includes(row.type) &&
+                typeof row.content === 'string'
+              ) {
+                await episodicMemory.log(
+                  row.type as EpisodeType,
+                  row.content,
+                  (row.metadata ?? {}) as Record<string, unknown>
+                );
                 imported++;
               }
               // Concepts and beliefs would need different handling
@@ -61,8 +70,12 @@ export const sections = createCommandModule(
 
             if (data.episodes) {
               for (const ep of data.episodes) {
-                if (ep.content) {
-                  await nar.addEpisode?.(ep.content, ep.metadata ?? {}, ep.type);
+                if (typeof ep.content === 'string' && typeof ep.type === 'string') {
+                  await episodicMemory.log(
+                    ep.type as EpisodeType,
+                    ep.content,
+                    (ep.metadata ?? {}) as Record<string, unknown>
+                  );
                   imported++;
                 }
               }

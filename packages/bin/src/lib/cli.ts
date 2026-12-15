@@ -9,6 +9,10 @@ import type { CommonFlags, HelpSection } from './cli-utils';
 
 /** Module interface for a command implementation. */
 export interface CommandModule {
+  /** Registry name when the module carries its own (observe subcommands). */
+  name?: string;
+  /** One-line description paired with `name`. */
+  description?: string;
   /** Main handler — receives common flags and positional arguments. */
   main: (flags: CommonFlags, positional: string[]) => Promise<void>;
   /** Help sections for --help display. */
@@ -40,10 +44,12 @@ export function registerSubcommand(parentPath: string, name: string, module: Com
 /** Get a command module by path (e.g., "serve" or "serve mcp"). */
 export function getCommand(path: string): CommandModule | undefined {
   const parts = path.split(' ');
-  let current: CommandModule | undefined = commandRegistry.get(parts[0]);
+  let current: CommandModule | undefined = commandRegistry.get(parts[0] ?? '');
 
   for (let i = 1; i < parts.length && current; i++) {
-    current = current.subcommands?.get(parts[i]);
+    const part = parts[i];
+    if (part === undefined) break;
+    current = current.subcommands?.get(part);
   }
 
   return current;

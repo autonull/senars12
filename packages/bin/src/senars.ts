@@ -72,7 +72,7 @@ async function runAgentMode(profileKind: string): Promise<void> {
     verbose: false,
     quiet: false,
   };
-  await runModule.main(flags);
+  await runModule.main(flags, []);
 }
 
 /**
@@ -97,7 +97,7 @@ async function loadCommand(name: string, subcommand?: string): Promise<void> {
   // Lazy group subcommand (manifest-declared): import only the invoked
   // subcommand's module, never its siblings (TODO17 S3 serve loading).
   const subPath = subcommand ? entry.subcommands?.[subcommand] : undefined;
-  if (subPath && commandModule) {
+  if (subcommand && subPath && commandModule) {
     const subModule = await importModule(subPath);
     if (subModule) {
       registerSubcommand(entry.name, subcommand, subModule as never);
@@ -111,7 +111,8 @@ export async function main(): Promise<void> {
   const argv = process.argv.slice(2);
   const cleanArgv = argv[0] === '--' ? argv.slice(1) : argv;
 
-  const hasSubcommand = cleanArgv.length > 0 && !cleanArgv[0].startsWith('--');
+  const firstArg = cleanArgv[0];
+  const hasSubcommand = firstArg !== undefined && !firstArg.startsWith('--');
   const hasProfileFlag = cleanArgv.includes('--profile') || cleanArgv.includes('-p');
 
   // Handle global --help and --version ONLY when no subcommand
@@ -142,7 +143,7 @@ export async function main(): Promise<void> {
 
   // Load only the invoked command's module, then dispatch (handles
   // subcommand --help/--version internally).
-  await loadCommand(cleanArgv[0], cleanArgv[1]);
+  await loadCommand(firstArg!, cleanArgv[1]);
   await dispatch(cleanArgv);
 }
 

@@ -68,7 +68,7 @@ export async function collectChat(rt: BotRuntime, input: string, tier: LMTask): 
       ]).finally(() => clearTimeout(timer));
       if (step === 'timeout') {
         ctl.abort();
-        void stream.return?.().catch(() => undefined);
+        void stream.return?.(undefined as never).catch(() => undefined);
         process.stdout.write(
           `\n[chat timed out after ${TURN_STEP_TIMEOUT_MS / 1000}s with no reply — the reasoning cycle did not settle. Remedy: try again, or run .doctor to check LM availability.]\n`
         );

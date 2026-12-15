@@ -99,7 +99,7 @@ interface ReportOutput {
 
 export async function main(flags: CommonFlags): Promise<void> {
   const argv = parseFlags();
-  const jsonOutput = jsonMode(argv);
+  const jsonOutput = jsonMode(argv.argv);
   const outputPath = argv.str('--output');
   const deep = argv.has('--deep') || argv.has('--full');
   const benchmarks = argv.has('--benchmarks') || argv.has('--full');
@@ -134,9 +134,9 @@ export async function main(flags: CommonFlags): Promise<void> {
     system: {
       cpus: cpus().length,
       memory: { total: totalmem(), free: freemem(), used: totalmem() - freemem() },
-      platform,
-      arch,
-      nodeVersion: version,
+      platform: platform(),
+      arch: arch(),
+      nodeVersion: version(),
     },
     persisted: null,
     routing: {
@@ -144,7 +144,7 @@ export async function main(flags: CommonFlags): Promise<void> {
       offlineTier: null,
       demoted: [],
       circuitBreakers: {},
-      log: getRoutingLogStatus(),
+      log: await getRoutingLogStatus(),
     },
   };
 

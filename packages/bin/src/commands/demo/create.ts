@@ -16,10 +16,10 @@ import {
   getAllTourTemplateIds,
   getAssertionTemplate,
   getTourTemplate,
-  type TourAssertion,
+  type SerializableTourAssertion,
   type TourConfig,
-  type TourStep,
 } from './lib/templates';
+import type { TourStep } from './lib/types';
 
 const ROOT = getDemoRoot(import.meta.url);
 
@@ -45,7 +45,7 @@ async function promptSelect(
   });
   const answer = await rl.question('Select: ');
   const idx = answer ? parseInt(answer, 10) - 1 : defaultIndex;
-  return options[clamp(idx, 0, options.length - 1)];
+  return options[clamp(idx, 0, options.length - 1)] ?? options[defaultIndex] ?? '';
 }
 
 async function promptConfirm(
@@ -103,7 +103,7 @@ async function interactiveCreate(): Promise<TourConfig> {
     config.resolution = { width, height };
   } else {
     const [width, height] = resolutionPreset.split('x').map(Number);
-    config.resolution = { width, height };
+    config.resolution = { width: width ?? 1280, height: height ?? 720 };
   }
 
   // FPS
@@ -133,7 +133,7 @@ async function interactiveCreate(): Promise<TourConfig> {
     );
     const durationSec = parseInt(await prompt(rl, 'Duration (seconds)', '5'), 10);
 
-    const step: TourStep = { id: stepId, label, durationSec, action };
+    const step: TourStep = { id: stepId, label, durationSec, action: action as TourStep['action'] };
 
     if (action === 'click' || action === 'type') {
       step.selector = await prompt(rl, 'CSS Selector');
@@ -156,7 +156,7 @@ async function interactiveCreate(): Promise<TourConfig> {
 
   // Assertions
   console.log('\n✅ Define Assertions (empty assertion ID to finish)');
-  const assertions: TourAssertion[] = [];
+  const assertions: SerializableTourAssertion[] = [];
   let assertionNum = 1;
   while (true) {
     console.log(`\n--- Assertion ${assertionNum} ---`);
@@ -175,13 +175,19 @@ async function interactiveCreate(): Promise<TourConfig> {
       const severity = await promptSelect(rl, 'Severity:', ['error', 'warning'], 0);
       const check = await prompt(rl, 'Check function (JS async function)');
 
-      assertions.push({ id: assertionId, description, severity, check });
+      assertions.push({
+        id: assertionId,
+        description,
+        severity: severity as SerializableTourAssertion['severity'],
+        check,
+      });
     }
     assertionNum++;
   }
 
   if (assertions.length === 0) {
-    assertions.push(ASSERTION_TEMPLATES['no-js-errors']);
+    const fallback = ASSERTION_TEMPLATES['no-js-errors'];
+    if (fallback) assertions.push(fallback);
   }
   config.assertions = assertions;
 

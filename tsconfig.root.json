@@ -37,7 +37,6 @@
     "scripts/fuzz-narsese.ts",
     "**/*.test.ts",
     "**/*.spec.ts",
-    "packages/bin",
     "packages/ui-components"
   ]
 }

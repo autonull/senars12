@@ -23,7 +23,10 @@ export const runtimeCommandsFor = (rt: BotRuntime) => [
     // Use Function constructor to avoid TypeScript resolving the import at compile time
     const dynamicImport = new Function('specifier', 'return import(specifier)');
     const uiServer = (await dynamicImport('@senars/ui/server')) as {
-      startAgentUI: (agent: unknown, options: unknown) => Promise<unknown>;
+      startAgentUI: (
+        agent: unknown,
+        options: unknown
+      ) => Promise<{ close?: () => Promise<void> } | null>;
     };
     rt.webuiHandle = await uiServer.startAgentUI(rt.wired.agent, { port });
     return `Web UI on :${port}`;

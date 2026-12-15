@@ -1,14 +1,16 @@
 /** Raw-token access for CLI commands — the single argv-shape toolkit. */
 
 import { parseEnvValue } from '@senars/config';
-import { type Flags, jsonMode, parseFlags } from '@senars/util/cli';
+import { type Flags, jsonMode as jsonModeOf, parseFlags } from '@senars/util/cli';
 import { getNested } from '@senars/util/object';
 import { splitWords } from '@senars/util/text';
 
-export { jsonMode };
-
 /** Split a command tail into positional tokens; an empty tail yields no tokens. */
 export const tokenize = (args = ''): string[] => splitWords(args);
+
+/** JSON mode for a command tail (raw string) or a pre-tokenized argv; absent tail reads process argv. */
+export const jsonMode = (args?: readonly string[] | string): boolean =>
+  jsonModeOf(typeof args === 'string' ? tokenize(args) : args);
 
 /**
  * Flag-aware view of a command tail. Positional tokens exclude both the flag

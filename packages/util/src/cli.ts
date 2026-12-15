@@ -12,7 +12,7 @@ export interface Flags {
   positional: string[];
   has: (...flags: string[]) => boolean;
   bool: (flag: string) => boolean;
-  str: (flag: string, fallback: string) => string;
+  str: ((flag: string) => string | undefined) & ((flag: string, fallback: string) => string);
   num: (flag: string, fallback: number) => number;
   list: (flag: string, fallback: string[]) => string[];
 }
@@ -51,7 +51,7 @@ export function parseFlags(argv: readonly string[] = process.argv.slice(2)): Fla
     positional,
     has: (...names) => names.some((name) => flags.has(name)),
     bool: (flag) => flags.has(flag),
-    str: (flag, fallback) => get(flag) ?? fallback,
+    str: ((flag: string, fallback?: string) => get(flag) ?? fallback) as Flags['str'],
     num: (flag, fallback) => finiteOr(get(flag), fallback),
     list: (flag, fallback) => (get(flag) ?? fallback.join(',')).split(',').filter(Boolean),
   };

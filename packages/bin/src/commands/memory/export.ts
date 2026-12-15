@@ -39,7 +39,7 @@ export const sections = createCommandModule(
         const format = flagHelpers.str(rawFlags, '--format', 'json');
         const since = flagHelpers.str(rawFlags, '--since', '');
 
-        const { nar, agent } = await createAgentFromEnv();
+        const { nar, episodicMemory } = await createAgentFromEnv();
 
         try {
           const data: Record<string, unknown> = {};
@@ -70,7 +70,7 @@ export const sections = createCommandModule(
           }
 
           if (type === 'all' || type === 'episodes') {
-            const episodes = (await nar.getEpisodes?.({ limit: 100000 })) ?? [];
+            const episodes = await episodicMemory.getEpisodes({ limit: 100000 });
             data.episodes = since
               ? episodes.filter(
                   (e: { timestamp?: number }) =>
@@ -83,19 +83,19 @@ export const sections = createCommandModule(
             const lines: Array<Record<string, unknown>> = [];
             if (data.concepts)
               lines.push(
-                ...(data.concepts as Array<unknown>).map(
+                ...(data.concepts as Array<Record<string, unknown>>).map(
                   (c) => ({ type: 'concept', ...c }) as Record<string, unknown>
                 )
               );
             if (data.beliefs)
               lines.push(
-                ...(data.beliefs as Array<unknown>).map(
+                ...(data.beliefs as Array<Record<string, unknown>>).map(
                   (b) => ({ type: 'belief', ...b }) as Record<string, unknown>
                 )
               );
             if (data.episodes)
               lines.push(
-                ...(data.episodes as Array<unknown>).map(
+                ...(data.episodes as Array<Record<string, unknown>>).map(
                   (e) => ({ type: 'episode', ...e }) as Record<string, unknown>
                 )
               );

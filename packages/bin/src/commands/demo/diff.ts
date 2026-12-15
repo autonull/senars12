@@ -7,9 +7,9 @@ import { join } from 'node:path';
 import { parseFlags } from '@senars/util/cli';
 import type { CommandModule } from '../../lib/cli';
 import { type HelpSection, runCommandModule, standardSections } from '../../lib/cli-utils';
-import { loadManifest, type Manifest } from './lib/manifest';
+import { loadManifest } from './lib/manifest';
 import { getDemoBaselinesDir, getDemoRoot, getDemoRunsDir } from './lib/paths';
-import type { DiffReport } from './lib/types';
+import type { DiffReport, Manifest } from './lib/types';
 
 const ROOT = getDemoRoot(import.meta.url);
 

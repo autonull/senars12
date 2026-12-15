@@ -6,7 +6,8 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { entryKey, keyedBy } from '@senars/util/collections';
 import { type ZodTypeAny, z } from 'zod';
-import type { NAR, Tool, ToolResult, ToolSchema, ToolSchemaProperty } from '@senars/agent/index';
+import type { NAR, Tool } from '@senars/agent/index';
+import type { ToolResult, ToolSchema, ToolSchemaProperty } from '@senars/types/index';
 
 /* ============================================================================
  * Response Helpers (from mcp-response.ts)
@@ -108,6 +109,13 @@ export const ANNOTATIONS = {
   },
   /** Non-idempotent side effect (consumes budget, runs inference). */
   run: { readOnlyHint: false, idempotentHint: false, openWorldHint: false },
+  /** File-writing mutation (promote writes regression fixtures); not replay-safe as a hint. */
+  write: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: false,
+  },
   /** Talks to the open world (LLM, network) and is not idempotent. */
   open: { readOnlyHint: false, idempotentHint: false, openWorldHint: true },
 } as const;

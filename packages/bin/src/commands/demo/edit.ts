@@ -28,8 +28,11 @@ export function computeTrimBounds(manifest: Manifest): TrimBounds | null {
   );
   if (marks.length < 2) return null;
 
-  const startSec = Math.max(0, marks[0].videoT - LEAD_IN_SEC);
-  const endSec = marks[marks.length - 1].videoT + TAIL_OUT_SEC;
+  const first = marks[0];
+  const last = marks.at(-1);
+  if (!first || !last) return null;
+  const startSec = Math.max(0, first.videoT - LEAD_IN_SEC);
+  const endSec = last.videoT + TAIL_OUT_SEC;
   return endSec > startSec ? { startSec, endSec } : null;
 }
 

@@ -72,6 +72,7 @@ function listTours(): void {
 
   for (const tourId of getAllTourIds()) {
     const tour = TOUR_REGISTRY[tourId];
+    if (!tour) continue;
     console.log(`  ${tour.id}`);
     console.log(`    Name: ${tour.name}`);
     console.log(`    Description: ${tour.description}`);

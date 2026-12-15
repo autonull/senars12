@@ -33,7 +33,7 @@ export async function createDiagnosticNAR(
     withLM?: boolean;
     maxConcepts?: number;
   } = {}
-): Promise<{ nar: Awaited<ReturnType<typeof createBotNAR>>['nar']; dispose: () => Promise<void> }> {
+): Promise<{ nar: Awaited<ReturnType<typeof createBotNAR>>; dispose: () => Promise<void> }> {
   const { systemOne, withLM = false, maxConcepts = 100 } = options;
 
   if (withLM) {
@@ -55,7 +55,7 @@ export async function createDiagnosticNAR(
     return { nar, dispose: () => nar.dispose() };
   }
 
-  const nar = createBotNAR({ systemOne, maxConcepts });
+  const nar = createBotNAR({ maxConcepts });
   return { nar, dispose: () => nar.dispose() };
 }
 
@@ -64,7 +64,7 @@ export async function createDiagnosticNAR(
  */
 export async function loadDiagnosticConfig(): Promise<{
   config: Awaited<ReturnType<typeof loadConfig>>;
-  systemOneConfig: Parameters<typeof NARBuilder.prototype.withNarConfig>[0]['systemOne'];
+  systemOneConfig: NonNullable<Parameters<typeof NARBuilder.prototype.withNarConfig>[0]['systemOne']>;
   provenance: 'config-file' | 'default';
   statePath: string;
 }> {
@@ -98,7 +98,7 @@ export function readPersistedState(
  */
 export async function probeLMProvider(): Promise<boolean> {
   const settings = resolveLMSettings();
-  if (settings.provider === 'transformers' || settings.provider === 'mock') return true;
+  if (settings.provider === 'transformers') return true;
   if (settings.provider !== 'openai-compatible') return Boolean(cloudApiKey(settings.apiKeyEnv));
   return probeModelsEndpoint(
     settings.baseUrl ?? 'http://localhost:11434/v1',
@@ -154,7 +154,7 @@ export async function probeLMAvailability(settings: LMSettings): Promise<boolean
  */
 export async function runDeepHealthChecks(options: {
   createNAR: () => Promise<{
-    nar: Awaited<ReturnType<typeof createBotNAR>>['nar'];
+    nar: Awaited<ReturnType<typeof createBotNAR>>;
     dispose: () => Promise<void>;
   }>;
 }): Promise<{

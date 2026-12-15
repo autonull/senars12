@@ -33,6 +33,7 @@ import {
   readPersistedState,
   runDerivationBenchmarks,
 } from './diagnostics';
+import { runHealthChecks } from './health';
 
 const logger = createLogger({ scope: 'doctor' });
 
@@ -70,7 +71,7 @@ interface DoctorOutput {
   circuitBreakers: Record<
     string,
     {
-      config: { failureThreshold: number; resetTimeoutMs: number; successThreshold: number };
+      config: unknown;
       state: string;
       failures: number;
     }
@@ -182,7 +183,7 @@ const main = async (): Promise<void> => {
 
   // Routing log status
   if (showRoutingLog) {
-    output.routingLog = getRoutingLogStatus();
+    output.routingLog = await getRoutingLogStatus();
   }
 
   // Deep health checks

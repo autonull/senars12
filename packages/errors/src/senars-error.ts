@@ -35,6 +35,7 @@ export type ErrorCode =
   | 'FULL'
   | 'UNAVAILABLE'
   | 'INVALID_EVENT'
+  | 'NOT_FOUND'
   | 'SERIALIZATION_FAILED';
 
 export class SenarsError extends Error {

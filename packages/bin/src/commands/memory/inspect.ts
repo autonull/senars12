@@ -31,33 +31,24 @@ export const sections: HelpSection[] = [
 
 export async function main(flags: CommonFlags): Promise<void> {
   const argv = parseFlags();
-  const jsonOutput = jsonMode(argv);
+  const jsonOutput = jsonMode(argv.argv);
   const type = argv.str('--type', 'all');
   const limit = parseInt(argv.str('--limit', '50'), 10);
   const search = argv.str('--search');
 
-  const { nar, agent } = await createAgentFromEnv();
+  const { nar, episodicMemory } = await createAgentFromEnv();
 
   try {
     const output: Record<string, unknown> = {};
 
     if (type === 'all' || type === 'concepts') {
       const concepts = nar.listConcepts?.() ?? [];
-      output.concepts = concepts
-        .slice(0, limit)
-        .map(
-          (c: {
-            term: unknown;
-            truth: { f: number; c: number };
-            priority: number;
-            usage: number;
-          }) => ({
-            term: c.term.toString(),
-            truth: c.truth,
-            priority: c.priority,
-            usage: c.usage,
-          })
-        );
+      output.concepts = concepts.slice(0, limit).map((c) => ({
+        term: c.term.toString(),
+        priority: c.priority,
+        beliefs: c.getBeliefs().length,
+        goals: c.getGoals().length,
+      }));
       if (search) {
         output.concepts = (output.concepts as Array<{ term: string }>).filter((c) =>
           c.term.toLowerCase().includes(search.toLowerCase())
@@ -69,12 +60,13 @@ export async function main(flags: CommonFlags): Promise<void> {
       // Beliefs are derived from concepts with truth values
       const concepts = nar.listConcepts?.() ?? [];
       const beliefs = concepts
-        .filter((c: { truth: { f: number; c: number } }) => c.truth.f > 0 || c.truth.c > 0)
+        .flatMap((c) => c.getBeliefs())
+        .filter((b) => b.truth && (b.truth.f > 0 || b.truth.c > 0))
         .slice(0, limit)
-        .map((c: { term: unknown; truth: { f: number; c: number } }) => ({
-          term: c.term.toString(),
-          frequency: c.truth.f,
-          confidence: c.truth.c,
+        .map((b) => ({
+          term: b.term.toString(),
+          frequency: b.truth!.f,
+          confidence: b.truth!.c,
         }));
       output.beliefs = search
         ? beliefs.filter((b: { term: string }) =>
@@ -84,7 +76,7 @@ export async function main(flags: CommonFlags): Promise<void> {
     }
 
     if (type === 'all' || type === 'episodes') {
-      const episodes = (await nar.getEpisodes?.({ limit })) ?? [];
+      const episodes = await episodicMemory.getEpisodes({ limit });
       output.episodes = search
         ? episodes.filter((e: { content?: string }) =>
             e.content?.toLowerCase().includes(search.toLowerCase())
@@ -100,11 +92,12 @@ export async function main(flags: CommonFlags): Promise<void> {
         console.log(`--- Concepts (${(output.concepts as Array<unknown>).length}) ---`);
         for (const c of output.concepts as Array<{
           term: string;
-          truth: { f: number; c: number };
           priority: number;
+          beliefs: number;
+          goals: number;
         }>) {
           console.log(
-            `  ${c.term}  f=${c.truth.f.toFixed(2)} c=${c.truth.c.toFixed(2)} p=${c.priority.toFixed(2)}`
+            `  ${c.term}  p=${c.priority.toFixed(2)} beliefs=${c.beliefs} goals=${c.goals}`
           );
         }
       }

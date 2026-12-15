@@ -13,9 +13,17 @@ import {
   convertToMp4,
   copyTraceIfExists,
   hashFile,
-  type Manifest,
   normalizeVideoName,
 } from './lib/manifest';
+import type {
+  Manifest,
+  TourDefinition,
+  TourExecutionResult,
+  TourId,
+  VideoMode,
+  VideoOnFailure,
+  VideoStatus,
+} from './lib/types';
 import {
   getBaselineIndexPath,
   getBaselineMetaPath,
@@ -28,14 +36,8 @@ import {
   getTourRunDir,
   getTracePath,
 } from './lib/paths';
-import type { TourControllerOptions as TourControllerOptionsType } from './tour-controller';
-import {
-  runTour,
-  type TourExecutionResult,
-  type VideoMode,
-  type VideoOnFailure,
-} from './tour-controller';
-import { getAllTourIds, getTour, TOUR_REGISTRY, type TourDefinition, type TourId } from './tours';
+import { type BrowserControllerOptions as TourControllerOptionsType, runTour } from './tour-controller';
+import { getAllTourIds, getTour, TOUR_REGISTRY } from './tours';
 
 const ROOT = getDemoRoot(import.meta.url);
 
@@ -196,6 +198,7 @@ function buildManifest(
 }
 
 async function finalizeManifest(
+  tour: TourDefinition,
   manifest: Manifest,
   cliCastPath: string,
   uiResult: TourExecutionResult | null,
@@ -253,9 +256,9 @@ async function collectMetrics(
   const metrics: Record<string, number> = {};
 
   // Duration metrics
-  if (uiResult?.marks.length) {
-    const startMark = uiResult.marks[0];
-    const endMark = uiResult.marks[uiResult.marks.length - 1];
+  const startMark = uiResult?.marks[0];
+  const endMark = uiResult?.marks.at(-1);
+  if (startMark && endMark) {
     metrics.duration_ms = endMark.timestamp - startMark.timestamp;
     metrics.duration_sec = metrics.duration_ms / 1000;
   }
@@ -269,8 +272,8 @@ async function collectMetrics(
         { encoding: 'utf-8' }
       ).trim();
       const [duration, bitrate] = probe.split(',');
-      metrics.video_duration_sec = parseFloat(duration) || 0;
-      metrics.video_bitrate_kbps = parseInt(bitrate, 10) / 1000 || 0;
+      metrics.video_duration_sec = parseFloat(duration ?? '') || 0;
+      metrics.video_bitrate_kbps = parseInt(bitrate ?? '', 10) / 1000 || 0;
     } catch {
       // ffprobe not available
     }
@@ -295,7 +298,8 @@ async function collectMetrics(
     const filterKeys = filter.split(',').map((k) => k.trim());
     const filtered: Record<string, number> = {};
     for (const key of filterKeys) {
-      if (key in metrics) filtered[key] = metrics[key];
+      const value = metrics[key];
+      if (value !== undefined) filtered[key] = value;
     }
     return filtered;
   }
@@ -338,6 +342,7 @@ async function recordSingleTour(tourId: TourId, options: RecordOptions): Promise
     resolution
   );
   const finalManifest = await finalizeManifest(
+    tour,
     manifest,
     cliCastPath,
     uiResult,

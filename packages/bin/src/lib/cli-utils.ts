@@ -37,6 +37,12 @@ export interface CommonFlags {
   webUIPort?: number;
   verbose: boolean;
   quiet: boolean;
+  /** `senars run` autonomy switches (`--auto`, `--safe-mode`, `--auto-mode`, `--auto-hz`, `--auto-max-cycles`). */
+  auto?: boolean;
+  safeMode?: boolean;
+  autoMode?: string;
+  autoHz?: number;
+  autoMaxCycles?: number;
 }
 
 /** Parse common flags used by multiple entry points. */
@@ -50,6 +56,11 @@ export function parseCommonFlags(flags: Flags): CommonFlags {
     webUIPort: flags.num('--port', flags.num('-P', 0)) || undefined,
     verbose: flags.has('--verbose'),
     quiet: flags.has('--quiet'),
+    auto: flags.has('--auto'),
+    safeMode: flags.has('--safe-mode'),
+    autoMode: flags.str('--auto-mode') || undefined,
+    autoHz: flags.num('--auto-hz', 0) || undefined,
+    autoMaxCycles: flags.num('--auto-max-cycles', 0) || undefined,
   };
 }
 
@@ -160,10 +171,11 @@ export function profileHelpSection(
 }
 
 /** Memoized genome registry accessor to avoid repeated instantiation. */
-let _genomeRegistry: ReturnType<typeof import('@senars/surface/genome/index').createGenomeRegistry> | null =
-  null;
+let _genomeRegistry: ReturnType<typeof getGenomeRegistry> | null = null;
 
-export function getGenomeRegistry() {
+export function getGenomeRegistry(): Promise<
+  Awaited<ReturnType<typeof import('@senars/surface/genome/index').createGenomeRegistry>>
+> {
   if (!_genomeRegistry) {
     _genomeRegistry = import('@senars/surface/genome/index').then((m) => m.createGenomeRegistry());
   }
