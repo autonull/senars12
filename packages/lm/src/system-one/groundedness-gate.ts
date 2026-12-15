@@ -29,7 +29,7 @@ const GROUNDEDNESS_QUERY: JudgmentQuery = {
  */
 export function createGroundednessGate(
   options: GroundednessGateOptions
-): (narration: string, correlationId: string) => Promise<EgressVerdict> {
+): (narration: string, correlationId: string, support?: string) => Promise<EgressVerdict> {
   const { manifold, embeddingCache, threshold = 0.7, getContrastive } = options;
 
   return async (

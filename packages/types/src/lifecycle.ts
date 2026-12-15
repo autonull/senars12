@@ -41,7 +41,7 @@ export interface LogEntry {
   timestamp: number;
   scope: string;
   context?: Record<string, unknown>;
-  error?: Error;
+  error?: unknown;
   /** Injected by the registered log enricher (see registerLogEnricher). */
   traceId?: string;
   spanId?: string;
@@ -66,7 +66,7 @@ export interface ScopedLogger {
 
   warn(message: string, context?: Record<string, unknown>): void;
 
-  error(message: string, error?: Error, context?: Record<string, unknown>): void;
+  error(message: string, error?: unknown, context?: Record<string, unknown>): void;
 
   child(scope: string): ScopedLogger;
 }

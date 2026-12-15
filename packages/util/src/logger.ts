@@ -72,7 +72,7 @@ export class Logger {
     this.log('warn', message, context);
   }
 
-  error(message: string, error?: Error, context?: Record<string, unknown>): void {
+  error(message: string, error?: unknown, context?: Record<string, unknown>): void {
     this.log('error', message, context, error);
   }
 
@@ -121,7 +121,7 @@ export class Logger {
     level: LogLevel,
     message: string,
     context?: Record<string, unknown>,
-    error?: Error
+    error?: unknown
   ): void {
     if (LOG_LEVELS.indexOf(level) < LOG_LEVELS.indexOf(this.config.level)) return;
     // `>= 1` never samples, and testing it first keeps the default path from
@@ -149,7 +149,7 @@ const serializeEntry = (entry: LogEntry): Record<string, unknown> => ({
 const formatText = (entry: LogEntry): string => {
   const level = entry.level.toUpperCase().padEnd(5);
   const context = entry.context ? ` ${JSON.stringify(entry.context)}` : '';
-  const stack = entry.error ? `\n${entry.error.stack}` : '';
+  const stack = entry.error instanceof Error ? `\n${entry.error.stack}` : entry.error ? `\n${String(entry.error)}` : '';
   return `${new Date(entry.timestamp).toISOString()} ${level} [${entry.scope}] ${entry.message}${context}${stack}`;
 };
 

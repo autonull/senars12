@@ -7,7 +7,15 @@
     "typeRoots": ["./types", "./node_modules/@types", "./node_modules"],
     "rootDir": "."
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "scripts/**/*.ts"],
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "scripts/**/*.ts",
+    "packages/*/src/**/*.ts",
+    "packages/*/base.ts",
+    "observe/src/**/*.ts",
+    "ui-contract/src/**/*.ts"
+  ],
   "exclude": [
     "node_modules",
     "dist",
@@ -17,7 +25,6 @@
     "src/log/EventLogAdapter.ts",
     "src/log/StatePersister.ts",
     "ui",
-    "ui-contract",
     "ui-backend-2d",
     "ui-backend-fractal",
     "ui-shell",
@@ -27,6 +34,10 @@
     "scripts/config-generate.ts",
     "scripts/control-budgets.ts",
     "scripts/fix-util-imports.ts",
-    "scripts/fuzz-narsese.ts"
+    "scripts/fuzz-narsese.ts",
+    "**/*.test.ts",
+    "**/*.spec.ts",
+    "packages/bin",
+    "packages/ui-components"
   ]
 }

@@ -12,14 +12,21 @@ import { DEFAULT_MACRO_PIPELINE } from '@senars/agent/phases';
 import type { MacroPhase } from '@senars/agent/pipeline';
 import type { AttachedGame } from '@senars/cli/conversation-game';
 import { ConversationGame, type EgressSignal } from '@senars/game/impls/ConversationGame';
+import type { EpisodicMemory } from '@senars/memory';
 import { createLogger } from '@senars/util/logger';
 
 const logger = createLogger({ scope: 'conversation-tick' });
 
+interface ConversationNar {
+  isSystemOneEnabled?: () => boolean;
+  attachConversationGame: (opts: { id: string; lmReflex: boolean }) => AttachedGame | null;
+  refreshSystemOneContrastive?: (episodicMemory?: EpisodicMemory) => Promise<void>;
+}
+
 /** Attach ConversationGameFocus for System One reflexes. */
 export async function attachConversationGame(
-  nar: unknown,
-  episodicMemory: unknown
+  nar: ConversationNar,
+  episodicMemory: EpisodicMemory
 ): Promise<AttachedGame | null> {
   if (!nar.isSystemOneEnabled?.()) return null;
 

@@ -140,7 +140,7 @@ export class MCPRegistry {
   /** Mount all registered tools and resources to an MCP server. */
   mount(server: McpServer): void {
     for (const [name, { spec, zodSchema }] of this.tools) {
-      server.tool(name, spec.description, zodSchema.shape, async (input: any, extra: any) => {
+      server.tool(name, spec.description, (zodSchema as z.ZodObject<any>).shape, async (input: any, extra: any) => {
         const context: ToolContext = {
           sessionId: extra.sessionId ?? 'unknown',
           metadata: extra.metadata ?? {},
