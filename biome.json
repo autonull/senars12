@@ -56,7 +56,6 @@
       "!ui/bundle-report.html",
       "!.publish-stage",
       "!.reports",
-      "!.reports",
       "!**/.shadow"
     ]
   },

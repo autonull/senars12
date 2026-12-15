@@ -807,6 +807,52 @@ export function scanRefs(root: string): RefsScanResult {
     violations.push('ui/vite.config unreadable (heavyDeps census skipped)');
   }
 
+  // Biome includes census: every `includes` list in biome.json (files +
+  // overrides) must be duplicate-free, every positive pattern must match
+  // ≥1 file, and every exact (non-glob) negation must resolve on disk or
+  // be a gitignored generated-output path — duplicate and stale entries
+  // rot silently beside the surviving pattern (TODO22 Batch 43). Scope:
+  // positives + exact negations; `!**/…` glob negations name generated
+  // segment trees (node_modules/dist/…) whose liveness rule differs.
+  try {
+    const biome = JSON.parse(readFileSync(join(root, 'biome.json'), 'utf8')) as {
+      files?: { includes?: string[] };
+      overrides?: { includes?: string[] }[];
+    };
+    const gitignoreText = readFileSync(join(root, '.gitignore'), 'utf8');
+    const includeLists = [
+      biome.files?.includes,
+      ...(biome.overrides ?? []).map((o) => o.includes),
+    ].filter((l): l is string[] => Array.isArray(l));
+    for (const list of includeLists) {
+      const seen = new Set<string>();
+      for (const entry of list) {
+        if (seen.has(entry)) {
+          violations.push(`biome includes duplicate entry: ${entry}`);
+          continue;
+        }
+        seen.add(entry);
+        const negated = entry.startsWith('!');
+        const pattern = negated ? entry.slice(1) : entry;
+        if (!negated) {
+          const live =
+            pattern === '**' || allRelFiles.some((f) => globToRegExp(pattern).test(f));
+          if (!live) {
+            violations.push(`biome includes pattern matches no file: ${entry}`);
+          }
+        } else if (!/[*?[{]/.test(pattern)) {
+          if (!existsSync(join(root, pattern)) && !gitignoreText.includes(pattern)) {
+            violations.push(
+              `biome includes negation target missing on disk and not gitignored: ${entry}`
+            );
+          }
+        }
+      }
+    }
+  } catch {
+    violations.push('biome.json unreadable (biome includes census skipped)');
+  }
+
   // Flake registry: every named test still exists with its name present.
   for (const entry of FLAKE_REGISTRY) {
     const abs = join(root, entry.file);
