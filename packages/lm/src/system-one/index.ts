@@ -53,6 +53,7 @@ export * from './resource-gate';
 export * from './rule-adapter';
 export * from './seed';
 export * from './trace-grader';
+export * from './training-seam';
 export { TrainedLinearHead } from './trained-head';
 export * from './types';
 export * from './verify';

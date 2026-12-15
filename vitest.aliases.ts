@@ -1396,6 +1396,8 @@ export const aliases = [
 { find: '@senars/lm/system-one/label-sources.js', replacement: path.resolve(import.meta.dirname, './packages/lm/src/system-one/label-sources.ts') },
 { find: '@senars/lm/system-one/resource-gate', replacement: path.resolve(import.meta.dirname, './packages/lm/src/system-one/resource-gate.ts') },
 { find: '@senars/lm/system-one/resource-gate.js', replacement: path.resolve(import.meta.dirname, './packages/lm/src/system-one/resource-gate.ts') },
+{ find: '@senars/lm/system-one/training-seam', replacement: path.resolve(import.meta.dirname, './packages/lm/src/system-one/training-seam.ts') },
+{ find: '@senars/lm/system-one/training-seam.js', replacement: path.resolve(import.meta.dirname, './packages/lm/src/system-one/training-seam.ts') },
 { find: '@senars/logics/nal/rules/core-rules', replacement: path.resolve(import.meta.dirname, './packages/logics/src/nal/rules/core-rules.ts') },
 { find: '@senars/logics/nal/rules/core-rules.js', replacement: path.resolve(import.meta.dirname, './packages/logics/src/nal/rules/core-rules.ts') },
 { find: '@senars/logics/nal/rules/meta-rules', replacement: path.resolve(import.meta.dirname, './packages/logics/src/nal/rules/meta-rules.ts') },

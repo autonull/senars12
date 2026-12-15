@@ -1402,6 +1402,8 @@ export const resolveAliases = [
 { find: '@senars/lm/system-one/label-sources.js', replacement: resolve(root, '../packages/lm/src/system-one/label-sources.ts') },
 { find: '@senars/lm/system-one/resource-gate', replacement: resolve(root, '../packages/lm/src/system-one/resource-gate.ts') },
 { find: '@senars/lm/system-one/resource-gate.js', replacement: resolve(root, '../packages/lm/src/system-one/resource-gate.ts') },
+{ find: '@senars/lm/system-one/training-seam', replacement: resolve(root, '../packages/lm/src/system-one/training-seam.ts') },
+{ find: '@senars/lm/system-one/training-seam.js', replacement: resolve(root, '../packages/lm/src/system-one/training-seam.ts') },
 { find: '@senars/logics/nal/rules/core-rules', replacement: resolve(root, '../packages/logics/src/nal/rules/core-rules.ts') },
 { find: '@senars/logics/nal/rules/core-rules.js', replacement: resolve(root, '../packages/logics/src/nal/rules/core-rules.ts') },
 { find: '@senars/logics/nal/rules/meta-rules', replacement: resolve(root, '../packages/logics/src/nal/rules/meta-rules.ts') },
