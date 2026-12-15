@@ -615,6 +615,60 @@ export function scanRefs(root: string): RefsScanResult {
     violations.push('pnpm-workspace.yaml unreadable (catalog census skipped)');
   }
 
+  // Pnpm-workspace ↔ lockfile census: `onlyBuiltDependencies` and
+  // `minimumReleaseAgeExclude` names in pnpm-workspace.yaml must exist in
+  // the lockfile's resolved packages — entries for absent packages rot
+  // silently (name-level only; version-level exclusions for in-tree names
+  // are deliberate pre-positioning for the age policy) (TODO22 Batch 38).
+  try {
+    const wsText = readFileSync(join(root, 'pnpm-workspace.yaml'), 'utf8');
+    const lockText = readFileSync(join(root, 'pnpm-lock.yaml'), 'utf8');
+    const pkgNameOf = (raw: string): string => {
+      const bare = raw.trim().replace(/^[']|[']$/g, '').replace(/^\//, '');
+      const m = /^(@[^/]+\/[^@]+|[^@]+)@/.exec(bare);
+      return m ? m[1]! : bare;
+    };
+    const lockNames = new Set<string>();
+    let inPackages = false;
+    for (const line of lockText.split('\n')) {
+      const top = /^(\S[^:]*):/.exec(line);
+      if (top && !line.startsWith(' ') && !line.startsWith('\t')) {
+        inPackages = top[1] === 'packages';
+        continue;
+      }
+      if (!inPackages || !/^ {2}\S/.test(line) || !line.trimEnd().endsWith(':')) continue;
+      lockNames.add(pkgNameOf(line.trim().replace(/:$/, '')));
+    }
+    const wsSectionItems = (sectionName: string): string[] => {
+      const out: string[] = [];
+      let on = false;
+      for (const line of wsText.split('\n')) {
+        const top = /^(\S[^:]*):/.exec(line);
+        if (top && !line.startsWith(' ') && !line.startsWith('\t')) {
+          on = top[1] === sectionName;
+          continue;
+        }
+        if (!on) continue;
+        const item = /^\s+-\s+"?([^"\s]+)"?/.exec(line);
+        if (item) out.push(item[1]!);
+      }
+      return out;
+    };
+    for (const item of wsSectionItems('onlyBuiltDependencies')) {
+      if (!lockNames.has(item)) {
+        violations.push(`onlyBuiltDependencies entry absent from lockfile packages: ${item}`);
+      }
+    }
+    for (const item of wsSectionItems('minimumReleaseAgeExclude')) {
+      const name = pkgNameOf(item);
+      if (!lockNames.has(name)) {
+        violations.push(`minimumReleaseAgeExclude entry absent from lockfile packages: ${name}`);
+      }
+    }
+  } catch {
+    violations.push('pnpm-workspace.yaml/pnpm-lock.yaml unreadable (lockfile census skipped)');
+  }
+
   // Flake registry: every named test still exists with its name present.
   for (const entry of FLAKE_REGISTRY) {
     const abs = join(root, entry.file);
