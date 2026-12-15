@@ -142,11 +142,11 @@ describe('Bench 99 — complexity budget gate', () => {
     expect(rowOf(result, 'Circular chains').status).toBe('FAIL');
   });
 
-  it('holds typecheck:bin at baseline — the bin/CLI surface typechecks clean', () => {
+  it('holds root typecheck at baseline — the full root program typechecks clean', () => {
     // The rule is `mustNotIncrease` with baseline 0. The real invariant is that the
     // current value equals the baseline (no new errors introduced).
     const result = runGate(() => {});
-    expect(rowOf(result, 'typecheck:bin errors')).toMatchObject({ status: 'PASS', current: 0 });
+    expect(rowOf(result, 'root typecheck errors')).toMatchObject({ status: 'PASS', current: 0 });
   });
 
   it('fails when workspace count changes', () => {

@@ -8,9 +8,6 @@
     ".": "./src/index.ts",
     "./*": "./src/*.ts"
   },
-  "scripts": {
-    "check": "tsc --noEmit"
-  },
   "dependencies": {
     "@prometheus-io/client": "0.16.1",
     "@senars/config": "workspace:*",

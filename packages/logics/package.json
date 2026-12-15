@@ -5,9 +5,6 @@
   "exports": {
     "./*": "./src/*.ts"
   },
-  "scripts": {
-    "check": "tsc --noEmit"
-  },
   "dependencies": {
     "@senars/errors": "workspace:*",
     "@senars/kernel": "workspace:*",

@@ -18,8 +18,7 @@
     }
   },
   "scripts": {
-    "build": "tsdown",
-    "check": "tsc --noEmit"
+    "build": "tsdown"
   },
   "dependencies": {
     "@senars/budget": "workspace:*",

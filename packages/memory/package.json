@@ -8,9 +8,6 @@
     ".": "./src/index.ts",
     "./*": "./src/*.ts"
   },
-  "scripts": {
-    "check": "tsc --noEmit"
-  },
   "dependencies": {
     "@browser-ai/transformers-js": "3.0.5",
     "@senars/bag": "workspace:*",

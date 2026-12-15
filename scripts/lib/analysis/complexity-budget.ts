@@ -1,7 +1,7 @@
 /**
  * Complexity Budget Gate (REFACTOR.todo4 Phase E).
  *
- * Reads existing metrics (exports-audit, deps-gate, cloc, typecheck:bin, AIKR coverage)
+ * Reads existing metrics (exports-audit, deps-gate, cloc, root typecheck, AIKR coverage)
  * and compares against checked-in baseline. Fails on regression.
  *
  * The baselines are ceilings, and a ceiling that is never lowered is not a
@@ -49,7 +49,7 @@ export interface Baseline {
   unboundedAccumulatorSites: number;
   accumulatorsAudited: number;
   circularChains: number;
-  typecheckBinErrors: number;
+  rootTypecheckErrors: number;
   workspaceCount: number;
 }
 
@@ -153,7 +153,7 @@ const countUnboundedAccumulatorSites = (): number =>
  * This still counts `error TS` lines, now over the root config, so the metric keeps
  * failing when that gate would — the two are the same gate.
  */
-const countTypecheckBinErrors = async (): Promise<number> => {
+const countRootTypecheckErrors = async (): Promise<number> => {
   try {
     await execFileAsync('npx', ['tsc', '--noEmit', '-p', 'tsconfig.root.json'], { cwd: ROOT });
     return 0;
@@ -203,10 +203,10 @@ const countWorkspaces = (): number => {
  * of the three instead of the largest.
  */
 export const measureCurrent = async (): Promise<CurrentMetrics> => {
-  const [productionLOC, circularChains, typecheckBinErrors] = await Promise.all([
+  const [productionLOC, circularChains, rootTypecheckErrors] = await Promise.all([
     countProductionLOC(),
     countCircularChains(),
-    countTypecheckBinErrors(),
+    countRootTypecheckErrors(),
   ]);
 
   return {
@@ -217,7 +217,7 @@ export const measureCurrent = async (): Promise<CurrentMetrics> => {
     unboundedAccumulatorSites: countUnboundedAccumulatorSites(),
     accumulatorsAudited: ACCUMULATOR_LEDGER.length,
     circularChains,
-    typecheckBinErrors,
+    rootTypecheckErrors,
     workspaceCount: countWorkspaces(),
   };
 };
@@ -238,7 +238,7 @@ const RULES: readonly Rule[] = [
   { metric: 'Unbounded accumulator sites', name: 'unboundedAccumulatorSites' },
   { metric: 'Accumulators audited', name: 'accumulatorsAudited' },
   { metric: 'Circular chains', name: 'circularChains' },
-  { metric: 'typecheck:bin errors', name: 'typecheckBinErrors' },
+  { metric: 'root typecheck errors', name: 'rootTypecheckErrors' },
   { metric: 'Workspace count', name: 'workspaceCount' },
 ];
 
@@ -257,7 +257,7 @@ const makePasses = (
   accumulatorsAudited: (b, c) =>
     rules.accumulatorsAudited === 'mustNotDecrease' ? c >= b : c <= b,
   circularChains: (b, c) => (rules.circularChains === 'mustNotIncrease' ? c <= b : c >= b),
-  typecheckBinErrors: (b, c) => (rules.typecheckBinErrors === 'mustNotIncrease' ? c <= b : c === 0),
+  rootTypecheckErrors: (b, c) => (rules.rootTypecheckErrors === 'mustNotIncrease' ? c <= b : c === 0),
   workspaceCount: (b, c) => (rules.workspaceCount === 'fixed' ? c === b : c <= b),
 });
 

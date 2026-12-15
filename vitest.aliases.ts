@@ -1606,8 +1606,6 @@ export const aliases = [
 { find: '@senars/scripts/standard-benchmark.js', replacement: path.resolve(import.meta.dirname, './scripts/standard-benchmark.ts') },
 { find: '@senars/scripts/terms-no-bool-task', replacement: path.resolve(import.meta.dirname, './scripts/terms-no-bool-task.ts') },
 { find: '@senars/scripts/terms-no-bool-task.js', replacement: path.resolve(import.meta.dirname, './scripts/terms-no-bool-task.ts') },
-{ find: '@senars/scripts/typecheck-packages', replacement: path.resolve(import.meta.dirname, './scripts/typecheck-packages.ts') },
-{ find: '@senars/scripts/typecheck-packages.js', replacement: path.resolve(import.meta.dirname, './scripts/typecheck-packages.ts') },
 { find: '@senars/strategies/attention/index', replacement: path.resolve(import.meta.dirname, './packages/strategies/src/attention/index.ts') },
 { find: '@senars/strategies/attention/index.js', replacement: path.resolve(import.meta.dirname, './packages/strategies/src/attention/index.ts') },
 { find: '@senars/strategies/sampling/scored', replacement: path.resolve(import.meta.dirname, './packages/strategies/src/sampling/scored.ts') },

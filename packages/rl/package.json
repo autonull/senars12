@@ -8,9 +8,6 @@
     ".": "./src/index.ts",
     "./*": "./src/*.ts"
   },
-  "scripts": {
-    "check": "tsc --noEmit"
-  },
   "dependencies": {
     "@senars/codec": "workspace:*",
     "@senars/drives": "workspace:*",

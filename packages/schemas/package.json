@@ -15,7 +15,6 @@
     }
   },
   "scripts": {
-    "check": "tsc --noEmit",
     "build": "tsdown"
   },
   "dependencies": {

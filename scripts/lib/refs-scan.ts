@@ -76,12 +76,22 @@ export function scanRefs(root: string): RefsScanResult {
   const targetSet = new Set(targets);
 
   const pkgOf = new Map<string, string>();
+  const bareCheckScripts: string[] = [];
   for (const e of readdirSync(packagesDir, { withFileTypes: true })) {
     if (!e.isDirectory()) continue;
     const pj = join(packagesDir, e.name, 'package.json');
     if (existsSync(pj)) {
       try {
-        pkgOf.set((JSON.parse(readFileSync(pj, 'utf8')) as { name: string }).name, e.name);
+        const manifest = JSON.parse(readFileSync(pj, 'utf8')) as {
+          name: string;
+          scripts?: Record<string, string>;
+        };
+        pkgOf.set(manifest.name, e.name);
+        // A bare per-package `tsc --noEmit` lane cannot typecheck a
+        // source-aliased monorepo package in isolation (cross-package
+        // imports resolve to sibling `src/` trees outside its rootDir);
+        // the root typecheck program is the canonical lane (TODO22 §2.1).
+        if (manifest.scripts?.check === 'tsc --noEmit') bareCheckScripts.push(e.name);
       } catch {
         /* malformed package.json surfaces in its own gate */
       }
@@ -204,6 +214,12 @@ export function scanRefs(root: string): RefsScanResult {
       ([other, text]) => other !== s && text.includes(stem)
     );
     if (!importedByOther) violations.push(`script not cited by any root script: scripts/${s}`);
+  }
+
+  for (const dir of bareCheckScripts) {
+    violations.push(
+      `vestigial bare-tsc check script (root typecheck lane is canonical): packages/${dir}/package.json`
+    );
   }
 
   // Flake registry: every named test still exists with its name present.

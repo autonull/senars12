@@ -9,9 +9,6 @@
     ".": "./src/index.ts",
     "./*": "./src/*.ts"
   },
-  "scripts": {
-    "check": "tsc --noEmit"
-  },
   "dependencies": {
     "@senars/schemas": "workspace:*",
     "@senars/terms": "workspace:*",

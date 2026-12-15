@@ -8,7 +8,7 @@
     "unboundedAccumulatorSites": 0,
     "accumulatorsAudited": 3,
     "circularChains": 21,
-    "typecheckBinErrors": 0,
+    "rootTypecheckErrors": 0,
     "workspaceCount": 18
   },
   "rules": {
@@ -19,7 +19,7 @@
     "unboundedAccumulatorSites": "mustNotIncrease",
     "accumulatorsAudited": "mustNotDecrease",
     "circularChains": "mustNotIncrease",
-    "typecheckBinErrors": "mustNotIncrease",
+    "rootTypecheckErrors": "mustNotIncrease",
     "workspaceCount": "fixed"
   }
 }

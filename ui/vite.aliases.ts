@@ -1612,8 +1612,6 @@ export const resolveAliases = [
 { find: '@senars/scripts/standard-benchmark.js', replacement: resolve(root, '../scripts/standard-benchmark.ts') },
 { find: '@senars/scripts/terms-no-bool-task', replacement: resolve(root, '../scripts/terms-no-bool-task.ts') },
 { find: '@senars/scripts/terms-no-bool-task.js', replacement: resolve(root, '../scripts/terms-no-bool-task.ts') },
-{ find: '@senars/scripts/typecheck-packages', replacement: resolve(root, '../scripts/typecheck-packages.ts') },
-{ find: '@senars/scripts/typecheck-packages.js', replacement: resolve(root, '../scripts/typecheck-packages.ts') },
 { find: '@senars/strategies/attention/index', replacement: resolve(root, '../packages/strategies/src/attention/index.ts') },
 { find: '@senars/strategies/attention/index.js', replacement: resolve(root, '../packages/strategies/src/attention/index.ts') },
 { find: '@senars/strategies/sampling/scored', replacement: resolve(root, '../packages/strategies/src/sampling/scored.ts') },

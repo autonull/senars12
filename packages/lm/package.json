@@ -8,9 +8,6 @@
     ".": "./src/index.ts",
     "./*": "./src/*.ts"
   },
-  "scripts": {
-    "check": "tsc --noEmit"
-  },
   "dependencies": {
     "@ai-sdk/openai-compatible": "3.0.99",
     "@senars/bag": "workspace:*",

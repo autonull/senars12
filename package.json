@@ -134,8 +134,6 @@
     "bench:fundamentals:ollama": "LM_PROVIDER=ollama tsx --tsconfig tsconfig.root.json scripts/fundamentals-bench.ts",
     "fetch:model": "tsx --tsconfig tsconfig.root.json scripts/fetch-model.ts",
     "typecheck": "tsc --noEmit -p tsconfig.root.json",
-    "typecheck:bin": "tsc --noEmit -p tsconfig.root.json",
-    "typecheck:packages": "tsx --tsconfig tsconfig.root.json scripts/typecheck-packages.ts",
     "self-tune-demo": "tsx --tsconfig tsconfig.root.json scripts/self-tune-demo.ts",
     "self-improve-demo": "tsx --tsconfig tsconfig.root.json scripts/self-improve-demo.ts",
     "fuzz": "tsx --tsconfig tsconfig.root.json scripts/fuzz-narsese.ts",
