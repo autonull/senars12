@@ -853,6 +853,71 @@ export function scanRefs(root: string): RefsScanResult {
     violations.push('biome.json unreadable (biome includes census skipped)');
   }
 
+  // Tsdown external census: every package named by a tsdown/tsup config's
+  // `external` list must be live — declared by some workspace manifest or
+  // lockfile-present — dead strings externalize nothing, silently (TODO22
+  // Batch 44; resolves the S142 deferral). Scope: the three hand-written
+  // configs (observe/ui/packages). One reasoned survivor stays:
+  // `@vitejs/devtools/config` names vite's optional peer devtools config,
+  // imported dynamically at runtime and documented intentional in
+  // ui/tsup.config.ts; it is neither declared nor installed. The survivor
+  // is stale-guarded like ZERO_REF_ALLOWLIST (flagged if it vanishes from
+  // its config or becomes live by the rule).
+  const tsdownExternalAllowlist: Record<string, string> = {
+    '@vitejs/devtools/config':
+      'vite optional-peer devtools config (runtime dynamic import; documented in ui/tsup.config.ts)',
+  };
+  try {
+    const tsdownConfigs = [
+      'observe',
+      'ui',
+      ...readdirSync(join(root, 'packages')).map((p) => `packages/${p}`),
+    ].flatMap((dir) =>
+      ['tsdown.config.ts', 'tsup.config.ts', 'tsdown.config.js', 'tsup.config.js']
+        .map((name) => `${dir}/${name}`)
+        .filter((p) => existsSync(join(root, p)))
+    );
+    const depNames = new Set(manifestData.flatMap((m) => m.depNames));
+    const lockText = readFileSync(join(root, 'pnpm-lock.yaml'), 'utf8');
+    const lockHas = (pkg: string): boolean =>
+      lockText.includes(`/${pkg}@`) ||
+      lockText.includes(`\n  ${pkg}@`) ||
+      lockText.includes(`\n  '${pkg}@`);
+    const seenAllowlist = new Set<string>();
+    for (const f of tsdownConfigs) {
+      const cfgText = readFileSync(join(root, f), 'utf8');
+      const extBlock = /external\s*:\s*\[([^\]]*)\]/.exec(cfgText)?.[1] ?? '';
+      for (const entry of [...extBlock.matchAll(/'([^']+)'/g)].map((m) => m[1]!)) {
+        const bare = entry.replace(/\/$/, '');
+        const pkg = bare.startsWith('@')
+          ? bare.split('/').slice(0, 2).join('/')
+          : bare.split('/')[0]!;
+        const live = depNames.has(pkg) || lockHas(pkg);
+        if (entry in tsdownExternalAllowlist) {
+          seenAllowlist.add(entry);
+          if (live) {
+            violations.push(
+              `tsdown external allowlist entry now live by rule (stale): ${entry}: ${f}`
+            );
+          }
+          continue;
+        }
+        if (!live) {
+          violations.push(`tsdown external entry not a live package: ${entry}: ${f}`);
+        }
+      }
+    }
+    for (const [entry, reason] of Object.entries(tsdownExternalAllowlist)) {
+      if (!seenAllowlist.has(entry)) {
+        violations.push(
+          `stale tsdown external allowlist entry (${reason}): ${entry} not in any tsdown config`
+        );
+      }
+    }
+  } catch {
+    violations.push('tsdown config unreadable (tsdown external census skipped)');
+  }
+
   // Flake registry: every named test still exists with its name present.
   for (const entry of FLAKE_REGISTRY) {
     const abs = join(root, entry.file);

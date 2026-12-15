@@ -5,7 +5,7 @@ export default defineConfig({
   format: ['esm'],
   dts: true,
   tsconfig: 'tsconfig.json',
-  external: ['@ai-sdk/provider', '@mlc-ai/web-llm', 'senars'],
+  external: ['@ai-sdk/provider', '@mlc-ai/web-llm'],
   noExternal: [],
   publish: true,
   clean: true,

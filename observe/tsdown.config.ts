@@ -7,7 +7,6 @@ export default defineConfig({
   dts: true,
   tsconfig: 'tsconfig.build.json',
   external: [
-    'senars',
     '@ai-sdk/provider-utils',
     'node-pty',
     'sharp',
