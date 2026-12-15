@@ -5,8 +5,8 @@
  * that cannot silently regrow: either delete it or allowlist it here with a
  * reason and an owner phase.
  */
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { basename, dirname, join, relative, resolve, sep } from 'node:path';
+import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
+import { basename, dirname, join, normalize, relative, resolve, sep } from 'node:path';
 import { VITEST_TIERS } from './core/gates.ts';
 import { FLAKE_REGISTRY } from './flake-registry.ts';
 
@@ -438,6 +438,100 @@ export function scanRefs(root: string): RefsScanResult {
           `test file matched by tier "${tier}" but excluded by another tier's generated excludes: ${file}`
         );
         break;
+      }
+    }
+  }
+
+  // Tsconfig-reference census: every tsconfig's `extends`, exact `paths`
+  // targets, `include`/`files` entries, and `references` must resolve on
+  // disk, and every include glob must match ≥1 file — stale entries rot
+  // silently in lanes nothing gates (TODO22 Batch 36). Symlinked configs
+  // (tsconfig.json -> tsconfig.root.json) census once by realpath.
+  const allRelFiles: string[] = [];
+  const collectTrees = (dir: string, prefix: string): void => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      if (
+        e.name === 'node_modules' ||
+        e.name === 'dist' ||
+        e.name === 'spacegraphjs7' ||
+        e.name.startsWith('.')
+      )
+        continue;
+      const relPath = prefix ? `${prefix}/${e.name}` : e.name;
+      if (e.isDirectory()) collectTrees(join(dir, e.name), relPath);
+      else allRelFiles.push(relPath);
+    }
+  };
+  collectTrees(root, '');
+  const fileSet = new Set(allRelFiles);
+  interface TsconfigLike {
+    extends?: string | string[];
+    include?: string[];
+    files?: string[];
+    references?: { path: string }[];
+    compilerOptions?: { paths?: Record<string, string[]> };
+  }
+  const seenReal = new Set<string>();
+  for (const f of allRelFiles.filter((x) => /(^|\/)tsconfig[^/]*\.json$/.test(x))) {
+    let real: string;
+    try {
+      real = realpathSync(join(root, f));
+    } catch {
+      violations.push(`tsconfig unreadable (reference census skipped): ${f}`);
+      continue;
+    }
+    if (seenReal.has(real)) continue;
+    seenReal.add(real);
+    let cfg: TsconfigLike;
+    try {
+      cfg = JSON.parse(readFileSync(join(root, f), 'utf8')) as TsconfigLike;
+    } catch {
+      violations.push(`tsconfig unreadable (reference census skipped): ${f}`);
+      continue;
+    }
+    const dirRel = dirname(f) === '.' ? '' : dirname(f).split(sep).join('/');
+    const joined = (p: string): string =>
+      normalize(dirRel ? `${dirRel}/${p}` : p).split(sep).join('/');
+    const targetExists = (j: string): boolean =>
+      fileSet.has(j) ||
+      fileSet.has(`${j}.ts`) ||
+      fileSet.has(`${j}.tsx`) ||
+      fileSet.has(`${j}/index.ts`) ||
+      fileSet.has(`${j}/index.tsx`);
+    const extendsList = cfg.extends ? (Array.isArray(cfg.extends) ? cfg.extends : [cfg.extends]) : [];
+    for (const e of extendsList) {
+      if (!e.startsWith('.')) continue;
+      const j = joined(e);
+      if (!fileSet.has(j) && !fileSet.has(`${j}.json`)) {
+        violations.push(`tsconfig extends missing on disk: ${e}: ${f}`);
+      }
+    }
+    for (const [key, targets] of Object.entries(cfg.compilerOptions?.paths ?? {})) {
+      for (const t of targets) {
+        if (t.includes('*')) continue;
+        if (!targetExists(joined(t))) {
+          violations.push(`tsconfig path target missing on disk: ${key} -> ${t}: ${f}`);
+        }
+      }
+    }
+    for (const inc of cfg.include ?? []) {
+      if (inc.includes('*')) {
+        const re = globToRegExp(joined(inc));
+        if (!allRelFiles.some((x) => re.test(x))) {
+          violations.push(`tsconfig include matches nothing on disk: ${inc}: ${f}`);
+        }
+      } else if (!targetExists(joined(inc)) && !allRelFiles.some((x) => x === joined(inc))) {
+        violations.push(`tsconfig include missing on disk: ${inc}: ${f}`);
+      }
+    }
+    for (const file of cfg.files ?? []) {
+      if (!fileSet.has(joined(file))) {
+        violations.push(`tsconfig files entry missing on disk: ${file}: ${f}`);
+      }
+    }
+    for (const r of cfg.references ?? []) {
+      if (r.path && !targetExists(joined(r.path)) && !fileSet.has(joined(r.path))) {
+        violations.push(`tsconfig reference missing on disk: ${r.path}: ${f}`);
       }
     }
   }

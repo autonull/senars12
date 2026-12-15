@@ -14,9 +14,6 @@
       "@senars/bag": [
         "./packages/bag/src/index.ts"
       ],
-      "@senars/bin": [
-        "./packages/bin/src"
-      ],
       "@senars/budget": [
         "./packages/budget/src/index.ts"
       ],

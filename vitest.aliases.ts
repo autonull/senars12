@@ -4916,8 +4916,6 @@ export const aliases = [
 { find: 'spacegraphjs.js', replacement: path.resolve(import.meta.dirname, './ui/spacegraphjs7/src/index.ts') },
 { find: '@senars/bag', replacement: path.resolve(import.meta.dirname, './packages/bag/src/index.ts') },
 { find: '@senars/bag.js', replacement: path.resolve(import.meta.dirname, './packages/bag/src/index.ts') },
-{ find: '@senars/bin', replacement: path.resolve(import.meta.dirname, './packages/bin/src') },
-{ find: '@senars/bin.js', replacement: path.resolve(import.meta.dirname, './packages/bin/src') },
 { find: '@senars/cli', replacement: path.resolve(import.meta.dirname, './packages/cli/src/index.ts') },
 { find: '@senars/cli.js', replacement: path.resolve(import.meta.dirname, './packages/cli/src/index.ts') },
 { find: '@senars/log', replacement: path.resolve(import.meta.dirname, './packages/log/src/index.ts') },

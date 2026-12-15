@@ -117,7 +117,6 @@ export const derivedAliases = (): AliasDecl[] => {
  * once their importers migrated to the package-pattern specs).
  */
 export const SHIM_ALIASES: readonly AliasDecl[] = [
-  { spec: '@senars/bin', target: 'packages/bin/src' },
   // TODO17 Batch D: the ten `.js` exact shims (arcade/terms-canonical
   // importers) migrated to package-pattern specs — spawned runs of both
   // scripts prove resolution without them.

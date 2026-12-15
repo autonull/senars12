@@ -4922,8 +4922,6 @@ export const resolveAliases = [
 { find: 'spacegraphjs.js', replacement: resolve(root, '../ui/spacegraphjs7/src/index.ts') },
 { find: '@senars/bag', replacement: resolve(root, '../packages/bag/src/index.ts') },
 { find: '@senars/bag.js', replacement: resolve(root, '../packages/bag/src/index.ts') },
-{ find: '@senars/bin', replacement: resolve(root, '../packages/bin/src') },
-{ find: '@senars/bin.js', replacement: resolve(root, '../packages/bin/src') },
 { find: '@senars/cli', replacement: resolve(root, '../packages/cli/src/index.ts') },
 { find: '@senars/cli.js', replacement: resolve(root, '../packages/cli/src/index.ts') },
 { find: '@senars/log', replacement: resolve(root, '../packages/log/src/index.ts') },
