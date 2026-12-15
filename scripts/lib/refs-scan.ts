@@ -39,7 +39,11 @@ function walkHtml(dir: string, out: string[] = []): string[] {
 
 const ENTRY = /(^|\/)(index|main|senars|cli|entry|entry-standalone)\.(ts|tsx)$/;
 const STORY = /\.stories\./;
-const SPEC = /(?:from|import|require\(|export\s+from|import\()\s*['"]([^'"]+)['"]|modulePath:\s*['"]([^'"]+)['"]/g;
+/** A process spawn whose argv[0] is a registry fetcher (Batch 48 census). */
+const SPAWN_REGISTRY =
+  /(?:execFileSync|execFileAsync|execFile|execSync|spawnSync|spawn)\(\s*['"](?:npx|pnpx)['"]/;
+const SPEC =
+  /(?:from|import|require\(|export\s+from|import\()\s*['"]([^'"]+)['"]|modulePath:\s*['"]([^'"]+)['"]/g;
 
 /**
  * Zero-ref survivors that stay by decision, not by oversight. Each entry
@@ -59,7 +63,13 @@ export const ZERO_REF_ALLOWLIST: Record<string, string> = {
 export interface RefsScanResult {
   readonly zeroRef: string[];
   readonly violations: string[];
-  readonly counts: { shipped: number; importers: number; allowlisted: number; scripts: number; skipSites: number };
+  readonly counts: {
+    shipped: number;
+    importers: number;
+    allowlisted: number;
+    scripts: number;
+    skipSites: number;
+  };
 }
 
 export function scanRefs(root: string): RefsScanResult {
@@ -109,8 +119,7 @@ export function scanRefs(root: string): RefsScanResult {
       const pkgName = `${scope}/${name}`;
       const dir = pkgOf.get(pkgName);
       if (dir) {
-        const base =
-          dir === 'observe' ? join(root, 'observe/src') : join(packagesDir, dir, 'src');
+        const base = dir === 'observe' ? join(root, 'observe/src') : join(packagesDir, dir, 'src');
         bases.push(rest.length ? join(base, ...rest) : base);
       }
     }
@@ -119,7 +128,8 @@ export function scanRefs(root: string): RefsScanResult {
       for (const cand of [b, `${b}.ts`, `${b}.tsx`, join(b, 'index.ts'), join(b, 'index.tsx')]) {
         if (targetSet.has(cand)) hits.push(cand);
       }
-      if (b.endsWith('.js') && targetSet.has(`${b.slice(0, -3)}.ts`)) hits.push(`${b.slice(0, -3)}.ts`);
+      if (b.endsWith('.js') && targetSet.has(`${b.slice(0, -3)}.ts`))
+        hits.push(`${b.slice(0, -3)}.ts`);
     }
     return hits;
   };
@@ -133,9 +143,12 @@ export function scanRefs(root: string): RefsScanResult {
     ...walk(join(root, 'ui')),
     ...walk(join(root, 'scripts')),
     ...walk(join(root, 'tests')),
-    ...readdirSync(root).filter(isCode).map((f) => join(root, f)),
+    ...readdirSync(root)
+      .filter(isCode)
+      .map((f) => join(root, f)),
   ];
   const imported = new Set<string>();
+  const spawnRegistrySites: string[] = [];
   for (const file of importerFiles) {
     let text: string;
     try {
@@ -143,14 +156,15 @@ export function scanRefs(root: string): RefsScanResult {
     } catch {
       continue;
     }
+    // Local-binary invocation census (Batch 48): a spawn of `npx`/`pnpx`
+    // reaches the registry at run time (see the census block below).
+    if (SPAWN_REGISTRY.test(text)) spawnRegistrySites.push(rel(root, file));
     for (const m of text.matchAll(SPEC)) {
       const spec = m[1] ?? m[2];
       if (!spec) continue;
       // manifest modulePath values are relative to the commands/ parent dir
       const specs =
-        m[2] && basename(file) === 'manifest.ts'
-          ? [resolve(dirname(file), '..', spec)]
-          : [spec];
+        m[2] && basename(file) === 'manifest.ts' ? [resolve(dirname(file), '..', spec)] : [spec];
       for (const s of specs) {
         for (const hit of resolveSpec(s, file)) if (hit !== file) imported.add(hit);
       }
@@ -194,7 +208,9 @@ export function scanRefs(root: string): RefsScanResult {
   }
   for (const [file, reason] of Object.entries(ZERO_REF_ALLOWLIST)) {
     if (!zeroRef.includes(file)) {
-      violations.push(`stale allowlist entry (${reason}): ${file} is imported, an entrypoint, or gone`);
+      violations.push(
+        `stale allowlist entry (${reason}): ${file} is imported, an entrypoint, or gone`
+      );
     }
   }
 
@@ -306,7 +322,16 @@ export function scanRefs(root: string): RefsScanResult {
   // builtins in script position (`pack`, `exec`, …) are exempt (TODO22 Batch 33).
   // `test`/`start`/`stop`/`restart` are aliases for same-named scripts, not
   // builtins — only genuinely script-less pnpm verbs are exempt.
-  const pnpmBuiltins = new Set(['add', 'dlx', 'exec', 'install', 'pack', 'publish', 'remove', 'update']);
+  const pnpmBuiltins = new Set([
+    'add',
+    'dlx',
+    'exec',
+    'install',
+    'pack',
+    'publish',
+    'remove',
+    'update',
+  ]);
   const scriptsByName = new Map<string, Record<string, string>>();
   const scriptsByDir = new Map<string, Record<string, string>>();
   for (const m of manifestData) {
@@ -329,16 +354,21 @@ export function scanRefs(root: string): RefsScanResult {
     for (const [name, value] of Object.entries(m.scripts)) {
       for (const hit of value.matchAll(runInvoke)) {
         if (!(hit[1]! in m.scripts)) {
-          violations.push(`script "${name}" runs missing same-manifest script "${hit[1]}": ${m.relPath}`);
+          violations.push(
+            `script "${name}" runs missing same-manifest script "${hit[1]}": ${m.relPath}`
+          );
         }
       }
       for (const hit of value.matchAll(dirInvoke)) {
         const [, dir, script] = hit as unknown as [string, string, string];
         if (pnpmBuiltins.has(script)) continue;
         const target = scriptsByDir.get(dir);
-        if (!target) violations.push(`script "${name}" --dir ${dir} is not a workspace package: ${m.relPath}`);
+        if (!target)
+          violations.push(`script "${name}" --dir ${dir} is not a workspace package: ${m.relPath}`);
         else if (!(script in target))
-          violations.push(`script "${name}" invokes missing script "${script}" in --dir ${dir}: ${m.relPath}`);
+          violations.push(
+            `script "${name}" invokes missing script "${script}" in --dir ${dir}: ${m.relPath}`
+          );
       }
       for (const hit of value.matchAll(filterInvoke)) {
         const recursive = hit[1] !== undefined;
@@ -346,17 +376,25 @@ export function scanRefs(root: string): RefsScanResult {
         const script = hit[4]!;
         if (pnpmBuiltins.has(script)) continue;
         const patterns = [...hit[2]!.matchAll(/--filter\s+"?([\w@/*-]+)"?/g)].map((p) => p[1]!);
-        const targets = [...scriptsByName.keys()].filter((n) => patterns.some((p) => filterMatches(n, p)));
+        const targets = [...scriptsByName.keys()].filter((n) =>
+          patterns.some((p) => filterMatches(n, p))
+        );
         if (targets.length === 0) {
-          violations.push(`script "${name}" --filter ${patterns.join(' ')} matches no package: ${m.relPath}`);
+          violations.push(
+            `script "${name}" --filter ${patterns.join(' ')} matches no package: ${m.relPath}`
+          );
         } else if (!recursive || ifPresent) {
           if (targets.every((n) => !(script in scriptsByName.get(n)!))) {
-            violations.push(`script "${name}" invokes missing script "${script}" in ${targets.join(', ')}: ${m.relPath}`);
+            violations.push(
+              `script "${name}" invokes missing script "${script}" in ${targets.join(', ')}: ${m.relPath}`
+            );
           }
         } else {
           for (const n of targets) {
             if (!(script in scriptsByName.get(n)!)) {
-              violations.push(`script "${name}" recursive invocation skips "${script}" in ${n}: ${m.relPath}`);
+              violations.push(
+                `script "${name}" recursive invocation skips "${script}" in ${n}: ${m.relPath}`
+              );
             }
           }
         }
@@ -407,10 +445,7 @@ export function scanRefs(root: string): RefsScanResult {
   // every test file in the root-tier domain (`tests/`, `observe/tests/`)
   // must be covered by a tier include or cited by a manifest script —
   // an unmatched file silently runs nowhere (TODO22 Batch 35).
-  const tierTestFiles = [
-    ...walk(join(root, 'tests')),
-    ...walk(join(root, 'observe/tests')),
-  ]
+  const tierTestFiles = [...walk(join(root, 'tests')), ...walk(join(root, 'observe/tests'))]
     .filter((f) => /\.test\.tsx?$/.test(f))
     .map((f) => rel(root, f));
   const globToRegExp = (pattern: string): RegExp => {
@@ -437,9 +472,7 @@ export function scanRefs(root: string): RefsScanResult {
       violations.push(`vitest tier "${tier}" include matches no test file: ${pattern}`);
     }
   }
-  const allScriptValues = manifestData
-    .map((m) => Object.values(m.scripts).join('\n'))
-    .join('\n');
+  const allScriptValues = manifestData.map((m) => Object.values(m.scripts).join('\n')).join('\n');
   // Generated tier configs exclude every other tier's includes as
   // `**/<pattern>`; a file whose path merely contains another tier's root
   // (e.g. observe/tests/contracts vs tests/contracts) is excluded from
@@ -514,14 +547,20 @@ export function scanRefs(root: string): RefsScanResult {
     }
     const dirRel = dirname(f) === '.' ? '' : dirname(f).split(sep).join('/');
     const joined = (p: string): string =>
-      normalize(dirRel ? `${dirRel}/${p}` : p).split(sep).join('/');
+      normalize(dirRel ? `${dirRel}/${p}` : p)
+        .split(sep)
+        .join('/');
     const targetExists = (j: string): boolean =>
       fileSet.has(j) ||
       fileSet.has(`${j}.ts`) ||
       fileSet.has(`${j}.tsx`) ||
       fileSet.has(`${j}/index.ts`) ||
       fileSet.has(`${j}/index.tsx`);
-    const extendsList = cfg.extends ? (Array.isArray(cfg.extends) ? cfg.extends : [cfg.extends]) : [];
+    const extendsList = cfg.extends
+      ? Array.isArray(cfg.extends)
+        ? cfg.extends
+        : [cfg.extends]
+      : [];
     for (const e of extendsList) {
       if (!e.startsWith('.')) continue;
       const j = joined(e);
@@ -625,7 +664,10 @@ export function scanRefs(root: string): RefsScanResult {
     const wsText = readFileSync(join(root, 'pnpm-workspace.yaml'), 'utf8');
     const lockText = readFileSync(join(root, 'pnpm-lock.yaml'), 'utf8');
     const pkgNameOf = (raw: string): string => {
-      const bare = raw.trim().replace(/^[']|[']$/g, '').replace(/^\//, '');
+      const bare = raw
+        .trim()
+        .replace(/^[']|[']$/g, '')
+        .replace(/^\//, '');
       const m = /^(@[^/]+\/[^@]+|[^@]+)@/.exec(bare);
       return m ? m[1]! : bare;
     };
@@ -688,8 +730,7 @@ export function scanRefs(root: string): RefsScanResult {
         const arr = new RegExp(`${field}:\\s*\\[([^\\]]*)\\]`).exec(depsBlock)?.[1] ?? '';
         for (const entry of [...arr.matchAll(/'([^']+)'/g)].map((m) => m[1]!)) {
           const fileLike =
-            entry.startsWith('.') ||
-            (entry.includes('/') && /\.(?:ts|tsx|js|mjs)$/.test(entry));
+            entry.startsWith('.') || (entry.includes('/') && /\.(?:ts|tsx|js|mjs)$/.test(entry));
           if (fileLike) {
             const j = normalize(entry.replace(/^\.\//, '')).split(sep).join('/');
             if (!fileSet.has(j)) {
@@ -725,9 +766,7 @@ export function scanRefs(root: string): RefsScanResult {
   const expandExtglob = (pattern: string): string[] => {
     const m = /@\(([^)]+)\)/.exec(pattern);
     if (!m) return [pattern];
-    return m[1]!.split('|').flatMap((alt) =>
-      expandExtglob(pattern.replace(m[0], alt))
-    );
+    return m[1]!.split('|').flatMap((alt) => expandExtglob(pattern.replace(m[0], alt)));
   };
   const storybookConfigs = [
     'ui',
@@ -795,7 +834,9 @@ export function scanRefs(root: string): RefsScanResult {
       const seenPkgs = new Set<string>();
       for (const entry of [...heavyBlock.matchAll(/'([^']+)'/g)].map((m) => m[1]!)) {
         const bare = entry.replace(/\/$/, '');
-        const pkg = bare.startsWith('@') ? bare.split('/').slice(0, 2).join('/') : bare.split('/')[0]!;
+        const pkg = bare.startsWith('@')
+          ? bare.split('/').slice(0, 2).join('/')
+          : bare.split('/')[0]!;
         if (seenPkgs.has(pkg)) continue;
         seenPkgs.add(pkg);
         if (!depNames.has(pkg) && !lockHas(pkg) && !aliasHas(pkg)) {
@@ -835,8 +876,7 @@ export function scanRefs(root: string): RefsScanResult {
         const negated = entry.startsWith('!');
         const pattern = negated ? entry.slice(1) : entry;
         if (!negated) {
-          const live =
-            pattern === '**' || allRelFiles.some((f) => globToRegExp(pattern).test(f));
+          const live = pattern === '**' || allRelFiles.some((f) => globToRegExp(pattern).test(f));
           if (!live) {
             violations.push(`biome includes pattern matches no file: ${entry}`);
           }
@@ -916,6 +956,96 @@ export function scanRefs(root: string): RefsScanResult {
     }
   } catch {
     violations.push('tsdown config unreadable (tsdown external census skipped)');
+  }
+
+  // Local-binary invocation census (Batch 48): every executed command
+  // resolves its binary from this tree. A registry reach (`npx`, `pnpx`,
+  // `pnpm dlx`) makes a build or test input unpinned — the version is
+  // whatever the registry serves on that run — and fails offline. Manifest
+  // scripts, shell scripts, and spawn calls are all censused. Provisioning
+  // wrappers stay allowlisted: they install an external CLI that is not a
+  // dependency of this tree, and are not build inputs.
+  // Submodule trees are pinned by their own commits and lockfiles: their
+  // manifests are not this tree's build inputs, and editing them would fork
+  // the vendored upstream — the gitlink is the pin.
+  const submodulePaths = existsSync(join(root, '.gitmodules'))
+    ? [...readFileSync(join(root, '.gitmodules'), 'utf8').matchAll(/^\s*path\s*=\s*(.+)$/gm)].map(
+        (m) => m[1]!.trim()
+      )
+    : [];
+  const inSubmodule = (file: string): boolean =>
+    submodulePaths.some((p) => file === p || file.startsWith(`${p}/`));
+  const invocationAllowlist: Record<string, string> = {
+    'package.json#pi:install': 'provisions the external `pi` CLI (not a tree dependency)',
+    'scripts/pi-agent.sh': 'runs the provisioned external `pi` CLI wrapper',
+  };
+  const registryReach = /(?:^|[\s;&|(])(?:npx|pnpx|pnpm[ \t]+dlx)[ \t]/;
+  const shellFiles: string[] = [];
+  const collectShell = (dir: string): void => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (
+          !/^(node_modules|dist|\.turbo|\.shadow|\.publish-stage|\.git|coverage)$/.test(entry.name)
+        ) {
+          collectShell(full);
+        }
+      } else if (entry.name.endsWith('.sh')) shellFiles.push(full);
+    }
+  };
+  collectShell(root);
+  const invocationSites: [string, string][] = [
+    ...Object.entries(pkg.scripts).map(([name, value]): [string, string] => [
+      `package.json#${name}`,
+      value,
+    ]),
+    ...manifestData
+      .filter((m) => m.relPath !== 'package.json')
+      .flatMap((m) =>
+        Object.entries(m.scripts).map(([name, value]): [string, string] => [
+          `${m.relPath}#${name}`,
+          value,
+        ])
+      ),
+    // Sibling `ui/*` packages install their own tree and are outside
+    // `scriptManifests`; their scripts still run.
+    ...readdirSync(join(root, 'ui'), { withFileTypes: true })
+      .filter(
+        (e) =>
+          e.isDirectory() &&
+          existsSync(join(root, 'ui', e.name, 'package.json')) &&
+          !inSubmodule(`ui/${e.name}`)
+      )
+      .flatMap((e) => {
+        const path = `ui/${e.name}/package.json`;
+        const { scripts = {} } = JSON.parse(readFileSync(join(root, path), 'utf8')) as {
+          scripts?: Record<string, string>;
+        };
+        return Object.entries(scripts).map(([name, value]): [string, string] => [
+          `${path}#${name}`,
+          value,
+        ]);
+      }),
+    ...shellFiles
+      .filter((file) => !inSubmodule(rel(root, file)))
+      .map((file): [string, string] => [rel(root, file), readFileSync(file, 'utf8')]),
+  ];
+  const seenInvocationAllowlist = new Set<string>();
+  for (const [key, value] of [
+    ...invocationSites,
+    ...spawnRegistrySites.filter((f) => !inSubmodule(f)).map((f): [string, string] => [f, 'npx ']),
+  ]) {
+    if (!registryReach.test(value)) continue;
+    if (key in invocationAllowlist) {
+      seenInvocationAllowlist.add(key);
+      continue;
+    }
+    violations.push(`registry-reaching invocation (use the local binary / \`pnpm exec\`): ${key}`);
+  }
+  for (const [key, reason] of Object.entries(invocationAllowlist)) {
+    if (!seenInvocationAllowlist.has(key)) {
+      violations.push(`stale invocation allowlist entry (${reason}): ${key} no longer reaches`);
+    }
   }
 
   // Flake registry: every named test still exists with its name present.

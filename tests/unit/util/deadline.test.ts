@@ -147,7 +147,7 @@ import('@senars/util/async').then(async ({ raceDeadline }) => {
     const testFile = join(tmpdir(), 'race-deadline-test.ts');
     writeFileSync(testFile, source);
     try {
-      const stdout = execFileSync('npx', ['tsx', '--tsconfig', 'tsconfig.root.json', testFile], {
+      const stdout = execFileSync('pnpm', ['exec', 'tsx', '--tsconfig', 'tsconfig.root.json', testFile], {
         cwd: ROOT,
         encoding: 'utf8',
         timeout: 5000,

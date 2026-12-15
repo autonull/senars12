@@ -155,7 +155,9 @@ const countUnboundedAccumulatorSites = (): number =>
  */
 const countRootTypecheckErrors = async (): Promise<number> => {
   try {
-    await execFileAsync('npx', ['tsc', '--noEmit', '-p', 'tsconfig.root.json'], { cwd: ROOT });
+    await execFileAsync('pnpm', ['exec', 'tsc', '--noEmit', '-p', 'tsconfig.root.json'], {
+      cwd: ROOT,
+    });
     return 0;
   } catch (err) {
     // tsc reports diagnostics on stdout, not stderr; count every `error TS` line.
