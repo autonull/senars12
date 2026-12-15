@@ -132,12 +132,14 @@ describe('Bench 46 — Domain Deployment', () => {
     const unit = pkg.scripts['test:unit'];
     const slow = pkg.scripts['test:load-sensitive'];
     const unitTier = VITEST_TIERS.find((t) => t.name === 'unit');
+    // budgetgate-verification is absent: the suite is disabled by its
+    // `.too_slow` rename, so no lane collects it; refs:scan's script-entry
+    // census guards the slow script against dangling file references.
     for (const suite of [
       'todo16-slo',
       'parity-restoration',
       'bandit-epsilon-greedy',
       'todo17b-failclosed',
-      'budgetgate-verification',
     ]) {
       expect(slow).toContain(suite);
       expect(unit).not.toContain(suite);

@@ -222,6 +222,47 @@ export function scanRefs(root: string): RefsScanResult {
     );
   }
 
+  // Script-entry census: every file a manifest script invokes must exist
+  // (`.js` specifiers resolve to `.ts` sources; `dist/` is build output).
+  // Ungated script lanes rot silently when layouts move (TODO22 Batch 32).
+  const scriptManifests = [
+    join(root, 'package.json'),
+    ...readdirSync(packagesDir, { withFileTypes: true })
+      .filter((e) => e.isDirectory())
+      .map((e) => join(packagesDir, e.name, 'package.json')),
+    join(root, 'observe/package.json'),
+    join(root, 'ui-contract/package.json'),
+    join(root, 'ui/package.json'),
+  ].filter((f) => existsSync(f));
+  const scriptFile = /(?<![\w@/-])((?:\.{1,2}\/)?[\w./-]+\.(?:tsx|ts|mjs|js|sh))(?![A-Za-z0-9])/g;
+  for (const manifestPath of scriptManifests) {
+    let manifest: { scripts?: Record<string, string> };
+    try {
+      manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as { scripts?: Record<string, string> };
+    } catch {
+      continue;
+    }
+    const base = dirname(manifestPath);
+    for (const [name, value] of Object.entries(manifest.scripts ?? {})) {
+      for (const m of value.matchAll(scriptFile)) {
+        const tok = m[1]!;
+        if (tok.includes('*') || tok.split('/').includes('dist')) continue;
+        const abs = resolve(base, tok);
+        const candidates = [
+          abs,
+          abs.replace(/\.js$/, '.ts'),
+          abs.replace(/\.js$/, '.tsx'),
+          abs.replace(/\.mjs$/, '.ts'),
+        ];
+        if (!candidates.some((c) => existsSync(c))) {
+          violations.push(
+            `script "${name}" references missing file ${tok}: ${rel(root, manifestPath)}`
+          );
+        }
+      }
+    }
+  }
+
   // Flake registry: every named test still exists with its name present.
   for (const entry of FLAKE_REGISTRY) {
     const abs = join(root, entry.file);
