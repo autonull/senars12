@@ -760,6 +760,8 @@ export const resolveAliases = [
 { find: '@senars/lm/providers/embedded-embedding.js', replacement: resolve(root, '../packages/lm/src/providers/embedded-embedding.ts') },
 { find: '@senars/lm/system-one/action-transducer', replacement: resolve(root, '../packages/lm/src/system-one/action-transducer.ts') },
 { find: '@senars/lm/system-one/action-transducer.js', replacement: resolve(root, '../packages/lm/src/system-one/action-transducer.ts') },
+{ find: '@senars/lm/system-one/capability-corpus', replacement: resolve(root, '../packages/lm/src/system-one/capability-corpus.ts') },
+{ find: '@senars/lm/system-one/capability-corpus.js', replacement: resolve(root, '../packages/lm/src/system-one/capability-corpus.ts') },
 { find: '@senars/lm/system-one/constant-manifold', replacement: resolve(root, '../packages/lm/src/system-one/constant-manifold.ts') },
 { find: '@senars/lm/system-one/constant-manifold.js', replacement: resolve(root, '../packages/lm/src/system-one/constant-manifold.ts') },
 { find: '@senars/lm/system-one/groundedness-gate', replacement: resolve(root, '../packages/lm/src/system-one/groundedness-gate.ts') },

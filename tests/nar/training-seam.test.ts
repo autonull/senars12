@@ -4,6 +4,7 @@ import {
   buildSftRows,
   datasetDigestOf,
   episodeFromLabel,
+  episodeFromPreference,
   episodeFromTurn,
   expectedArtifactDigest,
   exportEpisodes,
@@ -116,6 +117,25 @@ describe('training seam: dataset shapes (Q1.1/Q1.4)', () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ chosen: 'sha256:c1', rejected: 'sha256:r1' });
     expect(skipped).toBe(1);
+  });
+
+  it('maps an RLFP preference to chosen/rejected digests; SKIP yields no pair', () => {
+    const pref = {
+      trajectoryA: [{ timestamp: 1, type: 'lm_response', data: { content: 'good' } }],
+      trajectoryB: [{ timestamp: 2, type: 'lm_response', data: { content: 'bad' } }],
+      preference: 'A' as const,
+      timestamp: 99,
+      files: { A: 'a.json', B: 'b.json' },
+    };
+    const ep = episodeFromPreference(pref, 'explicit');
+    expect(ep.source).toBe('rlfp');
+    expect(ep.chosenDigest).toBeTruthy();
+    expect(ep.chosenDigest).not.toBe(ep.rejectedDigest);
+    const { rows, skipped } = buildDpoRows([ep, episodeFromPreference({ ...pref, preference: 'SKIP' }, 'explicit')]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ chosen: ep.chosenDigest, rejected: ep.rejectedDigest });
+    expect(skipped).toBe(1);
+    expect(episodeFromPreference(pref, 'explicit').id).toBe(ep.id);
   });
 
   it('dataset digest is order-insensitive and changes with content', () => {

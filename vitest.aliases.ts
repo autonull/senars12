@@ -754,6 +754,8 @@ export const aliases = [
 { find: '@senars/lm/providers/embedded-embedding.js', replacement: path.resolve(import.meta.dirname, './packages/lm/src/providers/embedded-embedding.ts') },
 { find: '@senars/lm/system-one/action-transducer', replacement: path.resolve(import.meta.dirname, './packages/lm/src/system-one/action-transducer.ts') },
 { find: '@senars/lm/system-one/action-transducer.js', replacement: path.resolve(import.meta.dirname, './packages/lm/src/system-one/action-transducer.ts') },
+{ find: '@senars/lm/system-one/capability-corpus', replacement: path.resolve(import.meta.dirname, './packages/lm/src/system-one/capability-corpus.ts') },
+{ find: '@senars/lm/system-one/capability-corpus.js', replacement: path.resolve(import.meta.dirname, './packages/lm/src/system-one/capability-corpus.ts') },
 { find: '@senars/lm/system-one/constant-manifold', replacement: path.resolve(import.meta.dirname, './packages/lm/src/system-one/constant-manifold.ts') },
 { find: '@senars/lm/system-one/constant-manifold.js', replacement: path.resolve(import.meta.dirname, './packages/lm/src/system-one/constant-manifold.ts') },
 { find: '@senars/lm/system-one/groundedness-gate', replacement: path.resolve(import.meta.dirname, './packages/lm/src/system-one/groundedness-gate.ts') },

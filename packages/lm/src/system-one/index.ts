@@ -4,6 +4,7 @@ export * from './algebra';
 export { bakeOffSharedHead } from './bakeoff';
 export * from './calibration';
 export * from './calibration-fit';
+export * from './capability-corpus';
 export * from './cascade-reflex';
 export * from './contrastive';
 export * from './cortex-adapter';

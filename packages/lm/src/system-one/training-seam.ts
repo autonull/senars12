@@ -24,11 +24,13 @@ export interface EpisodeRecord {
   version: 'episode-v1';
   id: string;
   sessionId: string;
-  source: 'dialogue' | 'judgment';
+  source: 'dialogue' | 'judgment' | 'rlfp';
   utteranceDigest?: string;
   responseDigest?: string;
   reaction?: ReactionKind;
   correctionDigest?: string;
+  chosenDigest?: string;
+  rejectedDigest?: string;
   rubric?: string;
   score?: number;
   observed?: number;
@@ -71,6 +73,30 @@ export const episodeFromLabel = (
   consent,
   createdAt: 0,
 });
+
+/** Structural subset of RLFP `PreferenceData` — keeps this seam free of an rlfp package dependency. */
+export interface PreferenceLike {
+  trajectoryA: readonly unknown[];
+  trajectoryB: readonly unknown[];
+  preference: 'A' | 'B' | 'SKIP';
+  timestamp: number;
+}
+
+export const episodeFromPreference = (pref: PreferenceLike, consent: Consent): EpisodeRecord => {
+  const digestOf = (trajectory: readonly unknown[]) => sha256Prefixed(JSON.stringify(trajectory));
+  const a = digestOf(pref.trajectoryA);
+  const b = digestOf(pref.trajectoryB);
+  return {
+    version: 'episode-v1',
+    id: `rlfp-${sha256HexParts([String(pref.timestamp), a, b, pref.preference])}`,
+    sessionId: 'rlfp',
+    source: 'rlfp',
+    chosenDigest: pref.preference === 'A' ? a : pref.preference === 'B' ? b : undefined,
+    rejectedDigest: pref.preference === 'A' ? b : pref.preference === 'B' ? a : undefined,
+    consent,
+    createdAt: pref.timestamp,
+  };
+};
 
 export interface ExportResult {
   episodes: EpisodeRecord[];
@@ -154,6 +180,8 @@ export const buildDpoRows = (
         chosen: ep.correctionDigest,
         rejected: ep.responseDigest,
       });
+    } else if (ep.chosenDigest && ep.rejectedDigest) {
+      rows.push({ id: ep.id, promptDigest: ep.utteranceDigest, chosen: ep.chosenDigest, rejected: ep.rejectedDigest });
     } else skipped++;
   }
   return { rows, skipped };
