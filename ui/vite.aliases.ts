@@ -1990,6 +1990,8 @@ export const resolveAliases = [
 { find: '@senars/scripts/integration-demo.js', replacement: resolve(root, '../scripts/integration-demo.ts') },
 { find: '@senars/scripts/narsese-literals', replacement: resolve(root, '../scripts/narsese-literals.ts') },
 { find: '@senars/scripts/narsese-literals.js', replacement: resolve(root, '../scripts/narsese-literals.ts') },
+{ find: '@senars/scripts/regenerate-peggy', replacement: resolve(root, '../scripts/regenerate-peggy.ts') },
+{ find: '@senars/scripts/regenerate-peggy.js', replacement: resolve(root, '../scripts/regenerate-peggy.ts') },
 { find: '@senars/scripts/system-one-bench', replacement: resolve(root, '../scripts/system-one-bench.ts') },
 { find: '@senars/scripts/system-one-bench.js', replacement: resolve(root, '../scripts/system-one-bench.ts') },
 { find: '@senars/self/architecture-driver', replacement: resolve(root, '../packages/self/src/architecture-driver.ts') },

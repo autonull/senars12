@@ -1984,6 +1984,8 @@ export const aliases = [
 { find: '@senars/scripts/integration-demo.js', replacement: path.resolve(import.meta.dirname, './scripts/integration-demo.ts') },
 { find: '@senars/scripts/narsese-literals', replacement: path.resolve(import.meta.dirname, './scripts/narsese-literals.ts') },
 { find: '@senars/scripts/narsese-literals.js', replacement: path.resolve(import.meta.dirname, './scripts/narsese-literals.ts') },
+{ find: '@senars/scripts/regenerate-peggy', replacement: path.resolve(import.meta.dirname, './scripts/regenerate-peggy.ts') },
+{ find: '@senars/scripts/regenerate-peggy.js', replacement: path.resolve(import.meta.dirname, './scripts/regenerate-peggy.ts') },
 { find: '@senars/scripts/system-one-bench', replacement: path.resolve(import.meta.dirname, './scripts/system-one-bench.ts') },
 { find: '@senars/scripts/system-one-bench.js', replacement: path.resolve(import.meta.dirname, './scripts/system-one-bench.ts') },
 { find: '@senars/self/architecture-driver', replacement: path.resolve(import.meta.dirname, './packages/self/src/architecture-driver.ts') },

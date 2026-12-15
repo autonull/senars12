@@ -183,6 +183,7 @@
     "proposal-protocol.ts",
     "realistic-battery.ts",
     "refs-scan.ts",
+    "regenerate-peggy.ts",
     "relevance-measured.ts",
     "replay-proposal.ts",
     "resource-policy.ts",

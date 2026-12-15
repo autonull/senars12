@@ -89,6 +89,7 @@ export const GATE_GROUPS: readonly GateGroup[] = [
       'gate:audit:check',
       'capability:inventory:check',
       'docs:api:check',
+      'terms:peg:generate:check',
       'env:grammar',
       'primitives:grammar',
       'schema:grammar',
