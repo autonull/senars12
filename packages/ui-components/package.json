@@ -67,7 +67,6 @@
     "lint": "biome check --write src",
     "format": "biome format --write src",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
-    "storybook": "storybook dev -p 6006",
     "contract:generate": "tsx scripts/generate-all.ts",
     "preset:render": "tsx scripts/render-preset.ts",
     "ai:explain": "tsx scripts/explain-component.ts",

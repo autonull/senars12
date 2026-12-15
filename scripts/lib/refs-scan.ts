@@ -716,6 +716,59 @@ export function scanRefs(root: string): RefsScanResult {
     violations.push('vitest.config unreadable (deps census skipped)');
   }
 
+  // Storybook config census: every `.storybook/main.*` framework/addon
+  // package must be declared by its owning package's manifest, and every
+  // stories glob must match ≥1 file — an undeclared framework crashes the
+  // lane (ungated) while a zero-match glob silently empties it
+  // (TODO22 Batch 40). Scope: packages + stories globs (staticDirs may
+  // point at build output).
+  const expandExtglob = (pattern: string): string[] => {
+    const m = /@\(([^)]+)\)/.exec(pattern);
+    if (!m) return [pattern];
+    return m[1]!.split('|').flatMap((alt) =>
+      expandExtglob(pattern.replace(m[0], alt))
+    );
+  };
+  const storybookConfigs = [
+    'ui',
+    'ui-contract',
+    'observe',
+    ...readdirSync(join(root, 'packages')).map((p) => `packages/${p}`),
+  ].flatMap((pkgDir) =>
+    ['main.ts', 'main.js', 'main.mjs']
+      .map((name) => `${pkgDir}/.storybook/${name}`)
+      .filter((p) => existsSync(join(root, p)))
+  );
+  for (const f of storybookConfigs) {
+    const cfgText = readFileSync(join(root, f), 'utf8');
+    const pkgManifest = JSON.parse(
+      readFileSync(join(root, dirname(dirname(f)), 'package.json'), 'utf8')
+    ) as { dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
+    const declared = new Set([
+      ...Object.keys(pkgManifest.dependencies ?? {}),
+      ...Object.keys(pkgManifest.devDependencies ?? {}),
+    ]);
+    const framework = /framework:\s*\{[^}]*name:\s*'([^']+)'/.exec(cfgText)?.[1];
+    const addonsBlock = /addons:\s*\[([^\]]*)\]/.exec(cfgText)?.[1] ?? '';
+    const addonNames = [...addonsBlock.matchAll(/'([^']+)'/g)].map((m) => m[1]!);
+    for (const name of [framework, ...addonNames].filter((n): n is string => Boolean(n))) {
+      if (!declared.has(name)) {
+        violations.push(`storybook config package not declared: ${name}: ${f}`);
+      }
+    }
+    const storiesBlock = /stories:\s*\[([^\]]*)\]/.exec(cfgText)?.[1] ?? '';
+    const configDir = dirname(f).split(sep).join('/');
+    for (const pat of [...storiesBlock.matchAll(/'([^']+)'/g)].map((m) => m[1]!)) {
+      const joinedPat = normalize(`${configDir}/${pat}`).split(sep).join('/');
+      const matches = expandExtglob(joinedPat).some((p) =>
+        allRelFiles.some((x) => globToRegExp(p).test(x))
+      );
+      if (!matches) {
+        violations.push(`storybook stories glob matches nothing: ${pat}: ${f}`);
+      }
+    }
+  }
+
   // Flake registry: every named test still exists with its name present.
   for (const entry of FLAKE_REGISTRY) {
     const abs = join(root, entry.file);

@@ -203,7 +203,7 @@
     "lint:ui": "pnpm -r --filter \"@senars/ui-*\" lint",
     "format:ui": "pnpm -r --filter \"@senars/ui-*\" format",
     "check:ui": "pnpm -r --filter \"@senars/ui-*\" check",
-    "storybook:ui": "pnpm --filter ui-components storybook",
+    "storybook:ui": "pnpm --filter ui storybook",
     "update:catalog": "pnpm up -Lri --workspace --catalog",
     "update:spacegraphjs": "bash scripts/update-spacegraphjs.sh",
     "pretest": "pnpm exports:audit",
