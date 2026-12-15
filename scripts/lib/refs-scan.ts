@@ -236,23 +236,45 @@ export function scanRefs(root: string): RefsScanResult {
     join(root, 'ui/package.json'),
   ].filter((f) => existsSync(f));
   const scriptFile = /(?<![\w@/-])((?:\.{1,2}\/)?[\w./-]+\.(?:tsx|ts|mjs|js|sh))(?![A-Za-z0-9])/g;
-  const manifestData: { relPath: string; dirKey: string; name?: string; scripts: Record<string, string> }[] =
-    [];
+  const manifestData: {
+    relPath: string;
+    dirKey: string;
+    name?: string;
+    scripts: Record<string, string>;
+    catalogRefs: { name: string; catalog: string }[];
+  }[] = [];
   for (const manifestPath of scriptManifests) {
-    let manifest: { name?: string; scripts?: Record<string, string> };
+    let manifest: {
+      name?: string;
+      scripts?: Record<string, string>;
+      dependencies?: Record<string, string>;
+      devDependencies?: Record<string, string>;
+      peerDependencies?: Record<string, string>;
+      optionalDependencies?: Record<string, string>;
+      pnpm?: { overrides?: Record<string, string> };
+    };
     try {
-      manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
-        name?: string;
-        scripts?: Record<string, string>;
-      };
+      manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as typeof manifest;
     } catch {
       continue;
     }
+    const catalogRefs = (
+      [
+        manifest.dependencies,
+        manifest.devDependencies,
+        manifest.peerDependencies,
+        manifest.optionalDependencies,
+        manifest.pnpm?.overrides,
+      ].flatMap((deps) => Object.entries(deps ?? {}))
+    )
+      .filter(([, v]) => typeof v === 'string' && v.startsWith('catalog:'))
+      .map(([name, v]) => ({ name, catalog: (v as string).slice('catalog:'.length) }));
     manifestData.push({
       relPath: rel(root, manifestPath),
       dirKey: rel(root, dirname(manifestPath)) || '.',
       name: manifest.name,
       scripts: manifest.scripts ?? {},
+      catalogRefs,
     });
     const base = dirname(manifestPath);
     for (const [name, value] of Object.entries(manifest.scripts ?? {})) {
@@ -534,6 +556,63 @@ export function scanRefs(root: string): RefsScanResult {
         violations.push(`tsconfig reference missing on disk: ${r.path}: ${f}`);
       }
     }
+  }
+
+  // Pnpm-catalog census: every `catalog:`/`catalogs:` entry in
+  // pnpm-workspace.yaml must be referenced by a workspace manifest, and
+  // every `catalog:` specifier must name a declared entry — unreferenced
+  // entries rot silently beside direct-version duplicates (TODO22 Batch 37).
+  try {
+    const wsText = readFileSync(join(root, 'pnpm-workspace.yaml'), 'utf8');
+    const catalogEntries = new Map<string, Set<string>>(); // catalog id -> names
+    let section: 'catalog' | 'catalogs' | null = null;
+    let namedCatalog = '';
+    const entryKey = /^\s+(?:"([^"]+)"|([\w./@-]+)):\s*\S/;
+    for (const line of wsText.split('\n')) {
+      const top = /^(\S[^:]*):/.exec(line);
+      if (top && !line.startsWith(' ') && !line.startsWith('\t')) {
+        section = top[1] === 'catalog' ? 'catalog' : top[1] === 'catalogs' ? 'catalogs' : null;
+        namedCatalog = '';
+        continue;
+      }
+      if (!section || !line.trim() || line.trim().startsWith('#')) continue;
+      const m = entryKey.exec(line);
+      if (!m) continue;
+      const key = m[1] ?? m[2]!;
+      const indent = line.length - line.trimStart().length;
+      if (section === 'catalogs' && indent <= 2) {
+        namedCatalog = key;
+        continue;
+      }
+      const id = section === 'catalog' ? '' : namedCatalog;
+      if (!catalogEntries.has(id)) catalogEntries.set(id, new Set());
+      catalogEntries.get(id)!.add(key);
+    }
+    const referenced = new Map<string, Set<string>>();
+    for (const m of manifestData) {
+      for (const ref of m.catalogRefs) {
+        if (!catalogEntries.get(ref.catalog)?.has(ref.name)) {
+          violations.push(
+            `manifest references missing pnpm catalog entry: ${ref.name} (catalog:${ref.catalog}): ${m.relPath}`
+          );
+        }
+        if (!referenced.has(ref.catalog)) referenced.set(ref.catalog, new Set());
+        referenced.get(ref.catalog)!.add(ref.name);
+      }
+    }
+    for (const [id, names] of catalogEntries) {
+      for (const name of names) {
+        if (!referenced.get(id)?.has(name)) {
+          violations.push(
+            id
+              ? `pnpm catalog "${id}" entry unreferenced: ${name}`
+              : `pnpm catalog entry unreferenced: ${name}`
+          );
+        }
+      }
+    }
+  } catch {
+    violations.push('pnpm-workspace.yaml unreadable (catalog census skipped)');
   }
 
   // Flake registry: every named test still exists with its name present.
