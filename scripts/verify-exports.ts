@@ -16,16 +16,26 @@
  * as a CI gate.
  */
 
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { entryTargets, readPackageJson } from './lib/codegen/pkg.ts';
 import { ROOT as root } from './lib/core/root.ts';
 import { PUBLISHABLE_DIRS } from './lib/publishable.ts';
 
-// Coverage = the publishable-set declaration (TODO16 P2). Previously
-// ['util', 'core', 'ui'] resolved against the root, so util/core were
-// silently skipped (missing dirs) and only ui was actually checked.
-const PACKAGES = PUBLISHABLE_DIRS;
+// Coverage = the publishable-set declaration (TODO16 P2) union the
+// packages/* census: an unpublished package's exports are still resolved
+// by every workspace consumer, so a dangling entry there is the same
+// defect class. Previously ['util', 'core', 'ui'] resolved against the
+// root, so util/core were silently skipped (missing dirs) and only ui
+// was actually checked.
+const PACKAGES = [
+  ...new Set([
+    ...PUBLISHABLE_DIRS,
+    ...readdirSync(join(root, 'packages'), { withFileTypes: true })
+      .filter((e) => e.isDirectory() && existsSync(join(root, 'packages', e.name, 'package.json')))
+      .map((e) => `packages/${e.name}`),
+  ]),
+];
 
 function isDirectory(p: string): boolean {
   try {
@@ -50,12 +60,21 @@ function resolveTarget(pkgRoot: string, target: string): { abs: string; isWildca
 
 function checkPackage(pkgDir: string): string[] {
   const pkg = readPackageJson(root, pkgDir);
-  if (!pkg || !pkg.exports) return [];
+  if (!pkg) return [];
   const problems: string[] = [];
   const pkgRoot = join(root, pkgDir);
 
-  for (const [subpath, entry] of Object.entries(pkg.exports)) {
-    if (subpath === '.') continue;
+  // Legacy entry fields resolve too (whenever `exports` is absent they are
+  // the whole resolution), except build-output targets under `dist/` —
+  // those exist only after a publish build, never in a fresh checkout.
+  for (const field of ['main', 'types'] as const) {
+    const target = pkg[field];
+    if (target && !target.startsWith('./dist/') && !existsSync(join(pkgRoot, target))) {
+      problems.push(`${pkgDir}: "${field}" -> "${target}" does not exist`);
+    }
+  }
+
+  for (const [subpath, entry] of Object.entries(pkg.exports ?? {})) {
     const targets = entryTargets(entry);
     if (targets.length === 0) {
       problems.push(`${pkgDir}: export "${subpath}" has no resolvable target`);

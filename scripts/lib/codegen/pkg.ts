@@ -11,6 +11,8 @@ export type ExportEntry = string | ExportTarget;
 
 export interface PackageJson {
   name?: string;
+  main?: string;
+  types?: string;
   exports?: Record<string, ExportEntry>;
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
