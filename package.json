@@ -70,6 +70,7 @@
     "core:no-lm": "tsx --tsconfig tsconfig.root.json scripts/core-no-lm.ts",
     "capability:inventory": "tsx --tsconfig tsconfig.root.json scripts/capability-inventory.ts",
     "capability:inventory:check": "tsx --tsconfig tsconfig.root.json scripts/capability-inventory.ts --check",
+    "capability:bench": "NODE_NO_WARNINGS=1 tsx --tsconfig tsconfig.root.json tests/conversational/capability.ts",
     "memory:ports": "tsx --tsconfig tsconfig.root.json scripts/memory-ports.ts",
     "attention:write-surface": "tsx --tsconfig tsconfig.root.json scripts/attention-write-surface.ts",
     "proposal:protocol": "tsx --tsconfig tsconfig.root.json scripts/proposal-protocol.ts",
