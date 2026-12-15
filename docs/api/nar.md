@@ -22,31 +22,7 @@ _Re-export barrel._
 
 - `rngBoundaryPort` — The boundary ports for the owned RNG: position round-trip, or an honest no-op.
 
-## `./config.js`
-
-- `RLFPConfig`
-
-- `SystemOneFileConfig` — File-validated System One config (zod-inferred, single source of truth — G6).
-
-- `SystemOneRuntimeConfig` — Runtime config extending the file config with injected runtime objects.
-
-- `SystemOneConfig` — Back-compat alias for the runtime config.
-
-- `NARConfig`
-
-- `validateNarConfig`
-
-- `resolveRng` — Normalize an injected RNG to its draw function, remembering any stateful handle.
-
-- `rngBoundaryPort` — The boundary ports for the owned RNG: position round-trip, or an honest no-op.
-
 ## `./core`
-
-- `NAR`
-
-- `NarEventBus`
-
-## `./core.js`
 
 - `NAR`
 
@@ -54,148 +30,64 @@ _Re-export barrel._
 
 ## `./kernel`
 
-- `UNBUDGETED`
+_Re-export barrel._
 
-- `ControlBudgets`
+## `./nar-execution`
 
-- `type BudgetGatePort`
+- `CognitiveStateSummary` — Cognitive state summary for observability
 
-- `type ControlBudgetPort`
+- `NARExecutionOptions`
 
-- `type ControlBudgetOverrides`
+- `NARExecution`
 
-- `driveCycles`
+## `./nar-io`
 
-- `type AutonomyClock`
+- `SerializedNARState`
 
-- `GateRegistry`
+- `NARIO`
 
-- `createGateRegistry`
+## `./nar-lm`
 
-- `type GateLogEntry`
+- `LMEnrichmentStats`
 
-- `type GateRegistryInit`
+- `FeedbackStats`
 
-- `type IGateRegistry`
+- `NARLMSystemOneDeps` — F5: System One accessors wiring the adapter-driven consumers (shadow conflict head, novelty gate).
 
-- `KernelActionGate`
+- `NARLM`
 
-- `type KernelActionGateConfig`
+## `./nar-presets`
 
-- `createDefaultReasoningBudget`
+- `SeNARSOptions`
 
-- `KernelBudgetGate`
+- `createNAR` — Default kernel: LM rules on, isolated provider registry/event bus.
 
-- `type KernelBudgetGateConfig`
+- `createBotNAR` — Bot kernel: no LM wired, default limits.
 
-- `KernelPerceptionGate`
+- `createMinimalNAR` — Minimal kernel: tiny budgets, no throttle.
 
-- `type KernelPerceptionGateConfig`
+- `createTestNAR` — Deterministic test kernel: decay off, small depth, optional LM.
 
-- `EpistemicFirewallViolation`
+## `./system-one-wiring`
 
-- `KernelRewardGate`
+- `SystemOneWiringDeps`
 
-- `ExternalRewardGate`
+- `SystemOneWiring`
 
-- `SelfRewardGate`
+- `wireSystemOne`
 
-- `type KernelRewardGateConfig`
+## `./trace`
 
-- `DEFAULT_REPUTATION_CAPACITY`
+- `formatFlameChart`
 
-- `SourceReputation`
+- `summarizeRegions`
 
-- `type ReputationEntry`
+## `./trace/phase-timer`
 
-- `type SourceReputationOptions`
+- `PhaseEntry`
 
-- `type ReputationDeltaEntry`
+- `PhaseTimerSummary`
 
-## `./kernel.js`
+- `summarizeRegions` — Pair each region's `end` with the innermost open region of the same name, the
 
-- `UNBUDGETED`
-
-- `ControlBudgets`
-
-- `type BudgetGatePort`
-
-- `type ControlBudgetPort`
-
-- `type ControlBudgetOverrides`
-
-- `driveCycles`
-
-- `type AutonomyClock`
-
-- `GateRegistry`
-
-- `createGateRegistry`
-
-- `type GateLogEntry`
-
-- `type GateRegistryInit`
-
-- `type IGateRegistry`
-
-- `KernelActionGate`
-
-- `type KernelActionGateConfig`
-
-- `createDefaultReasoningBudget`
-
-- `KernelBudgetGate`
-
-- `type KernelBudgetGateConfig`
-
-- `KernelPerceptionGate`
-
-- `type KernelPerceptionGateConfig`
-
-- `EpistemicFirewallViolation`
-
-- `KernelRewardGate`
-
-- `ExternalRewardGate`
-
-- `SelfRewardGate`
-
-- `type KernelRewardGateConfig`
-
-- `DEFAULT_REPUTATION_CAPACITY`
-
-- `SourceReputation`
-
-- `type ReputationEntry`
-
-- `type SourceReputationOptions`
-
-- `type ReputationDeltaEntry`
-
-## `./memory/*`
-
-_Dynamic subpath (no single entry file)._
-
-## `./rules/*`
-
-_Dynamic subpath (no single entry file)._
-
-## `./terms/*`
-
-_Dynamic subpath (no single entry file)._
-
-## `./tools/*`
-
-_Dynamic subpath (no single entry file)._
-
-## `./lm/*`
-
-_Dynamic subpath (no single entry file)._
-
-## `./kernel/*`
-
-_Dynamic subpath (no single entry file)._
-
-## `./*.js`
-
-_Dynamic subpath (no single entry file)._
+- `formatFlameChart`

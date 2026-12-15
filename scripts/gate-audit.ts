@@ -7,7 +7,7 @@
  *
  * Run: pnpm gate:audit
  */
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { ROOT } from './lib/core/root.ts';
 
@@ -97,12 +97,11 @@ function main(): void {
   const ports = kernelPorts();
   const writers = logWriters();
   const writerTotal = writers.reduce((sum, w) => sum + w.total, 0);
-  const date = new Date().toISOString().slice(0, 10);
 
   const lines: string[] = [];
   lines.push('# Gate Audit — generated from code (TODO15 S0.4)');
   lines.push('');
-  lines.push(`**Generated:** ${date} by \`pnpm gate:audit\` (\`scripts/gate-audit.ts\`)`);
+  lines.push('**Generated:** from code by `pnpm gate:audit` (`scripts/gate-audit.ts`)');
   lines.push('**Scope:** `src/` — kernel gates, stage ports, log writers');
   lines.push('');
   lines.push('## Executive summary');
@@ -151,7 +150,21 @@ function main(): void {
   lines.push('');
 
   const out = join(ROOT, 'docs', 'GATE_AUDIT.md');
-  writeFileSync(out, lines.join('\n'));
+  const rendered = lines.join('\n');
+  /** `--check` exits 1 on a stale artifact (wired into the check gate group). */
+  if (process.argv.includes('--check')) {
+    if (!existsSync(out) || readFileSync(out, 'utf8') !== rendered) {
+      console.error(
+        'gate:audit FAILED — docs/GATE_AUDIT.md is stale; run `pnpm gate:audit`'
+      );
+      process.exit(1);
+    }
+    console.log(
+      `gate-audit: ${gates.length} gates, ${ports.length} port files, ${writers.length} writer files -> docs/GATE_AUDIT.md fresh`
+    );
+    return;
+  }
+  writeFileSync(out, rendered);
   console.log(
     `gate-audit: ${gates.length} gates, ${ports.length} port files, ${writers.length} writer files -> docs/GATE_AUDIT.md`
   );

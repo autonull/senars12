@@ -2,941 +2,243 @@
 
 ## `.`
 
-- `CommandRegistry`
+- `NARSESE_ATOM_CHARS`
 
-- `type CommandContext`
+- `CircuitBreaker`
 
-- `type CommandDefinition`
+- `type CircuitBreakerConfig`
 
-- `type CommandHandler`
+- `type CircuitBreakerSettings`
 
-- `isQuitResult` — Whether a command result asks the transport to close.
+- `type CircuitSnapshot`
 
-- `QUIT_SENTINEL` — The one value a command returns to mean "the transport should close".
+- `type TransitionReason`
 
-- `agentOptionsSchema`
+## `./alphabet`
 
-- `CACHE_DIR` — Root of the runtime cache/checkpoint tree (state snapshots, ledgers, datasets).
+- `NARSESE_ATOM_CHARS` — The alphabet of valid Narsese atom characters.
 
-- `cachePath` — Absolute path to a file or directory inside the cache tree.
+## `./assert`
 
-- `contextOptsSchema`
-
-- `envBool` — The boolean grammar, applied to one key. `LM_OFFLINE=0` is off; a bare
-
-- `envCsv`
-
-- `envFirst` — First defined, non-empty value among `keys`, or `undefined`.
-
-- `envInt`
-
-- `envNum` — Finite real number from the environment, else `fallback`. Unlike `envInt`
-
-- `envPositive` — Positive finite number from the environment, else `fallback` — the guard for
-
-- `envSet` — True when the key carries a value — the "is it configured?" test.
-
-- `envStr` — {@link envFirst} under the name a value read is usually wanted by.
-
-- `envStrOr` — {@link envStr} with a fallback for the caller that wants a value, not a fact.
-
-- `isTruthy` — Canonical truthiness for env-sourced strings — every `=== 'true'` check funnels here.
-
-- `parseEnvValue`
-
-- `parseOrThrow`
-
-- `PRESSURE` — One occupancy ladder for every bounded store that reports pressure — the
-
-- `readEnvOverrides`
-
-- `ZodValidationError`
-
-- `SENARS_ENV_MAP`
-
-- `ConfigurationError`
-
-- `ConnectionError`
-
-- `EngineError`
-
-- `OperationError`
-
-- `PolicyViolation`
-
-- `SenarsError`
-
-- `ToolError`
-
-- `TransportError`
-
-- `ValidationError`
-
-- `EventBus` — A named-event fan-out: one listener bag per event name, dropped when empty.
-
-- `ListenerBag` — One subject's listener set — the shared core of {@link EventBus} and
-
-- `PushQueue` — Single-writer push buffer exposed as an async iterator — the one bridge
-
-- `Signal` — One subject, any number of listeners — the unnamed case {@link EventBus} generalises.
-
-- `DefaultToolFeedbackObserver`
-
-- `type SkillFeedback`
-
-- `type ToolFeedback`
-
-- `type ToolFeedbackObserver`
-
-- `toSkillFeedback`
-
-- `createLogger`
-
-- `defaultLogger`
-
-- `Logger`
-
-- `registerLogEnricher`
-
-- `silentLogger` — A logger that discards everything. For the composition sites that must hand a
-
-- `abortSession`
-
-- `createSession`
-
-- `InMemorySessionManager` — Sessions with no persistence layer.
-
-- `SessionStore` — Bounded session map — the single runtime store behind every `SessionManager`,
-
-- `dispatch` — Onion-style dispatch for a middleware chain.
-
-- `HEALTH_STATUSES` — How the engine is doing. The vocabulary lives here because the durable
-
-- `CAPABILITY_RISKS`
-
-- `CapabilityRiskSchema`
-
-- `BANDS` — Bands, most permissive first. `abstain` is below `block` rather than beside it,
-
-- `BandDecisionSchema`
-
-- `bandOrdinal` — How restrictive a band is; abstaining is always the most restrictive.
-
-- `COGNITIVE_AXES` — Whether a judgment is about what is true or what is wanted.
-
-- `CognitiveAxisSchema`
-
-- `ENGINE_ORIGINS` — Every origin a cognitive event may claim. One list, so the zod boundary in
-
-- `egressVerdict` — Narrow a gate's answer to the one shape every consumer downstream expects.
-
-- `JUDGMENT_SHAPES` — The query shapes a judgment can take, as `JudgmentQuery` declares them.
-
-- `JudgmentShapeSchema`
-
-- `toolAttempt` — A tool body wrapped in its own failure contract. Every tool hand-wrote
-
-- `toolError` — A failed outcome; anything thrown is stringified at this boundary.
-
-- `toolOk` — A successful outcome.
-
-- `EPISODE_TYPES` — The episode vocabulary — one declaration, so the type and the Zod enum cannot drift.
-
-- `CIRCUIT_STATES` — The three states a provider circuit can be in, and the one list they are
-
-- `createLMStats`
-
-- `LM_TASKS` — The LM tiers, and the one list they are enumerated from — every column of the
-
-- `recordLMCall` — Fold one LM attempt into `stats` — the `recordCall` counters plus the tokens it spent.
-
-- `HistoryEntrySchema`
-
-- `MESSAGE_ROLES` — Who spoke a turn. The chat wire schema, the session ledger's persistence
-
-- `MessageRoleSchema`
-
-- `objectSpec` — An argument schema from its properties, with the required names as trailing
-
-- `asBeliefTruth` — Belief-shaped truth from either truth representation; absent truth stays absent.
-
-- `BeliefTruthSchema` — The runtime guard for {@link BeliefTruth}, and the one place a truth value's
-
-- `confidenceToWeight` — The weight a confidence `c` carries — the odds ratio, saturated at {@link WEIGHT_AT_CERTAINTY}.
-
-- `formatNarseseTruth` — Narsese inline truth suffix ` :f:c` (empty when absent) — the single
-
-- `formatTruth` — The single human/LLM-readable truth rendering — prompt text must not drift between call sites.
-
-- `parseNarseseTruth` — Reads back what {@link formatNarseseTruth} writes. The suffix is a rendering,
-
-- `parseTruthLiteral` — Reads back what {@link serializeTruth} writes, tolerating the whitespace a term's punctuation leaves.
-
-- `serializeTruth` — Narsese `%f;c%` truth literal.
-
-- `stripTruthSuffix` — A Narsese sentence split into its term and the truth suffix it carries, if
-
-- `TermTruthSchema` — The runtime guard for {@link TermTruth}, paired with {@link BeliefTruthSchema}.
-
-- `toConfidence`
-
-- `toFrequency`
-
-- `toTermTruth` — The two projections between the system's two truth spellings, and the only
-
-- `WEIGHT_AT_CERTAINTY` — Weight a confidence of exactly 1 would carry, which is unbounded. Revision
-
-- `weakenConfidence` — A confidence reduced toward zero by `factor` and re-clamped — the NAL
-
-- `weightToConfidence` — The confidence a weight `w` carries — the exact inverse of {@link confidenceToWeight}.
+- `invariant`
 
 - `assertDefined`
 
-- `invariant` — Failure-on-missing for lookups whose absence is a programming error rather
-
-- `boundedDeadline`
-
-- `boundedFetch` — An outbound HTTP request bounded in both time and bytes.
-
-- `deadline` — Run `onExpire` once after `timeoutMs`, unless the returned disposer runs first
-
-- `debounce`
-
-- `deferred`
-
-- `drain` — Run an async generator to completion and return its `return` value, discarding
-
-- `monotonicNow` — Monotonic millisecond clock: sub-millisecond resolution, and immune to wall-clock
-
-- `periodic` — Repeat `task` every `intervalMs` until the returned disposer is called.
-
-- `raceDeadline` — Cooperative deadline: resolves `{ timedOut: true }` when `timeoutMs` elapses,
-
-- `readBodyBounded` — A response body read as text, truncated at `maxBytes`. Read it with this
-
-- `readBytesBounded` — A byte stream read as text, truncated at `maxBytes` and marked when cut.
-
-- `SerialLanes` — Serial execution, one lane per key.
-
-- `SerialQueue` — One serial chain — {@link SerialLanes} narrowed to the single lane a caller wants.
-
-- `sleep`
-
-- `stopwatch` — Elapsed milliseconds since the call — the one stopwatch, so every subsystem
+## `./async`
 
 - `TimeoutError` — Raised by {@link withTimeout} unless a domain error is supplied.
 
+- `sleep`
+
 - `TRUNCATION_MARKER` — Appended to a body {@link readBytesBounded} cut short, so a prefix reads as a cut body.
+
+- `monotonicNow` — Monotonic millisecond clock: sub-millisecond resolution, and immune to wall-clock
+
+- `stopwatch` — Elapsed milliseconds since the call — the one stopwatch, so every subsystem
+
+- `Deadline` — A deadline a caller can await, hand to the callee, and dispose of.
+
+- `boundedDeadline`
 
 - `withDeadline` — Await `work` under a deadline: the callee receives a signal that aborts when
 
 - `withTimeout` — Rejects with `error()` when `timeoutMs` elapses. The losing promise is not
 
-- `greedy` — No exploration at all: the proposal score is the estimate.
+- `periodic` — Repeat `task` every `intervalMs` until the returned disposer is called.
 
-- `isYoung` — True when an arm has been pulled few enough times to still be worth trying.
+- `deadline` — Run `onExpire` once after `timeoutMs`, unless the returned disposer runs first
 
-- `lerpUpdate` — A Q-learning step: move `alpha` of the way toward a bootstrapped target.
+- `Deferred` — A promise a caller settles from outside its executor.
 
-- `meanUpdate` — The exact running mean: every sample counts equally, so `count` is the weight.
+- `deferred`
 
-- `QTable` — A sparse `(state, action) -> QEntry` table with a running observation count.
+- `drain` — Run an async generator to completion and return its `return` value, discarding
 
-- `rampConfidence` — Confidence on the saturating exponential ramp, for estimators whose early
+- `raceDeadline` — Cooperative deadline: resolves `{ timedOut: true }` when `timeoutMs` elapses,
 
-- `UNVISITED` — A never-updated arm. The zero value is deliberate: the mean of nothing is nothing.
+- `Debounced` — A coalescing wrapper: rapid calls collapse into one invocation with the *last*
 
-- `ucb` — UCB1: the estimate plus `c · sqrt(ln(total) / count)`. `untried` is what an
+- `debounce`
 
-- `visitConfidence` — Confidence proportional to visits, saturating at `scale`.
+- `boundedFetch` — An outbound HTTP request bounded in both time and bytes.
 
-- `BoundedMap`
+- `readBytesBounded` — A byte stream read as text, truncated at `maxBytes` and marked when cut.
 
-- `parseFlags` — Parses `argv` once into flag lookups. `--flag value` consumes the next token
+- `readBodyBounded` — A response body read as text, truncated at `maxBytes`. Read it with this
 
-- `fixedClock` — Frozen at `at` — the deterministic-test clock. Refusing to advance is the
+- `SerialLanes` — Serial execution, one lane per key.
 
-- `systemClock` — The production default. A zero-cost `Date.now` wrapper rather than a reference
+- `SerialQueue` — One serial chain — {@link SerialLanes} narrowed to the single lane a caller wants.
 
-- `accumulate` — {@link getOrInsert} plus the write-back: read the record under `key`, mint it
+## `./bag-types`
 
-- `addToSet` — Add to a per-key set, creating the set on first use.
+- `BagItem` — Base item every bag holds.
 
-- `BoundedRing` — Bounded FIFO — the single AIKR ring behind every bounded log (revision history,
+- `BagOptions` — Bag configuration options.
 
-- `buckets` — {@link groupBy} without the keys — for the caller that buckets each group but
+- `EvictStrategy` — How the bag reacts when it is over capacity.
 
-- `chunk` — Fixed-size slices for batched work — the one chunking primitive.
+- `InternalEntry` — Internal entry with bag-managed fields.
 
-- `collectUpTo` — The first `limit` items `accept` admits, and nothing past them.
+- `PressureLevel` — The pressure level the bag reports.
 
-- `containerStats` — {@link ContainerStats} from one size reading and one capacity.
+- `PressureTransition` — A pressure transition event.
 
-- `edgeKey` — The one edge identity between two term keys.
+- `PressureListener` — Listener for pressure transitions.
 
-- `entryKey` — The key of a `[key, value]` pair — the derivation a Map's own entries need
+- `CyclesBudget` — A bag with cycle-oriented budget (focus, drives).
 
-- `flatUnique` — {@link unique} across several collections — the union an index query needs.
+- `Bag` — The bag interface — what a bag is, not how it works.
 
-- `getOrInsert` — Lazily-created map entry — the single get-or-create primitive for nested maps.
+- `BagSlotParams` — Bag slot configuration for strategies registry.
 
-- `groupBy` — Bucket `items` by a derived key, preserving encounter order within each
+- `ResolvedBagSlot` — Resolved bag slot with validated knobs plus injected services.
 
-- `incrementCount` — Accumulate a per-key count; returns the new total. Takes a {@link KeyedStore}
+- `AikrBagOptions` — Shared options for AIKR-bounded bags (capacity, pressure, decay, budget).
 
-- `indexBy` — {@link keyedBy}'s `Map` twin — `new Map(items.map(i => [i.key, i]))`, which
+- `BagSamplingStrategy` — Sampling strategy for bag items.
 
-- `indexMap` — {@link mapToRecord}'s `Map` twin — the `new Map([...map].map(...))` copy that
+- `AIKRProcessorOptions` — Options for AIKR processor.
 
-- `insertByScoreDesc` — Insert into a descending-sorted list in O(n) — no full re-sort, unlike
+- `ProcessOptions` — Process options for AIKR processor.
 
-- `joinKey`
+- `AikrShellOptions` — Options for AIKR shell (six delegating stages).
 
-- `KEY_SEPARATOR` — Composite keys: the join and the split, so a key that is written in two places
+- `StoredEntry` — Minimal entry shape for storage backends (Fenwick tree, etc.).
 
-- `keyedBy` — Index `items` by a derived key into a plain object — the record a lookup
-
-- `lastByKey` — The last row per key, in first-appearance order. The dedupe half of every
-
-- `mapToRecord` — Entry pairs as a plain object, optionally projecting each value. A map's keys
-
-- `mapValues` — Re-key a record's values while keeping its keys — the `Object.fromEntries(
-
-- `maxBy`
-
-- `maxScore` — Highest `score` over `items`, floored at 0. Single pass over the iterable
-
-- `minBy` — Extremum pick over an iterable. `initial`/`initialScore` seed the running
-
-- `minScore` — Lowest `score` over `items`, {@link maxScore} read the other way — and unlike
-
-- `perPart` — {@link shareCount} read backwards — how many items one of `parts` equal shares
-
-- `pushCapped` — Drop-oldest push for plain arrays. One `shift()` per overflow — no `splice`
-
-- `type RankOptions`
-
-- `rankBy` — Descending copy ranked by a derived numeric key — never mutates the input.
-
-- `removeBy` — Remove and return the first match, or `undefined` when nothing matched — and
-
-- `removeFromSet` — Remove from a per-key set, dropping the key once its set empties — otherwise an
-
-- `removeLastBy` — {@link removeBy} scanning backwards, for a stack discipline: the most recent
-
-- `selectByPriority` — Greedy budget selection over `{ priority, id }` items: highest priority
-
-- `selectTopN` — Top `n` items from an iterable ranked by `score`, descending. Single-pass with
-
-- `shareCount` — How many items a share of a pool comes to — the arithmetic behind every
-
-- `shareOf` — The first `fraction` of `items`, at least `count` and never all of them.
-
-- `sortBy` — Ascending copy sorted by a derived numeric key — never mutates the input.
-
-- `splitKey` — The `parts` of a key {@link joinKey} wrote. Throws rather than returning
-
-- `takeFirst` — The oldest `count` items — {@link takeLast} read from the other end.
-
-- `takeLast` — The newest `count` items, reading from the end.
-
-- `trimCapped` — Keep the newest `capacity` entries of a plain array, dropping from the front.
-
-- `unique` — Value-level dedup, first occurrence wins. For "the set of concepts this event
-
-- `uniqueBy` — First item per derived key — {@link unique} for a collection whose duplicates
-
-- `victimBy` — The entry `order` drops out of `live`, or `undefined` when there is nothing to
-
-- `formatIssues` — The monorepo's one rendering of a schema failure. Four validators used to
-
-- `type SchemaIssue`
-
-- `DisposalRegistry` — Every undo a component owes, in one list — teardown is a single `disposeAll()`.
-
-- `degrade` — Run a call whose failure is expected, report it, and answer `onFailure`.
-
-- `errMsg` — The one coercion pair for values that reach an `Error` boundary from anywhere.
-
-- `toError`
-
-- `bar` — Unicode progress bar for a 0–1 fraction.
-
-- `divider` — Horizontal rule separating report sections.
-
-- `formatBytes` — Bytes → `1.4MB`. The previous spelling was `existsSync(p) ? \`${statSync(p).size}B\``
-
-- `formatDuration` — Milliseconds → the shortest honest unit. A latency table that renders every
-
-- `pct` — Fraction → percentage string (`pct(0.6123)` → `'61.2%'`).
-
-- `percentile` — Percentile of an unsorted sample at index `floor(p * n)`, clamped; 0 for an empty one.
-
-- `percentiles` — Several percentiles of one sample from a single sort. A caller reading two
-
-- `section` — Section banner: rule, title, rule.
-
-- `utcDate` — UTC calendar day as `YYYY-MM-DD` — the one date key for daily ledger files.
-
-- `appendJsonl` — Append `rows` as one JSON object per line. Returns the number appended.
-
-- `appendJsonlAsync`
-
-- `appendJsonlRow` — {@link appendJsonl} for the one-row append — the event log's write, the
-
-- `appendJsonlRowAsync` — {@link appendJsonlRow}, awaited.
-
-- `containsPath` — True when `candidate` is `root` itself or lies beneath it. Separators are
-
-- `ensureDir`
-
-- `ensureDirSync` — `mkdir -p`, returning the directory.
-
-- `ensureParentDir`
-
-- `ensureParentDirSync` — `mkdir -p` for a file's parent directory.
-
-- `iterateJsonl`
-
-- `jsonlPayload` — The on-disk shape of every JSONL append: one row per line, trailing newline.
-
-- `parseJsonOr` — Parse JSON text, yielding `fallback` on any syntax error.
-
-- `readJsonFile` — Read and parse a JSON file. A missing or unreadable file yields `fallback`.
-
-- `readJsonFileSync`
-
-- `readJsonl` — Read a JSONL file, keeping rows that `parse` accepts and counting the rest.
-
-- `readJsonlAsync`
-
-- `readJsonlWith` — {@link readJsonl} for the case where every row must satisfy one schema.
-
-- `writeJsonFile` — Write a JSON file, creating parent directories.
-
-- `writeJsonFileSync`
-
-- `writeJsonl` — Rewrite a JSONL file from `rows` (compaction path).
-
-- `compact`
-
-- `ensureArray`
-
-- `isNil` — Narrowing guards and the array normalizers built on them. Everything here
-
-- `isPlainObject` — Plain-object guard — the one object test behind config merging and tool schemas.
-
-- `djb2` — djb2 over a string, with an optional per-character salt.
-
-- `djb2Step` — One djb2 step — for folding non-string values (floats, salts) into a hash.
-
-- `fnv1a` — FNV-1a over a string.
-
-- `fnv1aCombine` — FNV-1a combine step for compound terms.
-
-- `mul32` — 32-bit multiply — without it the accumulator escapes 2^53 and loses precision.
-
-- `SHA256_PINNED` — Canonical pinned-digest shape (`sha256:<64 lowercase hex>`) — ModelDigest, lock files.
-
-- `seededStringHash` — Murmur3-finalizer fold of a string onto a caller seed — the string→u32 path
-
-- `sha256Hex` — SHA-256 hex digest — the single hashing entry point for digests and provenance keys.
-
-- `sha256HexParts` — Streaming SHA-256 hex digest over an ordered list of parts.
-
-- `sha256Prefixed` — Algorithm-pinned digest form (`sha256:<hex>`) used by ModelDigest, lock files, and dialogue digests.
-
-- `shortSha256Hex` — Truncated digest for compact identity keys (sidecars, consolidation ids).
-
-- `currentIdCount` — How many ids the installed source has minted. The persistence boundary reads
-
-- `generateId` — A prefixed, human-readable id. The default entropy is the installed id source
-
-- `type IdSource`
-
-- `installIdSource` — Install `source` as the process id source and return a restore function.
-
-- `makeId` — A fresh UUID, or the installed source's id when one is set.
-
-- `primeIdCount` — Raise the minted ledger to `count`. Monotonic — it never lowers the watermark.
-
-- `sequentialIdSource` — Counter-derived UUIDs, for seeded runs: `00000000-0000-4000-8000-000000000001`
-
-- `sortableIdSource` — The event log's id source: ULID, monotonic and lexicographically sortable.
-
-- `extractJsonObject` — The first balanced top-level JSON object in `text`, or null.
-
-- `parseJsonObject` — Parse the first JSON object in `text`; null when absent or malformed.
-
-- `stableKeyOf` — A cache key for any value, including one `stableStringify` cannot digest — a
-
-- `stableStringify` — Deterministic JSON with object keys emitted in sorted order — the single
-
-- `KeyedCollection`
-
-- `KeyedRegistry` — A named collection of registered items: {@link KeyedCollection} with the
-
-- `LruCache`
-
-- `anneal` — A rate annealing toward a floor: `clamp(value · survival, floor, ceiling)` —
-
-- `CHARS_PER_TOKEN` — Characters per token in {@link estimateTokens} — its inverse, for budgeting characters from a token allowance.
-
-- `clamp`
-
-- `clamp01`
-
-- `clampSigned` — Clamp to `[-bound, bound]` — the bound a reward, a score or a policy signal
-
-- `decayCurve` — `initial · exp(-rate · elapsed)` — how much of a confidence survives `elapsed`
-
-- `estimateTokens` — Rough token count: ~4 characters per token. Single source for every budget.
-
-- `finiteOr` — {@link toFiniteNumber} with the fallback applied, for call sites that must yield a number.
-
-- `flooredRatio` — `num / max(floor, den)` — the ratio whose denominator is a _population_, not a
-
-- `forget` — `value · rate` — the amount one forgetting step removes. The deduction
-
-- `lerp` — Move `fraction` of the way from `from` toward `to`.
-
-- `mean` — Arithmetic mean of a projection; 0 for an empty collection (rates, scores, sums).
-
-- `meanOf` — Arithmetic mean over a projection — {@link safeRatio} with the count as
-
-- `nearlyEqual` — Float equality within `eps`. The one guard for "these two accumulated truth
-
-- `normalizeToSum` — Rescale values so they sum to 1. `empty` is returned when they cannot — the
-
-- `occupancy` — Occupancy of a bounded resource in `0..1` — the AIKR pressure signal every
-
-- `pearson` — Pearson correlation over the leading `min(xs, ys)` samples. The single
-
-- `perSecond` — `count` per second over `elapsedMs` — the one rate a benchmark reports.
-
-- `renormalize` — Rescale each item _in place of its mass_ so the masses sum to 1, keeping the
-
-- `retain` — `value · (1 − rate)` — what survives one forgetting step. The retention
-
-- `roundTo` — Round to `digits` decimal places — the one float-noise guard for reported values.
-
-- `safeDiv`
-
-- `safeRatio` — `num / den`, with the empty-denominator answer supplied rather than implied.
-
-- `saturationRamp` — `1 - exp(-x / scale)` — how much of a thing `x` has been seen, saturating at 1.
-
-- `sigmoid` — Logistic function; the single sigmoid used by scoring and gradient descent.
-
-- `softFalloff` — `1 / (1 + x)` — the decay-from-one curve, for a quantity that is strongest at
-
-- `softmax` — The max is a loop, not `Math.max(...values)`: the spread is a call-arity limit.
-
-- `softSquash` — `x / (x + k)` — the reciprocal saturation curve, for a quantity with a natural
-
-- `stdDev` — Population standard deviation — `sqrt(variance)`.
-
-- `sumBy` — Sum of a projection — the numerator half of every {@link safeRatio}.
-
-- `toFiniteNumber` — Finite number from a value of unknown provenance, or `undefined` when it is not
-
-- `ucb1` — UCB1 exploration term: `c · sqrt(ln(total) / visits)`, with untried arms
-
-- `variance` — Population variance of a projection; 0 for fewer than two samples.
-
-- `deepEqual` — Structural equality, order-insensitive for object keys and order-sensitive for
-
-- `deepFreeze` — Recursively freeze an object graph. Arrays and nested objects included.
-
-- `deepMerge` — Recursively merge `override` onto `base`. Plain objects merge key-by-key;
-
-- `getNested` — Dotted-path read; missing or non-object segments yield `undefined`.
-
-- `setNested` — Dotted-path write, creating missing intermediate objects.
-
-- `thaw` — A mutable copy of a frozen object graph — the inverse of `deepFreeze`, and what
-
-- `extractLastUserMessage` — Extract the concatenated text of the last user message in an AI-SDK prompt.
-
-- `ambientRng` — The source a component falls back to when its caller names none.
-
-- `choice` — Random element; throws on empty input.
-
-- `createLCG` — Numerical-Recipes LCG — a second algorithm, not a second PRNG _policy_. It is
-
-- `fillSeededUnitRange` — Fill `out` with `[-1, 1)` draws from `seededStream` — the deterministic
-
-- `holdoutSplit` — Deterministic train/holdout partition — shuffles uniformly, then cuts a
-
-- `isStatefulRandomSource` — Whether `value` is a stateful source whose draw position can be checkpointed.
-
-- `mulberry32` — mulberry32: fast, well-distributed 32-bit seeded PRNG.
-
-- `nextInt` — Random integer in [0, max).
-
-- `type RandomSource`
-
-- `randomSourceOf` — A stateful source reduced to its bare draw function; a plain source passes through.
-
-- `rngFrom` — A seed-or-source parameter resolved to a draw function: a bare function
-
-- `SeededRNG` — Stateful handle over the canonical `mulberry32` stream — the same PRNG as a
-
-- `type SeededStream`
-
-- `seededStream` — mulberry32 as a resumable stream. The state word is the only thing separating
-
-- `type StatefulRandomSource`
-
-- `shuffleInPlace` — In-place Fisher–Yates shuffle — the single uniform-shuffle primitive (sampling, bags, exploration).
-
-- `type Weighted`
-
-- `weightedPick` — One weight-proportional item draw — the primitive behind every weighted
-
-- `weightedSample` — Weighted sampling without replacement (roulette wheel) — the single
-
-- `weightedSampleBy` — Weighted sampling over pre-computed weights — the O(n) draw behind `weightedSample`.
-
-- `SlidingWindowRateLimiter`
-
-- `attempt` — Run a sync fallible fn, capturing thrown errors into a Result.
-
-- `attemptAsync` — Run an async fallible fn, capturing rejections into a Result.
-
-- `err`
-
-- `flatMap`
-
-- `getOrElse`
-
-- `isErr`
-
-- `isOk`
-
-- `map`
-
-- `mapErr`
-
-- `match` — Fold both arms into one value — the terminal operation, so a caller
-
-- `ok`
-
-- `unwrapOrThrow`
-
-- `withRetry` — Retry `fn` with exponential backoff; rethrows the last failure.
-
-- `setupGracefulShutdown` — Process lifecycle — the single signal → shutdown path for every SeNARS binary.
-
-- `weightedMean` — The weighted running mean, in one place.
-
-- `CallTallySeries` — A capacity-bounded map of per-key tallies.
-
-- `createCallTally` — The zeroed counters — the state before the first recorded attempt.
-
-- `recordCall` — Fold one attempt into `tally`, in place, and hand it back for chaining.
-
-- `appendTextDelta` — One event's contribution to a chat answer. Five sites summed `text-delta` events
-
-- `collectText` — Drain a stream into its text, forwarding every event to {@link onEvent} — a
-
-- `containsFolded` — Case-insensitive substring test. Term matching, episodic recall and the MCP
-
-- `escapeRegExp` — Escape every regexp metacharacter in `text`, so untrusted text becomes a
-
-- `extractTerm` — The leading run of atom characters in `content`, or nothing if it starts with none.
-
-- `filterFolded` — Elements of `items` whose text contains `needle`, folded once.
-
-- `foldNeedle` — The case-folded needle {@link containsFolded} expects.
-
-- `isNarsese` — Whether `text` is Narsese rather than prose — the router between the two parsers.
-
-- `limitList` — `items` through `format`, with a trailing count of what the limit hid.
-
-- `NARSESE_ATOM_CHARS` — The characters a bare Narsese atom symbol may contain. The grammar's authority on
-
-- `overlapCount` — How many of `needle`'s words appear in `haystack` — the numerator every
-
-- `splitLines` — Trimmed, non-empty lines. The one line split: `String.split('\n')` yields a
-
-- `splitWords` — Case-preserving word tokens. The one split: an empty or whitespace-only string
-
-- `TERM_SEPARATORS` — The separators between the words of a _term_ rather than of prose. Three
-
-- `tokenizeWords` — Lowercased word-token set — the tokenizer behind every text-similarity path.
-
-- `truncate` — Cut to `maxLength`, marking what the cut hid — the shortest of the three.
-
-- `truncateBytes` — Byte-safe truncation for tool output — never splits a multi-byte character.
-
-- `wordOverlap`
-
-- `structuralEqual` — Structural equality over a term AST — the same walk {@link Unifier} descends,
-
-- `Unifier`
-
-- `formatWitness` — `file:contains` — one line per witness, for a report that reads as a ledger.
-
-- `type Witness`
-
-- `type WitnessList`
-
-- `witnessFiles` — Every file a witness list names, deduplicated. Reading the ledger needs the
-
-- `witnessHolds` — Whether `source` still holds the witness text. A missing file never holds.
+- `Histogram` — Histogram for tracking distributions.
 
 ## `./bag`
 
-- `createBag` — The one construction path for an AIKR bag: capacity is the caller's bound, the rest is knobs.
+- `PriorityBag` — Bounded priority bag — the one implementation.
 
-- `PriorityBag` — The AIKR priority bag: a priority-descending entry store with a Fenwick tree
+## `./bandit`
 
-- `FenwickTree` — Fenwick tree (Binary Indexed Tree) for priority-weighted sampling. Sized once
+- `QEntry` — The running estimate for one `(state, action)` pair.
 
-## `./commands`
+- `UNVISITED` — A never-updated arm. The zero value is deliberate: the mean of nothing is nothing.
 
-- `CommandRegistry`
+- `QUpdate` — How one new target folds into a running estimate.
 
-- `isQuitResult` — Whether a command result asks the transport to close.
+- `meanUpdate` — The exact running mean: every sample counts equally, so `count` is the weight.
 
-- `QUIT_SENTINEL` — The one value a command returns to mean "the transport should close".
+- `lerpUpdate` — A Q-learning step: move `alpha` of the way toward a bootstrapped target.
 
-- `type CommandContext`
+- `ConfidenceCurve` — Visit count → proposal confidence. Monotone, bounded by 1.
 
-- `type CommandDefinition`
+- `visitConfidence` — Confidence proportional to visits, saturating at `scale`.
 
-- `type CommandHandler`
+- `rampConfidence` — Confidence on the saturating exponential ramp, for estimators whose early
 
-## `./config`
+- `Exploration` — Turns an estimate into a proposal score.
 
-- `intAtLeast` — A count with a floor and no ceiling — a depth, a sample size, an embedding's width.
+- `greedy` — No exploration at all: the proposal score is the estimate.
 
-- `intBetween` — A bounded count — how many steps to run, how many results to return, how many heads
+- `ucb` — UCB1: the estimate plus `c · sqrt(ln(total) / count)`. `untried` is what an
 
-- `nonEmpty` — A string with content — a rule id, a rule name, an artifact version, a term, a lens
+- `QTable` — A sparse `(state, action) -> QEntry` table with a running observation count.
 
-- `nonNegativeInt` — A count that cannot be negative: lines removed, cycles elapsed, memory ops spent.
+- `isYoung` — True when an arm has been pulled few enough times to still be worth trying.
 
-- `positiveInt` — A count that cannot be zero: a cycle limit, a port, a candidate budget.
+## `./bounded-map`
 
-- `signedUnitInterval` — `-1..1` — a reward or a signed score.
+- `EvictionOrder` — Eviction order. `lru` and `fifo` differ only in whether a read refreshes
 
-- `timestamp` — Wall-clock milliseconds. The same integer domain as {@link positiveInt} and named
+- `BoundedMapOptions`
 
-- `unitInterval` — `0..1` — a probability, a rate, a priority, a threshold that cannot be negative.
+- `BoundedMap`
 
-- `uuid` — A minted identifier — a task, a derivation, a proposal, a correlation.
+## `./builder/base`
 
-- `type BoundProjection`
+- `FluentBuilder` — Fluent builder contract — what a builder is, not how it works.
 
-- `type BoundProp`
+- `FluentBuilderMixin` — Mixin that adds fluent builder capabilities to a class.
 
-- `type BoundRange`
+- `BuilderConfig` — Type helper to extract the config type from a builder class.
 
-- `type BoundRow`
+- `BuilderStep` — Type helper to extract the step type from a builder class.
 
-- `type BoundSchemaOptions`
+- `BuilderStepRecord` — Standard step record for builders.
 
-- `type BoundSpec`
+- `BuilderFactory` — Builder factory for creating builder instances.
 
-- `type BoundTable`
+- `createBuilderFactory` — Create a builder factory for a builder class.
 
-- `type FlatBoundProjection`
+- `ValidStep` — Typed step helper for compile-time step validation.
 
-- `type FlatBoundTable`
+- `StepValidationResult` — Step validation result.
 
-- `flatBounds` — Projections for a table addressed by one segment.
+- `validateSteps` — Validate that required steps are present.
 
-- `type NestedBoundPath`
+## `./builder`
 
-- `type NestedBoundTable`
+- `BaseBuilder`
 
-- `nestedBounds` — Projections for a table addressed by `category.key`.
+- `type BuilderConfig`
 
-- `validateAgainstBounds` — Validate a config object against a bound table's rows.
+- `type BuilderFactory`
 
-- `type CognitiveBoundCategory`
+- `type BuilderStep`
 
-- `type CognitiveBounds`
+- `type BuilderStepRecord`
 
-- `cognitiveBound` — The one reader of {@link cognitiveBounds}, addressed as `category.key`.
+- `createBuilderFactory`
 
-- `cognitiveBounds`
+- `type FluentBuilder`
 
-- `withDefaults` — A declared configuration record with its caller's values overlaid.
+- `FluentBuilderMixin`
 
-- `PRESSURE` — One occupancy ladder for every bounded store that reports pressure — the
+- `type StepValidationResult`
 
-- `type DialogueConfig`
+- `type ValidStep`
 
-- `dialogueDefaults`
+- `validateSteps`
 
-- `dialogueSchema`
+## `./capability-risk`
 
-- `type EnvKey`
+- `CAPABILITY_RISKS` — Capability risk tiers — shared to avoid circular dependencies.
 
-- `envBool` — The boolean grammar, applied to one key. `LM_OFFLINE=0` is off; a bare
+- `CapabilityRiskSchema`
 
-- `envCsv`
+- `CapabilityRisk`
 
-- `envFirst` — First defined, non-empty value among `keys`, or `undefined`.
+## `./circuit-breaker`
 
-- `envInt`
+- `CircuitState` — Circuit breaker state.
 
-- `envNum` — Finite real number from the environment, else `fallback`. Unlike `envInt`
+- `TransitionReason`
 
-- `envNumOr` — Finite real number from the first defined alias, or `undefined` when the key is
+- `CircuitBreakerConfig`
 
-- `envPositive` — Positive finite number from the environment, else `fallback` — the guard for
+- `CircuitBreakerSettings` — The tunable subset — what a settings file may carry.
 
-- `envSet` — True when the key carries a value — the "is it configured?" test.
+- `CircuitSnapshot` — The counters a health read reports — the state machine's, plus nothing derived.
 
-- `envStr` — {@link envFirst} under the name a value read is usually wanted by.
+- `CircuitBreaker`
 
-- `envStrOr` — {@link envStr} with a fallback for the caller that wants a value, not a fact.
+## `./cli`
 
-- `isBooleanSpelling` — True only for a spelling both halves accept — the acceptance test a validator wants.
+- `Flags` — Typed accessor over `--flag value` style argv arrays.
 
-- `isFalsy` — Exact complement of {@link isTruthy}. The two together are the whole boolean grammar.
+- `parseFlags` — Parses `argv` once into flag lookups. `--flag value` consumes the next token
 
-- `isTruthy` — Canonical truthiness for env-sourced strings — every `=== 'true'` check funnels here.
+- `jsonMode` — Whether the caller wants JSON output (`--json` flag or non-TTY stdout).
 
-- `parseEnvValue`
+## `./clock`
 
-- `readEnvOverrides`
+- `Clock` — Injectable wall-clock time in epoch milliseconds.
 
-- `SENARS_ENV_MAP`
+- `systemClock` — The production default. A zero-cost `Date.now` wrapper rather than a reference
 
-- `type LMSettingsShape`
+- `fixedClock` — Frozen at `at` — the deterministic-test clock. Refusing to advance is the
 
-- `lmSettingsSchema` — Canonical LM settings schema (composed from the raw shape).
+## `./cognitive-schemas`
 
-- `lmSettingsShape` — Canonical field shape for LM settings — shared by @senars/nar/lm (LMSettings),
-
-- `type NarCoreBoundKey`
-
-- `type NarCoreBounds`
-
-- `narCoreBounds`
-
-- `narCoreDefaultedNumber` — The same row carrying its default — what a config-file field wants.
-
-- `narCoreDefaults` — Every bound's default, keyed by knob — the projection the engine's `DEFAULT_CONFIG`
-
-- `narCoreDefaultsSchema` — The whole table as one zod object, defaults attached — so the schema is the bounds
-
-- `narCoreNumber` — A bound row's limits, never restated: `narCoreNumber('maxDerivationDepth')`.
-
-- `CACHE_DIR` — Root of the runtime cache/checkpoint tree (state snapshots, ledgers, datasets).
-
-- `cachePath` — Absolute path to a file or directory inside the cache tree.
-
-- `CRITICALITY_LEVELS` — How much a judgment is trusted to decide on its own. Declared once because it was
-
-- `type CriticalityLevel`
-
-- `criticalitySchema`
-
-- `type SystemOneBoundCategory`
-
-- `type SystemOneBoundKey`
-
-- `type SystemOneBounds`
-
-- `type SystemOneConfig`
-
-- `systemOneBound` — The one reader of {@link systemOneBounds}, addressed as `category.key`.
-
-- `systemOneBounds` — Min/max/default/step for the System One knobs a tuner may move.
-
-- `systemOneDefaults`
-
-- `systemOneSchema`
-
-- `agentOptionsSchema`
-
-- `contextOptsSchema`
-
-- `parseOrThrow`
-
-- `ZodValidationError`
-
-- `type ValidatedAgentOptions`
-
-- `validatorFor` — A named parse-or-throw for one schema. Every boundary that validates a payload
-
-## `./errors`
-
-- `EngineError`
-
-- `ConfigurationError`
-
-- `OperationError`
-
-- `ValidationError`
-
-- `PolicyViolation`
-
-- `SenarsError`
-
-- `ToolError`
-
-- `ConnectionError`
-
-- `TransportError`
-
-## `./events`
-
-- `EventBus` — A named-event fan-out: one listener bag per event name, dropped when empty.
-
-- `PushQueue` — Single-writer push buffer exposed as an async iterator — the one bridge
-
-- `Signal` — One subject, any number of listeners — the unnamed case {@link EventBus} generalises.
-
-- `ListenerBag` — One subject's listener set — the shared core of {@link EventBus} and
-
-## `./feedback`
-
-- `ToolFeedback`
-
-- `SkillFeedback`
-
-- `toSkillFeedback`
-
-- `ToolFeedbackObserver`
-
-- `DefaultToolFeedbackObserver`
-
-## `./memory`
-
-- `abortSession`
-
-- `createSession`
-
-- `DEFAULT_MAX_SESSIONS` — D15 (TODO17b): bounded runtime — sessions and per-session history are capped.
-
-- `DEFAULT_MAX_HISTORY_PER_SESSION`
-
-- `SessionStoreOptions`
-
-- `SessionStore` — Bounded session map — the single runtime store behind every `SessionManager`,
-
-- `InMemorySessionManager` — Sessions with no persistence layer.
-
-## `./types/cognitive`
-
-- `ENGINE_ORIGINS` — Every origin a cognitive event may claim. One list, so the zod boundary in
-
-- `EngineOrigin`
-
-- `BANDS` — Bands, most permissive first. `abstain` is below `block` rather than beside it,
+- `BANDS` — Bands, most permissive first. `abstain` is below `block` rather than beside it.
 
 - `BandDecision`
 
 - `BandDecisionSchema`
-
-- `bandOrdinal` — How restrictive a band is; abstaining is always the most restrictive.
 
 - `COGNITIVE_AXES` — Whether a judgment is about what is true or what is wanted.
 
@@ -944,77 +246,479 @@
 
 - `CognitiveAxisSchema`
 
-- `JUDGMENT_SHAPES` — The query shapes a judgment can take, as `JudgmentQuery` declares them.
+- `JUDGMENT_SHAPES` — The query shapes a judgment can take.
 
 - `JudgmentShapeSchema`
 
-- `CognitiveStimulus`
+- `bandOrdinal` — How restrictive a band is; abstaining is always the most restrictive.
 
-- `Context`
+- `COGNITIVE_AXES_SCHEMA` — Whether a judgment is about what is true or what is wanted.
 
-- `Derivation`
+- `EgressVerdictSchema` — The egress gate decision schema.
 
-- `ChatOptions`
-
-- `EgressVerdict` — What the egress gate decided about a narration draft: emit it, or fall back.
-
-- `GroundednessGate` — The System One egress gate. Answers `true` for a gate that carries no score, so
+- `EgressVerdict`
 
 - `egressVerdict` — Narrow a gate's answer to the one shape every consumer downstream expects.
 
-- `TracedToolCall` — One tool the agent executed during a cycle, as the trace grader sees it.
+## `./collections/grouping`
 
-- `AgentTrace` — One completed agent cycle, handed to a trace grader at end-of-cycle.
+- `entryKey` — The key of a `[key, value]` pair — the derivation a Map's own entries need
 
-- `TraceGrader` — Grades one completed cycle into a dataset; the return value is the grader's own.
+- `groupBy` — Bucket `items` by a derived key, preserving encounter order within each
 
-- `ChatStreamEvent`
+- `buckets` — {@link groupBy} without the keys — for the caller that buckets each group but
 
-## `./types/memory`
+- `keyedBy` — Index `items` by a derived key into a plain object — the record a lookup
 
-- `MESSAGE_ROLES` — Who spoke a turn. The chat wire schema, the session ledger's persistence
+- `indexBy` — {@link keyedBy}'s `Map` twin — `new Map(items.map(i => [i.key, i]))`, which
 
-- `MessageRoleSchema`
+- `mapToRecord` — Entry pairs as a plain object, optionally projecting each value. A map's keys
 
-- `MessageRole`
+- `indexMap` — {@link mapToRecord}'s `Map` twin — the `new Map([...map].map(...))` copy that
 
-- `HistoryEntry`
+- `mapValues` — Re-key a record's values while keeping its keys — the `Object.fromEntries(
 
-- `HistoryEntrySchema`
+## `./collections`
 
-- `ConversationSession`
+- `BoundedMap`
 
-- `SessionManager`
+- `buckets`
 
-## `./types/transport`
+- `entryKey`
 
-- `ConnectionState`
+- `groupBy`
 
-- `IOMessage`
+- `indexBy`
 
-- `MessageClassification`
+- `indexMap`
 
-- `Connection`
+- `keyedBy`
 
-- `ConnectionConfig`
+- `mapToRecord`
 
-- `ConnectionFactory`
+- `mapValues`
 
-- `ConnectionDeps`
+- `edgeKey`
 
-- `TransportDeps`
+- `joinKey`
 
-## `./utils/assert`
+- `keyedRank`
 
-- `invariant` — Failure-on-missing for lookups whose absence is a programming error rather
+- `selectByPriority`
 
-- `assertDefined`
+- `selectTopN`
 
-## `./utils/eval`
+- `splitKey`
+
+- `BoundedRing`
+
+- `chunk`
+
+- `collectUpTo`
+
+- `perPart`
+
+- `pushCapped`
+
+- `shareCount`
+
+- `shareOf`
+
+- `takeFirst`
+
+- `takeLast`
+
+- `trimCapped`
+
+- `accumulate`
+
+- `addToSet`
+
+- `flatUnique`
+
+- `getOrInsert`
+
+- `incrementCount`
+
+- `lastByKey`
+
+- `removeBy`
+
+- `removeFromSet`
+
+- `removeLastBy`
+
+- `unique`
+
+- `uniqueBy`
+
+- `insertByScoreDesc`
+
+- `maxBy`
+
+- `maxScore`
+
+- `minBy`
+
+- `minScore`
+
+- `rankBy`
+
+- `sortBy`
+
+- `victimBy`
+
+- `containerStats`
+
+## `./collections/iteration`
+
+- `edgeKey` — The one edge identity between two term keys.
+
+- `joinKey`
+
+- `splitKey` — The `parts` of a key {@link joinKey} wrote. Throws rather than returning
+
+- `RankOptions` — The narrowing a ranker may do around its sort.
+
+- `keyedRank` — Decorate-sort-undecorate on a derived key — the shape both rankers share.
+
+- `selectTopN` — Top `n` items from an iterable ranked by `score`, descending. Single-pass with
+
+- `selectByPriority` — Greedy budget selection over `{ priority, id }` items: highest priority
+
+## `./collections/ring-buffer`
+
+- `ReadOnlyLookup` — The read surface every consumer of a keyed container needs and no more —
+
+- `BoundedContainer` — Common interface for all bounded containers — captures the shared operations
+
+- `KeyedStore` — The get/set surface a keyed store must expose to be lazily populated.
+
+- `KeyedSetStore` — A keyed store that can also drop a key — what {@link removeFromSet} needs and
+
+- `OverflowPolicy` — What a bounded ring does when it is full: evict the oldest entry, or refuse the
+
+- `BoundedRing` — Bounded FIFO — the single AIKR ring behind every bounded log (revision history,
+
+- `pushCapped` — Drop-oldest push for plain arrays. One `shift()` per overflow — no `splice`
+
+- `trimCapped` — Keep the newest `capacity` entries of a plain array, dropping from the front.
+
+- `takeLast` — The newest `count` items, reading from the end.
+
+- `takeFirst` — The oldest `count` items — {@link takeLast} read from the other end.
+
+- `collectUpTo` — The first `limit` items `accept` admits, and nothing past them.
+
+- `shareCount` — How many items a share of a pool comes to — the arithmetic behind every
+
+- `perPart` — {@link shareCount} read backwards — how many items one of `parts` equal shares
+
+- `shareOf` — The first `fraction` of `items`, at least `count` and never all of them.
+
+- `chunk` — Fixed-size slices for batched work — the one chunking primitive.
+
+## `./collections/set-map`
+
+- `KeyedSetStore` — A keyed store that can also drop a key — what {@link removeFromSet} needs and
+
+- `getOrInsert` — Lazily-created map entry — the single get-or-create primitive for nested maps.
+
+- `accumulate` — {@link getOrInsert} plus the write-back: read the record under `key`, mint it
+
+- `incrementCount` — Accumulate a per-key count; returns the new total. Takes a {@link KeyedStore}
+
+- `addToSet` — Add to a per-key set, creating the set on first use.
+
+- `removeFromSet` — Remove from a per-key set, dropping the key once its set empties — otherwise an
+
+- `unique` — Value-level dedup, first occurrence wins. For "the set of concepts this event
+
+- `uniqueBy` — First item per derived key — {@link unique} for a collection whose duplicates
+
+- `flatUnique` — {@link unique} across several collections — the union an index query needs.
+
+- `removeBy` — Remove and return the first match, or `undefined` when nothing matched — and
+
+- `removeLastBy` — {@link removeBy} scanning backwards, for a stack discipline: the most recent
+
+- `lastByKey` — The last row per key, in first-appearance order. The dedupe half of every
+
+## `./collections/sorting`
+
+- `sortBy` — Ascending copy sorted by a derived numeric key — never mutates the input.
+
+- `rankBy` — Descending copy ranked by a derived numeric key — never mutates the input.
+
+- `insertByScoreDesc` — Insert into a descending-sorted list in O(n) — no full re-sort, unlike
+
+- `minBy` — Extremum pick over an iterable. `initial`/`initialScore` seed the running
+
+- `maxBy`
+
+- `maxScore` — Highest `score` over `items`, floored at 0. Single pass over the iterable
+
+- `minScore` — Lowest `score` over `items`, {@link maxScore} read the other way — and unlike
+
+- `EvictByScore` — The scoring half of an eviction order: *the live entry with the lowest score loses*.
+
+- `victimBy` — The entry `order` drops out of `live`, or `undefined` when there is nothing to
+
+## `./collections/stats`
+
+- `ContainerStats` — What a bounded store reports about itself. The archive, the link layers, and the
+
+- `containerStats` — {@link ContainerStats} from one size reading and one capacity.
+
+## `./config-migrate`
+
+- `CURRENT_CONFIG_VERSION`
+
+- `MIGRATIONS` — Ordered migration chain: source major version → transform producing the next.
+
+- `MigrationOutcome`
+
+- `migrateConfig` — Apply the migration chain until the config reaches the current major version.
+
+- `migrateConfigFile` — Read + migrate a config file in place (best-effort write-back).
+
+## `./constants`
+
+- `SATURATION_COUNT` — The count at which an "accumulated n times" signal is trusted as fully
+
+- `FOCUS_DEFAULTS` — The bag capacities a focus is built with when its options are silent. `Focus`
+
+- `META_FOCUS_DEFAULTS` — The smaller pair a meta focus runs on — self-reporting is not the main work.
+
+- `LINK`
+
+- `PRESSURE`
+
+## `./di/container`
+
+- `Provider`
+
+- `Registration`
+
+- `ResolvedRegistration`
+
+- `Container`
+
+- `createContainer`
+
+## `./di/decorators`
+
+- `ModuleRegistration` — Module registration function type
+
+- `createModule` — Creates a module registration function from a setup function.
+
+- `composeModules` — Composes multiple modules into one.
+
+- `autoRegisterModule` — Auto-registers all classes from a module exports object.
+
+## `./di`
+
+_Re-export barrel._
+
+## `./di/tokens`
+
+- `InjectionToken` — Type-safe injection token.
+
+- `createToken` — Creates a type-safe injection token.
+
+- `Tokens` — Well-known tokens for core services
+
+## `./diagnostics`
+
+- `SchemaIssue` — One issue's worth of what a diagnostic can say; the shape every schema issue already has.
+
+- `formatIssues` — The monorepo's one rendering of a schema failure. Four validators used to
+
+## `./disposal`
+
+- `Teardown`
+
+- `DisposalRegistry` — Every undo a component owes, in one list — teardown is a single `disposeAll()`.
+
+## `./divergence`
+
+- `DEFAULT_DIVERGENCE_GAP` — How far apart two frequencies about one subject must be to be contradictory.
+
+- `hasDivergence` — The comparison is pairwise and stops at the first divergent pair, because the
+
+## `./env-validate`
+
+- `ValidationResult`
+
+- `validateEnv` — Names sorted: the iteration source is the env table, whose order is whoever
+
+- `assertValidEnv`
+
+## `./error`
+
+- `degrade`
+
+- `errMsg`
+
+- `toError`
+
+## `./eval`
 
 - `ExpressionError` — The only way {@link evaluateExpression} fails: input the closed grammar cannot read.
 
 - `evaluateExpression` — Evaluate an arithmetic expression; throws `ExpressionError` on malformed input.
+
+## `./event-sink`
+
+- `DomainEventPayload` — The domain-event sink: the one place a lower layer can announce something
+
+- `DomainEventSink`
+
+- `setDomainEventSink`
+
+- `hasDomainEventSink`
+
+- `emitDomainEvent`
+
+## `./format`
+
+- `pct` — Fraction → percentage string (`pct(0.6123)` → `'61.2%'`).
+
+- `divider` — Horizontal rule separating report sections.
+
+- `section` — Section banner: rule, title, rule.
+
+- `percentile` — Percentile of an unsorted sample at index `floor(p * n)`, clamped; 0 for an empty one.
+
+- `percentiles` — Several percentiles of one sample from a single sort. A caller reading two
+
+- `utcDate` — UTC calendar day as `YYYY-MM-DD` — the one date key for daily ledger files.
+
+- `bar` — Unicode progress bar for a 0–1 fraction.
+
+- `formatDuration` — Milliseconds → the shortest honest unit. A latency table that renders every
+
+- `formatBytes` — Bytes → `1.4MB`. The previous spelling was `existsSync(p) ? \`${statSync(p).size}B\``
+
+## `./fs`
+
+- `JsonlLoadResult`
+
+- `ALL_ROWS` — Accepted rows a reader stops at. `Infinity` reads the file whole.
+
+- `ensureDirSync` — `mkdir -p`, returning the directory.
+
+- `ensureParentDirSync` — `mkdir -p` for a file's parent directory.
+
+- `ensureDir`
+
+- `ensureParentDir`
+
+- `containsPath` — True when `candidate` is `root` itself or lies beneath it. Separators are
+
+- `parseJsonOr` — Parse JSON text, yielding `fallback` on any syntax error.
+
+- `jsonlPayload` — The on-disk shape of every JSONL append: one row per line, trailing newline.
+
+- `readJsonFile` — Read and parse a JSON file. A missing or unreadable file yields `fallback`.
+
+- `readJsonFileSync`
+
+- `writeJsonFile` — Write a JSON file, creating parent directories.
+
+- `writeJsonFileSync`
+
+- `appendJsonl` — Append `rows` as one JSON object per line. Returns the number appended.
+
+- `appendJsonlRow` — {@link appendJsonl} for the one-row append — the event log's write, the
+
+- `appendJsonlRowAsync` — {@link appendJsonlRow}, awaited.
+
+- `writeJsonl` — Rewrite a JSONL file from `rows` (compaction path).
+
+- `appendJsonlAsync`
+
+- `readJsonl` — Read a JSONL file, keeping rows that `parse` accepts and counting the rest.
+
+- `readJsonlWith` — {@link readJsonl} for the case where every row must satisfy one schema.
+
+- `readJsonlAsync`
+
+## `./guards`
+
+- `isNil` — Narrowing guards and the array normalizers built on them. Everything here
+
+- `ensureArray`
+
+- `compact`
+
+- `isPlainObject` — Plain-object guard — the one object test behind config merging and tool schemas.
+
+## `./hash`
+
+- `mul32` — 32-bit multiply — without it the accumulator escapes 2^53 and loses precision.
+
+- `fnv1a` — FNV-1a over a string.
+
+- `fnv1aCombine` — FNV-1a combine step for compound terms.
+
+- `seededStringHash` — Murmur3-finalizer fold of a string onto a caller seed — the string→u32 path
+
+- `djb2Step` — One djb2 step — for folding non-string values (floats, salts) into a hash.
+
+- `djb2` — djb2 over a string, with an optional per-character salt.
+
+- `DigestInput`
+
+- `sha256Hex` — SHA-256 hex digest — the single hashing entry point for digests and provenance keys.
+
+- `sha256HexParts` — Streaming SHA-256 hex digest over an ordered list of parts.
+
+- `sha256Prefixed` — Algorithm-pinned digest form (`sha256:<hex>`) used by ModelDigest, lock files, and dialogue digests.
+
+- `SHA256_PINNED` — Canonical pinned-digest shape (`sha256:<64 lowercase hex>`) — ModelDigest, lock files.
+
+- `shortSha256Hex` — Truncated digest for compact identity keys (sidecars, consolidation ids).
+
+## `./health-status`
+
+- `HEALTH_STATUSES` — Health status levels — shared to avoid circular dependencies.
+
+- `HealthLevel`
+
+## `./id`
+
+- `IdSource` — Mints one fresh identifier.
+
+- `sortableIdSource` — The event log's id source: ULID, monotonic and lexicographically sortable.
+
+- `installIdSource` — Install `source` as the process id source and return a restore function.
+
+- `makeId` — A fresh UUID, or the installed source's id when one is set.
+
+- `currentIdCount` — How many ids the installed source has minted. The persistence boundary reads
+
+- `primeIdCount` — Raise the minted ledger to `count`. Monotonic — it never lowers the watermark.
+
+- `sequentialIdSource` — Counter-derived UUIDs, for seeded runs: `00000000-0000-4000-8000-000000000001`
+
+- `generateId` — A prefixed, human-readable id. The default entropy is the installed id source
+
+## `./json`
+
+- `extractJsonObject` — The first balanced top-level JSON object in `text`, or null.
+
+- `parseJsonObject` — Parse the first JSON object in `text`; null when absent or malformed.
+
+- `stableStringify` — Deterministic JSON with object keys emitted in sorted order — the single
+
+- `stableKeyOf` — A cache key for any value, including one `stableStringify` cannot digest — a
+
+## `./keyed-collection`
+
+- `KeyedRegistryOptions`
+
+- `KeyedRegistry` — A named collection of registered items: {@link KeyedCollection} with the
 
 ## `./ledger`
 
@@ -1032,10 +736,376 @@
 
 - `CreateLedgerOptions` — Factory options for `createLedger`: {@link LedgerConfig} without the two fields
 
-- `LedgerInput` — A ledger entry as a producer supplies it, typed by the schema's _input_ side.
+- `LedgerInput` — A ledger entry as a producer supplies it, typed by the schema's *input* side.
 
 - `DEFAULT_MIRROR_SIZE` — The mirror's default ceiling — a window of history, not a second source of truth.
 
 - `Ledger` — Generic append-only ledger with JSONL backing, rotation, retention, and in-memory hot cache.
 
 - `createLedger` — Convenience factory for common ledger shapes.
+
+## `./logger`
+
+- `registerLogEnricher`
+
+- `Logger`
+
+- `createLogger`
+
+- `defaultLogger`
+
+- `silentLogger` — A logger that discards everything. For the composition sites that must hand a
+
+## `./lru-cache`
+
+- `LruCacheOptions`
+
+- `LruCache`
+
+## `./middleware`
+
+- `Middleware`
+
+- `dispatch` — Onion-style dispatch for a middleware chain.
+
+## `./numeric`
+
+- `CHARS_PER_TOKEN` — Characters per token in {@link estimateTokens} — its inverse, for budgeting characters from a token allowance.
+
+- `estimateTokens` — Rough token count: ~4 characters per token. Single source for every budget.
+
+- `clamp`
+
+- `clamp01`
+
+- `clampSigned` — Clamp to `[-bound, bound]` — the bound a reward, a score or a policy signal
+
+- `toFiniteNumber` — Finite number from a value of unknown provenance, or `undefined` when it is not
+
+- `finiteOr` — {@link toFiniteNumber} with the fallback applied, for call sites that must yield a number.
+
+- `occupancy` — Occupancy of a bounded resource in `0..1` — the AIKR pressure signal every
+
+- `roundTo` — Round to `digits` decimal places — the one float-noise guard for reported values.
+
+- `sigmoid` — Logistic function; the single sigmoid used by scoring and gradient descent.
+
+- `lerp` — Move `fraction` of the way from `from` toward `to`.
+
+- `saturationRamp` — `1 - exp(-x / scale)` — how much of a thing `x` has been seen, saturating at 1.
+
+- `decayCurve` — `initial · exp(-rate · elapsed)` — how much of a confidence survives `elapsed`
+
+- `retain` — `value · (1 − rate)` — what survives one forgetting step. The retention
+
+- `anneal` — A rate annealing toward a floor: `clamp(value · survival, floor, ceiling)` —
+
+- `forget` — `value · rate` — the amount one forgetting step removes. The deduction
+
+- `safeRatio` — `num / den`, with the empty-denominator answer supplied rather than implied.
+
+- `flooredRatio` — `num / max(floor, den)` — the ratio whose denominator is a *population*, not a
+
+- `perSecond` — `count` per second over `elapsedMs` — the one rate a benchmark reports.
+
+- `sumBy` — Sum of a projection — the numerator half of every {@link safeRatio}.
+
+- `meanOf` — Arithmetic mean over a projection — {@link safeRatio} with the count as
+
+- `safeDiv`
+
+- `normalizeToSum` — Rescale values so they sum to 1. `empty` is returned when they cannot — the
+
+- `renormalize` — Rescale each item *in place of its mass* so the masses sum to 1, keeping the
+
+- `softSquash` — `x / (x + k)` — the reciprocal saturation curve, for a quantity with a natural
+
+- `softFalloff` — `1 / (1 + x)` — the decay-from-one curve, for a quantity that is strongest at
+
+- `nearlyEqual` — Float equality within `eps`. The one guard for "these two accumulated truth
+
+- `softmax` — The max is a loop, not `Math.max(...values)`: the spread is a call-arity limit.
+
+- `softmaxWeights` — Convert items with scores to weighted items using softmax.
+
+- `invTemperature` — Inverse temperature: `1 / T`, floored so a zero temperature degrades to greedy
+
+- `mean` — Arithmetic mean of a projection; 0 for an empty collection (rates, scores, sums).
+
+- `variance` — Population variance of a projection; 0 for fewer than two samples.
+
+- `stdDev` — Population standard deviation — `sqrt(variance)`.
+
+- `pearson` — Pearson correlation over the leading `min(xs, ys)` samples. The single
+
+- `ucb1` — UCB1 exploration term: `c · sqrt(ln(total) / visits)`, with untried arms
+
+## `./object`
+
+- `deepMerge` — Recursively merge `override` onto `base`. Plain objects merge key-by-key;
+
+- `getNested` — Dotted-path read; missing or non-object segments yield `undefined`.
+
+- `setNested` — Dotted-path write, creating missing intermediate objects.
+
+- `deepFreeze` — Recursively freeze an object graph. Arrays and nested objects included.
+
+- `thaw` — A mutable copy of a frozen object graph — the inverse of `deepFreeze`, and what
+
+- `deepEqual` — Structural equality, order-insensitive for object keys and order-sensitive for
+
+## `./origins`
+
+- `ENGINE_ORIGINS` — Engine origin discriminants — shared to avoid circular dependencies.
+
+- `EngineOrigin`
+
+- `PROPOSER_ORIGIN` — The one origin permitted to append proposal events.
+
+- `NAR_ORIGIN` — The origin the reasoning engine appends under.
+
+## `./primitives`
+
+- `Timestamp`
+
+- `Duration`
+
+- `createTimestamp`
+
+- `createDuration`
+
+- `DEPTH_MAX`
+
+## `./prompt`
+
+- `extractLastUserMessage` — Extract the concatenated text of the last user message in an AI-SDK prompt.
+
+## `./random`
+
+- `RandomSource` — Injectable randomness — a seeded stream, an LCG, or `Math.random`.
+
+- `ambientRng` — The source a component falls back to when its caller names none.
+
+- `StatefulRandomSource` — A `RandomSource` whose position is a value — the shape a checkpoint round-trips.
+
+- `isStatefulRandomSource` — Whether `value` is a stateful source whose draw position can be checkpointed.
+
+- `randomSourceOf` — A stateful source reduced to its bare draw function; a plain source passes through.
+
+- `SeededStream` — A resumable mulberry32 stream: the draw function plus its live 32-bit state word.
+
+- `seededStream` — mulberry32 as a resumable stream. The state word is the only thing separating
+
+- `mulberry32` — mulberry32: fast, well-distributed 32-bit seeded PRNG.
+
+- `rngFrom` — A seed-or-source parameter resolved to a draw function: a bare function
+
+- `createLCG` — Numerical-Recipes LCG — a second algorithm, not a second PRNG *policy*. It is
+
+- `nextInt` — Random integer in [0, max).
+
+- `choice` — Random element; throws on empty input.
+
+- `SeededRNG` — Stateful handle over the canonical `mulberry32` stream — the same PRNG as a
+
+- `shuffleInPlace` — In-place Fisher–Yates shuffle — the single uniform-shuffle primitive (sampling, bags, exploration).
+
+- `partialShuffleInPlace` — Partial Fisher–Yates shuffle — only shuffle the first `count` elements.
+
+- `fillSeededUnitRange` — Fill `out` with `[-1, 1)` draws from `seededStream` — the deterministic
+
+- `fillSeededUnitRangePooled` — Pooled version of `fillSeededUnitRange` — acquires buffer from pool.
+
+- `releaseFeatureVector` — Release a pooled buffer back to the pool.
+
+- `holdoutSplit` — Deterministic train/holdout partition — shuffles uniformly, then cuts a
+
+- `Weighted` — A candidate and the weight a draw gives it — the shape every weighted selection reads.
+
+- `weightedSample` — Weighted sampling without replacement (roulette wheel) — the single
+
+- `weightedPick` — One weight-proportional item draw — the primitive behind every weighted
+
+- `weightedSampleBy` — Weighted sampling over pre-computed weights — the O(n) draw behind `weightedSample`.
+
+## `./rate-limit`
+
+- `RateLimiterOptions`
+
+- `SlidingWindowRateLimiter`
+
+## `./registry`
+
+- `RegistryOptions`
+
+- `FunctionRegistry` — Registry with a custom key extractor function.
+
+## `./result`
+
+- `Ok`
+
+- `Err`
+
+- `Result`
+
+- `ok`
+
+- `err`
+
+- `isOk`
+
+- `isErr`
+
+- `map`
+
+- `mapErr`
+
+- `flatMap`
+
+- `getOrElse`
+
+- `match` — Fold both arms into one value — the terminal operation, so a caller
+
+- `unwrapOrThrow`
+
+- `attempt` — Run a sync fallible fn, capturing thrown errors into a Result.
+
+- `attemptAsync` — Run an async fallible fn, capturing rejections into a Result.
+
+## `./retry`
+
+- `RetryOptions`
+
+- `withRetry` — Retry `fn` with exponential backoff; rethrows the last failure.
+
+## `./shutdown`
+
+- `SHUTDOWN_TIMEOUT_MS` — Default bound for one graceful shutdown before it is forced (incomplete).
+
+- `setupGracefulShutdown`
+
+## `./similarity`
+
+- `ReadonlySetLike` — The membership-and-size surface a set-overlap score needs; `Set` and `TermSet` both satisfy it.
+
+- `jaccard`
+
+- `cosine` — Cosine similarity over any numeric vectors (dense embeddings, feature blocks).
+
+- `cosineUnit` — Cosine between two vectors already reduced to unit length by
+
+- `l2Normalize` — Unit-length copy of `v`; a zero vector passes through unchanged.
+
+- `NormalizedVector` — A vector with its norm already known. Scoring one query against a bag of
+
+- `normalize`
+
+- `cosineNormalized` — Cosine against a pre-measured query — identical to {@link cosine}, minus the
+
+## `./stats`
+
+- `weightedMean` — The weighted running mean, in one place.
+
+## `./tally`
+
+- `CallTally` — The counters one attempt changes. Every field is derived on record.
+
+- `createCallTally` — The zeroed counters — the state before the first recorded attempt.
+
+- `recordCall` — Fold one attempt into `tally`, in place, and hand it back for chaining.
+
+- `CallTallySeriesOptions` — A {@link CallTally} plus whatever the caller keeps beside it — the last result
+
+- `CallTallySeries` — A capacity-bounded map of per-key tallies.
+
+## `./text`
+
+- `TextDeltaCarrier` — The one event shape that carries chat text; a stream is otherwise passed through.
+
+- `appendTextDelta` — One event's contribution to a chat answer. Five sites summed `text-delta` events
+
+- `collectText` — Drain a stream into its text, forwarding every event to {@link onEvent} — a
+
+- `truncate` — Cut to `maxLength`, marking what the cut hid — the shortest of the three.
+
+- `truncateBytes` — Byte-safe truncation for tool output — never splits a multi-byte character.
+
+- `limitList` — `items` through `format`, with a trailing count of what the limit hid.
+
+- `splitWords` — Case-preserving word tokens. The one split: an empty or whitespace-only string
+
+- `splitLines` — Trimmed, non-empty lines. The one line split: `String.split('\n')` yields a
+
+- `escapeRegExp` — Escape every regexp metacharacter in `text`, so untrusted text becomes a
+
+- `tokenizeWords` — Lowercased word-token set — the tokenizer behind every text-similarity path.
+
+- `TERM_SEPARATORS` — The separators between the words of a *term* rather than of prose. Three
+
+- `overlapCount` — How many of `needle`'s words appear in `haystack` — the numerator every
+
+- `wordOverlap`
+
+- `extractTerm` — The leading run of atom characters in `content`, or nothing if it starts with none.
+
+- `isNarsese` — Whether `text` is Narsese rather than prose — the router between the two parsers.
+
+- `ArithmeticOperator` — Binary operator of a bounded arithmetic expression.
+
+- `ArithmeticNode` — Node of a bounded arithmetic expression: a numeric leaf, or one binary
+
+- `extractExpression` — Extract the first bounded arithmetic expression from prose: up to 4 operands
+
+- `containsFolded` — Case-insensitive substring test. Term matching, episodic recall and the MCP
+
+- `foldNeedle` — The case-folded needle {@link containsFolded} expects.
+
+- `filterFolded` — Elements of `items` whose text contains `needle`, folded once.
+
+## `./truth-algebra`
+
+- `WEIGHT_AT_CERTAINTY` — Weight a confidence of exactly 1 would carry, which is unbounded. Revision
+
+- `confidenceToWeight` — The weight a confidence `c` carries — the odds ratio, saturated at {@link WEIGHT_AT_CERTAINTY}.
+
+- `weightToConfidence` — The confidence a weight `w` carries — the exact inverse of {@link confidenceToWeight}.
+
+- `weakenConfidence` — A confidence reduced toward zero by `factor` and re-clamped — the NAL
+
+## `./truth-schema`
+
+- `unitInterval` — The `0..1` fragment every truth pair admits (cf. the boundary vocabulary in `src/config/boundary`).
+
+- `BeliefTruthSchema` — The `0..1` truth pair every event payload, derivation record, and formalization candidate carries.
+
+- `TermTruthSchema` — The `{ f, c }` truth shape the engine speaks internally.
+
+## `./unify`
+
+- `UnifierDialect` — How to read one term dialect. Implementations are pure and must be cheap —
+
+- `EqualityDialect` — The subset of a dialect a structural comparison needs: how to read a node, and
+
+- `VariablePolicy` — How {@link structuralEqual} treats a variable.
+
+- `UnifyOptions`
+
+- `Substitution`
+
+- `UnifierSubstitution`
+
+- `structuralEqual` — Structural equality over a term AST — the same walk {@link Unifier} descends,
+
+- `Unifier`
+
+## `./witness`
+
+- `Witness` — A source-anchored declaration that a call still lives where a ledger says it does.
+
+- `WitnessList` — `file → contains`, the shape a ledger list reads as.
+
+- `witnessHolds` — Whether `source` still holds the witness text. A missing file never holds.
+
+- `witnessFiles` — Every file a witness list names, deduplicated. Reading the ledger needs the
+
+- `formatWitness` — `file:contains` — one line per witness, for a report that reads as a ledger.

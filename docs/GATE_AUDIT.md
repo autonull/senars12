@@ -1,6 +1,6 @@
 # Gate Audit — generated from code (TODO15 S0.4)
 
-**Generated:** 2026-12-14 by `pnpm gate:audit` (`scripts/gate-audit.ts`)
+**Generated:** from code by `pnpm gate:audit` (`scripts/gate-audit.ts`)
 **Scope:** `src/` — kernel gates, stage ports, log writers
 
 ## Executive summary

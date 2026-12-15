@@ -2,934 +2,571 @@
 
 ## `.`
 
-- `clamp`
-
-- `clamp01`
-
-- `compact`
-
-- `createLogger`
-
-- `defaultLogger`
-
-- `edgeKey`
-
-- `ensureArray`
-
-- `errMsg`
-
-- `estimateTokens`
-
-- `extractTerm`
-
-- `generateId`
-
 - `isNarsese`
 
-- `isNil`
-
-- `Logger`
-
-- `makeId`
-
-- `registerLogEnricher`
-
-- `sleep`
-
-- `toError`
-
-- `agentOptionsSchema`
-
-- `contextOptsSchema`
-
 - `Agent`
-
-- `ApprovalService`
-
-- `InMemoryApprovalManager` — In-memory pending-approval registry: the default `ApprovalManager` implementation.
-
-- `type BudgetAllocation`
-
-- `CognitiveThread`
-
-- `type CognitiveThreadOptions`
-
-- `createCognitiveThread` — Create a cognitive thread with default options.
-
-- `createRootBudget` — Create a root budget slice for the main thread.
-
-- `type JoinResult`
-
-- `type SpawnResult`
-
-- `type ThreadMessage`
-
-- `ThreadPool` — Thread pool for managing multiple threads.
-
-- `type ThreadStatus`
-
-- `createCortexFromLM` — LMService satisfies ModelProvider structurally (LMTask ≡ ModelTier) — one LM execution path.
-
-- `type CortexSynthesizeRequest`
-
-- `type CortexSynthesizeResponse`
-
-- `LLMCortex`
-
-- `type PromptBuilder`
-
-- `BaseEngine`
-
-- `DURABLE_EVENT_TYPES` — Which cognitive events the append-only log keeps, and which of those episodic
-
-- `isDurableEvent`
-
-- `RECALLED_EVENT_TYPES` — The durable subset episodic recall reads. Keeps the conversational and belief
-
-- `recalledEventTypes` — The recalled allowlist as the array `EventLog.query` accepts, in a stable order.
-
-- `LogStoreEventLog`
-
-- `createLogStoreEventLog`
-
-- `createLogStoreEventLogFromStore`
 
 - `BaseComponent`
 
-- `BUILTIN_LENS_IDS` — Built-in lens IDs shipped with the system.
+- `AUTONOMY_POLICIES`
 
-- `builtinLensSpecs` — Build the built-in lens specs with capability requirements.
+- `type AutonomyConfig`
 
-- `isBuiltinLens` — Returns true if a lens ID is a built-in.
+- `type AutonomyConfigInput`
 
-- `LensSpecSchema` — Zod schema for a full Lens definition.
+- `AutonomyHeartbeat`
 
-- `lensSpecToJsonSchema` — Generate a simple JSON Schema representation from LensSpecSchema (for editor validation).
+- `type AutonomyPolicyId`
 
-- `ModulationSchema` — Recursive Zod schema for ModulationSpec.
+- `AutonomyPolicyOptimizer`
 
-- `ModelRunner`
+- `type AutonomyPolicyOptimizerOptions`
 
-- `MemoryService`
+- `type AutonomyPorts`
 
-- `abortSession`
+- `type AutonomyProvenance`
 
-- `createSession`
+- `type AutonomyTickOutcome`
 
-- `InMemorySessionManager`
+- `type AutonomyTickReport`
 
-- `JsonlSessionManager` — Bounded in-memory sessions with a JSONL ledger snapshot on close.
+- `type ConceptObservation`
 
-- `type JsonlSessionManagerConfig`
+- `createAutonomyHeartbeat`
 
-- `registerAgentTools`
+- `DEFAULT_AUTONOMY_CONFIG`
 
-- `BUILTIN_TOOLS`
+- `resolveAutonomyConfig`
 
-- `type BuiltinDeps`
+- `assertWasmPathContained`
 
-- `type CmdArgSet`
+- `CapabilityOntology`
 
-- `createBuiltinTools`
+- `CapabilitySpace`
 
-- `type PinStore`
+- `containsPath`
 
-- `registerBuiltinTools`
+- `createCapabilityOntology`
 
-- `type DispatchArtifact`
+- `createNodeVMSandbox`
 
-- `type DispatchContext`
+- `createWasiSandbox`
 
-- `type DispatchError`
+- `createWasmModuleSandbox`
 
-- `dispatchToolCalls`
+- `DEFAULT_SANDBOX_TIMEOUT_MS`
 
-- `type SkillFeedback`
+- `SandboxTimeoutError`
 
-- `type ToolFn`
+- `sanitizePreopens`
 
-- `ToolRegistry`
+- `withSandboxTimeout`
 
-- `type ToolSpec`
+- `runCounterfactual`
 
-- `WORKSPACE_ROOT` — Workspace root for motor tool sandboxing (defaults to process cwd).
+- `createLMService`
 
-- `withinWorkspace` — True when an absolute path resolves inside the workspace root.
+- `createMockLMService`
 
-- `PluginLoadError`
+- `LMService`
 
-- `PluginLoader` — Discovers and activates plugins, giving each a view of the whole mind.
+- `MiningBag`
 
-- `type TransportRegistry`
+- `Concept`
 
-- `PolicyEngine`
+- `EpisodeConsolidator`
 
-- `type PolicyRule`
+- `EpisodicMemory`
 
-- `builtinLensPlugins` — All built-in lens plugins shipped with the system.
+- `Memory`
 
-- `createLensPlugin` — Builds a lens plugin from a `LensSpec`.
+- `symbolicSummary`
 
-- `createToolPlugin` — Builds a tool plugin from a `ToolSpec`.
+- `ProposalBag`
 
-- `createTransportPlugin` — Wraps a connection constructor into a `TransportFactory` plugin organ.
+- `NAR`
 
-- `AgentCapabilities`
+- `NARLM`
 
-- `ChatMessage`
+- `createBotNAR`
 
-- `CONNECTION_COLORS` — Color coding for connection states.
+- `createMinimalNAR`
 
-- `CognitiveDelta`
+- `createNAR`
 
-- `ConfigField`
+- `createTestNAR`
 
-- `EDGE_LABELS` — Human-readable labels for edge types (aliased from EDGE_TYPES for convenience).
+- `MetricsCollector`
 
-- `EDGE_TYPES` — NAR-native edge types and their UI labels.
+- `handleMetricsRequest`
 
-- `edgeTypeLabel` — Returns the UI label for an edge type, falling back to the raw type string.
+- `getMetricsAsJson`
 
-- `GraphNodeData`
+- `getMetricsAsText`
 
-- `GraphNodeDataStrict`
+- `prometheusRegistry`
 
-- `GraphOp`
+- `recordCircuitBreakerState`
 
-- `IncomingFromClient`
+- `recordDerivation`
 
-- `IncomingFromServer`
+- `recordLmProbe`
 
-- `LENS_COLORS_HEX` — Hex color codes for each cognitive lens.
+- `recordLmSpend`
 
-- `LENS_DESCRIPTIONS` — Short descriptions for each cognitive lens shown in the UI.
+- `updateCognitiveStateMetrics`
 
-- `LENS_FIELDS` — Available fields for lens mapping, shared between server schema and designer.
+- `createReasoningRoute`
 
-- `LENS_LABELS` — Human-readable labels for each cognitive lens.
+- `DEFAULT_ASK_RUNS`
 
-- `Lens`
+- `MAX_ASK_RUNS`
 
-- `type LensFieldDescriptor`
+- `REASONING_HTTP_ENV`
 
-- `LMSwitchMsg`
+- `getMetricsServer`
 
-- `MettaAtomNode`
+- `startMetricsServer`
 
-- `MettaSkillNode`
+- `stopMetricsServer`
 
-- `NarConceptNode`
+- `SystemOneManifold`
 
-- `ServerError`
+- `createManifold`
 
-- `type ServerErrorCode`
+- `type ManifoldConfig`
 
-- `isEventType`
+- `replay`
 
-- `isNarEvent`
+- `type ReplayOptions`
 
-- `taskTypeForPunctuation` — Task kind named by its Narsese sentence mark; `null` when it is not one.
+- `type ReplayResult`
 
-- `VERIFIER_TRUTH_TABLE` — The transcribed table, exported so the drift test can compare it against the
+- `LogStore`
 
-- `resolveTruthFn` — The truth function a step was derived with: the operation its rule declared,
+- `type LogStoreConfig`
 
-- `verifyRecord` — Verify a derivation record end to end. Shape is checked against the schema
+- `createLogStore`
 
-- `ConnectionError`
+- `// AI SDK adapters
+  type NARSToolDeps`
 
-## `./protocol`
+- `type NARSToolsOptions`
 
-- `CONNECTION_COLORS` — Color coding for connection states.
+- `createGeneralTools`
 
-- `EDGE_LABELS` — Human-readable labels for edge types (aliased from EDGE_TYPES for convenience).
+- `createNARSTools`
 
-- `EDGE_TYPES` — NAR-native edge types and their UI labels.
+- `type CodeExecDeps`
 
-- `edgeTypeLabel` — Returns the UI label for an edge type, falling back to the raw type string.
+- `createCodeExecTools`
 
-- `LENS_COLORS_HEX` — Hex color codes for each cognitive lens.
+- `type CodemodDeps`
 
-- `LENS_DESCRIPTIONS` — Short descriptions for each cognitive lens shown in the UI.
+- `type CodemodOptions`
 
-- `LENS_FIELDS` — Available fields for lens mapping, shared between server schema and designer.
+- `type CodemodResult`
 
-- `LENS_LABELS` — Human-readable labels for each cognitive lens.
+- `createCodemodTools`
 
-- `type LensFieldDescriptor`
+- `type CoverageConceptDeps`
 
-- `AgentCapabilities`
+- `createCoverageConceptTools`
 
-- `ChatAgentComplete`
+- `type FileSystemDeps`
 
-- `ChatAgentStream`
+- `createFileSystemTools`
 
-- `ChatMessage`
+- `type RagQueryDeps`
 
-- `ChatUserMsg`
+- `createRagQueryTools`
 
-- `LMStatusRequest`
+- `// Scenario tools
+  type ScenarioGenDeps`
 
-- `LMStatusMsg`
+- `type ScenarioInjectEvent`
 
-- `LMSwitchMsg`
+- `type ScenarioResult`
 
-- `ConfigField`
+- `type ScenarioSpec`
 
-- `ConfigSchemaMsg`
+- `type ScenarioSuccessCriteria`
 
-- `ConfigSetMsg`
+- `createScenarioGenTools`
 
-- `UiCommandMsg`
+- `// Scenario profiles & execution
+  type ScenarioProfile`
 
-- `ReasoningSubmitMsg`
+- `type ScenarioTemplateProfile`
 
-- `ReasoningAskMsg` — Ask the engine a question and get the answer _with_ its verified derivation
+- `SCENARIO_PROFILES`
 
-- `ReasoningStepMsg`
+- `type ScenarioRunnerDeps`
 
-- `ReasoningRunMsg`
+- `runScenario`
 
-- `ReasoningAbortMsg`
+- `generateScenarioSpec`
 
-- `ReasoningRetractMsg`
+- `calculateScenarioReward`
 
-- `ReasoningReviseMsg`
+- `// Self tools
+  type SelfToolsDeps`
 
-- `ReasoningAddGoalMsg`
+- `createSelfTools`
 
-- `ReasoningAdjustBudgetMsg`
+- `type TestGenDeps`
 
-- `ReasoningAdjustProviderMsg`
+- `createTestGenTools`
 
-- `ReasoningControlResponse`
+- `type TestRunnerDeps`
 
-- `type ReasoningSubmit`
+- `createTestRunnerTools`
 
-- `type ReasoningAsk`
+- `type WebSearchDeps`
 
-- `type ReasoningStep`
+- `createWebSearchTools`
 
-- `type ReasoningRun`
+- `// Shadow worktree
+  ShadowWorktreeManager`
 
-- `type ReasoningAbort`
+- `type TestRunResult`
 
-- `type ReasoningRetract`
+- `BINARY_TRUTH`
 
-- `type ReasoningRevise`
+- `BUILTIN_DECLARATIONS`
 
-- `type ReasoningAddGoal`
+- `buildMetaRules`
 
-- `type ReasoningAdjustBudget`
+- `builtinEntries`
 
-- `type ReasoningAdjustProvider`
+- `createRulePattern`
 
-- `ServerError`
+- `DerivationRecorder`
 
-- `type ServerErrorCode`
+- `DISABLED_RULES`
 
-- `GraphNodeDataStrict`
+- `diffArtifacts`
 
-- `MettaAtomNode`
+- `getMetaBudgetStatus`
 
-- `MettaSkillNode`
+- `type InferenceTable`
 
-- `NarConceptNode`
+- `inferRuleCategory`
 
-- `CognitiveDelta`
+- `initializeMetaReasoning`
 
-- `GraphOp`
+- `loadBuiltinTable`
 
-- `GraphNodeData`
+- `META_AIKR_BOUNDS`
 
-- `GraphNodeDataView`
+- `META_REASONING_BELIEFS`
 
-- `Lens`
+- `META_RULES_NARSESE`
 
-- `NodeHistoryMsg`
+- `NAL_EXTENDED_RULES`
 
-- `NodeHistoryRequestMsg`
+- `NALExtendedRules`
 
-- `LensDefinedMsg`
+- `NALRules`
 
-- `LensDefineMsg`
+- `ProofStreamRing`
 
-- `LensFieldsMsg`
+- `type RecorderOptions`
 
-- `LensListMsg`
+- `type RegisteredRule`
 
-- `ObjectSetMsg`
+- `RULE_BODIES`
 
-- `CognitiveEventsMsg`
+- `type RuleBodies`
 
-- `CognitiveMetrics`
+- `type RuleDef`
 
-- `FocusSet`
+- `type RuleEngine`
 
-- `LensSet`
+- `type RuleFn`
 
-- `StateSnapshot`
+- `RuleIndex`
 
-- `SyncRequest`
+- `type RuleInput`
 
-- `TelemetryMsg`
+- `type RuleLoadFault`
 
-- `CycleStateMsg`
+- `RuleProcessor`
 
-- `CycleStepMsg` — Client→server kernel control (CORE.19 C2.2). The UI drives the same control
+- `type RuleResult`
 
-- `CyclePauseMsg`
+- `RuleTableError`
 
-- `CycleResumeMsg`
+- `RuleTableStore`
 
-- `CycleRewindMsg`
+- `rankDerivations`
 
-- `IncomingFromClient`
+- `registerMetaRules`
 
-- `IncomingFromServer`
+- `resolveTable`
 
-## `./lens-schema`
+- `resolveTruthFn`
 
-- `ModulationSpec` — JSON-serializable form of a Modulation AST node. Defined manually to avoid circular type inference.
+- `shouldActivateMetaReasoning`
 
-- `ModulationSchema` — Recursive Zod schema for ModulationSpec.
+- `type TruthFn`
 
-- `LensSpecSchema` — Zod schema for a full Lens definition.
+- `tableArtifact`
 
-- `LensSpec`
+- `UNARY_TRUTH`
 
-- `BUILTIN_LENS_IDS` — Built-in lens IDs shipped with the system.
+- `VERIFIER_TRUTH_TABLE`
 
-- `BuiltinLens`
+- `CHECKPOINT_RING_CAP`
 
-- `isBuiltinLens` — Returns true if a lens ID is a built-in.
+- `REWIND_BASE_GAPS`
 
-- `builtinLensSpecs` — Build the built-in lens specs with capability requirements.
+- `type RewindReport`
 
-- `lensSpecToJsonSchema` — Generate a simple JSON Schema representation from LensSpecSchema (for editor validation).
+- `DEFAULT_NAR_STATE_PATH`
 
-## `./agent`
+- `readPersistedBoundary`
 
-- `Agent`
+- `TaskManager`
 
-- `abortSession`
+- `applySubstitution`
 
-- `createSession`
+- `atom`
 
-- `InMemorySessionManager`
+- `atomicSymbols`
 
-- `JsonlSessionManager` — Bounded in-memory sessions with a JSONL ledger snapshot on close.
+- `atomicTerms`
 
-## `./agent/*`
+- `atomKey`
 
-_Dynamic subpath (no single entry file)._
+- `type BareInheritance`
 
-## `./agent/phases`
+- `type BinaryKind`
 
-- `DEFAULT_MACRO_PIPELINE`
+- `bareInheritancePair`
 
-- `runCycle`
+- `binaryOf`
 
-- `createCapturePhase`
+- `COPULA_SYMBOLS`
 
-- `createReflectPhase` — Opt-in phase: metacognitive reflection over the completed cycle.
+- `calculateSimilarity`
 
-## `./agent/pipeline`
+- `canonicalTask`
 
-- `CycleHost` — Shared macro-cycle pipeline (REFACTOR.todo1 Phase A).
+- `canonicalTerm`
 
-- `NarrationTier`
+- `containsSubterm`
 
-- `MacroCycleState`
+- `deserializeStamp`
 
-- `MacroContext`
+- `deserializeTerm`
 
-- `MacroPhase`
+- `foldTerm`
 
-- `createMacroContext`
+- `fromNarsese`
 
-- `motorTools`
+- `getAntecedent`
 
-- `ExchangeCapture` — Opt-in phase: promotes an exchange to dialogue capture (replaces fire-and-forget bot hooks).
+- `getArgs`
 
-- `createCapturePhase`
+- `getConsequent`
 
-- `createReflectPhase` — Opt-in phase: metacognitive reflection over the completed cycle.
+- `getPredicate`
 
-## `./agent/types`
+- `getSubject`
 
-- `AgentOptions`
+- `getTermComplexity`
 
-- `ResolvedAgentOptions` — Options once the cortex has been resolved from a service. `util`'s
+- `hasCopula`
 
-- `BridgeOptions` — Refines the canonical util contract with core-owned memory typing; the auth/commandRegistry
+- `hasNegatedPair`
 
-## `./engine`
+- `hasRepeatedArgs`
+
+- `hasVariable`
+
+- `INVALID_ATOM_CHARS_REGEX`
+
+- `isAtomic`
+
+- `isCompound`
+
+- `isConjunction`
+
+- `isDisjunction`
+
+- `isEquivalence`
+
+- `isImplication`
+
+- `isInheritance`
+
+- `isInvalidTaskTerm`
+
+- `isNegation`
+
+- `isOperation`
+
+- `isPredictive`
+
+- `isSequence`
+
+- `isSetExt`
+
+- `isSetInt`
+
+- `isSimilarity`
+
+- `isTautology`
+
+- `isTruthEqual`
+
+- `isValidAtomSymbol`
+
+- `isVariableSymbol`
+
+- `mentionsSymbol`
+
+- `OPERATORS`
+
+- `type OperationCall`
+
+- `type OperatorKey`
+
+- `type OperatorSymbol`
+
+- `observeStampId`
+
+- `operationNameOf`
+
+- `operationTerm`
+
+- `ParseError`
+
+- `type ParserResult`
+
+- `type ParseTaskResult`
+
+- `PUNCTUATION_BY_TASK_TYPE`
+
+- `parseTaskTolerant`
+
+- `parseTermToEdges`
+
+- `readOperationTerm`
+
+- `rolePair`
+
+- `type SerializedStamp`
+
+- `type StampType`
+
+- `type Substitution`
+
+- `sameKind`
+
+- `serializeStamp`
+
+- `serializeTerm`
+
+- `sharesInheritanceEnd`
+
+- `sharesSymbol`
+
+- `TASK_REDUCERS`
+
+- `type TaskReducer`
+
+- `type TaskTypeName`
+
+- `TERM_REDUCERS`
+
+- `TermBuilder`
+
+- `TermCollection`
+
+- `type TermEdge`
+
+- `TermFactory`
+
+- `TermMap`
+
+- `type TermMapEntry`
+
+- `type TermPair`
+
+- `TermParser`
+
+- `type TermReducer`
+
+- `TermSet`
+
+- `Truth`
+
+- `taskTypeForPunctuation`
+
+- `termDepth`
+
+- `termKey`
+
+- `termParser`
+
+- `termSize`
+
+- `termsEqual`
+
+- `toAtomSymbol`
+
+- `toNarsese`
+
+- `type UnaryKind`
+
+- `unaryOf`
+
+- `unify`
+
+- `VALID_ATOM_CHARS`
+
+- `validateTaskTerm`
+
+- `visitTerms`
+
+- `walkTerms`
+
+- `NarEventBus`
+
+- `ConfigurationError`
+
+- `createSecondaryTask`
+
+- `createTask`
+
+- `createTaskWeight`
+
+- `DEFAULT_CONFIG`
+
+- `err`
+
+- `flatMap`
+
+- `getOrElse`
+
+- `isErr`
+
+- `isOk`
+
+- `map`
+
+- `OperationError`
+
+- `ok`
+
+- `ToolError`
+
+- `unwrapOrThrow`
+
+- `ValidationError`
+
+## `./bin/senars`
 
 _Re-export barrel._
-
-## `./engine/base`
-
-_Re-export barrel._
-
-## `./bridge/chat-stream-handler`
-
-- `aggregateChatResponse`
-
-## `./metta-port`
-
-- `MettaPort`
-
-## `./memory`
-
-- `MemoryService`
-
-- `abortSession`
-
-- `createSession`
-
-- `InMemorySessionManager`
-
-- `JsonlSessionManager` — Bounded in-memory sessions with a JSONL ledger snapshot on close.
-
-- `RECALL_WINDOW` — How much recent context an utterance is given. One window for both tiers it is
-
-- `WORKING_MEMORY_CAPACITY` — Hard ceiling on the working tier; the oldest entry is evicted past it.
-
-## `./motor`
-
-- `registerAgentTools`
-
-- `BUILTIN_TOOLS`
-
-- `type BuiltinDeps`
-
-- `type CmdArgSet`
-
-- `createBuiltinTools`
-
-- `type PinStore`
-
-- `registerBuiltinTools`
-
-- `type DispatchArtifact`
-
-- `type DispatchContext`
-
-- `type DispatchError`
-
-- `dispatchToolCalls`
-
-- `type SkillFeedback`
-
-- `type ToolContext`
-
-- `type ToolFn`
-
-- `ToolRegistry`
-
-- `type ToolRegistryDelegate`
-
-- `type ToolSpec`
-
-- `motorToToolSet`
-
-- `braveApiKey` — Brave's key, or the generic web-search alias.
-
-- `braveSearch`
-
-- `duckDuckGoSearch`
-
-- `SEARCH_PROVIDERS` — Every backend, in failover order. Keyed providers first (better ranking,
-
-- `type SearchProvider`
-
-- `searchWeb` — Run the provider chain and return the first successful answer. A provider
-
-- `tavilySearch`
-
-- `type WebSearchOutcome`
-
-- `type WebSearchResult`
-
-- `webFetch`
-
-- `WORKSPACE_ROOT` — Workspace root for motor tool sandboxing (defaults to process cwd).
-
-- `withinWorkspace` — True when an absolute path resolves inside the workspace root.
-
-## `./cortex`
-
-- `createCortexFromLM` — LMService satisfies ModelProvider structurally (LMTask ≡ ModelTier) — one LM execution path.
-
-- `type CortexSynthesizeRequest`
-
-- `type CortexSynthesizeResponse`
-
-- `LLMCortex`
-
-- `type PromptBuilder`
-
-## `./schemas`
-
-- `DURABLE_EVENT_TYPES` — Which cognitive events the append-only log keeps, and which of those episodic
-
-- `RECALLED_EVENT_TYPES` — The durable subset episodic recall reads. Keeps the conversational and belief
-
-- `isDurableEvent`
-
-- `recalledEventTypes` — The recalled allowlist as the array `EventLog.query` accepts, in a stable order.
-
-- `AutonomyModeChangedEventSchema`
-
-- `BeliefRevisedEventSchema`
-
-- `BudgetExhaustedEventSchema`
-
-- `CognitiveEventSchema` — Every event the log admits: the kernel's own families, the two the proposal
-
-- `ConceptActivatedEventSchema`
-
-- `DerivationAcceptedEventSchema`
-
-- `EgressGateRejectedEventSchema`
-
-- `isEventType`
-
-- `isNarEvent`
-
-- `JudgmentResolvedEventSchema`
-
-- `mintCognitiveEvent` — Construct an event from the schema, not from a hand-written literal.
-
-- `PolicyViolationEventSchema`
-
-- `SelfModProposalEventSchema`
-
-- `ShadowValidationDropEventSchema`
-
-- `STIMULUS_SOURCES` — Where an admitted claim came from. Named rather than inlined because the
-
-- `StimulusSourceSchema`
-
-- `TaskAdmittedEventSchema`
-
-- `validateCognitiveEvent`
-
-- `BudgetSchema` — The task budget — the five numbers that cross every boundary. The zod form
-
-- `HistoryEntrySchema`
-
-- `INDEPENDENCE` — Whether a derivation's premises are independent of the conclusion they support.
-
-- `IndependenceSchema`
-
-- `RulePatternSchema` — A rule pattern as data: both kinds are required, because a wildcard
-
-- `RulePatternSideSchema` — One side of a rule pattern: the term kind the dispatch cell keys on.
-
-- `DerivationRecordSchema`
-
-- `DerivationStepSchema`
-
-- `RULE_CATEGORIES`
-
-- `RuleCategorySchema`
-
-- `validateDerivationRecord`
-
-- `CognitiveEventBaseSchema`
-
-- `EngineOriginSchema`
-
-- `PROPOSER_ORIGIN` — The one origin permitted to append proposal events.
-
-- `AMBIGUITY_SEVERITIES` — The severity ladder an ambiguity is costed on. Deliberately a different
-
-- `AMBIGUITY_SEVERITY` — How much an ambiguity of each kind should cost the parse that carries it.
-
-- `AMBIGUITY_TYPES` — What can be ambiguous about a parse. The LM's ambiguity schema and the kernel's
-
-- `AmbiguityFlagSchema` — The flag as the kernel weighs it — the report plus the severity its kind carries.
-
-- `AmbiguityReportSchema` — The flag as a proposer reports it: _what_ is ambiguous, not how much it costs.
-
-- `ambiguitySeverityOf` — The severity an ambiguity of this kind carries.
-
-- `DETECTED_INTENTS` — What the translator decided an utterance was _for_. The rule-template generator
-
-- `DetectedIntentSchema`
-
-- `FormalizationBatchSchema`
-
-- `FormalizationCandidateSchema`
-
-- `SourceSpanSchema`
-
-- `validateFormalizationBatch`
-
-- `validateFormalizationCandidate`
-
-- `ActionGateInputSchema`
-
-- `ActionGateOutputSchema`
-
-- `BUDGET_OPERATIONS` — The operation vocabulary as a value, for the readers that must enumerate it.
-
-- `BudgetGateInputSchema`
-
-- `BudgetGateOutputSchema`
-
-- `BudgetOperationSchema` — Every operation the budget gate accounts. The five A7 control scopes are the
-
-- `PerceptionGateInputSchema`
-
-- `PerceptionGateOutputSchema`
-
-- `RewardGateInputSchema`
-
-- `RewardGateOutputSchema`
-
-- `AUTONOMITY_AUTHORITIES` — Who may move the autonomy mode. The action gate's port spelled this union out
-
-- `AutonomyAuthoritySchema`
-
-- `AutonomyModeSchema`
-
-- `GameDomainSchema`
-
-- `GovernanceDecisionSchema`
-
-- `GovernanceEventSchema`
-
-- `PatchProposalSchema`
-
-- `PROPOSAL_RISK` — What kind of change each proposal kind makes, and therefore what governance it
-
-- `permitsExecution`
-
-- `proposalRisk` — The tier a proposal of this kind carries.
-
-- `RewardDomainSchema`
-
-- `RISK_LEVELS`
-
-- `RiskAssessmentSchema`
-
-- `RiskLevelSchema`
-
-- `riskLevelOf` — The caps spelling of a risk tier — the only conversion between the two vocabularies.
-
-- `SelfImprovementProposalSchema`
-
-- `NarEventSchemas`
-
-- `KERNEL_CONTROL_STATES` — The kernel control state machine a cycle is observed in (CORE.19 C2).
-
-- `ContentProposalSchema` — A formalized claim about a term. It is **not** a truth value to be written: it
-
-- `PROPOSAL_KINDS` — What a proposal is about. The two kinds have separate payloads, not a flag.
-
-- `PROPOSAL_REJECTIONS` — Why a proposal did not land. Every value is an operator-visible outcome.
-
-- `PROPOSAL_SCHEMA_VERSION` — The wire version of the proposal contract. A run recorded against one version
-
-- `ProposalAdmittedEventSchema`
-
-- `ProposalRejectedEventSchema`
-
-- `ProposalSchema`
-
-- `RuleProposalSchema` — A reaction: pattern, truth function, priority. It lands in the rule table, so
-
-- `validateProposal`
-
-- `BUDGET_SCOPE_IDS` — The five declared budget scopes (TODO29.a §5.7).
-
-- `BUDGET_TYPES` — Each consumed key's event-level name, declared beside the schema that defines
-
-- `BudgetTypeSchema`
-
-- `ConsumedBudgetSchema`
-
-- `ReasoningBudgetSchema`
-
-- `TerminationReasonSchema`
-
-- `validateReasoningBudget`
-
-- `zeroConsumed` — A zeroed consumption record.
-
-- `BUILTIN_RULE_ARTIFACT_VERSION` — The shipped built-in table's own version, independent of the schema shape.
-
-- `RULE_TABLE_REJECTIONS` — Why a table could not be loaded. Each is a loud failure, never a coercion.
-
-- `RULE_TABLE_SCHEMA_VERSION` — The wire version of the rule-table artifact. A table recorded against one
-
-- `RuleArtifactEntrySchema` — One entry of a table at one revision. The identity fields are what make
-
-- `RuleDeclarationSchema` — One rule, as data. The pattern's `op` is a term kind, required on both sides:
-
-- `RuleProvenanceSchema` — How an entry came to exist. The three kinds have different revert stories.
-
-- `RuleTableSchema` — A whole table at a revision: the unit that is loaded, recorded and restored.
-
-- `validateRuleTable`
-
-- `TASK_BAG_KINDS` — The kinds a concept's bags can hold. `command` is admitted and rendered but never
-
-- `TASK_PUNCTUATION` — The sentence mark a task of each kind is written with — the one place the grammar's
-
-- `TASK_PUNCTUATIONS` — The marks, deduplicated from the table above rather than restated.
-
-- `TASK_TYPES` — Every kind of task the kernel admits. Order is the bag order, not a ranking.
-
-- `TaskBagKindSchema`
-
-- `TaskPunctuationSchema`
-
-- `TaskTypeSchema`
-
-- `TOLERANT_PUNCTUATIONS` — The order a string observation is re-parsed in when it arrived with no sentence mark:
-
-- `taskTypeForPunctuation` — Task kind named by its Narsese sentence mark; `null` when it is not one.
-
-- `confidenceCeiling` — The confidence a claim from `quality` may carry: the table, lowered by the
-
-- `SOURCE_QUALITY_CONFIDENCE` — Confidence ceiling by source quality — single source of truth.
-
-- `SourceQualitySchema` — Where a claim came from. Provenance is what bounds its confidence.
-
-- `TruthValueSchema` — The `0..1` truth pair every event payload, derivation record, and formalization
-
-## `./schemas/*`
-
-_Dynamic subpath (no single entry file)._
-
-## `./budget`
-
-- `snapshotBudget` — A budget copied, consumption included.
-
-- `freshBudget` — The same ceilings over unspent consumption — the counters at zero and no
-
-- `AIKRBudget` — The remaining-cycles view the bag and the tick pipeline both consume.
-
-- `BudgetEventBus` — The one bus method `BudgetSlice` needs — a NAR `NarEventBus` satisfies it.
-
-- `BudgetSlice` — A budget plus the slice identity that threads and focus nodes are keyed by.
-
-- `BudgetSliceOptions`
-
-- `createBudget` — The one budget constructor. Every ceiling in the system — the gate's default,
-
-- `createBudgetSlice`
-
-- `sliceBudget`
-
-- `budgetLimitsOf` — The four dimensions with their ceilings in one snapshot — the shape every
-
-- `budgetLimit` — One dimension's ceiling.
-
-- `budgetRemaining` — Unconsumed capacity in one dimension; negative once a charge over-spent it.
-
-- `budgetAffords` — Whether `amount` fits in what is left of one dimension — the single grant test.
-
-- `budgetPressure` — Fraction of one dimension consumed, in `0..1`. An unlimited dimension is unpressured.
-
-- `budgetRefusal` — The reason a refused charge on `resource` raises: the dimension's own when it is
-
-- `chargeBudget` — The one accumulation. Refusal is the caller's decision — a slice and a gate
-
-- `BudgetAllocation` — A partial budget request across the four AIKR dimensions.
-
-- `sliceCreatedPayload` — The four `budget:slice:*` payloads, built once.
-
-- `sliceConsumedPayload`
-
-- `sliceExhaustedPayload`
-
-- `sliceMergedPayload`
-
-- `consumeCycles`
-
-- `consumeDepth`
-
-- `consumeMemoryOps`
-
-- `consumeLMCalls`
-
-- `remainingCycles`
-
-- `remainingAll` — All four remaining dimensions in one snapshot — the shape budget consumers hand around.
-
-- `resolveAllocation` — Resolve a requested child allocation against the parent's unconsumed capacity
-
-- `chargeAllocation` — Charge a resolved allocation against a parent slice across all four
-
-- `mergeConsumed` — Fold a child's consumed totals into a parent's. `depth` is a high-water mark
-
-- `mergeConsumption`
-
-- `isCapacityExhausted` — Whether any dimension has nothing left. The one capacity test, so a gate and a
-
-- `isExhausted`
-
-- `pressure` — Worst per-dimension pressure — the slice's overall load.
-
-- `BUDGET_TYPES` — Each consumed key's event-level name, declared beside the schema that defines
-
-- `BudgetTypeSchema`
-
-## `./event-sink`
-
-- `DomainEventPayload` — The domain-event sink: the one place a lower layer can announce something
-
-- `DomainEventSink`
-
-- `setDomainEventSink`
-
-- `hasDomainEventSink`
-
-- `emitDomainEvent`
-
-## `./verify-derivation`
-
-- `VerificationFinding` — One defect, tagged with the check that caught it.
-
-- `StepVerificationResult` — Per-step verdict. `computedTruth` is absent when no truth function applies.
-
-- `VerificationResult`
-
-- `VerifyOptions`
-
-- `VERIFIER_TRUTH_TABLE` — The transcribed table, exported so the drift test can compare it against the
-
-- `resolveTruthFn` — The truth function a step was derived with: the operation its rule declared,
-
-- `formatFinding`
-
-- `verifyRecord` — Verify a derivation record end to end. Shape is checked against the schema
-
-## `./cognitive-thread`
-
-- `BackpressureReason` — Why a send was admitted or refused — and the pairing is exact: `allowed ⇔ reason !== refusal`.
-
-- `ThreadStatus`
-
-- `ThreadMessage`
-
-- `CognitiveThreadOptions`
-
-- `SpawnResult`
-
-- `JoinResult`
-
-- `ThreadMailbox` — A bounded FIFO of messages. A mailbox is a bounded ring that _refuses_ rather
-
-- `CognitiveThread`
-
-- `ThreadPool` — Thread pool for managing multiple threads.
-
-- `createRootBudget` — Create a root budget slice for the main thread.
-
-- `createCognitiveThread` — Create a cognitive thread with default options.

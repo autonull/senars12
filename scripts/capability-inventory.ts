@@ -11,7 +11,7 @@
  * regenerated deterministically): it outlives TODO15.plan.md and is the
  * durable census other work checks deletions against.
  *
- * Usage: tsx scripts/capability-inventory.ts [--json | --out <path>]
+ * Usage: tsx scripts/capability-inventory.ts [--json | --out <path> | --check]
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -79,6 +79,19 @@ const inventory = {
   kernelOutwardImports: [...kernelImports].sort(),
 };
 
+/** `--check` exits 1 on a stale artifact (wired into the check gate group). */
+if (process.argv.includes('--check')) {
+  const target = 'docs/capability-inventory.json';
+  const rendered = JSON.stringify(inventory, null, 2) + '\n';
+  if (!existsSync(target) || readFileSync(target, 'utf8') !== rendered) {
+    console.error(
+      `capability-inventory FAILED — ${target} is stale; run \`pnpm capability:inventory -- --out ${target}\``
+    );
+    process.exit(1);
+  }
+  console.log(`capability-inventory ok — ${target} fresh`);
+  process.exit(0);
+}
 const outIdx = process.argv.indexOf('--out');
 if (outIdx >= 0) {
   const outPath = process.argv[outIdx + 1];

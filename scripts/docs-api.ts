@@ -8,12 +8,21 @@
  * (typedoc 0.28 requires ts ≤5); revisit when typedoc gains TS7 support.
  */
 
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { readExports } from './lib/codegen/pkg.ts';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { entryTargets, readExports } from './lib/codegen/pkg.ts';
 import { ROOT } from './lib/core/root.ts';
 
-const PACKAGES = ['nar', 'core', 'util', 'io', 'metta'];
+/** Documented packages as {manifest dir, doc name} — dirs track the current
+ * layout (`packages/<name>/`, root barrel as `core`); stale root-relative
+ * dirs rendered nothing after the package moves (TODO22 Batch 46). */
+const PACKAGES: { dir: string; name: string }[] = [
+  { dir: 'packages/nar', name: 'nar' },
+  { dir: '.', name: 'core' },
+  { dir: 'packages/util', name: 'util' },
+  { dir: 'packages/io', name: 'io' },
+  { dir: 'packages/metta', name: 'metta' },
+];
 const OUT = join(ROOT, 'docs', 'api');
 
 type ExportEntry = string | { import?: string; types?: string; default?: string };
@@ -154,15 +163,14 @@ const describeEntry = (file: string): Array<{ name: string; summary: string }> =
 };
 
 const main = (): void => {
-  mkdirSync(OUT, { recursive: true });
+  const outputs = new Map<string, string>();
   let entries = 0;
-  for (const pkg of PACKAGES) {
-    const exports = readExports(ROOT, pkg);
+  for (const { dir, name } of PACKAGES) {
+    const exports = readExports(ROOT, dir);
     if (Object.keys(exports).length === 0) continue;
-    const lines: string[] = [`# @senars/${pkg} — public API`, ''];
-    for (const [sub, entry] of Object.entries(exports)) {
-      const file = entryFileOf(pkg, entry);
-      lines.push(`## \`${sub}\``);
+    const lines: string[] = [`# @senars/${name} — public API`, ''];
+    const pushEntry = (label: string, file: string | null): void => {
+      lines.push(`## \`${label}\``);
       if (!file) {
         lines.push('', '_Dynamic subpath (no single entry file)._');
       } else {
@@ -170,13 +178,71 @@ const main = (): void => {
         entries += symbols.length;
         if (symbols.length === 0) lines.push('', '_Re-export barrel._');
         else
-          for (const { name, summary } of symbols)
-            lines.push('', `- \`${name}\`${summary ? ` — ${summary}` : ''}`);
+          for (const { name: sym, summary } of symbols)
+            lines.push('', `- \`${sym}\`${summary ? ` — ${summary}` : ''}`);
       }
       lines.push('');
+    };
+    const walkTs = (d: string): string[] =>
+      existsSync(d)
+        ? readdirSync(d, { withFileTypes: true }).flatMap((e) => {
+            const p = join(d, e.name);
+            return e.isDirectory()
+              ? walkTs(p)
+              : /\.tsx?$/.test(e.name) &&
+                  !/\.(test|spec|stories)\./.test(e.name) &&
+                  !e.name.endsWith('.d.ts')
+                ? [p]
+                : [];
+          })
+        : [];
+    for (const [sub, entry] of Object.entries(exports)) {
+      if (sub.includes('*')) {
+        // Wildcard subpath ('./*'): enumerate the target tree per file —
+        // the exports map alone no longer names subpaths (Batch 46).
+        const target = entryTargets(entry).find((t) => t.includes('*'));
+        if (!target) {
+          pushEntry(sub, null);
+          continue;
+        }
+        const srcDir = join(ROOT, dir, target.slice(0, target.indexOf('*')));
+        for (const f of walkTs(srcDir).sort()) {
+          const rel = relative(srcDir, f)
+            .replace(/\.tsx?$/, '')
+            .replace(/\/index$/, '');
+          if (rel === 'index') continue; // covered by the '.' entry
+          pushEntry(`./${rel}`, f);
+        }
+        continue;
+      }
+      pushEntry(sub, entryFileOf(dir, entry));
     }
-    writeFileSync(join(OUT, `${pkg}.md`), lines.join('\n'));
+    outputs.set(`${name}.md`, lines.join('\n'));
   }
+  /** `--check` exits 1 on stale or orphaned artifacts (wired into the check gate group). */
+  if (process.argv.includes('--check')) {
+    let stale = false;
+    for (const [name, content] of outputs) {
+      const target = join(OUT, name);
+      if (!existsSync(target) || readFileSync(target, 'utf8') !== content) {
+        console.error(`docs:api FAILED — docs/api/${name} is stale; run \`pnpm docs:api\``);
+        stale = true;
+      }
+    }
+    for (const f of existsSync(OUT) ? readdirSync(OUT).filter((x) => x.endsWith('.md')) : []) {
+      if (!outputs.has(f)) {
+        console.error(
+          `docs:api FAILED — docs/api/${f} is orphaned (no rendered package); run \`pnpm docs:api\``
+        );
+        stale = true;
+      }
+    }
+    if (stale) process.exit(1);
+    console.log(`✓ docs:api — ${outputs.size} package docs fresh (${entries} symbols)`);
+    return;
+  }
+  mkdirSync(OUT, { recursive: true });
+  for (const [name, content] of outputs) writeFileSync(join(OUT, name), content);
   console.log(
     `✓ docs:api — wrote ${PACKAGES.length} package docs (${entries} symbols) to docs/api/`
   );
