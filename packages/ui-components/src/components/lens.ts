@@ -41,7 +41,7 @@ export const lensStateSchema = z.object({
   currentPage: z.number().int().positive().default(1),
   sortKey: z.string().optional(),
   sortDirection: z.enum(['asc', 'desc']).default('asc'),
-  filters: z.record(z.unknown()).default({}),
+  filters: z.record(z.string(), z.unknown()).default({}),
   selectedItems: z.array(z.unknown()).default([]),
   focusedIndex: z.number().int().default(-1),
 });
@@ -50,7 +50,7 @@ export const lensEventsSchema = z.object({
   dataChange: z.unknown(),
   pageChange: z.number(),
   sortChange: z.object({ key: z.string(), direction: z.enum(['asc', 'desc']) }),
-  filterChange: z.record(z.unknown()),
+  filterChange: z.record(z.string(), z.unknown()),
   selectionChange: z.array(z.unknown()),
   itemClick: z.unknown(),
   focus: z.boolean(),

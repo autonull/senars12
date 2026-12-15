@@ -4,7 +4,7 @@ import { classMap } from 'lit/directives/class-map.js';
 
 @customElement('sg-spinner')
 export class Spinner extends LitElement {
-  static styles = css`
+  static override styles = css`
     :host {
       display: inline-flex;
       align-items: center;
@@ -38,7 +38,7 @@ export class Spinner extends LitElement {
   @property({ type: String }) label = 'Loading';
   @property({ type: String }) color = 'currentColor';
 
-  render() {
+  override render() {
     const spinnerClasses = {
       spinner: true,
       [this.size]: true,

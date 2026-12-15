@@ -13,7 +13,7 @@ interface ArtifactData {
 
 @customElement('sg-artifact')
 export class Artifact extends LitElement {
-  static styles = css`
+  static override styles = css`
     :host {
       display: block;
     }
@@ -80,7 +80,7 @@ export class Artifact extends LitElement {
     }
   }
 
-  render() {
+  override render() {
     const contentClasses = {
       'code-content': this.artifact.type === 'code',
       'markdown-content': this.artifact.type === 'markdown',

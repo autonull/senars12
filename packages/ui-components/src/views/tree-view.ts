@@ -14,7 +14,7 @@ interface TreeNode {
 
 @customElement('sg-tree-view')
 export class TreeView extends LitElement {
-  static styles = css`
+  static override styles = css`
     :host {
       display: block;
     }

@@ -93,7 +93,7 @@ const ICONS: Record<string, string> = {
 
 @customElement('sg-icon')
 export class Icon extends LitElement {
-  static styles = css`
+  static override styles = css`
     :host {
       display: inline-flex;
       align-items: center;
@@ -129,7 +129,7 @@ export class Icon extends LitElement {
     return typeof this.size === 'number' ? `${this.size}px` : (sizes[this.size] ?? '20px');
   }
 
-  render() {
+  override render() {
     const size = this.getSize();
     const classes = {
       spin: this.spin,

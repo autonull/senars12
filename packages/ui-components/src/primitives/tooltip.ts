@@ -3,7 +3,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 
 @customElement('sg-tooltip')
 export class Tooltip extends LitElement {
-  static styles = css`
+  static override styles = css`
     :host {
       display: inline-block;
       position: relative;
@@ -70,7 +70,7 @@ export class Tooltip extends LitElement {
     this.open = false;
   }
 
-  connectedCallback() {
+  override connectedCallback() {
     super.connectedCallback();
     this.addEventListener('mouseenter', this.show);
     this.addEventListener('focusin', this.show);
@@ -78,7 +78,7 @@ export class Tooltip extends LitElement {
     this.addEventListener('focusout', this.hide);
   }
 
-  disconnectedCallback() {
+  override disconnectedCallback() {
     super.disconnectedCallback();
     this.removeEventListener('mouseenter', this.show);
     this.removeEventListener('focusin', this.show);
@@ -89,7 +89,7 @@ export class Tooltip extends LitElement {
     }
   }
 
-  render() {
+  override render() {
     return html`
       <slot class="trigger" @slotchange=${() => {
         this.hide();

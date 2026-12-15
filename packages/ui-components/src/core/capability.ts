@@ -13,7 +13,7 @@ export interface Capability<TCfg = unknown, TApi = unknown> {
 
 export type CapabilityImpl<TCfg, TApi> = (
   config: TCfg,
-  emit: <K extends string>(event: K, payload: unknown) => void
+  emit: <K extends string>(event: K, payload?: unknown) => void
 ) => TApi;
 
 export interface CapabilityConfigMap {

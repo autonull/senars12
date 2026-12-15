@@ -4,7 +4,7 @@ import { classMap } from 'lit/directives/class-map.js';
 
 @customElement('sg-banner')
 export class Banner extends LitElement {
-  static styles = css`
+  static override styles = css`
     :host {
       display: block;
     }
@@ -44,7 +44,7 @@ export class Banner extends LitElement {
   `;
 
   @property({ type: String }) variant: 'info' | 'success' | 'warning' | 'danger' = 'info';
-  @property({ type: String }) title = '';
+  @property({ type: String }) override title = '';
   @property({ type: Boolean }) dismissible = false;
   @property({ type: Boolean, reflect: true }) open = true;
   @state() private _dismissed = false;
@@ -55,7 +55,7 @@ export class Banner extends LitElement {
     this.dispatchEvent(new CustomEvent('sg-dismiss', { composed: true }));
   }
 
-  render() {
+  override render() {
     if (this._dismissed || !this.open) return html``;
 
     const icons: Record<string, string> = {

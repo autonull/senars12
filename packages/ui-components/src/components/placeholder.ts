@@ -108,7 +108,7 @@ export const PlaceholderComponent = composeComponent({
       variant: 'placeholder',
       subVariant: placeholderProps.variant,
     });
-    const animationClass = placeholderState.isAnimating
+    const animationClass = placeholderState.animating
       ? theme.classes({ variant: 'placeholder-animation', animation: placeholderProps.animation })
       : '';
 

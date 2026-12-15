@@ -5,7 +5,7 @@ import { classMap } from 'lit/directives/class-map.js';
 
 @customElement('sg-button')
 export class Button extends LitElement {
-  static styles = css`
+  static override styles = css`
     :host {
       display: inline-flex;
     }
@@ -48,7 +48,7 @@ export class Button extends LitElement {
   @property({ type: String }) type: 'button' | 'submit' | 'reset' = 'button';
   private _pressed = signal(false);
 
-  render() {
+  override render() {
     const classes = {
       [this.variant]: true,
       [this.size]: true,

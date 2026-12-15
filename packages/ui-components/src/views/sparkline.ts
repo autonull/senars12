@@ -3,7 +3,7 @@ import { customElement, property } from 'lit/decorators.js';
 
 @customElement('sg-sparkline')
 export class Sparkline extends LitElement {
-  static styles = css`
+  static override styles = css`
     :host {
       display: inline-flex;
       align-items: center;
@@ -84,7 +84,7 @@ export class Sparkline extends LitElement {
     return path;
   }
 
-  render() {
+  override render() {
     const mm = this.getMinMax();
     if (!mm) {
       return html`

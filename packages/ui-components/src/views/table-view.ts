@@ -15,7 +15,7 @@ interface Column<T> {
 export class TableView<
   T extends Record<string, unknown> = Record<string, unknown>,
 > extends LitElement {
-  static styles = css`
+  static override styles = css`
     :host {
       display: block;
       height: 100%;

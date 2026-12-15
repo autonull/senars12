@@ -133,14 +133,16 @@ export const FieldComponent = composeComponent({
     const errorId = fieldProps.error ? `${inputId}-error` : undefined;
     const hintId = fieldProps.hint ? `${inputId}-hint` : undefined;
     const describedBy = [errorId, hintId].filter(Boolean).join(' ') || undefined;
+    const isInvalid = !fieldState.valid || !!fieldProps.error;
+    const isDisabled = fieldProps.disabled || fieldProps.readonly;
 
     const renderInput = () => {
       if (fieldProps.type === 'textarea') {
         return html`
           <textarea
-            class=${theme.classes({ variant: 'field', size: fieldProps.size, error: fieldState.isInvalid, disabled: fieldState.isDisabled })}
+            class=${theme.classes({ variant: 'field', size: fieldProps.size, error: isInvalid, disabled: isDisabled })}
             id=${inputId}
-            ?disabled=${fieldState.isDisabled}
+            ?disabled=${isDisabled}
             ?readonly=${fieldProps.readonly}
             ?required=${fieldProps.required}
             placeholder=${fieldProps.placeholder ?? ''}
@@ -152,7 +154,7 @@ export const FieldComponent = composeComponent({
             @mouseenter=${() => emit('hover', true)}
             @mouseleave=${() => emit('hover', false)}
             @keydown=${(e: KeyboardEvent) => emit('keyDown', e)}
-            aria-invalid=${fieldState.isInvalid}
+            aria-invalid=${isInvalid}
             aria-describedby=${describedBy ?? ''}
             aria-label=${fieldProps.ariaLabel ?? ''}
             rows=${fieldProps.rows}
@@ -166,9 +168,9 @@ export const FieldComponent = composeComponent({
       if (fieldProps.type === 'select') {
         return html`
           <select
-            class=${theme.classes({ variant: 'field', size: fieldProps.size, error: fieldState.isInvalid, disabled: fieldState.isDisabled })}
+            class=${theme.classes({ variant: 'field', size: fieldProps.size, error: isInvalid, disabled: isDisabled })}
             id=${inputId}
-            ?disabled=${fieldState.isDisabled}
+            ?disabled=${isDisabled}
             ?required=${fieldProps.required}
             ?multiple=${fieldProps.multiple}
             .value=${fieldState.value}
@@ -179,7 +181,7 @@ export const FieldComponent = composeComponent({
             @mouseenter=${() => emit('hover', true)}
             @mouseleave=${() => emit('hover', false)}
             @keydown=${(e: KeyboardEvent) => emit('keyDown', e)}
-            aria-invalid=${fieldState.isInvalid}
+            aria-invalid=${isInvalid}
             aria-describedby=${describedBy ?? ''}
             aria-label=${fieldProps.ariaLabel ?? ''}
             name=${fieldProps.name ?? ''}
@@ -198,10 +200,10 @@ export const FieldComponent = composeComponent({
 
       return html`
         <input
-          class=${theme.classes({ variant: 'field', size: fieldProps.size, error: fieldState.isInvalid, disabled: fieldState.isDisabled })}
+          class=${theme.classes({ variant: 'field', size: fieldProps.size, error: isInvalid, disabled: isDisabled })}
           type=${fieldProps.type}
           id=${inputId}
-          ?disabled=${fieldState.isDisabled}
+          ?disabled=${isDisabled}
           ?readonly=${fieldProps.readonly}
           ?required=${fieldProps.required}
           placeholder=${fieldProps.placeholder ?? ''}
@@ -213,7 +215,7 @@ export const FieldComponent = composeComponent({
           @mouseenter=${() => emit('hover', true)}
           @mouseleave=${() => emit('hover', false)}
           @keydown=${(e: KeyboardEvent) => emit('keyDown', e)}
-          aria-invalid=${fieldState.isInvalid}
+          aria-invalid=${isInvalid}
           aria-describedby=${describedBy ?? ''}
           aria-label=${fieldProps.ariaLabel ?? ''}
           name=${fieldProps.name ?? ''}

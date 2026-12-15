@@ -13,7 +13,7 @@ interface ToolCall {
 
 @customElement('sg-tool-approval')
 export class ToolApproval extends LitElement {
-  static styles = css`
+  static override styles = css`
     :host {
       display: block;
     }
@@ -89,7 +89,7 @@ export class ToolApproval extends LitElement {
     this._expanded = !this._expanded;
   }
 
-  render() {
+  override render() {
     const riskClasses = {
       'risk-low': this.tool.riskLevel === 'low',
       'risk-medium': this.tool.riskLevel === 'medium',

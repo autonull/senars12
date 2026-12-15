@@ -12,7 +12,7 @@ interface NotebookCell {
 
 @customElement('sg-notebook')
 export class Notebook extends LitElement {
-  static styles = css`
+  static override styles = css`
     :host {
       display: block;
       height: 100%;
@@ -91,7 +91,7 @@ export class Notebook extends LitElement {
     this._editingId = null;
   }
 
-  render() {
+  override render() {
     return html`
       <div class="notebook">
         ${this.cells.map(

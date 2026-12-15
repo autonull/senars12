@@ -4,7 +4,7 @@ import { classMap } from 'lit/directives/class-map.js';
 
 @customElement('sg-divider')
 export class Divider extends LitElement {
-  static styles = css`
+  static override styles = css`
     :host {
       display: block;
     }
@@ -48,7 +48,7 @@ export class Divider extends LitElement {
   @property({ type: Boolean }) thick = false;
   @property({ type: String }) label = '';
 
-  render() {
+  override render() {
     const isVertical = this.orientation === 'vertical';
     const hasLabel = !!this.label;
     const classes = {

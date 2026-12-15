@@ -10,7 +10,7 @@ interface DiffLine {
 
 @customElement('sg-diff-view')
 export class DiffView extends LitElement {
-  static styles = css`
+  static override styles = css`
     :host {
       display: block;
       height: 100%;
@@ -72,7 +72,7 @@ export class DiffView extends LitElement {
   @property({ type: Boolean }) splitView = false;
   @state() private _stats = { added: 0, removed: 0 };
 
-  willUpdate(changed: Map<string, unknown>) {
+  override willUpdate(changed: Map<string, unknown>) {
     if (changed.has('diff')) {
       this._stats = this.diff.reduce(
         (acc, line) => {
@@ -85,7 +85,7 @@ export class DiffView extends LitElement {
     }
   }
 
-  render() {
+  override render() {
     return html`
       <div class="diff-view">
         <div class="header">

@@ -107,7 +107,7 @@ export const SurfaceComponent = composeComponent({
   render: ({ props, state, emit, theme, t, ai }) => {
     const surfaceProps = props as z.infer<typeof surfacePropsSchema>;
     const surfaceState = state as z.infer<typeof surfaceStateSchema>;
-    const isCollapsed = surfaceState.isCollapsed;
+    const isCollapsed = surfaceState.collapsed;
     const paddingClass = theme.classes({ variant: 'surface-padding', size: surfaceProps.padding });
     const variantClass = theme.classes({
       variant: 'surface',

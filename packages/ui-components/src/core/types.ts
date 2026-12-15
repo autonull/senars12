@@ -46,7 +46,7 @@ export interface Component<TSpec extends Spec = Spec> {
   readonly defaults: CapabilityImpls;
   readonly plugins: PluginSlots;
   readonly ai: AIHints;
-  render(ctx: RenderContext<TSpec>): TemplateResult;
+  render(ctx: RenderContext<TSpec>): TemplateResult | typeof nothing;
   onMount?(ctx: LifecycleContext): void | Promise<void>;
   onUpdate?(ctx: LifecycleContext, prevSpec: TSpec): void | Promise<void>;
   onUnmount?(ctx: LifecycleContext): void | Promise<void>;
@@ -60,7 +60,7 @@ export interface Capability<TCfg = unknown, TApi = unknown> {
   readonly api: TApi;
   readonly defaultImpl: (
     config: TCfg,
-    emit: <K extends string>(event: K, payload: unknown) => void
+    emit: <K extends string>(event: K, payload?: unknown) => void
   ) => TApi;
   readonly dependencies: string[];
 }
@@ -102,7 +102,7 @@ export interface A11yHints {
 export interface RenderContext<TSpec extends Spec = Spec> {
   readonly props: TSpec['props'] extends ZodSchema<infer T> ? T : unknown;
   readonly state: TSpec['state'] extends ZodSchema<infer T> ? T : unknown;
-  readonly emit: <K extends string>(event: K, payload: unknown) => void;
+  readonly emit: <K extends string>(event: K, payload?: unknown) => void;
   readonly theme: ThemeSystem;
   readonly t: I18nSystem['t'];
   readonly ai: AISystem;

@@ -4,7 +4,7 @@ import { classMap } from 'lit/directives/class-map.js';
 
 @customElement('sg-panel')
 export class Panel extends LitElement {
-  static styles = css`
+  static override styles = css`
     :host {
       display: block;
     }
@@ -38,9 +38,9 @@ export class Panel extends LitElement {
   `;
 
   @property({ type: String }) variant: 'default' | 'elevated' | 'outlined' | 'filled' = 'default';
-  @property({ type: String }) title = '';
+  @property({ type: String }) override title = '';
 
-  render() {
+  override render() {
     const classes = {
       panel: true,
       [this.variant]: true,

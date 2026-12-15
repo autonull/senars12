@@ -4,7 +4,7 @@ import { classMap } from 'lit/directives/class-map.js';
 
 @customElement('sg-badge')
 export class Badge extends LitElement {
-  static styles = css`
+  static override styles = css`
     :host {
       display: inline-flex;
       align-items: center;
@@ -62,7 +62,7 @@ export class Badge extends LitElement {
     this.dispatchEvent(new CustomEvent('sg-remove', { composed: true }));
   }
 
-  render() {
+  override render() {
     const classes = {
       badge: true,
       [this.variant]: true,

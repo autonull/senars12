@@ -3,7 +3,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 
 @customElement('sg-code-view')
 export class CodeView extends LitElement {
-  static styles = css`
+  static override styles = css`
     :host {
       display: block;
       height: 100%;
@@ -50,7 +50,7 @@ export class CodeView extends LitElement {
   @property({ type: String }) theme = 'github-dark';
   @state() private _lines: string[] = [];
 
-  willUpdate(changed: Map<string, unknown>) {
+  override willUpdate(changed: Map<string, unknown>) {
     if (changed.has('code')) {
       this._lines = this.code.split('\n');
     }
@@ -61,7 +61,7 @@ export class CodeView extends LitElement {
     this.dispatchEvent(new CustomEvent('sg-copy', { composed: true }));
   }
 
-  render() {
+  override render() {
     return html`
       <div class="code-view">
         <div class="header">

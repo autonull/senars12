@@ -3,7 +3,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 
 @customElement('sg-toolbar')
 export class Toolbar extends LitElement {
-  static styles = css`
+  static override styles = css`
     :host {
       display: flex;
       flex-wrap: wrap;
@@ -57,17 +57,17 @@ export class Toolbar extends LitElement {
     }
   }
 
-  connectedCallback() {
+  override connectedCallback() {
     super.connectedCallback();
     document.addEventListener('click', this.handleClickOutside);
   }
 
-  disconnectedCallback() {
+  override disconnectedCallback() {
     super.disconnectedCallback();
     document.removeEventListener('click', this.handleClickOutside);
   }
 
-  render() {
+  override render() {
     const children = Array.from(this.querySelectorAll('[slot]')) as HTMLElement[];
     const overflowItems = children.filter((c) => c.slot === 'overflow');
 

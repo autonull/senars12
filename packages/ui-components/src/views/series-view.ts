@@ -11,7 +11,7 @@ type ChartType = 'line' | 'bar';
 
 @customElement('sg-series-view')
 export class SeriesView extends LitElement {
-  static styles = css`
+  static override styles = css`
     :host {
       display: block;
       height: 100%;
@@ -117,12 +117,12 @@ export class SeriesView extends LitElement {
     });
   }
 
-  connectedCallback() {
+  override connectedCallback() {
     super.connectedCallback();
     this.initChart();
   }
 
-  disconnectedCallback() {
+  override disconnectedCallback() {
     super.disconnectedCallback();
     if (this._chart) {
       (this._chart as { destroy: () => void }).destroy();
@@ -130,7 +130,7 @@ export class SeriesView extends LitElement {
     }
   }
 
-  willUpdate(changed: Map<string, unknown>) {
+  override willUpdate(changed: Map<string, unknown>) {
     if (
       changed.has('series') ||
       changed.has('labels') ||
@@ -141,7 +141,7 @@ export class SeriesView extends LitElement {
     }
   }
 
-  render() {
+  override render() {
     return html`
       <div class="series-view">
         <div class="chart-container">

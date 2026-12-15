@@ -178,6 +178,7 @@ export const GlyphComponent = composeComponent({
     const animationClass = glyphProps.animation
       ? theme.classes({ variant: 'glyph-animation', animation: glyphProps.animation })
       : '';
+    const transform = (glyphSpec.derived.transform?.(glyphProps) as string | undefined) ?? '';
 
     return html`
       <svg
@@ -193,7 +194,7 @@ export const GlyphComponent = composeComponent({
         role=${glyphProps.ariaHidden ? 'presentation' : 'img'}
         aria-label=${glyphProps.ariaHidden ? undefined : (glyphProps.ariaLabel ?? glyphProps.name)}
         aria-hidden=${glyphProps.ariaHidden}
-        style=${glyphProps.transform ? `transform: ${glyphProps.transform};` : ''}
+        style=${transform ? `transform: ${transform};` : ''}
         @click=${(e: MouseEvent) => emit('click', e)}
         @focus=${() => emit('focus', true)}
         @blur=${() => emit('focus', false)}

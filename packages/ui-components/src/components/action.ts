@@ -47,8 +47,8 @@ export const actionSpec = defineSpec({
   state: actionStateSchema,
   events: actionEventsSchema,
   derived: {
-    isLoading: (state: any) => state.loading,
-    isDisabled: (state: any, props: any) => props.disabled || state.loading,
+    isLoading: (_state: any, props: any) => props.loading,
+    isDisabled: (_state: any, props: any) => props.disabled || props.loading,
     isPressed: (state: any) => state.pressed,
     isFocused: (state: any) => state.focused,
     isHovered: (state: any) => state.hovered,
@@ -107,18 +107,20 @@ export const ActionComponent = composeComponent({
   render: ({ props, state, emit, theme, t, ai }) => {
     const actionProps = props as z.infer<typeof actionPropsSchema>;
     const actionState = state as z.infer<typeof actionStateSchema>;
+    const isLoading = actionProps.loading;
+    const isDisabled = actionProps.disabled || actionProps.loading;
     return html`
     <button
-      class=${theme.classes({ variant: actionProps.variant, size: actionProps.size, loading: actionState.loading, disabled: actionState.isDisabled })}
+      class=${theme.classes({ variant: actionProps.variant, size: actionProps.size, loading: isLoading, disabled: isDisabled })}
       type=${actionProps.type}
-      ?disabled=${actionState.isDisabled}
+      ?disabled=${isDisabled}
       ?aria-pressed=${actionProps.ariaPressed ?? actionState.pressed}
       ?aria-expanded=${actionProps.ariaExpanded}
       aria-controls=${actionProps.ariaControls ?? ''}
       aria-label=${actionProps.ariaLabel ?? ''}
-      aria-busy=${actionState.loading}
+      aria-busy=${isLoading}
       @click=${(e: MouseEvent) => {
-        if (!actionState.isDisabled) emit('click', e);
+        if (!isDisabled) emit('click', e);
       }}
       @mousedown=${() => emit('hover', true)}
       @mouseup=${() => emit('hover', false)}
@@ -128,7 +130,7 @@ export const ActionComponent = composeComponent({
       @keydown=${(e: KeyboardEvent) => emit('keyDown', e)}
     >
       ${
-        actionState.loading
+        isLoading
           ? html`<sg-loader size="sm" aria-hidden="true"></sg-loader>`
           : actionProps.icon && actionProps.iconPosition === 'start'
             ? html`<sg-glyph name=${actionProps.icon} aria-hidden="true"></sg-glyph>`

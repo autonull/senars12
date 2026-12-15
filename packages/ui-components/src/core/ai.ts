@@ -6,6 +6,9 @@ import type { AIApi, AIConfig, AIHints, AISystem, Component } from './types.js';
 
 export { getRegisteredComponents, registerComponentForAI } from './ai-registry.js';
 
+/** The AISystem-facing view of a component (everything except defaults/plugins/render). */
+type ComponentSummary = Parameters<AISystem['toPrompt']>[0];
+
 export const AIEnablingCapability = createCapability<AIConfig, AIApi>({
   name: 'ai-enabling',
   version: '1.0.0',
@@ -22,13 +25,14 @@ export const AIEnablingCapability = createCapability<AIConfig, AIApi>({
       detail === 'brief' ? 'AI-enabled component' : 'This component has AI capabilities enabled.',
     generateExample: (variant?: string) =>
       `<component${variant ? ` variant="${variant}"` : ''}></component>`,
-    generateCodemod: (from: Component, to: Component) => `// Codemod: ${from.name} -> ${to.name}`,
+    generateCodemod: (from: ComponentSummary, to: ComponentSummary) =>
+      `// Codemod: ${from.name} -> ${to.name}`,
     suggest: (task: string, context?: unknown) => suggestComponents(task, context),
   }),
   dependencies: ['data-driven'],
 });
 
-function serializeComponent(component: Component, context?: unknown): string {
+function serializeComponent(component: ComponentSummary, context?: unknown): string {
   const parts = [
     `Component: ${component.name} v${component.version}`,
     `Purpose: ${component.ai.purpose}`,
@@ -51,7 +55,10 @@ function serializeComponent(component: Component, context?: unknown): string {
   return parts.join('\n');
 }
 
-function generateExplanation(component: Component, detail: 'brief' | 'full' = 'brief'): string {
+function generateExplanation(
+  component: ComponentSummary,
+  detail: 'brief' | 'full' = 'brief'
+): string {
   if (detail === 'brief') {
     return `${component.name}: ${component.ai.purpose}. Variants: ${component.ai.variants.join(', ')}.`;
   }
@@ -86,15 +93,17 @@ function generateExplanation(component: Component, detail: 'brief' | 'full' = 'b
   ].join('\n');
 }
 
-function generateExample(component: Component, variant?: string): string {
+function generateExample(component: ComponentSummary, variant?: string): string {
   const variantStr = variant ? ` variant="${variant}"` : '';
-  const props = Object.keys(component.spec.props.shape ?? {})
+  const propsShape =
+    component.spec.props instanceof z.ZodObject ? component.spec.props.shape : {};
+  const props = Object.keys(propsShape)
     .map((k) => `${k}="..."`)
     .join(' ');
   return `<${component.name}${variantStr} ${props}></${component.name}>`;
 }
 
-function generateCodemod(from: Component, to: Component): string {
+function generateCodemod(from: ComponentSummary, to: ComponentSummary): string {
   return `// Codemod: ${from.name} -> ${to.name}
 export default function transformer(file, api) {
   const j = api.jscodeshift;

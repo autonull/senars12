@@ -21,7 +21,7 @@ export interface Component<TSpec extends Spec = Spec> {
   readonly defaults: Partial<CapabilityImpls>;
   readonly plugins: PluginSlots;
   readonly ai: AIHints;
-  render(ctx: RenderContext<TSpec>): TemplateResult;
+  render(ctx: RenderContext<TSpec>): TemplateResult | symbol;
   onMount?(ctx: LifecycleContext): void | Promise<void>;
   onUpdate?(ctx: LifecycleContext, prevSpec: TSpec): void | Promise<void>;
   onUnmount?(ctx: LifecycleContext): void | Promise<void>;
@@ -39,7 +39,7 @@ export interface ComponentConfig<TSpec extends Spec = Spec> {
   defaults?: Partial<CapabilityImpls>;
   plugins?: PluginSlots;
   ai: AIHints;
-  render(ctx: RenderContext<TSpec>): TemplateResult;
+  render(ctx: RenderContext<TSpec>): TemplateResult | symbol;
   onMount?(ctx: LifecycleContext): void | Promise<void>;
   onUpdate?(ctx: LifecycleContext, prevSpec: TSpec): void | Promise<void>;
   onUnmount?(ctx: LifecycleContext): void | Promise<void>;

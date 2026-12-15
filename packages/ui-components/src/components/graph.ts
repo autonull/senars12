@@ -24,7 +24,7 @@ export const graphPropsSchema = z.object({
         size: z.number().positive().optional(),
         color: z.string().optional(),
         shape: z.enum(['circle', 'rect', 'ellipse', 'diamond', 'triangle']).optional(),
-        data: z.record(z.unknown()).optional(),
+        data: z.record(z.string(), z.unknown()).optional(),
       })
     )
     .default([]),
@@ -38,7 +38,7 @@ export const graphPropsSchema = z.object({
         directed: z.boolean().default(false),
         color: z.string().optional(),
         style: z.enum(['solid', 'dashed', 'dotted']).default('solid'),
-        data: z.record(z.unknown()).optional(),
+        data: z.record(z.string(), z.unknown()).optional(),
       })
     )
     .default([]),

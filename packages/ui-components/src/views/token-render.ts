@@ -10,7 +10,7 @@ interface Token {
 
 @customElement('sg-token-render')
 export class TokenRender extends LitElement {
-  static styles = css`
+  static override styles = css`
     :host {
       display: block;
     }

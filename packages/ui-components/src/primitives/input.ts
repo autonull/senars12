@@ -5,7 +5,7 @@ import { classMap } from 'lit/directives/class-map.js';
 
 @customElement('sg-input')
 export class Input extends LitElement {
-  static styles = css`
+  static override styles = css`
     :host {
       display: inline-flex;
       flex-direction: column;
@@ -80,7 +80,7 @@ export class Input extends LitElement {
   @state() private _focused = false;
   private _value = signal('');
 
-  willUpdate(changed: Map<string, unknown>) {
+  override willUpdate(changed: Map<string, unknown>) {
     if (changed.has('value') && this._value.value !== this.value) {
       this._value.value = this.value;
     }
@@ -104,7 +104,7 @@ export class Input extends LitElement {
     this.dispatchEvent(new CustomEvent('sg-focus', { composed: true }));
   }
 
-  render() {
+  override render() {
     const hasError = !!this.error;
     const wrapperClasses = {
       'input-wrapper': true,

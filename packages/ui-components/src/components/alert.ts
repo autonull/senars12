@@ -117,7 +117,7 @@ export const AlertComponent = composeComponent({
   render: ({ props, state, emit, theme, t, ai }) => {
     const alertProps = props as z.infer<typeof alertPropsSchema>;
     const alertState = state as z.infer<typeof alertStateSchema>;
-    if (!alertState.isVisible) return nothing;
+    if (!alertState.visible) return nothing;
 
     const icon = alertProps.iconName ? iconMap[alertProps.iconName] : iconMap[alertProps.variant];
 

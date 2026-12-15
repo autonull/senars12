@@ -3,7 +3,7 @@ import { customElement, property } from 'lit/decorators.js';
 
 @customElement('sg-empty-state')
 export class EmptyState extends LitElement {
-  static styles = css`
+  static override styles = css`
     :host {
       display: block;
     }
@@ -24,7 +24,7 @@ export class EmptyState extends LitElement {
     }
   `;
 
-  @property({ type: String }) title = 'No data';
+  @property({ type: String }) override title = 'No data';
   @property({ type: String }) description = '';
   @property({ type: String }) icon = 'file';
   @property({ type: String }) actionLabel = '';
@@ -35,7 +35,7 @@ export class EmptyState extends LitElement {
     this.dispatchEvent(new CustomEvent('sg-action', { composed: true }));
   }
 
-  render() {
+  override render() {
     const icons: Record<string, string> = {
       file: '<rect x="3" y="3" width="18" height="18" rx="2" ry="2" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M14 2v6h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
       folder:

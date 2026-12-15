@@ -5,7 +5,7 @@ import { marked } from 'marked';
 
 @customElement('sg-text-view')
 export class TextView extends LitElement {
-  static styles = css`
+  static override styles = css`
     :host {
       display: block;
     }
