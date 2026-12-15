@@ -6,7 +6,7 @@ export default defineConfig({
   ...baseConfig,
   test: {
     ...baseConfig.test,
-    include: ['tests/observe/**/*.test.ts'],
+    include: ['tests/observe/**/*.test.ts', 'observe/tests/**/*.test.ts'],
     exclude: [
       ...(baseConfig.test?.exclude || []),
       '**/tests/admit/**/*.test.ts',
@@ -29,7 +29,6 @@ export default defineConfig({
       '**/tests/nar/bag/**/*.test.ts',
       '**/tests/nar/e2e/**/*.test.ts',
       '**/tests/nar/focus-game-reflex/**/*.test.ts',
-      '**/tests/nar/framework/**/*.test.ts',
       '**/tests/nar/integration/**/*.test.ts',
       '**/tests/nar/property/**/*.test.ts',
       '**/tests/nar/rl/**/*.test.ts',

@@ -9,6 +9,7 @@ export default defineConfig({
     include: ['tests/admit/**/*.test.ts', 'tests/benchmark/**/*.test.ts', 'tests/cli/**/*.test.ts', 'tests/config/**/*.test.ts', 'tests/faculties/**/*.test.ts', 'tests/schemas-genome.test.ts', 'tests/generated/**/*.test.ts', 'tests/io/**/*.test.ts', 'tests/logic/**/*.test.ts', 'tests/logics/**/*.test.ts', 'tests/loop/**/*.test.ts', 'tests/package-exports.test.ts'],
     exclude: [
       ...(baseConfig.test?.exclude || []),
+      '**/observe/tests/**/*.test.ts',
       '**/tests/cognitive/**/*.test.ts',
       '**/tests/contracts/**/*.test.ts',
       '**/tests/demo/**/*.test.ts',
@@ -19,7 +20,6 @@ export default defineConfig({
       '**/tests/nar/bag/**/*.test.ts',
       '**/tests/nar/e2e/**/*.test.ts',
       '**/tests/nar/focus-game-reflex/**/*.test.ts',
-      '**/tests/nar/framework/**/*.test.ts',
       '**/tests/nar/integration/**/*.test.ts',
       '**/tests/nar/property/**/*.test.ts',
       '**/tests/nar/rl/**/*.test.ts',

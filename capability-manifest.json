@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-14T21:02:27.896Z",
+  "generatedAt": "2026-12-15T14:36:53.299Z",
   "capabilities": [
     {
       "id": "faculty.grounding",
@@ -3455,12 +3455,12 @@
       "active": true,
       "proof": [
         "gate:schema",
-        "spawned:observe/tests/contracts/schema-contracts.test.ts",
+        "spawned:observe/tests/contract-cases/schema-contracts.test.ts",
         "spawned:tests/nar/core19-c5.test.ts",
         "spawned:tests/observe/contracts/observe-schemas.test.ts",
         "spawned:tests/schemas-genome.test.ts"
       ],
-      "hash": "60e256ea5f84e9ad"
+      "hash": "a245bc91cdd73acc"
     },
     {
       "id": "schema.gate-io",
@@ -7518,12 +7518,12 @@
       "active": true,
       "proof": [
         "gate:schema",
-        "spawned:observe/tests/contracts/schema-contracts.test.ts",
+        "spawned:observe/tests/contract-cases/schema-contracts.test.ts",
         "spawned:tests/nar/core19-c5.test.ts",
         "spawned:tests/observe/contracts/observe-schemas.test.ts",
         "spawned:tests/schemas-genome.test.ts"
       ],
-      "hash": "60e256ea5f84e9ad"
+      "hash": "a245bc91cdd73acc"
     },
     "schema.gate-io": {
       "id": "schema.gate-io",

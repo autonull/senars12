@@ -279,14 +279,13 @@ export const VITEST_TIERS: readonly VitestTier[] = [
       'tests/nar/*.test.ts',
       'tests/nar/bag/**/*.test.ts',
       'tests/nar/focus-game-reflex/**/*.test.ts',
-      'tests/nar/framework/**/*.test.ts',
       'tests/nar/integration/**/*.test.ts',
       'tests/nar/property/**/*.test.ts',
       'tests/nar/rl/**/*.test.ts',
       'tests/nar/unit/**/*.test.ts',
     ],
   },
-  { name: 'observe', include: ['tests/observe/**/*.test.ts'] },
+  { name: 'observe', include: ['tests/observe/**/*.test.ts', 'observe/tests/**/*.test.ts'] },
   // Pre-tier topic suites (R22 audit 2026-12-09): dirs that ran nowhere in
   // verify until tiered here. Demos/D1 deleted-with-mapping (retired APIs;
   // scenario covered by gated hello-world + nar-e2e pipeline).

@@ -7,6 +7,7 @@
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
+import { VITEST_TIERS } from './core/gates.ts';
 import { FLAKE_REGISTRY } from './flake-registry.ts';
 
 const rel = (root: string, file: string): string => relative(root, file).split(sep).join('/');
@@ -377,6 +378,68 @@ export function scanRefs(root: string): RefsScanResult {
     }
   } catch {
     violations.push('tsconfig.root.json unreadable (exclude census skipped)');
+  }
+
+  // Vitest-tier census: every tier include must match a test file, and
+  // every test file in the root-tier domain (`tests/`, `observe/tests/`)
+  // must be covered by a tier include or cited by a manifest script —
+  // an unmatched file silently runs nowhere (TODO22 Batch 35).
+  const tierTestFiles = [
+    ...walk(join(root, 'tests')),
+    ...walk(join(root, 'observe/tests')),
+  ]
+    .filter((f) => /\.test\.tsx?$/.test(f))
+    .map((f) => rel(root, f));
+  const globToRegExp = (pattern: string): RegExp => {
+    const escSeg = (s: string): string =>
+      s.replace(/[.*+?^${}()|[\]\\]/g, (c) => (c === '*' ? '[^/]*' : `\\${c}`));
+    let re = '^';
+    let sep = '';
+    for (const seg of pattern.split('/')) {
+      if (seg === '**') {
+        re += `${sep}(?:.*/)?`;
+        sep = '';
+        continue;
+      }
+      re += `${sep}${escSeg(seg)}`;
+      sep = '/';
+    }
+    return new RegExp(`${re}$`);
+  };
+  const tierPatterns = VITEST_TIERS.flatMap((t) =>
+    t.include.map((pattern) => ({ tier: t.name, pattern, re: globToRegExp(pattern) }))
+  );
+  for (const { tier, pattern, re } of tierPatterns) {
+    if (!tierTestFiles.some((f) => re.test(f))) {
+      violations.push(`vitest tier "${tier}" include matches no test file: ${pattern}`);
+    }
+  }
+  const allScriptValues = manifestData
+    .map((m) => Object.values(m.scripts).join('\n'))
+    .join('\n');
+  // Generated tier configs exclude every other tier's includes as
+  // `**/<pattern>`; a file whose path merely contains another tier's root
+  // (e.g. observe/tests/contracts vs tests/contracts) is excluded from
+  // its own tier too and runs nowhere despite matching its include.
+  const prefixedPatterns = VITEST_TIERS.flatMap((t) =>
+    t.include.map((pattern) => ({ tier: t.name, re: globToRegExp(`**/${pattern}`) }))
+  );
+  for (const file of tierTestFiles) {
+    const matching = tierPatterns.filter(({ re }) => re.test(file));
+    if (matching.length === 0) {
+      if (!allScriptValues.includes(file)) {
+        violations.push(`test file covered by no vitest tier or manifest script: ${file}`);
+      }
+      continue;
+    }
+    for (const { tier } of matching) {
+      if (prefixedPatterns.some(({ tier: other, re }) => other !== tier && re.test(file))) {
+        violations.push(
+          `test file matched by tier "${tier}" but excluded by another tier's generated excludes: ${file}`
+        );
+        break;
+      }
+    }
   }
 
   // Flake registry: every named test still exists with its name present.
