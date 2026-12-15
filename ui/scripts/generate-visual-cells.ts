@@ -10,9 +10,15 @@
  * in the source files.
  */
 
-import { writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { VisualCell } from '../tests/visual/matrix';
+
+/** ui/ dir (this file lives in ui/scripts/) — cwd-independent so the root
+ * gate lane can invoke the generator directly. */
+const UI_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 interface SurfaceDescriptor {
   id: string;
@@ -97,11 +103,24 @@ function surfaceToCell(descriptor: SurfaceDescriptor): VisualCell {
   };
 }
 
-/** Main generation function. */
+/** Format rendered output with the repo biome config so regen is
+ * byte-stable (raw emitter output churned formatting on every run,
+ * which is why no freshness lane could exist — TODO22 Batch 45). */
+const formatWithBiome = (name: string, content: string): string => {
+  const r = spawnSync('pnpm', ['exec', 'biome', 'format', `--stdin-file-path=${name}`], {
+    input: content,
+    encoding: 'utf8',
+    cwd: resolve(UI_DIR, '..'),
+  });
+  if (r.status !== 0) throw new Error(`biome format failed for ${name}: ${r.stderr}`);
+  return r.stdout;
+};
+
+/** Main generation function. `--check` exits 1 on a stale artifact. */
 function main(): void {
   const cells = SURFACES.map(surfaceToCell);
 
-  const output = `/**
+  const raw = `/**
  * Generated visual cells from surface registry.
  * DO NOT EDIT DIRECTLY — run \`pnpm generate:visual-cells\` to regenerate.
  * Hand-curated cells in matrix.ts override/extend these.
@@ -110,8 +129,19 @@ import type { VisualCell } from './matrix';
 
 export const GENERATED_VISUAL_CELLS: VisualCell[] = ${JSON.stringify(cells, null, 2)};
 `;
+  const output = formatWithBiome('generated-cells.ts', raw);
 
-  const out = join(process.cwd(), 'tests', 'visual', 'generated-cells.ts');
+  const out = join(UI_DIR, 'tests', 'visual', 'generated-cells.ts');
+  if (process.argv.includes('--check')) {
+    if (!existsSync(out) || readFileSync(out, 'utf8') !== output) {
+      console.error(
+        'generate:visual-cells FAILED — generated-cells.ts is stale; run `pnpm generate:visual-cells` (from ui/)'
+      );
+      process.exit(1);
+    }
+    console.log(`generate:visual-cells ok — ${cells.length} cells fresh`);
+    return;
+  }
   writeFileSync(out, output);
   console.log(`Generated ${cells.length} base visual cells → ${out}`);
 }

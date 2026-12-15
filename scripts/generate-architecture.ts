@@ -4,7 +4,7 @@
  * internals plus a public-surface view (barrels → top-level folders). Checked
  * into docs/architecture/ so drift is reviewable; CI can diff the output.
  */
-import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { ALL_SOURCE_ROOTS, excludingGenerated, productionSources } from './lib/codegen/source-scan.ts';
 import { ROOT } from './lib/core/root.ts';
@@ -100,12 +100,12 @@ const kernelEdges = new Map<string, Set<string>>(
 );
 const kernel = mermaid(kernelEdges, KERNEL_ONLY);
 
-mkdirSync(OUT_DIR, { recursive: true });
-writeFileSync(join(OUT_DIR, 'nar-modules.mmd'), internal);
-writeFileSync(join(OUT_DIR, 'kernel-boundaries.mmd'), kernel);
-writeFileSync(
-  join(OUT_DIR, 'README.md'),
-  `# Architecture Diagrams
+const outputs: [string, string][] = [
+  [join(OUT_DIR, 'nar-modules.mmd'), internal],
+  [join(OUT_DIR, 'kernel-boundaries.mmd'), kernel],
+  [
+    join(OUT_DIR, 'README.md'),
+    `# Architecture Diagrams
 
 Generated from real imports by \`pnpm docs:architecture\` (\`scripts/generate-architecture.ts\`).
 Do not edit by hand — regenerate and review the diff.
@@ -114,6 +114,25 @@ Do not edit by hand — regenerate and review the diff.
 - \`kernel-boundaries.mmd\` — the kernel boundary view: kernel plus root surface only.
 
 Render with any Mermaid viewer (GitHub renders \`.mmd\` in markdown fences).
-`
-);
-console.log(`docs:architecture ok — ${all.size} source folders, 2 diagrams written`);
+`,
+  ],
+];
+
+/** `--check` exits 1 on stale artifacts (wired into the check gate group). */
+if (process.argv.includes('--check')) {
+  let stale = false;
+  for (const [target, content] of outputs) {
+    if (!existsSync(target) || readFileSync(target, 'utf8') !== content) {
+      console.error(
+        `docs:architecture FAILED — ${relative(ROOT, target)} is stale; run \`pnpm docs:architecture\``
+      );
+      stale = true;
+    }
+  }
+  if (stale) process.exit(1);
+  console.log(`docs:architecture ok — ${all.size} source folders, 2 diagrams fresh`);
+} else {
+  mkdirSync(OUT_DIR, { recursive: true });
+  for (const [target, content] of outputs) writeFileSync(target, content);
+  console.log(`docs:architecture ok — ${all.size} source folders, 2 diagrams written`);
+}

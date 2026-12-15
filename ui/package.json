@@ -57,7 +57,8 @@
     "test:design": "vitest run tests/design",
     "verify": "pnpm typecheck && pnpm test:unit && pnpm test:design && pnpm test:craft && pnpm test:e2e:golden && pnpm ui:gallery",
     "ui:gallery": "tsx scripts/build-gallery.ts",
-    "generate:visual-cells": "tsx scripts/generate-visual-cells.ts"
+    "generate:visual-cells": "tsx scripts/generate-visual-cells.ts",
+    "generate:visual-cells:check": "tsx scripts/generate-visual-cells.ts --check"
   },
   "dependencies": {
     "@lit/context": "catalog:",
