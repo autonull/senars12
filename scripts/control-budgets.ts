@@ -19,7 +19,7 @@
 
 import { readFileSync } from 'node:fs';
 import { relative } from 'node:path';
-import { BUDGET_SCOPE_IDS, BUDGET_SCOPES, scopeTerminationReason } from '@senars/kernel';
+import { BUDGET_SCOPE_IDS, BUDGET_SCOPES, scopeSpec, scopeTerminationReason } from '@senars/kernel';
 import { BUDGET_OPERATIONS } from '@senars/schemas/gate-io';
 import {
   type BudgetSpend,
@@ -46,7 +46,7 @@ const SPEND = /\.\s*(?:charge|check)\(\s*(?:operation:\s*)?'([a-z-]+)'/;
 /** A scope charged by its declared symbol rather than by `charge(...)`. */
 const REFERENCES: ReadonlyMap<string, RegExp> = new Map(
   BUDGET_SCOPE_IDS.flatMap((scopeId) => {
-    const symbol = BUDGET_SCOPES[scopeId].referenceSymbol;
+    const symbol = scopeSpec(scopeId).referenceSymbol;
     return symbol ? [[scopeId, new RegExp(`\\b${symbol}\\b`)] as const] : [];
   })
 );

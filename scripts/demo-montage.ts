@@ -91,7 +91,7 @@ async function main() {
   const deps = {
     nar,
     episodicMemory: agent.episodicMemory,
-    rlfpLearner: agent.rlfpLearner,
+    rlfpLearner: nar.getRLFP(),
     lmService,
   };
 
@@ -273,8 +273,9 @@ async function processRun(result: Awaited<ReturnType<typeof observeRun>>, option
 async function processDriftChecks(runIds: string[], options: DemoOptions) {
   log('━━━ Drift Detection ━━━');
   for (let i = 1; i < runIds.length; i++) {
-    const drift = await runDriftGate(runIds[i]);
-    log(`Drift check ${runIds[i]} vs baseline ${drift.baselineRunId}:`);
+    const runId = runIds[i]!;
+    const drift = await runDriftGate(runId);
+    log(`Drift check ${runId} vs baseline ${drift.baselineRunId}:`);
     log(`  Passed: ${drift.passed ? '✅ YES' : '❌ NO'}`);
     log(`  Event digest match: ${drift.eventDigestMatch ? '✅' : '❌'}`);
     log(`  Frame similarity: ${(drift.frameSimilarity * 100).toFixed(1)}%`);
@@ -290,7 +291,7 @@ async function processPromotion(runIds: string[], options: DemoOptions) {
   log('━━━ Promotion ━━━');
   try {
     if (runIds.length === 1) {
-      const promoteResult = await promoteRun(runIds[0]);
+      const promoteResult = await promoteRun(runIds[0]!);
       log(`✅ Promoted ${runIds[0]} to fixture: ${promoteResult.profileName}`);
       log(`   Path: ${promoteResult.fixturePath}`);
       if (promoteResult.hardeningSuggestion) {

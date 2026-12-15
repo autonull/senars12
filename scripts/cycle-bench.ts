@@ -36,7 +36,9 @@
 
 import { DEFAULT_COGNITIVE_PARAMETERS } from '@senars/config';
 import { Memory } from '@senars/memory';
-import { DEFAULT_CONFIG, NAR, Stamp, TermBuilder, Truth } from '@senars/nar';
+import { DEFAULT_CONFIG, NAR, TermBuilder, Truth } from '@senars/nar';
+import { Stamp } from '@senars/terms';
+import { createTimestamp } from '@senars/util/primitives';
 import { RuleProcessor } from '@senars/rules';
 
 interface Counter {
@@ -259,10 +261,13 @@ const selftest = async (): Promise<void> => {
     for (const counter of counters) {
       const before = counter.calls;
       switch (counter.name) {
-        case 'decayAll':
-          nar.getProcessor();
-          nar.memory.topConcepts(1);
+        case 'decayAll': {
+          // decayAll is private and runs inside consolidate() only once the
+          // consolidation interval elapses — drive the public trigger until
+          // the hook observes it (bounded well past any configured interval).
+          for (let i = 0; i < 1000 && counter.calls === before; i++) nar.memory.consolidate();
           break;
+        }
         case 'memory.topConcepts':
           nar.memory.topConcepts(1);
           break;
@@ -288,6 +293,7 @@ const selftest = async (): Promise<void> => {
             term: TermBuilder.atom('probe'),
             truth: Truth.NEUTRAL,
             stamp: Stamp.createInput(),
+            occurrenceTime: createTimestamp(),
           });
           break;
       }

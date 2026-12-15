@@ -340,6 +340,45 @@ export function scanRefs(root: string): RefsScanResult {
     }
   }
 
+  // Tsconfig-exclude census: every exclude pattern in the root program must
+  // still match something on disk — stale entries (deleted layout trees)
+  // otherwise accumulate silently and mask new pockets (TODO22 Batch 34).
+  try {
+    const rootConfig = JSON.parse(readFileSync(join(root, 'tsconfig.root.json'), 'utf8')) as {
+      exclude?: string[];
+    };
+    const seenPaths = new Set<string>(['node_modules', 'dist']);
+    const collect = (dir: string, prefix: string): void => {
+      for (const e of readdirSync(dir, { withFileTypes: true })) {
+        if (e.name === 'node_modules' || e.name === 'dist' || e.name === '.git') continue;
+        const relPath = prefix ? `${prefix}/${e.name}` : e.name;
+        seenPaths.add(relPath);
+        if (e.isDirectory()) collect(join(dir, e.name), relPath);
+      }
+    };
+    collect(root, '');
+    const patternToRegExp = (pattern: string): RegExp =>
+      new RegExp(
+        `^${pattern
+          .split('**')
+          .map((part) =>
+            part
+              .split('*')
+              .map((seg) => seg.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+              .join('[^/]*')
+          )
+          .join('.*')}$`
+      );
+    for (const pattern of rootConfig.exclude ?? []) {
+      const re = patternToRegExp(pattern);
+      if (![...seenPaths].some((p) => re.test(p))) {
+        violations.push(`tsconfig.root.json exclude matches nothing on disk: ${pattern}`);
+      }
+    }
+  } catch {
+    violations.push('tsconfig.root.json unreadable (exclude census skipped)');
+  }
+
   // Flake registry: every named test still exists with its name present.
   for (const entry of FLAKE_REGISTRY) {
     const abs = join(root, entry.file);

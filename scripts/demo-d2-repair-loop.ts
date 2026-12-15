@@ -3,6 +3,8 @@
 /** D2 — Repair Loop: contradiction detection → repair → re-derive. Seed: 123 */
 
 import { configDigest } from '@senars/config/digest';
+import type { Term } from '@senars/terms/kernel-terms';
+import { TaskType } from '@senars/kernel/types';
 import { createEconomyStateFromEnv } from '@senars/economy/index';
 import { createFacultyRegistry } from '@senars/faculties/index';
 import { createEnv } from '@senars/kernel/env';
@@ -12,15 +14,14 @@ import { createOracleRegistry } from '@senars/oracles/oracle';
 
 async function main() {
   const seed = 123;
-  const logStore = createLogStore({ path: '.data/demo-d2.log', maxBytes: 10_000_000 });
+  const logStore = createLogStore({ dir: '.data/demo-d2', segmentSize: 10_000_000 });
   await logStore.open();
 
-  const core = { seed, clock: { now: () => Date.now() } };
+  const core = { seed };
   const env = createEnv({
     ...core,
     oracles: createOracleRegistry(),
     faculties: createFacultyRegistry(),
-    log: logStore,
   });
   const loop = createCognitiveLoop(
     env,
@@ -41,12 +42,14 @@ async function main() {
   const economyState = createEconomyStateFromEnv(env, {});
   const task1 = {
     id: 'task-1',
-    term: { toString: () => 'Target at (5,5)' },
-    kind: 'belief',
+    type: TaskType.BELIEF,
+    priority: 1,
+    term: { toString: () => 'Target at (5,5)' } as unknown as Term,
+    kind: 'belief' as const,
     truth: { f: 1, c: 0.9 },
     weight: 1,
     activation: 1,
-    source: 'perception',
+    source: 'perception' as const,
     createdAt: env.clock.now(),
     lastAccessed: env.clock.now(),
     accessCount: 0,
@@ -56,12 +59,14 @@ async function main() {
   };
   const task2 = {
     id: 'task-2',
-    term: { toString: () => 'Target at (10,10)' },
-    kind: 'belief',
+    type: TaskType.BELIEF,
+    priority: 1,
+    term: { toString: () => 'Target at (10,10)' } as unknown as Term,
+    kind: 'belief' as const,
     truth: { f: 1, c: 0.9 },
     weight: 1,
     activation: 1,
-    source: 'perception',
+    source: 'perception' as const,
     createdAt: env.clock.now(),
     lastAccessed: env.clock.now(),
     accessCount: 0,
@@ -80,7 +85,7 @@ async function main() {
   await loop.close();
   await logStore.close();
 
-  const digest = configDigest({ demo: 'd2', seed, steps: 10 });
+  const digest = configDigest('d2', { demo: 'd2', seed, steps: 10 });
   console.log(JSON.stringify({ demo: 'd2', seed, digest, steps: 10 }, null, 2));
   process.exit(0);
 }

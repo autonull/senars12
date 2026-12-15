@@ -8,12 +8,12 @@
  * Or: pnpm exec tsx scripts/fuzz-narsese.ts [iterations] [--seed N]
  */
 
-import { errMsg } from '@senars/errors';
+import { errMsg } from '@senars/util/error';
 import { createNAR } from '@senars/nar';
 import type { Term } from '@senars/terms';
 import { Truth, termParser } from '@senars/terms';
 import { choice, createLCG, nextInt } from '@senars/util/random';
-import { serializeTruth } from '@senars/util/truth-schema';
+import { serializeTruth } from '@senars/terms/truth';
 
 const ATOMS = [
   'cat',
@@ -152,7 +152,6 @@ async function runFuzz(iterations: number, seed?: number): Promise<void> {
 
   const nar = createNAR({
     maxConcepts: 1000,
-    maxTasksPerConcept: 100,
     enableTools: false,
     enableSelf: false,
     enableRLFP: false,
@@ -245,7 +244,7 @@ async function runFuzz(iterations: number, seed?: number): Promise<void> {
 const args = process.argv.slice(2);
 const iterations = parseInt(args[0] || '10000', 10);
 const seedArg = args.find((a) => a.startsWith('--seed='));
-const seed = seedArg ? parseInt(seedArg.split('=')[1], 10) : undefined;
+const seed = seedArg ? parseInt(seedArg.split('=')[1]!, 10) : undefined;
 
 runFuzz(iterations, seed).catch((e) => {
   console.error('Fuzzing failed:', e);

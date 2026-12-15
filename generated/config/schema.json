@@ -249,6 +249,9 @@
       "maxDerivationsPerStep": {
         "type": "number"
       },
+      "cyclesPerStep": {
+        "type": "number"
+      },
       "sampleSize": {
         "type": "number"
       }
@@ -260,9 +263,6 @@
     "type": "object",
     "properties": {
       "maxConcepts": {
-        "type": "number"
-      },
-      "derivationDepth": {
         "type": "number"
       }
     },

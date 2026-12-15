@@ -12,17 +12,16 @@ import { createOracleRegistry } from '@senars/oracles/oracle';
 
 async function main() {
   const seed = 131415;
-  const logStore = createLogStore({ path: '.data/demo-d6.log', maxBytes: 10_000_000 });
+  const logStore = createLogStore({ dir: '.data/demo-d6', segmentSize: 10_000_000 });
   await logStore.open();
 
-  const core = { seed, clock: { now: () => Date.now() } };
+  const core = { seed };
 
   // Agent A
   const envA = createEnv({
     ...core,
     oracles: createOracleRegistry(),
     faculties: createFacultyRegistry(),
-    log: logStore,
   });
   const loopA = createCognitiveLoop(
     envA,
@@ -66,7 +65,6 @@ async function main() {
     ...core,
     oracles: createOracleRegistry(),
     faculties: createFacultyRegistry(),
-    log: logStore,
   });
   const loopB = createCognitiveLoop(
     envB,
@@ -111,7 +109,7 @@ async function main() {
   await loopB.close();
   await logStore.close();
 
-  const digest = configDigest({ demo: 'd6', seed, steps: 20 });
+  const digest = configDigest('d6', { demo: 'd6', seed, steps: 20 });
   console.log(JSON.stringify({ demo: 'd6', seed, digest, steps: 20 }, null, 2));
   process.exit(0);
 }

@@ -3,6 +3,8 @@
 /** D1 — Mission Intake: perception → grounding → belief formation from natural language. Seed: 42 */
 
 import { configDigest } from '@senars/config/digest';
+import type { Term } from '@senars/terms/kernel-terms';
+import { TaskType } from '@senars/kernel/types';
 import { createEconomyStateFromEnv } from '@senars/economy/index';
 import { createFacultyRegistry } from '@senars/faculties/index';
 import { createEnv } from '@senars/kernel/env';
@@ -12,15 +14,14 @@ import { createOracleRegistry } from '@senars/oracles/oracle';
 
 async function main() {
   const seed = 42;
-  const logStore = createLogStore({ path: '.data/demo-d1.log', maxBytes: 10_000_000 });
+  const logStore = createLogStore({ dir: '.data/demo-d1', segmentSize: 10_000_000 });
   await logStore.open();
 
-  const core = { seed, clock: { now: () => Date.now() } };
+  const core = { seed };
   const env = createEnv({
     ...core,
     oracles: createOracleRegistry(),
     faculties: createFacultyRegistry(),
-    log: logStore,
   });
   const loop = createCognitiveLoop(
     env,
@@ -41,12 +42,14 @@ async function main() {
   const economyState = createEconomyStateFromEnv(env, {});
   const task = {
     id: 'task-1',
-    term: { toString: () => 'Navigate to target zone' },
-    kind: 'goal',
+    type: TaskType.GOAL,
+    priority: 1,
+    term: { toString: () => 'Navigate to target zone' } as unknown as Term,
+    kind: 'goal' as const,
     truth: { f: 1, c: 0.9 },
     weight: 1,
     activation: 1,
-    source: 'perception',
+    source: 'perception' as const,
     createdAt: env.clock.now(),
     lastAccessed: env.clock.now(),
     accessCount: 0,
@@ -64,7 +67,7 @@ async function main() {
   await loop.close();
   await logStore.close();
 
-  const digest = configDigest({ demo: 'd1', seed, steps: 5 });
+  const digest = configDigest('d1', { demo: 'd1', seed, steps: 5 });
   console.log(JSON.stringify({ demo: 'd1', seed, digest, steps: 5 }, null, 2));
   process.exit(0);
 }

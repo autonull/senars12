@@ -11,14 +11,13 @@ import { createCognitiveLoop } from '@senars/loop/index';
 import { createOracleRegistry } from '@senars/oracles/oracle';
 
 async function run(seed: number, path: string) {
-  const logStore = createLogStore({ path, maxBytes: 10_000_000 });
+  const logStore = createLogStore({ dir: path.replace(/\.log$/, ''), segmentSize: 10_000_000 });
   await logStore.open();
-  const core = { seed, clock: { now: () => Date.now() } };
+  const core = { seed };
   const env = createEnv({
     ...core,
     oracles: createOracleRegistry(),
     faculties: createFacultyRegistry(),
-    log: logStore,
   });
   const loop = createCognitiveLoop(
     env,
@@ -59,7 +58,7 @@ async function run(seed: number, path: string) {
   await loop.run(30);
   await loop.close();
   await logStore.close();
-  return configDigest({ demo: 'd7', seed, steps: 30 });
+  return configDigest('d7', { demo: 'd7', seed, steps: 30 });
 }
 
 async function main() {

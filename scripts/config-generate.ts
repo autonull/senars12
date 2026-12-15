@@ -17,10 +17,24 @@ const __dirname = dirname(__filename);
 const ROOT = resolve(__dirname, '..');
 const OUT_DIR = resolve(ROOT, 'generated', 'config');
 
+/** Structural view of the zod internals this generator reads. Zod v4 renamed
+ * the schema base type and its `_def` internals; the generator reads a fixed
+ * set of def fields, so it names that set once here. */
+type SchemaLike = z.ZodType<unknown, unknown>;
+interface ZodDefLike {
+  innerType?: SchemaLike;
+  in?: SchemaLike;
+  schema?: SchemaLike;
+  options?: SchemaLike[];
+  values?: readonly string[] | Record<string, string>;
+}
+const defOf = (schema: SchemaLike): ZodDefLike =>
+  (schema as unknown as { _def: ZodDefLike })._def;
+
 mkdirSync(OUT_DIR, { recursive: true });
 
 /** Dynamically load schemas to avoid circular dependency. */
-async function loadSchemas(): Promise<Record<string, z.ZodSchema<any>>> {
+async function loadSchemas(): Promise<Record<string, SchemaLike>> {
   // Import from package alias to use the proper module graph
   const configModule = await import('@senars/config');
   const systemOneModule = await import('@senars/config/system-one');
@@ -45,7 +59,7 @@ async function loadSchemas(): Promise<Record<string, z.ZodSchema<any>>> {
 }
 
 /** Convert a Zod schema to a TypeScript interface string. */
-function zodToTs(schema: z.ZodSchema<any>, name: string, depth = 0): string {
+function zodToTs(schema: SchemaLike, name: string, depth = 0): string {
   const indent = '  '.repeat(depth);
   const nextIndent = '  '.repeat(depth + 1);
 
@@ -56,18 +70,18 @@ function zodToTs(schema: z.ZodSchema<any>, name: string, depth = 0): string {
   while (innerSchema) {
     if (innerSchema instanceof z.ZodOptional) {
       isOptional = true;
-      innerSchema = innerSchema._def.innerType;
+      innerSchema = defOf(innerSchema).innerType!;
     } else if (innerSchema instanceof z.ZodDefault) {
-      innerSchema = innerSchema._def.innerType;
+      innerSchema = defOf(innerSchema).innerType!;
     } else if (innerSchema instanceof z.ZodNullable) {
       isNullable = true;
-      innerSchema = innerSchema._def.innerType;
+      innerSchema = defOf(innerSchema).innerType!;
     } else if (
       innerSchema.constructor?.name === 'ZodTransform' ||
       innerSchema.constructor?.name === 'ZodPipe'
     ) {
       // Zod v4 uses ZodPipe for transform/refine chains
-      innerSchema = innerSchema._def.in || innerSchema._def.schema;
+      innerSchema = (defOf(innerSchema).in || defOf(innerSchema).schema)!;
     } else {
       break;
     }
@@ -80,7 +94,7 @@ function zodToTs(schema: z.ZodSchema<any>, name: string, depth = 0): string {
     const fields = keys.map((key) => {
       const field = shape[key];
       const fieldOptional = field instanceof z.ZodOptional || field instanceof z.ZodDefault;
-      const fieldInner = fieldOptional ? field._def.innerType : field;
+      const fieldInner = fieldOptional ? defOf(field).innerType! : field;
       const tsType = zodToTsType(fieldInner, `${name}.${key}`, depth + 1);
       return `${nextIndent}${key}${fieldOptional ? '?' : ''}: ${tsType};`;
     });
@@ -91,7 +105,7 @@ function zodToTs(schema: z.ZodSchema<any>, name: string, depth = 0): string {
   }
 
   if (innerSchema instanceof z.ZodArray) {
-    const elementType = zodToTsType(innerSchema.element, `${name}[]`, depth);
+    const elementType = zodToTsType(innerSchema.element as unknown as SchemaLike, `${name}[]`, depth);
     let result = `${elementType}[]`;
     if (isOptional) result += ' | undefined';
     if (isNullable) result += ' | null';
@@ -99,7 +113,7 @@ function zodToTs(schema: z.ZodSchema<any>, name: string, depth = 0): string {
   }
 
   if (innerSchema instanceof z.ZodUnion) {
-    const types = innerSchema._def.options.map((opt) => zodToTsType(opt, name, depth));
+    const types = defOf(innerSchema).options!.map((opt) => zodToTsType(opt, name, depth));
     let result = types.join(' | ');
     if (isOptional) result += ' | undefined';
     if (isNullable) result += ' | null';
@@ -107,7 +121,7 @@ function zodToTs(schema: z.ZodSchema<any>, name: string, depth = 0): string {
   }
 
   if (innerSchema instanceof z.ZodEnum) {
-    const values = innerSchema._def?.values?.map((v: string) => `"${v}"`).join(' | ');
+    const values = (defOf(innerSchema).values as readonly string[] | undefined)?.map((v) => `"${v}"`).join(' | ');
     if (values) {
       let result = values;
       if (isOptional) result += ' | undefined';
@@ -121,10 +135,10 @@ function zodToTs(schema: z.ZodSchema<any>, name: string, depth = 0): string {
     innerSchema &&
     innerSchema.constructor &&
     innerSchema.constructor.name === 'ZodNativeEnum' &&
-    innerSchema._def?.values
+    defOf(innerSchema).values
   ) {
-    const values = Object.values(innerSchema._def.values)
-      .map((v: string) => `"${v}"`)
+    const values = Object.values(defOf(innerSchema).values ?? {})
+      .map((v) => `"${String(v)}"`)
       .join(' | ');
     let result = values;
     if (isOptional) result += ' | undefined';
@@ -133,8 +147,8 @@ function zodToTs(schema: z.ZodSchema<any>, name: string, depth = 0): string {
   }
 
   if (innerSchema instanceof z.ZodRecord) {
-    const keyType = zodToTsType(innerSchema.keyType, `${name}.key`, depth);
-    const valueType = zodToTsType(innerSchema.valueType, `${name}.value`, depth);
+    const keyType = zodToTsType(innerSchema.keyType as unknown as SchemaLike, `${name}.key`, depth);
+    const valueType = zodToTsType(innerSchema.valueType as unknown as SchemaLike, `${name}.value`, depth);
     let result = `Record<${keyType}, ${valueType}>`;
     if (isOptional) result += ' | undefined';
     if (isNullable) result += ' | null';
@@ -170,13 +184,13 @@ function zodToTs(schema: z.ZodSchema<any>, name: string, depth = 0): string {
   return 'unknown';
 }
 
-function zodToTsType(schema: z.ZodSchema<any>, name: string, depth = 0): string {
+function zodToTsType(schema: SchemaLike, name: string, depth = 0): string {
   // Delegate to zodToTs which handles unwrapping
   return zodToTs(schema, name, depth);
 }
 
 /** Generate TypeScript interfaces. */
-function generateTs(schemas: Record<string, z.ZodSchema<any>>): string {
+function generateTs(schemas: Record<string, SchemaLike>): string {
   const interfaces = Object.entries(schemas).map(([name, schema]) => {
     const ts = zodToTs(schema, name);
     return `export interface ${name.charAt(0).toUpperCase() + name.slice(1)}Config ${ts}`;
@@ -185,7 +199,7 @@ function generateTs(schemas: Record<string, z.ZodSchema<any>>): string {
 }
 
 /** Generate JSON Schema. */
-function generateJsonSchema(schemas: Record<string, z.ZodSchema<any>>): Record<string, any> {
+function generateJsonSchema(schemas: Record<string, SchemaLike>): Record<string, any> {
   const result: Record<string, any> = {};
   for (const [name, schema] of Object.entries(schemas)) {
     result[name] = zodToJsonSchema(schema);
@@ -193,52 +207,52 @@ function generateJsonSchema(schemas: Record<string, z.ZodSchema<any>>): Record<s
   return result;
 }
 
-function zodToJsonSchema(schema: z.ZodSchema<any>): any {
+function zodToJsonSchema(schema: SchemaLike): any {
   if (schema instanceof z.ZodString) return { type: 'string' };
   if (schema instanceof z.ZodNumber) return { type: 'number' };
   if (schema instanceof z.ZodBoolean) return { type: 'boolean' };
   if (schema instanceof z.ZodBigInt) return { type: 'integer' };
   if (schema instanceof z.ZodArray) {
-    return { type: 'array', items: zodToJsonSchema(schema.element) };
+    return { type: 'array', items: zodToJsonSchema(schema.element as unknown as SchemaLike) };
   }
   if (schema instanceof z.ZodObject) {
     const properties: Record<string, any> = {};
     const required: string[] = [];
     for (const [key, field] of Object.entries(schema.shape)) {
       const optional = field instanceof z.ZodOptional || field instanceof z.ZodDefault;
-      const inner = optional ? field._def.innerType : field;
+      const inner = optional ? defOf(field).innerType! : field;
       properties[key] = zodToJsonSchema(inner);
       if (!optional) required.push(key);
     }
     return { type: 'object', properties, required, additionalProperties: false };
   }
-  if (schema instanceof z.ZodOptional) return zodToJsonSchema(schema._def.innerType);
-  if (schema instanceof z.ZodDefault) return zodToJsonSchema(schema._def.innerType);
+  if (schema instanceof z.ZodOptional) return zodToJsonSchema(defOf(schema).innerType!);
+  if (schema instanceof z.ZodDefault) return zodToJsonSchema(defOf(schema).innerType!);
   if (schema instanceof z.ZodNullable)
-    return { ...zodToJsonSchema(schema._def.innerType), nullable: true };
+    return { ...zodToJsonSchema(defOf(schema).innerType!), nullable: true };
   if (schema instanceof z.ZodUnion) {
-    return { anyOf: schema._def.options.map(zodToJsonSchema) };
+    return { anyOf: defOf(schema).options!.map(zodToJsonSchema) };
   }
   if (schema instanceof z.ZodEnum) {
-    if (schema._def?.values) return { type: 'string', enum: schema._def.values };
+    if (defOf(schema)?.values) return { type: 'string', enum: defOf(schema).values };
   }
   // Zod v4: check for native enum via constructor name
   if (
     schema &&
     schema.constructor &&
     schema.constructor.name === 'ZodNativeEnum' &&
-    schema._def?.values
+    defOf(schema).values
   ) {
-    return { type: 'string', enum: Object.values(schema._def.values) };
+    return { type: 'string', enum: Object.values(defOf(schema).values ?? {}) };
   }
   if (schema instanceof z.ZodRecord) {
-    return { type: 'object', additionalProperties: zodToJsonSchema(schema.valueType) };
+    return { type: 'object', additionalProperties: zodToJsonSchema(schema.valueType as unknown as SchemaLike) };
   }
   return { type: 'object' };
 }
 
 /** Generate Markdown documentation. */
-function generateMarkdown(schemas: Record<string, z.ZodSchema<any>>): string {
+function generateMarkdown(schemas: Record<string, SchemaLike>): string {
   const sections = Object.entries(schemas).map(([name, schema]) => {
     const title = name.charAt(0).toUpperCase() + name.slice(1);
     return `## ${title} Config\n\n\`\`\`json\n${JSON.stringify(zodToJsonSchema(schema), null, 2)}\n\`\`\`\n`;
@@ -299,7 +313,7 @@ function generateEnvDocs(): string {
 }
 
 /** Generate Zod runtime schemas (re-export barrel). */
-function generateZodBarrel(schemas: Record<string, z.ZodSchema<any>>): string {
+function generateZodBarrel(schemas: Record<string, SchemaLike>): string {
   const exports = Object.keys(schemas)
     .map(
       (name) =>

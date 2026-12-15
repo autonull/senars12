@@ -96,11 +96,11 @@ export interface AppConfig {
     cpuThrottleMs?: number;
     maxDerivationDepth?: number;
     maxDerivationsPerStep?: number;
+    cyclesPerStep?: number;
     sampleSize?: number;
   };
   memory?: {
     maxConcepts?: number;
-    derivationDepth?: number;
   };
   inference?: {
     maxDerivationDepth?: number;
@@ -358,12 +358,12 @@ export interface CoreConfig {
   cpuThrottleMs?: number;
   maxDerivationDepth?: number;
   maxDerivationsPerStep?: number;
+  cyclesPerStep?: number;
   sampleSize?: number;
 }
 
 export interface MemoryConfig {
   maxConcepts?: number;
-  derivationDepth?: number;
 }
 
 export interface InferenceConfig {
