@@ -5,10 +5,12 @@ import {
   datasetDigestOf,
   episodeFromPreference,
   exportEpisodes,
-  FakeTrainingBackend,
   ModelRegistry,
   splitEpisodes,
+  StubTrainingBackend,
+  TfRewardBackend,
   type PreferenceLike,
+  type RewardRow,
 } from '@senars/lm/system-one/training-seam';
 import type { ProbeResult } from '../conversational/framework';
 import {
@@ -41,6 +43,24 @@ const result = (over: Partial<ProbeResult> = {}): ProbeResult => ({
 });
 
 const LIVE_BASELINE = { brier: 0.1176, ece: 0.1176, count: 17 }; // S159/S162 live totals
+
+const REWARD_ROWS: RewardRow[] = [
+  { id: 'r0', features: [0, 0], label: 0 },
+  { id: 'r1', features: [0, 1], label: 0 },
+  { id: 'r2', features: [1, 0], label: 0 },
+  { id: 'r3', features: [1, 1], label: 1 },
+  { id: 'r4', features: [2, 1], label: 1 },
+  { id: 'r5', features: [1, 2], label: 1 },
+];
+
+const rewardSpecFor = (jobId: string) => ({
+  jobId,
+  baseModel: 'embedded-default',
+  method: 'reward' as const,
+  datasetDigest: datasetDigestOf(REWARD_ROWS),
+  epochs: 50,
+  learningRate: 0.1,
+});
 
 const perfectOutputs = () =>
   Object.fromEntries(
@@ -113,61 +133,51 @@ describe('capability live-lane mapping', () => {
     expect(subset.corpusDigest).toBe(corpusDigest);
   });
 
-  it('promotes a corpus-trained candidate through the registry gate, rejects a regressor', async () => {
-    const backend = new FakeTrainingBackend();
+  it('promotes a TF reward-trained candidate gated by capability metrics, rejects a regressor', async () => {
+    const backend = new TfRewardBackend(REWARD_ROWS);
     const registry = new ModelRegistry();
-    const baseline = LIVE_BASELINE;
-    const specFor = (jobId: string, corpusDigest: string) => ({
-      jobId,
-      baseModel: 'embedded-default',
-      method: 'sft' as const,
-      datasetDigest: corpusDigest,
-    });
     const good = scoreLiveOutputs(perfectOutputs());
-    const goodSpec = specFor('cap-good', good.corpusDigest);
+    const goodSpec = rewardSpecFor('cap-good');
     const goodModel = registry.register(goodSpec, await backend.submit(goodSpec), good.metrics.totals);
-    registry.promote(goodModel.id, baseline, 0.02);
+    registry.promote(goodModel.id, LIVE_BASELINE, 0.02);
     expect(registry.get(goodModel.id)?.status).toBe('approved');
 
     const bad = scoreLiveOutputs(wrongOutputs());
-    const badSpec = specFor('cap-bad', bad.corpusDigest);
+    const badSpec = rewardSpecFor('cap-bad');
     const badModel = registry.register(badSpec, await backend.submit(badSpec), bad.metrics.totals);
-    expect(() => registry.promote(badModel.id, baseline, 0.02)).toThrow(EvalRegressionError);
+    expect(() => registry.promote(badModel.id, LIVE_BASELINE, 0.02)).toThrow(EvalRegressionError);
     expect(registry.get(badModel.id)?.status).toBe('candidate');
   });
 
-  it('promotes a preference-trained (DPO) candidate gated by capability metrics, rejects a regressor, rolls back', async () => {
-    const backend = new FakeTrainingBackend();
+  it('preference DPO rows stay dataset-side (generative TODO stub); reward candidate promotes, rejects, rolls back', async () => {
+    const backend = new TfRewardBackend(REWARD_ROWS);
     const registry = new ModelRegistry();
     const goodMetrics = scoreLiveOutputs(perfectOutputs()).metrics.totals;
     const badMetrics = scoreLiveOutputs(wrongOutputs()).metrics.totals;
-    const dpoSpec = (jobId: string, digest: string) => ({
-      jobId,
-      baseModel: 'embedded-default',
-      method: 'dpo' as const,
-      datasetDigest: digest,
-    });
-    const registerDpo = async (jobId: string, choice: PreferenceLike['preference'], metrics: typeof goodMetrics) => {
-      const { exported, rows, skipped, digest } = preferenceDatasetDigest(choice, jobId);
-      expect(exported.rejected).toBe(1); // unknown-consent preference never reaches the dataset
-      expect(rows).toHaveLength(1);
-      expect(skipped).toBe(1); // SKIP yields no pair
-      const spec = dpoSpec(jobId, digest);
+
+    const { exported, rows, skipped, digest } = preferenceDatasetDigest('A', 'dpo-good-1');
+    expect(exported.rejected).toBe(1); // unknown-consent preference never reaches the dataset
+    expect(rows).toHaveLength(1);
+    expect(skipped).toBe(1); // SKIP yields no pair
+    expect(digest).not.toBe(scoreLiveOutputs(perfectOutputs()).corpusDigest);
+    await expect(
+      new StubTrainingBackend().submit({ jobId: 'dpo-good-1', baseModel: 'embedded-default', method: 'dpo', datasetDigest: digest })
+    ).rejects.toThrow(/TODO/);
+
+    const registerReward = async (jobId: string, metrics: typeof goodMetrics) => {
+      const spec = rewardSpecFor(jobId);
       return registry.register(spec, await backend.submit(spec), metrics);
     };
-
-    const first = await registerDpo('dpo-good-1', 'A', goodMetrics);
-    expect(first.datasetDigest).not.toBe(scoreLiveOutputs(perfectOutputs()).corpusDigest);
+    const first = await registerReward('reward-good-1', goodMetrics);
     registry.promote(first.id, LIVE_BASELINE, 0.02);
     expect(registry.get(first.id)?.status).toBe('approved');
 
-    const regressor = await registerDpo('dpo-bad', 'B', badMetrics);
-    expect(regressor.datasetDigest).not.toBe(first.datasetDigest);
+    const regressor = await registerReward('reward-bad', badMetrics);
     expect(() => registry.promote(regressor.id, LIVE_BASELINE, 0.02)).toThrow(EvalRegressionError);
     expect(registry.get(regressor.id)?.status).toBe('candidate');
     expect(registry.get(first.id)?.status).toBe('approved');
 
-    const second = await registerDpo('dpo-good-2', 'B', goodMetrics);
+    const second = await registerReward('reward-good-2', goodMetrics);
     registry.promote(second.id, LIVE_BASELINE, 0.02);
     expect(registry.get(first.id)?.status).toBe('superseded');
     registry.rollback(second.id);

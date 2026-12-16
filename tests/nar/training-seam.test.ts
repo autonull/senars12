@@ -8,12 +8,15 @@ import {
   episodeFromTurn,
   expectedArtifactDigest,
   exportEpisodes,
-  FakeTrainingBackend,
   ModelRegistry,
   preferenceTexts,
+  StubTrainingBackend,
+  TfRewardBackend,
   splitEpisodes,
   TrainingJobSpecSchema,
   type EpisodeRecord,
+  type RewardArtifact,
+  type RewardRow,
 } from '@senars/lm/system-one/training-seam';
 import { EvalRegressionError } from '@senars/lm/system-one/eval-set';
 import { DigestMismatchError } from '@senars/lm/system-one/wasi-runtime';
@@ -184,24 +187,53 @@ describe('training seam: dataset shapes (Q1.1/Q1.4)', () => {
 });
 
 describe('training seam: backend contract + registry (Q1.2/Q1.3)', () => {
-  const spec = () => {
-    const rows = buildSftRows([
-      episodeFromTurn(turn(), 'explicit', { promptText: 'q', completionText: 'a' }),
-    ]).rows;
-    return { jobId: 'job-1', baseModel: 'small-local', method: 'sft' as const, datasetDigest: datasetDigestOf(rows) };
-  };
-
-  it('fake backend is deterministic and honors abort', async () => {
-    const backend = new FakeTrainingBackend();
-    const s = spec();
-    const r1 = await backend.submit(s);
-    const r2 = await backend.submit(s);
+  const rewardRows: RewardRow[] = [
+    { id: 'r0', features: [0, 0], label: 0 },
+    { id: 'r1', features: [0, 1], label: 0 },
+    { id: 'r2', features: [1, 0], label: 0 },
+    { id: 'r3', features: [1, 1], label: 1 },
+    { id: 'r4', features: [2, 1], label: 1 },
+    { id: 'r5', features: [1, 2], label: 1 },
+  ];
+  const rewardSpec = (jobId = 'job-1') => ({
+    jobId,
+    baseModel: 'small-local',
+    method: 'reward' as const,
+    datasetDigest: datasetDigestOf(rewardRows),
+    epochs: 50,
+    learningRate: 0.1,
+  });
+  it('real TF reward backend trains deterministically (zero-init, full-batch) and learns the separable rows', async () => {
+    const backend = new TfRewardBackend(rewardRows);
+    const r1 = await backend.submit(rewardSpec());
+    const r2 = await backend.submit(rewardSpec());
     expect(r1).toEqual(r2);
     expect(r1.status).toBe('completed');
-    expect(r1.artifactDigest).toBe(expectedArtifactDigest(s));
+    expect(r1.metrics.loss).toBeLessThan(0.35);
+    expect(r1.artifactDigest).toBe(expectedArtifactDigest(rewardSpec(), r1.artifact));
+    const artifact = r1.artifact as RewardArtifact;
+    expect(artifact).toMatchObject({ version: 'reward-v1', featureDim: 2, epochsRun: 50 });
+    expect(artifact.weights).toHaveLength(2);
+    for (const row of rewardRows) {
+      const logit = row.features.reduce((acc, x, i) => acc + x * (artifact.weights[i] ?? 0), artifact.bias);
+      expect(1 / (1 + Math.exp(-logit)) > 0.5).toBe(row.label === 1);
+    }
     const controller = new AbortController();
     controller.abort();
-    expect((await backend.submit(s, controller.signal)).status).toBe('cancelled');
+    const cancelled = await backend.submit(rewardSpec(), controller.signal);
+    expect(cancelled.status).toBe('cancelled');
+    expect((cancelled.artifact as RewardArtifact).epochsRun).toBe(0);
+  });
+
+  it('reward backend fails closed on dataset-digest mismatch and malformed rows; generative methods are TODO stubs', async () => {
+    const backend = new TfRewardBackend(rewardRows);
+    await expect(
+      backend.submit({ ...rewardSpec(), datasetDigest: datasetDigestOf([{ id: 'other' }]) })
+    ).rejects.toThrow(DigestMismatchError);
+    expect(() => new TfRewardBackend([{ id: 'x', features: [1, Number.NaN], label: 1 }])).toThrow();
+    expect(() => new TfRewardBackend([{ id: 'x', features: [1], label: 1 }, { id: 'y', features: [1, 2], label: 0 }])).toThrow();
+    await expect(new StubTrainingBackend().submit(rewardSpec())).rejects.toThrow(/TODO/);
+    await expect(new TfRewardBackend(rewardRows).submit({ ...rewardSpec(), method: 'dpo' })).rejects.toThrow(/TODO/);
   });
 
   it('rejects malformed job specs', () => {
@@ -209,18 +241,18 @@ describe('training seam: backend contract + registry (Q1.2/Q1.3)', () => {
   });
 
   it('registry promotes on frozen non-regression, rejects regressors, rolls back', async () => {
-    const backend = new FakeTrainingBackend();
+    const backend = new TfRewardBackend(rewardRows);
     const registry = new ModelRegistry();
-    const s1 = spec();
+    const s1 = rewardSpec('job-1');
     const m1 = registry.register(s1, await backend.submit(s1), goodMetrics);
     registry.promote(m1.id, badMetrics, 0.02);
     expect(registry.get(m1.id)?.status).toBe('approved');
 
-    const s2 = { ...s1, jobId: 'job-2' };
+    const s2 = rewardSpec('job-2');
     const m2 = registry.register(s2, await backend.submit(s2), badMetrics);
     expect(() => registry.promote(m2.id, goodMetrics, 0.02)).toThrow(EvalRegressionError);
 
-    const s3 = { ...s1, jobId: 'job-3' };
+    const s3 = rewardSpec('job-3');
     const m3 = registry.register(s3, await backend.submit(s3), { brier: 0.05, ece: 0.02, count: 10 });
     registry.promote(m3.id, goodMetrics, 0.02);
     expect(registry.get(m1.id)?.status).toBe('superseded');
@@ -230,29 +262,43 @@ describe('training seam: backend contract + registry (Q1.2/Q1.3)', () => {
   });
 
   it('registry fails closed on artifact digest mismatch', async () => {
-    const backend = new FakeTrainingBackend();
-    const s = spec();
+    const backend = new TfRewardBackend(rewardRows);
+    const s = rewardSpec();
     const result = await backend.submit(s);
     const registry = new ModelRegistry();
     expect(() =>
       registry.register(s, { ...result, artifactDigest: `sha256:${'0'.repeat(64)}` }, goodMetrics)
     ).toThrow(DigestMismatchError);
+    const tampered = { ...(result.artifact as RewardArtifact), bias: 999 };
+    expect(() => registry.register(s, { ...result, artifact: tampered }, goodMetrics)).toThrow(DigestMismatchError);
   });
 
-  it('end-to-end: export -> dataset -> fake backend -> promote (G-off shapes only)', async () => {
+  it('end-to-end: label export -> reward dataset -> real TF backend -> promote', async () => {
+    const label = (evidenceId: string, score: number, observed: number) => ({
+      evidenceId,
+      rubric: 'quality',
+      axis: 'axis',
+      label: 'judged',
+      score,
+      observed,
+      source: 'test',
+    });
     const episodes = exportEpisodes([
-      episodeFromTurn(turn(), 'explicit', { promptText: 'q', completionText: 'a' }),
-      episodeFromTurn(
-        turn({ turnId: 't2', sessionId: 's2', reaction: { kind: 'correct', correctionDigest: 'sha256:c1', at: 2, turnId: 't2' } }),
-        'explicit'
-      ),
+      episodeFromLabel(label('e1', 0.1, 0), 'explicit'),
+      episodeFromLabel(label('e2', 0.9, 1), 'explicit'),
+      episodeFromLabel(label('e3', 0.2, 0), 'explicit'),
+      episodeFromLabel(label('e4', 0.8, 1), 'explicit'),
     ]).episodes;
     const { train } = splitEpisodes(episodes, { evalPercent: 0 });
-    const rows = buildSftRows(train).rows;
-    expect(rows).toHaveLength(1);
-    const s = { jobId: 'e2e-1', baseModel: 'small-local', method: 'sft' as const, datasetDigest: datasetDigestOf(rows) };
+    const rows: RewardRow[] = train.map((ep) => ({
+      id: ep.id,
+      features: [ep.score ?? 0],
+      label: ep.observed === 1 ? 1 : 0,
+    }));
+    expect(rows).toHaveLength(4);
+    const s = { ...rewardSpec('e2e-1'), datasetDigest: datasetDigestOf(rows) };
     const registry = new ModelRegistry();
-    const model = registry.register(s, await new FakeTrainingBackend().submit(s), goodMetrics);
+    const model = registry.register(s, await new TfRewardBackend(rows).submit(s), goodMetrics);
     registry.promote(model.id, badMetrics, 0.02);
     expect(registry.get(model.id)?.status).toBe('approved');
   });
