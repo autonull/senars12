@@ -10,6 +10,7 @@ import {
   exportEpisodes,
   FakeTrainingBackend,
   ModelRegistry,
+  preferenceTexts,
   splitEpisodes,
   TrainingJobSpecSchema,
   type EpisodeRecord,
@@ -136,6 +137,42 @@ describe('training seam: dataset shapes (Q1.1/Q1.4)', () => {
     expect(rows[0]).toMatchObject({ chosen: ep.chosenDigest, rejected: ep.rejectedDigest });
     expect(skipped).toBe(1);
     expect(episodeFromPreference(pref, 'explicit').id).toBe(ep.id);
+  });
+
+  it('exports text-bearing preference episodes only when caller supplies texts (hash-only by default)', () => {
+    const pref = {
+      trajectoryA: [
+        { timestamp: 1, type: 'llm_prompt', data: { messages: [{ role: 'user', content: 'Why?' }] } },
+        { timestamp: 2, type: 'lm_response', data: { content: 'good' } },
+        { timestamp: 3, type: 'lm_response', data: { content: 'answer' } },
+      ],
+      trajectoryB: [
+        { timestamp: 1, type: 'llm_prompt', data: { messages: [{ role: 'user', content: 'Why?' }] } },
+        { timestamp: 2, type: 'lm_response', data: { content: 'bad' } },
+      ],
+      preference: 'A' as const,
+      timestamp: 99,
+    };
+    expect(preferenceTexts(pref)).toEqual({ promptText: 'Why?', chosenText: 'good\nanswer', rejectedText: 'bad' });
+    expect(preferenceTexts({ ...pref, preference: 'B' as const })).toEqual({
+      promptText: 'Why?',
+      chosenText: 'bad',
+      rejectedText: 'good\nanswer',
+    });
+    expect(preferenceTexts({ ...pref, preference: 'SKIP' as const })).toEqual({});
+
+    const hashOnly = episodeFromPreference(pref, 'explicit');
+    expect(hashOnly.chosenText).toBeUndefined();
+    expect(hashOnly.rejectedText).toBeUndefined();
+    const withText = episodeFromPreference(pref, 'explicit', preferenceTexts(pref));
+    expect(withText).toMatchObject({ promptText: 'Why?', chosenText: 'good\nanswer', rejectedText: 'bad' });
+
+    const { rows, skipped } = buildDpoRows([withText, hashOnly]);
+    expect(rows).toHaveLength(2);
+    expect(skipped).toBe(0);
+    expect(rows[0]).toMatchObject({ promptText: 'Why?', chosenText: 'good\nanswer', rejectedText: 'bad' });
+    expect(rows[1]).toMatchObject({ chosen: hashOnly.chosenDigest, rejected: hashOnly.rejectedDigest });
+    expect(rows[1]?.chosenText).toBeUndefined();
   });
 
   it('dataset digest is order-insensitive and changes with content', () => {

@@ -38,6 +38,8 @@ export interface EpisodeRecord {
   createdAt: number;
   promptText?: string;
   completionText?: string;
+  chosenText?: string;
+  rejectedText?: string;
 }
 
 export const episodeFromTurn = (
@@ -82,7 +84,69 @@ export interface PreferenceLike {
   timestamp: number;
 }
 
-export const episodeFromPreference = (pref: PreferenceLike, consent: Consent): EpisodeRecord => {
+export interface PreferenceTexts {
+  promptText?: string;
+  chosenText?: string;
+  rejectedText?: string;
+}
+
+const asRecord = (v: unknown): Record<string, unknown> | undefined =>
+  typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : undefined;
+
+const contentText = (v: unknown): string | undefined => {
+  if (typeof v === 'string') return v;
+  if (Array.isArray(v)) {
+    const parts = v
+      .map((part) => {
+        const rec = asRecord(part);
+        return typeof rec?.text === 'string' ? rec.text : contentText(rec?.content);
+      })
+      .filter((t): t is string => t !== undefined);
+    return parts.length ? parts.join('\n') : undefined;
+  }
+  const rec = asRecord(v);
+  return rec ? contentText(rec.content) : undefined;
+};
+
+const responseText = (trajectory: readonly unknown[]): string | undefined => {
+  const parts = trajectory
+    .map((step) => {
+      const rec = asRecord(step);
+      return rec?.type === 'lm_response' ? contentText(asRecord(rec.data)?.content) : undefined;
+    })
+    .filter((t): t is string => t !== undefined);
+  return parts.length ? parts.join('\n') : undefined;
+};
+
+const promptTextOf = (trajectory: readonly unknown[]): string | undefined => {
+  let text: string | undefined;
+  for (const step of trajectory) {
+    const rec = asRecord(step);
+    const messages = rec?.type === 'llm_prompt' ? asRecord(rec.data)?.messages : undefined;
+    if (Array.isArray(messages)) {
+      const t = messages.map((m) => contentText(asRecord(m)?.content)).filter((x): x is string => x !== undefined).join('\n');
+      if (t) text = t;
+    }
+  }
+  return text;
+};
+
+/** Texts a caller may supply at export (episodes stay hash-only unless supplied); SKIP yields no pair. */
+export const preferenceTexts = (pref: PreferenceLike): PreferenceTexts => {
+  if (pref.preference === 'SKIP') return {};
+  const chosen = pref.preference === 'A' ? pref.trajectoryA : pref.trajectoryB;
+  const rejected = pref.preference === 'A' ? pref.trajectoryB : pref.trajectoryA;
+  const promptText = promptTextOf(chosen) ?? promptTextOf(rejected);
+  const chosenText = responseText(chosen);
+  const rejectedText = responseText(rejected);
+  return {
+    ...(promptText ? { promptText } : {}),
+    ...(chosenText ? { chosenText } : {}),
+    ...(rejectedText ? { rejectedText } : {}),
+  };
+};
+
+export const episodeFromPreference = (pref: PreferenceLike, consent: Consent, texts?: PreferenceTexts): EpisodeRecord => {
   const digestOf = (trajectory: readonly unknown[]) => sha256Prefixed(JSON.stringify(trajectory));
   const a = digestOf(pref.trajectoryA);
   const b = digestOf(pref.trajectoryB);
@@ -95,6 +159,9 @@ export const episodeFromPreference = (pref: PreferenceLike, consent: Consent): E
     rejectedDigest: pref.preference === 'A' ? b : pref.preference === 'B' ? a : undefined,
     consent,
     createdAt: pref.timestamp,
+    ...(texts?.promptText ? { promptText: texts.promptText } : {}),
+    ...(texts?.chosenText ? { chosenText: texts.chosenText } : {}),
+    ...(texts?.rejectedText ? { rejectedText: texts.rejectedText } : {}),
   };
 };
 
@@ -165,6 +232,9 @@ export interface DpoRow {
   promptDigest?: string;
   chosen: string;
   rejected: string;
+  promptText?: string;
+  chosenText?: string;
+  rejectedText?: string;
 }
 
 export const buildDpoRows = (
@@ -179,9 +249,19 @@ export const buildDpoRows = (
         promptDigest: ep.utteranceDigest,
         chosen: ep.correctionDigest,
         rejected: ep.responseDigest,
+        ...(ep.promptText ? { promptText: ep.promptText } : {}),
+        ...(ep.completionText ? { rejectedText: ep.completionText } : {}),
       });
     } else if (ep.chosenDigest && ep.rejectedDigest) {
-      rows.push({ id: ep.id, promptDigest: ep.utteranceDigest, chosen: ep.chosenDigest, rejected: ep.rejectedDigest });
+      rows.push({
+        id: ep.id,
+        promptDigest: ep.utteranceDigest,
+        chosen: ep.chosenDigest,
+        rejected: ep.rejectedDigest,
+        ...(ep.promptText ? { promptText: ep.promptText } : {}),
+        ...(ep.chosenText ? { chosenText: ep.chosenText } : {}),
+        ...(ep.rejectedText ? { rejectedText: ep.rejectedText } : {}),
+      });
     } else skipped++;
   }
   return { rows, skipped };
