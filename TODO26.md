@@ -554,6 +554,87 @@ pnpm exec tsx scripts/generate-evidence.ts
 
 ---
 
+## 11b. Next Steps — Owner Action Required (Deadline: 2026-12-30)
+
+### 🔴 CRITICAL: Enable EC-1 Dialogue Capture
+
+The **only remaining blocker** for P2.B is the owner enabling dialogue capture and running sessions.
+
+**Owner must do:**
+```bash
+# 1. Enable dialogue capture (set env var)
+export DIALOGUE_ENABLED=true
+# Optional: capture all turns (not just reacted)
+export DIALOGUE_CAPTURE_ALL=true
+# Optional: retain raw text (not just hashes)
+export DIALOGUE_RETENTION=with-text
+```
+
+```bash
+# 2. Run agent and have ≥20 dialogue sessions
+# Each session = one conversation context (correlationId)
+# Sessions persist in .cache/episodes/ as JSONL
+
+# Option A: REPL chat (manual)
+pnpm senars run --profile agent
+
+# Option B: Scripted sessions (if test harness exists)
+# pnpm exec tsx scripts/run-dialogue-sessions.ts --sessions 20
+```
+
+**Verification:**
+```bash
+# Check episodes accumulated
+ls .cache/episodes/*.jsonl | wc -l
+# Should show ≥20 session files with dialogue/reaction entries
+```
+
+### After EC-1 Data Available (Dev executes):
+
+```bash
+# 1. Create frozen eval set for application transfer
+pnpm exec tsx scripts/create-application-frozen-eval.ts \
+  --ec1-path .cache/episodes \
+  --ec2-path .reports/mining-runs \
+  --output .reports/training/frozen-eval-application.json
+
+# 2. Train Stage B reward head (EC-1 + EC-2) and promote
+pnpm exec tsx scripts/train-reward-stageB.ts \
+  --jobId reward-app-v1-001 \
+  --ec1-path .cache/episodes \
+  --ec2-path .reports/mining-runs \
+  --frozen-eval .reports/training/frozen-eval-application.json \
+  --promote
+
+# 3. Generate P2.B lift evidence report
+pnpm exec tsx scripts/generate-evidence.ts --stage B
+```
+
+### After P2.B Complete (Owner decides):
+
+| Conditional | Decision Deadline | Action |
+|-------------|-------------------|--------|
+| P4 Generative Training | 2 weeks post-P2.B | Accept/Reject + name hardware/model/budget |
+| P5 Unattended Autonomy | 2 weeks post-P2.B | Authorize/Decline runner deploy |
+| O1 AIKR Stress | 2 weeks post-P2.B | Accept/Decline |
+| O3 Gates Library | 2 weeks post-P2.B | Accept/Decline |
+| O4 Usability | 2 weeks post-P2.B | Accept/Decline per item |
+| O5 Kernel Extensions | Evidence-triggered | N/A |
+
+---
+
+## 11c. Verification Checklist
+
+- [ ] `DIALOGUE_ENABLED=true` set in environment
+- [ ] ≥20 dialogue sessions completed (distinct correlationIds)
+- [ ] Episodes visible in `.cache/episodes/*.jsonl`
+- [ ] Stage B training executes without "Insufficient valid training data" error
+- [ ] Promotion gate passes (Brier improvement ≥0.02 over baseline)
+- [ ] `p2b-lift-evidence.md` generated
+- [ ] Owner decisions recorded for P4-P5/O1-O5
+
+---
+
 ## 12. Document Cross-Reference
 
 | Document | Purpose | Status |
@@ -564,8 +645,8 @@ pnpm exec tsx scripts/generate-evidence.ts
 | `docs/evidence/p2-seam-audit.md` | P2.0: 5 validity conditions + oracle ablation + pre-registration | ✅ DONE |
 | `docs/evidence/p2a-lift-evidence.md` | P2.A: Stage A Learning Lift Evidence Report | ✅ DONE |
 | `docs/evidence/p2a-arcade-demo.md` | P2.A-TANGIBLE: Arcade demo with promoted arm | ✅ DONE |
-| `docs/evidence/p2b-lift-evidence.md` | P2.B: Stage B Learning Lift Evidence Report | 🔴 TODO |
-| `docs/evidence/p3-fix-report.md` | P3: Evidence-driven fix report | 🔴 TODO |
+| `docs/evidence/p2b-lift-evidence.md` | P2.B: Stage B Learning Lift Evidence Report | 🔴 **BLOCKED** (needs EC-1) |
+| `docs/evidence/p3-fix-report.md` | P3: Evidence-driven fix report | 🔴 **BLOCKED** (needs P2.B) |
 | `docs/evidence/owner-decision-packet.md` | Staged owner decisions (Stages 1-3) with deadlines | ✅ DONE |
 | `docs/evidence/evidence-report.html` | O2: Generated evidence report | ✅ DONE |
 | `docs/evidence/status-report.md` | Current status + blocking factors + ready-to-execute | ✅ DONE |

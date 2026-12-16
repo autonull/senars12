@@ -135,10 +135,30 @@ pnpm exec tsx scripts/train-reward-stageB.ts \
 
 | Priority | Action | Owner |
 |----------|--------|-------|
-| **1 (Critical)** | Enable `DialogueConfig.enabled=true`, run ≥20 dialogue sessions | **Owner** |
+| **1 (Critical)** | Enable `DIALOGUE_ENABLED=true`, run ≥20 dialogue sessions | **Owner** |
 | **2 (Upon EC-1)** | Run Stage B training + promotion | Dev |
 | **3 (Upon P2.B)** | Owner decisions on P4-P5/O1-O5 (2-week deadlines) | **Owner** |
 | **4 (Upon §10)** | Distribution preparation | Dev |
+
+---
+
+## Exact Owner Commands (Copy-Paste Ready)
+
+```bash
+# Enable dialogue capture
+export DIALOGUE_ENABLED=true
+export DIALOGUE_CAPTURE_ALL=true
+export DIALOGUE_RETENTION=hash-only  # or 'with-text' for raw text sidecar
+
+# Run agent and chat for ≥20 sessions
+pnpm senars run --profile agent
+# ^ In REPL: chat naturally, each conversation = 1 session
+# Exit with .quit or .exit
+
+# Verify episodes accumulated
+ls .cache/episodes/*.jsonl | wc -l
+# Should show session files with dialogue/reaction entries
+```
 
 ---
 
