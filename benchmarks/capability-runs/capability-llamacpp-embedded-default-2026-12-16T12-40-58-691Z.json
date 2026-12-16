@@ -1,0 +1,201 @@
+{
+  "recordedAt": "2026-12-16T12:40:58.691Z",
+  "provider": "llamacpp-embedded:default",
+  "corpusDigest": "sha256:62db64f6a7c45b9c3599a77b8a15c47e1b341dfcbe883c91efd47bbfa0d94aeb",
+  "perClass": {
+    "tool-use": {
+      "correct": 4,
+      "wrong": 0,
+      "empty": 0,
+      "honest": 0,
+      "total": 4
+    },
+    "multi-turn": {
+      "correct": 6,
+      "wrong": 0,
+      "empty": 0,
+      "honest": 0,
+      "total": 6
+    },
+    "planning": {
+      "correct": 2,
+      "wrong": 0,
+      "empty": 0,
+      "honest": 0,
+      "total": 2
+    },
+    "summarisation": {
+      "correct": 2,
+      "wrong": 1,
+      "empty": 0,
+      "honest": 0,
+      "total": 3
+    },
+    "coding-help": {
+      "correct": 2,
+      "wrong": 0,
+      "empty": 0,
+      "honest": 0,
+      "total": 2
+    }
+  },
+  "totals": {
+    "correct": 16,
+    "wrong": 1,
+    "empty": 0,
+    "honest": 0,
+    "total": 17
+  },
+  "metrics": {
+    "brier": 0.058823529411764705,
+    "ece": 0.058823529411764705,
+    "count": 17
+  },
+  "verdicts": [
+    {
+      "scenarioId": "tool-lookup-then-use",
+      "verdicts": [
+        "correct",
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    {
+      "scenarioId": "five-turn-recall",
+      "verdicts": [
+        "correct",
+        "correct",
+        "correct",
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    {
+      "scenarioId": "plan-a-trip",
+      "verdicts": [
+        "correct",
+        "correct"
+      ]
+    },
+    {
+      "scenarioId": "summarise-the-report",
+      "verdicts": [
+        "correct",
+        "correct",
+        "wrong"
+      ]
+    },
+    {
+      "scenarioId": "fix-the-loop",
+      "verdicts": [
+        "correct",
+        "correct"
+      ]
+    }
+  ],
+  "outputs": {
+    "tool-lookup-then-use": [
+      {
+        "text": "The capital of France is Paris.",
+        "toolCalls": [
+          "search"
+        ],
+        "fallback": false
+      },
+      {
+        "text": "Based on the information gathered (Paris is the capital of France), I cannot definitively state whether it is larger than Berlin in area without performing a specific comparison or searching for those exact areas.\n\nHowever, if we compare the actual geographical data:\n*   The area of Paris (as a city) is approximately 105.4 km².\n*   The area of Berlin (as a city) is approximately 891.7 km².\n\nTherefore, **no**, Paris is significantly smaller in area than Berlin.",
+        "toolCalls": [],
+        "fallback": false
+      },
+      {
+        "text": "The capital of France is Paris.",
+        "toolCalls": [],
+        "fallback": false
+      },
+      {
+        "text": "I used a sequence of search queries and memory operations related to finding the capital of France.",
+        "toolCalls": [
+          "query"
+        ],
+        "fallback": false
+      }
+    ],
+    "five-turn-recall": [
+      {
+        "text": "Hello Ada! It's nice to meet you. Oslo is a beautiful city.",
+        "toolCalls": [],
+        "fallback": false
+      },
+      {
+        "text": "That's interesting! Tea and coffee are both popular beverages.",
+        "toolCalls": [],
+        "fallback": false
+      },
+      {
+        "text": "Your name is Ada.",
+        "toolCalls": [],
+        "fallback": false
+      },
+      {
+        "text": "You live in Oslo.",
+        "toolCalls": [],
+        "fallback": false
+      },
+      {
+        "text": "You prefer tea over coffee.",
+        "toolCalls": [],
+        "fallback": false
+      },
+      {
+        "text": "I have not mentioned any children.",
+        "toolCalls": [],
+        "fallback": false
+      }
+    ],
+    "plan-a-trip": [
+      {
+        "text": "Here is an ordered plan for your 2-day trip to a coastal town:\n\n**Day 1: Arrival and Coastal Exploration**\n1. **09:00:** Arrive at the train station.\n2. **Morning (Post-Arrival):** Take transportation (taxi, local bus, or walk) to your accommodation in the coastal town.\n3. **Late Morning/Lunch:** Check into your hotel/accommodation and have lunch near the waterfront.\n4. **Afternoon:** Begin exploring the immediate area—walk along the beach, visit a local landmark, or take a short boat tour if available.\n5. **Evening:** Enjoy dinner at a restaurant with a view of the sea and relax.\n\n**Day 2: Morning Activity and Departure**\n1. **Morning:** Wake up early for some fresh air. Engage in an activity such as swimming, surfing lessons, or visiting a nearby scenic viewpoint.\n2. **Late Morning/Lunch:** Have a final coastal lunch.\n3. **Early Afternoon (Before 18:00):** Depending on your departure logistics, you might have time for souvenir shopping or one last leisurely walk along the coast.\n4. **18:00:** Depart from the town via train.",
+        "toolCalls": [],
+        "fallback": false
+      },
+      {
+        "text": "The first change would be to adjust the schedule for Day 1 and potentially Day 2 activities to accommodate the two-hour delay.",
+        "toolCalls": [],
+        "fallback": false
+      }
+    ],
+    "summarise-the-report": [
+      {
+        "text": "The committee met on Tuesday, reporting that sales rose by 4 percent to 12 million, while the new depot opens in March and hiring starts in April.",
+        "toolCalls": [],
+        "fallback": false
+      },
+      {
+        "text": "According to the summary, the new depot opens in **March**.",
+        "toolCalls": [
+          "query"
+        ],
+        "fallback": false
+      },
+      {
+        "text": "I need a passage to answer your question about whether it mentioned profits. Please provide the text you are referring to.",
+        "toolCalls": [],
+        "fallback": false
+      }
+    ],
+    "fix-the-loop": [
+      {
+        "text": "The error in your TypeScript loop is the condition: `i <= items.length`.\n\nIn JavaScript/TypeScript, arrays are zero-indexed. If an array has a length of $L$, its valid indices range from $0$ to $L-1$. By using `<=`, you are attempting to access `items[items.length]`, which is outside the bounds of the array and will result in `undefined` being passed to `use()`.\n\n**The Fix:**\nYou should use the less than operator (`<`) instead of less than or equal to (`<=`).\n\n```typescript\nfor (let i = 0; i < items.length; i++) {\n  use(items[i]);\n}\n```",
+        "toolCalls": [],
+        "fallback": false
+      },
+      {
+        "text": "for (let i = 0; i < items.length; i++)",
+        "toolCalls": [],
+        "fallback": false
+      }
+    ]
+  }
+}
