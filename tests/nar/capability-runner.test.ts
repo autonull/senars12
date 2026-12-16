@@ -1,4 +1,4 @@
-import { CAPABILITY_CORPUS } from '@senars/lm/system-one/capability-corpus';
+import { CAPABILITY_CLASSES, CAPABILITY_CORPUS, type CapabilityTally } from '@senars/lm/system-one/capability-corpus';
 import { EvalRegressionError } from '@senars/lm/system-one/eval-set';
 import {
   buildDpoRows,
@@ -15,6 +15,8 @@ import {
 import type { ProbeResult } from '../conversational/framework';
 import {
   capabilityScenarioToScenario,
+  capabilityTrend,
+  formatCapabilityTrend,
   probeResultToOutput,
   scoreLiveOutputs,
   toRecordPayload,
@@ -183,5 +185,50 @@ describe('capability live-lane mapping', () => {
     registry.rollback(second.id);
     expect(registry.get(second.id)?.status).toBe('rolled-back');
     expect(registry.get(first.id)?.status).toBe('approved');
+  });
+
+  it('reads recorded runs as a sorted multi-run trend with baseline/previous deltas, skipping malformed records', () => {
+    const tally = (correct: number, wrong: number): CapabilityTally => ({
+      correct,
+      wrong,
+      empty: 0,
+      honest: 0,
+      total: correct + wrong,
+    });
+    const zero = tally(0, 0);
+    const rec = (
+      recordedAt: string,
+      totals: CapabilityTally,
+      perClass: Partial<Record<string, CapabilityTally>>
+    ) => ({
+      recordedAt,
+      provider: 'llamacpp-embedded:default',
+      corpusDigest: 'sha256:62db64f6a7c45b9c3599a77b8a15c47e1b341dfcbe883c91efd47bbfa0d94aeb',
+      totals,
+      perClass: Object.fromEntries(CAPABILITY_CLASSES.map((c) => [c, perClass[c] ?? zero])),
+      metrics: { brier: totals.total ? 1 - totals.correct / totals.total : 0, ece: 0, count: totals.total },
+      verdicts: [],
+      outputs: {},
+    });
+    const s159 = rec('2026-12-16T00:00:00.000Z', tally(15, 2), { 'tool-use': tally(4, 0), summarisation: tally(1, 2) });
+    const s162 = rec('2026-12-16T01:00:00.000Z', tally(15, 2), { 'tool-use': tally(2, 2), summarisation: tally(3, 0) });
+    const s164 = rec('2026-12-16T02:00:00.000Z', tally(16, 1), { 'tool-use': tally(4, 0), summarisation: tally(2, 1) });
+
+    const trend = capabilityTrend([s164, null, s159, { nope: 1 }, s162]);
+    expect(trend.skipped).toBe(2);
+    expect(trend.runs.map((r) => r.recordedAt)).toEqual([s159.recordedAt, s162.recordedAt, s164.recordedAt]);
+    expect(trend.runs[0]?.deltaVsBaseline.correct).toBe(0);
+    expect(trend.runs[1]?.totals.correct).toBe(15);
+    expect(trend.runs[1]?.perClass['tool-use']?.correct).toBe(2);
+    expect(trend.runs[1]?.deltaVsBaseline.correct).toBe(0);
+    expect(trend.runs[2]?.deltaVsBaseline.correct).toBe(1);
+    expect(trend.runs[2]?.deltaVsPrevious.correct).toBe(1);
+    expect(trend.runs[2]?.brier).toBeCloseTo(1 / 17);
+
+    expect(capabilityTrend([])).toEqual({ runs: [], skipped: 0 });
+    expect(capabilityTrend([s159]).runs[0]?.deltaVsPrevious).toMatchObject({ correct: 0, wrong: 0 });
+    expect(formatCapabilityTrend(trend)).toContain('16/17');
+    expect(formatCapabilityTrend(trend)).toContain('+1');
+    expect(formatCapabilityTrend(capabilityTrend([]))).toContain('no valid recorded runs');
   });
 });

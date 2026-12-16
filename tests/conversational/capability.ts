@@ -6,12 +6,15 @@
  * evidence; live evidence requires a real provider (llama-server/cloud).
  */
 import {
+  CAPABILITY_CLASSES,
   CAPABILITY_CORPUS,
   capabilityCorpusDigest,
   capabilityEvalMetrics,
   scoreCapabilityRun,
+  type CapabilityClass,
   type CapabilityOutput,
   type CapabilityScenario,
+  type CapabilityTally,
 } from '@senars/lm/system-one/capability-corpus';
 import { parseFlags } from '@senars/util/cli';
 import { pathToFileURL } from 'node:url';
@@ -62,6 +65,85 @@ export const toRecordPayload = (run: CapabilityRun) => ({
   outputs: run.outputs,
 });
 
+export interface CapabilityRunRecord {
+  recordedAt: string;
+  provider: string;
+  corpusDigest: string;
+  perClass: Record<CapabilityClass, CapabilityTally>;
+  totals: CapabilityTally;
+  metrics: { brier: number };
+}
+
+const isTally = (v: unknown): v is CapabilityTally => {
+  if (typeof v !== 'object' || v === null) return false;
+  const t = v as Record<string, unknown>;
+  return ['correct', 'wrong', 'empty', 'honest', 'total'].every((k) => typeof t[k] === 'number' && Number.isFinite(t[k]));
+};
+
+export const isCapabilityRunRecord = (v: unknown): v is CapabilityRunRecord => {
+  if (typeof v !== 'object' || v === null) return false;
+  const r = v as Record<string, unknown>;
+  const perClass = r.perClass as Record<string, unknown> | null;
+  const metrics = r.metrics as Record<string, unknown> | null;
+  return (
+    typeof r.recordedAt === 'string' &&
+    !Number.isNaN(Date.parse(r.recordedAt)) &&
+    typeof r.provider === 'string' &&
+    typeof r.corpusDigest === 'string' &&
+    isTally(r.totals) &&
+    typeof perClass === 'object' &&
+    perClass !== null &&
+    CAPABILITY_CLASSES.every((c) => isTally(perClass[c])) &&
+    typeof metrics === 'object' &&
+    metrics !== null &&
+    typeof metrics.brier === 'number' &&
+    Number.isFinite(metrics.brier)
+  );
+};
+
+const tallyDelta = (a: CapabilityTally, b: CapabilityTally): CapabilityTally => ({
+  correct: a.correct - b.correct,
+  wrong: a.wrong - b.wrong,
+  empty: a.empty - b.empty,
+  honest: a.honest - b.honest,
+  total: a.total - b.total,
+});
+
+export interface CapabilityTrendRun extends CapabilityRunRecord {
+  brier: number;
+  deltaVsBaseline: CapabilityTally;
+  deltaVsPrevious: CapabilityTally;
+}
+
+export interface CapabilityTrend {
+  runs: CapabilityTrendRun[];
+  skipped: number;
+}
+
+/** Multi-run trend over recorded runs (chronological; first valid run is the baseline). Malformed records are skipped. */
+export const capabilityTrend = (records: readonly unknown[]): CapabilityTrend => {
+  const valid = records.filter(isCapabilityRunRecord).sort((x, y) => x.recordedAt.localeCompare(y.recordedAt));
+  const runs = valid.map((r, i) => ({
+    ...r,
+    brier: r.metrics.brier,
+    deltaVsBaseline: tallyDelta(r.totals, valid[0]?.totals ?? r.totals),
+    deltaVsPrevious: tallyDelta(r.totals, valid[i - 1]?.totals ?? r.totals),
+  }));
+  return { runs, skipped: records.length - valid.length };
+};
+
+const signed = (n: number): string => (n > 0 ? `+${n}` : `${n}`);
+
+export const formatCapabilityTrend = (trend: CapabilityTrend): string => {
+  if (trend.runs.length === 0) return `capability trend: no valid recorded runs (skipped ${trend.skipped})`;
+  const lines = [`capability trend (${trend.runs.length} runs, skipped ${trend.skipped})`];
+  for (const r of trend.runs)
+    lines.push(
+      `  ${r.recordedAt} ${r.provider} totals ${r.totals.correct}/${r.totals.total} brier=${r.brier.toFixed(4)} deltaVsBaseline=${signed(r.deltaVsBaseline.correct)} deltaVsPrevious=${signed(r.deltaVsPrevious.correct)}`
+    );
+  return lines.join('\n');
+};
+
 export const runCapabilityCorpus = async (options: { scenarioId?: string } = {}): Promise<CapabilityRun> => {
   const provider = resolveProvider();
   const harness = new ConversationalTestHarness({
@@ -84,6 +166,24 @@ export const runCapabilityCorpus = async (options: { scenarioId?: string } = {})
 
 const main = async (): Promise<void> => {
   const flags = parseFlags();
+  if (flags.has('--trend')) {
+    const { existsSync, readdirSync, readFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const dir = join('benchmarks', 'capability-runs');
+    const records: unknown[] = existsSync(dir)
+      ? readdirSync(dir)
+          .filter((f) => f.endsWith('.json'))
+          .map((f) => {
+            try {
+              return JSON.parse(readFileSync(join(dir, f), 'utf8')) as unknown;
+            } catch {
+              return undefined;
+            }
+          })
+      : [];
+    console.log(formatCapabilityTrend(capabilityTrend(records)));
+    return;
+  }
   const scenarioId = flags.str('--scenario');
   const run = await runCapabilityCorpus({ scenarioId });
   const payload = toRecordPayload(run);
