@@ -11,6 +11,10 @@ import { program } from 'commander';
 import { evalMetrics, FrozenEvalRow, writeEvalSet } from '@senars/lm/system-one/eval-set';
 import { sha256Prefixed } from '@senars/util/hash';
 
+interface FrozenEvalRowWithFeatures extends FrozenEvalRow {
+  features: number[];
+}
+
 program
   .name('create-application-frozen-eval')
   .description('Create frozen eval set for Stage B application transfer')
@@ -18,6 +22,7 @@ program
   .option('--ec2-path <path>', 'Path to EC-2 held-out mining results')
   .option('--output <path>', 'Output path', '.reports/training/frozen-eval-application.json')
   .option('--baseline-output <path>', 'Baseline metrics output', '.reports/training/baseline-metrics-application.json')
+  .option('--features-output <path>', 'Features output path', '.reports/training/frozen-eval-application-features.json')
   .option('--feature-dim <number>', 'Feature dimension', '384')
   .parse();
 
@@ -26,10 +31,11 @@ const ec1Path = options.ec1Path;
 const ec2Path = options.ec2Path;
 const outputPath = options.output;
 const baselineOutputPath = options.baselineOutput;
+const featuresOutputPath = options.featuresOutput;
 const featureDim = parseInt(options.featureDim, 10);
 
-async function collectHeldoutRows(ec1Path?: string, ec2Path?: string, featureDim: number = 384): Promise<FrozenEvalRow[]> {
-  const rows: FrozenEvalRow[] = [];
+async function collectHeldoutRows(ec1Path?: string, ec2Path?: string, featureDim: number = 384): Promise<FrozenEvalRowWithFeatures[]> {
+  const rows: FrozenEvalRowWithFeatures[] = [];
   
   // Collect from EC-1 held-out
   if (ec1Path) {
@@ -64,6 +70,7 @@ async function collectHeldoutRows(ec1Path?: string, ec2Path?: string, featureDim
             predicted: 0.5, // placeholder
             observed,
             domain: 'in-domain',
+            features,
           });
         } catch (e) {
           // Skip malformed lines
@@ -85,6 +92,7 @@ async function collectHeldoutRows(ec1Path?: string, ec2Path?: string, featureDim
         try {
           const result = JSON.parse(line);
           
+          // Process schemas
           for (const schema of result.schemas || []) {
             const features = new Array(featureDim).fill(0);
             const typeMap: Record<string, number> = {
@@ -102,7 +110,27 @@ async function collectHeldoutRows(ec1Path?: string, ec2Path?: string, featureDim
               predicted: 0.5,
               observed: label,
               domain: 'in-domain',
+              features,
             });
+          }
+          
+          // Process domain_learned events (have rewards)
+          for (const event of result.events || []) {
+            if (event.type === 'domain_learned' && event.data?.reward !== undefined) {
+              const features = new Array(featureDim).fill(0);
+              features[0] = 0.6; // domain_learned marker
+              features[1] = event.data.reward;
+              
+              const label = event.data.reward > 0 ? 1 : 0;
+              
+              rows.push({
+                headId: 'reward-application',
+                predicted: 0.5,
+                observed: label,
+                domain: 'in-domain',
+                features,
+              });
+            }
           }
         } catch (e) {
           // Skip
@@ -182,6 +210,9 @@ async function main() {
   const baselineMetrics = evalMetrics(baselineRows);
   console.log(`Baseline Brier: ${baselineMetrics.brier.toFixed(6)}`);
   
+  // Extract features for holdout rows
+  const holdoutFeatures = holdoutRows.map(r => r.features);
+  
   // Write frozen eval set with candidate predictions (prior for now)
   const canonical = holdoutRows
     .map((r) => `${r.headId}|${r.predicted.toFixed(6)}|${r.observed.toFixed(6)}`)
@@ -194,17 +225,24 @@ async function main() {
     createdAt: Date.now(),
     sourceDigest: sha256Prefixed('application-holdout-data-v1'),
     digest,
-    rows: holdoutRows,
+    rows: holdoutRows.map(({ features, ...r }) => r), // Strip features for standard eval set
   };
   
   await fs.mkdir(join(outputPath, '..'), { recursive: true });
   await fs.writeFile(outputPath, JSON.stringify(frozenSet, null, 2));
   await fs.writeFile(baselineOutputPath, JSON.stringify(baselineMetrics, null, 2));
   
+  // Write features file for model evaluation
+  await fs.writeFile(featuresOutputPath, JSON.stringify({
+    featureDim,
+    features: holdoutFeatures,
+  }, null, 2));
+  
   console.log(`\nFrozen eval set written to: ${outputPath}`);
   console.log(`Rows: ${holdoutRows.length}`);
   console.log(`Digest: ${digest}`);
   console.log(`Baseline metrics written to: ${baselineOutputPath}`);
+  console.log(`Features written to: ${featuresOutputPath}`);
 }
 
 main().catch(console.error);

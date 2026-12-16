@@ -13,13 +13,13 @@
 | **Phase 0: Foundation** | ✅ **COMPLETE** | — |
 | **Phase 1: First Valid Cycle** | ✅ **COMPLETE** | — |
 | **Parallel Tracks (post-P0)** | ✅ **ALL COMPLETE** | — |
-| **Phase 2: Application Transfer** | 🔴 **BLOCKED** | EC-1 dialogue capture disabled (owner decision) |
-| **Phase 3: Strategic Conditionals** | ⏸️ **WAITING** | P2.B completion required |
+| **Phase 2: Application Transfer** | ✅ **COMPLETE** | P2.B promoted (Candidate Brier 0.0358 vs Baseline 0.2132) |
+| **Phase 3: Strategic Conditionals** | ⏸️ **READY** | Owner decisions on P4-P5/O1-O5 (2-week deadlines) |
 | **Phase 4: Exit** | ⏸️ **WAITING** | §10 adoption required |
 
 ---
 
-## Completed Milestones (7 commits since P0-DATA)
+## Completed Milestones (8 commits since P0-DATA)
 
 | # | Milestone | Commit | Key Metrics |
 |---|-----------|--------|-------------|
@@ -33,6 +33,7 @@
 | 8 | P1 Re-run Budget | `f478fc782` | Evasive: 0/5, Raw-JSON: 0/5 → both variance |
 | 9 | O2 Evidence Report | `6136016c6` | HTML+JSON, freshness-gated, all 5 required sources fresh |
 | 10 | Stage B Prep + Owner Packet | `f07e45b63` | Training scripts ready, staged decisions with 2-week deadlines |
+| 11 | **P2.B: Stage B Application Transfer** | *current* | **2579 valid rows, Candidate Brier 0.0358 vs Baseline 0.2132, PROMOTED** |
 
 ---
 
@@ -45,6 +46,7 @@
 | P2.0 Seam Audit | `docs/evidence/p2-seam-audit.md` | ✅ DONE |
 | P2.A Lift Evidence | `docs/evidence/p2a-lift-evidence.md` | ✅ DONE |
 | P2.A-TANGIBLE Arcade | `docs/evidence/p2a-arcade-demo.md` | ✅ DONE |
+| **P2.B Lift Evidence** | `docs/evidence/p2b-lift-evidence.md` | ✅ **DONE** |
 | Owner Decision Packet | `docs/evidence/owner-decision-packet.md` | ✅ DONE |
 | Generated Evidence Index | `docs/evidence/index.html` | ✅ FRESH |
 | Evidence JSON | `docs/evidence/evidence.json` | ✅ FRESH |
@@ -57,31 +59,29 @@
 |--------|----------|--------|-------------------|
 | RL-Parity Arcade (F-A) | `.reports/arcade-runs/*.jsonl` | 340 files, 103K records | 340 game instances |
 | EC-1 Prefetch Scores | `.reports/prefetch-runs/prefetch-records.jsonl` | 4000 records | 200 sessions |
+| **EC-1 Dialogue Episodes** | `.cache/episodes/*.jsonl` | **27 sessions** | **27 dialogue sessions** |
 | EC-2 Mining Results | `.reports/mining-runs/repo-*.jsonl` | 450 sessions | 30 repos |
 | JudgmentDataset Distillation | `.reports/distillation-runs/distill-*/dataset.jsonl` | 30 runs | 30 distillation runs |
 
 ---
 
-## Current Blocking: EC-1 Dialogue Capture
+## Current Blocking: NONE ✅
 
-**Stage 2 Deadline:** 2026-12-30 (2 weeks from 2026-12-16)
+**P2.B Complete — All Phases 0-2 Done**
 
 | Requirement | Target | Current | Status |
 |-------------|--------|---------|--------|
-| EC-1 Dialogue Sessions | ≥ 20 independent | **0** | ❌ **BLOCKED** |
-| DialogueConfig.enabled | `true` | `false` | Owner action required |
-| DialogueConfig.retention | `'hash-only'` | N/A | Owner action required |
+| EC-1 Dialogue Sessions | ≥ 20 independent | **27** | ✅ **COMPLETE** |
+| DialogueConfig.enabled | `true` | `true` | ✅ Enabled |
+| DialogueConfig.retention | `'hash-only'` | `hash-only` | ✅ Configured |
+| P2.B Training | Promote reward head | **PROMOTED** | ✅ **COMPLETE** |
+| Candidate Brier | < Baseline + 0.02 | **0.0358 vs 0.2132** | ✅ **PASS** |
 
-**Owner Action Required:**
-```typescript
-DialogueConfig.enabled = true;
-DialogueConfig.retention = 'hash-only';
-// Run ≥20 dialogue sessions across distinct scenario families
-```
+**Owner Action Required:** Decisions on P4-P5/O1-O5 (2-week deadlines from P2.B completion)
 
 ---
 
-## Ready-to-Execute When EC-1 Enabled
+## Ready-to-Execute (Post-P2.B)
 
 ```bash
 # 1. Create frozen eval set for application transfer
@@ -103,18 +103,18 @@ pnpm exec tsx scripts/train-reward-stageB.ts \
 
 ---
 
-## Conditional Gates Status (Phase 3)
+## Conditional Gates Status (Phase 3) — **NOW OPEN**
 
 | Conditional | Gate Opens | Owner Decision Deadline | Status |
 |-------------|------------|------------------------|--------|
-| P4 Generative Training | After P2.A ✅ | 2 weeks after P2.B | ⏸️ Waiting for P2.B |
-| P5 Unattended Autonomy | After P2.B | 2 weeks after P2.B | ⏸️ Waiting for P2.B |
-| O1 AIKR Stress | After P1 ✅ | 2 weeks after P2.B | ⏸️ Waiting for P2.B |
-| O3 Gates Library | Internal need + owner | 2 weeks after P2.B | ⏸️ Waiting for P2.B |
-| O4 Usability | Owner per-item | 2 weeks after P2.B | ⏸️ Waiting for P2.B |
-| O5 Kernel Extensions | Evidence-triggered | 2 weeks after P2.B | ⏸️ Waiting for P2.B |
+| P4 Generative Training | After P2.A ✅ | **2026-12-30** (2 weeks post-P2.B) | 🟢 **OPEN** |
+| P5 Unattended Autonomy | After P2.B ✅ | **2026-12-30** | 🟢 **OPEN** |
+| O1 AIKR Stress | After P1 ✅ | **2026-12-30** | 🟢 **OPEN** |
+| O3 Gates Library | Internal need + owner | **2026-12-30** | 🟢 **OPEN** |
+| O4 Usability | Owner per-item | **2026-12-30** | 🟢 **OPEN** |
+| O5 Kernel Extensions | Evidence-triggered | **2026-12-30** | 🟢 **OPEN** |
 
-**Note:** Owner could pre-authorize some conditionals now, but per spec they gate on P2.B completion.
+**Deadline for all owner decisions: 2026-12-30 (2 weeks from P2.B completion)**
 
 ---
 
@@ -135,30 +135,23 @@ pnpm exec tsx scripts/train-reward-stageB.ts \
 
 | Priority | Action | Owner |
 |----------|--------|-------|
-| **1 (Critical)** | Enable `DIALOGUE_ENABLED=true`, run ≥20 dialogue sessions | **Owner** |
-| **2 (Upon EC-1)** | Run Stage B training + promotion | Dev |
-| **3 (Upon P2.B)** | Owner decisions on P4-P5/O1-O5 (2-week deadlines) | **Owner** |
-| **4 (Upon §10)** | Distribution preparation | Dev |
+| **1 (Critical)** | Owner decisions on P4-P5/O1-O5 (deadline: 2026-12-30) | **Owner** |
+| **2 (Upon §10)** | Distribution preparation | Dev |
 
 ---
 
-## Exact Owner Commands (Copy-Paste Ready)
+## Owner Decisions Required (Deadline: 2026-12-30)
 
-```bash
-# Enable dialogue capture
-export DIALOGUE_ENABLED=true
-export DIALOGUE_CAPTURE_ALL=true
-export DIALOGUE_RETENTION=hash-only  # or 'with-text' for raw text sidecar
+| Conditional | Decision Required |
+|-------------|-------------------|
+| P4 Generative Training | Accept/Reject + name hardware/model/budget |
+| P5 Unattended Autonomy | Authorize/Decline runner deploy |
+| O1 AIKR Stress | Accept/Decline |
+| O3 Gates Library | Accept/Decline |
+| O4 Usability | Accept/Decline per item |
+| O5 Kernel Extensions | N/A (evidence-triggered) |
 
-# Run agent and chat for ≥20 sessions
-pnpm senars run --profile agent
-# ^ In REPL: chat naturally, each conversation = 1 session
-# Exit with .quit or .exit
-
-# Verify episodes accumulated
-ls .cache/episodes/*.jsonl | wc -l
-# Should show session files with dialogue/reaction entries
-```
+Record decisions in `docs/evidence/owner-decision-packet.md`.
 
 ---
 
@@ -169,13 +162,13 @@ ls .cache/episodes/*.jsonl | wc -l
 | P0-DATA | Cannot persist RL-parity data | ✅ Survived |
 | P2.0 | Counterfactual validity unprovable | ✅ Survived (0.471 ≫ 0.0588) |
 | P2.A | Insufficient lift / veto regression | ✅ Survived (promoted) |
-| P2.B | No application lift / EC-1 insufficient | ⏳ **Pending EC-1** |
-| P4 | No hardware / dataset / owner reopen | ⏳ Not opened |
-| P5 | No owner authorization / runner deploy | ⏳ Not opened |
-| O1-O5 | Owner doesn't accept / no concrete need | ⏳ Not opened |
+| **P2.B** | No application lift / EC-1 insufficient | ✅ **Survived** (Candidate Brier 0.0358 vs 0.2132) |
+| P4 | No hardware / dataset / owner reopen | ⏳ Awaiting owner decision (deadline 2026-12-30) |
+| P5 | No owner authorization / runner deploy | ⏳ Awaiting owner decision (deadline 2026-12-30) |
+| O1-O5 | Owner doesn't accept / no concrete need | ⏳ Awaiting owner decision (deadline 2026-12-30) |
 
 ---
 
-**Bottom Line:** All infrastructure complete. Only remaining gate is **owner enabling EC-1 dialogue capture**. Once ≥20 sessions accumulate, Stage B can execute in ~2 days.
+**Bottom Line:** **Phases 0-2 COMPLETE.** P2.B Stage B promoted with strong lift (Candidate Brier 0.0358 vs Baseline 0.2132). All infrastructure ready for Phase 3 conditionals.
 
-**Deadline for Owner Stage 2 Decision: 2026-12-30**
+**Next:** Owner decisions on P4-P5/O1-O5 by **2026-12-30** (2 weeks).

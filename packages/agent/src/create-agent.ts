@@ -508,6 +508,7 @@ export async function createAgent(config: CreateAgentConfig = {}): Promise<Exten
     consolidateLearning: (options) => narInstance.consolidateLearning(options),
     consolidation: config.consolidation,
     threadScope: config.threadScope,
+    macroPipeline: config.macroPipeline,
     capabilities: {
       drives: !!narInstance.getConfig().driveMetaGoals,
       rlfp: !!narInstance.getRLFP(),

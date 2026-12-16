@@ -2,6 +2,7 @@ import type { SystemOneConfig, DialogueConfig } from '@senars/config';
 import type { DialogueCapture } from '@senars/dialogue';
 import type { ExchangeCapture } from './pipeline';
 import { createCapturePhase } from './pipeline';
+import { DEFAULT_MACRO_PIPELINE } from './phases';
 import type { PromptBuilder } from '@senars/cortex';
 import { BaseBuilder, type BuilderStepRecord } from '@senars/util/builder';
 import { entryKey, keyedBy } from '@senars/util/collections';
@@ -331,10 +332,10 @@ export class NARBuilder extends BaseBuilder<WiredNAR, BuilderStepRecord> {
         // contrastive and enrich would be wired if System One is enabled
       });
 
-      // Add capture phase to macro pipeline
+      // Add capture phase to macro pipeline (append to default pipeline)
       const capturePhase = createCapturePhase(dialogueCapture as ExchangeCapture);
       this.narConfigOverrides.macroPipeline = [
-        ...(this.narConfigOverrides.macroPipeline ?? []),
+        ...DEFAULT_MACRO_PIPELINE,
         capturePhase,
       ];
     }
@@ -354,6 +355,7 @@ export class NARBuilder extends BaseBuilder<WiredNAR, BuilderStepRecord> {
       ...(this.trajectoryStorePath ? { trajectoryStorePath: this.trajectoryStorePath } : {}),
       ...(this.consolidation ? { consolidation: this.consolidation } : {}),
       ...(this.threadScope ? { threadScope: this.threadScope } : {}),
+      ...(this.narConfigOverrides.macroPipeline ? { macroPipeline: this.narConfigOverrides.macroPipeline } : {}),
     };
 
     const { createAgent } = await import('./index');

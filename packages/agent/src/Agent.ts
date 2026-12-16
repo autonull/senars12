@@ -411,4 +411,9 @@ export class Agent {
     this.#macroPipeline = phases;
     this.#host = undefined;
   }
+
+  /** Get the current macro pipeline (for composition). */
+  getMacroPipeline(): readonly MacroPhase[] {
+    return this.#macroPipeline ?? [];
+  }
 }

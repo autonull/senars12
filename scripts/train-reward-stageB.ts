@@ -192,7 +192,7 @@ async function collectEC2RewardRows(ec2Path: string, featureDim: number): Promis
 
 async function runFrozenEval(
   allRows: RewardRow[],
-  backend: TfRewardBackend,
+  result: TrainingJobResult,
   frozenEvalPath: string
 ): Promise<{ metrics: EvalMetrics; baselineMetrics: EvalMetrics }> {
   console.log(`\nRunning frozen evaluation on: ${frozenEvalPath}`);
@@ -200,27 +200,53 @@ async function runFrozenEval(
   const evalSet = await loadEvalSet(frozenEvalPath);
   const evalRows = evalSet.rows;
   
-  // Get predictions from trained model
-  const predictions: number[] = [];
-  const observed: number[] = [];
-  
-  for (const row of evalRows) {
-    // Find matching training row by observed value (simplified)
-    const trainingRow = allRows.find(r => r.label === row.observed);
-    if (trainingRow) {
-      // Use backend to predict
-      // Note: This is simplified - real implementation would use the trained weights directly
-      const pred = 0.5; // placeholder
-      predictions.push(pred);
-      observed.push(row.observed);
-    }
+  // Load features for eval rows
+  const featuresPath = frozenEvalPath.replace('.json', '-features.json');
+  let evalFeatures: number[][] = [];
+  try {
+    const featuresContent = await fs.readFile(featuresPath, 'utf-8');
+    const featuresData = JSON.parse(featuresContent);
+    evalFeatures = featuresData.features || [];
+  } catch {
+    console.warn(`  Features file not found: ${featuresPath}, using prior baseline`);
+    evalFeatures = [];
   }
   
+  // Get trained weights from artifact
+  const artifact = result.artifact as RewardArtifact | undefined;
+  if (!artifact || !artifact.weights) {
+    console.warn('  No trained artifact available, using prior baseline');
+    const prior = evalRows.reduce((a, b) => a + b.observed, 0) / evalRows.length;
+    const baselineRows = evalRows.map(r => ({ ...r, predicted: prior }));
+    const baselineMetrics = evalMetrics(baselineRows);
+    return { metrics: baselineMetrics, baselineMetrics };
+  }
+  
+  const weights = artifact.weights;
+  const bias = artifact.bias ?? 0;
+  const featureDim = artifact.featureDim;
+  
+  // Compute predictions using trained logistic regression: sigmoid(X * W + b)
+  const evalRowsWithPred = evalRows.map((row, idx) => {
+    const features = evalFeatures[idx];
+    let pred = 0.5;
+    if (features && features.length === featureDim) {
+      // Dot product
+      let dot = 0;
+      for (let i = 0; i < featureDim; i++) {
+        dot += features[i] * weights[i];
+      }
+      dot += bias;
+      pred = 1 / (1 + Math.exp(-dot)); // sigmoid
+    }
+    return { ...row, predicted: pred };
+  });
+  
   // Calculate metrics
-  const metrics = evalMetrics(evalRows);
+  const metrics = evalMetrics(evalRowsWithPred);
   
   // Baseline: prior probability
-  const prior = observed.reduce((a, b) => a + b, 0) / observed.length;
+  const prior = evalRows.reduce((a, b) => a + b.observed, 0) / evalRows.length;
   const baselineRows = evalRows.map(r => ({ ...r, predicted: prior }));
   const baselineMetrics = evalMetrics(baselineRows);
   
@@ -345,7 +371,7 @@ async function main() {
   let baselineMetrics: EvalMetrics | null = null;
   
   if (frozenEvalPath) {
-    const evalResult = await runFrozenEval(validRows, backend, frozenEvalPath);
+    const evalResult = await runFrozenEval(validRows, result, frozenEvalPath);
     metrics = evalResult.metrics;
     baselineMetrics = evalResult.baselineMetrics;
   }

@@ -1,0 +1,123 @@
+{
+  "generatedAt": "2026-12-16T22:17:29.516Z",
+  "freshness": true,
+  "staleDetails": [],
+  "sources": [
+    {
+      "path": "docs/evidence/eligibility-report.md",
+      "title": "P0 Eligibility Report",
+      "description": "Data inventory, feature classification, eligibility classes",
+      "category": "P0",
+      "required": true,
+      "exists": true,
+      "size": 16102,
+      "modified": "2026-12-16T18:43:30.937Z"
+    },
+    {
+      "path": "docs/evidence/baseline-reconciliation-report.md",
+      "title": "P1 Baseline Reconciliation Report",
+      "description": "Run identity verification, recomputed baselines, phenotype analysis",
+      "category": "P1",
+      "required": true,
+      "exists": true,
+      "size": 2458,
+      "modified": "2026-12-16T22:17:24.730Z"
+    },
+    {
+      "path": "docs/evidence/p2-seam-audit.md",
+      "title": "P2.0 Seam Audit & Validity Proof",
+      "description": "5 validity conditions, oracle ablation, authority invariant, pre-registration",
+      "category": "P2.0",
+      "required": true,
+      "exists": true,
+      "size": 9644,
+      "modified": "2026-12-16T18:56:32.448Z"
+    },
+    {
+      "path": "docs/evidence/p2a-lift-evidence.md",
+      "title": "P2.A Stage A Learning Lift Evidence Report",
+      "description": "Reward head training, frozen eval, promotion gate, veto classes",
+      "category": "P2.A",
+      "required": true,
+      "exists": true,
+      "size": 6565,
+      "modified": "2026-12-16T19:14:42.966Z"
+    },
+    {
+      "path": "docs/evidence/p2a-arcade-demo.md",
+      "title": "P2.A-TANGIBLE Arcade Demo",
+      "description": "Promoted reward head vs epsilon-greedy in bandit (52% better Brier)",
+      "category": "P2.A-TANGIBLE",
+      "required": true,
+      "exists": true,
+      "size": 5925,
+      "modified": "2026-12-16T19:27:49.037Z"
+    },
+    {
+      "path": ".reports/prefetch-runs/index.json",
+      "title": "EC-1 Prefetch Persistence Data",
+      "description": "ManifoldReflex prefetch scores (4000 records, 200 sessions)",
+      "category": "EC-1",
+      "required": false,
+      "exists": true,
+      "size": 198,
+      "modified": "2026-12-16T20:46:32.729Z"
+    },
+    {
+      "path": ".reports/mining-runs/index.json",
+      "title": "EC-2 MiningResult Persistence Data",
+      "description": "Schema induction results (450 sessions, 30 repos, 329 schemas)",
+      "category": "EC-2",
+      "required": false,
+      "exists": true,
+      "size": 1148,
+      "modified": "2026-12-16T19:37:43.060Z"
+    },
+    {
+      "path": ".reports/distillation-runs/",
+      "title": "JudgmentDataset Distillation Runs",
+      "description": "30 distillation runs for alternative F-A source",
+      "category": "P2.A",
+      "required": false,
+      "exists": true,
+      "size": "directory",
+      "modified": "2026-12-16T20:49:41.034Z"
+    },
+    {
+      "path": ".reports/capability-reruns/",
+      "title": "P1 Phenotype Re-Run Results",
+      "description": "Evasive text (0/5) and Raw JSON (0/5) — both variance",
+      "category": "P1",
+      "required": false,
+      "exists": true,
+      "size": "directory",
+      "modified": "2026-12-16T20:52:19.273Z"
+    },
+    {
+      "path": ".reports/arcade-runs/",
+      "title": "RL-Parity Arcade Runs (F-A)",
+      "description": "340 game instances, 103K tick records with digests",
+      "category": "P0",
+      "required": false,
+      "exists": true,
+      "size": "directory",
+      "modified": "2026-12-16T18:40:00.468Z"
+    },
+    {
+      "path": ".reports/training/training-report-reward-v1-001.json",
+      "title": "P2.A Training Report",
+      "description": "Reward head training metadata, metrics, veto checks",
+      "category": "P2.A",
+      "required": false,
+      "exists": true,
+      "size": 724,
+      "modified": "2026-12-16T19:13:54.047Z"
+    }
+  ],
+  "summary": {
+    "total": 11,
+    "required": 5,
+    "present": 11,
+    "missingRequired": 0
+  }
+}

@@ -8,6 +8,8 @@ import type { NAR } from '@senars/nar/core';
 import type { ThreadScope } from '@senars/kernel/thread-scope';
 import type { MettaPort } from './metta-port';
 
+import type { MacroPhase } from './phases';
+
 export interface CreateAgentConfig {
   nar?: NAR;
   lmService?: LMService;
@@ -38,6 +40,8 @@ export interface CreateAgentConfig {
   sessionManager?: PersistableSessionManager;
   /** Phase A (REFACTOR.todo4): per-correlationId scope for ContrastiveMemory isolation. */
   threadScope?: ThreadScope;
+  /** Phase A (REFACTOR.todo1): custom macro-cycle pipeline (e.g., dialogue capture phase). */
+  macroPipeline?: readonly MacroPhase[];
   /**
    * Constitution clauses (Narsese) seeded at construction. Absent ⇒ the
    * genome-declared `CONSTITUTION_CLAUSES` (TODO16 §1.9 production source);

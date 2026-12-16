@@ -64,7 +64,9 @@ export async function stepConversationTurn(
   game: AttachedGame,
   input: string,
   response: string,
-  egress?: EgressSignal
+  egress?: EgressSignal,
+  episodicMemory?: EpisodicMemory,
+  correlationId?: string
 ): Promise<number> {
   const conversation = game.game instanceof ConversationGame ? game.game : undefined;
   conversation?.addUserMessage(input);
@@ -78,6 +80,26 @@ export async function stepConversationTurn(
       action: gameOutcome?.info?.actionType,
       reward,
     });
+    
+    // Persist reflex reward as episode for EC-1 training data
+    if (episodicMemory && correlationId && reward !== 0) {
+      await episodicMemory.log(
+        'reaction',
+        JSON.stringify({
+          correlationId,
+          action: gameOutcome?.info?.actionType,
+          reward,
+        }),
+        {
+          correlationId,
+          sessionId: correlationId,
+          turnId: correlationId,
+          id: `${correlationId}:reward`,
+          context: [correlationId],
+          sourceKey: 'user',
+        }
+      ).catch(() => {});
+    }
   } catch (e) {
     logger.warn('ConversationGame tick failed', { error: (e as Error).message });
   } finally {
@@ -89,14 +111,19 @@ export async function stepConversationTurn(
 }
 
 /** Macro phase: step the conversation game on the completed exchange, before capture joins its decisions. */
-export function createConversationTickPhase(game: AttachedGame | null): MacroPhase {
+export function createConversationTickPhase(
+  game: AttachedGame | null,
+  episodicMemory?: EpisodicMemory
+): MacroPhase {
   return async (ctx, next) => {
     if (game)
       await stepConversationTurn(
         game,
         ctx.stimulus.text,
         ctx.state.narrativeText || ctx.host.getLastResponse(),
-        ctx.state.egress
+        ctx.state.egress,
+        episodicMemory,
+        ctx.stimulus.correlationId
       );
     await next();
   };
@@ -106,11 +133,18 @@ export function createConversationTickPhase(game: AttachedGame | null): MacroPha
  * Install the tick after the default phases on a freshly built agent.
  * No-op when no game attached (System One disabled) — the default pipeline
  * already installed by the builder then applies unchanged.
+ * Appends to existing macroPipeline instead of replacing to preserve
+ * custom phases (e.g., dialogue capture) added by the builder.
  */
 export function installConversationTick(
-  agent: { setMacroPipeline(phases: MacroPhase[]): void },
+  agent: { 
+    setMacroPipeline(phases: MacroPhase[]): void; 
+    getMacroPipeline?(): readonly MacroPhase[];
+    episodicMemory?: EpisodicMemory;
+  },
   game: AttachedGame | null
 ): void {
   if (!game) return;
-  agent.setMacroPipeline([...DEFAULT_MACRO_PIPELINE, createConversationTickPhase(game)]);
+  const existing = agent.getMacroPipeline?.() ?? DEFAULT_MACRO_PIPELINE;
+  agent.setMacroPipeline([...existing, createConversationTickPhase(game, agent.episodicMemory)]);
 }
