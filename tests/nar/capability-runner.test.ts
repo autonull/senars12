@@ -1,6 +1,11 @@
 import { CAPABILITY_CORPUS } from '@senars/lm/system-one/capability-corpus';
 import type { ProbeResult } from '../conversational/framework';
-import { capabilityScenarioToScenario, probeResultToOutput, scoreLiveOutputs } from '../conversational/capability';
+import {
+  capabilityScenarioToScenario,
+  probeResultToOutput,
+  scoreLiveOutputs,
+  toRecordPayload,
+} from '../conversational/capability';
 import { describe, expect, it } from 'vitest';
 
 const result = (over: Partial<ProbeResult> = {}): ProbeResult => ({
@@ -57,6 +62,14 @@ describe('capability live-lane mapping', () => {
     expect(corpusDigest).toMatch(/^sha256:[0-9a-f]{64}$/);
     expect(report.totals.correct).toBe(report.totals.total);
     expect(metrics.totals.brier).toBe(0);
+    const payload = toRecordPayload({
+      provider: 'mock:default',
+      ...scoreLiveOutputs(byScenario),
+      outputs: byScenario,
+    });
+    expect(payload.outputs['five-turn-recall']).toEqual(byScenario['five-turn-recall']);
+    expect(payload.totals.correct).toBe(payload.totals.total);
+    expect(JSON.stringify(payload)).toContain('62db64f6');
     const subset = scoreLiveOutputs(byScenario, CAPABILITY_CORPUS.filter((s) => s.id === 'five-turn-recall'));
     expect(subset.report.totals.total).toBe(6);
     expect(subset.corpusDigest).toBe(corpusDigest);

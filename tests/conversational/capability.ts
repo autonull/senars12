@@ -43,7 +43,26 @@ export const scoreLiveOutputs = (
   };
 };
 
-export const runCapabilityCorpus = async (options: { scenarioId?: string } = {}) => {
+export interface CapabilityRun {
+  provider: string;
+  report: ReturnType<typeof scoreCapabilityRun>;
+  metrics: ReturnType<typeof capabilityEvalMetrics>;
+  corpusDigest: string;
+  outputs: Record<string, CapabilityOutput[]>;
+}
+
+/** JSON-safe recorded run: verdicts + metrics + the raw outputs behind them (trend/diagnosis). */
+export const toRecordPayload = (run: CapabilityRun) => ({
+  provider: run.provider,
+  corpusDigest: run.corpusDigest,
+  perClass: run.report.perClass,
+  totals: run.report.totals,
+  metrics: run.metrics.totals,
+  verdicts: run.report.verdicts,
+  outputs: run.outputs,
+});
+
+export const runCapabilityCorpus = async (options: { scenarioId?: string } = {}): Promise<CapabilityRun> => {
   const provider = resolveProvider();
   const harness = new ConversationalTestHarness({
     lmService: resolveTestLMService(),
@@ -60,20 +79,24 @@ export const runCapabilityCorpus = async (options: { scenarioId?: string } = {})
   } finally {
     await harness.teardown();
   }
-  return { provider: describeProvider(), ...scoreLiveOutputs(byScenario, scenarios) };
+  return { provider: describeProvider(), ...scoreLiveOutputs(byScenario, scenarios), outputs: byScenario };
 };
 
 const main = async (): Promise<void> => {
   const flags = parseFlags();
   const scenarioId = flags.str('--scenario');
   const run = await runCapabilityCorpus({ scenarioId });
-  const payload = {
-    provider: run.provider,
-    corpusDigest: run.corpusDigest,
-    perClass: run.report.perClass,
-    totals: run.report.totals,
-    metrics: run.metrics.totals,
-  };
+  const payload = toRecordPayload(run);
+  if (flags.has('--record')) {
+    const { mkdirSync, writeFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const dir = join('benchmarks', 'capability-runs');
+    mkdirSync(dir, { recursive: true });
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const path = join(dir, `capability-${run.provider.replace(/[^a-z0-9]+/gi, '-')}-${stamp}.json`);
+    writeFileSync(path, `${JSON.stringify({ recordedAt: new Date().toISOString(), ...payload }, null, 2)}\n`);
+    console.log(`[RECORDED] ${path}`);
+  }
   if (flags.has('--json')) {
     console.log(JSON.stringify(payload, null, 2));
   } else {
