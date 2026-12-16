@@ -1,4 +1,6 @@
 import { CAPABILITY_CORPUS } from '@senars/lm/system-one/capability-corpus';
+import { EvalRegressionError } from '@senars/lm/system-one/eval-set';
+import { FakeTrainingBackend, ModelRegistry } from '@senars/lm/system-one/training-seam';
 import type { ProbeResult } from '../conversational/framework';
 import {
   capabilityScenarioToScenario,
@@ -73,5 +75,40 @@ describe('capability live-lane mapping', () => {
     const subset = scoreLiveOutputs(byScenario, CAPABILITY_CORPUS.filter((s) => s.id === 'five-turn-recall'));
     expect(subset.report.totals.total).toBe(6);
     expect(subset.corpusDigest).toBe(corpusDigest);
+  });
+
+  it('promotes a corpus-trained candidate through the registry gate, rejects a regressor', async () => {
+    const perfect = Object.fromEntries(
+      CAPABILITY_CORPUS.map((s) => [
+        s.id,
+        s.probes.map((p) => ({
+          text: [p.expectAny?.[0], ...(p.expectAll ?? [])].filter(Boolean).join(' ') || 'answer',
+          toolCalls: p.expectToolCall ? [p.expectToolCall] : [],
+        })),
+      ])
+    );
+    const wrong = Object.fromEntries(
+      CAPABILITY_CORPUS.map((s) => [s.id, s.probes.map(() => ({ text: 'zzzqqq' }))])
+    );
+    const backend = new FakeTrainingBackend();
+    const registry = new ModelRegistry();
+    const baseline = { brier: 0.1176, ece: 0.1176, count: 17 }; // S159/S162 live totals
+    const specFor = (jobId: string, corpusDigest: string) => ({
+      jobId,
+      baseModel: 'embedded-default',
+      method: 'sft' as const,
+      datasetDigest: corpusDigest,
+    });
+    const good = scoreLiveOutputs(perfect);
+    const goodSpec = specFor('cap-good', good.corpusDigest);
+    const goodModel = registry.register(goodSpec, await backend.submit(goodSpec), good.metrics.totals);
+    registry.promote(goodModel.id, baseline, 0.02);
+    expect(registry.get(goodModel.id)?.status).toBe('approved');
+
+    const bad = scoreLiveOutputs(wrong);
+    const badSpec = specFor('cap-bad', bad.corpusDigest);
+    const badModel = registry.register(badSpec, await backend.submit(badSpec), bad.metrics.totals);
+    expect(() => registry.promote(badModel.id, baseline, 0.02)).toThrow(EvalRegressionError);
+    expect(registry.get(badModel.id)?.status).toBe('candidate');
   });
 });
