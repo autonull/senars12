@@ -215,16 +215,18 @@ if (this.#deps.episodic && this.#config.persistPrefetch) {
 - Run on ≥30 distinct repos/tasks (can use existing test corpus)
 - Feeds Stage B alongside EC-1
 
-**Unified Application Training Script:** Extend `scripts/train-reward.ts` with `--stage B` flag:
-- Reads EC-1 (dialogue) + EC-2 (mining) episodes
-- Constructs `RewardRow[]` via configurable feature extractors
-- Same training → registry → promotion pipeline
+**Unified Application Training Script:** Created `scripts/train-reward-stageB.ts` + `scripts/create-application-frozen-eval.ts`:
+- Reads EC-1 (dialogue) + EC-2 (mining) episodes ✅
+- Constructs `RewardRow[]` via configurable feature extractors ✅
+- Same training → registry → promotion pipeline ✅
 
 **Acceptance:** `Learning Lift Evidence Report` (Stage B section) at `docs/evidence/p2b-lift-evidence.md` with:
 - Application-class lift on held-out units (CI with uncertainty)
 - No sentinel regression
 - No transfer claim from Stage A unless §3.4 conditions met
 - Explicit promotion/rejection with owner approval record
+
+**Status:** Scripts ready; **blocked on EC-1 data** (owner must enable dialogue capture)
 
 ---
 
@@ -529,9 +531,25 @@ pnpm exec tsx scripts/train-reward.ts --stage A --jobId reward-v1-001 \
 # 7. P2.A-TANGIBLE: Arcade demo with promoted arm ✅
 pnpm exec tsx scripts/save-reward-artifact.ts
 pnpm exec tsx scripts/arcade-reward-demo.ts
+
+# 8. EC-1 Prefetch persistence wiring ✅
+pnpm exec tsx scripts/persist-prefetch.ts
+
+# 9. EC-2 MiningResult persistence wiring ✅
+pnpm exec tsx scripts/persist-mining-results.ts
+
+# 10. JudgmentDataset distillation runs ≥30 ✅
+pnpm exec tsx scripts/run-distillation.ts
+
+# 11. O2 Generated Evidence Report ✅
+pnpm exec tsx scripts/generate-evidence.ts
+
+# 12. Stage B training scripts ready (blocked on EC-1)
+# Scripts: scripts/train-reward-stageB.ts, scripts/create-application-frozen-eval.ts
+# Owner action: Enable DialogueConfig.enabled=true, run ≥20 dialogue sessions
 ```
 
-**P0-DATA complete. P2.0 complete. P2.A complete. P2.A-TANGIBLE complete. Next: P2.B (requires EC-1 / owner dogfooding).**
+**P0-DATA complete. P2.0 complete. P2.A complete. P2.A-TANGIBLE complete. EC-1/EC-2 wiring complete. O2 complete. Next: P2.B (requires EC-1 / owner dogfooding by 2026-12-30).**
 
 ---
 
@@ -547,7 +565,7 @@ pnpm exec tsx scripts/arcade-reward-demo.ts
 | `docs/evidence/p2a-arcade-demo.md` | P2.A-TANGIBLE: Arcade demo with promoted arm | ✅ DONE |
 | `docs/evidence/p2b-lift-evidence.md` | P2.B: Stage B Learning Lift Evidence Report | 🔴 TODO |
 | `docs/evidence/p3-fix-report.md` | P3: Evidence-driven fix report | 🔴 TODO |
-| `docs/evidence/owner-decision-packet.md` | Staged owner decisions (Stages 1-3) with deadlines | 🔴 TODO |
+| `docs/evidence/owner-decision-packet.md` | Staged owner decisions (Stages 1-3) with deadlines | ✅ DONE |
 | `docs/evidence/evidence-report.html` | O2: Generated evidence report | ✅ DONE |
 
 ---
