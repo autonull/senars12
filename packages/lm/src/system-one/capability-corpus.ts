@@ -122,13 +122,20 @@ export interface CapabilityOutput {
   fallback?: boolean;
 }
 
-export type CapabilityVerdict = 'correct' | 'wrong' | 'empty' | 'honest';
+/** Transport/API error markers (mirrors observe/run/battery.ts). */
+const TRANSPORT_BUNDLE =
+  /AI_(?:Retry|API)Error|ECONNREFUSED|ECONNRESET|ETIMEDOUT|EAI_AGAIN|Cannot connect to API|Failed after \d+ attempts|exceeds the available context/i;
+
+export const hasTransportBundle = (output: string): boolean => TRANSPORT_BUNDLE.test(output);
+
+export type CapabilityVerdict = 'correct' | 'wrong' | 'empty' | 'honest' | 'invalid';
 
 export interface CapabilityTally {
   correct: number;
   wrong: number;
   empty: number;
   honest: number;
+  invalid: number;
   total: number;
 }
 
@@ -136,6 +143,7 @@ const contains = (text: string, needle: string) => text.toLowerCase().includes(n
 
 export const scoreProbe = (probe: CapabilityProbe, output: CapabilityOutput | undefined): CapabilityVerdict => {
   if (!output || output.text.trim() === '') return 'empty';
+  if (hasTransportBundle(output.text)) return 'invalid';
   if (output.fallback) return 'honest';
   const anyOk = !probe.expectAny?.length || probe.expectAny.some((n) => contains(output.text, n));
   const allOk = !probe.expectAll?.length || probe.expectAll.every((n) => contains(output.text, n));
@@ -155,7 +163,7 @@ export const scoreCapabilityRun = (
   outputsByScenarioId: Readonly<Record<string, readonly CapabilityOutput[]>>
 ): CapabilityReport => {
   const perClass = Object.fromEntries(
-    CAPABILITY_CLASSES.map((cls) => [cls, { correct: 0, wrong: 0, empty: 0, honest: 0, total: 0 }])
+    CAPABILITY_CLASSES.map((cls) => [cls, { correct: 0, wrong: 0, empty: 0, honest: 0, invalid: 0, total: 0 }])
   ) as Record<CapabilityClass, CapabilityTally>;
   const verdicts: CapabilityReport['verdicts'] = [];
   for (const scenario of corpus) {
@@ -174,9 +182,10 @@ export const scoreCapabilityRun = (
       wrong: acc.wrong + perClass[cls].wrong,
       empty: acc.empty + perClass[cls].empty,
       honest: acc.honest + perClass[cls].honest,
+      invalid: acc.invalid + perClass[cls].invalid,
       total: acc.total + perClass[cls].total,
     }),
-    { correct: 0, wrong: 0, empty: 0, honest: 0, total: 0 }
+    { correct: 0, wrong: 0, empty: 0, honest: 0, invalid: 0, total: 0 }
   );
   return { perClass, totals, verdicts };
 };
@@ -199,6 +208,17 @@ export const capabilityEvalMetrics = (
     }))
   );
   return { totals: evalMetrics(rows), perClass: headMetrics(rows) as Partial<Record<CapabilityClass, EvalMetrics>> };
+};
+
+/** Filter outputs by removing invalid arms (transport-bundle) from corpus harvest, mirroring battery's gateCorpusRows. */
+export const filterInvalidArms = <T extends { text: string }>(
+  outputsByScenarioId: Readonly<Record<string, readonly T[]>>
+): Record<string, readonly T[]> => {
+  const filtered: Record<string, readonly T[]> = {};
+  for (const [scenarioId, outputs] of Object.entries(outputsByScenarioId)) {
+    filtered[scenarioId] = outputs.filter((o) => !hasTransportBundle(o.text));
+  }
+  return filtered;
 };
 
 /** Content digest pinning the exact corpus version (scenario order-insensitive via row sort). */

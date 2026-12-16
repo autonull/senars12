@@ -3,6 +3,8 @@ import {
   CAPABILITY_CORPUS,
   capabilityCorpusDigest,
   capabilityEvalMetrics,
+  filterInvalidArms,
+  hasTransportBundle,
   scoreCapabilityRun,
   type CapabilityOutput,
 } from '@senars/lm/system-one/capability-corpus';
@@ -70,5 +72,49 @@ describe('capability corpus (Q2 hermetic core)', () => {
     expect(report.totals.correct).toBe(0);
     expect(report.totals.empty).toBe(report.totals.total);
     expect(report.totals.total).toBe(CAPABILITY_CORPUS.reduce((n, s) => n + s.probes.length, 0));
+  });
+
+  it('hasTransportBundle detects transport/API errors (mirrors battery)', () => {
+    expect(hasTransportBundle('AI_APICallError: Cannot connect to API')).toBe(true);
+    expect(hasTransportBundle('RetryError [AI_RetryError]: Failed after 3 attempts. Last error: AI_APICallError: connect ECONNREFUSED')).toBe(true);
+    expect(hasTransportBundle('exceeds the available context size')).toBe(true);
+    expect(hasTransportBundle('ETIMEDOUT on connection')).toBe(true);
+    expect(hasTransportBundle('Paris is the capital.')).toBe(false);
+    expect(hasTransportBundle('')).toBe(false);
+  });
+
+  it('filterInvalidArms removes transport-bundle outputs before scoring', () => {
+    const scenario = CAPABILITY_CORPUS.find((s) => s.capabilityClass === 'tool-use')!;
+    const byId: Record<string, CapabilityOutput[]> = {
+      [scenario.id]: [
+        { text: 'Paris is the capital.', toolCalls: ['search'] },
+        { text: 'AI_APICallError: Cannot connect to API' },
+        { text: 'Paris', toolCalls: ['query'] },
+        { text: 'RetryError: Failed after 3 attempts. ECONNREFUSED' },
+      ],
+    };
+    const filtered = filterInvalidArms(byId);
+    expect(filtered[scenario.id]).toHaveLength(2);
+    expect(filtered[scenario.id]!.every((o) => !hasTransportBundle(o.text))).toBe(true);
+  });
+
+  it('invalid verdict scores 0 in EvalMetrics (like wrong/empty/honest)', () => {
+    const scenario = CAPABILITY_CORPUS.find((s) => s.capabilityClass === 'tool-use')!;
+    const byId: Record<string, CapabilityOutput[]> = {
+      [scenario.id]: [
+        { text: 'Paris is the capital.', toolCalls: ['search'] },
+        { text: 'AI_APICallError: Cannot connect to API' },
+        { text: 'Paris', toolCalls: ['query'] },
+        { text: 'I used search and query to find it.' },
+      ],
+    };
+    const report = scoreCapabilityRun([scenario], byId);
+    const cls = report.perClass['tool-use']!;
+    expect(cls.invalid).toBe(1);
+    expect(cls.correct).toBe(3);
+    expect(cls.total).toBe(4);
+    const metrics = capabilityEvalMetrics([scenario], report);
+    expect(metrics.totals.count).toBe(4);
+    expect(metrics.totals.brier).toBeCloseTo(1 - 3 / 4, 5);
   });
 });

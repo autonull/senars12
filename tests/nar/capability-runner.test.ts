@@ -193,6 +193,7 @@ describe('capability live-lane mapping', () => {
       wrong,
       empty: 0,
       honest: 0,
+      invalid: 0,
       total: correct + wrong,
     });
     const zero = tally(0, 0);

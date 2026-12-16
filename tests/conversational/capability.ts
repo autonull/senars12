@@ -10,6 +10,8 @@ import {
   CAPABILITY_CORPUS,
   capabilityCorpusDigest,
   capabilityEvalMetrics,
+  filterInvalidArms,
+  hasTransportBundle,
   scoreCapabilityRun,
   type CapabilityClass,
   type CapabilityOutput,
@@ -52,6 +54,7 @@ export interface CapabilityRun {
   metrics: ReturnType<typeof capabilityEvalMetrics>;
   corpusDigest: string;
   outputs: Record<string, CapabilityOutput[]>;
+  invalidCounts: Record<string, number>;
 }
 
 /** JSON-safe recorded run: verdicts + metrics + the raw outputs behind them (trend/diagnosis). */
@@ -72,12 +75,13 @@ export interface CapabilityRunRecord {
   perClass: Record<CapabilityClass, CapabilityTally>;
   totals: CapabilityTally;
   metrics: { brier: number };
+  invalidCounts?: Record<string, number>;
 }
 
 const isTally = (v: unknown): v is CapabilityTally => {
   if (typeof v !== 'object' || v === null) return false;
   const t = v as Record<string, unknown>;
-  return ['correct', 'wrong', 'empty', 'honest', 'total'].every((k) => typeof t[k] === 'number' && Number.isFinite(t[k]));
+  return ['correct', 'wrong', 'empty', 'honest', 'invalid', 'total'].every((k) => typeof t[k] === 'number' && Number.isFinite(t[k]));
 };
 
 export const isCapabilityRunRecord = (v: unknown): v is CapabilityRunRecord => {
@@ -106,6 +110,7 @@ const tallyDelta = (a: CapabilityTally, b: CapabilityTally): CapabilityTally => 
   wrong: a.wrong - b.wrong,
   empty: a.empty - b.empty,
   honest: a.honest - b.honest,
+  invalid: a.invalid - b.invalid,
   total: a.total - b.total,
 });
 
@@ -161,7 +166,12 @@ export const runCapabilityCorpus = async (options: { scenarioId?: string } = {})
   } finally {
     await harness.teardown();
   }
-  return { provider: describeProvider(), ...scoreLiveOutputs(byScenario, scenarios), outputs: byScenario };
+  // Filter invalid arms (transport-bundle) before scoring, mirroring battery's gateCorpusRows
+  const filtered = filterInvalidArms(byScenario);
+  const invalidCounts = Object.fromEntries(
+    Object.entries(byScenario).map(([id, outputs]) => [id, outputs.length - (filtered[id]?.length ?? 0)])
+  );
+  return { provider: describeProvider(), ...scoreLiveOutputs(filtered, scenarios), outputs: byScenario, invalidCounts };
 };
 
 const main = async (): Promise<void> => {
@@ -202,9 +212,10 @@ const main = async (): Promise<void> => {
   } else {
     console.log(`capability bench (${run.provider}, corpus ${run.corpusDigest})`);
     for (const [cls, tally] of Object.entries(run.report.perClass)) {
-      console.log(`  ${cls}: correct=${tally.correct} wrong=${tally.wrong} empty=${tally.empty} honest=${tally.honest} (${tally.total})`);
+      console.log(`  ${cls}: correct=${tally.correct} wrong=${tally.wrong} empty=${tally.empty} honest=${tally.honest} invalid=${tally.invalid} (${tally.total})`);
     }
-    console.log(`  totals: ${run.report.totals.correct}/${run.report.totals.total} correct, brier=${run.metrics.totals.brier.toFixed(4)}`);
+    const totalInvalid = Object.values(run.invalidCounts ?? {}).reduce((a, b) => a + b, 0);
+    console.log(`  totals: ${run.report.totals.correct}/${run.report.totals.total} correct, invalid=${totalInvalid}, brier=${run.metrics.totals.brier.toFixed(4)}`);
   }
 };
 
