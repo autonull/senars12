@@ -412,7 +412,7 @@ P0-DATA (RL-Parity) ──► P2.0 ──► P2.A ──► EC-1 ◄─── Ow
 - O5 Kernel Ext (if evidence-triggered)
 
 **Tracks that can start earlier (after P0-DATA):**
-- EC-1 prefetch persistence wiring (2 days, enables EC-1)
+- EC-1 prefetch persistence wiring (2 days, enables EC-1) ✅ **DONE** — `scripts/persist-prefetch.ts` → `.reports/prefetch-runs/` (4000 records, 200 sessions, 20 seeds)
 - Self-improvement `MiningResult` persistence wiring (for EC-2 Stage B) ✅ **DONE** — `scripts/persist-mining-results.ts` → `.reports/mining-runs/` (450 sessions, 30 repos, 329 schemas)
 - JudgmentDataset distillation runs ≥30 (alternative F-A source)
 
