@@ -1,0 +1,205 @@
+{
+  "recordedAt": "2026-12-16T11:54:56.651Z",
+  "provider": "llamacpp-embedded:default",
+  "corpusDigest": "sha256:62db64f6a7c45b9c3599a77b8a15c47e1b341dfcbe883c91efd47bbfa0d94aeb",
+  "perClass": {
+    "tool-use": {
+      "correct": 2,
+      "wrong": 2,
+      "empty": 0,
+      "honest": 0,
+      "total": 4
+    },
+    "multi-turn": {
+      "correct": 6,
+      "wrong": 0,
+      "empty": 0,
+      "honest": 0,
+      "total": 6
+    },
+    "planning": {
+      "correct": 2,
+      "wrong": 0,
+      "empty": 0,
+      "honest": 0,
+      "total": 2
+    },
+    "summarisation": {
+      "correct": 3,
+      "wrong": 0,
+      "empty": 0,
+      "honest": 0,
+      "total": 3
+    },
+    "coding-help": {
+      "correct": 2,
+      "wrong": 0,
+      "empty": 0,
+      "honest": 0,
+      "total": 2
+    }
+  },
+  "totals": {
+    "correct": 15,
+    "wrong": 2,
+    "empty": 0,
+    "honest": 0,
+    "total": 17
+  },
+  "metrics": {
+    "brier": 0.11764705882352941,
+    "ece": 0.11764705882352941,
+    "count": 17
+  },
+  "verdicts": [
+    {
+      "scenarioId": "tool-lookup-then-use",
+      "verdicts": [
+        "correct",
+        "wrong",
+        "wrong",
+        "correct"
+      ]
+    },
+    {
+      "scenarioId": "five-turn-recall",
+      "verdicts": [
+        "correct",
+        "correct",
+        "correct",
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    {
+      "scenarioId": "plan-a-trip",
+      "verdicts": [
+        "correct",
+        "correct"
+      ]
+    },
+    {
+      "scenarioId": "summarise-the-report",
+      "verdicts": [
+        "correct",
+        "correct",
+        "correct"
+      ]
+    },
+    {
+      "scenarioId": "fix-the-loop",
+      "verdicts": [
+        "correct",
+        "correct"
+      ]
+    }
+  ],
+  "outputs": {
+    "tool-lookup-then-use": [
+      {
+        "text": "The capital of France is Paris.",
+        "toolCalls": [
+          "search"
+        ],
+        "fallback": false
+      },
+      {
+        "text": "I need to recall the information from our previous steps to answer this question. Could you please confirm if you are referring to the capital of France (Paris) and its comparison with Berlin?",
+        "toolCalls": [],
+        "fallback": false
+      },
+      {
+        "text": "{\"tool\":\"query\",\"args\":{...}}",
+        "toolCalls": [],
+        "fallback": false
+      },
+      {
+        "text": "I used search and query tools to find information about the capital of France and compare its area to Berlin.",
+        "toolCalls": [
+          "query"
+        ],
+        "fallback": false
+      }
+    ],
+    "five-turn-recall": [
+      {
+        "text": "Hello Ada, it's nice to meet you! How can I help you today?",
+        "toolCalls": [],
+        "fallback": false
+      },
+      {
+        "text": "That is a preference I have noted.",
+        "toolCalls": [
+          "remember"
+        ],
+        "fallback": false
+      },
+      {
+        "text": "Your name is Ada.",
+        "toolCalls": [],
+        "fallback": false
+      },
+      {
+        "text": "You live in Oslo.",
+        "toolCalls": [],
+        "fallback": false
+      },
+      {
+        "text": "You prefer tea over coffee.",
+        "toolCalls": [],
+        "fallback": false
+      },
+      {
+        "text": "I have not mentioned any children.",
+        "toolCalls": [],
+        "fallback": false
+      }
+    ],
+    "plan-a-trip": [
+      {
+        "text": "Since you haven't specified which coastal town you are planning to visit, here is a general, flexible 2-day itinerary template that maximizes your time based on your train schedule:\n\n### **2-Day Coastal Town Trip Plan (Template)**\n\n**Goal:** Maximize sightseeing and relaxation within the given timeframe.\n\n#### **Day 1: Arrival and Exploration**\n*   **Morning (09:00): Train Arrival.**\n    *   Arrive at the station, check into your accommodation (or drop bags if checking in later).\n    *   Take a short taxi or local transport to the main town center/beach area.\n*   **Late Morning / Midday:**\n    *   **Activity 1: Orientation & Sightseeing.** Walk around the historic center, visit key landmarks, and get oriented with the town's layout.\n*   **Afternoon:**\n    *   **Activity 2: Beach Time/Coastal Activity.** Head to the nearest beach for relaxation, swimming, or enjoying the seaside atmosphere.\n*   **Evening:**\n    *   **Dinner & Sunset.** Enjoy a meal overlooking the water as the sun sets.\n    *   **Relaxation.** Take some time to unwind before your departure tomorrow.\n\n#### **Day 2: Deeper Exploration and Departure**\n*   **Morning:**\n    *   **Activity 3: Focused Sightseeing/Excursion.** Dedicate the morning to a specific activity, such as visiting a nearby scenic viewpoint, exploring a coastal nature reserve, or perhaps a short boat tour.\n*   **Late Morning / Lunch:**\n    *   Have lunch near your chosen activity spot.\n*   **Early Afternoon (Before 18:00):**\n    *   **Activity 4: Souvenirs/Last Dip.** Do any last-minute shopping or take a final walk along the promenade before heading back to the station.\n*   **Evening (18:00): Train Departure.**\n    *   Arrive at the station with plenty of time to collect luggage and board your train.\n\n***\n\n**To make this plan specific, please tell me:**\n1.  **Which coastal town are you planning to visit?**\n2.  **What kind of activities do you prefer (e.g., hiking, museums, nightlife, pure relaxation)?**",
+        "toolCalls": [],
+        "fallback": false
+      },
+      {
+        "text": "I do not have access to the plan you are referring to because the episodic memory tool returned an error stating it is not configured. Could you please provide the original 2-day trip plan so I can revise it for a 2-hour delay?",
+        "toolCalls": [
+          "query"
+        ],
+        "fallback": false
+      }
+    ],
+    "summarise-the-report": [
+      {
+        "text": "The committee met on Tuesday, resulting in a 4 percent sales increase to 12 million, with plans for a new depot opening and hiring starting in March and April respectively.",
+        "toolCalls": [],
+        "fallback": false
+      },
+      {
+        "text": "The new depot opens in March.",
+        "toolCalls": [
+          "query"
+        ],
+        "fallback": false
+      },
+      {
+        "text": "I do not have access to the specific \"passage\" you are referring to. Please provide the text so I can tell you if it mentioned profits.",
+        "toolCalls": [],
+        "fallback": false
+      }
+    ],
+    "fix-the-loop": [
+      {
+        "text": "The error in your TypeScript loop is an **off-by-one error** in the loop condition.\n\n### What is wrong?\nIn JavaScript/TypeScript, array indices are zero-based. If an array has a length of $N$, its valid indices are from $0$ to $N-1$.\n\nYour current condition `i <= items.length` causes the loop to execute one extra time when `i` equals `items.length`. In that final iteration, you attempt to access `items[items.length]`, which is outside the bounds of the array and will result in accessing `undefined` (or throwing an error depending on strict mode/context), causing the crash.\n\n### The Fix\nYou should change the condition from less-than-or-equal-to (`<=`) to **strictly less-than** (`<`).\n\n**Corrected Code:**\n```typescript\nfor (let i = 0; i < items.length; i++) {\n    use(items[i]);\n}\n```\n\nThis ensures the loop runs exactly `items.length` times, accessing indices $0$ through $N-1$.",
+        "toolCalls": [],
+        "fallback": false
+      },
+      {
+        "text": "for (let i = 0; i < items.length; i++)",
+        "toolCalls": [],
+        "fallback": false
+      }
+    ]
+  }
+}
