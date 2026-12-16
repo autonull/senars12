@@ -567,6 +567,8 @@ pnpm exec tsx scripts/generate-evidence.ts
 | `docs/evidence/p3-fix-report.md` | P3: Evidence-driven fix report | 🔴 TODO |
 | `docs/evidence/owner-decision-packet.md` | Staged owner decisions (Stages 1-3) with deadlines | ✅ DONE |
 | `docs/evidence/evidence-report.html` | O2: Generated evidence report | ✅ DONE |
+| `docs/evidence/status-report.md` | Current status + blocking factors + ready-to-execute | ✅ DONE |
+| `docs/evidence/p4-dossier.md` | P4 Generative Training Dossier (auto from P2.A) | ✅ PREPARED |
 
 ---
 
