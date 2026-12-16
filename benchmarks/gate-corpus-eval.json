@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T23:20:41.377Z",
+  "generatedAt": "2026-12-16T11:36:40.998Z",
   "corpus": {
     "files": [
       "gate-corpus-gemma-4-E2B_q4_0-it-2026-12-13T19-24-10-862Z.json",
@@ -1614,6 +1614,48 @@
           "total": 16
         }
       }
+    },
+    {
+      "label": "logistic-features (2-fold cross-fit)",
+      "tau": 1,
+      "numericGuard": true,
+      "gateThreshold": null,
+      "stemmed": true,
+      "budget": null,
+      "properNounGuard": false,
+      "discourseOnly": false,
+      "learned": true,
+      "rejectsGuard": true,
+      "surfaced": {
+        "positives": {
+          "total": 203,
+          "recall": 0.4088669950738916
+        },
+        "negatives": {
+          "total": 178,
+          "recall": 0.4438202247191011
+        },
+        "balancedAccuracy": 0.42634360989649633,
+        "accuracy": {
+          "correct": 162,
+          "total": 381
+        }
+      },
+      "seed": {
+        "positives": {
+          "total": 8,
+          "recall": 0.375
+        },
+        "negatives": {
+          "total": 8,
+          "recall": 1
+        },
+        "balancedAccuracy": 0.6875,
+        "accuracy": {
+          "correct": 11,
+          "total": 16
+        }
+      }
     }
   ],
   "adopted": {
@@ -1626,6 +1668,7 @@
     "properNounGuard": false,
     "discourseOnly": true,
     "stemDiscourse": true,
-    "numwordDiscourse": false
+    "numwordDiscourse": false,
+    "learned": false
   }
 }
