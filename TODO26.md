@@ -51,7 +51,7 @@ P0-DATA → P2.0 → P2.A → EC-1 → P2.B → P3
 
 ---
 
-### 1.2 P2.0: Seam Audit & Validity Proof (Merged with P0-DATA Verification) 🔄 **IN PROGRESS**
+### 1.2 P2.0: Seam Audit & Validity Proof (Merged with P0-DATA Verification) ✅ **COMPLETE**
 
 **Entry:** P0-DATA complete (F-A data exists)  
 **Exit:** Owner-approved pre-registration document  
@@ -90,9 +90,9 @@ P0-DATA → P2.0 → P2.A → EC-1 → P2.B → P3
 
 ---
 
-## 2. Phase 1: First Valid Cycle (Weeks 3-4)
+## 2. Phase 1: First Valid Cycle (Weeks 3-4) 🔄 **NEXT**
 
-### 2.1 P2.A: Stage A Mechanism Validation
+### 2.1 P2.A: Stage A Mechanism Validation 🔄 **READY TO START**
 
 **Entry:** P2.0 complete (seam valid, pre-registration approved)  
 **Exit:** Promoted reward head artifact (digest-pinned) + all 6 veto classes clean  
@@ -500,15 +500,17 @@ pnpm exec tsx scripts/rl-parity-record.ts --seeds 20 --episodes 10 --steps 20 --
 ls .reports/arcade-runs/*.jsonl | wc -l  # 340 (≥ 240)
 # Check digests, schema validity ✅ 340 valid, 103K records
 
-# 4. P2.0 seam audit begins immediately 🔄 IN PROGRESS
+# 4. P2.0 seam audit 🔄 IN PROGRESS → ✅ DONE
 # Document 5 validity conditions with evidence from actual runs
+# Oracle ablation: avg spread 0.471 ≫ 0.0588 threshold
+# Authority invariant: type-level proof in action.ts
 
 # 5. Run P1 re-runs overnight (10 matched runs)
 pnpm exec tsx scripts/rerun-capability.ts --phenotype evasive --runs 5 --seed fixed
 pnpm exec tsx scripts/rerun-capability.ts --phenotype raw-json --runs 5 --seed fixed
 ```
 
-**P0-DATA complete. Next: P2.0 Seam Audit & Validity Proof (merged with P0-DATA verification).**
+**P0-DATA complete. P2.0 complete. Next: P2.A Stage A Mechanism Validation.**
 
 ---
 
@@ -519,7 +521,7 @@ pnpm exec tsx scripts/rerun-capability.ts --phenotype raw-json --runs 5 --seed f
 | `TODO26.md` | This spec — complete critical path | **ACTIVE** |
 | `docs/evidence/eligibility-report.md` | P0 Outcome A + entry-creation steps (updated with RL-parity F-A data) | ✅ DONE |
 | `docs/evidence/baseline-reconciliation-report.md` | P1 baseline + phenotypes + re-run budget | ✅ DONE |
-| `docs/evidence/p2-seam-audit.md` | P2.0: 5 validity conditions + oracle ablation + pre-registration | 🔄 IN PROGRESS |
+| `docs/evidence/p2-seam-audit.md` | P2.0: 5 validity conditions + oracle ablation + pre-registration | ✅ DONE |
 | `docs/evidence/p2a-lift-evidence.md` | P2.A: Stage A Learning Lift Evidence Report | 🔴 TODO |
 | `docs/evidence/p2a-arcade-demo.md` | P2.A-TANGIBLE: Arcade demo with promoted arm | 🔴 TODO |
 | `docs/evidence/p2b-lift-evidence.md` | P2.B: Stage B Learning Lift Evidence Report | 🔴 TODO |
