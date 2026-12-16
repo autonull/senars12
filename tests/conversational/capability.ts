@@ -31,11 +31,14 @@ export const probeResultToOutput = (result: ProbeResult): CapabilityOutput => ({
   fallback: result.errors.length > 0,
 });
 
-export const scoreLiveOutputs = (byScenario: Readonly<Record<string, readonly CapabilityOutput[]>>) => {
-  const report = scoreCapabilityRun(CAPABILITY_CORPUS, byScenario);
+export const scoreLiveOutputs = (
+  byScenario: Readonly<Record<string, readonly CapabilityOutput[]>>,
+  corpus: readonly CapabilityScenario[] = CAPABILITY_CORPUS
+) => {
+  const report = scoreCapabilityRun(corpus, byScenario);
   return {
     report,
-    metrics: capabilityEvalMetrics(CAPABILITY_CORPUS, report),
+    metrics: capabilityEvalMetrics(corpus, report),
     corpusDigest: capabilityCorpusDigest(CAPABILITY_CORPUS),
   };
 };
@@ -57,7 +60,7 @@ export const runCapabilityCorpus = async (options: { scenarioId?: string } = {})
   } finally {
     await harness.teardown();
   }
-  return { provider: describeProvider(), ...scoreLiveOutputs(byScenario) };
+  return { provider: describeProvider(), ...scoreLiveOutputs(byScenario, scenarios) };
 };
 
 const main = async (): Promise<void> => {

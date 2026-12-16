@@ -57,5 +57,8 @@ describe('capability live-lane mapping', () => {
     expect(corpusDigest).toMatch(/^sha256:[0-9a-f]{64}$/);
     expect(report.totals.correct).toBe(report.totals.total);
     expect(metrics.totals.brier).toBe(0);
+    const subset = scoreLiveOutputs(byScenario, CAPABILITY_CORPUS.filter((s) => s.id === 'five-turn-recall'));
+    expect(subset.report.totals.total).toBe(6);
+    expect(subset.corpusDigest).toBe(corpusDigest);
   });
 });
