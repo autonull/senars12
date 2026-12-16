@@ -565,7 +565,7 @@ pnpm exec tsx scripts/generate-evidence.ts
 - Improvement: **83% reduction** (well beyond 0.02 threshold)
 - Status: **PROMOTED** (first model, no superseded)
 
-### Owner Decisions Required (Deadline: 2026-12-30)
+### Owner Decisions Required (Deadline: 2026-12-30 — **14 days from 2026-12-16**)
 
 | Conditional | Decision Required | Record In |
 |-------------|-------------------|-----------|
@@ -575,6 +575,8 @@ pnpm exec tsx scripts/generate-evidence.ts
 | O3 Gates Library | Accept/Decline | `owner-decision-packet.md` |
 | O4 Usability | Accept/Decline per item | `owner-decision-packet.md` |
 | O5 Kernel Extensions | N/A (evidence-triggered) | — |
+
+**Gate Status:** 🟢 **OPEN** — Closes 2026-12-30
 
 ---
 

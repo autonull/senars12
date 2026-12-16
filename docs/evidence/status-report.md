@@ -135,23 +135,24 @@ pnpm exec tsx scripts/train-reward-stageB.ts \
 
 | Priority | Action | Owner |
 |----------|--------|-------|
-| **1 (Critical)** | Owner decisions on P4-P5/O1-O5 (deadline: 2026-12-30) | **Owner** |
-| **2 (Upon §10)** | Distribution preparation | Dev |
+| **1 (Critical)** | Owner decisions on P4-P5/O1-O5 (deadline: **2026-12-30**) | **Owner** |
+| **2 (Upon decisions)** | Execute authorized conditionals | Dev |
+| **3 (Upon §10)** | Distribution preparation | Dev |
 
 ---
 
-## Owner Decisions Required (Deadline: 2026-12-30)
+## Owner Decisions Required (Deadline: 2026-12-30 — **14 days**)
 
-| Conditional | Decision Required |
-|-------------|-------------------|
-| P4 Generative Training | Accept/Reject + name hardware/model/budget |
-| P5 Unattended Autonomy | Authorize/Decline runner deploy |
-| O1 AIKR Stress | Accept/Decline |
-| O3 Gates Library | Accept/Decline |
-| O4 Usability | Accept/Decline per item |
-| O5 Kernel Extensions | N/A (evidence-triggered) |
+| Conditional | Decision Required | Record In |
+|-------------|-------------------|-----------|
+| P4 Generative Training | Accept/Reject + name hardware/model/budget | `owner-decision-packet.md` |
+| P5 Unattended Autonomy | Authorize/Decline runner deploy | `owner-decision-packet.md` |
+| O1 AIKR Stress | Accept/Decline | `owner-decision-packet.md` |
+| O3 Gates Library | Accept/Decline | `owner-decision-packet.md` |
+| O4 Usability | Accept/Decline per item | `owner-decision-packet.md` |
+| O5 Kernel Extensions | N/A (evidence-triggered) | — |
 
-Record decisions in `docs/evidence/owner-decision-packet.md`.
+**Status:** ⏳ **WAITING FOR OWNER** — Gate opened 2026-12-16, closes 2026-12-30
 
 ---
 
