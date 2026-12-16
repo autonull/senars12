@@ -238,7 +238,7 @@ Same rigor as P3 Stage A: reproduction → fix → red→green → capability re
 
 ---
 
-### 3.4 O2: Generated Evidence Report (Automated, Not Continuous)
+### 3.4 O2: Generated Evidence Report (Automated, Not Continuous) ✅ **COMPLETE**
 
 **Entry:** P2.A complete  
 **Exit:** Freshness-gated `docs/evidence/` HTML+JSON with all reports; `evidence:check` lane  
@@ -256,6 +256,8 @@ Same rigor as P3 Stage A: reproduction → fix → red→green → capability re
 | Independent evaluation cases | License-clean public tasks (separate) | Manual curation |
 
 **Implementation:** `scripts/generate-evidence.ts` → emits `docs/evidence/index.html` + `docs/evidence/evidence.json`. `evidence:check` compares file mtimes vs source mtimes; fails if stale.
+
+**Status:** ✅ Implemented and verified fresh.
 
 ---
 
@@ -546,7 +548,7 @@ pnpm exec tsx scripts/arcade-reward-demo.ts
 | `docs/evidence/p2b-lift-evidence.md` | P2.B: Stage B Learning Lift Evidence Report | 🔴 TODO |
 | `docs/evidence/p3-fix-report.md` | P3: Evidence-driven fix report | 🔴 TODO |
 | `docs/evidence/owner-decision-packet.md` | Staged owner decisions (Stages 1-3) with deadlines | 🔴 TODO |
-| `docs/evidence/evidence-report.html` | O2: Generated evidence report | 🔴 TODO |
+| `docs/evidence/evidence-report.html` | O2: Generated evidence report | ✅ DONE |
 
 ---
 
