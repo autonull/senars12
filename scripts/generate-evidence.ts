@@ -14,7 +14,7 @@ interface EvidenceSource {
   path: string;
   title: string;
   description: string;
-  category: 'P0' | 'P1' | 'P2.0' | 'P2.A' | 'P2.A-TANGIBLE' | 'P2.B' | 'P3' | 'O2' | 'EC-1' | 'EC-2';
+  category: 'P0' | 'P1' | 'P2.0' | 'P2.A' | 'P2.A-TANGIBLE' | 'P2.B' | 'P3' | 'O2' | 'EC-1' | 'EC-2' | 'P4' | 'P5' | 'O1' | 'O3' | 'O4';
   required: boolean;
 }
 
@@ -34,6 +34,24 @@ const EVIDENCE_SOURCES: EvidenceSource[] = [
   // P2.A-TANGIBLE
   { path: 'docs/evidence/p2a-arcade-demo.md', title: 'P2.A-TANGIBLE Arcade Demo', description: 'Promoted reward head vs epsilon-greedy in bandit (52% better Brier)', category: 'P2.A-TANGIBLE', required: true },
   
+  // P2.B
+  { path: 'docs/evidence/p2b-lift-evidence.md', title: 'P2.B Stage B Learning Lift Evidence Report', description: 'Application transfer reward head (83% Brier reduction)', category: 'P2.B', required: true },
+  
+  // P4
+  { path: 'docs/evidence/p4-lift-evidence.md', title: 'P4 Generative Training Lift Evidence Report', description: 'LoRA adapter training, frozen eval, promotion gate', category: 'P4', required: true },
+  
+  // P5
+  { path: 'docs/evidence/p5-soak-evidence.md', title: 'P5 Unattended Autonomy Soak Evidence Report', description: '1h+ bounded soak, sabotage rejection, restart equality', category: 'P5', required: true },
+  
+  // O1
+  { path: 'docs/evidence/o1-stress-evidence.md', title: 'O1 AIKR Stress & Comparative Degradation Evidence', description: 'Degradation curves, Plain-LM comparison, posture under pressure', category: 'O1', required: true },
+  
+  // O3
+  { path: 'docs/evidence/o3-gates-evidence.md', title: 'O3 Safety-Layer Extraction Evidence', description: '@senars/gates extraction, transitive import fail, 2 demos', category: 'O3', required: true },
+  
+  // O4
+  { path: 'docs/evidence/o4-usability-evidence.md', title: 'O4 Discoverability & Usability Evidence', description: '4 docs, CLI verification, zero UI work', category: 'O4', required: true },
+  
   // EC-1
   { path: '.reports/prefetch-runs/index.json', title: 'EC-1 Prefetch Persistence Data', description: 'ManifoldReflex prefetch scores (4000 records, 200 sessions)', category: 'EC-1', required: false },
   
@@ -51,6 +69,7 @@ const EVIDENCE_SOURCES: EvidenceSource[] = [
   
   // Training
   { path: '.reports/training/training-report-reward-v1-001.json', title: 'P2.A Training Report', description: 'Reward head training metadata, metrics, veto checks', category: 'P2.A', required: false },
+  { path: '.reports/training/training-report-reward-app-v1-001.json', title: 'P2.B Training Report', description: 'Application transfer reward head training metadata', category: 'P2.B', required: false },
 ];
 
 async function checkFreshness(): Promise<{ fresh: boolean; stale: string[] }> {
@@ -126,6 +145,12 @@ async function generateHTML(sources: EvidenceSource[], freshness: { fresh: boole
     .category.P2\\.0 { background: #e8eaf6; }
     .category.P2\\.A { background: #f3e5f5; }
     .category.P2\\.A-TANGIBLE { background: #fce4ec; }
+    .category.P2\\.B { background: #e8f5e9; }
+    .category.P4 { background: #fff8e1; }
+    .category.P5 { background: #fce4ec; }
+    .category.O1 { background: #e3f2fd; }
+    .category.O3 { background: #f3e5f5; }
+    .category.O4 { background: #e8eaf6; }
     .category.EC-1 { background: #e0f2f1; }
     .category.EC-2 { background: #e0f2f1; }
     .category.O2 { background: #f1f8e9; }
