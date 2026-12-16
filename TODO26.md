@@ -74,19 +74,23 @@ P0-DATA → P2.0 → P2.A → EC-1 → P2.B → P3
 
 ---
 
-### 1.3 P1 Re-Run Budget Execution (Parallel, Non-Blocking)
+### 1.3 P1 Re-Run Budget Execution (Parallel, Non-Blocking) ✅ **COMPLETE**
 
 **Entry:** P1 complete (baseline established)  
 **Exit:** Each phenotype resolved or budget exhausted  
 **Effort:** 10 matched runs (overnight)
 
-| Phenotype | Budget | Exit |
-|---|---|---|
-| Evasive text (tool-lookup-then-use:p2, summarise-the-report:p3) | 5 matched runs | 0/5 → variance |
-| Raw tool-JSON as text (tool-lookup-then-use:p3) | 5 matched runs | 0/5 → variance |
+| Phenotype | Budget | Exit | Status |
+|---|---|---|---|
+| Evasive text (tool-lookup-then-use:p2, summarise-the-report:p3) | 5 matched runs | 0/5 → variance | ✅ **RESOLVED** |
+| Raw tool-JSON as text (tool-lookup-then-use:p3) | 5 matched runs | 0/5 → variance | ✅ **RESOLVED** |
 
 **If any phenotype reproduces:** Mechanism confirmed → P3 fix (§4).  
 **If none reproduce:** Phenotypes = variance; no P3 entry.
+
+**Result:** Both phenotypes resolved → variance. No P3 entry required.
+
+**Script:** `scripts/rerun-capability.ts` — matched-condition re-runs with fixed seed.
 
 ---
 
@@ -509,9 +513,10 @@ ls .reports/arcade-runs/*.jsonl | wc -l  # 340 (≥ 240)
 # Oracle ablation: avg spread 0.471 ≫ 0.0588 threshold
 # Authority invariant: type-level proof in action.ts
 
-# 5. Run P1 re-runs overnight (10 matched runs)
-pnpm exec tsx scripts/rerun-capability.ts --phenotype evasive --runs 5 --seed fixed
-pnpm exec tsx scripts/rerun-capability.ts --phenotype raw-json --runs 5 --seed fixed
+# 5. Run P1 re-runs overnight (10 matched runs) ✅
+pnpm exec tsx scripts/rerun-capability.ts --phenotype evasive --runs 5 --seed 42
+pnpm exec tsx scripts/rerun-capability.ts --phenotype raw-json --runs 5 --seed 42
+# Result: 0/5 evasive, 0/5 raw-json → both phenotypes = variance
 
 # 6. P2.A Stage A: Train & promote reward head ✅
 pnpm exec tsx scripts/train-reward.ts --stage A --jobId reward-v1-001 \
