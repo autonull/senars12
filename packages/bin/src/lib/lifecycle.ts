@@ -26,7 +26,7 @@ import { createRuntimeInstance, type RuntimeInstance } from '@senars/facade/runt
 import type { AttachedGame } from '@senars/cli/conversation-game';
 import { senarsAblated } from './ablate';
 import { attachConversationGame, installConversationTick } from './conversation-tick';
-import { readEpisodicConfig } from './env-config';
+import { readEpisodicConfig, readDialogueConfig } from './env-config';
 import { attachMettaEngine, mettaPort } from './metta';
 
 export interface AgentFromEnvOptions {
@@ -107,6 +107,7 @@ export async function createAgentFromEnv(
   }
   const ablate = senarsAblated();
   const episodicCfg = readEpisodicConfig();
+  const dialogueCfg = readDialogueConfig();
   // Ablated memory writes nowhere and reads an empty fresh ledger — a
   // disabled memory over the shared path would still scan prior episodes.
   const episodicMemory = new EpisodicMemory({
@@ -152,7 +153,8 @@ export async function createAgentFromEnv(
     .withTrajectoryStorePath(appConfig.systemOne?.distillation?.trajectoryPath)
     .withSkills(appConfig.bot.skills)
     .withEngines({ nar: !ablate.has('engine') && appConfig.backends.nar.enabled })
-    .withThreadScope(instance.threadScope);
+    .withThreadScope(instance.threadScope)
+    .withDialogueCapture(dialogueCfg);
   if (!ablate.has('metta')) builder.withMetta(mettaPort());
   const wired = await builder.build();
   const { nar, agent: coreAgent } = wired;

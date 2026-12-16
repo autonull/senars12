@@ -7,6 +7,7 @@ import type { AutonomyConfigInput } from '@senars/autonomy/config';
 import type { CognitiveRegistry } from '@senars/cognitive';
 import type { CognitiveParameters } from '@senars/config/cognitive-parameters';
 import type { SystemOneConfig as SystemOneConfigSchema } from '@senars/config/index';
+import type { DialogueConfig } from '@senars/config';
 import type { MetaGoalPolicy } from '@senars/drives/meta-goals';
 import type { BudgetScopeId } from '@senars/kernel/budget-scopes';
 import type { GateRegistry } from '@senars/governance/gates/GateRegistry';
@@ -164,6 +165,12 @@ export interface NARConfig extends CoreConfig {
    * reachable. Absent ⇒ the default interval (10 cycles).
    */
   checkpointInterval?: number;
+
+  /**
+   * Dialogue Flywheel configuration (TODO24). Opt-in capture of every chat exchange
+   * for the distillation flywheel. Disabled by default (I5).
+   */
+  dialogue?: Partial<DialogueConfig>;
 }
 
 export function validateNarConfig(config: NARConfig): NARConfig {

@@ -1,4 +1,7 @@
-import type { SystemOneConfig } from '@senars/config';
+import type { SystemOneConfig, DialogueConfig } from '@senars/config';
+import type { DialogueCapture } from '@senars/dialogue';
+import type { ExchangeCapture } from './pipeline';
+import { createCapturePhase } from './pipeline';
 import type { PromptBuilder } from '@senars/cortex';
 import { BaseBuilder, type BuilderStepRecord } from '@senars/util/builder';
 import { entryKey, keyedBy } from '@senars/util/collections';
@@ -90,6 +93,7 @@ export class NARBuilder extends BaseBuilder<WiredNAR, BuilderStepRecord> {
   private deviceHeadSpec?: { wasmPath: string; modelDigest: string; dimension: number };
   private threadScope?: ThreadScope;
   private capabilityOntologyEnabled = false;
+  private dialogueConfig?: Partial<DialogueConfig>;
 
   /** Helper: set field and record step. */
   private setAndRecord<T>(
@@ -245,6 +249,11 @@ export class NARBuilder extends BaseBuilder<WiredNAR, BuilderStepRecord> {
     return this.setAndRecord('capabilityOntologyEnabled', enabled, 'capabilityOntology', enabled);
   }
 
+  /** Dialogue Flywheel (TODO24): opt-in capture of chat exchanges for distillation. */
+  withDialogueCapture(config?: Partial<DialogueConfig>): this {
+    return this.setAndRecord('dialogueConfig', config, 'dialogue', Boolean(config?.enabled));
+  }
+
   /** Validate the spec and assemble: NAR (kernel) + Agent (transport). */
   override async build(): Promise<WiredNAR> {
     return withSpan(
@@ -298,6 +307,7 @@ export class NARBuilder extends BaseBuilder<WiredNAR, BuilderStepRecord> {
         : systemOneEnabled
           ? { systemOne: this.systemOne?.params }
           : {}),
+      ...(this.dialogueConfig ? { dialogue: this.dialogueConfig } : {}),
     } as NARConfig;
 
     // Create and initialize strategy registry if cognitive params are provided
@@ -308,6 +318,26 @@ export class NARBuilder extends BaseBuilder<WiredNAR, BuilderStepRecord> {
     const gates = this.gates ?? createGateRegistry();
     gates.initialize(this.gateConfig);
     const nar = new NAR({ ...narConfig, gateRegistry: gates } as NARConfig);
+
+    // Dialogue Flywheel (TODO24): create capture and add phase if configured
+    let dialogueCapture: DialogueCapture | undefined;
+    if (this.dialogueConfig?.enabled) {
+      const { DialogueCapture } = await import('@senars/dialogue');
+      dialogueCapture = new DialogueCapture({
+        config: this.dialogueConfig,
+        dataset: this.systemOne?.params?.dataset,
+        embeddingCache: this.systemOne?.params?.embeddingCache,
+        episodic: this.episodicMemory,
+        // contrastive and enrich would be wired if System One is enabled
+      });
+
+      // Add capture phase to macro pipeline
+      const capturePhase = createCapturePhase(dialogueCapture as ExchangeCapture);
+      this.narConfigOverrides.macroPipeline = [
+        ...(this.narConfigOverrides.macroPipeline ?? []),
+        capturePhase,
+      ];
+    }
 
     const agentConfig: CreateAgentConfig = {
       nar,
@@ -367,6 +397,7 @@ export class NARBuilder extends BaseBuilder<WiredNAR, BuilderStepRecord> {
           ...(selfEnabled ? ['self'] : []),
           ...(this.capabilities.rlfp?.enabled ? ['rlfp'] : []),
           ...(this.lm ? ['lmRules'] : []),
+          ...(this.dialogueConfig?.enabled ? ['dialogue'] : []),
           ...(this.cognitiveParams ? ['cognitiveParameters'] : []),
           ...(this.episodicMemory ? ['memory'] : []),
           ...(this.persistence ? ['persistence'] : []),

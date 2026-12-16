@@ -79,10 +79,19 @@ export class RewardHeadArm implements Reflex<Perception, string> {
     }
 
     // Exploit: pick best action
+    const best = predictions[0];
+    if (!best) {
+      return legalActions.map((action) => ({
+        action,
+        value: 0,
+        confidence: 0,
+        source: this.id,
+      }));
+    }
     return [{
-      action: predictions[0].action,
-      value: predictions[0].score,
-      confidence: predictions[0].score,
+      action: best.action,
+      value: best.score,
+      confidence: best.score,
       source: this.id,
     }];
   }
