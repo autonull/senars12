@@ -32,7 +32,11 @@
  * stem+discourse met the switch criteria over the discourse incumbent
  * (+3 surfaced rows in-sample, +2 on held-out S110 harvest rows with
  * zero negative flips, seed unchanged, London guard intact) and was
- * adopted live — it is now the incumbent (`LIVE_LABEL`).
+ * adopted live — it is now the incumbent (`LIVE_LABEL`). S159 (TODO24 Q3): a learned
+ * challenger joins the same table — logistic regression over seam features
+ * (stem coverage, discourse-missing share, numeric presence, missing-token
+ * load) with 2-fold cross-fitted surfaced predictions so in-sample optimism
+ * cannot manufacture a margin; evidence only, same adoption criteria.
  *
  *   pnpm gate:corpus:eval
  */
@@ -251,6 +255,7 @@ interface EvalCandidate {
   discourseOnly: boolean;
   stemDiscourse?: boolean;
   numwordDiscourse?: boolean;
+  learned?: boolean;
   rejectsGuard: boolean;
   surfaced: ReturnType<typeof classMetrics<GateCorpusRow>>;
   seed: ReturnType<typeof classMetrics<SeedRow>>;
@@ -415,6 +420,88 @@ const combinedDiscourseCandidates: EvalCandidate[] = [
     ),
   },
 ];
+
+/**
+ * Learned challenger (S159): logistic regression over the live seam's own
+ * features. Surfaced predictions are 2-fold cross-fitted (each row scored by
+ * a model trained on the other half) so the learned family gets no
+ * in-sample margin the threshold families cannot earn; the seed rows are
+ * scored by the full-data model. Deterministic: fixed-order gradient descent,
+ * no randomness anywhere in the fit.
+ */
+const learnedFeatures = (narration: string, support: string): number[] | null => {
+  const content = contentTokensOf(narration);
+  if (!support.trim() || content.length === 0) return null;
+  const supportTokens = supportTokenSet(support);
+  const stemmedSupport = new Set([...supportTokens].map(stemToken));
+  const stemmedDiscourse = new Set([...CONTENT_DISCOURSE_TOKENS].map(stemToken));
+  const stemPresent = (t: string) => stemmedSupport.has(stemToken(t));
+  const missing = [...new Set(content.filter((t) => !stemPresent(t)))];
+  const numerics = content.filter((t) => /^\d+$/.test(t));
+  return [
+    1,
+    content.filter(stemPresent).length / content.length,
+    missing.filter((t) => stemmedDiscourse.has(stemToken(t))).length / content.length,
+    numerics.length === 0 ? 1 : numerics.filter((t) => supportTokens.has(t)).length / numerics.length,
+    1 - Math.min(missing.length, 10) / 10,
+    Math.min(content.length, 20) / 20,
+  ];
+};
+const sigmoid = (z: number): number => (z >= 0 ? 1 / (1 + Math.exp(-z)) : Math.exp(z) / (1 + Math.exp(z)));
+const trainLogistic = (data: { x: number[]; y: number }[]): number[] => {
+  const w = new Array<number>(data[0]?.x.length ?? 0).fill(0);
+  for (let epoch = 0; epoch < 300; epoch++) {
+    for (const { x, y } of data) {
+      const err = sigmoid(x.reduce((acc, xi, i) => acc + xi * (w[i] ?? 0), 0)) - y;
+      for (let i = 0; i < x.length; i++) w[i] = (w[i] ?? 0) - 0.5 * err * (x[i] ?? 0);
+    }
+  }
+  return w;
+};
+const learnedPredict = (w: readonly number[]) =>
+  (narration: string, support: string): boolean => {
+    const x = learnedFeatures(narration, support);
+    return x !== null && sigmoid(x.reduce((acc, xi, i) => acc + xi * (w[i] ?? 0), 0)) >= 0.5;
+  };
+const learnedData = surfaced
+  .map((r) => ({ r, x: learnedFeatures(r.narration, r.support), y: r.label === 'supported' ? 1 : 0 }))
+  .filter((d) => d.x !== null);
+const crossFitted = new Map<GateCorpusRow, boolean>();
+for (const fold of [0, 1]) {
+  const train = learnedData.filter((_, i) => i % 2 !== fold).map((d) => ({ x: d.x!, y: d.y }));
+  const predict = learnedPredict(trainLogistic(train));
+  for (const d of learnedData.filter((_, i) => i % 2 === fold)) {
+    crossFitted.set(d.r, predict(d.r.narration, d.r.support));
+  }
+}
+const learnedFull = learnedPredict(
+  trainLogistic(learnedData.map((d) => ({ x: d.x!, y: d.y })))
+);
+const learnedCandidates: EvalCandidate[] = [
+  {
+    label: 'logistic-features (2-fold cross-fit)',
+    tau: 1,
+    numericGuard: true,
+    gateThreshold: null,
+    stemmed: true,
+    budget: null,
+    properNounGuard: false,
+    discourseOnly: false,
+    learned: true,
+    rejectsGuard: !learnedFull(GUARD_NARRATION, GUARD_SUPPORT),
+    surfaced: classMetrics(
+      surfaced,
+      (r) => crossFitted.get(r) ?? false,
+      (r) => r.label === 'supported'
+    ),
+    seed: classMetrics(
+      seedRows,
+      (r) => learnedFull(r.text, r.support ?? ''),
+      (r) => r.label === 'correct'
+    ),
+  },
+];
+
 const candidates: EvalCandidate[] = [
   ...coverageCandidates,
   ...combinedCandidates,
@@ -422,6 +509,7 @@ const candidates: EvalCandidate[] = [
   ...budgetCandidates,
   ...discourseCandidates,
   ...combinedDiscourseCandidates,
+  ...learnedCandidates,
 ];
 const baseline = candidates.find((c) => c.tau === 1 && !c.numericGuard && c.gateThreshold === null)!;
 const meetsCriteria = (c: (typeof candidates)[number]): boolean =>
@@ -471,6 +559,7 @@ const report = {
         discourseOnly: adopted.discourseOnly,
         stemDiscourse: adopted.stemDiscourse ?? false,
         numwordDiscourse: adopted.numwordDiscourse ?? false,
+        learned: adopted.learned ?? false,
       }
     : null,
 };
