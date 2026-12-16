@@ -92,7 +92,7 @@ P0-DATA → P2.0 → P2.A → EC-1 → P2.B → P3
 
 ## 2. Phase 1: First Valid Cycle (Weeks 3-4) 🔄 **NEXT**
 
-### 2.1 P2.A: Stage A Mechanism Validation 🔄 **READY TO START**
+### 2.1 P2.A: Stage A Mechanism Validation ✅ **COMPLETE**
 
 **Entry:** P2.0 complete (seam valid, pre-registration approved)  
 **Exit:** Promoted reward head artifact (digest-pinned) + all 6 veto classes clean  
@@ -522,7 +522,7 @@ pnpm exec tsx scripts/rerun-capability.ts --phenotype raw-json --runs 5 --seed f
 | `docs/evidence/eligibility-report.md` | P0 Outcome A + entry-creation steps (updated with RL-parity F-A data) | ✅ DONE |
 | `docs/evidence/baseline-reconciliation-report.md` | P1 baseline + phenotypes + re-run budget | ✅ DONE |
 | `docs/evidence/p2-seam-audit.md` | P2.0: 5 validity conditions + oracle ablation + pre-registration | ✅ DONE |
-| `docs/evidence/p2a-lift-evidence.md` | P2.A: Stage A Learning Lift Evidence Report | 🔴 TODO |
+| `docs/evidence/p2a-lift-evidence.md` | P2.A: Stage A Learning Lift Evidence Report | ✅ DONE |
 | `docs/evidence/p2a-arcade-demo.md` | P2.A-TANGIBLE: Arcade demo with promoted arm | 🔴 TODO |
 | `docs/evidence/p2b-lift-evidence.md` | P2.B: Stage B Learning Lift Evidence Report | 🔴 TODO |
 | `docs/evidence/p3-fix-report.md` | P3: Evidence-driven fix report | 🔴 TODO |
