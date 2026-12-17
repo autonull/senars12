@@ -1,0 +1,52 @@
+import { Hono } from 'hono';
+import { z } from 'zod';
+import type { CapabilityRoutes } from '../index';
+import { verifyRecord, type VerifyOptions, type VerificationResult } from '@senars/verification';
+
+const verifySchema = z.object({
+  record: z.unknown(),
+  options: z.object({
+    strict: z.boolean().optional(),
+    checkTypes: z.boolean().optional(),
+    maxDepth: z.number().optional()
+  }).optional()
+});
+
+const batchVerifySchema = z.object({
+  records: z.array(z.unknown()),
+  options: z.object({
+    strict: z.boolean().optional(),
+    checkTypes: z.boolean().optional(),
+    maxDepth: z.number().optional()
+  }).optional()
+});
+
+export function createVerificationRoutes(): CapabilityRoutes {
+  return {
+    mount(app: Hono) {
+      const verification = new Hono();
+
+      verification.post('/verify', async (c) => {
+        const { record, options } = verifySchema.parse(await c.req.json());
+        const result: VerificationResult = verifyRecord(record, options);
+        return c.json(result);
+      });
+
+      verification.post('/verify/batch', async (c) => {
+        const { records, options } = batchVerifySchema.parse(await c.req.json());
+        const results = records.map(r => verifyRecord(r, options));
+        return c.json({ results, summary: {
+          total: results.length,
+          passed: results.filter(r => r.valid).length,
+          failed: results.filter(r => !r.valid).length
+        }});
+      });
+
+      verification.get('/schemas', async (c) => {
+        return c.json({ schemas: ['derivation', 'belief', 'skill', 'episode'] });
+      });
+
+      app.route('/v1/verification', verification);
+    }
+  };
+}

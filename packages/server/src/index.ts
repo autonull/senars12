@@ -11,6 +11,17 @@ import { createEngineRoutes } from './routes/engine';
 import { createLearningRoutes } from './routes/learning';
 import { createTenantRoutes } from './routes/tenants';
 import { createPersistenceRoutes } from './routes/persistence';
+import { createGameRoutes } from './routes/game';
+import { createWorldsRoutes } from './routes/worlds';
+import { createVerificationRoutes } from './routes/verification';
+import { createEconomyRoutes } from './routes/economy';
+import { createFocusRoutes } from './routes/focus';
+import { createFederationRoutes } from './routes/federation';
+import { createImaginationRoutes } from './routes/imagination';
+import { createLensesRoutes } from './routes/lenses';
+import { createCortexRoutes } from './routes/cortex';
+import { createReplayRoutes } from './routes/replay';
+import { createConfigRoutes } from './routes/config';
 import { DialogueCapture, Reconsolidator } from '@senars/dialogue';
 
 export interface ServerConfig {
@@ -42,6 +53,17 @@ function registerBuiltinCapabilities(): void {
   registerCapability(createToolsRoutes());
   registerCapability(createEngineRoutes());
   registerCapability(createLearningRoutes());
+  registerCapability(createGameRoutes());
+  registerCapability(createWorldsRoutes());
+  registerCapability(createVerificationRoutes());
+  registerCapability(createEconomyRoutes());
+  registerCapability(createFocusRoutes());
+  registerCapability(createFederationRoutes());
+  registerCapability(createImaginationRoutes());
+  registerCapability(createLensesRoutes());
+  registerCapability(createCortexRoutes());
+  registerCapability(createReplayRoutes());
+  registerCapability(createConfigRoutes());
   registerCapability(createTenantRoutes());
   registerCapability(createPersistenceRoutes());
 }

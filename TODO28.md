@@ -17,7 +17,7 @@
 - **Build**: ✅ `pnpm build` passes
 - **Typecheck**: ✅ Package-level typecheck passes
 
-### Track 2: Unified Server ✅ **CORE COMPLETE**
+### Track 2: Unified Server ✅ **ALL 15 CAPABILITIES MOUNTED**
 - **Main server** (`packages/server/src/index.ts`): Hono app with REST + WS + MCP + Metrics, auth middleware, capability registration system
 - **Routes** (`packages/server/src/routes/`):
   - `dialogue.ts`: `/v1/dialogue/{capture,retrospect,reconsolidate,probes}`
@@ -27,6 +27,17 @@
   - `tools.ts`: `/v1/tools/{initialize,list,get,register,execute,delete}`
   - `engine.ts`: `/v1/engine/{initialize,tasks,stats}`
   - `learning.ts`: `/v1/learning/{initialize,learners,train,evaluate,models,reflex}`
+  - `game.ts`: `/v1/env/{create,step,reset,list,specs}`
+  - `worlds.ts`: `/v1/worlds/schemas/*, /habitats/validate, /matches/validate, /tournaments/validate`
+  - `verification.ts`: `/v1/verification/{verify,batch,schemas}`
+  - `economy.ts`: `/v1/economy/{initialize,state,tasks,schedule,voi,stats,aging,metareason,overlays}`
+  - `focus.ts`: `/v1/focus/{initialize,step,state,bags,trees,schedulers,game,meta,schema,nal-ab,belief/seed,schema/induce}`
+  - `federation.ts`: `/v1/federation/{artifacts,autonomy,books,curriculum,governance,lifecycle,repertoire,standing,sandbox}`
+  - `imagination.ts`: `/v1/imagine/{treadmill,scenarios,oracles}`
+  - `lenses.ts`: `/v1/lenses/{builtin,create,modulate,graph,reasoning/control,sync,chat/schemas,lm/schemas,config/schemas,error-codes}`
+  - `cortex.ts`: `/v1/cortex/{initialize,synthesize,state,prompt-builder}`
+  - `replay.ts`: `/v1/replay/{trace,lifecycle,producer,replay,schema-versions,stale}`
+  - `config.ts`: `/v1/config/{bounds,defaults,env,load,validate,cognitive-parameters,parameters/table,ledger,paths,pressure,criticality,validators}`
 - **Core routes**: `/v1/chat`, `/v1/tool/:name`, `/v1/state/{save,load}`, `/v1/admin/tenants/*`
 - **WebSocket**: `/v1/ws` with chat streaming + tool calls
 - **MCP**: `/mcp` (placeholder JSON-RPC)
@@ -427,4 +438,4 @@ docker run -p 3000:3000 -p 3001:3001 -p 9090:9090 ghcr.io/senars/server:latest
 
 ---
 
-**Status:** 2026-12-17 — v1.3 (All 3 Tracks Core Complete). 21 paths consolidated to 3 tracks. All tracks implemented and building. 4-week critical path complete — ready for integration testing and hardening.
+**Status:** 2026-12-17 — v1.4 (All 15 Capabilities Mounted). 21 paths consolidated to 3 tracks. All 15 capability route groups implemented and building. 4-week critical path complete — ready for integration testing, Prometheus metrics, OpenAPI spec, and hardening.

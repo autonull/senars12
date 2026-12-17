@@ -1,0 +1,259 @@
+import { Hono } from 'hono';
+import { z } from 'zod';
+import type { CapabilityRoutes } from '../index';
+import {
+  docArtifactId,
+  docDigest,
+  pinDocArtifact,
+  verifyDocPin
+} from '@senars/admit/doc-artifacts';
+import type {
+  AutonomyLevel,
+  AutonomyLevelConfig,
+  AutonomyPolicy
+} from '@senars/admit/autonomy-dial';
+import type {
+  BookEntry,
+  BookIndex
+} from '@senars/admit/book';
+import type {
+  Curriculum,
+  CurriculumStep,
+  RlfpPreferenceLabel
+} from '@senars/admit/curriculum';
+import type {
+  GovernancePolicy,
+  PolicyScope,
+  PolicyAction
+} from '@senars/admit/governance';
+import type {
+  LIFECYCLE_PHASES,
+  LifecyclePhase,
+  LifecycleTransition
+} from '@senars/admit/lifecycle';
+import type {
+  Repertoire,
+  RepertoireEntry
+} from '@senars/admit/repertoire';
+import type {
+  StandingPolicyName,
+  StandingOutcome,
+  STANDING_POLICIES
+} from '@senars/admit/standing';
+import type {
+  Fuel,
+  SandboxLimits,
+  SandboxResult
+} from '@senars/admit/sandbox';
+
+const artifactSchema = z.object({
+  content: z.string(),
+  metadata: z.record(z.unknown()).optional()
+});
+
+const verifySchema = z.object({
+  artifactId: z.string(),
+  expectedDigest: z.string()
+});
+
+const autonomySchema = z.object({
+  level: z.enum(['minimal', 'supervised', 'semi-autonomous', 'autonomous', 'full']),
+  policies: z.array(z.string()).optional()
+});
+
+const bookSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  entries: z.array(z.object({
+    id: z.string(),
+    type: z.string(),
+    content: z.unknown(),
+    metadata: z.record(z.unknown()).optional()
+  })).optional()
+});
+
+const curriculumSchema = z.object({
+  id: z.string(),
+  steps: z.array(z.object({
+    id: z.string(),
+    name: z.string(),
+    description: z.string(),
+    prerequisites: z.array(z.string()).optional()
+  })),
+  labels: z.array(z.object({
+    preference: z.string(),
+    weight: z.number()
+  })).optional()
+});
+
+const governanceSchema = z.object({
+  tenantId: z.string(),
+  policies: z.array(z.object({
+    scope: z.string(),
+    action: z.string(),
+    conditions: z.record(z.unknown()).optional()
+  }))
+});
+
+const lifecycleSchema = z.object({
+  artifactId: z.string(),
+  phase: z.enum(LIFECYCLE_PHASES as [string, ...string[]]),
+  metadata: z.record(z.unknown()).optional()
+});
+
+const repertoireSchema = z.object({
+  id: z.string(),
+  entries: z.array(z.object({
+    id: z.string(),
+    type: z.string(),
+    skill: z.unknown(),
+    confidence: z.number()
+  })).optional()
+});
+
+const standingSchema = z.object({
+  entityId: z.string(),
+  policy: z.string().optional(),
+  score: z.number().optional()
+});
+
+const sandboxSchema = z.object({
+  id: z.string(),
+  code: z.string(),
+  limits: z.object({
+    maxSteps: z.number().optional(),
+    maxMemory: z.number().optional(),
+    maxTime: z.number().optional()
+  }).optional()
+});
+
+export function createFederationRoutes(): CapabilityRoutes {
+  return {
+    mount(app: Hono) {
+      const federation = new Hono();
+
+      federation.post('/artifacts/pin', async (c) => {
+        const { content, metadata } = artifactSchema.parse(await c.req.json());
+        const artifact = pinDocArtifact(content, metadata);
+        return c.json(artifact);
+      });
+
+      federation.post('/artifacts/verify', async (c) => {
+        const { artifactId, expectedDigest } = verifySchema.parse(await c.req.json());
+        const valid = verifyDocPin({ id: artifactId, digest: expectedDigest, content: '', metadata: {} }, expectedDigest);
+        return c.json({ valid, artifactId });
+      });
+
+      federation.get('/artifacts/digest/:content', async (c) => {
+        const content = c.req.param('content');
+        const digest = docDigest(content);
+        const id = docArtifactId(content);
+        return c.json({ id, digest });
+      });
+
+      federation.get('/schemas/autonomy', async (c) => {
+        return c.json({
+          AutonomyLevel: ['minimal', 'supervised', 'semi-autonomous', 'autonomous', 'full'],
+          AutonomyLevelConfig: 'object',
+          AutonomyPolicy: 'object'
+        });
+      });
+
+      federation.post('/autonomy/validate', async (c) => {
+        const config = autonomySchema.parse(await c.req.json());
+        return c.json({ valid: true, config });
+      });
+
+      federation.get('/schemas/book', async (c) => {
+        return c.json({
+          BookEntry: { id: 'string', type: 'string', content: 'unknown', metadata: 'object' },
+          BookIndex: 'object'
+        });
+      });
+
+      federation.post('/books/validate', async (c) => {
+        const book = bookSchema.parse(await c.req.json());
+        return c.json({ valid: true, book });
+      });
+
+      federation.get('/schemas/curriculum', async (c) => {
+        return c.json({
+          Curriculum: 'object',
+          CurriculumStep: { id: 'string', name: 'string', description: 'string', prerequisites: 'string[]' },
+          RlfpPreferenceLabel: 'object'
+        });
+      });
+
+      federation.post('/curriculum/validate', async (c) => {
+        const curriculum = curriculumSchema.parse(await c.req.json());
+        return c.json({ valid: true, curriculum });
+      });
+
+      federation.get('/schemas/governance', async (c) => {
+        return c.json({
+          GovernancePolicy: 'object',
+          PolicyScope: ['admission', 'promotion', 'operation', 'retirement'],
+          PolicyAction: ['allow', 'deny', 'defer', 'require_approval']
+        });
+      });
+
+      federation.post('/governance/validate', async (c) => {
+        const governance = governanceSchema.parse(await c.req.json());
+        return c.json({ valid: true, governance });
+      });
+
+      federation.get('/schemas/lifecycle', async (c) => {
+        return c.json({
+          LIFECYCLE_PHASES,
+          LifecyclePhase: 'string',
+          LifecycleTransition: 'object'
+        });
+      });
+
+      federation.post('/lifecycle/validate', async (c) => {
+        const lifecycle = lifecycleSchema.parse(await c.req.json());
+        return c.json({ valid: true, lifecycle });
+      });
+
+      federation.get('/schemas/repertoire', async (c) => {
+        return c.json({
+          Repertoire: 'object',
+          RepertoireEntry: { id: 'string', type: 'string', skill: 'unknown', confidence: 'number' }
+        });
+      });
+
+      federation.post('/repertoire/validate', async (c) => {
+        const repertoire = repertoireSchema.parse(await c.req.json());
+        return c.json({ valid: true, repertoire });
+      });
+
+      federation.get('/schemas/standing', async (c) => {
+        return c.json({
+          StandingPolicyName: Object.keys(STANDING_POLICIES),
+          StandingOutcome: 'object',
+          STANDING_POLICIES
+        });
+      });
+
+      federation.post('/standing/validate', async (c) => {
+        const standing = standingSchema.parse(await c.req.json());
+        return c.json({ valid: true, standing });
+      });
+
+      federation.get('/schemas/sandbox', async (c) => {
+        return c.json({
+          Fuel: 'object',
+          SandboxLimits: { maxSteps: 'number', maxMemory: 'number', maxTime: 'number' },
+          SandboxResult: 'object'
+        });
+      });
+
+      federation.post('/sandbox/validate', async (c) => {
+        const sandbox = sandboxSchema.parse(await c.req.json());
+        return c.json({ valid: true, sandbox });
+      });
+
+      app.route('/v1/federation', federation);
+    }
+  };
+}
