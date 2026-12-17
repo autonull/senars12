@@ -1,9 +1,9 @@
-import { tool } from 'ai';
+import { tool, type Tool } from 'ai';
 import { z } from 'zod';
 import type { CodemodResult } from '../codemod';
 import { type SelfToolsContext, shadowChange, unavailable } from './context';
 
-export const applyFixTool = (ctx: SelfToolsContext) => {
+export const applyFixTool = (ctx: SelfToolsContext): Tool => {
   const { deps, shadowManager } = ctx;
   return tool({
     description:

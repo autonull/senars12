@@ -1,4 +1,4 @@
-import { tool } from 'ai';
+import { tool, type Tool } from 'ai';
 import { z } from 'zod';
 import { type SelfToolsContext, unavailable, writeAndValidate } from './context';
 
@@ -43,7 +43,7 @@ export const ${capabilityId}_rule: RegisteredRule = {
 };`,
 });
 
-export const scaffoldCapabilityTool = (ctx: SelfToolsContext) => {
+export const scaffoldCapabilityTool = (ctx: SelfToolsContext): Tool => {
   const { deps } = ctx;
   return tool({
     description:

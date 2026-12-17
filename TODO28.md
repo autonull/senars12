@@ -8,6 +8,37 @@
 
 ---
 
+## Progress (2026-12-17) — Tracks 1 & 2 Core Structure Complete
+
+### Track 1: Client SDK ✅ **CORE COMPLETE**
+- **Types** (`packages/client/src/types.ts`): `ClientConfig`, `ChatMessage`, `ChatChunk`, `ToolResult`, `CognitiveState`, `TenantConfig`, `Tenant`, `AdminClient`, `Client`, `Transport`
+- **Transport** (`packages/client/src/transport.ts`): `WebSocketTransport` (with `ws` library, auth headers), `HttpTransport` (SSE fallback), `TransportManager` (auto-failover), `chatStream`, `toolCall`
+- **Main entry** (`packages/client/src/index.ts`): `createClient()` with `chat()`, `save()`, `load()`, `admin` (list/create/get/update/delete tenants), `close()`
+- **Build**: ✅ `pnpm build` passes
+- **Typecheck**: ✅ Package-level typecheck passes
+
+### Track 2: Unified Server ✅ **CORE COMPLETE**
+- **Main server** (`packages/server/src/index.ts`): Hono app with REST + WS + MCP + Metrics, auth middleware, capability registration system
+- **Routes** (`packages/server/src/routes/`):
+  - `dialogue.ts`: `/v1/dialogue/{capture,retrospect,reconsolidate,probes}`
+  - `nar.ts`: `/v1/nar/{initialize,cycle,state,concepts,beliefs,skills}`
+  - `kernel.ts`: `/v1/kernel/{initialize,step,budget,admission,admit}`
+  - `memory.ts`: `/v1/memory/{initialize,episodes,concepts,stats}`
+  - `tools.ts`: `/v1/tools/{initialize,list,get,register,execute,delete}`
+  - `engine.ts`: `/v1/engine/{initialize,tasks,stats}`
+  - `learning.ts`: `/v1/learning/{initialize,learners,train,evaluate,models,reflex}`
+- **Core routes**: `/v1/chat`, `/v1/tool/:name`, `/v1/state/{save,load}`, `/v1/admin/tenants/*`
+- **WebSocket**: `/v1/ws` with chat streaming + tool calls
+- **MCP**: `/mcp` (placeholder JSON-RPC)
+- **Metrics**: `/metrics` (Prometheus placeholder)
+- **Build**: ✅ `pnpm build` passes (fixed pre-existing @senars/tools TS errors)
+
+### Track 3: Multi-Tenancy + Persistence ⏳ **NOT STARTED**
+- 3A: `TenantManager` with per-tenant quotas and namespace isolation
+- 3B: Full `CognitiveState` persistence with incremental checkpointing
+
+---
+
 ## 0. The Real Gaps (Only 4)
 
 | # | Gap | Why It Blocks Apps |
@@ -384,4 +415,4 @@ docker run -p 3000:3000 -p 3001:3001 -p 9090:9090 ghcr.io/senars/server:latest
 
 ---
 
-**Status:** 2026-12-17 — v1.1 (Complete). 21 paths consolidated to 3 tracks. 4-week critical path. All 21 capabilities exposed via unified server mounting pattern. Client stays thin. All deferred items from TODO27 and archived TODO tracked. Ready for prioritization decision.
+**Status:** 2026-12-17 — v1.2 (Tracks 1 & 2 Core Complete). 21 paths consolidated to 3 tracks. Tracks 1 & 2 core structure implemented and building. Track 3 (Tenancy + Persistence) remaining. 4-week critical path on track.

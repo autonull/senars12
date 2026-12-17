@@ -1,8 +1,8 @@
-import { tool } from 'ai';
+import { tool, type Tool } from 'ai';
 import { z } from 'zod';
 import { type SelfToolsContext, unavailable, writeAndValidate } from './context';
 
-export const registerRuleTool = (ctx: SelfToolsContext) => {
+export const registerRuleTool = (ctx: SelfToolsContext): Tool => {
   const { deps } = ctx;
   return tool({
     description:

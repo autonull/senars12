@@ -1,4 +1,4 @@
-import { tool } from 'ai';
+import { tool, type Tool } from 'ai';
 import { z } from 'zod';
 import { STRATEGY_SLOTS, STRATEGY_SLOTS_BY_KEY } from '@senars/config/cognitive-parameters';
 import { applyAndValidate, type SelfToolsContext, unavailable } from './context';
@@ -9,7 +9,7 @@ const STRATEGY_TYPES = Object.keys(STRATEGY_SLOTS_BY_KEY) as [
 ];
 const slotSchema = z.enum(STRATEGY_TYPES);
 
-export const switchStrategyTool = (ctx: SelfToolsContext) => {
+export const switchStrategyTool = (ctx: SelfToolsContext): Tool => {
   const { deps } = ctx;
   return tool({
     description:

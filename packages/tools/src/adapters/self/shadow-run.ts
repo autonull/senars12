@@ -1,5 +1,5 @@
 import { stopwatch } from '@senars/util/async';
-import { tool } from 'ai';
+import { tool, type Tool } from 'ai';
 import { z } from 'zod';
 import { runProcess } from '../proc';
 import {
@@ -12,7 +12,7 @@ import { SCENARIO_PROFILES } from '../scenario-profiles';
 import { parseVitestJson } from '../vitest-json';
 import { type SelfToolsContext, toToolResult, unavailable, withShadowWorktree } from './context';
 
-export const runTestsShadowTool = (ctx: SelfToolsContext) =>
+export const runTestsShadowTool = (ctx: SelfToolsContext): Tool =>
   tool({
     description: 'Run tests in a shadow worktree for validation without affecting main branch.',
     inputSchema: z.strictObject({
@@ -39,7 +39,7 @@ export const runTestsShadowTool = (ctx: SelfToolsContext) =>
       ),
   });
 
-export const runScenarioShadowTool = ({ deps }: SelfToolsContext) =>
+export const runScenarioShadowTool = ({ deps }: SelfToolsContext): Tool =>
   tool({
     description:
       'Generate a seeded/profiled cognitive scenario and run it against the NAR; reports validator criteria and reward.',

@@ -1,9 +1,9 @@
 import { safeRatio } from '@senars/util/numeric';
-import { tool } from 'ai';
+import { tool, type Tool } from 'ai';
 import { z } from 'zod';
 import { applyAndValidate, type SelfToolsContext, unavailable } from './context';
 
-export const tuneKnobTool = (ctx: SelfToolsContext) => {
+export const tuneKnobTool = (ctx: SelfToolsContext): Tool => {
   const { deps } = ctx;
   return tool({
     description:
