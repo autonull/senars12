@@ -3,6 +3,33 @@
 **Goal:** Maximize capability + usability gained per hour. No GPU budget. Single dev/machine.  
 **Verified against codebase 2026-12-17** — items marked ⚠️ were corrected after verification.
 
+## Progress (2026-12-17) — Tiers 0–4 + §8 seam DONE
+
+- **Tier 0 ✅** all 4 checks pass (evidence: `docs/evidence/stage3-evidence.md`).
+  Fixture committed: `tests/fixtures/derivation-record.json`. Smoke script:
+  `scripts/tier0-smoke.ts` (device profile via `NARBuilder.fromProfile('device')`).
+  MCP `tools/list` = 36 tools (HTTP guard requires `--api-key`; documented).
+- **Tier 1 ✅** regression bug was already fixed in `7f10511eb`; re-run verifies
+  `NO_REGRESSION`. `--artifact-dir` added to `train-reward-stageB.ts`; artifact at
+  `.reports/arcade-heads/reward-app-v1/` (gitignored — regenerate via §4 command;
+  digest is run-scoped because EC-2 domain row ids embed `Date.now()`, weights/Brier
+  reproduce exactly). Paired A/B (`scripts/reward-app-ab.ts`): candidate Brier
+  0.0358 / ECE 0.1341 vs prior 0.2132 / 0.4264, ΔBrier −0.177, latency p50 0.003 ms.
+  **Deviation:** no bandit epsilon-greedy arm — Q-value features (3-dim) vs EC-2
+  schema features (384-dim) mapping would invent the deferred extractor; A/B runs
+  in native feature space. `RewardHeadArm` now honors `artifactDir`.
+  Tests: `tests/nar/todo27-reward-app.test.ts` ✅.
+- **Tier 2 ✅** `tests/gates/gates-boundary.test.ts` ✅. Honest surface is
+  `budget, errors, kernel, nl, schemas, terms, util` (plan short-list corrected).
+- **Tier 3 ✅** cycle-bench exit 0; attained populations 1040/4036/4036 (10k/50k
+  targets not reached — recorded, not claimed); per-cycle hooks flat, derived/step
+  constant 100. Knob OFAT + plain-LM arm skipped per plan.
+- **Tier 4 ✅** `test:hermetic` 11/11, `test:determinism` 16/16. Optional soak pass skipped.
+- **§8 ✅** existing `tests/nar/training-seam.test.ts` already covers
+  backend→digest→register→promote; verified passing. No new test needed.
+- **Remaining:** §9 owner 30-min Tier 0 rerun + sign `section10-adoption.md` (owner-gated).
+  Chat-reflex feature extractor (Tier 1 deferred decision) still awaits owner proposal.
+
 ---
 
 ## 1. Already Done (Do Not Redo)
@@ -112,12 +139,12 @@ Targeted per tier (above). Full `pnpm test` only if Tier 1 touches core reflex c
 
 ## 12. Decision Log
 
-P4 **DEFERRED** (seam test only) · P5 **lite** (hermetic+determinism pass) ·
-O1 **lite** (cycle-bench scaling) · O3 **lite** (in-place boundary test) ·
-O4 **lite** (executable smoke) · O5 **DEFERRED** (evidence-triggered) · §10 **PENDING**.
+P4 **DEFERRED** (seam test only — verified ✅) · P5 **lite DONE ✅** (hermetic+determinism pass) ·
+O1 **lite DONE ✅** (cycle-bench scaling, 1k→4k attained) · O3 **lite DONE ✅** (in-place boundary test) ·
+O4 **lite DONE ✅** (executable smoke) · O5 **DEFERRED** (evidence-triggered) · §10 **PENDING** (owner).
 
 ## 13. Invariants
 
 No fabricated training success · rewards rank only · synthetic ≠ real · justified negative = done · owner gates stay owner-gated.
 
-**Estimated: 2–3 focused days. Ready to implement after §4 feature-extractor deferral is accepted.**
+**DONE 2026-12-17 (Tiers 0–4 + §8). Only §9 owner adoption remains.**

@@ -36,6 +36,9 @@ const EVIDENCE_SOURCES: EvidenceSource[] = [
   
   // P2.B
   { path: 'docs/evidence/p2b-lift-evidence.md', title: 'P2.B Stage B Learning Lift Evidence Report', description: 'Application transfer reward head (83% Brier reduction)', category: 'P2.B', required: true },
+
+  // Stage 3 (TODO27)
+  { path: 'docs/evidence/stage3-evidence.md', title: 'Stage 3 Evidence (TODO27)', description: 'Tier 0 smoke, Tier 1 reward-head A/B, Tier 2 gates boundary, Tier 3 cycle-bench, Tier 4 soak lanes', category: 'P3', required: true },
   
   // P4 (Deferred)
   { path: 'docs/evidence/p4-lift-evidence.md', title: 'P4 Generative Training Lift Evidence Report', description: 'LoRA adapter training, frozen eval, promotion gate', category: 'P4', required: false },

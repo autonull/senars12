@@ -21,14 +21,15 @@ export class RewardHeadArm implements Reflex<Perception, string> {
   readonly id = 'reward-head';
   private head: any;
   private epsilon: number;
+  private readonly artifactDir: string;
 
   constructor(options: RewardHeadArmOptions = {}) {
     this.epsilon = options.epsilon ?? 0.1;
+    this.artifactDir = options.artifactDir ?? '.reports/arcade-heads/reward-v1';
   }
 
   async load(): Promise<void> {
-    const artifactDir = '.reports/arcade-heads/reward-v1';
-    this.head = await loadHeadArtifacts(artifactDir);
+    this.head = await loadHeadArtifacts(this.artifactDir);
     console.log(`Loaded reward head: ${this.head.modelDigest}`);
   }
 

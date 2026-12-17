@@ -1,7 +1,9 @@
 {
-  "generatedAt": "2026-12-17T10:57:50.753Z",
-  "freshness": true,
-  "staleDetails": [],
+  "generatedAt": "2026-12-17T11:07:36.485Z",
+  "freshness": false,
+  "staleDetails": [
+    "Stage 3 Evidence (TODO27): source newer than generated report"
+  ],
   "sources": [
     {
       "path": "docs/evidence/eligibility-report.md",
@@ -62,6 +64,16 @@
       "exists": true,
       "size": 4811,
       "modified": "2026-12-16T22:25:55.181Z"
+    },
+    {
+      "path": "docs/evidence/stage3-evidence.md",
+      "title": "Stage 3 Evidence (TODO27)",
+      "description": "Tier 0 smoke, Tier 1 reward-head A/B, Tier 2 gates boundary, Tier 3 cycle-bench, Tier 4 soak lanes",
+      "category": "P3",
+      "required": true,
+      "exists": true,
+      "size": 6407,
+      "modified": "2026-12-17T11:07:26.075Z"
     },
     {
       "path": "docs/evidence/p4-lift-evidence.md",
@@ -180,14 +192,14 @@
       "category": "P2.B",
       "required": false,
       "exists": true,
-      "size": 641,
-      "modified": "2026-12-16T22:16:09.114Z"
+      "size": 644,
+      "modified": "2026-12-17T11:02:18.339Z"
     }
   ],
   "summary": {
-    "total": 18,
-    "required": 6,
-    "present": 13,
+    "total": 19,
+    "required": 7,
+    "present": 14,
     "missingRequired": 0
   }
 }

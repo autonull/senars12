@@ -42,6 +42,7 @@ program
   .option('--frozen-eval <path>', 'Path to frozen eval set for promotion gate')
   .option('--output <dir>', 'Output directory for reports', '.reports/training')
   .option('--feature-dim <number>', 'Feature dimension (default: 384 for embeddings)', '384')
+  .option('--artifact-dir <path>', 'Persist reward-head artifact bundle (config.json + weights.bin + MODEL_DIGEST) to this dir')
   .parse();
 
 const options = program.opts();
@@ -54,6 +55,7 @@ const shouldPromote = options.promote ?? false;
 const frozenEvalPath = options.frozenEval;
 const outputDir = options.output;
 const featureDim = parseInt(options.featureDim, 10);
+const artifactDir = options.artifactDir as string | undefined;
 
 async function collectEC1RewardRows(ec1Path: string, featureDim: number): Promise<RewardRow[]> {
   const rows: RewardRow[] = [];
@@ -304,6 +306,49 @@ async function writeTrainingReport(
   console.log(`\nTraining report written to: ${reportPath}`);
 }
 
+/** Persist the trained head in the on-disk bundle format `loadHeadArtifacts` reads. */
+async function writeRewardArtifact(
+  outDir: string,
+  jobId: string,
+  samples: number,
+  result: TrainingJobResult,
+  holdoutBrier: number | null
+): Promise<void> {
+  const artifact = result.artifact as RewardArtifact | undefined;
+  if (!artifact?.weights || artifact.weights.length !== artifact.featureDim) {
+    throw new Error('No trained artifact weights to persist');
+  }
+  const weightsBuffer = Buffer.alloc(4 * artifact.featureDim + 4);
+  new Float32Array(weightsBuffer.buffer, 0, artifact.featureDim).set(artifact.weights);
+  weightsBuffer.writeFloatLE(artifact.bias, 4 * artifact.featureDim);
+  const config = {
+    headId: jobId,
+    rubric: 'reflex_value',
+    axis: 'teleological',
+    kind: 'logistic',
+    embeddingDim: artifact.featureDim,
+    actionFeatureDim: 0,
+    gameFeatureDim: 0,
+    encoder: { modelId: 'none', dimension: artifact.featureDim },
+    metrics: {
+      samples,
+      epochs: artifact.epochsRun,
+      trainLoss: artifact.finalLoss,
+      holdoutLoss: holdoutBrier ?? artifact.finalLoss,
+    },
+    mean: new Array(artifact.featureDim).fill(0),
+    std: new Array(artifact.featureDim).fill(1),
+    encoderDigest: 'none',
+    weightsDigest: sha256Prefixed(weightsBuffer),
+    modelDigest: result.artifactDigest,
+  };
+  await fs.mkdir(outDir, { recursive: true });
+  await fs.writeFile(join(outDir, 'config.json'), JSON.stringify(config, null, 2));
+  await fs.writeFile(join(outDir, 'weights.bin'), weightsBuffer);
+  await fs.writeFile(join(outDir, 'MODEL_DIGEST'), result.artifactDigest);
+  console.log(`\nReward head artifact persisted to: ${outDir} (digest ${result.artifactDigest})`);
+}
+
 async function main() {
   await fs.mkdir(outputDir, { recursive: true });
   
@@ -378,6 +423,10 @@ async function main() {
   
   // Write training report
   await writeTrainingReport(outputDir, jobId, validRows, result, metrics, baselineMetrics);
+
+  if (artifactDir) {
+    await writeRewardArtifact(artifactDir, jobId, validRows.length, result, baselineMetrics ? metrics.brier : null);
+  }
   
   // Stage B: Promote via frozen eval gate
   if (shouldPromote && baselineMetrics) {

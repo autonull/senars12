@@ -1,0 +1,26 @@
+{
+  "derivationId": "33333333-3333-4333-8333-333333333333",
+  "taskId": "11111111-1111-4111-8111-111111111111",
+  "goalTerm": "(a-->c)",
+  "steps": [
+    {
+      "stepId": "22222222-2222-4222-8222-222222222222",
+      "ruleId": "deduction",
+      "ruleCategory": "logic",
+      "premises": ["(a-->b)", "(b-->c)"],
+      "conclusion": "(a-->c)",
+      "truth": { "frequency": 0.72, "confidence": 0.72 },
+      "premiseTruths": [
+        { "frequency": 0.8, "confidence": 0.9 },
+        { "frequency": 0.9, "confidence": 0.8 }
+      ],
+      "evidenceLineage": ["11111111-1111-4111-8111-111111111111"],
+      "independence": "independent"
+    }
+  ],
+  "finalTruth": { "frequency": 0.72, "confidence": 0.72 },
+  "totalCycles": 1,
+  "maxDepthReached": 1,
+  "timestamp": 1765900000000,
+  "engine": "nar"
+}
