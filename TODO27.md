@@ -29,31 +29,25 @@
 **Action:** Skip unless future training triggers regression.
 
 ### P4: Generative Training (Path 1: Compiled LoRA Subprocess)
-**Status:** ✅ **ENABLED**  
+**Status:** ⏳ **BUDGET-CONDITIONAL** — Owner defers until GPU budget available  
 **Pipeline:** `TrainingBackend` contract (TS export→dataset→contract→frozen-eval→registry→promotion)  
-**Configuration:** Auto-detect with override (no manual env vars required)
+**Configuration:** Auto-detect with override
 
-| Parameter | Default | Override |
-|-----------|---------|----------|
-| Hardware | `auto` (detects local GPU) | `hardware: { gpu: "H100", count: 4 }` |
-| Base Model | `Llama-3.1-8B` | `baseModel: "Custom-Model"` |
-| Budget | `100h` | `budgetHours: 200` |
-| LoRA Rank | `16` | `loraRank: 32` |
+| Parameter | Default | Override | Incremental Option |
+|-----------|---------|----------|-------------------|
+| Hardware | `auto` (detects local GPU) | `hardware: { gpu: "H100", count: 4 }` | CPU-only (llama.cpp) |
+| Base Model | `Llama-3.1-8B` | `baseModel: "Custom-Model"` | `TinyLlama-1.1B` (fast) |
+| Budget | `100h` | `budgetHours: 200` | **`1h` (smoke test)** |
+| LoRA Rank | `16` | `loraRank: 32` | `8` (faster) |
 
-**Override methods (any):**
+**Incremental Path (No GPU Budget):**
 ```bash
-# Config file (preferred)
-echo '{"hardware":"auto","baseModel":"Llama-3.1-8B","budgetHours":100}' > .senars/generative.json
-
-# Env vars
-export P4_HARDWARE=auto P4_MODEL=Llama-3.1-8B P4_BUDGET=100
-
-# CLI flags
-pnpm exec tsx scripts/train-lora-subprocess.ts --gpu auto --model Llama-3.1-8B --budget 100
+# CPU-only smoke test (1h budget, TinyLlama, rank 8)
+pnpm exec tsx scripts/train-lora-subprocess.ts --gpu cpu --model TinyLlama-1.1B --budget 1 --rank 8
 ```
 
 **Kill Criterion:** TrainingBackend contract fails (timeout/cancel/digest) → Stop (loud refusal)  
-**Output:** LoRA adapter promoted via same registry as P2.A/P2.B
+**Full GPU Path:** Revisit when budget available (H100/A100 + 100h)
 
 ### P5: Unattended Autonomy
 **Status:** ✅ **ENABLED**  
@@ -135,33 +129,28 @@ pnpm exec tsx scripts/autonomy-soak.ts --runner auto --duration 1
 
 | Resource | Used By | Reuse Strategy |
 |----------|---------|----------------|
-| `TrainingBackend` contract | P4 (LoRA), future seams | Single implementation |
-| `bench:system-one` + `capabilityEvalMetrics` | P4 eval, O1 stress, P5 soak, O3 demo | Shared benchmark harness |
-| `ModelRegistry` + frozen-eval | P4 promotion, O1 comparison, O3 gate demo | Same registry, same eval sets |
+| `bench:system-one` + `capabilityEvalMetrics` | O1 stress, P5 soak, O3 demo | Shared benchmark harness |
+| `ModelRegistry` + frozen-eval | O1 comparison, O3 gate demo | Same registry, same eval sets |
 | `generate-evidence.ts` | All conditionals + O2 | Single evidence consolidation |
-| External governance runner | P4 training, P5 autonomy, O3 demo | One runner, triple use |
-| EC-2 mining data (329 schemas) | P4 dataset, O1 stress contexts, O3 dogfood | Same persisted data |
+| In-process governance runner | P5 autonomy, O3 demo | One runner, dual use |
+| EC-2 mining data (329 schemas) | O1 stress contexts, O3 dogfood | Same persisted data |
 | P2.B reward head (promoted) | O1 Plain-LM comparison, O3 gate demos | Same artifact |
 
-### Week 1: Parallel Core (All Conditionals Simultaneously)
+**P4 (Deferred):** Uses same `TrainingBackend` contract when re-enabled
+
+### Week 1: Parallel Core (Low-Cost Conditionals: O3, O4, O1, P5)
 
 ```
 Day 1-2: Infrastructure Setup
-├─ Deploy external immutable governance runner (shared P4+P5+O3)
-├─ Provision GPU hardware for LoRA (P4) [Owner: P4_GPU, P4_MODEL, P4_BUDGET]
-├─ Freeze P4 dataset: EC-2 mining (329 schemas) + EC-1 dialogue (27) + Distillation (30)
-├─ Create P4 frozen-eval (unit-level holdout: repo/session grouped, 80/20)
-├─ Freeze O1 stress dataset: same data, knobs × budgets × arms
-├─ Verify runner sabotage suite (S167 hermetic + deployed)
+├─ Deploy in-process governance runner (P5, O3 — no external deploy needed)
+├─ Freeze O1 stress dataset: EC-2 mining (329 schemas) + EC-1 (27) + Distillation (30)
+├─ Freeze O3 demo dataset: EC-2 mining + P2.B reward head (promoted)
+├─ Verify runner sabotage suite (S167 hermetic)
 └─ Verify transitive import test infrastructure (O3)
 
-Day 3-5: Parallel Execution (All 5 Conditionals Concurrent)
-├─ P4: LoRA training (TrainingBackend contract) — timeout/cancel/digest
-│   ├─ Epochs: 100, LR: 0.1, LoRA rank: 16 (featureDim 384 projected)
-│   ├─ Frozen-eval on holdout (Brier gate ≥0.02 improvement)
-│   └─ Registry → Promotion (candidate → approved)
-├─ P5: Bounded autonomy soak (1h+) on deployed runner
-│   ├─ `senars run --auto --profile agent` with governance runner
+Day 3-5: Parallel Execution (4 Conditionals Concurrent — No GPU Needed)
+├─ P5: Bounded autonomy soak (1h default, in-process runner)
+│   ├─ `senars run --auto --profile agent` with in-process runner
 │   ├─ Health: drives, AIKR pressure, reward/latency trend, memory growth
 │   ├─ Sabotage: rejection/escalation verified, strikes classified
 │   └─ Clean shutdown/restart: `replayCognitiveState` equality
@@ -181,12 +170,42 @@ Day 3-5: Parallel Execution (All 5 Conditionals Concurrent)
     └─ Round-trip demo (createAgent + NAREngine)
 
 Day 6-7: Consolidation
-├─ P4: Promotion gate → approved LoRA adapter
 ├─ P5: Soak complete → runner verified
 ├─ O1: Degradation curves + Plain-LM comparison published
 ├─ O3: @senars/gates package published (transitive import test PASS = fail)
 ├─ O4: 4 docs published
 └─ O2: generate-evidence.ts (auto, all sources fresh)
+
+P4 (LoRA): DEFERRED — Run when GPU budget available
+├─ CPU smoke test: `pnpm exec tsx scripts/train-lora-subprocess.ts --gpu cpu --model TinyLlama-1.1B --budget 1 --rank 8`
+├─ Full GPU: Revisit with H100/A100 + 100h budget
+```
+
+### Week 2: Validation + Gate Closure + §10
+
+```
+Day 8-10: Cross-Validation
+├─ P5: Verify runner survives autonomy soak cleanly
+├─ O1: Verify no superiority claims in degradation report
+├─ O3: Verify transitive import fail on @senars/gates
+├─ O4: Verify 4 docs render + CLI commands execute end-to-end
+└─ O2: Full evidence report (index.html + evidence.json) freshness PASS
+
+Day 11-12: Gate Closure
+├─ Record all decisions in owner-decision-packet.md
+├─ Update status-report.md: O3/O4/O1/P5 → COMPLETE, P4 → DEFERRED, O5 → DEFERRED
+├─ Kill criteria check: P4 deferred (no GPU budget)
+├─ P3: Confirm no veto regression → skip
+├─ O5: Confirm no triggers → defer (monitor P4 when re-enabled)
+└─ §10: Present finished definition for owner adoption
+
+Day 13-14: §10 Adoption & Post-§10 Consumability
+├─ Owner signs revised "finished" definition (separate artifact)
+├─ Pre-distribution evidence package complete (all evidence immutable)
+├─ Post-reopening consumability proofs:
+│  ├─ External consumer journey (zero source access) via approved channel
+│  └─ First-run + proof-artifact verified by external user
+└─ Archive: All evidence immutable, evidence.json pinned
 ```
 
 ### Week 2: Validation, Gate Closure, §10
@@ -223,25 +242,25 @@ Day 13-14: §10 Adoption & Post-§10 Consumability
 
 | Naive Approach | Consolidated | Savings |
 |----------------|--------------|---------|
-| 5 separate runners | **1 runner triple-use (P4+P5+O3)** | 60% infra |
-| 5 benchmark suites | **1 shared `bench:system-one` matrix** | 5x → 1 |
-| 5 frozen-eval sets | **1 P4 frozen-eval + 1 O1 matrix** | 5x → 2 |
-| 5 evidence generations | **1 `generate-evidence.ts` run** | 5x → 1 |
-| Sequential (11 weeks) | **Full parallel Week 1** | 11w → 2w |
-| 5 training scripts | **1 `TrainingBackend` contract** | Code reuse |
-| P4/P5/O3 separate runners | **Concurrent on same runner** | Time overlap |
+| 4 separate runners | **1 runner dual-use (P5+O3)** | 50% infra |
+| 4 benchmark suites | **1 shared `bench:system-one` matrix** | 4x → 1 |
+| 4 frozen-eval sets | **1 O1 matrix + 1 O3 demo set** | 4x → 2 |
+| 4 evidence generations | **1 `generate-evidence.ts` run** | 4x → 1 |
+| Sequential (8 weeks) | **Full parallel Week 1** | 8w → 2w |
 | O3/O4 separate demos | **Shared reward head gating demo** | Code reuse |
+
+**P4 (Deferred):** Reuses same `TrainingBackend` contract when re-enabled
 
 ---
 
 ## 5. Kill Criteria Enforcement (Automated)
 
 ```bash
-# P4: Fail fast if no hardware/model/budget
-test -n "$P4_GPU" && test -n "$P4_MODEL" && test -n "$P4_BUDGET" || { echo "P4 KILL: No hardware/model/budget"; exit 1; }
+# P4: Deferred — no GPU budget
+# test -n "$P4_GPU" && test -n "$P4_MODEL" && test -n "$P4_BUDGET" || { echo "P4 KILL: No hardware/model/budget"; exit 1; }
 
-# P5: Fail fast if runner not deployed
-curl -f http://runner:8080/health || { echo "P5 KILL: Runner not deployed"; exit 1; }
+# P5: Fail fast if runner not healthy (in-process)
+curl -f http://localhost:8080/health || { echo "P5 KILL: Runner not healthy"; exit 1; }
 
 # O3: Fail fast if transitive import passes (should fail)
 pnpm --filter @senars/gates build --strict-imports || { echo "O3 KILL: Transitive import not failing"; exit 1; }
@@ -411,14 +430,16 @@ echo '{"runnerUrl":"https://runner.example.com","durationHours":24}' > .senars/a
 
 | Conditional | Pass Criteria |
 |-------------|---------------|
-| **P4** | LoRA adapter promoted (Brier ≥0.02 improvement on frozen-eval) |
+| **P4** | **DEFERRED** — Run when GPU budget available (CPU smoke test optional) |
 | **P5** | 1h+ soak clean, sabotage rejected, restart equality verified |
 | **O1** | Degradation curves + Plain-LM comparison published, no superiority claims |
 | **O3** | `@senars/gates` builds, transitive import fails, 2 demos execute |
 | **O4** | 4 docs render, CLI commands execute, zero UI/visual work |
-| **O2** | `generate-evidence.ts` → freshness PASS (all 11 required sources ≤ generated) |
+| **O2** | `generate-evidence.ts` → freshness PASS (all 10 required sources ≤ generated) |
 | **§10** | Owner signs `section10-adoption.md` |
 | **Post-§10** | External consumer journey + first-run verified (if §10 adopted) |
+
+**Required sources for O2 freshness (10):** P0, P1, P2.0, P2.A, P2.A-TANGIBLE, P2.B, P5, O1, O3, O4
 
 ---
 

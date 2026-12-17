@@ -21,6 +21,12 @@
     .category.P2\.0 { background: #e8eaf6; }
     .category.P2\.A { background: #f3e5f5; }
     .category.P2\.A-TANGIBLE { background: #fce4ec; }
+    .category.P2\.B { background: #e8f5e9; }
+    .category.P4 { background: #fff8e1; opacity: 0.6; }
+    .category.P5 { background: #fce4ec; }
+    .category.O1 { background: #e3f2fd; }
+    .category.O3 { background: #f3e5f5; }
+    .category.O4 { background: #e8eaf6; }
     .category.EC-1 { background: #e0f2f1; }
     .category.EC-2 { background: #e0f2f1; }
     .category.O2 { background: #f1f8e9; }
@@ -28,10 +34,10 @@
 </head>
 <body>
   <h1>SeNARS Evidence Report</h1>
-  <div class="meta">Generated: 2026-12-16T22:26:02.329Z | Freshness: FRESH ✅</div>
+  <div class="meta">Generated: 2026-12-17T09:19:47.589Z | Freshness: STALE ⚠️</div>
   
-  <div class="status fresh">
-    All required evidence sources are up to date.
+  <div class="status stale">
+    Freshness check failed: P5 Unattended Autonomy Soak Evidence Report: source missing (docs/evidence/p5-soak-evidence.md); O1 AIKR Stress & Comparative Degradation Evidence: source missing (docs/evidence/o1-stress-evidence.md); O3 Safety-Layer Extraction Evidence: source missing (docs/evidence/o3-gates-evidence.md); O4 Discoverability & Usability Evidence: source missing (docs/evidence/o4-usability-evidence.md)
   </div>
   
   <table>
@@ -97,6 +103,66 @@
       </tr>
     
 
+      <tr class="required exists">
+        <td>P2.B</td>
+        <td>P2.B Stage B Learning Lift Evidence Report</td>
+        <td>Application transfer reward head (83% Brier reduction)</td>
+        <td>✅</td>
+        <td>2026-12-16T22:25:55.181Z</td>
+        <td>4811</td>
+      </tr>
+    
+
+      <tr class="optional missing">
+        <td>P4</td>
+        <td>P4 Generative Training Lift Evidence Report</td>
+        <td>LoRA adapter training, frozen eval, promotion gate</td>
+        <td>❌</td>
+        <td>N/A</td>
+        <td>N/A</td>
+      </tr>
+    
+
+      <tr class="required missing">
+        <td>P5</td>
+        <td>P5 Unattended Autonomy Soak Evidence Report</td>
+        <td>1h+ bounded soak, sabotage rejection, restart equality</td>
+        <td>❌</td>
+        <td>N/A</td>
+        <td>N/A</td>
+      </tr>
+    
+
+      <tr class="required missing">
+        <td>O1</td>
+        <td>O1 AIKR Stress & Comparative Degradation Evidence</td>
+        <td>Degradation curves, Plain-LM comparison, posture under pressure</td>
+        <td>❌</td>
+        <td>N/A</td>
+        <td>N/A</td>
+      </tr>
+    
+
+      <tr class="required missing">
+        <td>O3</td>
+        <td>O3 Safety-Layer Extraction Evidence</td>
+        <td>@senars/gates extraction, transitive import fail, 2 demos</td>
+        <td>❌</td>
+        <td>N/A</td>
+        <td>N/A</td>
+      </tr>
+    
+
+      <tr class="required missing">
+        <td>O4</td>
+        <td>O4 Discoverability & Usability Evidence</td>
+        <td>4 docs, CLI verification, zero UI work</td>
+        <td>❌</td>
+        <td>N/A</td>
+        <td>N/A</td>
+      </tr>
+    
+
       <tr class="optional exists">
         <td>EC-1</td>
         <td>EC-1 Prefetch Persistence Data</td>
@@ -156,16 +222,26 @@
         <td>724</td>
       </tr>
     
+
+      <tr class="optional exists">
+        <td>P2.B</td>
+        <td>P2.B Training Report</td>
+        <td>Application transfer reward head training metadata</td>
+        <td>✅</td>
+        <td>2026-12-16T22:16:09.114Z</td>
+        <td>641</td>
+      </tr>
+    
     </tbody>
   </table>
   
   <h2>Summary</h2>
   <ul>
-    <li>Total sources: 11</li>
-    <li>Required: 5</li>
-    <li>Present: 11</li>
-    <li>Missing required: 0</li>
-    <li>Freshness: PASS</li>
+    <li>Total sources: 18</li>
+    <li>Required: 10</li>
+    <li>Present: 13</li>
+    <li>Missing required: 4</li>
+    <li>Freshness: FAIL</li>
   </ul>
 </body>
 </html>

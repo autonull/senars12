@@ -37,8 +37,8 @@ const EVIDENCE_SOURCES: EvidenceSource[] = [
   // P2.B
   { path: 'docs/evidence/p2b-lift-evidence.md', title: 'P2.B Stage B Learning Lift Evidence Report', description: 'Application transfer reward head (83% Brier reduction)', category: 'P2.B', required: true },
   
-  // P4
-  { path: 'docs/evidence/p4-lift-evidence.md', title: 'P4 Generative Training Lift Evidence Report', description: 'LoRA adapter training, frozen eval, promotion gate', category: 'P4', required: true },
+  // P4 (Deferred)
+  { path: 'docs/evidence/p4-lift-evidence.md', title: 'P4 Generative Training Lift Evidence Report', description: 'LoRA adapter training, frozen eval, promotion gate', category: 'P4', required: false },
   
   // P5
   { path: 'docs/evidence/p5-soak-evidence.md', title: 'P5 Unattended Autonomy Soak Evidence Report', description: '1h+ bounded soak, sabotage rejection, restart equality', category: 'P5', required: true },
@@ -146,7 +146,7 @@ async function generateHTML(sources: EvidenceSource[], freshness: { fresh: boole
     .category.P2\\.A { background: #f3e5f5; }
     .category.P2\\.A-TANGIBLE { background: #fce4ec; }
     .category.P2\\.B { background: #e8f5e9; }
-    .category.P4 { background: #fff8e1; }
+    .category.P4 { background: #fff8e1; opacity: 0.6; }
     .category.P5 { background: #fce4ec; }
     .category.O1 { background: #e3f2fd; }
     .category.O3 { background: #f3e5f5; }

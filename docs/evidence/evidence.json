@@ -1,7 +1,12 @@
 {
-  "generatedAt": "2026-12-16T22:26:02.332Z",
-  "freshness": true,
-  "staleDetails": [],
+  "generatedAt": "2026-12-17T09:19:47.590Z",
+  "freshness": false,
+  "staleDetails": [
+    "P5 Unattended Autonomy Soak Evidence Report: source missing (docs/evidence/p5-soak-evidence.md)",
+    "O1 AIKR Stress & Comparative Degradation Evidence: source missing (docs/evidence/o1-stress-evidence.md)",
+    "O3 Safety-Layer Extraction Evidence: source missing (docs/evidence/o3-gates-evidence.md)",
+    "O4 Discoverability & Usability Evidence: source missing (docs/evidence/o4-usability-evidence.md)"
+  ],
   "sources": [
     {
       "path": "docs/evidence/eligibility-report.md",
@@ -52,6 +57,66 @@
       "exists": true,
       "size": 5925,
       "modified": "2026-12-16T19:27:49.037Z"
+    },
+    {
+      "path": "docs/evidence/p2b-lift-evidence.md",
+      "title": "P2.B Stage B Learning Lift Evidence Report",
+      "description": "Application transfer reward head (83% Brier reduction)",
+      "category": "P2.B",
+      "required": true,
+      "exists": true,
+      "size": 4811,
+      "modified": "2026-12-16T22:25:55.181Z"
+    },
+    {
+      "path": "docs/evidence/p4-lift-evidence.md",
+      "title": "P4 Generative Training Lift Evidence Report",
+      "description": "LoRA adapter training, frozen eval, promotion gate",
+      "category": "P4",
+      "required": false,
+      "exists": false,
+      "size": null,
+      "modified": null
+    },
+    {
+      "path": "docs/evidence/p5-soak-evidence.md",
+      "title": "P5 Unattended Autonomy Soak Evidence Report",
+      "description": "1h+ bounded soak, sabotage rejection, restart equality",
+      "category": "P5",
+      "required": true,
+      "exists": false,
+      "size": null,
+      "modified": null
+    },
+    {
+      "path": "docs/evidence/o1-stress-evidence.md",
+      "title": "O1 AIKR Stress & Comparative Degradation Evidence",
+      "description": "Degradation curves, Plain-LM comparison, posture under pressure",
+      "category": "O1",
+      "required": true,
+      "exists": false,
+      "size": null,
+      "modified": null
+    },
+    {
+      "path": "docs/evidence/o3-gates-evidence.md",
+      "title": "O3 Safety-Layer Extraction Evidence",
+      "description": "@senars/gates extraction, transitive import fail, 2 demos",
+      "category": "O3",
+      "required": true,
+      "exists": false,
+      "size": null,
+      "modified": null
+    },
+    {
+      "path": "docs/evidence/o4-usability-evidence.md",
+      "title": "O4 Discoverability & Usability Evidence",
+      "description": "4 docs, CLI verification, zero UI work",
+      "category": "O4",
+      "required": true,
+      "exists": false,
+      "size": null,
+      "modified": null
     },
     {
       "path": ".reports/prefetch-runs/index.json",
@@ -112,12 +177,22 @@
       "exists": true,
       "size": 724,
       "modified": "2026-12-16T19:13:54.047Z"
+    },
+    {
+      "path": ".reports/training/training-report-reward-app-v1-001.json",
+      "title": "P2.B Training Report",
+      "description": "Application transfer reward head training metadata",
+      "category": "P2.B",
+      "required": false,
+      "exists": true,
+      "size": 641,
+      "modified": "2026-12-16T22:16:09.114Z"
     }
   ],
   "summary": {
-    "total": 11,
-    "required": 5,
-    "present": 11,
-    "missingRequired": 0
+    "total": 18,
+    "required": 10,
+    "present": 13,
+    "missingRequired": 4
   }
 }
