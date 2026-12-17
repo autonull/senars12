@@ -17,7 +17,9 @@ import {
   type BanditState,
   type BaselineAlgorithm,
   type BaselineArmConfig,
+  type DQNArmConfig,
   type EpsilonGreedyArmConfig,
+  type PPOArmConfig,
   type QLearningArmConfig,
   type SARSAArmConfig,
   type UCB1ArmConfig,
@@ -25,6 +27,13 @@ import {
   type VFConfig,
   type VFState,
 } from './base';
+import { DQN, type DQNConfig } from './dqn';
+import { Mlp, addGradsInto, gridWorldFeatures, type MlpGrads, type MlpParams, type MlpTrainState } from './mlp';
+import { PPO, type PPOConfig } from './ppo';
+
+export { DQN, type DQNConfig, type DQNMetrics, type DQNState, type DQNTransition } from './dqn';
+export { Mlp, addGradsInto, gridWorldFeatures, type MlpGrads, type MlpParams, type MlpTrainState } from './mlp';
+export { PPO, type PPOConfig, type PPOMetrics, type PPOState, type RolloutEntry } from './ppo';
 
 /** ========== BANDIT BASELINES ========== */
 
@@ -211,12 +220,24 @@ export const BASELINE_ARM_CONFIGS: Record<string, BaselineArmConfig> = {
     habitatType: 'gridworld',
     name: 'SARSA (α=0.1, γ=0.99, ε=0.1)',
   } satisfies SARSAArmConfig,
+  dqn: {
+    algorithm: 'dqn',
+    config: { gamma: 0.99, epsilon: 0.1, seed: 123 },
+    habitatType: 'gridworld',
+    name: 'DQN (γ=0.99, ε=0.1)',
+  } satisfies DQNArmConfig,
+  ppo: {
+    algorithm: 'ppo',
+    config: { gamma: 0.99, seed: 123 },
+    habitatType: 'gridworld',
+    name: 'PPO (γ=0.99, clip=0.2)',
+  } satisfies PPOArmConfig,
 };
 
 /** Create a baseline algorithm instance from config. */
 export function createBaselineAlgorithm(
   config: BaselineArmConfig
-): EpsilonGreedy | UCB1 | QLearning | SARSA {
+): EpsilonGreedy | UCB1 | QLearning | SARSA | DQN | PPO {
   switch (config.algorithm) {
     case 'epsilon-greedy':
       return new EpsilonGreedy(config.config as EpsilonGreedyConfig);
@@ -226,6 +247,10 @@ export function createBaselineAlgorithm(
       return new QLearning(config.config as QLearningConfig);
     case 'sarsa':
       return new SARSA(config.config as SARSAConfig);
+    case 'dqn':
+      return new DQN(config.config as DQNConfig);
+    case 'ppo':
+      return new PPO(config.config as PPOConfig);
     default:
       throw new SenarsError(
         `Unknown algorithm: ${(config as any).algorithm}`,

@@ -35,6 +35,13 @@
   Manifold reward head: implemented default-off, **KEEP_OFFLINE** (calibration
   passes, paired reward collapses — see proposal §6). Owner decision: drop, or
   repurpose as confidence-only (not selection).
+- **Deep RL baselines (follow-through) ✅:** DQN did not exist in the repo;
+  implemented **DQN + PPO** in `@senars/rl` (`baselines/mlp.ts` hand-rolled
+  tanh MLP + Adam, `dqn.ts`, `ppo.ts`), registered in arm configs/factory,
+  Comparator, arena lanes and both parity scripts. **Decision: no
+  TensorFlow.js in the RL runtime** (TF stays in `@senars/lm` offline
+  training) — pure-TS nets keep seeded determinism and zero heavy deps;
+  revisit only for large-observation/action tasks. Tests: 13/13 pass.
 
 ---
 

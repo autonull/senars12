@@ -18,10 +18,12 @@ import { NAR, operationTerm, TermBuilder } from '@senars/nar';
 import {
   BanditNativeAgent,
   BeliefPerceptionAdapter,
+  DQN,
   GoalActionAdapter,
   GridWorldNativeAgent,
   NativeSenarsAgent,
   NonStationaryNativeAgent,
+  PPO,
   RewardBeliefAdapter,
 } from '@senars/rl';
 import { RLParityHarness } from '@senars/rl/impls/RLParityHarness.js';
@@ -51,7 +53,7 @@ const episodesPerSeed = parseInt(options.episodes, 10);
 const stepsPerEpisode = parseInt(options.steps, 10);
 const outputDir = options.output;
 const envs = options.envs.split(',').map((e: string) => e.trim()) as Array<'bandit' | 'gridworld' | 'nonstationary'>;
-const baselines = options.baselines.split(',').map((b: string) => b.trim()) as Array<'epsilon-greedy' | 'ucb' | 'qlearning' | 'sarsa'>;
+const baselines = options.baselines.split(',').map((b: string) => b.trim()) as Array<'epsilon-greedy' | 'ucb' | 'qlearning' | 'sarsa' | 'dqn' | 'ppo'>;
 const modes = options.modes.split(',').map((m: string) => m.trim()) as Array<'native' | 'adapter' | 'direct'>;
 
 const baseBanditConfig = {
@@ -126,6 +128,10 @@ function createBaseline(baselineType: string, seed: number, numArms: number = 3)
       return new QLearning({ alpha: 0.1, gamma: 0.99, epsilon: 0.1, seed });
     case 'sarsa':
       return new SARSA({ alpha: 0.1, gamma: 0.99, epsilon: 0.1, seed });
+    case 'dqn':
+      return new DQN({ gamma: 0.99, epsilon: 0.1, seed });
+    case 'ppo':
+      return new PPO({ gamma: 0.99, seed });
     default:
       throw new Error(`Unknown baseline: ${baselineType}`);
   }
@@ -818,7 +824,7 @@ async function main() {
   for (const envType of envs) {
     for (const baselineType of baselines) {
       // Skip incompatible baseline/env combinations
-      if ((envType === 'bandit' || envType === 'nonstationary') && (baselineType === 'qlearning' || baselineType === 'sarsa')) {
+      if ((envType === 'bandit' || envType === 'nonstationary') && (baselineType === 'qlearning' || baselineType === 'sarsa' || baselineType === 'dqn' || baselineType === 'ppo')) {
         console.log(`Skipping ${baselineType} on ${envType} (incompatible)`);
         continue;
       }

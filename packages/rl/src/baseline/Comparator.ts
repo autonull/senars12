@@ -204,6 +204,8 @@ export class ExperimentRunner {
         };
       case 'q-learning':
       case 'sarsa':
+      case 'dqn':
+      case 'ppo':
         return {
           runEpisode: (env: any, steps: number) => {
             let total = 0;
@@ -301,6 +303,20 @@ export class ExperimentFactory {
           return {
             algorithm: 'sarsa' as const,
             config: { ...baseConfig, initialQ: 0 },
+            habitatType: 'gridworld' as const,
+            name: `${algo}-${i}`,
+          };
+        case 'dqn':
+          return {
+            algorithm: 'dqn' as const,
+            config: { gamma: baseConfig.gamma, epsilon: baseConfig.epsilon, seed: baseConfig.seed },
+            habitatType: 'gridworld' as const,
+            name: `${algo}-${i}`,
+          };
+        case 'ppo':
+          return {
+            algorithm: 'ppo' as const,
+            config: { gamma: baseConfig.gamma, seed: baseConfig.seed },
             habitatType: 'gridworld' as const,
             name: `${algo}-${i}`,
           };

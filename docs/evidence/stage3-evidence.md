@@ -120,6 +120,37 @@ options in `ManifoldRLAgent`, 8-dim extractor, tests
 GridWorld A/B (`scripts/manifold-reward-head-ab.ts`): combiner Brier 0.1186 /
 ECE 0.2439 vs raw-value 0.7420 / 0.7936, but paired mean reward −0.300 vs
 +0.946 → **KEEP_OFFLINE**. TF backend is CPU (`@tensorflow/tfjs`, verified);
+`tfjs-node-gpu` evaluated and rejected (CUDA 11/cuDNN 8 lib mismatch on CUDA 13.5/cuDNN 9 machine, Node 26
+incompat, nondeterminism). Details: `manifold-reward-head-proposal.md` §6.
+
+## Deep RL Baselines — DQN + PPO (follow-through)
+
+Repo previously had **no DQN/PPO** (baselines: EpsilonGreedy/UCB1/QLearning/SARSA).
+Implemented in `@senars/rl/baselines/`:
+- `mlp.ts`: 6→hidden→4 tanh MLP with manual backprop + Adam (seeded, deterministic, zero deps)
+- `dqn.ts`: experience replay + target network sync, ε-greedy exploration
+- `ppo.ts`: GAE advantages, clipped surrogate, entropy bonus, value net, on-policy rollouts
+
+Both expose the same `selectAction`/`update`/`runEpisode`/`getState`/`setState` contract as tabular baselines, so they plug into the arena and parity scripts transparently.
+
+Verification:
+- GridWorld (4×4, 30-step episodes, 400 eps): DQN greedy reward > random + 0.3, PPO greedy reward 0.95 (solves grid)
+- 13/13 new/existing baseline tests pass
+- No TensorFlow.js in RL runtime — `@tensorflow/tfjs` stays in `@senars/lm` for offline reward-head training only
+
+Registration sites updated:
+- `packages/rl/src/baselines/base.ts` (algorithm types, arm configs)
+- `packages/rl/src/baselines/index.ts` (factory, exports)
+- `packages/rl/src/baseline/Comparator.ts` (exhaustive match)
+- `packages/worlds/src/arena-lanes.ts` (lane/tier maps: DQN=deliberate/C, PPO=deliberate/D)
+- `scripts/rl-parity.ts`, `scripts/rl-parity-record.ts` (baseline types + factory)
+
+Implemented default-off (`onDecisionFeatures`/`onLabeledDecision`/`rewardHead`
+options in `ManifoldRLAgent`, 8-dim extractor, tests
+`tests/nar/todo27-manifold-head.test.ts` 5/5, existing manifold suites green).
+GridWorld A/B (`scripts/manifold-reward-head-ab.ts`): combiner Brier 0.1186 /
+ECE 0.2439 vs raw-value 0.7420 / 0.7936, but paired mean reward −0.300 vs
++0.946 → **KEEP_OFFLINE**. TF backend is CPU (`@tensorflow/tfjs`, verified);
 `tfjs-node-gpu` evaluated and rejected (CUDA 11 lib mismatch, Node 26
 incompat, nondeterminism). Details: `manifold-reward-head-proposal.md` §6.
 

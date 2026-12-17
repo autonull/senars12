@@ -240,7 +240,7 @@ export abstract class ValueFunctionBase<Config extends VFConfig, State extends V
 
 /** ========== ARM CONFIG TYPES ========== */
 
-export type BaselineAlgorithm = 'epsilon-greedy' | 'ucb1' | 'q-learning' | 'sarsa';
+export type BaselineAlgorithm = 'epsilon-greedy' | 'ucb1' | 'q-learning' | 'sarsa' | 'dqn' | 'ppo';
 
 export interface EpsilonGreedyArmConfig {
   algorithm: 'epsilon-greedy';
@@ -270,8 +270,45 @@ export interface SARSAArmConfig {
   name: string;
 }
 
+export interface DQNArmConfig {
+  algorithm: 'dqn';
+  config: {
+    gamma: number;
+    epsilon: number;
+    seed: number;
+    hiddenDim?: number;
+    learningRate?: number;
+    batchSize?: number;
+    bufferCapacity?: number;
+    targetSyncEvery?: number;
+  };
+  habitatType: 'gridworld';
+  name: string;
+}
+
+export interface PPOArmConfig {
+  algorithm: 'ppo';
+  config: {
+    gamma: number;
+    seed: number;
+    hiddenDim?: number;
+    learningRate?: number;
+    clipEpsilon?: number;
+    epochs?: number;
+    minibatchSize?: number;
+    gaeLambda?: number;
+    entropyCoef?: number;
+    valueCoef?: number;
+    rolloutLength?: number;
+  };
+  habitatType: 'gridworld';
+  name: string;
+}
+
 export type BaselineArmConfig =
   | EpsilonGreedyArmConfig
   | UCB1ArmConfig
   | QLearningArmConfig
-  | SARSAArmConfig;
+  | SARSAArmConfig
+  | DQNArmConfig
+  | PPOArmConfig;

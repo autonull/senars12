@@ -16,10 +16,12 @@ import { NAR, operationTerm, TermBuilder } from '@senars/nar';
 import {
   BanditNativeAgent,
   BeliefPerceptionAdapter,
+  DQN,
   GoalActionAdapter,
   GridWorldNativeAgent,
   type NativeSenarsAgent,
   NonStationaryNativeAgent,
+  PPO,
   RewardBeliefAdapter,
 } from '@senars/rl';
 import {
@@ -38,7 +40,7 @@ program
   .name('rl-parity')
   .description('Run RL parity experiments for SeNARS12')
   .requiredOption('-e, --env <type>', 'Environment: bandit, gridworld, nonstationary')
-  .requiredOption('-b, --baseline <type>', 'Baseline: epsilon-greedy, ucb, qlearning, sarsa')
+  .requiredOption('-b, --baseline <type>', 'Baseline: epsilon-greedy, ucb, qlearning, sarsa, dqn, ppo')
   .option('-s, --seeds <number>', 'Number of seeds', '10')
   .option('-m, --mode <type>', 'Mode: direct, adapter, native, both', 'native')
   .option('-o, --output <dir>', 'Output directory', '.reports/rl-parity')
@@ -49,7 +51,7 @@ program
 const options = program.opts();
 
 type EnvType = 'bandit' | 'gridworld' | 'nonstationary';
-type BaselineType = 'epsilon-greedy' | 'ucb' | 'qlearning' | 'sarsa';
+type BaselineType = 'epsilon-greedy' | 'ucb' | 'qlearning' | 'sarsa' | 'dqn' | 'ppo';
 type ModeType = 'direct' | 'adapter' | 'native' | 'both';
 
 const envType = options.env as EnvType;
@@ -133,6 +135,10 @@ function createBaseline(baselineType: BaselineType, seed: number, numArms: numbe
       return new QLearning({ alpha: 0.1, gamma: 0.99, epsilon: 0.1, seed });
     case 'sarsa':
       return new SARSA({ alpha: 0.1, gamma: 0.99, epsilon: 0.1, seed });
+    case 'dqn':
+      return new DQN({ gamma: 0.99, epsilon: 0.1, seed });
+    case 'ppo':
+      return new PPO({ gamma: 0.99, seed });
     default:
       throw new Error(`Unknown baseline: ${baselineType}`);
   }

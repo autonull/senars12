@@ -648,12 +648,16 @@ export async function runBaselineArms(
       ucb1: 'B',
       'q-learning': 'C',
       sarsa: 'D',
+      dqn: 'C',
+      ppo: 'D',
     };
     const tierMap: Record<BaselineAlgorithm, DeliberationTier> = {
       'epsilon-greedy': 'fast',
       ucb1: 'balanced',
       'q-learning': 'fast',
       sarsa: 'balanced',
+      dqn: 'deliberate',
+      ppo: 'deliberate',
     };
 
     points.push({
