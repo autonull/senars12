@@ -11,7 +11,8 @@
 import type { LMService } from '@senars/lm/service/LMService';
 import type { Concept } from '@senars/memory/concept';
 import type { MetricsSummary } from '@senars/metrics/index';
-import type { Term, Truth } from '@senars/terms/index';
+import type { Term } from '@senars/terms/index';
+import type { Truth } from '@senars/kernel/truth';
 import type { CoreConfig, Task } from '@senars/types/index';
 
 export interface SelfHostEventBus {

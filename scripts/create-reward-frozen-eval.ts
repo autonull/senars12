@@ -64,7 +64,7 @@ async function collectHoldoutData(
     // Register tools with seed-specific prefix
     const toolPrefix = `bandit_seed${seed}_`;
     for (let i = 0; i < numActions; i++) {
-      const actionName = actionNames[i];
+      const actionName = actionNames[i]!;
       const toolName = `${toolPrefix}${actionName}`;
       nar.tools.register({
         name: toolName,
@@ -101,8 +101,7 @@ async function collectHoldoutData(
         }
 
         // Select action using selector
-        const action = agent.selector.selectAction(stateId, agent.nar, agent.qStore, agent.actionAdapter);
-        const actionIdx = action.content?.arm ?? 0;
+        const actionIdx: number = agent.selector.selectAction(stateId, agent.nar, agent.qStore, agent.actionAdapter);
         const actionTerm = TermBuilder.atom(`${toolPrefix}${actionNames[actionIdx]}`);
 
         // Execute action
@@ -134,7 +133,8 @@ async function collectHoldoutData(
       }
     }
 
-    await nar.shutdown?.();
+    // NAR doesn't have a shutdown method
+  // await nar.shutdown?.();
   }
 
   return { rows, labels };

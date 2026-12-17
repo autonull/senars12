@@ -1,6 +1,6 @@
 import type { SystemOneConfig, DialogueConfig } from '@senars/config';
 import type { DialogueCapture } from '@senars/dialogue';
-import type { ExchangeCapture } from './pipeline';
+import type { ExchangeCapture, MacroPhase } from './pipeline';
 import { createCapturePhase } from './pipeline';
 import { DEFAULT_MACRO_PIPELINE } from './phases';
 import type { PromptBuilder } from '@senars/cortex';

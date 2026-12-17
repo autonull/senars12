@@ -68,9 +68,11 @@ class RewardHeadAgent {
 
     // Pick action with highest predicted probability
     predictions.sort((a, b) => b.score - a.score);
-    const bestAction = predictions[0].action;
+    const bestPrediction = predictions[0];
+    if (!bestPrediction) throw new Error('No predictions available');
+    const bestAction = bestPrediction.action;
     const actionIdx = actionNames.indexOf(bestAction);
-    const predicted = predictions[0].score;
+    const predicted = bestPrediction.score;
 
     // Execute action
     const actionTerm = TermBuilder.atom(`${this.toolPrefix}${actionNames[actionIdx]}`);
@@ -112,7 +114,7 @@ async function runBanditExperiment(
 
   const toolPrefix = `bandit_seed${seed}_`;
   for (let i = 0; i < numActions; i++) {
-    const actionName = actionNames[i];
+    const actionName = actionNames[i]!;
     const toolName = `${toolPrefix}${actionName}`;
     nar.tools.register({
       name: toolName,
@@ -156,8 +158,7 @@ async function runBanditExperiment(
         await agent.perception.perceive({ stateId: 'bandit_state', reward: 0 });
         await agent.nar.run(agent.maxDerivationsPerStep);
         
-        const action = agent.selector.selectAction('bandit_state', agent.nar, agent.qStore, agent.actionAdapter);
-        actionIdx = action.content?.arm ?? 0;
+        actionIdx = agent.selector.selectAction('bandit_state', agent.nar, agent.qStore, agent.actionAdapter);
         const actionTerm = TermBuilder.atom(`${toolPrefix}${actionNames[actionIdx]}`);
         const stepResult = game.step(actionIdx);
         reward = stepResult.reward;
@@ -175,11 +176,12 @@ async function runBanditExperiment(
       episodeReward += reward;
       
       // Record to BrierHarness
+      const actionName = actionNames[actionIdx]!;
       harness.record({
         arm: armName,
         game: `${seed}-ep${ep}`,
         stateId: 'bandit_state',
-        action: actionNames[actionIdx],
+        action: actionName,
         predicted,
         observed: reward > 0 ? 1 : 0,
         reward,
@@ -192,7 +194,8 @@ async function runBanditExperiment(
     rewards.push(episodeReward);
   }
 
-  await nar.shutdown?.();
+  // NAR doesn't have a shutdown method; just let it be garbage collected
+  // await nar.shutdown?.();
 
   // Compute Brier scores per game
   const brierScores = harness.gamesByArm(armName).map(game => {

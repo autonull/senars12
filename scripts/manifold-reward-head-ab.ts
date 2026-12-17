@@ -12,7 +12,7 @@
  */
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
-import type { ReasoningBudget } from '@senars/agent';
+import type { ReasoningBudget } from '@senars/budget';
 import { GridWorldGame } from '@senars/game/impls/GridWorldGame.js';
 import type { GridWorldState } from '@senars/game/impls/GridWorldGame.js';
 import { loadHeadArtifacts } from '@senars/lm/system-one/head-artifacts.js';
@@ -152,11 +152,14 @@ async function main(): Promise<void> {
     for (let step = 0; step < 30; step++) {
       pendingRow = undefined;
       const decision = await collector.step(game);
-      if (!pendingRow) throw new Error('labeled decision row missing');
+      // TypeScript narrows pendingRow to undefined after the assignment above,
+      // so we capture it in a variable before the check.
+      const row = pendingRow as LabeledDecisionRow;
+      if (!row) throw new Error('labeled decision row missing');
       rows.push({
         episode: currentEpisode,
-        features: pendingRow.features,
-        label: pendingRow.reward > 0 ? 1 : 0,
+        features: row.features,
+        label: row.reward > 0 ? 1 : 0,
         rawValue: decision.values.get(String(decision.action)) ?? 0,
       });
       if (decision.outcome.terminal) break;

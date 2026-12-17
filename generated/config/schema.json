@@ -663,6 +663,19 @@
           },
           "labelOutcomes": {
             "type": "boolean"
+          },
+          "rewardHead": {
+            "type": "object",
+            "properties": {
+              "artifactPath": {
+                "type": "string"
+              },
+              "modelDigest": {
+                "type": "string"
+              }
+            },
+            "required": ["artifactPath", "modelDigest"],
+            "additionalProperties": false
           }
         },
         "required": [],

@@ -23,6 +23,7 @@ import {
   validateTaskTerm,
 } from '@senars/terms';
 import { Truth } from '@senars/kernel/truth';
+import type { TruthLike } from '@senars/kernel/types';
 import type { TaskType } from '@senars/types';
 import { createTaskWeight } from '@senars/types';
 
@@ -328,8 +329,17 @@ export class NARIO {
     if (!this.config.systemOne?.enabled) {
       return { truth: fallback.truth ?? Truth.NEUTRAL, type: fallback.type };
     }
+    const raw = task.truth ?? fallback.truth;
+    let normalized: TruthLike | undefined;
+    if (raw) {
+      if ('frequency' in raw) {
+        normalized = { frequency: raw.frequency, confidence: raw.confidence };
+      } else if ('f' in raw) {
+        normalized = { frequency: raw.f, confidence: raw.c };
+      }
+    }
     return {
-      truth: Truth.fromUnknown(task.truth ?? fallback.truth),
+      truth: Truth.fromUnknown(normalized),
       type: task.taskType as TaskType,
     };
   }

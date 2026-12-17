@@ -440,6 +440,7 @@ export class SystemOneRuntime {
   ): Promise<import('@senars/oracles/credit-assignment').CreditAssignmentOracle[]> {
     const { registerCreditAssignmentOracles } = await import('@senars/oracles/credit-assignment');
     const { ManifoldRLAgent } = await import('@senars/lm/system-one/manifold-rl-agent');
+    type ManifoldRLAgentOptions = import('@senars/lm/system-one/manifold-rl-agent').ManifoldRLAgentOptions;
 
     // Wait for reward head to load if loading
     if (this.#rewardHeadPromise) {

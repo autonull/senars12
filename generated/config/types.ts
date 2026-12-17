@@ -254,6 +254,10 @@ export interface AppConfig {
       feasibilityMask?: boolean;
       riskFloor?: number;
       labelOutcomes?: boolean;
+      rewardHead?: {
+        artifactPath: string;
+        modelDigest: string;
+      };
     };
     egressJudging?: {
       enabled?: boolean;
@@ -497,6 +501,10 @@ export interface SystemOneConfig {
     feasibilityMask?: boolean;
     riskFloor?: number;
     labelOutcomes?: boolean;
+    rewardHead?: {
+      artifactPath: string;
+      modelDigest: string;
+    };
   };
   egressJudging?: {
     enabled?: boolean;

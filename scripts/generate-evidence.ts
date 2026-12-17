@@ -110,8 +110,8 @@ async function generateHTML(sources: EvidenceSource[], freshness: { fresh: boole
   const rows = sources.map(s => {
     const exists = existsSync(s.path);
     const stat = exists ? statSync(s.path) : null;
-    const size = exists && stat.isFile() ? stat.size : (exists && stat.isDirectory() ? 'dir' : 'N/A');
-    const mtime = exists ? stat?.mtime.toISOString() : 'N/A';
+    const size = exists && stat && stat.isFile() ? stat.size : (exists && stat && stat.isDirectory() ? 'dir' : 'N/A');
+    const mtime = exists && stat ? stat.mtime.toISOString() : 'N/A';
     
     return `
       <tr class="${s.required ? 'required' : 'optional'} ${exists ? 'exists' : 'missing'}">

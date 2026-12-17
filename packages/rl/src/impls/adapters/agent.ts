@@ -32,8 +32,8 @@ export class NativeSenarsAgent {
   public readonly actionAdapter: GoalActionAdapter;
   public readonly rewardAdapter: RewardBeliefAdapter;
   public readonly qStore: QBeliefStore;
-  protected readonly selector: NativeActionSelector;
-  protected readonly maxDerivationsPerStep: number;
+  public readonly selector: NativeActionSelector;
+  public readonly maxDerivationsPerStep: number;
   protected readonly useTDLearning: boolean;
   protected readonly gamma: number;
   protected lastState: Term | null = null;
@@ -59,12 +59,12 @@ export class NativeSenarsAgent {
    * The reward as the truth function sees it. Identity unless an environment's
    * range differs from NAL truth's `[0, 1]` — GridWorld pays in `[-0.01, 1]`.
    */
-  protected rewardForTruth(raw: number): number {
+  rewardForTruth(raw: number): number {
     return raw;
   }
 
   /** Whether a non-TD step credits its pair immediately (TD steps always do). */
-  protected creditFirstVisit(): boolean {
+  creditFirstVisit(): boolean {
     return true;
   }
 
@@ -173,12 +173,12 @@ export class NativeSenarsAgent {
   }
 
   /** Get current state ID from environment */
-  protected getStateId(env: any): string {
+  getStateId(env: any): string {
     return gridStateId(env) ?? 'bandit_state';
   }
 
   /** Map action index to action name */
-  protected getActionName(action: number): string {
+  getActionName(action: number): string {
     return `action_${action}`;
   }
 }
@@ -221,7 +221,7 @@ export class BanditNativeAgent extends NativeSenarsAgent {
     return this.actionTerms;
   }
 
-  protected override getActionName(action: number): string {
+  override getActionName(action: number): string {
     return `pull_arm_${action}`;
   }
 
@@ -229,7 +229,7 @@ export class BanditNativeAgent extends NativeSenarsAgent {
     return 'bandit_state';
   }
 
-  protected override getStateId(env: any): string {
+  override getStateId(env: any): string {
     return 'bandit_state';
   }
 }
@@ -265,7 +265,7 @@ export class GridWorldNativeAgent extends NativeSenarsAgent {
   }
 
   /** GridWorld pays in [-0.01, 1]; NAL truth is [0, 1]. */
-  protected override rewardForTruth(raw: number): number {
+  override rewardForTruth(raw: number): number {
     return (raw + 0.01) / 1.01;
   }
 
@@ -273,7 +273,7 @@ export class GridWorldNativeAgent extends NativeSenarsAgent {
     return this.actionTerms;
   }
 
-  protected override getActionName(action: number): string {
+  override getActionName(action: number): string {
     return this.actionNames[action] || `action_${action}`;
   }
 
@@ -282,7 +282,7 @@ export class GridWorldNativeAgent extends NativeSenarsAgent {
     return `s_${state.row}_${state.col}`;
   }
 
-  protected override getStateId(env: any): string {
+  override getStateId(env: any): string {
     const state = env.state();
     return `s_${state.row}_${state.col}`;
   }
@@ -313,7 +313,7 @@ export class NonStationaryNativeAgent extends NativeSenarsAgent {
     return this.actionTerms;
   }
 
-  protected override getActionName(action: number): string {
+  override getActionName(action: number): string {
     return `pull_arm_${action}`;
   }
 
@@ -321,7 +321,7 @@ export class NonStationaryNativeAgent extends NativeSenarsAgent {
     return 'bandit_state';
   }
 
-  protected override getStateId(env: any): string {
+  override getStateId(env: any): string {
     return 'bandit_state';
   }
 }

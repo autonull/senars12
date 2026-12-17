@@ -25,7 +25,7 @@
  */
 
 import { createNAR } from '@senars/nar';
-import { Truth } from '@senars/terms';
+import { Truth } from '@senars/kernel/truth';
 
 const FACTS = ['(cat --> animal).', '(kitty --> cat).', '(animal --> mortal).'];
 

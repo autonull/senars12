@@ -11,7 +11,7 @@ import { DeterministicManifold, Tier3SymbolicManifold } from './constant-manifol
 import { type ContrastiveMemory, candidateProximity } from './contrastive';
 import { selectQuery as buildSelectQuery } from './head-specs';
 import { compositeScore } from './policy';
-import { createProvisionalStamp } from './provisional-stamp';
+import { createProvisionalStamp, type ProvisionalStamp } from './provisional-stamp';
 import { assertCostReported, chargeJudgment, resourceCostToLmCalls } from './resource-gate';
 import { seedTruth } from './seed';
 import type {
@@ -364,8 +364,8 @@ export class SystemOneDispatcher implements CognitiveDispatcher {
       (entry) => entry.truth.f
     );
 
-    const provisional = [];
-    const admitted = [];
+    const provisional: { candidate: string; provisional: ProvisionalStamp }[] = [];
+    const admitted: { candidate: string; truth: Truth; stamp: Stamp }[] = [];
     const needsProvisional = manifoldFailed || !selectUsable;
     for (const { candidate, truth } of ranked) {
       if (needsProvisional) {
@@ -381,7 +381,13 @@ export class SystemOneDispatcher implements CognitiveDispatcher {
       }
     }
 
-    return { candidates, judgments, ranked, admitted, provisional };
+    return {
+      candidates,
+      judgments,
+      ranked: ranked as readonly { candidate: string; truth: Truth }[],
+      admitted: admitted as readonly { candidate: string; truth: Truth; stamp: Stamp }[],
+      provisional: provisional as readonly { candidate: string; provisional: ProvisionalStamp }[],
+    };
   }
 }
 

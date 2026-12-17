@@ -1,7 +1,8 @@
 import type { DerivationRecord } from '@senars/schemas';
 import type { TaskAdmission } from '@senars/memory/ports';
 import type { Term } from '@senars/terms/index';
-import { Truth, termParser } from '@senars/terms/index';
+import { termParser } from '@senars/terms/index';
+import { Truth } from '@senars/kernel/truth';
 
 export interface HydrationResult {
   applied: number;

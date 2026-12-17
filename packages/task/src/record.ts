@@ -84,11 +84,15 @@ export const rehydrateTask = (
     overrides.occurrenceTime = record.occurrenceTime as Timestamp;
   }
 
-  return createTask(
-    term,
-    record.type ?? fallbackType,
-    Truth.fromUnknown(record.truth, Truth.NEUTRAL),
-    createTaskWeight(finiteOr(record.budget, NEUTRAL_BUDGET.priority)),
-    overrides
-  );
+  const rawTruth = record.truth;
+    const normalized = rawTruth && 'f' in rawTruth
+      ? { frequency: rawTruth.f, confidence: rawTruth.c }
+      : rawTruth;
+    return createTask(
+      term,
+      record.type ?? fallbackType,
+      Truth.fromUnknown(normalized, Truth.NEUTRAL),
+      createTaskWeight(finiteOr(record.budget, NEUTRAL_BUDGET.priority)),
+      overrides
+    );
 };

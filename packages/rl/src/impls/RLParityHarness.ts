@@ -25,6 +25,11 @@ export interface ParityMetrics {
   valueCorrelation: number;
 }
 
+interface SteppableEnv {
+  step(action: any): { reward: number; terminal: boolean };
+  reset(): void;
+}
+
 /** Configuration for recorded run output. */
 export interface RecordedRunConfig {
   /** Environment identifier (e.g., "bandit", "gridworld"). */
@@ -72,7 +77,7 @@ export class RLParityHarness {
    * The stepFn is called for each step and should return the action taken.
    * The recordFn is called after each step to record the ArcadeTickRecord.
    */
-  async runRecorded<Env, Agent>(
+  async runRecorded<Env extends SteppableEnv, Agent>(
     env: Env,
     agent: Agent,
     maxEpisodes: number,

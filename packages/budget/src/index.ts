@@ -9,6 +9,7 @@ export {
   type BudgetEventBus,
   type BudgetSlice,
   type BudgetSliceOptions,
+  type ReasoningBudget,
   budgetAffords,
   budgetLimit,
   budgetLimitsOf,

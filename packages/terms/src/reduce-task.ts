@@ -1,7 +1,7 @@
 import { SenarsError } from '@senars/errors/senars-error';
 import type { Task } from '@senars/types/task';
 import { getArgs } from './impls/accessors';
-import { Truth } from './impls/Truth';
+import { Truth } from '@senars/kernel/truth';
 import { canonicalTerm } from './reduce';
 
 /**
