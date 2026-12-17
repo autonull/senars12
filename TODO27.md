@@ -43,6 +43,81 @@
 
 ---
 
+## 0. Preliminary: Codebase Opportunity Scan + Prioritization (Run First in Fresh Session)
+
+Before confirming decisions, run this scan to discover and **rank** additional opportunities:
+
+### Discovery Commands
+
+```bash
+# 1. TypeScript errors (excluding known pre-existing)
+pnpm typecheck 2>&1 | grep "error TS" | wc -l
+
+# 2. Lint issues
+pnpm lint 2>&1 | grep -c "error"
+
+# 3. TODO/FIXME/XXX comments in source (non-test)
+grep -r "TODO\|FIXME\|XXX" --include="*.ts" packages/ scripts/ | grep -v ".test.ts" | wc -l
+
+# 4. Duplicate/near-duplicate code
+npx jscpd packages/ --min-lines 10 --min-tokens 100 2>/dev/null | tail -20
+
+# 5. Dead code / unused exports
+pnpm exports:audit 2>&1 | grep -c "unused"
+
+# 6. Large files (>500 lines) - candidates for splitting
+find packages/ scripts/ -name "*.ts" -not -name "*.test.ts" -exec wc -l {} + | awk '$1 > 500' | sort -rn | head -20
+
+# 7. Circular dependencies
+pnpm import:boundary 2>&1 | grep -i circular
+
+# 8. Test coverage gaps
+pnpm test --coverage 2>&1 | grep -A 5 "All files" | head -10
+
+# 9. Bundle size / dependency audit
+pnpm deps:gate 2>&1 | grep -i "warn\|error" | head -20
+```
+
+### Prioritization Framework (Score Each Item 1-5)
+
+| Dimension | Weight | Scoring Guide |
+|-----------|--------|---------------|
+| **Impact** | 30% | 5=unblocks major capability, 3=improves DX/stability, 1=cosmetic |
+| **Effort** | 25% | 5=<1hr, 3=1-4hrs, 1=>1day (inverse: lower effort = higher score) |
+| **Risk** | 20% | 5=zero regression risk, 3=localized, 1=core/invasive |
+| **Strategic Alignment** | 15% | 5=directly serves TODO27 goals, 3=tangential, 1=orthogonal |
+| **Compound Value** | 10% | 5=enables future work, 3=standalone, 1=dead end |
+
+**Priority Score = Σ(dimension × weight)** → Rank descending.
+
+### Quick Triage Rules
+
+- **Do Now** (score ≥ 4.0): Fix immediately in fresh session
+- **Schedule** (3.0-3.9): Add to next sprint/log as follow-up
+- **Defer** (2.0-2.9): Document, revisit if time
+- **Drop** (< 2.0): Not worth the investment
+
+### Output Template
+
+Add discovered items to Fresh-Session Decision Log below:
+
+| Item | Impact | Effort | Risk | Alignment | Compound | Score | Verdict |
+|------|--------|--------|------|-----------|----------|-------|---------|
+| e.g., Fix duplicate EngineError export | 3 | 5 | 5 | 3 | 2 | 3.7 | Schedule |
+
+### Scan Results (2026-12-17) — Prioritized
+
+| Item | Impact | Effort | Risk | Alignment | Compound | Score | Verdict |
+|------|--------|--------|------|-----------|----------|-------|---------|
+| Fix 108 TypeScript errors (duplicate exports, Truth type mismatches) | 4 | 4 | 3 | 5 | 4 | **3.85** | **Do Now** |
+| Fix duplicate code clones (39 clones, 821 lines) — `worlds/src/game-transitions.ts`, `worlds/src/pack.ts` | 3 | 3 | 4 | 3 | 3 | **3.20** | Schedule |
+| Split large source files (>500 lines): `scripts/capability-manifest-core.ts` (1530), `packages/nar/src/core.ts` (1458), `scripts/rl-parity-record.ts` (889), `scripts/lib/refs-scan.ts` (1083) | 3 | 2 | 3 | 4 | 4 | **3.10** | Schedule |
+| Triage 869 TODO/FIXME/XXX comments — categorize and resolve or delete | 2 | 2 | 5 | 2 | 2 | **2.55** | Defer |
+| Improve test coverage (35% overall) — target <50% uncovered packages | 3 | 2 | 3 | 4 | 3 | **2.95** | Defer |
+| Fix 1 lint error (HTML lang attribute) | 1 | 5 | 5 | 1 | 1 | **2.50** | Defer |
+
+---
+
 ## Fresh-Session Decision Log (Pre-Agreed — Just Confirm)
 
 | Decision | Status | Action Needed |
