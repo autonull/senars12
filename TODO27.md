@@ -3,7 +3,7 @@
 **Goal:** Maximize capability + usability gained per hour. No GPU budget. Single dev/machine.  
 **Verified against codebase 2026-12-17** — items marked ⚠️ were corrected after verification.
 
-## Progress (2026-12-17) — Tiers 0–4 + §8 seam DONE
+## Progress (2026-12-17) — Tiers 0–4 + §8 seam DONE, consolidation committed
 
 - **Tier 0 ✅** all 4 checks pass (evidence: `docs/evidence/stage3-evidence.md`).
   Fixture committed: `tests/fixtures/derivation-record.json`. Smoke script:
@@ -42,6 +42,9 @@
   TensorFlow.js in the RL runtime** (TF stays in `@senars/lm` offline
   training) — pure-TS nets keep seeded determinism and zero heavy deps;
   revisit only for large-observation/action tasks. Tests: 13/13 pass.
+- **Consolidation ✅** 16 `todo27-*` test files (2020 lines) → 1
+  `todo27-cognitive-strategies.test.ts` (500 lines, 24 tests). Deletions
+  committed in `896976f23`.
 
 ---
 
@@ -156,10 +159,10 @@ Targeted per tier (above). Full `pnpm test` only if Tier 1 touches core reflex c
 P4 **DEFERRED** (seam test only — verified ✅) · P5 **lite DONE ✅** (hermetic+determinism pass) ·
 O1 **lite DONE ✅** (cycle-bench scaling, 1k→4k attained) · O3 **lite DONE ✅** (in-place boundary test) ·
 O4 **lite DONE ✅** (executable smoke) · O5 **DEFERRED** (evidence-triggered) · §10 **PENDING** (owner).
-**Consolidation ✅** 16 `todo27-*` test files (2020 lines) → 1 `todo27-cognitive-strategies.test.ts` (500 lines, 24 tests).
+**Consolidation ✅** 16 `todo27-*` test files (2020 lines) → 1 `todo27-cognitive-strategies.test.ts` (500 lines, 24 tests). Deletions committed in `896976f23`.
 
 ## 13. Invariants
 
 No fabricated training success · rewards rank only · synthetic ≠ real · justified negative = done · owner gates stay owner-gated.
 
-**DONE 2026-12-17 (Tiers 0–4 + §8). Only §9 owner adoption remains.**
+**DONE 2026-12-17 (Tiers 0–4 + §8 + consolidation committed). Only §9 owner adoption remains (owner-gated).**
