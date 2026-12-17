@@ -1,7 +1,11 @@
 # Proposal — Manifold Reward Head (TODO27 §4 Deferred Decision)
 
-**Status:** PROPOSAL — awaiting owner decision. No code changes proposed here
-are implemented. **Origin:** TODO27 §4 rescoping found the Stage B head's
+**Status:** IMPLEMENTED DEFAULT-OFF, VERDICT KEEP_OFFLINE (2026-12-17).
+Extractor/logger/opt-in `rewardHead` wiring landed behind options (absent ⇒
+incumbent path unchanged); the trained combiner failed the paired-reward
+criterion below and stays offline. Owner may still approve a different use
+(e.g. calibrated confidence only, not selection).
+**Origin:** TODO27 §4 rescoping found the Stage B head's
 384-dim EC-2 features do not exist at any live decision site; wiring it into
 chat/game reflexes was deferred pending a defined feature extractor.
 
@@ -79,7 +83,34 @@ Logger + wiring flag ~½ day incl. tests; data collection = existing game
 benches (minutes); training/eval/A-B reuse Tier 1 scripts (~1h). Total
 ≈ 1 day to a kill/keep decision.
 
-## 6. Decision requested
+## 6. Outcome (implemented, measured)
+
+`scripts/manifold-reward-head-ab.ts` (GridWorld, Q-oracle value head +
+distance-based risk head, 80 paired-seed episodes): collected 529 taken-action
+rows (80 positives), trained on 422, held out 107 episodes-rows.
+
+| Arm | Brier | ECE | Mean reward/ep (paired A/B, 40 eps) |
+|---|---|---|---|
+| Combiner head (8-dim) | **0.1186** | **0.2439** | **−0.300** |
+| Incumbent raw value (clamped) | 0.7420 | 0.7936 | **+0.946** |
+
+Calibration gate passes easily; paired reward collapses (Δ −1.246). Root
+cause: the combiner predicts P(immediate goal step), not long-term value —
+argmax over it is not a policy. Verdict: **KEEP_OFFLINE** (script exit 1,
+reproduced byte-identical digest `1e200398…`). The `rewardHead` option remains
+available default-off for a future confidence-only use; no production path
+sets it.
+
+Backend note: training uses `@tensorflow/tfjs` (pure JS **CPU** backend,
+verified live; deterministic by design in `training-seam.ts`).
+`@tensorflow/tfjs-node-gpu@4.22.0` was evaluated on this machine (RTX 3080):
+it requires a `util.isNullOrUndefined` polyfill on Node 26 and its bundled
+libtensorflow 2.9.1 needs CUDA 11/cuDNN 8 system libraries (machine: CUDA 13.5
+driver, cuDNN 9), so it skips GPU devices and runs on CPU anyway. Not adopted:
+no GPU benefit at these model sizes, and GPU reductions would break the
+deterministic-artifact property the pipeline relies on.
+
+## 7. Decision requested
 
 - [ ] **Approve v1** (games scope, kill rule above)
 - [ ] **Defer** (keep Stage B head offline-only, as today)

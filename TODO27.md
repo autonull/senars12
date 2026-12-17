@@ -32,8 +32,9 @@
   backend→digest→register→promote; verified passing. No new test needed.
 - **Remaining (owner-gated):** §9 Tier 0 rerun + sign `section10-adoption.md`
   (packet prepared; implementer rerun #2 PASS recorded, signature blank).
-  Manifold reward-head feature extractor: proposal written
-  (`docs/evidence/manifold-reward-head-proposal.md`), owner decision pending.
+  Manifold reward head: implemented default-off, **KEEP_OFFLINE** (calibration
+  passes, paired reward collapses — see proposal §6). Owner decision: drop, or
+  repurpose as confidence-only (not selection).
 
 ---
 

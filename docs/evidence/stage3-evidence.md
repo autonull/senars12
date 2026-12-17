@@ -112,6 +112,17 @@ receipt `docs/soak/smoke/receipt.json`: **19 lane runs, 0 failures** (9 full
 hermetic+determinism cycles + 1 hermetic), rev `d6388dbec`. Deployed external
 runner remains deferred to distribution.
 
+## Follow-through — Manifold Reward Head (proposal §6)
+
+Implemented default-off (`onDecisionFeatures`/`onLabeledDecision`/`rewardHead`
+options in `ManifoldRLAgent`, 8-dim extractor, tests
+`tests/nar/todo27-manifold-head.test.ts` 5/5, existing manifold suites green).
+GridWorld A/B (`scripts/manifold-reward-head-ab.ts`): combiner Brier 0.1186 /
+ECE 0.2439 vs raw-value 0.7420 / 0.7936, but paired mean reward −0.300 vs
++0.946 → **KEEP_OFFLINE**. TF backend is CPU (`@tensorflow/tfjs`, verified);
+`tfjs-node-gpu` evaluated and rejected (CUDA 11 lib mismatch, Node 26
+incompat, nondeterminism). Details: `manifold-reward-head-proposal.md` §6.
+
 ## P4 — Seam Contract (§8)
 
 `tests/nar/training-seam.test.ts` already contains the contract

@@ -13,6 +13,54 @@ import type {
   JudgmentManifold,
 } from './types';
 
+/** Fixed width of the per-action decision feature vector (TODO27 manifold reward head). */
+export const DECISION_FEATURE_DIM = 8;
+
+/** Per-action feature row emitted at decide() time: [value, valueAbstained, valueFitted, feasibility, feasibilityFitted, risk, riskFitted, valueMargin]. */
+export interface DecisionFeatureRow {
+  action: string;
+  features: number[];
+}
+
+/** Taken-action row joined with its realized reward at step() time. */
+export interface LabeledDecisionRow extends DecisionFeatureRow {
+  reward: number;
+  stateId: string;
+}
+
+/** Structural scorer over DECISION_FEATURE_DIM features (satisfied by TrainedLinearHead). */
+export interface RewardHeadScorer {
+  score(embedding: Float32Array, action: string): number;
+}
+
+/** Pure extractor: raw judgment triple → feature vector. Missing/abstained judgments contribute 0 score. */
+export function decisionFeatures(
+  triple: {
+    value?: EvaluateProposition;
+    feasibility?: EvaluateProposition;
+    risk?: EvaluateProposition;
+  },
+  meanValue: number
+): number[] {
+  const raw = (p?: EvaluateProposition): { score: number; abstained: boolean; fitted: boolean } =>
+    p && !p.abstained && p.kind === 'evaluate'
+      ? { score: p.score, abstained: false, fitted: p.calibration?.fitted === true }
+      : { score: 0, abstained: true, fitted: false };
+  const v = raw(triple.value);
+  const f = raw(triple.feasibility);
+  const r = raw(triple.risk);
+  return [
+    v.score,
+    v.abstained ? 1 : 0,
+    v.fitted ? 1 : 0,
+    f.score,
+    f.fitted ? 1 : 0,
+    r.score,
+    r.fitted ? 1 : 0,
+    v.score - meanValue,
+  ];
+}
+
 export interface ManifoldRLAgentOptions {
   cache: EmbeddingCache;
   manifold: JudgmentManifold;
@@ -34,6 +82,12 @@ export interface ManifoldRLAgentOptions {
   decider?: Decider;
   /** Contrastive verification floor for decider-backed selection (0 = no vetoing). */
   verificationFloor?: number;
+  /** Emit per-action feature rows at decide() time (default off; no behavior change). */
+  onDecisionFeatures?: (rows: DecisionFeatureRow[]) => void;
+  /** Emit the taken action's feature row joined with its reward at step() time (default off). */
+  onLabeledDecision?: (row: LabeledDecisionRow) => void;
+  /** Learned combiner over decision features; when present, replaces raw value in selection scoring. */
+  rewardHead?: RewardHeadScorer;
 }
 
 export interface ManifoldRLDecision<A = number> {
@@ -64,6 +118,9 @@ export class ManifoldRLAgent {
   readonly #rng: () => number;
   readonly #decider?: Decider;
   readonly #verificationFloor: number;
+  readonly #onDecisionFeatures?: (rows: DecisionFeatureRow[]) => void;
+  readonly #onLabeledDecision?: (row: LabeledDecisionRow) => void;
+  readonly #rewardHead?: RewardHeadScorer;
   /** Exposure, not utility: the manifold's value heads are the estimate, this
    *  is only what UCB needs its denominator from. */
   readonly #visits = new QTable();
@@ -82,6 +139,9 @@ export class ManifoldRLAgent {
     this.#rng = options.rng ?? ambientRng;
     this.#decider = options.decider;
     this.#verificationFloor = options.verificationFloor ?? 0;
+    this.#onDecisionFeatures = options.onDecisionFeatures;
+    this.#onLabeledDecision = options.onLabeledDecision;
+    this.#rewardHead = options.rewardHead;
   }
 
   /** One joint judgeBatch: reflex_value (per action) + feasibility (mask) + risk (floor). */
@@ -94,6 +154,7 @@ export class ManifoldRLAgent {
     risks: Map<string, number>;
     pointer: EmbeddingPointer;
     stateId: string;
+    featureRows: DecisionFeatureRow[];
   }> {
     const observation = game.observe();
     const stateId = observation.stateId;
@@ -127,12 +188,18 @@ export class ManifoldRLAgent {
     const values = new Map<string, number>();
     const feasible = new Map<string, boolean>();
     const risks = new Map<string, number>();
+    const triples: Array<{
+      value?: EvaluateProposition;
+      feasibility?: EvaluateProposition;
+      risk?: EvaluateProposition;
+    }> = [];
     let valuesFitted = false;
     legalActions.forEach((action: A, i: number) => {
       const key = String(action);
       const value = propositions[i * 3] as EvaluateProposition | undefined;
       const feasibility = propositions[i * 3 + 1] as EvaluateProposition | undefined;
       const risk = propositions[i * 3 + 2] as EvaluateProposition | undefined;
+      triples.push({ value, feasibility, risk });
       if (value && !value.abstained && value.kind === 'evaluate') {
         values.set(key, value.score);
         valuesFitted = valuesFitted || value.calibration?.fitted === true;
@@ -158,6 +225,16 @@ export class ManifoldRLAgent {
       }
     });
 
+    const rawValue = (p?: EvaluateProposition): number =>
+      p && !p.abstained && p.kind === 'evaluate' ? p.score : 0;
+    const meanValue =
+      triples.reduce((sum, t) => sum + rawValue(t.value), 0) / Math.max(1, triples.length);
+    const featureRows: DecisionFeatureRow[] = legalActions.map((action, i) => ({
+      action: String(action),
+      features: decisionFeatures(triples[i]!, meanValue),
+    }));
+    this.#onDecisionFeatures?.(featureRows);
+
     // Phase 6: when a Decider is supplied, the eligible set is finalized through
     // the unified choose() API (contrastive penalties + verification vetoes);
     // an abstain falls back to the incumbent head-driven selection.
@@ -167,11 +244,19 @@ export class ManifoldRLAgent {
         this.#eligible(legalActions, feasible, risks)
       );
       if (viaChoose !== undefined) {
-        return { action: viaChoose, values, feasible, risks, pointer, stateId };
+        return { action: viaChoose, values, feasible, risks, pointer, stateId, featureRows };
       }
     }
-    const action = this.#select(legalActions, values, feasible, risks, stateId, valuesFitted);
-    return { action, values, feasible, risks, pointer, stateId };
+    const action = this.#select(
+      legalActions,
+      values,
+      feasible,
+      risks,
+      stateId,
+      valuesFitted,
+      featureRows
+    );
+    return { action, values, feasible, risks, pointer, stateId, featureRows };
   }
 
   async #selectViaChoose<A extends number | string>(
@@ -210,7 +295,8 @@ export class ManifoldRLAgent {
     feasible: Map<string, boolean>,
     risks: Map<string, number>,
     stateId: string,
-    valuesFitted: boolean
+    valuesFitted: boolean,
+    featureRows: DecisionFeatureRow[]
   ): A {
     // Z2: unfitted value heads are not load-bearing — uniform exploration
     if (!valuesFitted) {
@@ -225,9 +311,17 @@ export class ManifoldRLAgent {
     const ucbScore = ucb(this.#ucbC);
     const { totalVisits } = this.#visits;
     const scoreOf = (a: A): number => {
-      const base = values.get(String(a)) ?? 0;
+      const key = String(a);
+      let base = values.get(key) ?? 0;
+      if (this.#rewardHead) {
+        const row = featureRows.find((r) => r.action === key);
+        if (row) {
+          const scored = this.#rewardHead.score(new Float32Array(row.features), key);
+          if (Number.isFinite(scored)) base = scored;
+        }
+      }
       if (this.#policy !== 'ucb') return base;
-      const { count } = this.#visits.read(stateId, String(a));
+      const { count } = this.#visits.read(stateId, key);
       return ucbScore({ value: base, count }, totalVisits);
     };
 
@@ -236,10 +330,19 @@ export class ManifoldRLAgent {
 
   /** Step the game with a manifold decision; records outcome labels (C4). */
   async step<S, A extends number | string>(game: Game<S, A>): Promise<ManifoldRLDecision<A>> {
-    const { action, values, feasible, risks, pointer, stateId } = await this.decide(game);
+    const { action, values, feasible, risks, pointer, stateId, featureRows } = await this.decide(
+      game
+    );
     const outcome = game.step(action);
 
     this.#visits.visit(stateId, String(action));
+
+    if (this.#onLabeledDecision) {
+      const taken = featureRows.find((r) => r.action === String(action));
+      if (taken) {
+        this.#onLabeledDecision({ ...taken, features: [...taken.features], reward: outcome.reward, stateId });
+      }
+    }
 
     if (this.#dataset && this.#labelOutcomes) {
       recordReflexOutcome(this.#dataset, {
