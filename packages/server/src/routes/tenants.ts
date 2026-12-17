@@ -1,0 +1,124 @@
+import { Hono } from 'hono';
+import { z } from 'zod';
+import type { CapabilityRoutes } from '../index';
+import { tenantManager } from '../tenant/TenantManager';
+import { TenantConfig, TenantQuotas } from '../tenant/types';
+
+const tenantConfigSchema = z.object({
+  id: z.string().min(1),
+  profile: z.enum(['agent', 'user', 'admin']).default('agent'),
+  quotas: z.object({
+    maxConcepts: z.number().positive().optional(),
+    maxEpisodes: z.number().positive().optional(),
+    maxSkills: z.number().positive().optional(),
+    maxTokensPerCycle: z.number().positive().optional(),
+    maxConcurrentSessions: z.number().positive().optional(),
+    maxStorageBytes: z.number().positive().optional()
+  }).optional()
+});
+
+const updateTenantSchema = z.object({
+  profile: z.enum(['agent', 'user', 'admin']).optional(),
+  quotas: z.object({
+    maxConcepts: z.number().positive().optional(),
+    maxEpisodes: z.number().positive().optional(),
+    maxSkills: z.number().positive().optional(),
+    maxTokensPerCycle: z.number().positive().optional(),
+    maxConcurrentSessions: z.number().positive().optional(),
+    maxStorageBytes: z.number().positive().optional()
+  }).optional()
+});
+
+const quotaCheckSchema = z.object({
+  tenantId: z.string(),
+  resource: z.enum(['maxConcepts', 'maxEpisodes', 'maxSkills', 'maxTokensPerCycle', 'maxConcurrentSessions', 'maxStorageBytes']),
+  requested: z.number().positive()
+});
+
+export function createTenantRoutes(): CapabilityRoutes {
+  return {
+    mount(app: Hono) {
+      const tenants = new Hono();
+
+      tenants.get('/', async (c) => {
+        const all = tenantManager.listTenants();
+        return c.json({ tenants: all });
+      });
+
+      tenants.post('/', async (c) => {
+        const config = tenantConfigSchema.parse(await c.req.json());
+        try {
+          const tenant = tenantManager.createTenant(config);
+          return c.json(tenant, 201);
+        } catch (error) {
+          return c.json({ error: error instanceof Error ? error.message : 'Failed to create tenant' }, 400);
+        }
+      });
+
+      tenants.get('/:id', async (c) => {
+        const id = c.req.param('id');
+        const tenant = tenantManager.getTenant(id);
+        if (!tenant) return c.json({ error: 'Tenant not found' }, 404);
+        return c.json(tenant);
+      });
+
+      tenants.get('/:id/context', async (c) => {
+        const id = c.req.param('id');
+        const context = tenantManager.getContext(id);
+        if (!context) return c.json({ error: 'Tenant not found' }, 404);
+        return c.json(context);
+      });
+
+      tenants.patch('/:id', async (c) => {
+        const id = c.req.param('id');
+        const updates = updateTenantSchema.parse(await c.req.json());
+        try {
+          const tenant = tenantManager.updateTenant(id, updates);
+          return c.json(tenant);
+        } catch (error) {
+          return c.json({ error: error instanceof Error ? error.message : 'Failed to update tenant' }, 400);
+        }
+      });
+
+      tenants.delete('/:id', async (c) => {
+        const id = c.req.param('id');
+        const tenant = tenantManager.getTenant(id);
+        if (!tenant) return c.json({ error: 'Tenant not found' }, 404);
+        tenantManager.deleteTenant(id);
+        return c.json({ success: true });
+      });
+
+      tenants.post('/:id/usage', async (c) => {
+        const id = c.req.param('id');
+        const delta = await c.req.json();
+        tenantManager.recordUsage(id, delta);
+        const tenant = tenantManager.getTenant(id);
+        return c.json({ tenant });
+      });
+
+      tenants.post('/quota/check', async (c) => {
+        const { tenantId, resource, requested } = quotaCheckSchema.parse(await c.req.json());
+        const allowed = tenantManager.checkQuota(tenantId, resource, requested);
+        return c.json({ allowed, tenantId, resource, requested });
+      });
+
+      tenants.get('/:id/stats', async (c) => {
+        const id = c.req.param('id');
+        const tenant = tenantManager.getTenant(id);
+        if (!tenant) return c.json({ error: 'Tenant not found' }, 404);
+        return c.json({
+          stats: tenant.stats,
+          quotas: tenant.config.quotas,
+          usagePercent: {
+            concepts: (tenant.stats.concepts / tenant.config.quotas.maxConcepts) * 100,
+            episodes: (tenant.stats.episodes / tenant.config.quotas.maxEpisodes) * 100,
+            skills: (tenant.stats.skills / tenant.config.quotas.maxSkills) * 100,
+            storage: (tenant.stats.storageBytes / tenant.config.quotas.maxStorageBytes) * 100
+          }
+        });
+      });
+
+      app.route('/v1/admin/tenants', tenants);
+    }
+  };
+}

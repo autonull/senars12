@@ -9,6 +9,8 @@ import { createMemoryRoutes } from './routes/memory';
 import { createToolsRoutes } from './routes/tools';
 import { createEngineRoutes } from './routes/engine';
 import { createLearningRoutes } from './routes/learning';
+import { createTenantRoutes } from './routes/tenants';
+import { createPersistenceRoutes } from './routes/persistence';
 import { DialogueCapture, Reconsolidator } from '@senars/dialogue';
 
 export interface ServerConfig {
@@ -40,6 +42,8 @@ function registerBuiltinCapabilities(): void {
   registerCapability(createToolsRoutes());
   registerCapability(createEngineRoutes());
   registerCapability(createLearningRoutes());
+  registerCapability(createTenantRoutes());
+  registerCapability(createPersistenceRoutes());
 }
 
 function createApp(config: ServerConfig): Hono {

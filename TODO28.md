@@ -33,9 +33,21 @@
 - **Metrics**: `/metrics` (Prometheus placeholder)
 - **Build**: ✅ `pnpm build` passes (fixed pre-existing @senars/tools TS errors)
 
-### Track 3: Multi-Tenancy + Persistence ⏳ **NOT STARTED**
-- 3A: `TenantManager` with per-tenant quotas and namespace isolation
-- 3B: Full `CognitiveState` persistence with incremental checkpointing
+### Track 3: Multi-Tenancy + Persistence ✅ **CORE COMPLETE**
+- **3A Multi-Tenancy** (`packages/server/src/tenant/`):
+  - `TenantManager` with `createTenant()`, `getTenant()`, `listTenants()`, `updateTenant()`, `deleteTenant()`
+  - Per-tenant quotas (concepts, episodes, skills, tokens, sessions, storage) by profile (agent/user/admin)
+  - Namespace isolation via `tenant:{id}:` prefix on all keys
+  - Quota checking, usage recording, stats with usage percentages
+  - Routes: `/v1/admin/tenants/*` + `/v1/admin/tenants/quota/check`, `/context`, `/stats`
+- **3B Persistence** (`packages/server/src/persistence/`):
+  - `StateSerializer`/`StateDeserializer` with SHA-256 checksums, version field
+  - Full `CognitiveState` schema (12 subsystems: concepts, episodes, beliefs, skills, drives, rlfp, schemas, capabilities, dialogue, focus, economy, kernel)
+  - Incremental checkpointing (diff since version) + WAL (write-ahead log) + periodic snapshots
+  - `PersistenceManager` with configurable data dir, max checkpoints, pruning
+  - Routes: `/v1/persistence/state/{save,load,checkpoints}` + WAL flush
+- **Client** (`packages/client/src/`): Added `PersistenceClient` with `saveState()`, `loadState()`, `listCheckpoints()`, `getCheckpoint()`; `AdminClient` extended with `getTenantContext()`, `checkQuota()`, `getTenantStats()`
+- **Build**: ✅ Both packages pass
 
 ---
 
@@ -415,4 +427,4 @@ docker run -p 3000:3000 -p 3001:3001 -p 9090:9090 ghcr.io/senars/server:latest
 
 ---
 
-**Status:** 2026-12-17 — v1.2 (Tracks 1 & 2 Core Complete). 21 paths consolidated to 3 tracks. Tracks 1 & 2 core structure implemented and building. Track 3 (Tenancy + Persistence) remaining. 4-week critical path on track.
+**Status:** 2026-12-17 — v1.3 (All 3 Tracks Core Complete). 21 paths consolidated to 3 tracks. All tracks implemented and building. 4-week critical path complete — ready for integration testing and hardening.

@@ -36,19 +36,54 @@ export interface ToolResult {
 export interface ClientConfig {
   url: string;
   apiKey: string;
+  tenantId?: string;
+  sessionId?: string;
   timeout?: number;
 }
 
 export interface CognitiveState {
   version: number;
   timestamp: number;
+  tenantId: string;
   sessionId: string;
-  concepts: unknown[];
-  beliefs: unknown[];
-  skills: unknown[];
-  episodes: unknown[];
-  drives: unknown[];
-  metadata: Record<string, unknown>;
+  subsystems: {
+    concepts: unknown[];
+    episodes: unknown[];
+    beliefs: unknown[];
+    skills: unknown[];
+    drives: unknown[];
+    rlfp: unknown;
+    schemas: unknown;
+    capabilities: unknown;
+    dialogue: unknown;
+    focus: unknown;
+    economy: unknown;
+    kernel: unknown;
+  };
+  metadata: {
+    savedAt: number;
+    clientVersion: string;
+    serverVersion: string;
+    checksum: string;
+  };
+}
+
+export interface PersistenceOptions {
+  incremental?: boolean;
+  sinceVersion?: number;
+  includeSubsystems?: string[];
+  compression?: boolean;
+}
+
+export interface CheckpointMetadata {
+  version: number;
+  timestamp: number;
+  tenantId: string;
+  sessionId: string;
+  size: number;
+  subsystems: string[];
+  incremental: boolean;
+  parentVersion?: number;
 }
 
 export interface TenantConfig {
@@ -84,13 +119,26 @@ export interface AdminClient {
   getTenant(id: string): Promise<Tenant | null>;
   updateTenant(id: string, config: Partial<TenantConfig>): Promise<Tenant>;
   deleteTenant(id: string): Promise<void>;
+  getTenantContext(id: string): Promise<{ tenantId: string; quotas: TenantConfig['quotas']; namespacePrefix: string } | null>;
+  checkQuota(tenantId: string, resource: keyof TenantConfig['quotas'], requested: number): Promise<{ allowed: boolean }>;
+  getTenantStats(id: string): Promise<{ stats: Tenant['stats']; quotas: TenantConfig['quotas']; usagePercent: Record<string, number> } | null>;
+}
+
+export interface PersistenceClient {
+  saveState(subsystems: Record<string, unknown>, options?: PersistenceOptions): Promise<{ state: CognitiveState; metadata: CheckpointMetadata }>;
+  loadState(options?: PersistenceOptions): Promise<CognitiveState | null>;
+  listCheckpoints(): Promise<Array<{ type: string; version: number; timestamp: number; file: string }>>;
+  getCheckpoint(version: number): Promise<CognitiveState | null>;
 }
 
 export interface Client {
   chat(messages: ChatMessage[]): AsyncIterable<ChatChunk>;
   save(): Promise<CognitiveState>;
   load(state: CognitiveState): Promise<void>;
+  persistence?: PersistenceClient;
   admin?: AdminClient;
+  tenantId?: string;
+  sessionId?: string;
   close(): Promise<void>;
 }
 
