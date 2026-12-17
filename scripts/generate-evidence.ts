@@ -237,7 +237,7 @@ async function main() {
       process.exit(0);
     } else {
       console.log('❌ Freshness check failed:');
-      freshness.stale.forEach(s => console.log(`  - ${s}`));
+      for (const s of freshness.stale) console.log(`  - ${s}`);
       process.exit(1);
     }
   }
@@ -254,7 +254,7 @@ async function main() {
   
   console.log(`\nFreshness: ${freshness.fresh ? 'PASS' : 'FAIL'}`);
   if (!freshness.fresh) {
-    freshness.stale.forEach(s => console.log(`  Stale: ${s}`));
+    for (const s of freshness.stale) console.log(`  Stale: ${s}`);
   }
 }
 
