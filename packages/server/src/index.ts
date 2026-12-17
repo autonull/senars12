@@ -22,6 +22,9 @@ import { createLensesRoutes } from './routes/lenses';
 import { createCortexRoutes } from './routes/cortex';
 import { createReplayRoutes } from './routes/replay';
 import { createConfigRoutes } from './routes/config';
+import { createMetricsRoutes } from './routes/metrics';
+import { createOpenAPIRoutes } from './routes/openapi';
+import { createRateLimitMiddleware } from './middleware/rateLimit';
 import { DialogueCapture, Reconsolidator } from '@senars/dialogue';
 
 export interface ServerConfig {
@@ -37,6 +40,8 @@ export interface CapabilityRoutes {
 }
 
 const capabilities: CapabilityRoutes[] = [];
+
+export { capabilities };
 
 export function registerCapability(routes: CapabilityRoutes): void {
   capabilities.push(routes);
@@ -64,6 +69,8 @@ function registerBuiltinCapabilities(): void {
   registerCapability(createCortexRoutes());
   registerCapability(createReplayRoutes());
   registerCapability(createConfigRoutes());
+  registerCapability(createMetricsRoutes());
+  registerCapability(createOpenAPIRoutes());
   registerCapability(createTenantRoutes());
   registerCapability(createPersistenceRoutes());
 }
@@ -74,6 +81,10 @@ function createApp(config: ServerConfig): Hono {
   const app = new Hono();
 
   app.use('*', cors());
+  
+  // Global rate limiting (100 req/min per IP)
+  app.use('*', createRateLimitMiddleware({ windowMs: 60000, maxRequests: 100 }));
+
   if (config.apiKey) {
     app.use('*', async (c, next) => {
       const auth = c.req.header('Authorization');
@@ -85,6 +96,7 @@ function createApp(config: ServerConfig): Hono {
   }
 
   app.get('/health', (c) => c.json({ status: 'ok', timestamp: Date.now() }));
+  app.get('/ready', (c) => c.json({ status: 'ready', timestamp: Date.now(), uptime: process.uptime() }));
 
   for (const cap of capabilities) {
     cap.mount(app);
@@ -175,6 +187,10 @@ export async function startServer(config: ServerConfig): Promise<void> {
   httpServer.listen(config.port, () => {
     console.log(`REST API: http://localhost:${config.port}`);
     console.log(`WebSocket: ws://localhost:${config.port}/v1/ws`);
+    console.log(`OpenAPI: http://localhost:${config.port}/v1/openapi`);
+    console.log(`Metrics: http://localhost:${config.port}/v1/metrics/metrics`);
+    console.log(`Health: http://localhost:${config.port}/health`);
+    console.log(`Ready: http://localhost:${config.port}/ready`);
   });
 
   const mcpServer = createServer((req, res) => {
@@ -183,14 +199,6 @@ export async function startServer(config: ServerConfig): Promise<void> {
   });
   mcpServer.listen(config.mcpPort, () => {
     console.log(`MCP: http://localhost:${config.mcpPort}`);
-  });
-
-  const metricsServer = createServer((req, res) => {
-    res.writeHead(200, { 'Content-Type': 'text/plain' });
-    res.end('# Metrics placeholder\n');
-  });
-  metricsServer.listen(config.metricsPort, () => {
-    console.log(`Metrics: http://localhost:${config.metricsPort}`);
   });
 }
 

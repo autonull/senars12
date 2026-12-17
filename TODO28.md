@@ -17,7 +17,7 @@
 - **Build**: ✅ `pnpm build` passes
 - **Typecheck**: ✅ Package-level typecheck passes
 
-### Track 2: Unified Server ✅ **ALL 15 CAPABILITIES MOUNTED**
+### Track 2: Unified Server ✅ **ALL 15 CAPABILITIES MOUNTED + INFRASTRUCTURE COMPLETE**
 - **Main server** (`packages/server/src/index.ts`): Hono app with REST + WS + MCP + Metrics, auth middleware, capability registration system
 - **Routes** (`packages/server/src/routes/`):
   - `dialogue.ts`: `/v1/dialogue/{capture,retrospect,reconsolidate,probes}`
@@ -38,11 +38,15 @@
   - `cortex.ts`: `/v1/cortex/{initialize,synthesize,state,prompt-builder}`
   - `replay.ts`: `/v1/replay/{trace,lifecycle,producer,replay,schema-versions,stale}`
   - `config.ts`: `/v1/config/{bounds,defaults,env,load,validate,cognitive-parameters,parameters/table,ledger,paths,pressure,criticality,validators}`
+  - `metrics.ts`: `/v1/metrics/{metrics,ready,health,cognitive-state,server}`
+  - `openapi.ts`: `/v1/openapi/{openapi.json,openapi.yaml,openapi}`
 - **Core routes**: `/v1/chat`, `/v1/tool/:name`, `/v1/state/{save,load}`, `/v1/admin/tenants/*`
 - **WebSocket**: `/v1/ws` with chat streaming + tool calls
 - **MCP**: `/mcp` (placeholder JSON-RPC)
-- **Metrics**: `/metrics` (Prometheus placeholder)
-- **Build**: ✅ `pnpm build` passes (fixed pre-existing @senars/tools TS errors)
+- **Metrics**: `/v1/metrics/metrics` (Prometheus + JSON), `/ready`, `/health`, cognitive state metrics
+- **OpenAPI**: `/v1/openapi/openapi.json`, `/v1/openapi/openapi.yaml`, `/v1/openapi` (Swagger UI)
+- **Rate Limiting**: Global (100 req/min/IP) + per-tenant middleware
+- **Build**: ✅ `pnpm build` passes
 
 ### Track 3: Multi-Tenancy + Persistence ✅ **CORE COMPLETE**
 - **3A Multi-Tenancy** (`packages/server/src/tenant/`):
@@ -438,4 +442,4 @@ docker run -p 3000:3000 -p 3001:3001 -p 9090:9090 ghcr.io/senars/server:latest
 
 ---
 
-**Status:** 2026-12-17 — v1.4 (All 15 Capabilities Mounted). 21 paths consolidated to 3 tracks. All 15 capability route groups implemented and building. 4-week critical path complete — ready for integration testing, Prometheus metrics, OpenAPI spec, and hardening.
+**Status:** 2026-12-17 — v1.5 (Infrastructure Complete). 21 paths consolidated to 3 tracks. All 15 capability routes + Prometheus metrics, /ready, /health, OpenAPI spec (JSON/YAML/Swagger UI), rate limiting middleware implemented. 4-week critical path complete — ready for integration testing and hardening.
