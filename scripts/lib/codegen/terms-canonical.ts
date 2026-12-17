@@ -29,12 +29,12 @@ import {
   TASK_REDUCERS,
   TERM_REDUCERS,
   TermBuilder,
-  Truth,
   termDepth,
   termKey,
   termParser,
   termsEqual,
 } from '@senars/terms';
+import { Truth } from '@senars/kernel/truth';
 import { createTask, NEUTRAL_BUDGET } from '@senars/types';
 import { ROOT } from '../core/root.js';
 

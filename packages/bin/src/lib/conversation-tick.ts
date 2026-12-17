@@ -12,7 +12,7 @@ import { DEFAULT_MACRO_PIPELINE } from '@senars/agent/phases';
 import type { MacroPhase } from '@senars/agent/pipeline';
 import type { AttachedGame } from '@senars/cli/conversation-game';
 import { ConversationGame, type EgressSignal } from '@senars/game/impls/ConversationGame';
-import type { EpisodicMemory } from '@senars/memory';
+import type { EpisodicMemory } from '@senars/memory/episodic';
 import { createLogger } from '@senars/util/logger';
 
 const logger = createLogger({ scope: 'conversation-tick' });

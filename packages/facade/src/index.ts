@@ -30,10 +30,10 @@ import {
   getSubject,
   isInheritance,
   type Term,
-  Truth,
   termParser,
   termsEqual,
 } from '@senars/terms';
+import { Truth } from '@senars/kernel/truth';
 import type { Tool } from '@senars/tools';
 import { createSelfTools } from '@senars/tools/adapters/self-tools';
 import { discoverTools } from '@senars/tools/impls/decorator';

@@ -29,13 +29,12 @@ import {
   ModelRegistry,
   RewardRow,
   TrainingJobSpec,
-  EvalMetrics,
   TrainingJobResult,
   datasetDigestOf,
   expectedArtifactDigest,
   RewardArtifact,
 } from '@senars/lm/system-one/training-seam';
-import { createFrozenEvalSet, evalMetrics, assertFrozenNonRegression, loadEvalSet } from '@senars/lm/system-one/eval-set';
+import { createFrozenEvalSet, evalMetrics, assertFrozenNonRegression, loadEvalSet, type EvalMetrics } from '@senars/lm/system-one/eval-set';
 import { sha256Hex, sha256Prefixed } from '@senars/util/hash';
 import { mean } from '@senars/util/numeric';
 

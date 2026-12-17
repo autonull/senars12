@@ -44,7 +44,8 @@ export function createNARSTools(nar: NARSToolDeps, options: NARSToolsOptions = {
     if (!constitutionEnforcement) return { violation: false };
     try {
       // Parse the statement to create a task for checking
-      const { termParser, Truth } = await import('@senars/terms/index');
+      const { termParser } = await import('@senars/terms/index');
+      const { Truth } = await import('@senars/kernel/truth');
       const { createTask, NEUTRAL_BUDGET } = await import('@senars/types');
       const parsed = termParser.parseTask(statement);
       if (parsed?.term) {

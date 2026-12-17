@@ -11,7 +11,8 @@ import {
 import { SenarsError } from '@senars/errors/senars-error';
 import type { NAR as NARType } from '@senars/nar/core';
 import { NAR } from '@senars/nar/core';
-import { Truth, termParser } from '@senars/terms/index';
+import { termParser } from '@senars/terms/index';
+import { Truth } from '@senars/kernel/truth';
 import type { Task } from '@senars/types/index';
 import { DEFAULT_CONFIG } from '@senars/types/index';
 import type { TermTruth } from '@senars/terms/truth';

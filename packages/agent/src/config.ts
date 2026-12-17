@@ -41,7 +41,7 @@ export interface CreateAgentConfig {
   /** Phase A (REFACTOR.todo4): per-correlationId scope for ContrastiveMemory isolation. */
   threadScope?: ThreadScope;
   /** Phase A (REFACTOR.todo1): custom macro-cycle pipeline (e.g., dialogue capture phase). */
-  macroPipeline?: readonly MacroPhase[];
+  macroPipeline?: MacroPhase[];
   /**
    * Constitution clauses (Narsese) seeded at construction. Absent ⇒ the
    * genome-declared `CONSTITUTION_CLAUSES` (TODO16 §1.9 production source);

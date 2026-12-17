@@ -88,7 +88,7 @@ export class NARBuilder extends BaseBuilder<WiredNAR, BuilderStepRecord> {
   private conversation?: CreateAgentConfig['conversation'];
   private engines?: CreateAgentConfig['engines'];
   private promptBuilder?: PromptBuilder;
-  private narConfigOverrides: Partial<NARConfig> = {};
+  private narConfigOverrides: Partial<NARConfig> & { macroPipeline?: MacroPhase[] } = {};
   private trajectoryStorePath?: string;
   private consolidation?: CreateAgentConfig['consolidation'];
   private deviceHeadSpec?: { wasmPath: string; modelDigest: string; dimension: number };
