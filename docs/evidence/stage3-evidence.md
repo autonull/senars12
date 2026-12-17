@@ -16,7 +16,9 @@ Clean cache: `SENARS_CACHE_DIR=/tmp/opencode/tier0-cache`.
 | 3 | `senars serve mcp --transport http --port 18766 --profile device --api-key …`, JSON-RPC `initialize` → `notifications/initialized` → `tools/list` | 36 tools returned (`calculate`, `search_memory`, `run_reasoning`, `learn_belief`, `agent_chat`, `agent_recall`, `observe_*`, `federation_*`, …). Note: without `--api-key` the HTTP guard rejects with `Unauthorized (missing or invalid x-api-key)` — documented behavior, key flag is in `serve mcp --help` |
 | 4 | `scripts/tier0-smoke.ts` — `NARBuilder.fromProfile('device')` → `createAgent({nar})` → `chat()` → `recall('Zorblaxian')` | device subsystems: `memory` only (tier-0, no LM/System One); chat finished (1 delta, 34 chars); `recall` returned the taught episode — **PASS** |
 
-No blockers found; no fixes needed in Tier 0.
+No blockers found; no fixes needed in Tier 0. Clean-cache rerun #2 (2026-12-17,
+new tmp cache) reproduced all four PASS results (MCP again 36 tools); recorded
+in `docs/evidence/section10-adoption.md`.
 
 ## Tier 1 — Reward Head on a Real Decision Path
 
@@ -53,7 +55,9 @@ No blockers found; no fixes needed in Tier 0.
    tampered `weights.bin` (`DigestMismatchError`); `RewardHeadArm` with a custom
    `artifactDir` produces live scores; persisted-head integration scores all
    frozen rows in `[0,1]` and beats baseline Brier/ECE (skips when the
-   gitignored artifact is absent).
+   gitignored artifact is absent — absence path verified by removal/restore:
+   1 skipped → 3 passed). The deferred wiring decision is now a concrete
+   proposal: `docs/evidence/manifold-reward-head-proposal.md` (owner pending).
 
 ## Tier 2 — Gates Boundary In Place (O3-lite)
 

@@ -21,6 +21,11 @@ pnpm senars serve mcp --transport http --port 18766 --profile device --api-key <
 Reference results from the implementing run: `docs/evidence/stage3-evidence.md`
 Tier 0 table (all PASS, 2026-12-17).
 
+Implementer rerun #2 (2026-12-17, clean cache `/tmp/opencode/tier0-rerun-ZGYx4G`,
+not a substitute for the owner rerun above): `setup --help` exit 0; derivation
+verifier PASS 1/1; `tier0-smoke.ts` PASS (device subsystems: memory; episode
+recalled); MCP `tools/list` = 36 tools.
+
 ## Sign-off
 
 - [ ] Tier 0 rerun from clean cache: PASS (record date + cache dir used)

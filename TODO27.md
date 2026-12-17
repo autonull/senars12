@@ -30,9 +30,10 @@
   pass run: `docs/soak/smoke/receipt.json` 19 lane runs, 0 failures.
 - **§8 ✅** existing `tests/nar/training-seam.test.ts` already covers
   backend→digest→register→promote; verified passing. No new test needed.
-- **Remaining:** §9 owner 30-min Tier 0 rerun + sign `section10-adoption.md`
-  (packet prepared, unsigned — owner-gated).
-  Chat-reflex feature extractor (Tier 1 deferred decision) still awaits owner proposal.
+- **Remaining (owner-gated):** §9 Tier 0 rerun + sign `section10-adoption.md`
+  (packet prepared; implementer rerun #2 PASS recorded, signature blank).
+  Manifold reward-head feature extractor: proposal written
+  (`docs/evidence/manifold-reward-head-proposal.md`), owner decision pending.
 
 ---
 
