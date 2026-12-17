@@ -16,8 +16,20 @@
 | P2.0 | Seam Audit (5 validity, oracle 0.471 ≫ 0.0588) | `p2-seam-audit.md` |
 | P2.A | Stage A Reward Head (promoted, 52% Brier↑ bandit) | `p2a-lift-evidence.md`, `p2a-arcade-demo.md` |
 | **P2.B** | **Stage B Application Transfer (PROMOTED, 83% Brier↓)** | `p2b-lift-evidence.md` |
-| EC-1/EC-2 | Prefetch (4K), Dialogue (27), Mining (450/30/329), Distillation (30) | Persisted data |
-| O2 | Evidence Report (freshness-gated, all sources) | `index.html`, `evidence.json` |
+| EC-1 Prefetch | Persistence wiring (4K records, 200 sessions, 20 seeds) | `scripts/persist-prefetch.ts` → `.reports/prefetch-runs/` |
+| EC-2 Mining | MiningResult persistence (450 sessions, 30 repos, 329 schemas) | `scripts/persist-mining-results.ts` → `.reports/mining-runs/` |
+| Distillation | JudgmentDataset runs ≥30 (24 new + 6 existing) | `scripts/run-distillation.ts` → `.reports/distillation-runs/` |
+| EC-1 Dialogue | 27 sessions (hash-only, device profile) | `.cache/episodes/` |
+| O2 | Evidence Report (freshness-gated) | `index.html`, `evidence.json` |
+
+---
+
+## 1b. Pending Refactors (From TODO26.md)
+
+| Refactor | Status | Target |
+|----------|--------|--------|
+| `RecordableHarness` mixin | 🔄 **PENDING** | Extract from `RLParityHarness` for future `Game` harnesses |
+| `scripts/train-reward.ts` `--stage` flag | ✅ **DONE** | Single script for P2.A, P2.B, future seams |
 
 ---
 
@@ -112,6 +124,24 @@ pnpm exec tsx scripts/autonomy-soak.ts --runner auto --duration 1
 - Cycle-cost bench shows repeated-derivation cost + schema-promotion evidence → Schema→MeTTa
 - P2 candidate variant under identical pre-registration → MLP head upgrade
 **Action:** Execute only if specific falsified limit found. Monitor P4/O1.
+
+---
+
+### P3: Evidence-Driven Fix (Conditional)
+**Trigger:** Any veto class regression in P2.A/P2.B training  
+**Status:** ✅ **ALL 6 VETO CLASSES PASS** → **NOT NEEDED NOW**  
+**Action:** Skip unless future training triggers regression.
+
+| Step | Requirement |
+|------|-------------|
+| Reproduce mechanism | Bounded re-run (not single flip) |
+| Fix at mechanism seam | Not wording-specific |
+| Red-first regression test | Application-class/outcome level |
+| Re-run hermetic + evidence lanes | `pnpm test:hermetic`, capability re-run |
+| Verify no regression | All 6 veto classes clean |
+| Matched-condition capability re-run | Same seed/config if behavior changed |
+
+---
 
 ### §10: Finished Definition & Exit
 **Status:** ⏳ **REQUIRED** — Owner must explicitly adopt revised "finished" definition  
@@ -473,10 +503,107 @@ echo '{"runnerUrl":"https://runner.example.com","durationHours":24}' > .senars/a
 
 ---
 
-**Total Estimated Dev Time:** 2 weeks (10 working days)  
-**Owner Time:** 4 decisions (P4 hardware/model/budget, P5 runner URL) + §10 adoption  
-**All evidence fresh, all kill criteria enforced, zero parallel infrastructure.**
+## 14. Unified Components (From TODO26.md — Verified)
+
+| Component | Used By | Status |
+|-----------|---------|--------|
+| `RecordableHarness` mixin | `RLParityHarness`, future `Game` harnesses | 🔄 **PENDING** extract from P0-DATA |
+| `scripts/train-reward.ts` `--stage` flag | P2.A, P2.B, future seams | ✅ **DONE** |
+| `BrierHarness` | P0-DATA, P2.0, P2.A, P2.B, arcade | ✅ **UNIFIED** |
+| `ModelRegistry` + `TrainingBackend` | All training stages | ✅ **UNIFIED** |
+| `scripts/generate-evidence.ts` | O2, all reports | ✅ **UNIFIED** |
+| `capabilityTrend` | P1, O2, evidence report | ✅ **UNIFIED** |
 
 ---
 
-*End of TODO27.md. This supersedes TODO26.md for all remaining work.*
+## 15. Anti-Proliferation Compliance (Verified)
+
+| Forbidden | How This Plan Avoids It |
+|-----------|------------------------|
+| New metric system | Reuses `BrierHarness`, `capabilityEvalMetrics`, `EvalMetrics` |
+| New benchmark framework | Reuses `CAPABILITY_CORPUS`, `RLParityHarness`, arcade harness |
+| New registry | Reuses `ModelRegistry` |
+| New monitoring stack | Reuses standing cadence + `capabilityTrend` |
+| Parallel dataset/eval | Uses `EpisodicMemory`, `JudgmentDataset`, `RLParityHarness` |
+| Simulator | Uses existing `Game` environments |
+| Corpus inflation | Pre-registered independent units; no near-duplicates |
+| New logic family | Only evidence-triggered (O5) |
+| Broad refactor | Only mechanism fixes (P3) or evidence-triggered extensions |
+
+---
+
+## 16. Kill Criteria & Valid Negative Outcomes (Current State)
+
+| Workstream | Kill Criterion | Valid Outcome | Status |
+|------------|----------------|---------------|--------|
+| P0-DATA | Cannot persist RL-parity data | Outcome C | ✅ Survived |
+| P2.0 | Counterfactual validity unprovable | Outcome B | ✅ Survived (0.471 ≫ 0.0588) |
+| P2.A | Insufficient lift / veto regression | Outcome B | ✅ Survived (promoted) |
+| P2.B | No application lift / EC-1 insufficient | Outcome B | ✅ Survived (promoted) |
+| **P4** | No hardware / dataset / owner reopen | Stop (loud refusal) | ⏳ **DEFERRED** |
+| **P5** | No owner authorization / runner deploy | Stop | ⏳ **WAITING** (in-process runner) |
+| **O1** | Owner doesn't accept / no concrete need | Stop (parked) | ⏳ **WAITING** (execute) |
+| **O3** | Internal need + owner | Stop (parked) | ✅ **EXECUTING** |
+| **O4** | Owner per-item | Stop (parked) | ✅ **EXECUTING** |
+| **O5** | Evidence-triggered | Stop (parked) | ⏳ **DEFERRED** |
+
+**A justified negative result is a completed experiment.** (Invariant §0.8 #6)
+
+---
+
+## 17. Foundational Invariants (Non-Negotiable, §0.8)
+
+1. **No fabricated training success** — Unsupported methods refuse explicitly
+2. **No truth manipulation via learned rewards** — Learned models rank permitted decisions only
+3. **No automatic authority expansion** — Learning cannot grant tools/capabilities/permissions
+4. **No synthetic data as real experience** — Synthetic validates mechanism; never evidence of capability
+5. **No speculative architectural expansion** — Every extension needs named use case + falsifiable plan
+6. **No compulsory positive outcome** — Justified negative = completed experiment
+7. **No unauthorized distribution/resource expenditure** — Owner-gated decisions remain owner-gated
+
+---
+
+## 18. Document Cross-Reference
+
+| Document | Purpose | Status |
+|----------|---------|--------|
+| `TODO27.md` | This spec — consolidated critical path | **ACTIVE** |
+| `docs/evidence/eligibility-report.md` | P0 Outcome A + entry-creation steps | ✅ DONE |
+| `docs/evidence/baseline-reconciliation-report.md` | P1 baseline + phenotypes + re-run budget | ✅ DONE |
+| `docs/evidence/p2-seam-audit.md` | P2.0: 5 validity conditions + oracle ablation + pre-registration | ✅ DONE |
+| `docs/evidence/p2a-lift-evidence.md` | P2.A: Stage A Learning Lift Evidence Report | ✅ DONE |
+| `docs/evidence/p2a-arcade-demo.md` | P2.A-TANGIBLE: Arcade demo with promoted arm | ✅ DONE |
+| `docs/evidence/p2b-lift-evidence.md` | P2.B: Stage B Learning Lift Evidence Report | ✅ **DONE** |
+| `docs/evidence/p3-fix-report.md` | P3: Evidence-driven fix report | 🔴 **NOT NEEDED** (veto pass) |
+| `docs/evidence/owner-decision-packet.md` | Staged owner decisions (Stages 1-3) with deadlines | ✅ DONE |
+| `docs/evidence/evidence-report.html` | O2: Generated evidence report | ✅ DONE |
+| `docs/evidence/status-report.md` | Current status + blocking factors + ready-to-execute | ✅ DONE |
+| `docs/evidence/p4-dossier.md` | P4 Generative Training Dossier (auto from P2.A) | ✅ PREPARED |
+
+---
+
+## 19. Scripts Inventory (From TODO26.md)
+
+| Script | Purpose | Status |
+|--------|---------|--------|
+| `scripts/rl-parity-record.ts` | Execute RL-parity suite with persistence | ✅ DONE |
+| `scripts/rerun-capability.ts` | P1 phenotype re-runs | ✅ DONE |
+| `scripts/train-reward.ts` | Stage A training (with `--stage` flag) | ✅ DONE |
+| `scripts/save-reward-artifact.ts` | Promote reward head to registry | ✅ DONE |
+| `scripts/arcade-reward-demo.ts` | Arcade demo with promoted arm | ✅ DONE |
+| `scripts/persist-prefetch.ts` | EC-1 prefetch persistence | ✅ DONE |
+| `scripts/persist-mining-results.ts` | EC-2 MiningResult persistence | ✅ DONE |
+| `scripts/run-distillation.ts` | JudgmentDataset distillation ≥30 runs | ✅ DONE |
+| `scripts/generate-evidence.ts` | O2: Consolidate all evidence | ✅ DONE |
+| `scripts/train-reward-stageB.ts` | Stage B application transfer training | ✅ DONE |
+| `scripts/create-application-frozen-eval.ts` | Frozen eval for Stage B | ✅ DONE |
+| `scripts/train-lora-subprocess.ts` | P4: Compiled LoRA subprocess | 🔄 **TO CREATE** |
+| `scripts/autonomy-soak.ts` | P5: 1h+ autonomy soak | 🔄 **TO CREATE** |
+| `scripts/aikr-stress-matrix.ts` | O1: 40-run stress matrix | 🔄 **TO CREATE** |
+| `scripts/extract-gates.ts` | O3: @senars/gates extraction | 🔄 **TO CREATE** |
+| `scripts/generate-usability-docs.ts` | O4: 4 docs from existing surfaces | 🔄 **TO CREATE** |
+| `scripts/consolidated-week1.ts` | Orchestrator for parallel Week 1 | 🔄 **TO CREATE** |
+
+---
+
+### Config Loading Priority (Highest Wins):
