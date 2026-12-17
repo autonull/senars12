@@ -6,20 +6,8 @@ import { z } from 'zod';
 import type { Term } from '@senars/terms';
 import { mentionsSymbol } from '@senars/terms';
 import type { TruthLike } from '@senars/terms/truth';
-import { asBeliefTruth } from '@senars/terms/truth';
-
-/** Format error message. */
-function errMsg(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
-/** Serialize truth value to Narsese format. */
-function serializeTruth(truth: TruthLike, fractionDigits = 4): string {
-  const bt = asBeliefTruth(truth);
-  const f = bt.frequency.toFixed(fractionDigits);
-  const c = bt.confidence.toFixed(fractionDigits);
-  return `%${f};${c}%`;
-}
+import { asBeliefTruth, serializeTruth } from '@senars/terms/truth';
+import { errMsg } from '@senars/errors/error';
 
 export interface NARSToolDeps {
   workingMemory: { size(): number };
