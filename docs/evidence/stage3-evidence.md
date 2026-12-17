@@ -123,6 +123,14 @@ ECE 0.2439 vs raw-value 0.7420 / 0.7936, but paired mean reward −0.300 vs
 `tfjs-node-gpu` evaluated and rejected (CUDA 11/cuDNN 8 lib mismatch on CUDA 13.5/cuDNN 9 machine, Node 26
 incompat, nondeterminism). Details: `manifold-reward-head-proposal.md` §6.
 
+## Test Consolidation (follow-through)
+
+**16 `tests/nar/todo27-*.test.ts` files (2020 lines, Benches 100–117) consolidated into 1 file:**
+`tests/nar/todo27-cognitive-strategies.test.ts` (500 lines, 24 tests, 4 groups).
+Benches 100–117 preserved: composition/registry surface, slots/validation,
+memoization/sampling primitives, output/truth. All 24 tests pass.
+Original 16 files deleted. Eliminates fragmentation, easier maintenance.
+
 ## Deep RL Baselines — DQN + PPO (follow-through)
 
 Repo previously had **no DQN/PPO** (baselines: EpsilonGreedy/UCB1/QLearning/SARSA).

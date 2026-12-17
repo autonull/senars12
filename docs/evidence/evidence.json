@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T11:58:59.248Z",
+  "generatedAt": "2026-12-17T12:41:12.968Z",
   "freshness": false,
   "staleDetails": [
     "Stage 3 Evidence (TODO27): source newer than generated report"
@@ -72,8 +72,8 @@
       "category": "P3",
       "required": true,
       "exists": true,
-      "size": 9961,
-      "modified": "2026-12-17T11:58:45.891Z"
+      "size": 10399,
+      "modified": "2026-12-17T12:41:08.239Z"
     },
     {
       "path": "docs/evidence/p4-lift-evidence.md",

@@ -59,6 +59,7 @@ pattern is the real persistence. Stage A artifact exists:
 (2) P2.B training report's `baseline.regression` field is buggy — `assertFrozenNonRegression`
 returns `void`/throws (`packages/lm/src/system-one/eval-set.ts`), so the report's
 ternary always yields `'REGRESSION'`. Fix before making calibration claims (ECE was 0.134).
+(3) **Pre-existing TS error** in `scripts/persist-mining-results.ts:126` — `sessionId` not in `Episode` type. Baseline test `refactor4-budget` expects 0 typecheck errors but finds 118 (pre-existing, not from consolidation).
 
 ## 2. Principles
 
@@ -155,6 +156,7 @@ Targeted per tier (above). Full `pnpm test` only if Tier 1 touches core reflex c
 P4 **DEFERRED** (seam test only — verified ✅) · P5 **lite DONE ✅** (hermetic+determinism pass) ·
 O1 **lite DONE ✅** (cycle-bench scaling, 1k→4k attained) · O3 **lite DONE ✅** (in-place boundary test) ·
 O4 **lite DONE ✅** (executable smoke) · O5 **DEFERRED** (evidence-triggered) · §10 **PENDING** (owner).
+**Consolidation ✅** 16 `todo27-*` test files (2020 lines) → 1 `todo27-cognitive-strategies.test.ts` (500 lines, 24 tests).
 
 ## 13. Invariants
 
