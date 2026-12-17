@@ -14,8 +14,8 @@
  */
 
 import { formatIssues } from '@senars/util/diagnostics';
-import { nearlyEqual, safeRatio, softSquash } from '@senars/util/numeric';
-import { confidenceToWeight, weightToConfidence } from '@senars/util/truth-algebra';
+import { nearlyEqual, safeRatio } from '@senars/util/numeric';
+import { confidenceToWeight, weightToConfidence, softSquash } from '@senars/kernel/truth-constants';
 
 const c2w = confidenceToWeight;
 const w2c = weightToConfidence;

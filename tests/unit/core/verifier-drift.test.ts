@@ -35,13 +35,8 @@ type BinaryFn = (f1: number, f2: number, c1: number, c2: number) => [number, num
  * change the test is reporting, not one it is making.
  */
 const DECLARED_DRIFT = [
-  'abduction:confidence',
   'analogy:confidence',
-  'exemplification:confidence',
-  'induction:confidence',
   'revision:frequency',
-  'structuralDeduction:confidence',
-  'structuralReduction:confidence',
 ] as const;
 
 /**

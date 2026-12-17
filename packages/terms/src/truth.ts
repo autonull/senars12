@@ -1,11 +1,5 @@
 import { z } from 'zod';
 import { clamp, clamp01 } from '@senars/util/numeric';
-import {
-  confidenceToWeight,
-  WEIGHT_AT_CERTAINTY,
-  weakenConfidence,
-  weightToConfidence,
-} from '@senars/util/truth-algebra';
 import { BeliefTruthSchema, TermTruthSchema, unitInterval } from '@senars/util/truth-schema';
 
 export type Frequency = number & { readonly __brand: unique symbol };

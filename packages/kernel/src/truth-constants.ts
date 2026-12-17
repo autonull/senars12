@@ -7,6 +7,7 @@
  */
 
 import { clamp } from '@senars/util/numeric';
+import { softSquash } from '@senars/util/numeric';
 import {
   confidenceToWeight,
   WEIGHT_AT_CERTAINTY,
@@ -30,15 +31,9 @@ export const CONTRADICT_DECAY = 0.9 as const;
 export const OUTCOME_GAIN = 0.1 as const;
 
 /**
- * Weakening squash: c / (1 + c * factor).
- * Used for confidence weakening in deduction/induction/abduction chains
- * and structural deduction/reduction. Default factor = WEAKENING_FACTOR (10).
+ * Normalize a truth value to valid domain [0,1] x [0, MAX_CONFIDENCE].
+ * Returns a plain object (not frozen) for use in verifier truth table.
  */
-export function weakenSquash(c: number, factor = WEAKENING_FACTOR): number {
-  return c / (1 + c * factor);
-}
-
-/** Normalize a truth value to valid domain [0,1] x [0, MAX_CONFIDENCE]. */
 export function normalizeTruth(f: number, c: number): { f: number; c: number } {
   return {
     f: clamp(isNaN(f) ? 0.5 : f, 0, 1),
@@ -46,5 +41,16 @@ export function normalizeTruth(f: number, c: number): { f: number; c: number } {
   };
 }
 
-// Re-export generic truth algebra functions for backward compatibility
+/**
+ * NAL weakening: `x / (x + k)` — the reciprocal saturation curve, for a
+ * quantity with a natural ceiling that has no natural top (a visit count,
+ * an uncertainty, a completion length). Re-exported from util/numeric for
+ * convenience in truth algebra.
+ */
+export { softSquash };
+
+// Re-export generic truth algebra functions
 export { confidenceToWeight, WEIGHT_AT_CERTAINTY, weakenConfidence, weightToConfidence };
+
+// Re-export numeric utilities commonly used with truth algebra
+export { clamp, clamp01, safeDiv } from '@senars/util/numeric';
