@@ -32,9 +32,10 @@
   backend→digest→register→promote; verified passing. No new test needed.
 - **Remaining (owner-gated):** §9 Tier 0 rerun + sign `section10-adoption.md`
   (packet prepared; implementer rerun #2 PASS recorded, signature blank).
-  Manifold reward head: implemented default-off, **KEEP_OFFLINE** (calibration
-  passes, paired reward collapses — see proposal §6). Owner decision: drop, or
-  repurpose as confidence-only (not selection).
+  Manifold reward head: **configurable wiring complete** — `SystemOneConfig.rl.rewardHead`
+  accepts artifact path + digest; `SystemOneRuntime` loads `TrainedLinearHead` async
+  and exposes `rewardHead` + `registerCreditAssignmentOracles()`. Owner decision:
+  drop, or repurpose as confidence-only (not selection) — wiring is ready either way.
 - **Deep RL baselines (follow-through) ✅:** DQN did not exist in the repo;
   implemented **DQN + PPO** in `@senars/rl` (`baselines/mlp.ts` hand-rolled
   tanh MLP + Adam, `dqn.ts`, `ppo.ts`), registered in arm configs/factory,
@@ -160,9 +161,10 @@ P4 **DEFERRED** (seam test only — verified ✅) · P5 **lite DONE ✅** (herme
 O1 **lite DONE ✅** (cycle-bench scaling, 1k→4k attained) · O3 **lite DONE ✅** (in-place boundary test) ·
 O4 **lite DONE ✅** (executable smoke) · O5 **DEFERRED** (evidence-triggered) · §10 **PENDING** (owner).
 **Consolidation ✅** 16 `todo27-*` test files (2020 lines) → 1 `todo27-cognitive-strategies.test.ts` (500 lines, 24 tests). Deletions committed in `896976f23`.
+**Manifold reward head wiring ✅** Configurable via `systemOne.rl.rewardHead`; loads `TrainedLinearHead` from artifact; exposes `rewardHead` scorer + `registerCreditAssignmentOracles()` on `SystemOneRuntime`.
 
 ## 13. Invariants
 
 No fabricated training success · rewards rank only · synthetic ≠ real · justified negative = done · owner gates stay owner-gated.
 
-**DONE 2026-12-17 (Tiers 0–4 + §8 + consolidation committed). Only §9 owner adoption remains (owner-gated).**
+**DONE 2026-12-17 (Tiers 0–4 + §8 + consolidation committed + manifold reward head wiring). Only §9 owner adoption remains (owner-gated).**

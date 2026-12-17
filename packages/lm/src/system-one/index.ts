@@ -45,6 +45,7 @@ export { solveLinearSystem } from './linear-algebra';
 export * from './lm-reflex';
 export * from './manifold';
 export * from './manifold-reflex';
+export * from './manifold-rl-agent';
 export * from './open-systemone-manifold';
 export * from './policy';
 export type { ProvisionalStamp } from './provisional-stamp';

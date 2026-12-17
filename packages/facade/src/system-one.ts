@@ -36,6 +36,8 @@ import {
 import { LMReflex } from '@senars/lm/system-one/lm-reflex';
 import { createManifold, type ManifoldConfig } from '@senars/lm/system-one/manifold';
 import { ManifoldReflex } from '@senars/lm/system-one/manifold-reflex';
+import { loadHeadArtifacts } from '@senars/lm/system-one/head-artifacts';
+import type { RewardHeadScorer } from '@senars/lm/system-one/manifold-rl-agent';
 import type { TraceGradeInput, TraceGradeResult } from '@senars/lm/system-one/trace-grader';
 import { createTraceGrader } from '@senars/lm/system-one/trace-grader';
 import type {
@@ -76,6 +78,10 @@ export class SystemOneRuntime {
   readonly dataset?: JudgmentDataset;
   /** Phase E: JudgmentPipeline for comprehensive manifold evaluation (ADR-008). */
   readonly judgmentPipeline?: JudgmentPipeline;
+  /** Optional reward head scorer for ManifoldRLAgent (loaded from artifact when configured). */
+  readonly rewardHead?: RewardHeadScorer;
+  /** Internal promise for async reward head loading. */
+  readonly #rewardHeadPromise?: Promise<RewardHeadScorer | undefined>;
 
   private readonly config: NARConfig;
   private readonly logger: ReturnType<typeof createLogger>;
@@ -273,6 +279,23 @@ export class SystemOneRuntime {
       }
     }
     this.dataset = dataset;
+
+    // Load reward head artifact if configured (for ManifoldRLAgent selection scoring)
+    const rewardHeadConfig = systemOneConfig.rl?.rewardHead;
+    if (rewardHeadConfig?.artifactPath) {
+      this.#rewardHeadPromise = (async () => {
+        try {
+          const head = await loadHeadArtifacts(rewardHeadConfig.artifactPath, rewardHeadConfig.modelDigest);
+          this.rewardHead = head;
+          logger.info('Reward head loaded', { artifactPath: rewardHeadConfig.artifactPath });
+          return head;
+        } catch (err) {
+          logger.error('Failed to load reward head artifact', { err: String(err), artifactPath: rewardHeadConfig.artifactPath });
+          return undefined;
+        }
+      })();
+    }
+
     this.traceGrader = createTraceGrader({
       manifold,
       embeddingCache,
@@ -404,6 +427,57 @@ export class SystemOneRuntime {
     });
     this.logger.info('LMReflex attached to GameFocus');
     return lmReflex;
+  }
+
+  /**
+   * Register credit assignment oracles with the oracle registry.
+   * Wires the reward head (if loaded) into the ManifoldRLAgent options.
+   * Returns the created oracles for external management.
+   */
+  async registerCreditAssignmentOracles(
+    registry: import('@senars/oracles/oracle').OracleRegistry,
+    pinStore?: import('@senars/oracles/pins').OraclePinStore
+  ): Promise<import('@senars/oracles/credit-assignment').CreditAssignmentOracle[]> {
+    const { registerCreditAssignmentOracles } = await import('@senars/oracles/credit-assignment');
+    const { ManifoldRLAgent } = await import('@senars/lm/system-one/manifold-rl-agent');
+
+    // Wait for reward head to load if loading
+    if (this.#rewardHeadPromise) {
+      await this.#rewardHeadPromise;
+    }
+
+    const agentOptions: Partial<ManifoldRLAgentOptions> = {};
+    if (this.rewardHead) {
+      agentOptions.rewardHead = this.rewardHead;
+    }
+    if (this.config.systemOne?.rl?.policy) {
+      agentOptions.policy = this.config.systemOne.rl.policy;
+    }
+    if (this.config.systemOne?.rl?.epsilon !== undefined) {
+      agentOptions.epsilon = this.config.systemOne.rl.epsilon;
+    }
+    if (this.config.systemOne?.rl?.ucbC !== undefined) {
+      agentOptions.ucbC = this.config.systemOne.rl.ucbC;
+    }
+    if (this.config.systemOne?.rl?.feasibilityMask !== undefined) {
+      agentOptions.feasibilityMask = this.config.systemOne.rl.feasibilityMask;
+    }
+    if (this.config.systemOne?.rl?.riskFloor !== undefined) {
+      agentOptions.riskFloor = this.config.systemOne.rl.riskFloor;
+    }
+    if (this.config.systemOne?.rl?.labelOutcomes !== undefined) {
+      agentOptions.labelOutcomes = this.config.systemOne.rl.labelOutcomes;
+    }
+
+    return registerCreditAssignmentOracles(
+      registry,
+      this.embeddingCache!,
+      this.manifold!,
+      this.s1Budget,
+      this.dataset,
+      agentOptions,
+      pinStore
+    );
   }
 }
 

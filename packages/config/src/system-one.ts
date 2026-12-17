@@ -81,6 +81,12 @@ export const systemOneDefaults = {
     feasibilityMask: true,
     riskFloor: 0.8,
     labelOutcomes: true,
+    /** Optional reward head artifact to load for ManifoldRLAgent selection scoring.
+     *  When provided, loads a TrainedLinearHead from the artifact bundle and uses it
+     *  instead of raw reflex_value for action selection. Default: undefined (off). */
+    rewardHead: undefined as
+      | { artifactPath: string; modelDigest: string }
+      | undefined,
   },
   egressJudging: {
     /**
@@ -209,6 +215,12 @@ export const systemOneSchema = z.object({
       feasibilityMask: z.boolean().default(systemOneDefaults.rl.feasibilityMask),
       riskFloor: unitInterval.default(systemOneDefaults.rl.riskFloor),
       labelOutcomes: z.boolean().default(systemOneDefaults.rl.labelOutcomes),
+      rewardHead: z
+        .object({
+          artifactPath: z.string(),
+          modelDigest: z.string(),
+        })
+        .optional(),
     })
     .default(systemOneDefaults.rl),
   egressJudging: z
