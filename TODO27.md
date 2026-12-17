@@ -219,3 +219,11 @@ O4 **lite DONE ✅** (executable smoke) · O5 **DEFERRED** (evidence-triggered) 
 No fabricated training success · rewards rank only · synthetic ≠ real · justified negative = done · owner gates stay owner-gated.
 
 **DONE 2026-12-17 (Tiers 0–4 + §8 + consolidation committed + manifold reward head wiring). Only §9 owner adoption remains (owner-gated).**
+
+---
+
+## 14. Post-Plan Fix (2026-12-17)
+
+Fixed missing `Truth` export from `@senars/terms` (required for Tier 0 device profile to work):
+- Added `export type { Truth }` and `export { Truth, isTruthEqual }` to `packages/terms/src/index.ts`
+- Verified: `pnpm senars setup --help` ✅, `verify-derivation.ts` ✅, `tier0-smoke.ts` ✅
