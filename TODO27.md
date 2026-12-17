@@ -1,142 +1,123 @@
-# TODO27.md — Value-Ordered Completion Plan (Post-P2.B)
+# TODO27.md — Value-Ordered Completion Plan (Post-P2.B, Verified)
 
-**Goal:** Maximize capability + usability gained per hour spent. No GPU budget assumed.  
-**Supersedes:** TODO26.md (Phases 0–2 complete) and prior TODO27 draft.  
-**Constraints:** Single developer, single machine. No fictional parallelism. Timebox every tier; checkpoint-commit per tier.
+**Goal:** Maximize capability + usability gained per hour. No GPU budget. Single dev/machine.  
+**Verified against codebase 2026-12-17** — items marked ⚠️ were corrected after verification.
 
 ---
 
 ## 1. Already Done (Do Not Redo)
 
-| Work | Evidence |
-|---|---|
-| P0 RL-parity persistence (340 runs, 103K records) | `docs/evidence/eligibility-report.md` |
-| P1 baseline reconciliation (phenotypes = variance) | `docs/evidence/baseline-reconciliation-report.md` |
-| P2.0 seam audit (oracle 0.471 ≫ 0.0588, authority invariant) | `docs/evidence/p2-seam-audit.md` |
-| P2.A Stage A reward head, promoted; bandit demo 52% Brier↑ | `p2a-lift-evidence.md`, `p2a-arcade-demo.md` |
-| P2.B Stage B reward head, promoted; Brier 0.0358 vs 0.2132 | `p2b-lift-evidence.md` |
-| EC-1 prefetch (4K), dialogue (27 sess.), EC-2 mining (450/30/329), distillation (30) | `.reports/`, `.cache/episodes/` |
-| O2 evidence generator (`scripts/generate-evidence.ts`) | `docs/evidence/index.html` |
+P0 RL-parity (340 runs) · P1 reconciliation (variance) · P2.0 seam audit ·
+P2.A Stage A head promoted (bandit demo 52% Brier↑) · **P2.B Stage B head promoted
+(Brier 0.0358 vs 0.2132)** · EC-1 prefetch/dialogue, EC-2 mining, distillation (30) · O2 evidence generator.
 
-**Critical gap found:** the P2.B `RewardArtifact` is trained/promoted but **never loaded at runtime** (only training scripts + tests reference it). Closing this gap is the highest-value remaining capability work.
-
----
+**Verified gaps:** (1) P2.B weights were never persisted to disk (report JSON only);
+`ModelRegistry` is in-memory per-process — disk artifact via `save-reward-artifact.ts`
+pattern is the real persistence. Stage A artifact exists:
+`.reports/arcade-heads/reward-v1/` (dim 3, Q-value features) and loads via
+`loadHeadArtifacts` in `scripts/reward-head-arm.ts` / `arcade-reward-demo.ts` only.
+(2) P2.B training report's `baseline.regression` field is buggy — `assertFrozenNonRegression`
+returns `void`/throws (`packages/lm/src/system-one/eval-set.ts`), so the report's
+ternary always yields `'REGRESSION'`. Fix before making calibration claims (ECE was 0.134).
 
 ## 2. Principles
 
-1. **Reuse, don't invent.** Existing: `scripts/soak.ts`, `scripts/system-one-bench.ts`,
-   `scripts/verify-derivation.ts`, `scripts/deps-gate.ts`, `scripts/import-boundary.ts`,
-   `scripts/train-reward.ts`, `tests/gates/`, `@senars/governance/gates`.
-   New scripts only when an existing one demonstrably cannot do the job.
-2. **Executable evidence over prose.** A passing command/test beats a guide about it.
-3. **Serialize shared resources.** One machine + one LM ⇒ stress/soak run sequentially, never "parallel."
-4. **Timebox + stop rule per tier.** Expiry = record limitation, move on. No zombie workstreams.
-5. **Targeted tests only.** Full suites only if Tier 1 touches core reflex paths.
-6. **No new package** (`@senars/gates`) until a second, external consumer exists (YAGNI).
+Reuse existing scripts (`soak`, `system-one-bench`, `cycle-bench`, `verify-derivation`,
+`deps-gate`, `import-boundary`) · executable evidence over prose · serialize shared
+LM/machine · timebox + stop rule per tier · targeted tests only · no new package
+(`@senars/gates` waits for external consumer).
 
----
+## 3. Tier 0 — Fresh-Consumer Smoke (O4-lite) · ~2h
 
-## 3. Tier 0 — Fresh-Consumer Smoke (O4-lite) · ~2h · Do First
+Clean `SENARS_CACHE_DIR` in tmp. Fix blockers ≤2h, else document + move on.
 
-Prove the claimed surfaces work from a clean cache, fix only blockers (≤2h), else document limitation and move on.
-
-| # | Command (clean `SENARS_CACHE_DIR` in tmp) | Pass |
+| # | Check (exact) | Pass |
 |---|---|---|
-| 1 | `pnpm senars setup --help` (+ `--fetch` only if model missing) | exit 0 |
-| 2 | `pnpm exec tsx scripts/verify-derivation.ts` on a sample derivation | exit 0, verdict printed |
-| 3 | MCP: list tools via existing serve/mcp path | tool list non-empty |
-| 4 | Round-trip: `createAgent` + one `chat()` turn + `recall()` | response + episode found |
+| 1 | `pnpm senars setup --help`; `--fetch` **only** if no model in `.models/` (never blind-download) | exit 0 |
+| 2 | `verify-derivation.ts <fixture.json>` — ⚠️ no fixture exists; generate one from `tests/nar/derivation-verifier.test.ts` pattern first | exit 0 |
+| 3 | MCP tools: ⚠️ no one-shot list command; start `serve mcp` on a port, JSON-RPC `tools/list`, kill server — or drop to in-process registry listing if server boot >2 min | non-empty list |
+| 4 | Round-trip via **device profile** (fast, no LM latency): `createAgent` → `chat()` → `recall()` | episode found |
 
-**Output:** results table appended to `docs/evidence/stage3-evidence.md` (single new file for all tiers).
-**Do NOT:** write 4 prose guides. Link the exact commands above. Docs follow only if a surface is already green and trivial to document.
+Output: table in `docs/evidence/stage3-evidence.md`. No prose guides unless surface already green.
 
-## 4. Tier 1 — Make the P2.B Reward Head Live (Capability) · 0.5–1 day
+## 4. Tier 1 — Put a Reward Head on a Real Decision Path · 0.5–1 day
 
-The only change that expands system capability. Wire the promoted artifact into the live scoring path.
+⚠️ **Rescoped after verification:** P2.B's 384-dim EC-2 features (schema type/confidence/support
+padding) do not exist at any live decision site — `ManifoldRLAgent` scores via manifold
+queries (`packages/lm/src/system-one/manifold-rl-agent.ts`), no such vector. Wiring P2.B
+into chat reflexes would require inventing a feature extractor = new research, not a ½-day task.
 
-1. Load `reward-app-v1-001` artifact (weights/bias/featureDim) behind existing registry lookup; fail-closed to prior if missing/mismatched digest.
-2. Score in the existing reflex/manifold decision path (find current scoring site; do not add a bypass demo).
-3. Paired A/B on existing frozen eval / arcade demo harness: Brier must not regress ≥0.02 vs offline numbers; record p50/p95 scoring latency overhead.
-4. Test: artifact loader unit test + one integration test asserting scores are produced live.
+**Chosen path (no new features):**
+1. Fix `writeTrainingReport` regression-string bug (try/catch around void assert).
+2. Re-run Stage B training **with artifact persistence** (mirror `save-reward-artifact.ts`:
+   `config.json` + `weights.bin` + `MODEL_DIGEST` under `.reports/arcade-heads/reward-app-v1/`).
+   CPU cost: trivial (2,579×384, 100 epochs).
+3. Load via existing `loadHeadArtifacts` in the game arm (`scripts/reward-head-arm.ts` pattern);
+   paired A/B vs epsilon-greedy on bandit harness: report Brier **and ECE** + latency p50/p95.
+4. Tests: loader digest test + 1 integration asserting live scores produced.
 
-**Stop rule:** if wiring exceeds 1 day, ship loader + test only, record blocker.  
-**Kill:** live Brier regresses beyond tolerance ⇒ keep artifact offline, document, stop.
+**Deferred decision (owner/dev):** chat-reflex wiring needs a defined feature extractor
+(manifold value/feasibility/risk per action → retrain). Separate proposal if desired.
+**Kill:** live Brier regresses ≥0.02 or ECE worsens materially ⇒ keep offline, document.
 
-## 5. Tier 2 — Gates Boundary, In Place (O3-lite) · ~3h
+## 5. Tier 2 — Gates Boundary In Place (O3-lite) · ~3h
 
-Gates already live in `@senars/governance/src/gates/` with `tests/gates/`. Harden, don't extract.
+Gates already in `@senars/governance/src/gates/` + `tests/gates/`. ⚠️ `import-boundary.ts`
+scans kernel/logics/loop/economy fold roots, **not** governance — scope a new targeted
+test instead: statically walk `governance/src/gates/**` imports, assert no NAL/MeTTa
+packages. Honest deps: schemas/errors/util/kernel-admission. Dogfood = Tier 1 game arm.
+No `@senars/gates` package; RecordableHarness = wontfix (no second consumer).
 
-1. Run existing `scripts/import-boundary.ts` / `scripts/deps-gate.ts` scoped to governance gates.
-2. Add/extend one test asserting gates import graph contains no NAL/MeTTa/runtime-cycle deps.
-3. Dogfood = Tier 1 live gate path (real consumer, not a demo).
-4. Record transitive deps honestly (schemas/errors/util/kernel-admission…). "Zero deps" is false; "no NAL/MeTTa" is the claim to test.
+## 6. Tier 3 — Stress Screening (O1-lite) · ~½ day
 
-**Deferred:** `@senars/gates` package extraction until an external consumer appears. RecordableHarness refactor: wontfix (no second consumer).
+⚠️ **Rescoped:** `system-one-bench.ts` has **no knob flags** and calls a real LM per run;
+`cycle-bench.ts` already does population/ms/derived scaling with `--seed/--steps`.
 
-## 6. Tier 3 — Stress Screening (O1-lite) · ~half day
+1. Use `cycle-bench` as-is for budget-scaling evidence (population, derived/step).
+2. Knob OFAT (`maxCycles` etc.) **only** if plumbing knobs through `createNAR` config
+   costs <1h; else record as limitation. Plain-LM arm: drop unless harness supports
+   same-budget mode cheaply (invalid-comparison risk).
+3. Output: one table in `stage3-evidence.md`; no superiority claims.
 
-Replace the 40-run matrix with screening: find knees cheaply or stop.
+## 7. Tier 4 — Soak Smoke (P5-lite) · ~30 min
 
-1. One-factor-at-a-time: knobs `maxCycles`, `derivationDepth`, `lmBudget`, `bagCapacity` × 3 levels + 3 center replicates ≈ 15 short runs via `scripts/system-one-bench.ts`, sequential.
-2. Plain-LM arm **only** if the harness already supports same-budget mode within 1h; otherwise drop and record why (invalid-comparison risk > value).
-3. Output: one degradation table in `stage3-evidence.md`. No superiority claims (grep gate in CI step).
+⚠️ **Rescoped:** `scripts/soak.ts --minutes N --rung R` merely **repeats**
+`test:hermetic` + `test:determinism` lanes and writes `docs/soak/<rung>/receipt.json`;
+it does not measure memory growth.
 
-**Stop rule:** no knee found after screening ⇒ report flat response, do not expand matrix.
+1. One pass: `pnpm test:hermetic && pnpm test:determinism` (determinism lane = replay check).
+2. Optional: `pnpm soak --minutes 2 --rung smoke` to prove the harness itself.
+3. Deployed external runner deferred to distribution; sabotage = existing `tests/gates/`.
 
-## 7. Tier 4 — Soak Smoke (P5-lite) · ~1h
+## 8. P4 — Seam Contract Test Only
 
-1. Run existing `scripts/soak.ts` seed-fixed for 10 min: assert memory/event growth bounded, clean shutdown, `replayCognitiveState` equality.
-2. Extend toward 1h **only** if smoke passes and machine is otherwise idle.
-3. Sabotage = existing hermetic gate tests (`tests/gates/`). Deployed external runner deferred to distribution (in-process exercises the same code path; a separate deploy proves ops, not capability).
-
-## 8. P4 — Seam Contract Test Only (Real LoRA Deferred)
-
-No GPU budget ⇒ no LoRA theatre (no CPU TinyLlama hour).
-
-1. One test (<1 min): fake/tiny `TrainingBackend` trains, digests, registers, promotes through `ModelRegistry` — proves the generative seam contract.
-2. Real LoRA (Path 1, compiled subprocess) reopens **only** when owner names GPU + model + budget. Defaults when reopened: auto-detect GPU, `Llama-3.1-8B`, rank 16, budget capped by owner number (never assumed 100h).
+One <1-min test: tiny fake backend → digest → register → promote (`tests/nar/training-seam.test.ts` pattern).
+Real LoRA reopens only on owner-named GPU+model+budget. No CPU-TinyLlama theatre.
 
 ## 9. §10 Adoption + Consumability · Owner 30 min
 
-1. Owner runs Tier 0 commands from a clean cache (proxy consumer, honestly labelled — not a fabricated external user).
-2. Owner signs `docs/evidence/section10-adoption.md` (revised finished definition; does not reopen publishing/build/parked lanes).
-3. True external-consumer proof deferred to first distribution channel.
+Owner runs Tier 0 from clean cache (honest proxy consumer), signs
+`docs/evidence/section10-adoption.md`. True external proof deferred to distribution channel.
 
-## 10. Evidence (One File, Generated)
+## 10. Evidence
 
-- Single `docs/evidence/stage3-evidence.md` appended per tier (commands, outputs, numbers).
-- `scripts/generate-evidence.ts`: keep required = produced artifacts only (P4 already optional). Regenerate once per tier commit — freshness must pass at gate close.
-- No five new report files. No new scripts beyond Tier 1 loader wiring.
-
----
+- `docs/evidence/stage3-evidence.md` appended per tier.
+- `scripts/generate-evidence.ts`: required = produced artifacts only (P4/P5/O1/O3/O4
+  set `required:false` until their files exist; add `stage3-evidence.md` required at close).
+- Regenerate once per tier commit; freshness must PASS at gate close.
 
 ## 11. Test Budget
 
-| Tier | Targeted tests only |
-|---|---|
-| 0 | CLI smoke commands above |
-| 1 | loader unit + 1 integration; `tests/nar/training-seam.test.ts` |
-| 2 | `tests/gates/` + import-boundary script |
-| 3 | bench harness output table |
-| 4 | `scripts/soak.ts` assertions |
-
-Full suite (`pnpm test`) only if Tier 1 modifies core reflex code paths.
+Targeted per tier (above). Full `pnpm test` only if Tier 1 touches core reflex code.
 
 ## 12. Decision Log
 
-| Stage | Decision | Date |
-|---|---|---|
-| 3 | P4 Generative | **DEFERRED** (seam test only; reopen on GPU budget) |
-| 3 | P5 Autonomy | **ACCEPT-lite** (smoke soak, in-process) |
-| 3 | O1 AIKR Stress | **ACCEPT-lite** (15-run screening) |
-| 3 | O3 Gates Library | **ACCEPT-lite** (harden in place; no new package) |
-| 3 | O4 Usability | **ACCEPT-lite** (executable smoke, not prose) |
-| 3 | O5 Kernel Extensions | **DEFERRED** (evidence-triggered only) |
-| 4 | §10 Adoption | **PENDING** (owner dogfood + signature) |
+P4 **DEFERRED** (seam test only) · P5 **lite** (hermetic+determinism pass) ·
+O1 **lite** (cycle-bench scaling) · O3 **lite** (in-place boundary test) ·
+O4 **lite** (executable smoke) · O5 **DEFERRED** (evidence-triggered) · §10 **PENDING**.
 
-## 13. Invariants (Unchanged)
+## 13. Invariants
 
-No fabricated training success · learned rewards rank only, never mutate truth/authority ·
-synthetic ≠ real experience · justified negative = completed experiment · owner gates stay owner-gated.
+No fabricated training success · rewards rank only · synthetic ≠ real · justified negative = done · owner gates stay owner-gated.
 
-**Estimated total: 2–4 focused days** (vs. prior 2-week calendar fiction). Value concentrated in Tier 1 (live reward head) + Tier 0 (proven surfaces).
+**Estimated: 2–3 focused days. Ready to implement after §4 feature-extractor deferral is accepted.**

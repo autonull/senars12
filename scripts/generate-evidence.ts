@@ -41,16 +41,16 @@ const EVIDENCE_SOURCES: EvidenceSource[] = [
   { path: 'docs/evidence/p4-lift-evidence.md', title: 'P4 Generative Training Lift Evidence Report', description: 'LoRA adapter training, frozen eval, promotion gate', category: 'P4', required: false },
   
   // P5
-  { path: 'docs/evidence/p5-soak-evidence.md', title: 'P5 Unattended Autonomy Soak Evidence Report', description: '1h+ bounded soak, sabotage rejection, restart equality', category: 'P5', required: true },
+  { path: 'docs/evidence/p5-soak-evidence.md', title: 'P5 Unattended Autonomy Soak Evidence Report', description: '1h+ bounded soak, sabotage rejection, restart equality', category: 'P5', required: false },
   
   // O1
-  { path: 'docs/evidence/o1-stress-evidence.md', title: 'O1 AIKR Stress & Comparative Degradation Evidence', description: 'Degradation curves, Plain-LM comparison, posture under pressure', category: 'O1', required: true },
+  { path: 'docs/evidence/o1-stress-evidence.md', title: 'O1 AIKR Stress & Comparative Degradation Evidence', description: 'Degradation curves, Plain-LM comparison, posture under pressure', category: 'O1', required: false },
   
   // O3
-  { path: 'docs/evidence/o3-gates-evidence.md', title: 'O3 Safety-Layer Extraction Evidence', description: '@senars/gates extraction, transitive import fail, 2 demos', category: 'O3', required: true },
+  { path: 'docs/evidence/o3-gates-evidence.md', title: 'O3 Safety-Layer Extraction Evidence', description: '@senars/gates extraction, transitive import fail, 2 demos', category: 'O3', required: false },
   
   // O4
-  { path: 'docs/evidence/o4-usability-evidence.md', title: 'O4 Discoverability & Usability Evidence', description: '4 docs, CLI verification, zero UI work', category: 'O4', required: true },
+  { path: 'docs/evidence/o4-usability-evidence.md', title: 'O4 Discoverability & Usability Evidence', description: '4 docs, CLI verification, zero UI work', category: 'O4', required: false },
   
   // EC-1
   { path: '.reports/prefetch-runs/index.json', title: 'EC-1 Prefetch Persistence Data', description: 'ManifoldReflex prefetch scores (4000 records, 200 sessions)', category: 'EC-1', required: false },

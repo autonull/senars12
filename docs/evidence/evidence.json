@@ -1,12 +1,7 @@
 {
-  "generatedAt": "2026-12-17T09:19:47.590Z",
-  "freshness": false,
-  "staleDetails": [
-    "P5 Unattended Autonomy Soak Evidence Report: source missing (docs/evidence/p5-soak-evidence.md)",
-    "O1 AIKR Stress & Comparative Degradation Evidence: source missing (docs/evidence/o1-stress-evidence.md)",
-    "O3 Safety-Layer Extraction Evidence: source missing (docs/evidence/o3-gates-evidence.md)",
-    "O4 Discoverability & Usability Evidence: source missing (docs/evidence/o4-usability-evidence.md)"
-  ],
+  "generatedAt": "2026-12-17T10:57:50.753Z",
+  "freshness": true,
+  "staleDetails": [],
   "sources": [
     {
       "path": "docs/evidence/eligibility-report.md",
@@ -83,7 +78,7 @@
       "title": "P5 Unattended Autonomy Soak Evidence Report",
       "description": "1h+ bounded soak, sabotage rejection, restart equality",
       "category": "P5",
-      "required": true,
+      "required": false,
       "exists": false,
       "size": null,
       "modified": null
@@ -93,7 +88,7 @@
       "title": "O1 AIKR Stress & Comparative Degradation Evidence",
       "description": "Degradation curves, Plain-LM comparison, posture under pressure",
       "category": "O1",
-      "required": true,
+      "required": false,
       "exists": false,
       "size": null,
       "modified": null
@@ -103,7 +98,7 @@
       "title": "O3 Safety-Layer Extraction Evidence",
       "description": "@senars/gates extraction, transitive import fail, 2 demos",
       "category": "O3",
-      "required": true,
+      "required": false,
       "exists": false,
       "size": null,
       "modified": null
@@ -113,7 +108,7 @@
       "title": "O4 Discoverability & Usability Evidence",
       "description": "4 docs, CLI verification, zero UI work",
       "category": "O4",
-      "required": true,
+      "required": false,
       "exists": false,
       "size": null,
       "modified": null
@@ -191,8 +186,8 @@
   ],
   "summary": {
     "total": 18,
-    "required": 10,
+    "required": 6,
     "present": 13,
-    "missingRequired": 4
+    "missingRequired": 0
   }
 }

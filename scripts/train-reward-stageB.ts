@@ -296,7 +296,7 @@ async function writeTrainingReport(
       brier: baselineMetrics.brier,
       ece: baselineMetrics.ece,
       count: baselineMetrics.count,
-      regression: assertFrozenNonRegression(baselineMetrics, metrics, 0.02) ? 'NO_REGRESSION' : 'REGRESSION'
+      regression: (() => { try { assertFrozenNonRegression(baselineMetrics, metrics, 0.02); return 'NO_REGRESSION'; } catch { return 'REGRESSION'; } })()
     } : null,
   };
   
