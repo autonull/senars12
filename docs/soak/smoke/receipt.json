@@ -1,95 +1,125 @@
 {
   "rung": "smoke",
-  "startedAt": "2026-12-09T14:17:56.003Z",
-  "endedAt": "2026-12-09T14:18:57.111Z",
-  "rev": "d592c42ea786555a647a919494a8494b0e48a849",
-  "minutes": 1,
-  "cycles": 14,
+  "startedAt": "2026-12-17T11:34:41.744Z",
+  "endedAt": "2026-12-17T11:36:44.341Z",
+  "rev": "d6388dbec64d3186dbaae45928b5c551a174c6c9",
+  "minutes": 2,
+  "cycles": 19,
   "failures": 0,
   "detail": [
     {
       "cycle": 0,
       "lane": "test:hermetic",
       "exitCode": 0,
-      "durationMs": 4351
+      "durationMs": 6795
     },
     {
       "cycle": 0,
       "lane": "test:determinism",
       "exitCode": 0,
-      "durationMs": 4713
+      "durationMs": 5918
     },
     {
       "cycle": 1,
       "lane": "test:hermetic",
       "exitCode": 0,
-      "durationMs": 4078
+      "durationMs": 5710
     },
     {
       "cycle": 1,
       "lane": "test:determinism",
       "exitCode": 0,
-      "durationMs": 4526
+      "durationMs": 7218
     },
     {
       "cycle": 2,
       "lane": "test:hermetic",
       "exitCode": 0,
-      "durationMs": 4029
+      "durationMs": 7297
     },
     {
       "cycle": 2,
       "lane": "test:determinism",
       "exitCode": 0,
-      "durationMs": 4584
+      "durationMs": 6682
     },
     {
       "cycle": 3,
       "lane": "test:hermetic",
       "exitCode": 0,
-      "durationMs": 4147
+      "durationMs": 6322
     },
     {
       "cycle": 3,
       "lane": "test:determinism",
       "exitCode": 0,
-      "durationMs": 4706
+      "durationMs": 6357
     },
     {
       "cycle": 4,
       "lane": "test:hermetic",
       "exitCode": 0,
-      "durationMs": 3964
+      "durationMs": 6211
     },
     {
       "cycle": 4,
       "lane": "test:determinism",
       "exitCode": 0,
-      "durationMs": 4734
+      "durationMs": 6360
     },
     {
       "cycle": 5,
       "lane": "test:hermetic",
       "exitCode": 0,
-      "durationMs": 3840
+      "durationMs": 6288
     },
     {
       "cycle": 5,
       "lane": "test:determinism",
       "exitCode": 0,
-      "durationMs": 4754
+      "durationMs": 6366
     },
     {
       "cycle": 6,
       "lane": "test:hermetic",
       "exitCode": 0,
-      "durationMs": 4083
+      "durationMs": 5996
     },
     {
       "cycle": 6,
       "lane": "test:determinism",
       "exitCode": 0,
-      "durationMs": 4597
+      "durationMs": 5914
+    },
+    {
+      "cycle": 7,
+      "lane": "test:hermetic",
+      "exitCode": 0,
+      "durationMs": 5910
+    },
+    {
+      "cycle": 7,
+      "lane": "test:determinism",
+      "exitCode": 0,
+      "durationMs": 7603
+    },
+    {
+      "cycle": 8,
+      "lane": "test:hermetic",
+      "exitCode": 0,
+      "durationMs": 6119
+    },
+    {
+      "cycle": 8,
+      "lane": "test:determinism",
+      "exitCode": 0,
+      "durationMs": 8099
+    },
+    {
+      "cycle": 9,
+      "lane": "test:hermetic",
+      "exitCode": 0,
+      "durationMs": 5424
     }
   ],
   "replayHash": "determinism-lane-verdict-per-cycle (see detail.exitCode)"

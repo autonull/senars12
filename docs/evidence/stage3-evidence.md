@@ -71,21 +71,29 @@ No `@senars/gates` package created. Result: **PASS**.
 
 ## Tier 3 — Stress Screening (O1-lite)
 
-`scripts/cycle-bench.ts --size 1000,10000,50000 --steps 40 --seed 1 --repeat 3`
-(min-of-3), exit 0. Honest limitation: attained populations were
-1040 / 4036 / 4036 — the 10k/50k admission targets were not reached on this
-config, so this is scaling evidence over ~1k→4k only, not 50k.
+`scripts/cycle-bench.ts`, exit 0. First pass exposed a bench defect: its
+hardcoded `maxConcepts: 5000` saturated admission, so 10k/50k requests
+attained only 4036. The bench now sizes the cap to the requested population
+(`maxConcepts = max(5000, size + 1024)`); re-runs attained 8944 (10k request)
+and 41018 (50k request, 5m27s — grow-dominated). 1k row is from the first pass
+(cap 5000 there is identical to the new formula).
 
 | population (attained) | ms/step | derived/step | decayAll | topConcepts | sampleWindow | forEachConcept | listConcepts | getGoals | getStatistics | stageModelRuleWork |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1040 | 9.70 | 100.00 | 0.20 | 21.00 | 0.00 | 5.00 | 3.20 | 1.10 | 1.10 | 99.00 |
 | 4036 | 20.21 | 100.00 | 0.20 | 21.00 | 0.00 | 5.00 | 3.20 | 1.10 | 1.10 | 99.00 |
-| 4036 | 21.56 | 100.00 | 0.20 | 21.00 | 0.00 | 5.00 | 3.20 | 1.10 | 1.10 | 99.00 |
+| 8944 | 55.31 | 100.00 | 0.20 | 21.00 | 0.00 | 5.00 | 3.20 | 1.10 | 1.10 | 99.00 |
+| 41018 | 216.62 | 100.00 | 0.20 | 21.00 | 0.00 | 5.00 | 3.20 | 1.10 | 1.10 | 99.00 |
 
-Per-cycle hook counts are flat as population grows ~4× (no O(population)
-column); derived/step is constant. No superiority claims made. Knob OFAT and
-plain-LM arm skipped per plan (plumbing cost / invalid-comparison risk
-recorded as limitations).
+Per-cycle hook counts are identical at every population (1k→41k): no
+O(population) column; derived/step constant. ms/step rises with population
+(full cycle cost incl. admission), which the hook counts show is not from
+the forbidden per-cycle paths. No superiority claims made.
+
+Knob OFAT (built-in `--knob-sweep --size 100,1000,5000 --steps 40`): decayAll
+per cycle is 0.2 at every `maxSampledConcepts` value (100/1000/5000) — the
+post-A4 single-row expectation. Plain-LM arm skipped per plan
+(invalid-comparison risk).
 
 ## Tier 4 — Soak Smoke (P5-lite)
 
@@ -95,8 +103,10 @@ repeats; the determinism lane is the replay check):
 - hermetic: 1 file, **11/11 tests passed**, exit 0
 - determinism: 1 file, **16/16 tests passed**, exit 0
 
-The optional 2-minute `soak --rung smoke` harness pass was not run (it only
-repeats these same two lanes); deployed external runner remains deferred.
+Optional harness pass also run: `pnpm soak --minutes 2 --rung smoke` →
+receipt `docs/soak/smoke/receipt.json`: **19 lane runs, 0 failures** (9 full
+hermetic+determinism cycles + 1 hermetic), rev `d6388dbec`. Deployed external
+runner remains deferred to distribution.
 
 ## P4 — Seam Contract (§8)
 

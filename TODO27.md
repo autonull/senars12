@@ -21,13 +21,17 @@
   Tests: `tests/nar/todo27-reward-app.test.ts` ✅.
 - **Tier 2 ✅** `tests/gates/gates-boundary.test.ts` ✅. Honest surface is
   `budget, errors, kernel, nl, schemas, terms, util` (plan short-list corrected).
-- **Tier 3 ✅** cycle-bench exit 0; attained populations 1040/4036/4036 (10k/50k
-  targets not reached — recorded, not claimed); per-cycle hooks flat, derived/step
-  constant 100. Knob OFAT + plain-LM arm skipped per plan.
-- **Tier 4 ✅** `test:hermetic` 11/11, `test:determinism` 16/16. Optional soak pass skipped.
+- **Tier 3 ✅** cycle-bench exit 0. Bench defect fixed (hardcoded
+  `maxConcepts: 5000` saturated admission): re-runs attained 8944 @10k and
+  41018 @50k; per-cycle hooks identical at 1k/4k/9k/41k, derived/step constant.
+  Built-in `--knob-sweep` OFAT: decayAll 0.2/cycle at all knobs. Plain-LM arm
+  skipped per plan.
+- **Tier 4 ✅** `test:hermetic` 11/11, `test:determinism` 16/16; optional soak
+  pass run: `docs/soak/smoke/receipt.json` 19 lane runs, 0 failures.
 - **§8 ✅** existing `tests/nar/training-seam.test.ts` already covers
   backend→digest→register→promote; verified passing. No new test needed.
-- **Remaining:** §9 owner 30-min Tier 0 rerun + sign `section10-adoption.md` (owner-gated).
+- **Remaining:** §9 owner 30-min Tier 0 rerun + sign `section10-adoption.md`
+  (packet prepared, unsigned — owner-gated).
   Chat-reflex feature extractor (Tier 1 deferred decision) still awaits owner proposal.
 
 ---

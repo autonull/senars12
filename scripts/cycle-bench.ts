@@ -103,7 +103,7 @@ const reset = (): void => {
 
 const countOf = (name: string): number => counters.find((c) => c.name === name)?.calls ?? 0;
 
-const config = (maxSampledConcepts?: number) =>
+const config = (maxSampledConcepts?: number, maxConcepts = 5000) =>
   ({
     ...DEFAULT_CONFIG,
     activationDecayRate: 0.01,
@@ -113,7 +113,7 @@ const config = (maxSampledConcepts?: number) =>
     enableSelf: false,
     enableRLFP: false,
     persistState: false,
-    maxConcepts: 5000,
+    maxConcepts,
     maxDerivationsPerStep: 500,
     maxDerivationDepth: 15,
     ...(maxSampledConcepts === undefined
@@ -127,8 +127,12 @@ const config = (maxSampledConcepts?: number) =>
   }) as ConstructorParameters<typeof NAR>[0];
 
 /** One `steps`-long run over a seeded 3-armed bandit, the shape of the RL benches. */
-const run = async (seed: number, steps: number): Promise<{ nar: NAR; derived: number }> => {
-  const nar = new NAR(config());
+const run = async (
+  seed: number,
+  steps: number,
+  maxConcepts?: number
+): Promise<{ nar: NAR; derived: number }> => {
+  const nar = new NAR(config(undefined, maxConcepts));
   const state = TermBuilder.atom(`s${seed}`);
   const animal = TermBuilder.atom('animal');
   let derived = 0;
@@ -163,7 +167,9 @@ interface Row {
 const measure = async (size: number, steps: number, seed: number): Promise<Row> => {
   install();
   try {
-    const { nar } = await run(seed, 1);
+    // The concept cap must exceed the target population, or `grow` saturates
+    // below it (5000-cap bench runs attained ~4k for 10k/50k requests).
+    const { nar } = await run(seed, 1, Math.max(5000, size + 1024));
     await grow(nar, size);
     reset();
 
