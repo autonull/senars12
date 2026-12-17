@@ -34,6 +34,8 @@ export {
   normalize,
   Truth,
   type TruthValue,
+  type IndependenceStatus,
+  isTruthEqual,
   verifyTruthLaws,
 } from './truth';
 export {

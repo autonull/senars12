@@ -11,7 +11,8 @@ import {
   PROFILE_KINDS,
 } from '@senars/profiles/index';
 import { ProposalLifecycle } from '@senars/proposal/lifecycle';
-import { Truth, termParser } from '@senars/terms';
+import { termParser } from '@senars/terms';
+import { Truth } from '@senars/kernel/truth';
 import { mulberry32 } from '@senars/util/random';
 import { criticalLawsPass, verifyAllLaws } from '@senars/verification/laws/entry';
 import { createHash } from 'crypto';

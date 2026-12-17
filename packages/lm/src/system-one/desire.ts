@@ -1,6 +1,6 @@
-import { Truth, type Truth as TruthType } from '@senars/terms/impls/Truth';
+import { Truth } from '@senars/kernel/truth';
 
-export type Desire = TruthType;
+export type Desire = Truth;
 
 export const Desire = {
   /** f = desirability, c = confidence. Stored in goal bags only (Bench 3). */

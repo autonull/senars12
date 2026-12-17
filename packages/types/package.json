@@ -20,6 +20,7 @@
   "dependencies": {
     "@senars/errors": "workspace:*",
     "@senars/events": "workspace:*",
+    "@senars/kernel": "workspace:*",
     "@senars/schemas": "workspace:*",
     "@senars/terms": "workspace:*",
     "@senars/util": "workspace:*",

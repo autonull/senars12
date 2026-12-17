@@ -2,7 +2,7 @@
  * Loop Iteration — core iteration execution logic.
  */
 
-import type { Truth as TermsTruth } from '@senars/terms';
+import type { Truth as TermsTruth } from '@senars/kernel/truth';
 import type { Successor } from '@senars/economy/index';
 import type { Oracle } from '@senars/oracles/oracle';
 import type { LoopAppraisal } from './appraise';

@@ -1,6 +1,6 @@
 import { resolveTruthFn, VERIFIER_TRUTH_TABLE } from '@senars/agent';
 import { BUILTIN_DECLARATIONS } from '@senars/rules/impls/registration';
-import { Truth } from '@senars/terms';
+import { Truth } from '@senars/kernel/truth';
 import { safeDiv } from '@senars/util/numeric';
 import { describe, expect, it } from 'vitest';
 
@@ -35,7 +35,6 @@ type BinaryFn = (f1: number, f2: number, c1: number, c2: number) => [number, num
  * change the test is reporting, not one it is making.
  */
 const DECLARED_DRIFT = [
-  'analogy:confidence',
   'revision:frequency',
 ] as const;
 

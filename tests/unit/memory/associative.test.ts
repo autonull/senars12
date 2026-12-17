@@ -3,7 +3,8 @@ import { ConceptGraph } from '@senars/memory/ConceptGraph';
 import { Layer, LinkManager } from '@senars/memory/links';
 import { LINK_LAYER } from '@senars/memory/links/types';
 import { Memory } from '@senars/memory/memory';
-import { atom, Truth } from '@senars/terms';
+import { atom } from '@senars/terms';
+import { Truth } from '@senars/kernel/truth';
 import { createBeliefTask, createTaskWeight } from '@senars/types';
 import { describe, expect, it } from 'vitest';
 

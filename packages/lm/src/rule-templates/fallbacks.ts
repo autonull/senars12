@@ -8,7 +8,8 @@
  * and the lookup answered `undefined`, which the type accepted as "no fallback".
  * Binding the function in the definition makes that unrepresentable.
  */
-import { fromNarsese, getArgs, hasVariable, type Term, Truth } from '@senars/terms';
+import { fromNarsese, getArgs, hasVariable, type Term } from '@senars/terms';
+import { Truth } from '@senars/kernel/truth';
 import { createTask, type Task, type TaskType } from '@senars/types';
 import { lmTaskWeight } from '../task-weights';
 import type { RuleFallback } from './definition';

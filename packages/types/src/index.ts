@@ -6,7 +6,7 @@ export {
   ValidationError,
 } from '@senars/errors';
 export type { Source, Stamp } from '@senars/terms/impls/Stamp';
-export type { Truth as TruthType } from '@senars/terms/impls/Truth';
+export type { Truth as TruthType } from '@senars/kernel/truth';
 export type { AtomicTerm, CompoundTerm, Term } from '@senars/terms/types';
 export type { CognitiveStimulus, Context, Derivation } from './cognitive';
 export type {

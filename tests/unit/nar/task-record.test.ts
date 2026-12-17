@@ -5,7 +5,8 @@ import {
   serializeTaskRecord,
   taskTypeFromPunctuation,
 } from '@senars/task/record';
-import { Truth, termParser } from '@senars/terms/index';
+import { termParser } from '@senars/terms';
+import { Truth } from '@senars/kernel/truth';
 import { createTask, createTaskWeight } from '@senars/types/index';
 import { describe, expect, it } from 'vitest';
 

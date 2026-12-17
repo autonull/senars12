@@ -14,7 +14,7 @@ import {
 } from '@senars/util/ledger';
 import { z } from 'zod';
 
-import { Truth, type Truth as TruthType } from '@senars/terms/impls/Truth';
+import { Truth } from '@senars/kernel/truth';
 import { frozenRegression, meanBrierOf } from './metrics';
 import { seedTruth } from './seed';
 import type { JudgmentProposition } from './types';
@@ -29,9 +29,9 @@ export const computeEvidenceId = (utteranceId: string, sourceSpan: string): stri
  * evidence never inflates confidence beyond the NAL revision bound.
  */
 export function promoteProvisional(
-  current: TruthType | undefined,
+  current: Truth | undefined,
   incoming: JudgmentProposition
-): TruthType {
+): Truth {
   const incomingTruth = seedTruth(incoming);
   return current ? Truth.revision(current, incomingTruth) : incomingTruth;
 }

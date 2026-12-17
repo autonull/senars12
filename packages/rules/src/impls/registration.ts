@@ -17,7 +17,8 @@
  * instead of a silent shadow of the NAL one.
  */
 import { keyedBy } from '@senars/util/collections';
-import type { Term, Truth } from '@senars/terms';
+import type { Term } from '@senars/terms';
+import type { Truth } from '@senars/kernel/truth';
 import { NALExtendedRules } from '../extended/index';
 import { NALRules } from '../nal/index';
 import type { RuleDef, RuleFn } from '../types';

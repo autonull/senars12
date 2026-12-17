@@ -21,9 +21,8 @@ import {
   isAtomic,
   type Term,
   TermBuilder,
-  Truth,
-  type TruthType,
 } from '@senars/terms';
+import { Truth } from '@senars/kernel/truth';
 import { operationTerm } from '@senars/terms/impls/operation-term';
 import { createLogger } from '@senars/util/logger';
 import type { InferenceTable, RegisteredRule } from '../types';
@@ -31,7 +30,7 @@ import type { InferenceTable, RegisteredRule } from '../types';
 const logger = createLogger({ scope: 'rules:meta-rules' });
 
 /** Semantic truth values for meta-rules (moderate confidence) */
-const META_RULE_TRUTH: TruthType = Truth.create(0.6, 0.8);
+const META_RULE_TRUTH: Truth = Truth.create(0.6, 0.8);
 
 /** AIKR bounds for meta-reasoning */
 export const META_AIKR_BOUNDS = {
@@ -202,7 +201,7 @@ export const META_REASONING_BELIEFS = [
 
 /** Initialize meta-reasoning beliefs */
 export async function initializeMetaReasoning(nar: {
-  believe: (input: string, truth?: TruthType) => Promise<void>;
+  believe: (input: string, truth?: Truth) => Promise<void>;
 }): Promise<void> {
   for (const belief of META_REASONING_BELIEFS) {
     await nar.believe(belief, META_RULE_TRUTH);

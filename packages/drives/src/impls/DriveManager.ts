@@ -4,12 +4,12 @@ import { formatNarseseTruth, type TermTruth } from '@senars/terms/truth';
 import { maxScore } from '@senars/util/collections';
 import { clamp01, lerp, meanOf, retain } from '@senars/util/numeric';
 import type { IDriveManager } from '@senars/governance/gates/interfaces';
-import { Truth, type Truth as TruthType } from '@senars/terms/impls/Truth';
+import { Truth } from '@senars/kernel/truth';
 import type { DriveSpec, DriveState } from '../types';
 import { BUILTIN_DRIVES } from './builtin';
 
 export interface INarInput {
-  input(input: string, type: TaskBagKind, truth?: TruthType): Promise<void>;
+  input(input: string, type: TaskBagKind, truth?: Truth): Promise<void>;
 }
 
 export class DriveManager implements IDriveManager {

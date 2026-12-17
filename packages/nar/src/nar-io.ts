@@ -19,11 +19,10 @@ import type { Term } from '@senars/terms';
 import {
   bareInheritancePair,
   sharesInheritanceEnd,
-  Truth,
   termParser,
   validateTaskTerm,
 } from '@senars/terms';
-import type { Truth as TruthType } from '@senars/terms/impls/Truth';
+import { Truth } from '@senars/kernel/truth';
 import type { TaskType } from '@senars/types';
 import { createTaskWeight } from '@senars/types';
 
@@ -111,7 +110,7 @@ export class NARIO {
   async input(
     input: string | Term,
     type: TaskType = 'belief',
-    truth?: TruthType,
+    truth?: Truth,
     correlationId: string = makeId()
   ): Promise<void> {
     const systemOneEnabled = this.config.systemOne?.enabled ?? false;
@@ -165,11 +164,11 @@ export class NARIO {
     await this.addTask(parsedTerm, type, truth ?? parsedTruth ?? Truth.TRUE, correlationId);
   }
 
-  async believe(input: string | Term, truth?: TruthType, correlationId?: string): Promise<void> {
+  async believe(input: string | Term, truth?: Truth, correlationId?: string): Promise<void> {
     return this.input(input, 'belief', truth, correlationId);
   }
 
-  async goal(input: string | Term, truth?: TruthType, correlationId?: string): Promise<void> {
+  async goal(input: string | Term, truth?: Truth, correlationId?: string): Promise<void> {
     return this.input(input, 'goal', truth, correlationId);
   }
 
@@ -324,8 +323,8 @@ export class NARIO {
    */
   private calibrated(
     task: TaskAdmittedPayload,
-    fallback: { truth?: TruthType; type: TaskType }
-  ): { truth: TruthType; type: TaskType } {
+    fallback: { truth?: Truth; type: TaskType }
+  ): { truth: Truth; type: TaskType } {
     if (!this.config.systemOne?.enabled) {
       return { truth: fallback.truth ?? Truth.NEUTRAL, type: fallback.type };
     }
@@ -338,7 +337,7 @@ export class NARIO {
   private async addTask(
     term: Term,
     type: TaskType,
-    truth: TruthType = Truth.NEUTRAL,
+    truth: Truth = Truth.NEUTRAL,
     correlationId: string = makeId()
   ): Promise<void> {
     const label = term.toString();

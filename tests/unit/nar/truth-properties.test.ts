@@ -1,4 +1,4 @@
-import { Truth } from '@senars/terms';
+import { Truth } from '@senars/kernel/truth';
 import fc from 'fast-check';
 
 function truthArb() {

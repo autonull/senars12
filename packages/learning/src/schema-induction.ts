@@ -20,7 +20,8 @@ import { ambientRng } from '@senars/util/random';
 import type { MemoryReader } from '@senars/memory/ports';
 import type { TextGenerator } from '@senars/ports';
 import type { Term } from '@senars/terms';
-import { containsSubterm, getSubject, Truth, termKey } from '@senars/terms';
+import { containsSubterm, getSubject, termKey } from '@senars/terms';
+import { Truth } from '@senars/kernel/truth';
 import { createTask, createTaskWeight, type Task } from '@senars/types';
 import {
   AIKRProcessor,

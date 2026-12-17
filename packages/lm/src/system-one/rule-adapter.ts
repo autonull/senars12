@@ -1,8 +1,9 @@
 import { minBy, selectTopN } from '@senars/util/collections';
 import { clamp, clamp01 } from '@senars/util/numeric';
 import type { Term } from '@senars/terms';
-import { Truth, termParser } from '@senars/terms';
-import type { Budget, Task, TruthType } from '@senars/types';
+import { termParser } from '@senars/terms';
+import { Truth } from '@senars/kernel/truth';
+import type { Budget, Task } from '@senars/types';
 import { createTask } from '@senars/types/core';
 import { systemOneTaskWeight } from '../task-weights';
 import type { CognitiveDispatcher, EvaluateQuery, JudgmentProposition } from './types';
@@ -81,7 +82,7 @@ export class SystemOneLMRuleAdapter {
             quality: 0.9,
           });
           tasks.push(
-            createTask(parsed, 'belief', admitted.truth as TruthType, taskBudget, {
+            createTask(parsed, 'belief', admitted.truth as Truth, taskBudget, {
               stamp: admitted.stamp,
             })
           );

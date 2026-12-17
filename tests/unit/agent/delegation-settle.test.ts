@@ -10,7 +10,7 @@
  */
 import { delegateOverSocket } from '@senars/agent/create-agent';
 import type { DelegationSocket } from '@senars/agent/create-agent';
-import { Truth } from '@senars/terms';
+import { Truth } from '@senars/kernel/truth';
 import { describe, expect, it, vi } from 'vitest';
 
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));

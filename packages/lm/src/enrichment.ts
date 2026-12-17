@@ -6,7 +6,7 @@ import { sumBy } from '@senars/util/numeric';
 import type { GateRegistry } from '@senars/governance/gates/GateRegistry';
 import type { Memory } from '@senars/memory';
 import type { Term } from '@senars/terms';
-import { Truth } from '@senars/terms';
+import { Truth } from '@senars/kernel/truth';
 import { createTask, type Task } from '@senars/types';
 import { admitTasks } from './admit';
 import { topBeliefTasks } from './context';

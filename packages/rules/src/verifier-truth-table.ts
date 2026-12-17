@@ -26,8 +26,8 @@ import {
   softSquash,
   weightToConfidence,
 } from '@senars/kernel/truth-constants';
-import type { Truth } from '@senars/terms';
-import { Truth as EngineTruth } from '@senars/terms';
+import type { Truth } from '@senars/kernel/truth';
+import { Truth as EngineTruth } from '@senars/kernel/truth';
 
 type TruthFn = (t1: Truth, t2?: Truth, ...args: unknown[]) => Truth | null | number;
 

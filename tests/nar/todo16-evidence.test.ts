@@ -7,7 +7,7 @@ import {
 } from '@senars/lm/system-one/distill';
 import { seedTruth } from '@senars/lm/system-one/seed';
 import type { EvaluateProposition, JudgmentProposition } from '@senars/lm/system-one/types';
-import { Truth } from '@senars/terms/impls/Truth';
+import { Truth } from '@senars/kernel/truth';
 import { describe, expect, it } from 'vitest';
 
 const makeEvaluateProposition = (score: number, ece = 0.02): EvaluateProposition => ({

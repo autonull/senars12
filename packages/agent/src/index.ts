@@ -102,7 +102,7 @@ export {
   createTestNAR,
 } from '@senars/nar/nar-presets';
 export { NAR } from '@senars/nar/core';
-export { isTruthEqual } from '@senars/terms/index';
+export { isTruthEqual } from '@senars/kernel/truth';
 export { readPersistedBoundary } from '@senars/state/persisted';
 export { Truth } from '@senars/kernel/truth';
 export { AIKRProcessor, SchedulerAdapter, SchemaInductor } from '@senars/learning/index';
@@ -141,10 +141,7 @@ export {
 // Types not in main index - import from original sources
 export type { Tool } from '@senars/protocol/index';
 export { ChatMessage, GraphNodeDataView, NarConceptNode } from '@senars/protocol/index';
-export {
-  IncomingFromClient,
-  type IncomingFromClient as IncomingFromClientType,
-} from '@senars/protocol/unions';
+export { IncomingFromClient } from '@senars/protocol/unions';
 export { composeStrategy, describeStrategyExpression } from '@senars/reason/strategy-algebra';
 export { RESOURCE_CONTRACTS, RESOURCE_IDS } from '@senars/resources/index';
 export {

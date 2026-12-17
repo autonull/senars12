@@ -2,7 +2,8 @@ import type { NAR } from '@senars/agent';
 import { type CreateAgentConfig, createAgent, createTestNAR } from '@senars/agent';
 import { errMsg } from '@senars/errors/error';
 import type { LMService } from '@senars/lm';
-import { termParser, Truth } from '@senars/terms';
+import { termParser } from '@senars/terms';
+import { Truth } from '@senars/kernel/truth';
 import { createTask, NEUTRAL_BUDGET } from '@senars/types';
 
 export interface ProbeExpectations {

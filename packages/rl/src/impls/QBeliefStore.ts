@@ -1,6 +1,7 @@
 import type { DriveManager } from '@senars/drives/impls/DriveManager';
 import type { NAR } from '@senars/nar/core';
-import { atom, type Term, TermBuilder, TermSet, Truth, termKey } from '@senars/terms';
+import { atom, type Term, TermBuilder, TermSet, termKey } from '@senars/terms';
+import { Truth } from '@senars/kernel/truth';
 import { maxScore } from '@senars/util/collections';
 import { LruCache } from '@senars/util/lru-cache';
 import { clamp01, lerp, nearlyEqual } from '@senars/util/numeric';

@@ -1,7 +1,8 @@
 import { createRulePattern, RuleProcessor, type RegisteredRule } from '@senars/rules';
 import type { RuleEngine, RuleInput } from '@senars/rules/types';
 import { DefaultDerivation, type DerivationContext } from '@senars/strategies';
-import { atom, Stamp, TermBuilder, Truth } from '@senars/terms';
+import { atom, Stamp, TermBuilder } from '@senars/terms';
+import { Truth } from '@senars/kernel/truth';
 import { createBeliefTask, createTimestamp } from '@senars/types';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 

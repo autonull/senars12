@@ -1,5 +1,6 @@
 import type { NAR } from '@senars/agent';
-import { TermBuilder, Truth } from '@senars/terms';
+import { TermBuilder } from '@senars/terms';
+import { Truth } from '@senars/kernel/truth';
 import { SeededRNG } from '@senars/util/random';
 import { SenarsError } from '@senars/errors/senars-error';
 import { rewardBeliefTerm } from '../reward-term';

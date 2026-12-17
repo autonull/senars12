@@ -1,5 +1,5 @@
 import { mulberry32 } from '@senars/util/random';
-import { isTruthEqual, Truth } from '@senars/terms/impls/Truth';
+import { isTruthEqual, Truth } from '@senars/kernel/truth';
 import type { TermTruth } from '@senars/terms/truth';
 import type { HiddenRule, OracleExpectation, ScenarioProfile } from '../types';
 

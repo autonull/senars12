@@ -1,5 +1,5 @@
 import { clamp, saturationRamp } from '@senars/util/numeric';
-import { Truth } from '@senars/terms';
+import { Truth } from '@senars/kernel/truth';
 import type { DriveSpec } from '../types';
 
 export const BUILTIN_DRIVES: DriveSpec[] = [

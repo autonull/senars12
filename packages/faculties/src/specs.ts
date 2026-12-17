@@ -6,7 +6,7 @@
  * Spec data is in ./data.ts to keep this file focused on types and logic.
  */
 
-import type { Truth } from '@senars/terms';
+import type { Truth } from '@senars/kernel/truth';
 import type { Term } from '@senars/terms/kernel-terms';
 import type { Task } from '@senars/kernel/types';
 import type { OracleOperation } from '@senars/oracles/oracle';

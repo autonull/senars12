@@ -58,8 +58,6 @@ export {
 export type { SerializedStamp, Source, Stamp as StampType } from './impls/Stamp';
 export { deserializeStamp, observeStampId, Stamp, serializeStamp } from './impls/Stamp';
 export { serializeTerm, toNarsese } from './impls/serialize';
-export type { Truth as TruthType } from './impls/Truth';
-export { isTruthEqual, Truth } from './impls/Truth';
 export { TermCollection } from './impls/term-collection';
 export { parseTermToEdges, type TermEdge } from './impls/term-edges';
 export type { TermMapEntry } from './impls/term-map';

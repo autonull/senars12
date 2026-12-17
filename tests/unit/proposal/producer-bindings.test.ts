@@ -7,7 +7,7 @@ import type { CognitiveEvent } from '@senars/schemas/cognitive-events';
 import { PUBLIC_SOURCE_TRUST, SHADOW_EVIDENCE_TRUST } from '@senars/kernel/stamp';
 import { Stamp } from '@senars/terms/impls/Stamp';
 import { TermBuilder } from '@senars/terms/impls/factory';
-import { Truth } from '@senars/terms/impls/Truth';
+import { Truth } from '@senars/kernel/truth';
 import { createTask } from '@senars/types';
 import { PROPOSAL_SCHEMA_VERSION, type RuleProposal } from '@senars/schemas/proposal';
 

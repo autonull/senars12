@@ -29,7 +29,7 @@ import {
   buildCapabilityManifest,
   runPreservationGate,
 } from '@senars/scripts/capability-manifest-core';
-import { TermBuilder, TermFactory, Truth } from '@senars/terms';
+import { TermBuilder, TermFactory } from '@senars/terms';
 import { ReferenceInterpreter } from '@senars/verification/interpreter';
 import {
   createReferenceInterpreter,

@@ -4,7 +4,8 @@ import { LINK_LAYER } from '@senars/memory/links/types';
 import { Memory } from '@senars/memory/memory';
 import { createLinkLayerStrategy } from '@senars/strategies/premise/term-link';
 import type { Strategy } from '@senars/strategies/types';
-import { atom, type Term, Truth } from '@senars/terms';
+import { atom, type Term } from '@senars/terms';
+import { Truth } from '@senars/kernel/truth';
 import { createBeliefTask, createTaskWeight } from '@senars/types';
 import { describe, expect, it } from 'vitest';
 

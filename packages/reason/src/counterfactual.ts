@@ -1,5 +1,6 @@
-import type { Term, Truth as TruthType } from '@senars/terms';
-import { containsSubterm, getSubject, TermSet, Truth, termsEqual } from '@senars/terms';
+import type { Term } from '@senars/terms';
+import { containsSubterm, getSubject, TermSet, termsEqual } from '@senars/terms';
+import { Truth } from '@senars/kernel/truth';
 import type { Task } from '@senars/types';
 
 /**
@@ -8,7 +9,7 @@ import type { Task } from '@senars/types';
  */
 export interface CounterfactualHost {
   getBeliefs(): Task[];
-  believe(term: Term, truth: TruthType): Promise<void>;
+  believe(term: Term, truth: Truth): Promise<void>;
   run(steps?: number): Promise<void>;
 }
 

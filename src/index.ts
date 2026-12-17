@@ -7,6 +7,8 @@ export type {
 // Utility re-exports
 export { isNarsese } from '@senars/util/text';
 export { Agent } from '@senars/agent/index';
+// Truth algebra (kernel)
+export { Truth, isTruthEqual } from '@senars/kernel/truth';
 /** The one component lifecycle state machine (`NAR` extends it). @public */
 export { BaseComponent } from '@senars/agent/Lifecycle';
 /** The kernel-owned autonomy loop (CORE.19 C5). @public */
@@ -367,7 +369,6 @@ export {
   isSetInt,
   isSimilarity,
   isTautology,
-  isTruthEqual,
   isValidAtomSymbol,
   isVariableSymbol,
   mentionsSymbol,
@@ -408,7 +409,6 @@ export {
   TermParser,
   type TermReducer,
   TermSet,
-  Truth,
   taskTypeForPunctuation,
   termDepth,
   termKey,

@@ -6,7 +6,7 @@ import { clamp, clamp01, flooredRatio, perSecond, stdDev } from '@senars/util/nu
 import { ambientRng, nextInt } from '@senars/util/random';
 import type { NAR } from '@senars/nar/core';
 import { termParser } from '@senars/terms';
-import { Truth } from '@senars/terms/impls/Truth';
+import { Truth } from '@senars/kernel/truth';
 import type { Task } from '@senars/types/core';
 import { createTask, NEUTRAL_BUDGET } from '@senars/types/core';
 import type {

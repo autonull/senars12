@@ -5,14 +5,14 @@
 
 import { narCoreDefaults } from '@senars/config/bound-table';
 import type { Term } from '@senars/terms';
-import { Stamp, Truth } from '@senars/terms';
-import type { Truth as TruthType } from '@senars/terms/impls/Truth';
+import { Stamp } from '@senars/terms';
+import { Truth } from '@senars/kernel/truth';
 import { canonicalTask } from '@senars/terms/reduce-task';
 import { createTimestamp, DEPTH_MAX, type Timestamp } from '@senars/util/primitives';
 import type { Task } from './task';
 
 export type { Source, Stamp } from '@senars/terms/impls/Stamp';
-export type { Truth as TruthType } from '@senars/terms/impls/Truth';
+export type { Truth as TruthType } from '@senars/kernel/truth';
 // Re-export domain types
 export type { AtomicTerm, CompoundTerm, Term } from '@senars/terms/types';
 
@@ -98,7 +98,7 @@ export interface TaskOverrides {
 export const createTask = (
   term: Term,
   type: TaskType,
-  truth: TruthType,
+  truth: Truth,
   budget: Budget = NEUTRAL_BUDGET,
   overrides: TaskOverrides = {}
 ): Task =>
@@ -115,7 +115,7 @@ export const createTask = (
 /** Belief task at a concept's priority; `stamp` defaults to a fresh input stamp. */
 export const createBeliefTask = (
   term: Term,
-  truth: TruthType,
+  truth: Truth,
   priority: number,
   stamp?: Stamp
 ): Task => createTask(term, 'belief', truth, createTaskWeight(priority), stamp ? { stamp } : {});
@@ -124,13 +124,13 @@ export const createBeliefTask = (
 export const createSecondaryTask = (
   term: Term,
   priority: number,
-  truth?: TruthType,
+  truth?: Truth,
   type: TaskType = 'belief'
 ): Task =>
   canonicalTask({
     term,
     type,
-    truth: (truth as TruthType) ?? Truth.NEUTRAL,
+    truth: truth ?? Truth.NEUTRAL,
     budget: createTaskWeight(priority),
     stamp: Stamp.createInput(),
     occurrenceTime: createTimestamp(0),

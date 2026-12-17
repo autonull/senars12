@@ -1,5 +1,6 @@
 import type { NAR } from '@senars/agent';
-import { operationNameOf, operationTerm, type Term, TermBuilder, Truth } from '@senars/terms';
+import { operationNameOf, operationTerm, type Term, TermBuilder } from '@senars/terms';
+import { Truth } from '@senars/kernel/truth';
 import { BoundedRing, maxBy } from '@senars/util/collections';
 import { anneal, mean } from '@senars/util/numeric';
 import { ambientRng, nextInt, type RandomSource, rngFrom } from '@senars/util/random';

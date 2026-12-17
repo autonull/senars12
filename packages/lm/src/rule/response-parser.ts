@@ -1,13 +1,13 @@
 import { errMsg } from '@senars/util/error';
 import type { Term } from '@senars/terms';
-import { Truth, termParser } from '@senars/terms';
-import type { Truth as TruthType } from '@senars/terms/impls/Truth';
+import { termParser } from '@senars/terms';
+import { Truth } from '@senars/kernel/truth';
 import type { TermTruth } from '@senars/terms/truth';
 import { parseJsonObject } from '../json';
 
 export interface ParsedLMResponse {
   term: Term;
-  truth: TruthType;
+  truth: Truth;
   confidence?: number;
   raw: string;
   valid: boolean;

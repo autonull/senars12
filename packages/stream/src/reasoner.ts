@@ -3,7 +3,7 @@ import { BoundedMap } from '@senars/util/bounded-map';
 import { trimCapped } from '@senars/util/collections';
 import { occupancy } from '@senars/util/numeric';
 import type { GateRegistry } from '@senars/governance/gates/GateRegistry';
-import { type IndependenceStatus, Truth } from '@senars/terms/impls/Truth';
+import { type IndependenceStatus, Truth } from '@senars/kernel/truth';
 import type { Task, TruthType } from '@senars/types/core';
 
 export type { IndependenceStatus };

@@ -28,7 +28,7 @@ import type { ReasoningAboutReasoning } from '@senars/self';
 import type { TaskManager } from '@senars/task';
 import { classifyTask, type TaskSignal } from '@senars/task';
 import { isCompound, operationNameOf, type Term, TermSet } from '@senars/terms';
-import { Truth } from '@senars/terms/impls/Truth';
+import { Truth } from '@senars/kernel/truth';
 import { type PhaseTimerSummary, summarizeRegions } from './trace';
 import type { Task } from '@senars/types';
 import { createTask } from '@senars/types';

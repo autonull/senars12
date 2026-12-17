@@ -7,9 +7,10 @@ import { clamp01 } from '@senars/util/numeric';
 import { jaccard } from '@senars/util/similarity';
 import { type Bag, type BagOptions, createBag } from '@senars/bag/index';
 import type { ResolvedBagSlot } from '@senars/bag/registration';
-import type { Term, Truth } from '@senars/terms';
-import { calculateSimilarity, Stamp, TermMap, TermSet, Truth as TruthOps, termKey } from '@senars/terms';
-import type { IndependenceStatus } from '@senars/terms/impls/Truth';
+import type { Term } from '@senars/terms';
+import { calculateSimilarity, Stamp, TermMap, TermSet, termKey } from '@senars/terms';
+import { Truth } from '@senars/kernel/truth';
+import type { IndependenceStatus } from '@senars/kernel/truth';
 import {
   type Budget,
   createBeliefTask,
@@ -59,7 +60,7 @@ const INPUT_BOOST = 0.1;
 /**
  * Tolerance for "is this the *same* truth?", as opposed to "is this the same
  * belief to within a rounding step". Three orders of magnitude tighter than
- * {@link TruthOps.equals}'s default, because the question is whether re-input
+ * {@link Truth.equals}'s default, because the question is whether re-input
  * carries any new evidence at all.
  */
 const TRUTH_IDENTITY_EPSILON = 1e-9;
@@ -126,7 +127,7 @@ export const taskFromBagItem = (item: TaskData, type: TaskType, conceptPriority:
   createTask(
     item.term,
     type,
-    item.truth ?? TruthOps.NEUTRAL,
+    item.truth ?? Truth.NEUTRAL,
     item.budget ?? createTaskWeight(conceptPriority),
     {
       stamp: item.stamp,
@@ -378,12 +379,12 @@ export class Concept {
       // only independent evidence (differing truth) earns a revision. The
       // tolerance is far tighter than the algebra's, because this compares
       // re-input of one belief rather than two derivations of it.
-      if (TruthOps.equals(data.truth, existing.truth, TRUTH_IDENTITY_EPSILON)) {
+      if (Truth.equals(data.truth, existing.truth, TRUTH_IDENTITY_EPSILON)) {
         this.recordAccess();
         return true;
       }
 
-      const revisedTruth = TruthOps.revision(data.truth, existing.truth);
+      const revisedTruth = Truth.revision(data.truth, existing.truth);
       this.beliefBag.remove(existing.id);
       this.beliefIndex.delete(key);
       const item = {

@@ -29,7 +29,7 @@ import { registerAgentTools } from '@senars/motor';
 import { dispatchNarseseIntent, type NarseseIntent } from '@senars/nl/narsese-intent';
 import { TrajectoryStore } from '@senars/rlfp/trajectory-store';
 import { SOURCE_QUALITY_CONFIDENCE } from '@senars/schemas';
-import { Truth } from '@senars/terms';
+import { Truth } from '@senars/kernel/truth';
 import { serializeTruth } from '@senars/terms/truth';
 import { CoreToolRegistryAdapter } from '@senars/tools';
 import type { Derivation } from '@senars/types';

@@ -1,7 +1,8 @@
 import { unique } from '@senars/util/collections';
 import { escapeRegExp } from '@senars/util/text';
 import type { Term } from '@senars/terms';
-import { Truth, termParser } from '@senars/terms';
+import { termParser } from '@senars/terms';
+import { Truth } from '@senars/kernel/truth';
 import { createTask, createTaskWeight, type Task, type TaskType } from '@senars/types';
 import { taskTypeFromPunctuation } from './record';
 

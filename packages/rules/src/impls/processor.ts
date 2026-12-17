@@ -16,7 +16,8 @@ import type { MemoryReader } from '@senars/memory/ports';
 import type { RulePerformance } from '@senars/strategies/lm-graph/RuleGraph';
 import type { ModelRuleSelector } from '@senars/strategies/types';
 import type { StampType, Term } from '@senars/terms';
-import { TermMap, Truth, type Truth as TruthType, termDepth, termKey } from '@senars/terms';
+import { TermMap, termDepth, termKey } from '@senars/terms';
+import { Truth } from '@senars/kernel/truth';
 import type { NarEventBus, Task } from '@senars/types';
 import type {
   InferenceTable,

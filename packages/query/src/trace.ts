@@ -4,7 +4,8 @@ import { pct } from '@senars/util/format';
 import { type Concept, taskFromBagItem } from '@senars/memory';
 import type { MemoryReader } from '@senars/memory/ports';
 import type { Term } from '@senars/terms';
-import { Stamp, Truth } from '@senars/terms';
+import { Stamp } from '@senars/terms';
+import { Truth } from '@senars/kernel/truth';
 import type { Task } from '@senars/types';
 
 export interface DerivationNode {

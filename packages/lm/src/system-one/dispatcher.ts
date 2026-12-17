@@ -5,7 +5,7 @@ import { clamp01, retain, safeRatio } from '@senars/util/numeric';
 import { DECISION_DERIVATIONS_SCOPE } from '@senars/kernel/budget-scopes';
 import type { KernelBudgetGate } from '@senars/governance/gates/KernelBudgetGate';
 import { Stamp } from '@senars/terms/impls/Stamp';
-import { Truth } from '@senars/terms/impls/Truth';
+import { Truth } from '@senars/kernel/truth';
 import { failClosed, isSafetyFloor, validateBatchQueries } from './algebra';
 import { DeterministicManifold, Tier3SymbolicManifold } from './constant-manifold';
 import { type ContrastiveMemory, candidateProximity } from './contrastive';

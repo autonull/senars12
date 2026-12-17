@@ -7,7 +7,7 @@
  * its own definitions is what made every template import this module.
  */
 import type { Term } from '@senars/terms';
-import { Truth } from '@senars/terms';
+import { Truth } from '@senars/kernel/truth';
 import type { Task, TaskType } from '@senars/types';
 import { createTask, createTaskWeight } from '@senars/types';
 import { LMResponseParser, LMRule } from './LMRule';

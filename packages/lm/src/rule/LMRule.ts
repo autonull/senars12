@@ -7,8 +7,7 @@ import { errMsg } from '@senars/util/error';
 import { parseJsonOr } from '@senars/util/fs';
 import type { ZodSchema } from 'zod';
 import type { Term } from '@senars/terms';
-import { Truth } from '@senars/terms';
-import type { Truth as TruthType } from '@senars/terms/impls/Truth';
+import { Truth } from '@senars/kernel/truth';
 import type { Budget, Task, TaskType } from '@senars/types';
 import { createTask, type NAREventMap, type NarEventBus } from '@senars/types';
 import { parseJsonObject } from '../json';
@@ -646,7 +645,7 @@ export class LMRule {
 
     const term = (processed as Partial<Task> & { term?: Term }).term ?? primary;
     const type = (processed as Partial<Task> & { type?: TaskType }).type ?? this.taskType;
-    const truth = (processed as Partial<Task> & { truth?: TruthType }).truth ?? Truth.NEUTRAL;
+    const truth = (processed as Partial<Task> & { truth?: Truth }).truth ?? Truth.NEUTRAL;
     const budget = (processed as Partial<Task> & { budget?: Budget }).budget;
 
     return this.checkConstitution(createTask(term, type, truth, budget ?? undefined), primary);

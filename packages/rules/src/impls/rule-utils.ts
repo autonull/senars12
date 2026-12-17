@@ -7,7 +7,7 @@ import {
   isTautology,
   Stamp as StampFactory,
 } from '@senars/terms';
-import { Truth, type Truth as TruthType } from '@senars/terms/impls/Truth';
+import { Truth } from '@senars/kernel/truth';
 import type { RuleInput, RuleResult, TruthFn } from '../types';
 
 export const deriveStamp = (p1: RuleInput, p2: RuleInput): StampType => {
@@ -15,7 +15,7 @@ export const deriveStamp = (p1: RuleInput, p2: RuleInput): StampType => {
   return (StampFactory.derive(stamps) ?? StampFactory.createInput()) as unknown as StampType;
 };
 
-export const NEUTRAL_FN = (): TruthType => Truth.NEUTRAL;
+export const NEUTRAL_FN = (): Truth => Truth.NEUTRAL;
 
 export const validateRuleOutput = (term: Term): boolean => {
   if (isTautology(term)) return false;

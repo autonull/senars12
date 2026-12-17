@@ -74,6 +74,12 @@ export const Truth: {
   readonly union: (t1: Truth, t2: Truth) => Truth;
   readonly conjunction: (t1: Truth, t2: Truth) => Truth;
   readonly disjunction: (t1: Truth, t2: Truth) => Truth;
+  readonly comparison: (t1: Truth, t2: Truth) => Truth;
+  readonly contraposition: (t1: Truth, t2: Truth) => Truth;
+  readonly subtract: (t1: Truth, t2: Truth) => Truth;
+  readonly diff: (t1: Truth, t2: Truth) => Truth;
+  readonly exemplification: (t1: Truth, t2: Truth) => Truth;
+  readonly sameness: (t1: Truth, t2: Truth) => Truth;
   readonly deduction: (t1: Truth, t2: Truth) => Truth;
   readonly deductionWeak: (t1: Truth, t2: Truth) => Truth | null;
   readonly induction: (t1: Truth, t2: Truth) => Truth;
@@ -165,6 +171,36 @@ export const Truth: {
   /** Alias for union (disjunction). */
   disjunction: (t1: Truth, t2: Truth): Truth => Truth.union(t1, t2),
 
+  /** Comparison (analogy with normalized frequency): f1*f2 / (f1*f2 + (1-f1)*(1-f2)). */
+  comparison: (t1: Truth, t2: Truth): Truth => {
+    const fProd = t1.f * t2.f;
+    const denom = fProd + (1 - t1.f) * (1 - t2.f);
+    return normalizeTruth(denom === 0 ? 0.5 : fProd / denom, t1.c * t2.c);
+  },
+
+  /** Contraposition: (f2*(1-f1)) / (f2*(1-f1) + (1-f2)*f1). */
+  contraposition: (t1: Truth, t2: Truth): Truth => {
+    const cf = t2.f * (1 - t1.f);
+    const denom = cf + (1 - t2.f) * t1.f;
+    return normalizeTruth(denom === 0 ? 0.5 : cf / denom, t1.c * t2.c);
+  },
+
+  /** Subtract: clamp(f1 - f2, 0, 1), c1*c2. */
+  subtract: (t1: Truth, t2: Truth): Truth =>
+    normalizeTruth(Math.max(0, Math.min(1, t1.f - t2.f)), t1.c * t2.c),
+
+  /** Diff: |f1 - f2|, c1*c2. */
+  diff: (t1: Truth, t2: Truth): Truth =>
+    normalizeTruth(Math.abs(t1.f - t2.f), t1.c * t2.c),
+
+  /** Exemplification: (f1*f2, softSquash(c1)*c1*c2*f1*f2). */
+  exemplification: (t1: Truth, t2: Truth): Truth =>
+    normalizeTruth(t1.f * t2.f, softSquash(t1.c) * t1.c * t2.c * t1.f * t2.f),
+
+  /** Sameness: 1 - |f1 - f2|, c1*c2. */
+  sameness: (t1: Truth, t2: Truth): Truth =>
+    normalizeTruth(1 - Math.abs(t1.f - t2.f), t1.c * t2.c),
+
   /** Deduction (inheritance): (f1*f2, c1*c2). */
   deduction: (t1: Truth, t2: Truth): Truth => normalizeTruth(t1.f * t2.f, t1.c * t2.c),
 
@@ -239,7 +275,7 @@ export const Truth: {
   w2c: weightToConfidence,
 
   /** Serialize to string. */
-  serialize: (t: Truth): string => `%${t.f.toFixed(2)};${t.c.toFixed(2)}%`,
+  serialize: (t: Truth): string => `%${t.f.toFixed(4)};${t.c.toFixed(4)}%`,
 
   /** Format for display. */
   format: (t: Truth, fractionDigits = 2): string =>
@@ -319,6 +355,14 @@ export const Truth: {
   },
 } as const;
 
+/** Independence status for chain operations. */
+export type IndependenceStatus = 'independent' | 'dependent' | 'unknown';
+
+/** The one epsilon-tolerant truth comparison. */
+export function isTruthEqual(a: Truth, b: Truth, epsilon = 1e-3): boolean {
+  return Math.abs(a.f - b.f) < epsilon && Math.abs(a.c - b.c) < epsilon;
+}
+
 /** Type for truth operations. */
 export type TruthOp =
   | 'negation'
@@ -327,6 +371,12 @@ export type TruthOp =
   | 'resemblance'
   | 'intersection'
   | 'union'
+  | 'comparison'
+  | 'contraposition'
+  | 'subtract'
+  | 'diff'
+  | 'exemplification'
+  | 'sameness'
   | 'deduction'
   | 'deductionWeak'
   | 'induction'
@@ -390,6 +440,24 @@ export function generateTruthTable(op: TruthOp, steps = 5): TruthTableEntry[] {
           break;
         case 'union':
           result = Truth.union(t1, t2);
+          break;
+        case 'comparison':
+          result = Truth.comparison(t1, t2);
+          break;
+        case 'contraposition':
+          result = Truth.contraposition(t1, t2);
+          break;
+        case 'subtract':
+          result = Truth.subtract(t1, t2);
+          break;
+        case 'diff':
+          result = Truth.diff(t1, t2);
+          break;
+        case 'exemplification':
+          result = Truth.exemplification(t1, t2);
+          break;
+        case 'sameness':
+          result = Truth.sameness(t1, t2);
           break;
         case 'deduction':
           result = Truth.deduction(t1, t2);

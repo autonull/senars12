@@ -5,7 +5,8 @@ import type {
   DerivationStep,
   KernelControlState,
 } from '@senars/schemas';
-import type { Term, Truth } from '@senars/terms';
+import type { Term } from '@senars/terms';
+import type { Truth } from '@senars/kernel/truth';
 import type { TermTruth } from '@senars/terms/truth';
 
 /**

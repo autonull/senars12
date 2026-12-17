@@ -27,7 +27,7 @@ export const ${capabilityId} = tool({
 });`,
   rule_template: `
 import { TermBuilder, variable, atom } from '@senars/terms';
-import { Truth } from '@senars/terms';
+import { Truth } from '@senars/kernel/truth';
 import type { RegisteredRule } from '@senars/rules';
 
 export const ${capabilityId}_rule: RegisteredRule = {
