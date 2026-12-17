@@ -31,15 +31,54 @@
 ### P4: Generative Training (Path 1: Compiled LoRA Subprocess)
 **Status:** ✅ **ENABLED**  
 **Pipeline:** `TrainingBackend` contract (TS export→dataset→contract→frozen-eval→registry→promotion)  
-**Hardware:** Owner provides `P4_GPU`, `P4_MODEL`, `P4_BUDGET`  
-**Kill Criterion:** No hardware/model/budget → Stop (loud refusal)  
+**Configuration:** Auto-detect with override (no manual env vars required)
+
+| Parameter | Default | Override |
+|-----------|---------|----------|
+| Hardware | `auto` (detects local GPU) | `hardware: { gpu: "H100", count: 4 }` |
+| Base Model | `Llama-3.1-8B` | `baseModel: "Custom-Model"` |
+| Budget | `100h` | `budgetHours: 200` |
+| LoRA Rank | `16` | `loraRank: 32` |
+
+**Override methods (any):**
+```bash
+# Config file (preferred)
+echo '{"hardware":"auto","baseModel":"Llama-3.1-8B","budgetHours":100}' > .senars/generative.json
+
+# Env vars
+export P4_HARDWARE=auto P4_MODEL=Llama-3.1-8B P4_BUDGET=100
+
+# CLI flags
+pnpm exec tsx scripts/train-lora-subprocess.ts --gpu auto --model Llama-3.1-8B --budget 100
+```
+
+**Kill Criterion:** TrainingBackend contract fails (timeout/cancel/digest) → Stop (loud refusal)  
 **Output:** LoRA adapter promoted via same registry as P2.A/P2.B
 
 ### P5: Unattended Autonomy
 **Status:** ✅ **ENABLED**  
 **Environment:** `senars run --auto --profile agent` + governance runner  
-**Duration:** 1h+ bounded soak (configurable)  
-**Runner:** External immutable governance runner (deployed)  
+**Duration:** 1h+ bounded soak (configurable, default 1h)  
+**Runner:** Config-driven with auto-deploy option
+
+| Parameter | Default | Override |
+|-----------|---------|----------|
+| Runner URL | `auto` (local in-process) | `runnerUrl: "https://runner.example.com"` |
+| Duration | `1h` | `durationHours: 24` |
+| Sabotage Suite | `hermetic + deployed` | `sabotage: "hermetic-only"` |
+
+**Override methods (any):**
+```bash
+# Config file
+echo '{"runnerUrl":"auto","durationHours":1}' > .senars/autonomy.json
+
+# Env vars
+export P5_RUNNER_URL=auto P5_DURATION=1
+
+# CLI flags
+pnpm exec tsx scripts/autonomy-soak.ts --runner auto --duration 1
+```
+
 **Sabotage:** Hermetic (S167) + deployed suite  
 **Verification:** Clean shutdown/restart, `replayCognitiveState` equality, strike classification
 
@@ -336,24 +375,34 @@ Owner: _________________________ Date: _______________
 
 ## 11. Immediate Next Actions (Fresh Session)
 
-### Owner Must Provide (Before Day 1):
+### Owner Provides (Optional — All Have Defaults):
 ```bash
-export P4_GPU="H100x4"           # e.g., H100 x4
-export P4_MODEL="Llama-3.1-8B"   # base model for LoRA
-export P4_BUDGET="100h"          # GPU hours
-export P5_RUNNER_URL="https://runner.example.com"  # governance runner
+# Only needed to override defaults
+# .senars/generative.json  → P4 config
+# .senars/autonomy.json    → P5 config
 ```
 
 ### Dev Creates Scripts (Before Fresh Session):
 ```bash
 # Create all required scripts (see Section 7)
-# Then launch:
-pnpm exec tsx scripts/consolidated-week1.ts \
-  --p4-gpu "$P4_GPU" \
-  --p4-model "$P4_MODEL" \
-  --p4-budget "$P4_BUDGET" \
-  --runner-url "$P5_RUNNER_URL" \
-  --parallel all
+# Then launch (uses defaults, respects config files):
+pnpm exec tsx scripts/consolidated-week1.ts --parallel all
+```
+
+### What Runs Automatically (No Owner Input Needed):
+| Component | Default Behavior |
+|-----------|------------------|
+| **P4 Hardware** | Auto-detects local GPU (CUDA/MPS/CPU fallback) |
+| **P4 Model** | `Llama-3.1-8B` (downloads if missing) |
+| **P4 Budget** | `100h` (stops at limit) |
+| **P5 Runner** | In-process (no external deploy needed) |
+| **P5 Duration** | `1h` soak |
+
+### Owner Override (If Needed):
+```bash
+# Only if defaults don't match your environment
+echo '{"hardware":{"gpu":"H100","count":4},"baseModel":"Custom-Model","budgetHours":200}' > .senars/generative.json
+echo '{"runnerUrl":"https://runner.example.com","durationHours":24}' > .senars/autonomy.json
 ```
 
 ---
@@ -370,6 +419,36 @@ pnpm exec tsx scripts/consolidated-week1.ts \
 | **O2** | `generate-evidence.ts` → freshness PASS (all 11 required sources ≤ generated) |
 | **§10** | Owner signs `section10-adoption.md` |
 | **Post-§10** | External consumer journey + first-run verified (if §10 adopted) |
+
+---
+
+## 13. Config Schema (New Files)
+
+### `.senars/generative.json` (P4)
+```json
+{
+  "hardware": "auto",
+  "baseModel": "Llama-3.1-8B",
+  "budgetHours": 100,
+  "loraRank": 16,
+  "backend": "compiled-lora-subprocess"
+}
+```
+
+### `.senars/autonomy.json` (P5)
+```json
+{
+  "runnerUrl": "auto",
+  "durationHours": 1,
+  "sabotage": "hermetic+deployed"
+}
+```
+
+### Config Loading Priority (Highest Wins):
+1. CLI flags (`--gpu`, `--model`, `--budget`, `--runner`, `--duration`)
+2. Environment variables (`P4_*`, `P5_*`)
+3. Config files (`.senars/generative.json`, `.senars/autonomy.json`)
+4. Hardcoded defaults (auto-detect, Llama-3.1-8B, 100h, 1h)
 
 ---
 
