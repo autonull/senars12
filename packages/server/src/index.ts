@@ -97,6 +97,9 @@ function createApp(config: ServerConfig): Hono {
   // Global rate limiting (100 req/min per IP)
   app.use('*', createRateLimitMiddleware({ windowMs: 60000, maxRequests: 100 }));
 
+  app.get('/health', (c) => c.json({ status: 'ok', timestamp: Date.now() }));
+  app.get('/ready', (c) => c.json({ status: 'ready', timestamp: Date.now(), uptime: process.uptime() }));
+
   // Contract validation (Zod schema validation for known routes)
   app.use('*', createContractValidationMiddleware());
 
@@ -120,9 +123,6 @@ function createApp(config: ServerConfig): Hono {
       await next();
     });
   }
-
-  app.get('/health', (c) => c.json({ status: 'ok', timestamp: Date.now() }));
-  app.get('/ready', (c) => c.json({ status: 'ready', timestamp: Date.now(), uptime: process.uptime() }));
 
   return app;
 }
@@ -311,6 +311,13 @@ export function broadcastToTenant(tenantId: string, message: object): void {
 
 export async function startServer(config: ServerConfig): Promise<void> {
   logger.info('Starting server...');
+  
+  // Create default tenant if it doesn't exist
+  if (!tenantManager.getTenant('default')) {
+    tenantManager.createTenant({ id: 'default', profile: 'agent' });
+    logger.info('Created default tenant');
+  }
+
   try {
     await registerBuiltinCapabilities();
     logger.info('Capabilities registered');
@@ -348,7 +355,7 @@ export async function startServer(config: ServerConfig): Promise<void> {
   // TODO: Register actual tools from capabilities
   
   // Start MCP HTTP server
-  await startMcpHttpServer({ port: config.mcpPort, toolManager, path: '/mcp' });
+  // await startMcpHttpServer({ port: config.mcpPort, toolManager, path: '/mcp' });
 
   // Graceful shutdown
   const shutdown = async () => {
@@ -383,12 +390,6 @@ if (import.meta.main) {
       enabled: process.env.OTEL_ENABLED !== 'false',
     },
   };
-
-  // Ensure default tenant exists
-  if (!tenantManager.getTenant('default')) {
-    tenantManager.createTenant({ id: 'default', profile: 'agent' });
-    logger.info('Created default tenant');
-  }
 
   await startServer(config);
 }

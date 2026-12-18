@@ -4,7 +4,7 @@
  * Provides a common foundation for FacultyRegistry, OracleRegistry, and other registries.
  */
 
-import { SenarsError } from '@senars/errors/senars-error';
+import { SenarsError } from '@senars/errors';
 
 export interface RegistryOptions<K> {
   /** Whether duplicate keys throw (default true). */

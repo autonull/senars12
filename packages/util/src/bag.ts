@@ -7,7 +7,7 @@
  * One substrate, one policy, one import.
  */
 
-import { SenarsError } from '@senars/errors/senars-error';
+import { SenarsError } from '@senars/errors';
 import { createLogger } from './logger';
 import type {
   BagItem,

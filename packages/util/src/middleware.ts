@@ -5,7 +5,7 @@
  * same double-`next()` guard instead of one of them having a permissive copy.
  */
 
-import { SenarsError } from '@senars/errors/senars-error';
+import { SenarsError } from '@senars/errors';
 
 export type Middleware<C> = (ctx: C, next: () => Promise<void>) => Promise<void>;
 

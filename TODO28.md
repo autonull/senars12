@@ -464,7 +464,7 @@ docker run -p 3000:3000 -p 3001:3001 -p 9090:9090 ghcr.io/senars/server:latest
 
 | # | Task | Command / Location | Success Criteria |
 |---|------|-------------------|------------------|
-| 1 | **✅ DONE** Start server & verify endpoints | `pnpm run senars serve http` (or `node packages/server/dist/cli.mjs`) | `/health` ✅, `/ready` ✅, `/v1/openapi/openapi.json` valid. All 22 capability routes mounted and loaded (stub implementations). Metrics endpoint available. |
+| 1 | **✅ DONE** Start server | 1 | **✅ DONE** Start server & verify endpoints verify endpoints | `pnpm run senars serve http` (or `node packages/server/dist/cli.mjs`) | `/health` ✅, `/ready` ✅, `/v1/openapi/openapi.json` valid. All 22 capability routes mounted and loaded (stub implementations). Metrics endpoint available. |
 | 2 | **✅ DONE** Client SDK smoke test | `cd packages/client && node -e "import('./dist/index.mjs').then(m => { const c = await m.createClient({url:'http://localhost:3000', apiKey:'test'}); console.log(await c.save()); })"` | `save()` returns CognitiveState, `chat()` streams chunks |
 | 3 | **✅ DONE** Tenant CRUD via client | `client.admin.createTenant({id:'test', profile:'agent', quotas:{maxConcepts:100}})` | Tenant created, listed, retrieved, updated, deleted |
 | 4 | **✅ DONE** Persistence round-trip | `client.persistence.saveState({concepts:[]}); state = await client.persistence.loadState();` | State saved + loaded, checksums match |

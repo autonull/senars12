@@ -4,7 +4,7 @@
  * expression, which is the shape most of them wanted to be.
  */
 
-import { SenarsError } from '@senars/errors/senars-error';
+import { SenarsError } from '@senars/errors';
 export function invariant(condition: unknown, message: string): asserts condition {
   if (!condition) throw new SenarsError(message, 'OPERATION_ERROR');
 }

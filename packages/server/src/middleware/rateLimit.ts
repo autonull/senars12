@@ -38,14 +38,18 @@ export function createRateLimitMiddleware(config: RateLimitConfig = {}) {
     }
 
     if (info.blocked && info.resetTime > now) {
-      return c.json({ error: 'Too Many Requests', retryAfter: Math.ceil((info.resetTime - now) / 1000) }, 429);
+      const retryAfter = Math.ceil((info.resetTime - now) / 1000);
+      c.res.headers.set('Retry-After', retryAfter.toString());
+      return c.json({ error: 'Too Many Requests', retryAfter }, 429);
     }
 
     info.count++;
 
     if (info.count > maxRequests) {
       info.blocked = true;
-      return c.json({ error: 'Too Many Requests', retryAfter: Math.ceil((info.resetTime - now) / 1000) }, 429);
+      const retryAfter = Math.ceil((info.resetTime - now) / 1000);
+      c.res.headers.set('Retry-After', retryAfter.toString());
+      return c.json({ error: 'Too Many Requests', retryAfter }, 429);
     }
 
     c.res.headers.set('X-RateLimit-Limit', maxRequests.toString());
@@ -85,14 +89,18 @@ export function createTenantRateLimitMiddleware(
     }
 
     if (info.blocked && info.resetTime > now) {
-      return c.json({ error: 'Tenant rate limit exceeded', retryAfter: Math.ceil((info.resetTime - now) / 1000) }, 429);
+      const retryAfter = Math.ceil((info.resetTime - now) / 1000);
+      c.res.headers.set('Retry-After', retryAfter.toString());
+      return c.json({ error: 'Tenant rate limit exceeded', retryAfter }, 429);
     }
 
     info.count++;
 
     if (info.count > limits.maxRequests) {
       info.blocked = true;
-      return c.json({ error: 'Tenant rate limit exceeded', retryAfter: Math.ceil((info.resetTime - now) / 1000) }, 429);
+      const retryAfter = Math.ceil((info.resetTime - now) / 1000);
+      c.res.headers.set('Retry-After', retryAfter.toString());
+      return c.json({ error: 'Tenant rate limit exceeded', retryAfter }, 429);
     }
 
     c.res.headers.set('X-RateLimit-Limit', limits.maxRequests.toString());

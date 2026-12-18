@@ -107,7 +107,7 @@ export * from './env-validate';
 /** @public Domain event sink for cross-layer emission without layering inversion. */
 export * from './event-sink';
 // Error utilities
-export * from '@senars/errors/error';
+export * from '@senars/errors';
 // Format
 /** @public Percent, divider, and progress-bar formatting for reports and CLI output. */
 export * from './format';

@@ -7,10 +7,10 @@
 import { existsSync, promises as fs, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { z } from 'zod';
-import { SenarsError } from '@senars/errors/senars-error';
+import { SenarsError } from '@senars/errors';
 import { BoundedMap } from './bounded-map';
 import { collectUpTo, lastByKey, takeLast } from './collections';
-import { errMsg } from '@senars/errors/error';
+import { errMsg } from '@senars/errors';
 import { utcDate } from './format';
 import {
   ALL_ROWS,

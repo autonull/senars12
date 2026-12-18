@@ -1,4 +1,4 @@
-import { SenarsError } from '@senars/errors/senars-error';
+import { SenarsError } from '@senars/errors';
 import { occupancy } from '../numeric';
 
 /**

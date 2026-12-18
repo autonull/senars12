@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "timestamp": 1797620983911,
+  "tenantId": "default",
+  "sessionId": "default",
+  "subsystems": {},
+  "metadata": {
+    "savedAt": 1797620983911,
+    "clientVersion": "0.1.0",
+    "serverVersion": "0.1.0",
+    "checksum": "b8100a56f93eef3e"
+  }
+}

@@ -13,7 +13,6 @@ export default defineConfig({
   format: 'esm',
   dts: true,
   deps: {
-    neverBundle: ['zod', 'ulid'],
-    alwaysBundle: ['@senars/*'],
+    neverBundle: ['zod', 'ulid', '@senars/*'],
   },
 })

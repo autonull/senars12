@@ -4,7 +4,7 @@
  * are the same kind of number.
  */
 
-import { SenarsError } from '@senars/errors/senars-error';
+import { SenarsError } from '@senars/errors';
 import { type Clock, systemClock } from './clock';
 import { createLogger } from './logger';
 

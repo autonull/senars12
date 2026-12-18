@@ -6,6 +6,7 @@
 import type { GateName } from '@senars/generated';
 import { SenarsError } from './senars-error';
 
+export { errMsg, toError, degrade } from './error';
 export { EngineError, type EngineError } from './engine';
 export {
   ConfigurationError,
