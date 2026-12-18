@@ -62,7 +62,8 @@ async function generateClient(): Promise<void> {
 
   // Verify output
   if (existsSync(OUTPUT_PATH)) {
-    const content = require('node:fs').readFileSync(OUTPUT_PATH, 'utf-8');
+    const { readFileSync } = await import('node:fs');
+    const content = readFileSync(OUTPUT_PATH, 'utf-8');
     const lines = content.split('\n').length;
     console.log(`Generated ${lines} lines in ${OUTPUT_PATH}`);
   }
