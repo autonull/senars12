@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { CapabilityRoutes } from '../index';
+import { getTenantIsolation } from '../tenant/isolation';
 
 const memoryConfigSchema = z.object({
   maxEpisodes: z.number().optional(),
@@ -10,14 +11,22 @@ const memoryConfigSchema = z.object({
 
 interface MemoryRuntime {
   config: any;
-  queryEpisodes(query?: string, limit?: number, offset?: number): Promise<any[]>;
-  storeEpisode(episode: any): Promise<string>;
-  queryConcepts(query?: string, limit?: number): Promise<any[]>;
-  storeConcept(concept: any): Promise<string>;
-  getStats(): any;
+  queryEpisodes(tenantId: string, query?: string, limit?: number, offset?: number): Promise<any[]>;
+  storeEpisode(tenantId: string, episode: any): Promise<string>;
+  queryConcepts(tenantId: string, query?: string, limit?: number): Promise<any[]>;
+  storeConcept(tenantId: string, concept: any): Promise<string>;
+  getStats(tenantId: string): any;
 }
 
-let memoryRuntime: MemoryRuntime | null = null;
+const memoryRuntimes = new Map<string, MemoryRuntime>();
+
+function getMemoryRuntime(tenantId: string): MemoryRuntime | null {
+  return memoryRuntimes.get(tenantId) ?? null;
+}
+
+function setMemoryRuntime(tenantId: string, runtime: MemoryRuntime): void {
+  memoryRuntimes.set(tenantId, runtime);
+}
 
 export function createMemoryRoutes(config?: any): CapabilityRoutes {
   return {
@@ -25,49 +34,63 @@ export function createMemoryRoutes(config?: any): CapabilityRoutes {
       const memory = new Hono();
 
       memory.post('/initialize', async (c) => {
+        const isolation = getTenantIsolation(c);
         const cfg = memoryConfigSchema.parse(await c.req.json());
-        memoryRuntime = {
+        const runtime: MemoryRuntime = {
           config: { ...config, ...cfg },
-          async queryEpisodes(query?: string, limit?: number, offset?: number) { return []; },
-          async storeEpisode(episode: any) { return `ep-${Date.now()}`; },
-          async queryConcepts(query?: string, limit?: number) { return []; },
-          async storeConcept(concept: any) { return `concept-${Date.now()}`; },
-          getStats() { return { episodes: 0, concepts: 0 }; }
+          async queryEpisodes(tenantId, query, limit, offset) { return []; },
+          async storeEpisode(tenantId, episode) { return isolation.isolateKey(`episode:${Date.now()}`); },
+          async queryConcepts(tenantId, query, limit) { return []; },
+          async storeConcept(tenantId, concept) { return isolation.isolateKey(`concept:${Date.now()}`); },
+          getStats(tenantId) { return { episodes: 0, concepts: 0 }; }
         };
-        return c.json({ status: 'initialized', config: memoryRuntime.config });
+        setMemoryRuntime(isolation.tenantId, runtime);
+        return c.json({ status: 'initialized', config: runtime.config, tenantId: isolation.tenantId });
       });
 
       memory.post('/episodes', async (c) => {
-        if (!memoryRuntime) return c.json({ error: 'Memory not initialized' }, 400);
+        const isolation = getTenantIsolation(c);
+        const runtime = getMemoryRuntime(isolation.tenantId);
+        if (!runtime) return c.json({ error: 'Memory not initialized' }, 400);
         const { query, limit, offset } = z.object({ query: z.string().optional(), limit: z.number().optional(), offset: z.number().optional() }).parse(await c.req.json());
-        const episodes = await memoryRuntime.queryEpisodes(query, limit, offset);
+        const episodes = await runtime.queryEpisodes(isolation.tenantId, query, limit, offset);
         return c.json(episodes);
       });
 
       memory.post('/episodes/store', async (c) => {
-        if (!memoryRuntime) return c.json({ error: 'Memory not initialized' }, 400);
+        const isolation = getTenantIsolation(c);
+        const runtime = getMemoryRuntime(isolation.tenantId);
+        if (!runtime) return c.json({ error: 'Memory not initialized' }, 400);
         const episode = await c.req.json();
-        const id = await memoryRuntime.storeEpisode(episode);
-        return c.json({ id });
+        const id = await runtime.storeEpisode(isolation.tenantId, episode);
+        isolation.recordUsage({ episodes: 1 });
+        return c.json({ id, tenantId: isolation.tenantId });
       });
 
       memory.get('/concepts', async (c) => {
-        if (!memoryRuntime) return c.json({ error: 'Memory not initialized' }, 400);
+        const isolation = getTenantIsolation(c);
+        const runtime = getMemoryRuntime(isolation.tenantId);
+        if (!runtime) return c.json({ error: 'Memory not initialized' }, 400);
         const { query, limit } = z.object({ query: z.string().optional(), limit: z.number().optional() }).parse(await c.req.json());
-        const concepts = await memoryRuntime.queryConcepts(query, limit);
+        const concepts = await runtime.queryConcepts(isolation.tenantId, query, limit);
         return c.json(concepts);
       });
 
       memory.post('/concepts/store', async (c) => {
-        if (!memoryRuntime) return c.json({ error: 'Memory not initialized' }, 400);
+        const isolation = getTenantIsolation(c);
+        const runtime = getMemoryRuntime(isolation.tenantId);
+        if (!runtime) return c.json({ error: 'Memory not initialized' }, 400);
         const concept = await c.req.json();
-        const id = await memoryRuntime.storeConcept(concept);
-        return c.json({ id });
+        const id = await runtime.storeConcept(isolation.tenantId, concept);
+        isolation.recordUsage({ concepts: 1 });
+        return c.json({ id, tenantId: isolation.tenantId });
       });
 
       memory.get('/stats', async (c) => {
-        if (!memoryRuntime) return c.json({ error: 'Memory not initialized' }, 400);
-        return c.json(memoryRuntime.getStats());
+        const isolation = getTenantIsolation(c);
+        const runtime = getMemoryRuntime(isolation.tenantId);
+        if (!runtime) return c.json({ error: 'Memory not initialized' }, 400);
+        return c.json({ ...runtime.getStats(isolation.tenantId), tenantId: isolation.tenantId });
       });
 
       app.route('/v1/memory', memory);

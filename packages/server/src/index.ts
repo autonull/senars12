@@ -1,10 +1,18 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
-import { WebSocketServer } from 'ws';
+import { WebSocketServer, WebSocket } from 'ws';
 import { createServer } from 'http';
 import { createRateLimitMiddleware } from './middleware/rateLimit';
 import { createContractValidationMiddleware } from './middleware/contractValidation';
+import { createOtelMiddleware, shutdownOtelMiddleware } from './middleware/otel';
 import { serve } from '@hono/node-server';
+import { tenantManager } from './tenant/TenantManager';
+import { createLogger } from '@senars/util/logger';
+import { CognitiveEventsMsg } from '@senars/protocol/sync';
+import { ToolManager } from '@senars/tools/impls/ToolManager';
+import { startMcpHttpServer, stopMcpServer } from './mcp';
+
+const logger = createLogger({ scope: 'server', format: 'json' });
 
 export interface ServerConfig {
   port: number;
@@ -12,6 +20,11 @@ export interface ServerConfig {
   mcpPort: number;
   metricsPort: number;
   apiKey?: string;
+  otel?: {
+    serviceName?: string;
+    otlpEndpoint?: string;
+    enabled?: boolean;
+  };
 }
 
 export interface CapabilityRoutes {
@@ -27,7 +40,6 @@ export function registerCapability(routes: CapabilityRoutes): void {
 }
 
 async function registerBuiltinCapabilities(): Promise<void> {
-  // Static imports for all capability routes — bundled by tsdown
   const routeFactories = await Promise.allSettled([
     import('./routes/dialogue').then(m => ({ name: 'dialogue', factory: m.createDialogueRoutes })),
     import('./routes/nar').then(m => ({ name: 'nar', factory: m.createNARRoutes })),
@@ -57,30 +69,45 @@ async function registerBuiltinCapabilities(): Promise<void> {
     if (result.status === 'fulfilled') {
       try {
         registerCapability(result.value.factory());
-        console.log(`Registered capability: ${result.value.name}`);
+        logger.info('Registered capability', { capability: result.value.name });
       } catch (error) {
-        console.warn(`Failed to initialize capability ${result.value.name}:`, error instanceof Error ? error.message : error);
+        logger.warn('Failed to initialize capability', {
+          capability: result.value.name,
+          error: error instanceof Error ? error.message : String(error),
+        });
       }
     } else {
-      console.warn(`Failed to load capability:`, result.reason instanceof Error ? result.reason.message : result.reason);
+      logger.warn('Failed to load capability', { error: result.reason instanceof Error ? result.reason.message : String(result.reason) });
     }
   }
 }
 
+interface TenantContext {
+  tenantId: string;
+}
+
 function createApp(config: ServerConfig): Hono {
-  const app = new Hono();
+  const app = new Hono<{ Variables: { tenant?: TenantContext } }>();
 
   app.use('*', cors());
   
+  // OTel tracing middleware (first to capture full request lifecycle)
+  app.use('*', createOtelMiddleware(config.otel ?? {}));
+
   // Global rate limiting (100 req/min per IP)
   app.use('*', createRateLimitMiddleware({ windowMs: 60000, maxRequests: 100 }));
 
   // Contract validation (Zod schema validation for known routes)
   app.use('*', createContractValidationMiddleware());
 
-  // Test middleware
+  // Tenant context extraction middleware
   app.use('*', async (c, next) => {
-    console.error('[CREATEAPP MIDDLEWARE]', c.req.path, c.req.method);
+    const tenantId = c.req.header('x-tenant-id') ?? 'default';
+    const tenant = tenantManager.getTenant(tenantId);
+    if (!tenant) {
+      return c.json({ error: 'Tenant not found', tenantId }, 404);
+    }
+    c.set('tenant', { tenantId });
     await next();
   });
 
@@ -124,34 +151,171 @@ function mountCoreRoutes(app: Hono): void {
   });
 }
 
+interface WSClient {
+  ws: WebSocket;
+  tenantId: string;
+  subscriptions: Set<string>;
+}
+
+const wsClients = new Map<WebSocket, WSClient>();
+
 function mountWebSocketRoutes(wss: WebSocketServer): void {
-  wss.on('connection', (ws) => {
-    ws.on('message', (data) => {
+  wss.on('connection', (ws, req) => {
+    const url = new URL(req.url ?? '/', `http://localhost`);
+    const tenantId = url.searchParams.get('tenant') ?? 'default';
+    
+    const tenant = tenantManager.getTenant(tenantId);
+    if (!tenant) {
+      ws.close(4001, 'Tenant not found');
+      return;
+    }
+
+    const client: WSClient = { ws, tenantId, subscriptions: new Set() };
+    wsClients.set(ws, client);
+
+    logger.info('WebSocket connected', { tenantId, clientCount: wsClients.size });
+
+    ws.on('message', async (data) => {
       try {
         const msg = JSON.parse(data.toString());
-        if (msg.type === 'chat') {
-          ws.send(JSON.stringify({ type: 'content', delta: 'Streaming response...' }));
-          ws.send(JSON.stringify({ type: 'done' }));
-        } else if (msg.type === 'tool_call') {
-          ws.send(JSON.stringify({
-            type: 'tool_result',
-            toolResult: { toolCallId: msg.id, name: msg.name, result: {} }
-          }));
-        }
-      } catch {
-        ws.send(JSON.stringify({ type: 'error', error: 'Invalid message' }));
+        await handleWSMessage(client, msg);
+      } catch (error) {
+        logger.warn('Invalid WebSocket message', { error: error instanceof Error ? error.message : String(error) });
+        ws.send(JSON.stringify({ type: 'error', error: 'Invalid message format' }));
       }
     });
+
+    ws.on('close', () => {
+      wsClients.delete(ws);
+      logger.info('WebSocket disconnected', { tenantId, clientCount: wsClients.size });
+    });
+
+    ws.on('error', (error) => {
+      logger.error('WebSocket error', error, { tenantId });
+    });
+
+    // Send welcome message
+    ws.send(JSON.stringify({ type: 'welcome', tenantId, timestamp: Date.now() }));
   });
 }
 
+async function handleWSMessage(client: WSClient, msg: any): Promise<void> {
+  const { ws, tenantId } = client;
+
+  switch (msg.type) {
+    case 'chat': {
+      ws.send(JSON.stringify({ type: 'content', delta: 'Streaming response...' }));
+      ws.send(JSON.stringify({ type: 'done' }));
+      break;
+    }
+    case 'tool_call': {
+      ws.send(JSON.stringify({
+        type: 'tool_result',
+        toolResult: { toolCallId: msg.id, name: msg.name, result: {} }
+      }));
+      break;
+    }
+    case 'subscribe': {
+      if (msg.events && Array.isArray(msg.events)) {
+        for (const event of msg.events) {
+          client.subscriptions.add(event);
+        }
+        ws.send(JSON.stringify({ type: 'subscribed', events: Array.from(client.subscriptions) }));
+      }
+      break;
+    }
+    case 'unsubscribe': {
+      if (msg.events && Array.isArray(msg.events)) {
+        for (const event of msg.events) {
+          client.subscriptions.delete(event);
+        }
+        ws.send(JSON.stringify({ type: 'unsubscribed', events: Array.from(client.subscriptions) }));
+      }
+      break;
+    }
+    case 'ping': {
+      ws.send(JSON.stringify({ type: 'pong', timestamp: Date.now() }));
+      break;
+    }
+    case 'cognitive.subscribe': {
+      // Subscribe to specific cognitive event types
+      const eventTypes = ['belief', 'goal', 'contradiction', 'drive', 'tool', 'all'];
+      if (msg.eventTypes && Array.isArray(msg.eventTypes)) {
+        for (const eventType of msg.eventTypes) {
+          if (eventTypes.includes(eventType)) {
+            client.subscriptions.add(`cognitive.${eventType}`);
+          }
+        }
+        ws.send(JSON.stringify({ 
+          type: 'cognitive.subscribed', 
+          eventTypes: Array.from(client.subscriptions).filter(s => s.startsWith('cognitive.')) 
+        }));
+      }
+      break;
+    }
+    case 'cognitive.unsubscribe': {
+      if (msg.eventTypes && Array.isArray(msg.eventTypes)) {
+        for (const eventType of msg.eventTypes) {
+          client.subscriptions.delete(`cognitive.${eventType}`);
+        }
+        ws.send(JSON.stringify({ 
+          type: 'cognitive.unsubscribed', 
+          eventTypes: Array.from(client.subscriptions).filter(s => s.startsWith('cognitive.')) 
+        }));
+      }
+      break;
+    }
+    default: {
+      ws.send(JSON.stringify({ type: 'error', error: `Unknown message type: ${msg.type}` }));
+    }
+  }
+}
+
+export function broadcastCognitiveEvents(tenantId: string, events: any[]): void {
+  if (events.length === 0) return;
+
+  const message = JSON.stringify(CognitiveEventsMsg.parse({ events }));
+  
+  for (const [ws, client] of wsClients) {
+    if (client.tenantId !== tenantId || ws.readyState !== WebSocket.OPEN) continue;
+    
+    // Check if client subscribes to cognitive events (general or specific types)
+    const hasGeneralSubscription = client.subscriptions.has('cognitive.events');
+    const hasAllSubscription = client.subscriptions.has('cognitive.all');
+    
+    if (hasGeneralSubscription || hasAllSubscription) {
+      ws.send(message);
+      continue;
+    }
+    
+    // Check for specific event type subscriptions
+    // Events have a 'type' field like 'belief_revised', 'goal_achieved', etc.
+    for (const event of events) {
+      const eventType = event.type?.split('_')[0]; // 'belief_revised' -> 'belief'
+      if (eventType && client.subscriptions.has(`cognitive.${eventType}`)) {
+        ws.send(message);
+        break;
+      }
+    }
+  }
+}
+
+export function broadcastToTenant(tenantId: string, message: object): void {
+  const json = JSON.stringify(message);
+  for (const [ws, client] of wsClients) {
+    if (client.tenantId === tenantId && ws.readyState === WebSocket.OPEN) {
+      ws.send(json);
+    }
+  }
+}
+
 export async function startServer(config: ServerConfig): Promise<void> {
-  console.log('Starting server...');
+  logger.info('Starting server...');
   try {
     await registerBuiltinCapabilities();
-    console.log('Capabilities registered');
+    logger.info('Capabilities registered');
   } catch (error) {
-    console.error('Failed to register capabilities:', error);
+    logger.error('Failed to register capabilities', error);
   }
   
   const app = createApp(config);
@@ -161,32 +325,45 @@ export async function startServer(config: ServerConfig): Promise<void> {
     cap.mount(app);
   }
 
-  // Use Hono's Node.js server adapter
   const httpServer = serve({
     fetch: app.fetch,
     port: config.port,
     hostname: '0.0.0.0'
   }, () => {
-    console.log(`REST API: http://localhost:${config.port}`);
-    console.log(`WebSocket: ws://localhost:${config.port}/v1/ws`);
-    console.log(`OpenAPI: http://localhost:${config.port}/v1/openapi`);
-    console.log(`Metrics: http://localhost:${config.port}/v1/metrics/metrics`);
-    console.log(`Health: http://localhost:${config.port}/health`);
-    console.log(`Ready: http://localhost:${config.port}/ready`);
+    logger.info('Server started', {
+      rest: `http://localhost:${config.port}`,
+      websocket: `ws://localhost:${config.port}/v1/ws`,
+      openapi: `http://localhost:${config.port}/v1/openapi`,
+      metrics: `http://localhost:${config.port}/v1/metrics/metrics`,
+      health: `http://localhost:${config.port}/health`,
+      ready: `http://localhost:${config.port}/ready`,
+    });
   });
 
-  // Attach WebSocket server to the HTTP server
   const wss = new WebSocketServer({ server: httpServer, path: '/v1/ws' });
   mountWebSocketRoutes(wss);
 
-  // MCP server on separate port
-  const mcpServer = createServer((req, res) => {
-    res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ jsonrpc: '2.0', result: { tools: [] }, id: 1 }));
-  });
-  mcpServer.listen(config.mcpPort, () => {
-    console.log(`MCP: http://localhost:${config.mcpPort}`);
-  });
+  // Initialize ToolManager for MCP
+  const toolManager = new ToolManager({ sandboxMode: true });
+  // TODO: Register actual tools from capabilities
+  
+  // Start MCP HTTP server
+  await startMcpHttpServer({ port: config.mcpPort, toolManager, path: '/mcp' });
+
+  // Graceful shutdown
+  const shutdown = async () => {
+    logger.info('Shutting down...');
+    await shutdownOtelMiddleware();
+    await stopMcpServer();
+    httpServer.close();
+    for (const [ws] of wsClients) {
+      ws.close();
+    }
+    process.exit(0);
+  };
+
+  process.on('SIGTERM', shutdown);
+  process.on('SIGINT', shutdown);
 }
 
 export function createServerApp(config: ServerConfig): Hono {
@@ -199,7 +376,12 @@ if (import.meta.main) {
     wsPort: Number(process.env.WS_PORT) || 3001,
     mcpPort: Number(process.env.MCP_PORT) || 3002,
     metricsPort: Number(process.env.METRICS_PORT) || 9090,
-    apiKey: process.env.API_KEY
+    apiKey: process.env.API_KEY,
+    otel: {
+      serviceName: process.env.OTEL_SERVICE_NAME ?? 'senars-server',
+      otlpEndpoint: process.env.OTEL_EXPORTER_OTLP_ENDPOINT,
+      enabled: process.env.OTEL_ENABLED !== 'false',
+    },
   };
   await startServer(config);
 }

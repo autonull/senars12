@@ -23,6 +23,9 @@
       "@senars/cli": [
         "../packages/cli/src/index.ts"
       ],
+      "@senars/client": [
+        "../packages/client/src/index.ts"
+      ],
       "@senars/codec": [
         "../packages/codec/src/index.ts"
       ],
@@ -34,6 +37,9 @@
       ],
       "@senars/config": [
         "../packages/config/src/index.ts"
+      ],
+      "@senars/contract": [
+        "../packages/contract/src/index.ts"
       ],
       "@senars/cooperation": [
         "../packages/cooperation/src/index.ts"
@@ -185,6 +191,9 @@
       "@senars/self": [
         "../packages/self/src/index.ts"
       ],
+      "@senars/server": [
+        "../packages/server/src/index.ts"
+      ],
       "@senars/state": [
         "../packages/state/src/index.ts"
       ],
@@ -251,6 +260,9 @@
       "@senars/cli/*": [
         "../packages/cli/src/*"
       ],
+      "@senars/client/*": [
+        "../packages/client/src/*"
+      ],
       "@senars/codec/*": [
         "../packages/codec/src/*"
       ],
@@ -262,6 +274,9 @@
       ],
       "@senars/config/*": [
         "../packages/config/src/*"
+      ],
+      "@senars/contract/*": [
+        "../packages/contract/src/*"
       ],
       "@senars/cooperation/*": [
         "../packages/cooperation/src/*"
@@ -409,6 +424,9 @@
       ],
       "@senars/self/*": [
         "../packages/self/src/*"
+      ],
+      "@senars/server/*": [
+        "../packages/server/src/*"
       ],
       "@senars/state/*": [
         "../packages/state/src/*"

@@ -85,7 +85,21 @@ export class TenantManager {
   checkQuota(tenantId: string, resource: keyof TenantQuotas, requested: number): boolean {
     const tenant = this.tenants.get(tenantId);
     if (!tenant) return false;
-    return tenant.stats[resource] + requested <= tenant.config.quotas[resource];
+    
+    // Map quota resource keys to stats keys
+    const statKeyMap: Record<keyof TenantQuotas, keyof TenantState['stats']> = {
+      maxConcepts: 'concepts',
+      maxEpisodes: 'episodes',
+      maxSkills: 'skills',
+      maxTokensPerCycle: 'tokensPerCycle',
+      maxConcurrentSessions: 'activeSessions',
+      maxStorageBytes: 'storageBytes',
+    };
+    
+    const statKey = statKeyMap[resource];
+    const current = tenant.stats[statKey] ?? 0;
+    const limit = tenant.config.quotas[resource];
+    return current + requested <= limit;
   }
 
   getNamespacePrefix(tenantId: string): string {

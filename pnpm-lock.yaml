@@ -486,6 +486,9 @@ importers:
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
+      hono:
+        specifier: ^4.13.23
+        version: 4.13.23
       peggy:
         specifier: 5.1.1
         version: 5.1.1
@@ -2252,6 +2255,9 @@ importers:
 
   packages/protocol:
     dependencies:
+      '@senars/agent':
+        specifier: workspace:*
+        version: link:../agent
       '@senars/config':
         specifier: workspace:*
         version: link:../config
@@ -2462,6 +2468,9 @@ importers:
 
   packages/server:
     dependencies:
+      '@modelcontextprotocol/sdk':
+        specifier: ^1.32.3
+        version: 1.32.3(zod@4.6.7)
       '@senars/agent':
         specifier: workspace:*
         version: link:../agent
@@ -2486,9 +2495,15 @@ importers:
       '@senars/nar':
         specifier: workspace:*
         version: link:../nar
+      '@senars/otel':
+        specifier: workspace:*
+        version: link:../otel
       '@senars/types':
         specifier: workspace:*
         version: link:../types
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
       hono:
         specifier: ^4.12.0
         version: 4.13.23
@@ -4108,6 +4123,16 @@ packages:
 
   '@modelcontextprotocol/sdk@1.32.2':
     resolution: {integrity: sha512-SWsVtH/0vULSQStoZ6xxH2K09Li8fXYTMC64ZeogCdpZ3XSi1eCPOByV1OpuJxuI3OcmHhosDWYyii07tpPsLw==}
+    engines: {node: '>=18'}
+    peerDependencies:
+      '@cfworker/json-schema': ^4.1.1
+      zod: ^3.25 || ^4.0
+    peerDependenciesMeta:
+      '@cfworker/json-schema':
+        optional: true
+
+  '@modelcontextprotocol/sdk@1.32.3':
+    resolution: {integrity: sha512-S6tReHTa9RR8WYYnofFPnLG4nqKWAQV6Oso4565HRMaPf0UwwMnfjM1SM+7wwVWhnleXTxuf0C1C6CAqUjE90w==}
     engines: {node: '>=18'}
     peerDependencies:
       '@cfworker/json-schema': ^4.1.1
@@ -8511,6 +8536,28 @@ snapshots:
   '@mlc-ai/web-xgrammar@0.1.27': {}
 
   '@modelcontextprotocol/sdk@1.32.2(zod@4.6.7)':
+    dependencies:
+      '@hono/node-server': 2.1.11(hono@4.13.23)
+      ajv: 8.20.0
+      ajv-formats: 3.0.1(ajv@8.20.0)
+      content-type: 1.0.5
+      cors: 2.8.6
+      cross-spawn: 7.1.2
+      eventsource: 3.0.7
+      eventsource-parser: 3.1.1
+      express: 5.3.0
+      express-rate-limit: 8.7.5(express@5.3.0)
+      hono: 4.13.23
+      jose: 6.2.19
+      json-schema-typed: 8.0.2
+      pkce-challenge: 5.0.2
+      raw-body: 3.0.2
+      zod: 4.6.7
+      zod-to-json-schema: 3.25.2(zod@4.6.7)
+    transitivePeerDependencies:
+      - supports-color
+
+  '@modelcontextprotocol/sdk@1.32.3(zod@4.6.7)':
     dependencies:
       '@hono/node-server': 2.1.11(hono@4.13.23)
       ajv: 8.20.0
