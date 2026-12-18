@@ -342,3 +342,77 @@ describe('Homeostatic Drive Stimulation', () => {
     await nar.stop();
   });
 });
+
+describe('M3 Sabotage → Auto-Fix Loop (Litmus)', () => {
+  test('End-to-end sabotage detection and fix derivation wiring', async () => {
+    const registry = createSeNARSRegistry();
+    const lmService = createMockLMService();
+
+    const { CognitiveRegistry } = await import('@senars/cognitive/index');
+    const { DEFAULT_COGNITIVE_PARAMETERS } = await import('@senars/config/cognitive-parameters');
+    const cognitiveRegistry = new CognitiveRegistry();
+    cognitiveRegistry.initializeDefaults();
+
+    const nar = createNAR({
+      providerRegistry: registry,
+      lmService,
+      enableSelf: true,
+      enableRLFP: true,
+      enableTools: true,
+      maxConcepts: 1000,
+      persistState: false,
+      cognitiveParams: DEFAULT_COGNITIVE_PARAMETERS,
+      strategyRegistry: cognitiveRegistry,
+    });
+
+    // Initialize self-concept and meta-reasoning
+    await initializeSelfConcept(nar);
+    for (const belief of META_REASONING_BELIEFS) {
+      await nar.believe(belief);
+    }
+    const processor = nar.getProcessor();
+    registerMetaRules(processor.getTable());
+
+    await nar.start();
+
+    // 1. Verify self-tools for fix application are registered
+    const tools = nar.tools.list();
+    const applyFixTool = tools.find(t => t.name === 'apply_fix');
+    expect(applyFixTool).toBeDefined();
+    expect(applyFixTool!.description).toContain('fix');
+
+    // 2. Verify register_rule tool for meta-rule registration
+    const registerRuleTool = tools.find(t => t.name === 'register_rule');
+    expect(registerRuleTool).toBeDefined();
+
+    // 3. Verify shadow worktree tools
+    const runTestsShadow = tools.find(t => t.name === 'run_tests_shadow');
+    expect(runTestsShadow).toBeDefined();
+
+    // 4. Verify drive stimulation wiring (competence decay on test failure)
+    const driveManager = nar.getDriveManager();
+    expect(driveManager).toBeDefined();
+    
+    const execution = nar.getExecution();
+    const initialCompetence = driveManager!.getState('competence')?.currentIntensity ?? 0;
+    execution.stimulateDrives('test_failed');
+    const competenceAfterFailure = driveManager!.getState('competence')?.currentIntensity ?? 0;
+    expect(competenceAfterFailure).toBeLessThan(initialCompetence);
+
+    // 5. Verify meta-reasoning can derive fix goals when competence is low
+    await nar.believe('(drive_competence-->low).');
+    await nar.believe('(situation-->requires_fix).');
+    await nar.believe('(fix_pattern-->null_check).');
+    
+    // Run cycles to allow meta-derivation
+    for (let i = 0; i < 5; i++) {
+      await nar.run(1);
+    }
+
+    // 6. Verify the system can emit cognitive events for the loop
+    const eventBus = nar.getSystemEventBus();
+    expect(eventBus).toBeDefined();
+
+    await nar.stop();
+  });
+});

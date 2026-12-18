@@ -1,0 +1,63 @@
+# Dependencies
+node_modules
+.pnpm-store
+
+# Build outputs
+dist
+dist-publish
+*.mjs.map
+*.d.mts.map
+
+# IDE
+.idea
+.vscode
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs
+*.log
+
+# Test coverage
+coverage
+
+# Cache
+.cache
+.turbo
+
+# Git
+.git
+.gitignore
+
+# Data
+data
+*.sqlite
+*.db
+
+# Models
+.models
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# Docker
+Dockerfile
+.dockerignore
+
+# Docs
+docs
+README.md
+CHANGELOG.md
+
+# Scripts
+scripts
+*.sh
+
+# Benchmarks
+benchmarks
