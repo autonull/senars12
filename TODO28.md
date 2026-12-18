@@ -590,4 +590,4 @@ kill $SERVER_PID
 
 ---
 
-**All 3 tracks + infrastructure complete. Next session starts at "Immediate (Integration Testing)" item 1.**
+**All 3 tracks + infrastructure complete. All Immediate (Integration Testing) tasks done. Next session starts at Week 2 Hardening (item 8).**
