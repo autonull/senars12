@@ -8,7 +8,6 @@
 export * from './admission-machinery';
 export * from './autonomy-dial';
 export * from './book';
-export * from './books-re-fold';
 export * from './credit-pipeline';
 export * from './curriculum';
 export { docArtifactId, docDigest, pinDocArtifact, verifyDocPin } from './doc-artifacts';

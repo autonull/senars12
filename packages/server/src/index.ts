@@ -27,38 +27,42 @@ export function registerCapability(routes: CapabilityRoutes): void {
 }
 
 async function registerBuiltinCapabilities(): Promise<void> {
-  const routeModules = [
-    { name: 'dialogue', factory: () => import('./routes/dialogue').then(m => m.createDialogueRoutes) },
-    { name: 'nar', factory: () => import('./routes/nar').then(m => m.createNARRoutes) },
-    { name: 'kernel', factory: () => import('./routes/kernel').then(m => m.createKernelRoutes) },
-    { name: 'memory', factory: () => import('./routes/memory').then(m => m.createMemoryRoutes) },
-    { name: 'tools', factory: () => import('./routes/tools').then(m => m.createToolsRoutes) },
-    { name: 'engine', factory: () => import('./routes/engine').then(m => m.createEngineRoutes) },
-    { name: 'learning', factory: () => import('./routes/learning').then(m => m.createLearningRoutes) },
-    { name: 'game', factory: () => import('./routes/game').then(m => m.createGameRoutes) },
-    { name: 'worlds', factory: () => import('./routes/worlds').then(m => m.createWorldsRoutes) },
-    { name: 'verification', factory: () => import('./routes/verification').then(m => m.createVerificationRoutes) },
-    { name: 'economy', factory: () => import('./routes/economy').then(m => m.createEconomyRoutes) },
-    { name: 'focus', factory: () => import('./routes/focus').then(m => m.createFocusRoutes) },
-    { name: 'federation', factory: () => import('./routes/federation').then(m => m.createFederationRoutes) },
-    { name: 'imagination', factory: () => import('./routes/imagination').then(m => m.createImaginationRoutes) },
-    { name: 'lenses', factory: () => import('./routes/lenses').then(m => m.createLensesRoutes) },
-    { name: 'cortex', factory: () => import('./routes/cortex').then(m => m.createCortexRoutes) },
-    { name: 'replay', factory: () => import('./routes/replay').then(m => m.createReplayRoutes) },
-    { name: 'config', factory: () => import('./routes/config').then(m => m.createConfigRoutes) },
-    { name: 'metrics', factory: () => import('./routes/metrics').then(m => m.createMetricsRoutes) },
-    { name: 'openapi', factory: () => import('./routes/openapi').then(m => m.createOpenAPIRoutes) },
-    { name: 'tenants', factory: () => import('./routes/tenants').then(m => m.createTenantRoutes) },
-    { name: 'persistence', factory: () => import('./routes/persistence').then(m => m.createPersistenceRoutes) },
-  ];
+  // Static imports for all capability routes — bundled by tsdown
+  const routeFactories = await Promise.allSettled([
+    import('./routes/dialogue').then(m => ({ name: 'dialogue', factory: m.createDialogueRoutes })),
+    import('./routes/nar').then(m => ({ name: 'nar', factory: m.createNARRoutes })),
+    import('./routes/kernel').then(m => ({ name: 'kernel', factory: m.createKernelRoutes })),
+    import('./routes/memory').then(m => ({ name: 'memory', factory: m.createMemoryRoutes })),
+    import('./routes/tools').then(m => ({ name: 'tools', factory: m.createToolsRoutes })),
+    import('./routes/engine').then(m => ({ name: 'engine', factory: m.createEngineRoutes })),
+    import('./routes/learning').then(m => ({ name: 'learning', factory: m.createLearningRoutes })),
+    import('./routes/game').then(m => ({ name: 'game', factory: m.createGameRoutes })),
+    import('./routes/worlds').then(m => ({ name: 'worlds', factory: m.createWorldsRoutes })),
+    import('./routes/verification').then(m => ({ name: 'verification', factory: m.createVerificationRoutes })),
+    import('./routes/economy').then(m => ({ name: 'economy', factory: m.createEconomyRoutes })),
+    import('./routes/focus').then(m => ({ name: 'focus', factory: m.createFocusRoutes })),
+    import('./routes/federation').then(m => ({ name: 'federation', factory: m.createFederationRoutes })),
+    import('./routes/imagination').then(m => ({ name: 'imagination', factory: m.createImaginationRoutes })),
+    import('./routes/lenses').then(m => ({ name: 'lenses', factory: m.createLensesRoutes })),
+    import('./routes/cortex').then(m => ({ name: 'cortex', factory: m.createCortexRoutes })),
+    import('./routes/replay').then(m => ({ name: 'replay', factory: m.createReplayRoutes })),
+    import('./routes/config').then(m => ({ name: 'config', factory: m.createConfigRoutes })),
+    import('./routes/metrics').then(m => ({ name: 'metrics', factory: m.createMetricsRoutes })),
+    import('./routes/openapi').then(m => ({ name: 'openapi', factory: m.createOpenAPIRoutes })),
+    import('./routes/tenants').then(m => ({ name: 'tenants', factory: m.createTenantRoutes })),
+    import('./routes/persistence').then(m => ({ name: 'persistence', factory: m.createPersistenceRoutes })),
+  ]);
 
-  for (const mod of routeModules) {
-    try {
-      const factory = await mod.factory();
-      registerCapability(factory());
-      console.log(`Registered capability: ${mod.name}`);
-    } catch (error) {
-      console.warn(`Failed to load capability ${mod.name}:`, error instanceof Error ? error.message : error);
+  for (const result of routeFactories) {
+    if (result.status === 'fulfilled') {
+      try {
+        registerCapability(result.value.factory());
+        console.log(`Registered capability: ${result.value.name}`);
+      } catch (error) {
+        console.warn(`Failed to initialize capability ${result.value.name}:`, error instanceof Error ? error.message : error);
+      }
+    } else {
+      console.warn(`Failed to load capability:`, result.reason instanceof Error ? result.reason.message : result.reason);
     }
   }
 }

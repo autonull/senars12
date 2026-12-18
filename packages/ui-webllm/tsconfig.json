@@ -1,5 +1,5 @@
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": "../../tsconfig.package.json",
   "compilerOptions": {
     "rootDir": "../..",
     "lib": ["ESNext", "esnext.temporal", "DOM", "DOM.Iterable"],

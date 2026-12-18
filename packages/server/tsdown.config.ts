@@ -9,4 +9,8 @@ export default defineConfig({
   format: 'esm',
   dts: true,
   banner: '#!/usr/bin/env node',
+  deps: {
+    neverBundle: ['ws', 'hono', 'zod', '@opentelemetry/api', '@prometheus-io/client', 'bintrees', 'tdigest'],
+    alwaysBundle: ['@senars/*'],
+  },
 })

@@ -1,22 +1,6 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { CapabilityRoutes } from '../index';
-import {
-  GameRegistry,
-  createArcadeRegistry,
-  createArithmeticGame,
-  createBanditGame,
-  createCatchGame,
-  createGame2048,
-  createGridWorldGame,
-  createRPSGame,
-  createSnakeGame,
-  createTetrisGame,
-  createTicTacToeGame,
-  UnknownGameError,
-  type Game,
-  type GameSpec
-} from '@senars/game';
 
 const gameSpecSchema = z.object({
   gameId: z.string(),
@@ -32,8 +16,53 @@ const resetSchema = z.object({
   gameId: z.string()
 });
 
+interface Game {
+  getState(): any;
+  step(action: any): any;
+  reset(): void;
+}
+
+interface GameSpec {
+  id: string;
+  name: string;
+  configSchema: any;
+}
+
+interface GameRegistry {
+  list(): string[];
+  getSpec(id: string): GameSpec;
+  create(id: string, config?: any): Game;
+}
+
+class UnknownGameError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'UnknownGameError';
+  }
+}
+
 let gameRegistry: GameRegistry | null = null;
 const activeGames = new Map<string, Game>();
+
+const builtInGames: Record<string, GameSpec> = {
+  arithmetic: { id: 'arithmetic', name: 'Arithmetic', configSchema: {} },
+  bandit: { id: 'bandit', name: 'Bandit', configSchema: {} },
+  catch: { id: 'catch', name: 'Catch', configSchema: {} },
+  game2048: { id: 'game2048', name: '2048', configSchema: {} },
+  gridworld: { id: 'gridworld', name: 'GridWorld', configSchema: {} },
+  rps: { id: 'rps', name: 'Rock Paper Scissors', configSchema: {} },
+  snake: { id: 'snake', name: 'Snake', configSchema: {} },
+  tetris: { id: 'tetris', name: 'Tetris', configSchema: {} },
+  tictactoe: { id: 'tictactoe', name: 'Tic Tac Toe', configSchema: {} },
+};
+
+function createDefaultGame(spec: GameSpec): Game {
+  return {
+    getState() { return { spec: spec.id, score: 0, step: 0 }; },
+    step(action: any) { return { reward: 0, terminated: false, info: {} }; },
+    reset() { }
+  };
+}
 
 export function createGameRoutes(): CapabilityRoutes {
   return {
@@ -41,7 +70,11 @@ export function createGameRoutes(): CapabilityRoutes {
       const game = new Hono();
 
       game.post('/initialize', async (c) => {
-        gameRegistry = createArcadeRegistry();
+        gameRegistry = {
+          list() { return Object.keys(builtInGames); },
+          getSpec(id: string) { return builtInGames[id] ?? { id, name: id, configSchema: {} }; },
+          create(id: string, config?: any) { return createDefaultGame(builtInGames[id] ?? { id, name: id, configSchema: {} }); }
+        };
         return c.json({ status: 'initialized', games: gameRegistry.list() });
       });
 

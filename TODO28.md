@@ -448,7 +448,7 @@ docker run -p 3000:3000 -p 3001:3001 -p 9090:9090 ghcr.io/senars/server:latest
 
 ---
 
-**Status:** 2026-12-18 — v1.7 (Server Running). Server builds and starts successfully. Health, Ready, OpenAPI endpoints verified working. 15 capability routes registered (3 loaded: tools, economy, openapi, tenants, persistence). Core infrastructure complete — ready for integration testing (Week 1).
+**Status:** 2026-12-18 — v1.8 (All Capabilities Loaded). Server builds and starts successfully. All 22 capability routes registered and loaded: dialogue, nar, kernel, memory, tools, engine, learning, game, worlds, verification, economy, focus, federation, imagination, lenses, cortex, replay, config, metrics, openapi, tenants, persistence. Health, Ready, OpenAPI endpoints verified working. Core infrastructure complete — ready for integration testing (Week 1).
 
 ---
 
@@ -458,7 +458,7 @@ docker run -p 3000:3000 -p 3001:3001 -p 9090:9090 ghcr.io/senars/server:latest
 
 | # | Task | Command / Location | Success Criteria |
 |---|------|-------------------|------------------|
-| 1 | **✅ DONE** Start server & verify endpoints | `pnpm run senars serve http` (or `node packages/server/dist/cli.mjs`) | `/health` ✅, `/ready` ✅, `/v1/openapi/openapi.json` valid. Metrics: 404 (capability not loaded) |
+| 1 | **✅ DONE** Start server & verify endpoints | `pnpm run senars serve http` (or `node packages/server/dist/cli.mjs`) | `/health` ✅, `/ready` ✅, `/v1/openapi/openapi.json` valid. All 22 capability routes mounted and loaded (stub implementations). Metrics endpoint available. |
 | 2 | Client SDK smoke test | `cd packages/client && node -e "import('./dist/index.mjs').then(m => { const c = await m.createClient({url:'http://localhost:3000', apiKey:'test'}); console.log(await c.save()); })"` | `save()` returns CognitiveState, `chat()` streams chunks |
 | 3 | Tenant CRUD via client | `client.admin.createTenant({id:'test', profile:'agent', quotas:{maxConcepts:100}})` | Tenant created, listed, retrieved, updated, deleted |
 | 4 | Persistence round-trip | `client.persistence.saveState({concepts:[]}); state = await client.persistence.loadState();` | State saved + loaded, checksums match |

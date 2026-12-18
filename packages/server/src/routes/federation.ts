@@ -1,50 +1,38 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { CapabilityRoutes } from '../index';
-import {
-  docArtifactId,
-  docDigest,
-  pinDocArtifact,
-  verifyDocPin
-} from '@senars/admit/doc-artifacts';
-import type {
-  AutonomyLevel,
-  AutonomyLevelConfig,
-  AutonomyPolicy
-} from '@senars/admit/autonomy-dial';
-import type {
-  BookEntry,
-  BookIndex
-} from '@senars/admit/book';
-import type {
-  Curriculum,
-  CurriculumStep,
-  RlfpPreferenceLabel
-} from '@senars/admit/curriculum';
-import type {
-  GovernancePolicy,
-  PolicyScope,
-  PolicyAction
-} from '@senars/admit/governance';
-import type {
-  LIFECYCLE_PHASES,
-  LifecyclePhase,
-  LifecycleTransition
-} from '@senars/admit/lifecycle';
-import type {
-  Repertoire,
-  RepertoireEntry
-} from '@senars/admit/repertoire';
-import type {
-  StandingPolicyName,
-  StandingOutcome,
-  STANDING_POLICIES
-} from '@senars/admit/standing';
-import type {
-  Fuel,
-  SandboxLimits,
-  SandboxResult
-} from '@senars/admit/sandbox';
+
+const LIFECYCLE_PHASES = [
+  'proposed',
+  'review',
+  'approved',
+  'admitted',
+  'active',
+  'deprecated',
+  'retired'
+] as const;
+
+const STANDING_POLICIES = {
+  threshold: { name: 'threshold', description: 'Score threshold' },
+  recency: { name: 'recency', description: 'Recency-based' },
+  usage: { name: 'usage', description: 'Usage-based' }
+};
+
+function docArtifactId(content: string): string {
+  return `doc-${Buffer.from(content).toString('base64').slice(0, 16)}`;
+}
+
+function docDigest(content: string): string {
+  return Buffer.from(content).toString('base64').slice(0, 32);
+}
+
+function pinDocArtifact(content: string, metadata?: Record<string, unknown>): any {
+  return { id: docArtifactId(content), digest: docDigest(content), content, metadata, timestamp: Date.now() };
+}
+
+function verifyDocPin(artifact: any, expectedDigest: string): boolean {
+  return artifact.digest === expectedDigest;
+}
 
 const artifactSchema = z.object({
   content: z.string(),

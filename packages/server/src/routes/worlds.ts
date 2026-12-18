@@ -1,49 +1,15 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { CapabilityRoutes } from '../index';
-import type {
-  ArenaId,
-  ArenaAgent,
-  ArenaMatch,
-  ArenaTournament,
-  ScoringFunction,
-  competitiveScoring
-} from '@senars/worlds/arena';
-import type {
-  HabitatId,
-  HabitatKind,
-  HABITAT_KINDS,
-  HabitatConfig,
-  HabitatState,
-  EntityState,
-  AgentState,
-  TerminationCondition,
-  HabitatAction,
-  HabitatStepResult,
-  HabitatRegistry
-} from '@senars/worlds/habitat';
-import type {
-  LaneId,
-  PackLaneConfig,
-  LANE_A,
-  defaultLaneAConfig,
-  PackScheduler,
-  EpisodeResult,
-  Scorecard
-} from '@senars/worlds/pack';
-import type {
-  FoldId,
-  EvaluationFold,
-  FoldAggregates,
-  EvaluationCertificate
-} from '@senars/worlds/scorecard';
-import type {
-  WorldProfile,
-  WorldPackConfig,
-  AttentionStrategy
-} from '@senars/worlds/world-packs';
-import type { MiningLaneConfig } from '@senars/worlds/mining-lane';
-import type { SoakConfig } from '@senars/worlds/soak';
+
+const HABITAT_KINDS = [
+  'gridworld',
+  'bandit',
+  'dialogue',
+  'logic',
+  'composite',
+  'focus',
+] as const;
 
 const habitatConfigSchema = z.object({
   id: z.string(),

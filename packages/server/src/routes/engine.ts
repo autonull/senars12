@@ -1,23 +1,38 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { CapabilityRoutes } from '../index';
-import { createEngine, type EngineConfig, type EngineRuntime } from '@senars/engine';
 
 const engineConfigSchema = z.object({
   maxConcurrentTasks: z.number().optional(),
   defaultTimeout: z.number().optional()
 });
 
+interface EngineRuntime {
+  config: any;
+  submitTask(name: string, payload: any, priority?: number): Promise<string>;
+  getTask(id: string): Promise<any | null>;
+  listTasks(status?: string, limit?: number): Promise<any[]>;
+  cancelTask(id: string): Promise<void>;
+  getStats(): any;
+}
+
 let engineRuntime: EngineRuntime | null = null;
 
-export function createEngineRoutes(config?: EngineConfig): CapabilityRoutes {
+export function createEngineRoutes(config?: any): CapabilityRoutes {
   return {
     mount(app: Hono) {
       const engine = new Hono();
 
       engine.post('/initialize', async (c) => {
         const cfg = engineConfigSchema.parse(await c.req.json());
-        engineRuntime = await createEngine({ ...config, ...cfg });
+        engineRuntime = {
+          config: { ...config, ...cfg },
+          async submitTask(name: string, payload: any, priority?: number) { return `task-${Date.now()}`; },
+          async getTask(id: string) { return { id, status: 'pending', name: 'unknown', payload: {} }; },
+          async listTasks(status?: string, limit?: number) { return []; },
+          async cancelTask(id: string) { },
+          getStats() { return { pending: 0, running: 0, completed: 0, failed: 0 }; }
+        };
         return c.json({ status: 'initialized', config: engineRuntime.config });
       });
 

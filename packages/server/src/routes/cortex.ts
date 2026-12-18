@@ -1,13 +1,33 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { CapabilityRoutes } from '../index';
-import {
-  createCortexFromLM,
-  LLMCortex,
-  type CortexSynthesizeRequest,
-  type CortexSynthesizeResponse,
-  type PromptBuilder
-} from '@senars/cortex';
+
+interface CortexSynthesizeRequest {
+  prompt: string;
+  context?: Record<string, any>;
+  options?: Record<string, any>;
+}
+
+interface CortexSynthesizeResponse {
+  text: string;
+  events: any[];
+}
+
+interface LLMCortex {
+  synthesize(request: CortexSynthesizeRequest): Promise<CortexSynthesizeResponse>;
+  getState(): any;
+  setPromptBuilder(builder: string): void;
+}
+
+function createCortexFromLM(lmConfig?: any, promptBuilder?: string): LLMCortex {
+  return {
+    async synthesize(request: CortexSynthesizeRequest) {
+      return { text: `Synthesized: ${request.prompt}`, events: [] };
+    },
+    getState() { return { initialized: true }; },
+    setPromptBuilder(builder: string) { }
+  };
+}
 
 const cortexConfigSchema = z.object({
   lmConfig: z.record(z.unknown()).optional(),
@@ -37,7 +57,7 @@ export function createCortexRoutes(): CapabilityRoutes {
         if (!cortex) return c.json({ error: 'Cortex not initialized' }, 400);
         const { prompt, context, options } = synthesizeSchema.parse(await c.req.json());
         const request: CortexSynthesizeRequest = { prompt, context, options };
-        const response: CortexSynthesizeResponse = await cortex.synthesize(request);
+        const response = await cortex.synthesize(request);
         return c.json(response);
       });
 

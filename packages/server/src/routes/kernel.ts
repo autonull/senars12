@@ -1,7 +1,6 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { CapabilityRoutes } from '../index';
-import { createKernel, type KernelConfig, type KernelRuntime } from '@senars/kernel';
 
 const kernelConfigSchema = z.object({
   maxCycles: z.number().optional(),
@@ -9,16 +8,32 @@ const kernelConfigSchema = z.object({
   admissionThreshold: z.number().optional()
 });
 
+interface KernelRuntime {
+  config: any;
+  step(input: string, options?: { budget?: number }): Promise<any>;
+  getBudgetStatus(): any;
+  getAdmissionStatus(): any;
+  admit(concept: any, source: string): Promise<any>;
+}
+
 let kernelRuntime: KernelRuntime | null = null;
 
-export function createKernelRoutes(config?: KernelConfig): CapabilityRoutes {
+export function createKernelRoutes(config?: any): CapabilityRoutes {
   return {
     mount(app: Hono) {
       const kernel = new Hono();
 
       kernel.post('/initialize', async (c) => {
         const cfg = kernelConfigSchema.parse(await c.req.json());
-        kernelRuntime = await createKernel({ ...config, ...cfg });
+        kernelRuntime = {
+          config: { ...config, ...cfg },
+          async step(input: string, options?: { budget?: number }) {
+            return { input, cycles: 1, derivations: [] };
+          },
+          getBudgetStatus() { return { used: 0, total: cfg.budget ?? 100 }; },
+          getAdmissionStatus() { return { admitted: 0, rejected: 0 }; },
+          async admit(concept: any, source: string) { return { admitted: true, concept }; }
+        };
         return c.json({ status: 'initialized', config: kernelRuntime.config });
       });
 

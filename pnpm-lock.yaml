@@ -1011,6 +1011,25 @@ importers:
         specifier: workspace:*
         version: link:../util
 
+  packages/client:
+    dependencies:
+      '@senars/contract':
+        specifier: workspace:*
+        version: link:../contract
+      '@senars/types':
+        specifier: workspace:*
+        version: link:../types
+      ws:
+        specifier: ^8.23.1
+        version: 8.23.1
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/ws':
+        specifier: ^8.18.0
+        version: 8.18.2
+
   packages/codec:
     dependencies:
       '@msgpack/msgpack':
@@ -1121,6 +1140,12 @@ importers:
       '@senars/util':
         specifier: workspace:*
         version: link:../util
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+
+  packages/contract:
+    dependencies:
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -2435,6 +2460,52 @@ importers:
         specifier: workspace:*
         version: link:../util
 
+  packages/server:
+    dependencies:
+      '@senars/agent':
+        specifier: workspace:*
+        version: link:../agent
+      '@senars/cognitive':
+        specifier: workspace:*
+        version: link:../cognitive
+      '@senars/contract':
+        specifier: workspace:*
+        version: link:../contract
+      '@senars/dialogue':
+        specifier: workspace:*
+        version: link:../dialogue
+      '@senars/engine':
+        specifier: workspace:*
+        version: link:../engine
+      '@senars/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      '@senars/memory':
+        specifier: workspace:*
+        version: link:../memory
+      '@senars/nar':
+        specifier: workspace:*
+        version: link:../nar
+      '@senars/types':
+        specifier: workspace:*
+        version: link:../types
+      hono:
+        specifier: ^4.12.0
+        version: 4.13.23
+      ws:
+        specifier: ^8.23.1
+        version: 8.23.1
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.0
+        version: 26.6.11
+      '@types/ws':
+        specifier: ^8.18.0
+        version: 8.18.2
+
   packages/state:
     dependencies:
       '@senars/config':
@@ -2620,6 +2691,9 @@ importers:
       '@senars/events':
         specifier: workspace:*
         version: link:../events
+      '@senars/kernel':
+        specifier: workspace:*
+        version: link:../kernel
       '@senars/schemas':
         specifier: workspace:*
         version: link:../schemas

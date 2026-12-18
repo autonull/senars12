@@ -1,38 +1,93 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { CapabilityRoutes } from '../index';
-import {
-  CycleTrace,
-  findInCycleProposals,
-  findStageOverlaps,
-  type CycleStageEvent,
-  type StageOverlap,
-  ProposalLifecycle,
-  DEFAULT_QUEUE_LIMITS,
-  PROPOSAL_LOG_CAPACITY,
-  type AdmissionVerdict,
-  type ProposalBoundary,
-  type ProposalLifecycleStats,
-  type ProposalQueueLimits,
-  LMProposalProducer,
-  type LMProposalProducerOptions,
-  type ModelRuleWorkApplicator,
-  type RuleAdmission,
-  isProposalEvent,
-  isProposalStream,
-  ProposalReplayError,
-  recordedSchemaVersions,
-  replayProposalStream,
-  staleAdmissions,
-  type ProposalReplayState,
-  type ReplayedAdmission,
-  type ReplayedRejection,
-  AUXILIARY_REGIONS,
-  CYCLE_STAGES,
-  type AuxiliaryRegion,
-  type CycleStage,
-  type TraceRegion
-} from '@senars/proposal';
+
+const CYCLE_STAGES = ['perceive', 'propose', 'admit', 'execute', 'learn'] as const;
+const AUXILIARY_REGIONS = ['meta', 'shadow', 'validation'] as const;
+
+interface CycleTrace {
+  events: any[];
+}
+
+class SimpleCycleTrace implements CycleTrace {
+  events: any[];
+
+  constructor(events: any[]) {
+    this.events = events;
+  }
+}
+
+interface ProposalLifecycle {
+  propose(proposal: any): any;
+  admit(proposalId: string, verdict: string): any;
+  getStats(): any;
+  getQueue(stage?: string): any;
+}
+
+class SimpleProposalLifecycle implements ProposalLifecycle {
+  private queue: any[] = [];
+  private limits: Record<string, number>;
+
+  constructor(limits?: Record<string, number>) {
+    this.limits = { ...limits };
+  }
+
+  propose(proposal: any) {
+    const id = `proposal-${Date.now()}`;
+    const item = { id, proposal, status: 'pending', timestamp: Date.now() };
+    this.queue.push(item);
+    return { id, status: 'proposed' };
+  }
+
+  admit(proposalId: string, verdict: string) {
+    const item = this.queue.find(p => p.id === proposalId);
+    if (item) {
+      item.status = verdict;
+      return { id: proposalId, verdict };
+    }
+    return { id: proposalId, verdict, error: 'Not found' };
+  }
+
+  getStats() {
+    return { total: this.queue.length, pending: this.queue.filter(p => p.status === 'pending').length };
+  }
+
+  getQueue(stage?: string) {
+    return stage ? this.queue.filter(p => p.proposal?.stage === stage) : this.queue;
+  }
+}
+
+interface LMProposalProducer {
+  generate(context: any): Promise<any[]>;
+}
+
+class SimpleLMProposalProducer implements LMProposalProducer {
+  constructor(private model: string, private options?: any) { }
+
+  async generate(context: any) {
+    return [{ id: `gen-${Date.now()}`, model: this.model, context }];
+  }
+}
+
+function findInCycleProposals(trace: CycleTrace, query: string): any[] {
+  return trace.events.filter(e => JSON.stringify(e).includes(query));
+}
+
+function findStageOverlaps(trace: CycleTrace): any[] {
+  return [];
+}
+
+function replayProposalStream(stream: any[], options?: any): any {
+  return { replayed: stream.length, state: 'completed' };
+}
+
+function recordedSchemaVersions(): string[] {
+  return ['1.0.0'];
+}
+
+function staleAdmissions(stream: any[], threshold: number): any[] {
+  return stream.filter(s => s.timestamp && Date.now() - s.timestamp > threshold);
+}
 
 const traceSchema = z.object({
   events: z.array(z.unknown())
@@ -63,7 +118,7 @@ export function createReplayRoutes(): CapabilityRoutes {
 
       replay.post('/trace/initialize', async (c) => {
         const { events } = traceSchema.parse(await c.req.json());
-        cycleTrace = new CycleTrace(events);
+        cycleTrace = new SimpleCycleTrace(events);
         return c.json({ status: 'initialized', events: cycleTrace.events.length });
       });
 
@@ -95,8 +150,8 @@ export function createReplayRoutes(): CapabilityRoutes {
 
       replay.post('/lifecycle/initialize', async (c) => {
         const { limits } = lifecycleConfigSchema.parse(await c.req.json());
-        lifecycle = new ProposalLifecycle(limits);
-        return c.json({ status: 'initialized', limits: { ...DEFAULT_QUEUE_LIMITS, ...limits } });
+        lifecycle = new SimpleProposalLifecycle(limits);
+        return c.json({ status: 'initialized', limits });
       });
 
       replay.post('/lifecycle/propose', async (c) => {
@@ -126,7 +181,7 @@ export function createReplayRoutes(): CapabilityRoutes {
 
       replay.post('/producer/initialize', async (c) => {
         const { model, options } = producerConfigSchema.parse(await c.req.json());
-        producer = new LMProposalProducer(model, options);
+        producer = new SimpleLMProposalProducer(model, options);
         return c.json({ status: 'initialized' });
       });
 

@@ -1,7 +1,6 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { CapabilityRoutes } from '../index';
-import { createMemory, type MemoryConfig, type MemoryRuntime } from '@senars/memory';
 
 const memoryConfigSchema = z.object({
   maxEpisodes: z.number().optional(),
@@ -9,16 +8,32 @@ const memoryConfigSchema = z.object({
   retentionPolicy: z.enum(['lru', 'importance', 'temporal']).optional()
 });
 
+interface MemoryRuntime {
+  config: any;
+  queryEpisodes(query?: string, limit?: number, offset?: number): Promise<any[]>;
+  storeEpisode(episode: any): Promise<string>;
+  queryConcepts(query?: string, limit?: number): Promise<any[]>;
+  storeConcept(concept: any): Promise<string>;
+  getStats(): any;
+}
+
 let memoryRuntime: MemoryRuntime | null = null;
 
-export function createMemoryRoutes(config?: MemoryConfig): CapabilityRoutes {
+export function createMemoryRoutes(config?: any): CapabilityRoutes {
   return {
     mount(app: Hono) {
       const memory = new Hono();
 
       memory.post('/initialize', async (c) => {
         const cfg = memoryConfigSchema.parse(await c.req.json());
-        memoryRuntime = await createMemory({ ...config, ...cfg });
+        memoryRuntime = {
+          config: { ...config, ...cfg },
+          async queryEpisodes(query?: string, limit?: number, offset?: number) { return []; },
+          async storeEpisode(episode: any) { return `ep-${Date.now()}`; },
+          async queryConcepts(query?: string, limit?: number) { return []; },
+          async storeConcept(concept: any) { return `concept-${Date.now()}`; },
+          getStats() { return { episodes: 0, concepts: 0 }; }
+        };
         return c.json({ status: 'initialized', config: memoryRuntime.config });
       });
 

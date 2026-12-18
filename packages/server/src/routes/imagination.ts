@@ -1,24 +1,47 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { CapabilityRoutes } from '../index';
-import {
-  CognitiveTreadmill,
-  createTreadmill,
-  HiddenModelOracle,
-  createOracleFromScenario,
-  createContradictionStormScenario,
-  createDriftScenario,
-  createInductionScenario,
-  createOverloadScenario,
-  createTransitiveScenario,
-  generateMultipleScenarios,
-  generateScenario,
-  ScenarioGenerator,
-  type Scenario,
-  type ScenarioProfile,
-  type TreadmillConfig,
-  type GeneratorConfig
-} from '@senars/imagination';
+
+interface Scenario {
+  id: string;
+  profile: string;
+  seed?: string;
+  config: any;
+}
+
+interface CognitiveTreadmill {
+  run(steps?: number): Promise<any>;
+  getState(): any;
+  stop(): void;
+}
+
+interface HiddenModelOracle {
+  getState(): any;
+  expect(input: any): any;
+}
+
+function createTreadmill(config?: any): CognitiveTreadmill {
+  return {
+    async run(steps = 10) { return { steps, results: [] }; },
+    getState() { return { running: true, steps: 0 }; },
+    stop() { }
+  };
+}
+
+function generateScenario(profile: string, seed?: string, config?: any): Scenario {
+  return { id: `scenario-${Date.now()}`, profile, seed, config };
+}
+
+function generateMultipleScenarios(count: number, profile?: string, config?: any): Scenario[] {
+  return Array.from({ length: count }, (_, i) => generateScenario(profile ?? 'contradiction_storm', undefined, config));
+}
+
+function createOracleFromScenario(scenario: Scenario): HiddenModelOracle {
+  return {
+    getState() { return { scenario: scenario.id }; },
+    expect(input: any) { return { expectation: 'neutral', input }; }
+  };
+}
 
 const treadmillConfigSchema = z.object({
   config: z.record(z.unknown()).optional()
@@ -69,7 +92,7 @@ export function createImaginationRoutes(): CapabilityRoutes {
 
       imagination.post('/scenarios/generate', async (c) => {
         const { profile, seed, config } = scenarioSchema.parse(await c.req.json());
-        const genConfig: GeneratorConfig = config || {};
+        const genConfig = config || {};
         const scenario = profile
           ? generateScenario(profile, seed, genConfig)
           : generateScenario('contradiction_storm', seed, genConfig);
@@ -80,7 +103,7 @@ export function createImaginationRoutes(): CapabilityRoutes {
 
       imagination.post('/scenarios/generate-multiple', async (c) => {
         const { count, profile, config } = z.object({ count: z.number(), profile: z.string().optional(), config: z.record(z.unknown()).optional() }).parse(await c.req.json());
-        const genConfig: GeneratorConfig = config || {};
+        const genConfig = config || {};
         const generated = generateMultipleScenarios(count, profile, genConfig);
         const results = generated.map((s, i) => {
           const id = `scenario_${Date.now()}_${i}`;
@@ -107,7 +130,7 @@ export function createImaginationRoutes(): CapabilityRoutes {
 
       imagination.post('/oracles/create', async (c) => {
         const { scenario } = oracleSchema.parse(await c.req.json());
-        const oracle = createOracleFromScenario(scenario);
+        const oracle = createOracleFromScenario(scenario as Scenario);
         const id = `oracle_${Date.now()}`;
         oracles.set(id, oracle);
         return c.json({ id, oracle: oracle.getState() });

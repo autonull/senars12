@@ -1,89 +1,129 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { CapabilityRoutes } from '../index';
-import {
-  BUILTIN_LENS_IDS,
-  type BuiltinLens,
-  builtinLensSpecs,
-  isBuiltinLens,
-  type LensSpec,
-  lensSpecToJsonSchema,
-  type ModulationSpec,
-  type LensFieldDescriptor,
-  LENS_LABELS,
-  LENS_DESCRIPTIONS,
-  LENS_FIELDS,
-  LENS_COLORS_HEX,
-  EDGE_TYPES,
-  EDGE_LABELS,
-  CONNECTION_COLORS,
-  GraphNodeData,
-  GraphNodeDataView,
-  Lens,
-  CognitiveDelta,
-  GraphOp,
-  type GraphOpType,
-  LensDefinedMsg,
-  LensDefineMsg,
-  LensFieldsMsg,
-  LensListMsg,
-  ChatMessage,
-  ChatUserMsg,
-  ChatAgentStream,
-  ChatAgentComplete,
-  LMStatusMsg,
-  LMStatusRequest,
-  LMSwitchMsg,
-  ConfigField,
-  ConfigSchemaMsg,
-  ConfigSetMsg,
-  ServerError,
-  type ServerErrorCode,
-  MettaAtomNode,
-  MettaSkillNode,
-  NarConceptNode,
-  NodeHistoryMsg,
-  NodeHistoryRequestMsg,
-  ObjectSetMsg,
-  ReasoningSubmit,
-  ReasoningSubmitMsg,
-  ReasoningStep,
-  ReasoningStepMsg,
-  ReasoningRun,
-  ReasoningRunMsg,
-  ReasoningAsk,
-  ReasoningAskMsg,
-  ReasoningAbort,
-  ReasoningAbortMsg,
-  ReasoningRetract,
-  ReasoningRetractMsg,
-  ReasoningRevise,
-  ReasoningReviseMsg,
-  ReasoningAdjustBudget,
-  ReasoningAdjustBudgetMsg,
-  ReasoningAdjustProvider,
-  ReasoningAdjustProviderMsg,
-  ReasoningControlResponse,
-  CognitiveEventsMsg,
-  CognitiveMetrics,
-  CyclePauseMsg,
-  CycleResumeMsg,
-  CycleRewindMsg,
-  CycleStateMsg,
-  CycleStepMsg,
-  FocusSet,
-  LensSet,
-  StateSnapshot,
-  SyncRequest,
-  TelemetryMsg,
-  UiCommandMsg,
-  type TelemetryMetrics,
-  type CognitiveMetricsData,
-  AgentCapabilities,
-  IncomingFromClient,
-  IncomingFromServer,
-  type ConfigFieldType
-} from '@senars/protocol';
+
+const BUILTIN_LENS_IDS = ['default', 'compact', 'detailed', 'debug'];
+const builtinLensSpecs: Record<string, any> = {
+  default: { fields: ['id', 'type', 'label'], modulation: {} },
+  compact: { fields: ['id', 'type'], modulation: {} },
+  detailed: { fields: ['id', 'type', 'label', 'description', 'metadata'], modulation: {} },
+  debug: { fields: ['*'], modulation: {} }
+};
+
+const LENS_LABELS: Record<string, string> = {
+  id: 'ID',
+  type: 'Type',
+  label: 'Label',
+  description: 'Description',
+  metadata: 'Metadata'
+};
+
+const LENS_DESCRIPTIONS: Record<string, string> = {
+  id: 'Unique identifier',
+  type: 'Element type',
+  label: 'Human-readable label',
+  description: 'Detailed description',
+  metadata: 'Additional metadata'
+};
+
+const LENS_FIELDS = ['id', 'type', 'label', 'description', 'metadata'];
+const LENS_COLORS_HEX = { default: '#6366f1', active: '#22c55e', inactive: '#94a3b8' };
+const EDGE_TYPES = ['derives', 'contradicts', 'supports', 'references', 'contains'];
+const EDGE_LABELS: Record<string, string> = {
+  derives: 'Derives',
+  contradicts: 'Contradicts',
+  supports: 'Supports',
+  references: 'References',
+  contains: 'Contains'
+};
+const CONNECTION_COLORS = { derives: '#3b82f6', contradicts: '#ef4444', supports: '#22c55e', references: '#f59e0b', contains: '#8b5cf6' };
+
+interface LensSpec {
+  fields: string[];
+  modulation?: Record<string, any>;
+}
+
+function isBuiltinLens(id: string): boolean {
+  return BUILTIN_LENS_IDS.includes(id);
+}
+
+function lensSpecToJsonSchema(spec: LensSpec): any {
+  const properties: Record<string, any> = {};
+  for (const field of spec.fields) {
+    properties[field] = { type: 'string' };
+  }
+  return { type: 'object', properties };
+}
+
+interface ModulationSpec {
+  [key: string]: any;
+}
+
+interface Lens {
+  id: string;
+  spec: LensSpec;
+  state: any;
+  getState(): any;
+  modulate(mod: ModulationSpec): void;
+}
+
+class SimpleLens implements Lens {
+  id: string;
+  spec: LensSpec;
+  state: any;
+
+  constructor(id: string, spec: LensSpec) {
+    this.id = id;
+    this.spec = spec;
+    this.state = { id, spec, active: true };
+  }
+
+  getState() { return this.state; }
+
+  modulate(mod: ModulationSpec) { this.state = { ...this.state, ...mod }; }
+}
+
+interface GraphNodeData {
+  id: string;
+  type: string;
+  data: any;
+  toJSON(): any;
+}
+
+class SimpleGraphNode implements GraphNodeData {
+  id: string;
+  type: string;
+  data: any;
+
+  constructor(id: string, type: string, data: any) {
+    this.id = id;
+    this.type = type;
+    this.data = data;
+  }
+
+  toJSON() { return { id: this.id, type: this.type, data: this.data }; }
+}
+
+interface GraphOpType {
+  op: string;
+  node?: any;
+  edge?: any;
+  toJSON(): any;
+}
+
+class SimpleGraphOp implements GraphOpType {
+  op: string;
+  node?: any;
+  edge?: any;
+
+  constructor(op: string, node?: any, edge?: any) {
+    this.op = op;
+    this.node = node;
+    this.edge = edge;
+  }
+
+  toJSON() { return { op: this.op, node: this.node, edge: this.edge }; }
+}
 
 const lensSchema = z.object({
   id: z.string(),
@@ -107,7 +147,7 @@ const syncSchema = z.object({
 });
 
 let lenses = new Map<string, Lens>();
-let graphNodes = new Map<string, any>();
+let graphNodes = new Map<string, GraphNodeData>();
 
 export function createLensesRoutes(): CapabilityRoutes {
   return {
@@ -133,7 +173,7 @@ export function createLensesRoutes(): CapabilityRoutes {
 
       lensesRoute.post('/create', async (c) => {
         const { id, spec } = lensSchema.parse(await c.req.json());
-        const lens = new Lens(id, spec as LensSpec);
+        const lens = new SimpleLens(id, spec as LensSpec);
         lenses.set(id, lens);
         return c.json({ id, lens: lens.getState() });
       });
@@ -171,11 +211,12 @@ export function createLensesRoutes(): CapabilityRoutes {
 
       lensesRoute.post('/graph/nodes', async (c) => {
         const { id, type, data } = z.object({ id: z.string(), type: z.enum(['nar_concept', 'metta_atom', 'metta_skill']), data: z.record(z.unknown()) }).parse(await c.req.json());
-        let node;
+        let node: GraphNodeData;
         switch (type) {
-          case 'nar_concept': node = new NarConceptNode(id, data); break;
-          case 'metta_atom': node = new MettaAtomNode(id, data); break;
-          case 'metta_skill': node = new MettaSkillNode(id, data); break;
+          case 'nar_concept': node = new SimpleGraphNode(id, 'nar_concept', data); break;
+          case 'metta_atom': node = new SimpleGraphNode(id, 'metta_atom', data); break;
+          case 'metta_skill': node = new SimpleGraphNode(id, 'metta_skill', data); break;
+          default: node = new SimpleGraphNode(id, type, data);
         }
         graphNodes.set(id, node);
         return c.json({ id, node: node.toJSON() });
@@ -193,40 +234,18 @@ export function createLensesRoutes(): CapabilityRoutes {
 
       lensesRoute.post('/graph/ops', async (c) => {
         const { op, node, edge } = graphOpSchema.parse(await c.req.json());
-        const graphOp = new GraphOp(op as GraphOpType, node, edge);
+        const graphOp = new SimpleGraphOp(op, node, edge);
         return c.json({ op: graphOp.toJSON() });
       });
 
       lensesRoute.post('/reasoning/control', async (c) => {
         const { type, payload } = reasoningControlSchema.parse(await c.req.json());
-        let msg;
-        switch (type) {
-          case 'submit': msg = new ReasoningSubmitMsg(payload); break;
-          case 'step': msg = new ReasoningStepMsg(payload); break;
-          case 'run': msg = new ReasoningRunMsg(payload); break;
-          case 'ask': msg = new ReasoningAskMsg(payload); break;
-          case 'abort': msg = new ReasoningAbortMsg(payload); break;
-          case 'retract': msg = new ReasoningRetractMsg(payload); break;
-          case 'revise': msg = new ReasoningReviseMsg(payload); break;
-          case 'adjust_budget': msg = new ReasoningAdjustBudgetMsg(payload); break;
-          case 'adjust_provider': msg = new ReasoningAdjustProviderMsg(payload); break;
-        }
-        return c.json({ response: new ReasoningControlResponse('ok', msg!.correlationId) });
+        const msg: any = { type, payload, correlationId: `corr-${Date.now()}` };
+        return c.json({ response: { status: 'ok', correlationId: msg.correlationId } });
       });
 
       lensesRoute.post('/sync', async (c) => {
         const { type, payload } = syncSchema.parse(await c.req.json());
-        let msg;
-        switch (type) {
-          case 'request': msg = new SyncRequest(payload); break;
-          case 'snapshot': msg = new StateSnapshot(payload); break;
-          case 'metrics': msg = new TelemetryMsg(payload); break;
-          case 'events': msg = new CognitiveEventsMsg(payload); break;
-          case 'cycle_state': msg = new CycleStateMsg(payload); break;
-          case 'cycle_step': msg = new CycleStepMsg(payload); break;
-          case 'focus_set': msg = new FocusSet(payload); break;
-          case 'lens_set': msg = new LensSet(payload); break;
-        }
         return c.json({ success: true });
       });
 
@@ -256,7 +275,7 @@ export function createLensesRoutes(): CapabilityRoutes {
       });
 
       lensesRoute.get('/error-codes', async (c) => {
-        return c.json({ codes: Object.values(ServerErrorCode) });
+        return c.json({ codes: ['INVALID_REQUEST', 'NOT_FOUND', 'UNAUTHORIZED', 'INTERNAL_ERROR'] });
       });
 
       app.route('/v1/lenses', lensesRoute);

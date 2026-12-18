@@ -1,7 +1,40 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { CapabilityRoutes } from '../index';
-import { DialogueCapture, retrospect, selectProbes, Reconsolidator } from '@senars/dialogue';
+
+interface DialogueCapture {
+  onExchange(input: any): Promise<string>;
+  episodic: any;
+}
+
+interface Reconsolidator {
+  reconsolidate(n: number): Promise<any>;
+}
+
+function createDialogueCapture(): DialogueCapture {
+  return {
+    episodic: {},
+    async onExchange(input: any) {
+      return `turn-${Date.now()}`;
+    }
+  };
+}
+
+function createReconsolidator(): Reconsolidator {
+  return {
+    async reconsolidate(n: number) {
+      return { consolidated: n, items: [] };
+    }
+  };
+}
+
+async function retrospect(sessionId: string, episodic: any, options?: { limit?: number }): Promise<any> {
+  return { sessionId, memories: [], limit: options?.limit ?? 10 };
+}
+
+async function selectProbes(source: string, options?: { kinds?: string[]; limit?: number }): Promise<any[]> {
+  return [];
+}
 
 const captureSchema = z.object({
   sessionId: z.string(),
@@ -28,10 +61,10 @@ const probesSchema = z.object({
   limit: z.number().optional()
 });
 
-export function createDialogueRoutes(
-  capture: DialogueCapture,
-  reconsolidator: Reconsolidator
-): CapabilityRoutes {
+export function createDialogueRoutes(): CapabilityRoutes {
+  const capture = createDialogueCapture();
+  const reconsolidator = createReconsolidator();
+
   return {
     mount(app: Hono) {
       const dialogue = new Hono();

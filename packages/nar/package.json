@@ -1,12 +1,21 @@
 {
   "name": "@senars/nar",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
+  "main": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
   "exports": {
-    ".": "./src/index.ts",
-    "./*": "./src/*.ts"
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
+    },
+    "./*": {
+      "types": "./dist/*.d.mts",
+      "import": "./dist/*.mjs"
+    }
+  },
+  "scripts": {
+    "build": "tsdown"
   },
   "dependencies": {
     "@senars/agent": "workspace:*",
@@ -39,5 +48,6 @@
     "@senars/tools": "workspace:*",
     "@senars/types": "workspace:*",
     "@senars/util": "workspace:*"
-  }
+  },
+  "files": ["dist"]
 }
