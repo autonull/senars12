@@ -443,3 +443,102 @@ docker run -p 3000:3000 -p 3001:3001 -p 9090:9090 ghcr.io/senars/server:latest
 ---
 
 **Status:** 2026-12-17 — v1.5 (Infrastructure Complete). 21 paths consolidated to 3 tracks. All 15 capability routes + Prometheus metrics, /ready, /health, OpenAPI spec (JSON/YAML/Swagger UI), rate limiting middleware implemented. 4-week critical path complete — ready for integration testing and hardening.
+
+---
+
+## 10. Next Steps for Fresh Session (Prioritized)
+
+### Immediate (Integration Testing) — Week 1
+
+| # | Task | Command / Location | Success Criteria |
+|---|------|-------------------|------------------|
+| 1 | Start server & verify endpoints | `pnpm run senars serve http` (or `npx @senars/server`) | `/health` ✅, `/ready` ✅, `/v1/metrics/metrics` returns Prometheus text, `/v1/openapi/openapi.json` valid |
+| 2 | Client SDK smoke test | `cd packages/client && node -e "import('./dist/index.mjs').then(m => { const c = await m.createClient({url:'http://localhost:3000', apiKey:'test'}); console.log(await c.save()); })"` | `save()` returns CognitiveState, `chat()` streams chunks |
+| 3 | Tenant CRUD via client | `client.admin.createTenant({id:'test', profile:'agent', quotas:{maxConcepts:100}})` | Tenant created, listed, retrieved, updated, deleted |
+| 4 | Persistence round-trip | `client.persistence.saveState({concepts:[]}); state = await client.persistence.loadState();` | State saved + loaded, checksums match |
+| 5 | Capability route spot-check | `curl -X POST localhost:3000/v1/nar/initialize -d '{}'` | Returns `{status:'initialized'}` for NAR, Kernel, Memory, etc. |
+| 6 | Rate limit verification | `for i in {1..105}; do curl localhost:3000/health; done` | First 100 OK, then 429 with `Retry-After` header |
+| 7 | WebSocket chat stream | Connect to `ws://localhost:3000/v1/ws`, send `{type:'chat', messages:[{role:'user', content:'hi'}]}` | Receives `content` chunks + `done` |
+
+### Short-term (Hardening) — Week 2
+
+| # | Task | Details |
+|---|------|---------|
+| 8 | **OTel integration** | Wire `@senars/otel` tracer to Hono middleware; export traces to collector |
+| 9 | **Structured JSON logs** | Replace `console.log` with `@senars/log` structured logger; correlate with trace IDs |
+| 10 | **MCP implementation** | Replace placeholder at `/mcp` with real `@senars/tools` MCP server (34 tools, 2 resources, 5 prompts) |
+| 11 | **WebSocket event streaming** | Add `belief`, `goal`, `contradiction`, `drive`, `tool` events to WS (see `CognitiveEventsMsg` in `@senars/protocol`) |
+| 12 | **Tenant isolation enforcement** | Integrate `TenantManager` namespace prefix into all capability routes (concept/episode/skill keys) |
+| 13 | **Config schema validation** | Add Zod validation to all route inputs (currently minimal) |
+| 14 | **Unit tests for new routes** | Target: `packages/server/src/routes/*.test.ts` covering each capability |
+
+### Medium-term (Production Readiness) — Week 3-4
+
+| # | Task | Details |
+|---|------|---------|
+| 15 | **Soak test automation** | Use `/ready` + `/health` + `/v1/metrics/metrics` for automated soak (24h target) |
+| 16 | **Dockerfile + multi-arch** | `docker buildx build --platform linux/amd64,linux/arm64 -t ghcr.io/senars/server .` |
+| 17 | **OpenAPI client generation** | `openapi-typescript /v1/openapi/openapi.json -o packages/client/src/api.d.ts` |
+| 18 | **GateRegistry quota enforcement** | Wire `GateRegistry` budget/rate limits to tenant quotas (Track 3A) |
+| 19 | **Incremental checkpoint bench** | Measure WAL replay latency vs full snapshot restore |
+| 20 | **M3 sabotage→auto-fix litmus** | Enable `.skip` test in `self-improvement-litmus.test.ts` |
+
+### Deferred (Post-MVP)
+
+- Capability Marketplace (registry service)
+- Federation auto-sync policies
+- Visual IDE / Hosted SaaS
+- Large file splitting, duplicate code cleanup, TODO triage
+- Full repo `pnpm typecheck` (currently 107 errors in non-core packages)
+
+---
+
+## Fresh Session Checklist
+
+```bash
+# 1. Verify builds
+cd /home/me/senars12
+pnpm build --filter @senars/client --filter @senars/server
+
+# 2. Start server (in background)
+npx @senars/server --config server.yaml &
+SERVER_PID=$!
+
+# 3. Run smoke tests
+curl -s localhost:3000/health | jq .
+curl -s localhost:3000/ready | jq .
+curl -s localhost:3000/v1/metrics/metrics | head -20
+curl -s localhost:3000/v1/openapi/openapi.json | jq .info
+
+# 4. Test client (Node REPL)
+node --input-type=module <<'EOF'
+import { createClient } from './packages/client/dist/index.mjs';
+const client = await createClient({ url: 'http://localhost:3000', apiKey: 'test' });
+console.log('save():', await client.save());
+console.log('tenants:', await client.admin?.listTenants());
+await client.close();
+EOF
+
+# 5. Cleanup
+kill $SERVER_PID
+```
+
+---
+
+## Key Files to Know
+
+| Area | File |
+|------|------|
+| Client SDK | `packages/client/src/index.ts`, `packages/client/src/transport.ts` |
+| Server core | `packages/server/src/index.ts` |
+| Capability routes | `packages/server/src/routes/*.ts` (18 files) |
+| Tenancy | `packages/server/src/tenant/TenantManager.ts` |
+| Persistence | `packages/server/src/persistence/{StateSerializer,StateDeserializer,PersistenceManager}.ts` |
+| Metrics | `packages/server/src/routes/metrics.ts`, `packages/metrics/src/prometheus.ts` |
+| OpenAPI | `packages/server/src/routes/openapi.ts` |
+| Rate limiting | `packages/server/src/middleware/rateLimit.ts` |
+| Plan tracking | `TODO28.md` (this file) |
+
+---
+
+**All 3 tracks + infrastructure complete. Next session starts at "Immediate (Integration Testing)" item 1.**
