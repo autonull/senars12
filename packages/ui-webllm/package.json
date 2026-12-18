@@ -7,8 +7,8 @@
   ],
   "exports": {
     "./webllm": {
-      "types": "./src/webllm.ts",
-      "import": "./src/webllm.ts"
+      "types": "./dist/webllm.mjs",
+      "import": "./dist/webllm.mjs"
     }
   },
   "scripts": {

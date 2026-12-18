@@ -454,6 +454,7 @@ docker run -p 3000:3000 -p 3001:3001 -p 9090:9090 ghcr.io/senars/server:latest
 - `@senars/agent` build fails due to tsdown/rolldown zod locale issue (pre-existing, not blocking core server/client) — mitigated with `dts: false`
 - OpenAPI client generation blocked by openapi-typescript TS 7.x incompatibility
 - Full repo `pnpm typecheck` has ~200 errors (94 in core packages, rest in tests/e2e, ui/server, conversational) — pre-existing, not blocking core functionality; builds and tests pass
+- **Production build blocked**: Built server fails due to pnpm workspace symlinks pointing to source (not dist). Development server (tsx) works perfectly. Requires Docker multi-stage build or `pnpm deploy` for production.
 
 ---
 

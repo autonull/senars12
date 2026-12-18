@@ -8,7 +8,8 @@
     "./base": "./base.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build": "tsdown"
   },
   "dependencies": {
     "@tailwindcss/vite": "catalog:",
@@ -18,5 +19,8 @@
   "devDependencies": {
     "typescript": "catalog:",
     "@types/node": "^26.6.11"
-  }
+  },
+  "files": [
+    "dist"
+  ]
 }

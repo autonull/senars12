@@ -3,12 +3,18 @@
   "version": "0.0.0",
   "type": "module",
   "exports": {
-    "./*": "./src/*.ts"
+    "./*": "./dist/*.mjs"
   },
   "dependencies": {
     "@senars/errors": "workspace:*",
     "@senars/kernel": "workspace:*",
     "@senars/terms": "workspace:*",
     "@senars/util": "workspace:*"
-  }
+  },
+  "scripts": {
+    "build": "tsdown"
+  },
+  "files": [
+    "dist"
+  ]
 }

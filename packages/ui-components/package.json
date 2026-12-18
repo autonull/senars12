@@ -2,55 +2,55 @@
   "name": "@senars/ui-components",
   "version": "0.1.0",
   "type": "module",
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
+  "main": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
   "files": [
     "dist"
   ],
   "exports": {
     ".": {
-      "types": "./src/index.ts",
-      "import": "./src/index.ts"
+      "types": "./dist/index.mjs",
+      "import": "./dist/index.mjs"
     },
     "./core": {
-      "types": "./src/core/index.ts",
-      "import": "./src/core/index.ts"
+      "types": "./dist/core/index.mjs",
+      "import": "./dist/core/index.mjs"
     },
     "./capabilities": {
-      "types": "./src/capabilities/index.ts",
-      "import": "./src/capabilities/index.ts"
+      "types": "./dist/capabilities/index.mjs",
+      "import": "./dist/capabilities/index.mjs"
     },
     "./components": {
-      "types": "./src/components/index.ts",
-      "import": "./src/components/index.ts"
+      "types": "./dist/components/index.mjs",
+      "import": "./dist/components/index.mjs"
     },
     "./presets": {
-      "types": "./src/presets/index.ts",
-      "import": "./src/presets/index.ts"
+      "types": "./dist/presets/index.mjs",
+      "import": "./dist/presets/index.mjs"
     },
     "./contracts": {
-      "types": "./src/contracts/index.ts",
-      "import": "./src/contracts/index.ts"
+      "types": "./dist/contracts/index.mjs",
+      "import": "./dist/contracts/index.mjs"
     },
     "./framework": {
-      "types": "./src/framework/index.ts",
-      "import": "./src/framework/index.ts"
+      "types": "./dist/framework/index.mjs",
+      "import": "./dist/framework/index.mjs"
     },
     "./framework/facet": {
-      "types": "./src/framework/facet.ts",
-      "import": "./src/framework/facet.ts"
+      "types": "./dist/framework/facet.mjs",
+      "import": "./dist/framework/facet.mjs"
     },
     "./framework/surface": {
-      "types": "./src/framework/surface.ts",
-      "import": "./src/framework/surface.ts"
+      "types": "./dist/framework/surface.mjs",
+      "import": "./dist/framework/surface.mjs"
     },
     "./framework/validator": {
-      "types": "./src/framework/validator.ts",
-      "import": "./src/framework/validator.ts"
+      "types": "./dist/framework/validator.mjs",
+      "import": "./dist/framework/validator.mjs"
     },
     "./schematics": {
-      "types": "./src/schematics/index.ts",
-      "import": "./src/schematics/index.ts"
+      "types": "./dist/schematics/index.mjs",
+      "import": "./dist/schematics/index.mjs"
     }
   },
   "scripts": {

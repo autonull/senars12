@@ -4,7 +4,7 @@
   "private": false,
   "type": "module",
   "exports": {
-    "./*": "./src/*.ts"
+    "./*": "./dist/*.mjs"
   },
   "dependencies": {
     "@senars/admit": "workspace:*",
@@ -54,5 +54,11 @@
     "@senars/ui": "workspace:*",
     "@senars/util": "workspace:*",
     "zod": "^4.6.7"
-  }
+  },
+  "scripts": {
+    "build": "tsdown"
+  },
+  "files": [
+    "dist"
+  ]
 }

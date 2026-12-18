@@ -2,11 +2,11 @@
   "name": "@senars/autonomy",
   "version": "0.0.0",
   "type": "module",
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
+  "main": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
   "exports": {
-    ".": "./src/index.ts",
-    "./*": "./src/*.ts"
+    ".": "./dist/index.mjs",
+    "./*": "./dist/*.mjs"
   },
   "dependencies": {
     "@senars/memory": "workspace:*",
@@ -14,5 +14,11 @@
     "@senars/terms": "workspace:*",
     "@senars/types": "workspace:*",
     "@senars/util": "workspace:*"
-  }
+  },
+  "scripts": {
+    "build": "tsdown"
+  },
+  "files": [
+    "dist"
+  ]
 }
