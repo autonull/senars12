@@ -15,6 +15,7 @@
   "dependencies": {
     "@senars/agent": "workspace:*",
     "@senars/cognitive": "workspace:*",
+    "@senars/contract": "workspace:*",
     "@senars/dialogue": "workspace:*",
     "@senars/engine": "workspace:*",
     "@senars/kernel": "workspace:*",

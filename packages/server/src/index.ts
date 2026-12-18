@@ -25,6 +25,7 @@ import { createConfigRoutes } from './routes/config';
 import { createMetricsRoutes } from './routes/metrics';
 import { createOpenAPIRoutes } from './routes/openapi';
 import { createRateLimitMiddleware } from './middleware/rateLimit';
+import { createContractValidationMiddleware } from './middleware/contractValidation';
 import { DialogueCapture, Reconsolidator } from '@senars/dialogue';
 
 export interface ServerConfig {
@@ -84,6 +85,9 @@ function createApp(config: ServerConfig): Hono {
   
   // Global rate limiting (100 req/min per IP)
   app.use('*', createRateLimitMiddleware({ windowMs: 60000, maxRequests: 100 }));
+
+  // Contract validation (Zod schema validation for known routes)
+  app.use('*', createContractValidationMiddleware());
 
   if (config.apiKey) {
     app.use('*', async (c, next) => {

@@ -1,42 +1,31 @@
 import type {
   ChatMessage,
-  ToolCall,
   ChatChunk,
-  ChatChunkType,
   ToolResult,
-  ClientConfig,
-  CognitiveState,
   TenantConfig,
   Tenant,
-  AdminClient,
-  Client,
-  Transport,
-  PersistenceClient,
+  CognitiveState,
   PersistenceOptions,
-  CheckpointMetadata
-} from './types';
+  CheckpointMetadata,
+  ClientConfig
+} from '@senars/contract';
 
 export type {
   ChatMessage,
-  ToolCall,
   ChatChunk,
-  ChatChunkType,
   ToolResult,
-  ClientConfig,
-  CognitiveState,
   TenantConfig,
   Tenant,
-  AdminClient,
-  Client,
-  Transport,
-  PersistenceClient,
+  CognitiveState,
   PersistenceOptions,
-  CheckpointMetadata
-} from './types';
+  CheckpointMetadata,
+  ClientConfig
+} from '@senars/contract';
 
 import { TransportManager, WebSocketTransport, HttpTransport, chatStream, toolCall } from './transport';
-
 export { TransportManager, WebSocketTransport, HttpTransport, chatStream, toolCall } from './transport';
+
+import { createTypedClient, type FetchOptions } from '@senars/contract/client';
 
 export interface CreateClientOptions {
   url: string;
@@ -44,6 +33,35 @@ export interface CreateClientOptions {
   tenantId?: string;
   sessionId?: string;
   timeout?: number;
+}
+
+export interface AdminClient {
+  listTenants(): Promise<Tenant[]>;
+  createTenant(config: TenantConfig): Promise<Tenant>;
+  getTenant(id: string): Promise<Tenant | null>;
+  updateTenant(id: string, config: Partial<TenantConfig>): Promise<Tenant>;
+  deleteTenant(id: string): Promise<void>;
+  getTenantContext(id: string): Promise<{ tenantId: string; quotas: TenantConfig['quotas']; namespacePrefix: string } | null>;
+  checkQuota(tenantId: string, resource: keyof TenantConfig['quotas'], requested: number): Promise<{ allowed: boolean }>;
+  getTenantStats(id: string): Promise<{ stats: Tenant['stats']; quotas: TenantConfig['quotas']; usagePercent: Record<string, number> } | null>;
+}
+
+export interface PersistenceClient {
+  saveState(subsystems: Record<string, unknown>, options?: PersistenceOptions): Promise<{ state: CognitiveState; metadata: CheckpointMetadata }>;
+  loadState(options?: PersistenceOptions): Promise<CognitiveState | null>;
+  listCheckpoints(): Promise<Array<{ type: string; version: number; timestamp: number; file: string }>>;
+  getCheckpoint(version: number): Promise<CognitiveState | null>;
+}
+
+export interface Client {
+  chat(messages: ChatMessage[]): AsyncIterable<ChatChunk>;
+  save(): Promise<CognitiveState>;
+  load(state: CognitiveState): Promise<void>;
+  persistence?: PersistenceClient;
+  admin?: AdminClient;
+  tenantId?: string;
+  sessionId?: string;
+  close(): Promise<void>;
 }
 
 export async function createClient(options: CreateClientOptions): Promise<Client> {
@@ -55,139 +73,47 @@ export async function createClient(options: CreateClientOptions): Promise<Client
   const tenantId = options.tenantId;
   const sessionId = options.sessionId;
 
+  const contractClient = createTypedClient({ url: baseUrl, apiKey, tenantId, sessionId });
+
   const adminClient: AdminClient = {
     async listTenants() {
-      const res = await fetch(`${baseUrl}/v1/admin/tenants`, {
-        headers: { 'Authorization': `Bearer ${apiKey}` }
-      });
-      if (!res.ok) throw new Error(`Failed to list tenants: ${res.status}`);
-      return res.json();
+      return contractClient.listTenants();
     },
     async createTenant(config) {
-      const res = await fetch(`${baseUrl}/v1/admin/tenants`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${apiKey}`
-        },
-        body: JSON.stringify(config)
-      });
-      if (!res.ok) throw new Error(`Failed to create tenant: ${res.status}`);
-      return res.json();
+      return contractClient.createTenant(config);
     },
     async getTenant(id) {
-      const res = await fetch(`${baseUrl}/v1/admin/tenants/${id}`, {
-        headers: { 'Authorization': `Bearer ${apiKey}` }
-      });
-      if (res.status === 404) return null;
-      if (!res.ok) throw new Error(`Failed to get tenant: ${res.status}`);
-      return res.json();
+      return contractClient.getTenant(id);
     },
     async updateTenant(id, config) {
-      const res = await fetch(`${baseUrl}/v1/admin/tenants/${id}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${apiKey}`
-        },
-        body: JSON.stringify(config)
-      });
-      if (!res.ok) throw new Error(`Failed to update tenant: ${res.status}`);
-      return res.json();
+      return contractClient.updateTenant(id, config);
     },
     async deleteTenant(id) {
-      const res = await fetch(`${baseUrl}/v1/admin/tenants/${id}`, {
-        method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${apiKey}` }
-      });
-      if (!res.ok) throw new Error(`Failed to delete tenant: ${res.status}`);
+      return contractClient.deleteTenant(id);
     },
     async getTenantContext(id) {
-      const res = await fetch(`${baseUrl}/v1/admin/tenants/${id}/context`, {
-        headers: { 'Authorization': `Bearer ${apiKey}` }
-      });
-      if (res.status === 404) return null;
-      if (!res.ok) throw new Error(`Failed to get tenant context: ${res.status}`);
-      return res.json();
+      return contractClient.getTenantContext(id);
     },
     async checkQuota(tenantId, resource, requested) {
-      const res = await fetch(`${baseUrl}/v1/admin/tenants/quota/check`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${apiKey}`
-        },
-        body: JSON.stringify({ tenantId, resource, requested })
-      });
-      if (!res.ok) throw new Error(`Failed to check quota: ${res.status}`);
-      return res.json();
+      return contractClient.checkQuota(tenantId, resource, requested);
     },
     async getTenantStats(id) {
-      const res = await fetch(`${baseUrl}/v1/admin/tenants/${id}/stats`, {
-        headers: { 'Authorization': `Bearer ${apiKey}` }
-      });
-      if (res.status === 404) return null;
-      if (!res.ok) throw new Error(`Failed to get tenant stats: ${res.status}`);
-      return res.json();
+      return contractClient.getTenantStats(id);
     }
   };
 
   const persistenceClient: PersistenceClient = {
     async saveState(subsystems, options = {}) {
-      const res = await fetch(`${baseUrl}/v1/persistence/state/save`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${apiKey}`
-        },
-        body: JSON.stringify({
-          tenantId: tenantId || 'default',
-          sessionId: sessionId || 'default',
-          subsystems,
-          ...options
-        })
-      });
-      if (!res.ok) throw new Error(`Failed to save state: ${res.status}`);
-      return res.json();
+      return contractClient.savePersistence(tenantId || 'default', sessionId || 'default', subsystems, options);
     },
     async loadState(options = {}) {
-      const res = await fetch(`${baseUrl}/v1/persistence/state/load`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${apiKey}`
-        },
-        body: JSON.stringify({
-          tenantId: tenantId || 'default',
-          sessionId: sessionId || 'default',
-          ...options
-        })
-      });
-      if (res.status === 404) return null;
-      if (!res.ok) throw new Error(`Failed to load state: ${res.status}`);
-      const { state } = await res.json();
-      return state;
+      return contractClient.loadPersistence(tenantId || 'default', sessionId || 'default', options);
     },
     async listCheckpoints() {
-      const params = new URLSearchParams();
-      if (tenantId) params.set('tenantId', tenantId);
-      if (sessionId) params.set('sessionId', sessionId);
-      const res = await fetch(`${baseUrl}/v1/persistence/state/checkpoints?${params}`, {
-        headers: { 'Authorization': `Bearer ${apiKey}` }
-      });
-      if (!res.ok) throw new Error(`Failed to list checkpoints: ${res.status}`);
-      return res.json();
+      return contractClient.listCheckpoints(tenantId || 'default', sessionId);
     },
     async getCheckpoint(version) {
-      const params = new URLSearchParams();
-      if (tenantId) params.set('tenantId', tenantId);
-      if (sessionId) params.set('sessionId', sessionId);
-      const res = await fetch(`${baseUrl}/v1/persistence/state/checkpoints/${version}?${params}`, {
-        headers: { 'Authorization': `Bearer ${apiKey}` }
-      });
-      if (res.status === 404) return null;
-      if (!res.ok) throw new Error(`Failed to get checkpoint: ${res.status}`);
-      return res.json();
+      return contractClient.getCheckpoint(tenantId || 'default', sessionId || 'default', version);
     }
   };
 

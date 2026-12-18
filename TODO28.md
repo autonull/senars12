@@ -11,9 +11,13 @@
 ## Progress (2026-12-17) — Tracks 1 & 2 Core Structure Complete
 
 ### Track 1: Client SDK ✅ **CORE COMPLETE**
-- **Types** (`packages/client/src/types.ts`): `ClientConfig`, `ChatMessage`, `ChatChunk`, `ToolResult`, `CognitiveState`, `TenantConfig`, `Tenant`, `AdminClient`, `Client`, `Transport`
+- **Contract Package** (`packages/contract/`): Shared Zod schemas + typed client — single source of truth
+  - `schemas.ts`: `ChatMessage`, `ChatChunk`, `ToolResult`, `TenantConfig`, `Tenant`, `CognitiveState`, `ClientConfig`, `PersistenceOptions`, `CheckpointMetadata`
+  - `routes.ts`: 45+ typed route definitions with method, path, params, query, request, response schemas
+  - `client.ts`: `createTypedClient()` — fully typed fetch wrapper using route definitions
+- **Types** (now imported from `@senars/contract`): `ClientConfig`, `ChatMessage`, `ChatChunk`, `ToolResult`, `CognitiveState`, `TenantConfig`, `Tenant`, `AdminClient`, `Client`, `Transport`
 - **Transport** (`packages/client/src/transport.ts`): `WebSocketTransport` (with `ws` library, auth headers), `HttpTransport` (SSE fallback), `TransportManager` (auto-failover), `chatStream`, `toolCall`
-- **Main entry** (`packages/client/src/index.ts`): `createClient()` with `chat()`, `save()`, `load()`, `admin` (list/create/get/update/delete tenants), `close()`
+- **Main entry** (`packages/client/src/index.ts`): `createClient()` with `chat()`, `save()`, `load()`, `admin` (list/create/get/update/delete tenants), `persistence`, `close()`
 - **Build**: ✅ `pnpm build` passes
 - **Typecheck**: ✅ Package-level typecheck passes
 
@@ -45,6 +49,7 @@
 - **MCP**: `/mcp` (placeholder JSON-RPC)
 - **Metrics**: `/v1/metrics/metrics` (Prometheus + JSON), `/ready`, `/health`, cognitive state metrics
 - **OpenAPI**: `/v1/openapi/openapi.json`, `/v1/openapi/openapi.yaml`, `/v1/openapi` (Swagger UI)
+- **Contract Validation**: Zod schema validation middleware for all known routes (params, query, body)
 - **Rate Limiting**: Global (100 req/min/IP) + per-tenant middleware
 - **Build**: ✅ `pnpm build` passes
 
@@ -161,6 +166,7 @@ Single process: REST + WebSocket + MCP. All 21 capabilities mounted as routes.
 | 4 | Prometheus `/metrics` + `/health` + `/ready` | 2 days |
 | 5 | OpenAPI spec generation + TypeScript client gen | 2 days |
 | 6 | Rate limiting / quotas (reuse `GateRegistry`) | 2 days |
+| Contract | `packages/contract/src/{schemas,routes,client}.ts` |
 
 **Leverages:** Existing `senars serve http/ws/mcp` commands, `ConnectionManager`, `AuthManager`, `CapabilityOntology`, `@senars/metrics`, `@senars/otel`, `FederationToolsContext`, all protocol schemas.
 
@@ -442,7 +448,7 @@ docker run -p 3000:3000 -p 3001:3001 -p 9090:9090 ghcr.io/senars/server:latest
 
 ---
 
-**Status:** 2026-12-17 — v1.5 (Infrastructure Complete). 21 paths consolidated to 3 tracks. All 15 capability routes + Prometheus metrics, /ready, /health, OpenAPI spec (JSON/YAML/Swagger UI), rate limiting middleware implemented. 4-week critical path complete — ready for integration testing and hardening.
+**Status:** 2026-12-17 — v1.6 (Contract Package + Validation). 21 paths consolidated to 3 tracks. All 15 capability routes + Prometheus metrics, /ready, /health, OpenAPI spec (JSON/YAML/Swagger UI), rate limiting middleware implemented. 4-week critical path complete — ready for integration testing and hardening.
 
 ---
 
@@ -498,7 +504,7 @@ docker run -p 3000:3000 -p 3001:3001 -p 9090:9090 ghcr.io/senars/server:latest
 ```bash
 # 1. Verify builds
 cd /home/me/senars12
-pnpm build --filter @senars/client --filter @senars/server
+pnpm build --filter @senars/contract --filter @senars/client --filter @senars/server
 
 # 2. Start server (in background)
 npx @senars/server --config server.yaml &
@@ -537,6 +543,7 @@ kill $SERVER_PID
 | Metrics | `packages/server/src/routes/metrics.ts`, `packages/metrics/src/prometheus.ts` |
 | OpenAPI | `packages/server/src/routes/openapi.ts` |
 | Rate limiting | `packages/server/src/middleware/rateLimit.ts` |
+| Contract | `packages/contract/src/{schemas,routes,client}.ts` |
 | Plan tracking | `TODO28.md` (this file) |
 
 ---
