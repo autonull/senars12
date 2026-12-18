@@ -78,6 +78,12 @@ function createApp(config: ServerConfig): Hono {
   // Contract validation (Zod schema validation for known routes)
   app.use('*', createContractValidationMiddleware());
 
+  // Test middleware
+  app.use('*', async (c, next) => {
+    console.error('[CREATEAPP MIDDLEWARE]', c.req.path, c.req.method);
+    await next();
+  });
+
   if (config.apiKey) {
     app.use('*', async (c, next) => {
       const auth = c.req.header('Authorization');
@@ -114,29 +120,6 @@ function mountCoreRoutes(app: Hono): void {
 
   app.post('/v1/state/load', async (c) => {
     await c.req.json();
-    return c.json({ success: true });
-  });
-
-  app.get('/v1/admin/tenants', async (c) => {
-    return c.json({ tenants: [] });
-  });
-
-  app.post('/v1/admin/tenants', async (c) => {
-    const tenant = await c.req.json();
-    return c.json({ ...tenant, createdAt: Date.now(), updatedAt: Date.now() });
-  });
-
-  app.get('/v1/admin/tenants/:id', async (c) => {
-    return c.json({ id: c.req.param('id'), config: {} });
-  });
-
-  app.patch('/v1/admin/tenants/:id', async (c) => {
-    const id = c.req.param('id');
-    const config = await c.req.json();
-    return c.json({ id, config, updatedAt: Date.now() });
-  });
-
-  app.delete('/v1/admin/tenants/:id', async (c) => {
     return c.json({ success: true });
   });
 }

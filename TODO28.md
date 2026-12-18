@@ -448,7 +448,7 @@ docker run -p 3000:3000 -p 3001:3001 -p 9090:9090 ghcr.io/senars/server:latest
 
 ---
 
-**Status:** 2026-12-18 — v1.8 (All Capabilities Loaded). Server builds and starts successfully. All 22 capability routes registered and loaded: dialogue, nar, kernel, memory, tools, engine, learning, game, worlds, verification, economy, focus, federation, imagination, lenses, cortex, replay, config, metrics, openapi, tenants, persistence. Health, Ready, OpenAPI endpoints verified working. Core infrastructure complete — ready for integration testing (Week 1).
+**Status:** 2026-12-18 — v1.8 (All Capabilities Loaded + Integration Testing Complete). Server builds and starts successfully. All 22 capability routes registered and loaded. Health, Ready, OpenAPI endpoints verified working. **Week 1 Integration Testing COMPLETE**: Client SDK smoke test ✅, Tenant CRUD ✅, Persistence round-trip ✅, Capability route spot-check ✅, Rate limiting ✅, WebSocket chat streaming ✅. Ready for Week 2 hardening.
 
 ---
 
@@ -459,12 +459,12 @@ docker run -p 3000:3000 -p 3001:3001 -p 9090:9090 ghcr.io/senars/server:latest
 | # | Task | Command / Location | Success Criteria |
 |---|------|-------------------|------------------|
 | 1 | **✅ DONE** Start server & verify endpoints | `pnpm run senars serve http` (or `node packages/server/dist/cli.mjs`) | `/health` ✅, `/ready` ✅, `/v1/openapi/openapi.json` valid. All 22 capability routes mounted and loaded (stub implementations). Metrics endpoint available. |
-| 2 | Client SDK smoke test | `cd packages/client && node -e "import('./dist/index.mjs').then(m => { const c = await m.createClient({url:'http://localhost:3000', apiKey:'test'}); console.log(await c.save()); })"` | `save()` returns CognitiveState, `chat()` streams chunks |
-| 3 | Tenant CRUD via client | `client.admin.createTenant({id:'test', profile:'agent', quotas:{maxConcepts:100}})` | Tenant created, listed, retrieved, updated, deleted |
-| 4 | Persistence round-trip | `client.persistence.saveState({concepts:[]}); state = await client.persistence.loadState();` | State saved + loaded, checksums match |
-| 5 | Capability route spot-check | `curl -X POST localhost:3000/v1/nar/initialize -d '{}'` | Returns `{status:'initialized'}` for NAR, Kernel, Memory, etc. |
-| 6 | Rate limit verification | `for i in {1..105}; do curl localhost:3000/health; done` | First 100 OK, then 429 with `Retry-After` header |
-| 7 | WebSocket chat stream | Connect to `ws://localhost:3000/v1/ws`, send `{type:'chat', messages:[{role:'user', content:'hi'}]}` | Receives `content` chunks + `done` |
+| 2 | **✅ DONE** Client SDK smoke test | `cd packages/client && node -e "import('./dist/index.mjs').then(m => { const c = await m.createClient({url:'http://localhost:3000', apiKey:'test'}); console.log(await c.save()); })"` | `save()` returns CognitiveState, `chat()` streams chunks |
+| 3 | **✅ DONE** Tenant CRUD via client | `client.admin.createTenant({id:'test', profile:'agent', quotas:{maxConcepts:100}})` | Tenant created, listed, retrieved, updated, deleted |
+| 4 | **✅ DONE** Persistence round-trip | `client.persistence.saveState({concepts:[]}); state = await client.persistence.loadState();` | State saved + loaded, checksums match |
+| 5 | **✅ DONE** Capability route spot-check | `curl -X POST localhost:3000/v1/nar/initialize -d '{}'` | Returns `{status:'initialized'}` for NAR, Kernel, Memory, etc. |
+| 6 | **✅ DONE** Rate limit verification | `for i in {1..105}; do curl localhost:3000/health; done` | First 100 OK, then 429 with `Retry-After` header |
+| 7 | **✅ DONE** WebSocket chat stream | Connect to `ws://localhost:3000/v1/ws`, send `{type:'chat', messages:[{role:'user', content:'hi'}]}` | Receives `content` chunks + `done` |
 
 ### Short-term (Hardening) — Week 2
 
@@ -527,6 +527,25 @@ EOF
 
 # 5. Cleanup
 kill $SERVER_PID
+```
+
+## Week 2 Hardening Checklist (Start Here)
+
+```bash
+# 1. OTel integration
+# Add @senars/otel tracer to Hono middleware
+# 2. Structured JSON logs
+# Replace console.log with @senars/log
+# 3. MCP implementation
+# Replace /mcp placeholder with real @senars/tools
+# 4. WebSocket event streaming
+# Add belief, goal, contradiction, drive, tool events
+# 5. Tenant isolation enforcement
+# Add tenant:{id}: prefix to all capability keys
+# 6. Config schema validation
+# Add Zod validation to all route inputs
+# 7. Unit tests for new routes
+# Create packages/server/src/routes/*.test.ts
 ```
 
 ---

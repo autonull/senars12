@@ -11,6 +11,6 @@ export default defineConfig({
   banner: '#!/usr/bin/env node',
   deps: {
     neverBundle: ['ws', 'hono', 'zod', '@opentelemetry/api', '@prometheus-io/client', 'bintrees', 'tdigest'],
-    alwaysBundle: ['@senars/*'],
+    alwaysBundle: ['@senars/*', '@senars/contract', '@senars/contract/routes'],
   },
 })

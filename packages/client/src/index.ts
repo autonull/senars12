@@ -79,14 +79,14 @@ export async function createClient(options: CreateClientOptions): Promise<Client
     async listTenants() {
       return contractClient.listTenants();
     },
-    async createTenant(config) {
-      return contractClient.createTenant(config);
+    async createTenant(tenantConfig) {
+      return contractClient.createTenant(tenantConfig);
     },
     async getTenant(id) {
       return contractClient.getTenant(id);
     },
-    async updateTenant(id, config) {
-      return contractClient.updateTenant(id, config);
+    async updateTenant(id, tenantConfig) {
+      return contractClient.updateTenant(id, tenantConfig);
     },
     async deleteTenant(id) {
       return contractClient.deleteTenant(id);

@@ -44,7 +44,7 @@ export function buildFetchOptions(config: ClientConfig, route: RouteDefinition, 
   if (config.sessionId) headers['X-Session-ID'] = config.sessionId;
 
   const init: RequestInit = {
-    method: route.method,
+    method: route.method.toUpperCase(),
     headers
   };
 
@@ -108,9 +108,14 @@ export function createTypedClient(config: ClientConfig) {
 
     // Admin - Tenants
     listTenants: () => fetchTyped(config, 'tenantsList'),
-    createTenant: (config: any) => fetchTyped(config, 'tenantCreate', { body: config }),
+    createTenant: (tenantConfig: any) => fetchTyped(config, 'tenantCreate', { body: tenantConfig }),
     getTenant: (id: string) => fetchTyped(config, 'tenantGet', { params: { id } }),
-    updateTenant: (id: string, config: any) => fetchTyped(config, 'tenantUpdate', { params: { id }, body: config }),
+    updateTenant: (id: string, tenantConfig: any) => {
+      const body: Record<string, any> = {};
+      if (tenantConfig.profile !== undefined) body.profile = tenantConfig.profile;
+      if (tenantConfig.quotas !== undefined) body.quotas = tenantConfig.quotas;
+      return fetchTyped(config, 'tenantUpdate', { params: { id }, body });
+    },
     deleteTenant: (id: string) => fetchTyped(config, 'tenantDelete', { params: { id } }),
     getTenantContext: (id: string) => fetchTyped(config, 'tenantContext', { params: { id } }),
     getTenantStats: (id: string) => fetchTyped(config, 'tenantStats', { params: { id } }),

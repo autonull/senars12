@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "timestamp": 1797574923996,
+  "tenantId": "default",
+  "sessionId": "default",
+  "subsystems": {
+    "concepts": [
+      {
+        "id": "test",
+        "name": "Test Concept"
+      }
+    ]
+  },
+  "metadata": {
+    "savedAt": 1797574923996,
+    "clientVersion": "0.1.0",
+    "serverVersion": "0.1.0",
+    "checksum": "f7e8b52ce88d0064"
+  }
+}

@@ -2,18 +2,25 @@ import { createMiddleware } from 'hono/factory';
 import { routes, type RouteDefinition } from '@senars/contract/routes';
 import { z } from 'zod';
 
+// Global flag to track middleware execution
+declare global {
+  var __contractValidationCalled: boolean;
+}
+globalThis.__contractValidationCalled = false;
+
 export function createContractValidationMiddleware() {
   return createMiddleware(async (c, next) => {
-    const routeKey = findMatchingRoute(c.req.method, c.req.path);
-    if (!routeKey) {
+    const match = findMatchingRoute(c.req.method, c.req.path);
+    if (!match) {
       return await next();
     }
 
+    const { routeKey, params } = match;
     const route = routes[routeKey] as RouteDefinition;
 
     try {
       if (route.params) {
-        const paramResult = route.params.safeParse(c.req.param());
+        const paramResult = route.params.safeParse(params);
         if (!paramResult.success) {
           return c.json({ error: 'Invalid path parameters', details: paramResult.error.flatten() }, 400);
         }
@@ -32,6 +39,8 @@ export function createContractValidationMiddleware() {
         if (!bodyResult.success) {
           return c.json({ error: 'Invalid request body', details: bodyResult.error.flatten() }, 400);
         }
+        // Store parsed body for route handler to reuse
+        c.set('validatedBody', bodyResult.data);
       }
     } catch (error) {
       return c.json({ error: 'Validation error', details: String(error) }, 400);
@@ -41,7 +50,7 @@ export function createContractValidationMiddleware() {
   });
 }
 
-function findMatchingRoute(method: string, path: string): keyof typeof routes | null {
+function findMatchingRoute(method: string, path: string): { routeKey: keyof typeof routes; params: Record<string, string> } | null {
   const normalizedMethod = method.toLowerCase();
   const pathParts = path.split('/').filter(Boolean);
 
@@ -51,15 +60,20 @@ function findMatchingRoute(method: string, path: string): keyof typeof routes | 
     const routeParts = route.path.split('/').filter(Boolean);
     if (routeParts.length !== pathParts.length) continue;
 
+    const params: Record<string, string> = {};
     let matches = true;
     for (let i = 0; i < routeParts.length; i++) {
-      if (routeParts[i].startsWith(':')) continue;
+      if (routeParts[i].startsWith(':')) {
+        const paramName = routeParts[i].slice(1);
+        params[paramName] = pathParts[i];
+        continue;
+      }
       if (routeParts[i] !== pathParts[i]) {
         matches = false;
         break;
       }
     }
-    if (matches) return key as keyof typeof routes;
+    if (matches) return { routeKey: key as keyof typeof routes, params };
   }
 
   return null;

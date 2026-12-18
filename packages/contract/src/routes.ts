@@ -86,7 +86,17 @@ export const routes = {
     method: 'patch' as const,
     path: '/v1/admin/tenants/:id',
     params: z.object({ id: z.string() }),
-    request: TenantConfigSchema.partial(),
+    request: z.object({
+      profile: z.enum(['agent', 'user', 'admin']).optional(),
+      quotas: z.object({
+        maxConcepts: z.number().positive().optional(),
+        maxEpisodes: z.number().positive().optional(),
+        maxSkills: z.number().positive().optional(),
+        maxTokensPerCycle: z.number().positive().optional(),
+        maxConcurrentSessions: z.number().positive().optional(),
+        maxStorageBytes: z.number().positive().optional()
+      }).optional()
+    }),
     response: TenantSchema
   },
   tenantDelete: {

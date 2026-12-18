@@ -71,7 +71,8 @@ export function createTenantRoutes(): CapabilityRoutes {
 
       tenants.patch('/:id', async (c) => {
         const id = c.req.param('id');
-        const updates = updateTenantSchema.parse(await c.req.json());
+        // Use validated body from middleware if available
+        const updates = c.get('validatedBody') || await c.req.json().catch(() => ({}));
         try {
           const tenant = tenantManager.updateTenant(id, updates);
           return c.json(tenant);
