@@ -2,31 +2,9 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { WebSocketServer } from 'ws';
 import { createServer } from 'http';
-import { createDialogueRoutes } from './routes/dialogue';
-import { createNARRoutes } from './routes/nar';
-import { createKernelRoutes } from './routes/kernel';
-import { createMemoryRoutes } from './routes/memory';
-import { createToolsRoutes } from './routes/tools';
-import { createEngineRoutes } from './routes/engine';
-import { createLearningRoutes } from './routes/learning';
-import { createTenantRoutes } from './routes/tenants';
-import { createPersistenceRoutes } from './routes/persistence';
-import { createGameRoutes } from './routes/game';
-import { createWorldsRoutes } from './routes/worlds';
-import { createVerificationRoutes } from './routes/verification';
-import { createEconomyRoutes } from './routes/economy';
-import { createFocusRoutes } from './routes/focus';
-import { createFederationRoutes } from './routes/federation';
-import { createImaginationRoutes } from './routes/imagination';
-import { createLensesRoutes } from './routes/lenses';
-import { createCortexRoutes } from './routes/cortex';
-import { createReplayRoutes } from './routes/replay';
-import { createConfigRoutes } from './routes/config';
-import { createMetricsRoutes } from './routes/metrics';
-import { createOpenAPIRoutes } from './routes/openapi';
 import { createRateLimitMiddleware } from './middleware/rateLimit';
 import { createContractValidationMiddleware } from './middleware/contractValidation';
-import { DialogueCapture, Reconsolidator } from '@senars/dialogue';
+import { serve } from '@hono/node-server';
 
 export interface ServerConfig {
   port: number;
@@ -48,37 +26,44 @@ export function registerCapability(routes: CapabilityRoutes): void {
   capabilities.push(routes);
 }
 
-function registerBuiltinCapabilities(): void {
-  const dialogueCapture = new DialogueCapture();
-  const reconsolidator = new Reconsolidator();
-  
-  registerCapability(createDialogueRoutes(dialogueCapture, reconsolidator));
-  registerCapability(createNARRoutes());
-  registerCapability(createKernelRoutes());
-  registerCapability(createMemoryRoutes());
-  registerCapability(createToolsRoutes());
-  registerCapability(createEngineRoutes());
-  registerCapability(createLearningRoutes());
-  registerCapability(createGameRoutes());
-  registerCapability(createWorldsRoutes());
-  registerCapability(createVerificationRoutes());
-  registerCapability(createEconomyRoutes());
-  registerCapability(createFocusRoutes());
-  registerCapability(createFederationRoutes());
-  registerCapability(createImaginationRoutes());
-  registerCapability(createLensesRoutes());
-  registerCapability(createCortexRoutes());
-  registerCapability(createReplayRoutes());
-  registerCapability(createConfigRoutes());
-  registerCapability(createMetricsRoutes());
-  registerCapability(createOpenAPIRoutes());
-  registerCapability(createTenantRoutes());
-  registerCapability(createPersistenceRoutes());
+async function registerBuiltinCapabilities(): Promise<void> {
+  const routeModules = [
+    { name: 'dialogue', factory: () => import('./routes/dialogue').then(m => m.createDialogueRoutes) },
+    { name: 'nar', factory: () => import('./routes/nar').then(m => m.createNARRoutes) },
+    { name: 'kernel', factory: () => import('./routes/kernel').then(m => m.createKernelRoutes) },
+    { name: 'memory', factory: () => import('./routes/memory').then(m => m.createMemoryRoutes) },
+    { name: 'tools', factory: () => import('./routes/tools').then(m => m.createToolsRoutes) },
+    { name: 'engine', factory: () => import('./routes/engine').then(m => m.createEngineRoutes) },
+    { name: 'learning', factory: () => import('./routes/learning').then(m => m.createLearningRoutes) },
+    { name: 'game', factory: () => import('./routes/game').then(m => m.createGameRoutes) },
+    { name: 'worlds', factory: () => import('./routes/worlds').then(m => m.createWorldsRoutes) },
+    { name: 'verification', factory: () => import('./routes/verification').then(m => m.createVerificationRoutes) },
+    { name: 'economy', factory: () => import('./routes/economy').then(m => m.createEconomyRoutes) },
+    { name: 'focus', factory: () => import('./routes/focus').then(m => m.createFocusRoutes) },
+    { name: 'federation', factory: () => import('./routes/federation').then(m => m.createFederationRoutes) },
+    { name: 'imagination', factory: () => import('./routes/imagination').then(m => m.createImaginationRoutes) },
+    { name: 'lenses', factory: () => import('./routes/lenses').then(m => m.createLensesRoutes) },
+    { name: 'cortex', factory: () => import('./routes/cortex').then(m => m.createCortexRoutes) },
+    { name: 'replay', factory: () => import('./routes/replay').then(m => m.createReplayRoutes) },
+    { name: 'config', factory: () => import('./routes/config').then(m => m.createConfigRoutes) },
+    { name: 'metrics', factory: () => import('./routes/metrics').then(m => m.createMetricsRoutes) },
+    { name: 'openapi', factory: () => import('./routes/openapi').then(m => m.createOpenAPIRoutes) },
+    { name: 'tenants', factory: () => import('./routes/tenants').then(m => m.createTenantRoutes) },
+    { name: 'persistence', factory: () => import('./routes/persistence').then(m => m.createPersistenceRoutes) },
+  ];
+
+  for (const mod of routeModules) {
+    try {
+      const factory = await mod.factory();
+      registerCapability(factory());
+      console.log(`Registered capability: ${mod.name}`);
+    } catch (error) {
+      console.warn(`Failed to load capability ${mod.name}:`, error instanceof Error ? error.message : error);
+    }
+  }
 }
 
 function createApp(config: ServerConfig): Hono {
-  registerBuiltinCapabilities();
-  
   const app = new Hono();
 
   app.use('*', cors());
@@ -101,10 +86,6 @@ function createApp(config: ServerConfig): Hono {
 
   app.get('/health', (c) => c.json({ status: 'ok', timestamp: Date.now() }));
   app.get('/ready', (c) => c.json({ status: 'ready', timestamp: Date.now(), uptime: process.uptime() }));
-
-  for (const cap of capabilities) {
-    cap.mount(app);
-  }
 
   return app;
 }
@@ -178,17 +159,27 @@ function mountWebSocketRoutes(wss: WebSocketServer): void {
 }
 
 export async function startServer(config: ServerConfig): Promise<void> {
+  console.log('Starting server...');
+  try {
+    await registerBuiltinCapabilities();
+    console.log('Capabilities registered');
+  } catch (error) {
+    console.error('Failed to register capabilities:', error);
+  }
+  
   const app = createApp(config);
   mountCoreRoutes(app);
 
-  const httpServer = createServer((req, res) => {
-    return app.fetch(req, res);
-  });
+  for (const cap of capabilities) {
+    cap.mount(app);
+  }
 
-  const wss = new WebSocketServer({ server: httpServer, path: '/v1/ws' });
-  mountWebSocketRoutes(wss);
-
-  httpServer.listen(config.port, () => {
+  // Use Hono's Node.js server adapter
+  const httpServer = serve({
+    fetch: app.fetch,
+    port: config.port,
+    hostname: '0.0.0.0'
+  }, () => {
     console.log(`REST API: http://localhost:${config.port}`);
     console.log(`WebSocket: ws://localhost:${config.port}/v1/ws`);
     console.log(`OpenAPI: http://localhost:${config.port}/v1/openapi`);
@@ -197,6 +188,11 @@ export async function startServer(config: ServerConfig): Promise<void> {
     console.log(`Ready: http://localhost:${config.port}/ready`);
   });
 
+  // Attach WebSocket server to the HTTP server
+  const wss = new WebSocketServer({ server: httpServer, path: '/v1/ws' });
+  mountWebSocketRoutes(wss);
+
+  // MCP server on separate port
   const mcpServer = createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ jsonrpc: '2.0', result: { tools: [] }, id: 1 }));
