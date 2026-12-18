@@ -94,17 +94,17 @@ const traceSchema = z.object({
 });
 
 const lifecycleConfigSchema = z.object({
-  limits: z.record(z.number()).optional()
+  limits: z.record(z.string(), z.number()).optional()
 });
 
 const producerConfigSchema = z.object({
   model: z.string(),
-  options: z.record(z.unknown()).optional()
+  options: z.record(z.string(), z.unknown()).optional()
 });
 
 const replaySchema = z.object({
   stream: z.array(z.unknown()),
-  options: z.record(z.unknown()).optional()
+  options: z.record(z.string(), z.unknown()).optional()
 });
 
 let cycleTrace: CycleTrace | null = null;
@@ -187,7 +187,7 @@ export function createReplayRoutes(): CapabilityRoutes {
 
       replay.post('/producer/generate', async (c) => {
         if (!producer) return c.json({ error: 'Producer not initialized' }, 400);
-        const { context } = z.object({ context: z.record(z.unknown()) }).parse(await c.req.json());
+        const { context } = z.object({ context: z.record(z.string(), z.unknown()) }).parse(await c.req.json());
         const proposals = await producer.generate(context);
         return c.json({ proposals });
       });

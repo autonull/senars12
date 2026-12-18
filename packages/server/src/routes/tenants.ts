@@ -2,18 +2,18 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 import type { CapabilityRoutes } from '../index';
 import { tenantManager } from '../tenant/TenantManager';
-import { TenantConfig, TenantQuotas } from '../tenant/types';
+import { TenantConfig, TenantQuotas, DEFAULT_QUOTAS } from '../tenant/types';
 
 const tenantConfigSchema = z.object({
   id: z.string().min(1),
   profile: z.enum(['agent', 'user', 'admin']).default('agent'),
   quotas: z.object({
-    maxConcepts: z.number().positive().optional(),
-    maxEpisodes: z.number().positive().optional(),
-    maxSkills: z.number().positive().optional(),
-    maxTokensPerCycle: z.number().positive().optional(),
-    maxConcurrentSessions: z.number().positive().optional(),
-    maxStorageBytes: z.number().positive().optional()
+    maxConcepts: z.number().positive().default(10000),
+    maxEpisodes: z.number().positive().default(50000),
+    maxSkills: z.number().positive().default(1000),
+    maxTokensPerCycle: z.number().positive().default(10000),
+    maxConcurrentSessions: z.number().positive().default(10),
+    maxStorageBytes: z.number().positive().default(104857600)
   }).optional()
 });
 
@@ -47,8 +47,12 @@ export function createTenantRoutes(): CapabilityRoutes {
 
       tenants.post('/', async (c) => {
         const config = tenantConfigSchema.parse(await c.req.json());
+        // Apply default quotas based on profile
+        const profile = config.profile ?? 'agent';
+        const defaults = DEFAULT_QUOTAS[profile];
+        const quotas = { ...defaults, ...config.quotas };
         try {
-          const tenant = tenantManager.createTenant(config);
+          const tenant = tenantManager.createTenant({ ...config, quotas });
           return c.json(tenant, 201);
         } catch (error) {
           return c.json({ error: error instanceof Error ? error.message : 'Failed to create tenant' }, 400);
@@ -72,7 +76,7 @@ export function createTenantRoutes(): CapabilityRoutes {
       tenants.patch('/:id', async (c) => {
         const id = c.req.param('id');
         // Use validated body from middleware if available
-        const updates = c.get('validatedBody') || await c.req.json().catch(() => ({}));
+        const updates = (c.get('validatedBody') || await c.req.json().catch(() => ({}))) as Partial<TenantConfig>;
         try {
           const tenant = tenantManager.updateTenant(id, updates);
           return c.json(tenant);

@@ -33,7 +33,7 @@ export interface WalOperation {
 export class PersistenceManager {
   private serializer: StateSerializer;
   private deserializer: StateDeserializer;
-  private config: Required<PersistenceConfig>;
+  public readonly config: Required<PersistenceConfig>;
   private walBuffer: WalEntry[] = [];
   private lastSnapshotVersion = 0;
   private cycleCount = 0;

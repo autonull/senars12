@@ -1,5 +1,6 @@
-import { createDefaultReasoningBudget, type KernelBudgetGateConfig, type ReasoningBudget } from '@senars/governance/gates/KernelBudgetGate';
 import { createGateRegistry, type GateRegistry } from '@senars/governance/gates/GateRegistry';
+import type { KernelBudgetGateConfig } from '@senars/governance/gates/KernelBudgetGate';
+import type { ReasoningBudget } from '@senars/schemas/reasoning-budget';
 import { tenantManager } from './TenantManager';
 import type { TenantQuotas } from './types';
 
@@ -21,8 +22,14 @@ export interface TenantBudgetConfig {
 }
 
 export function mapTenantQuotasToBudget(quotas: TenantQuotas): TenantBudgetConfig {
-  // Base limits from NAR defaults
-  const baseBudget = createDefaultReasoningBudget();
+  // Base limits from NAR defaults (matching createDefaultReasoningBudget in KernelBudgetGate)
+  const baseBudget: ReasoningBudget = {
+    maxCycles: 1000,
+    maxDepth: 50,
+    maxMemoryOps: 1000,
+    maxLMCalls: 100,
+    consumed: { cycles: 0, depth: 0, memoryOps: 0, llmCalls: 0 },
+  };
   
   // Map tenant quotas to budget limits
   // Use proportional scaling: if tenant quota is 10% of default, budget is 10% of default
@@ -45,6 +52,7 @@ export function mapTenantQuotasToBudget(quotas: TenantQuotas): TenantBudgetConfi
     maxDepth: scale(quotas.maxConcepts, defaultQuotas.maxConcepts, baseBudget.maxDepth),
     maxMemoryOps: scale(quotas.maxEpisodes, defaultQuotas.maxEpisodes, baseBudget.maxMemoryOps),
     maxLMCalls: scale(quotas.maxSkills, defaultQuotas.maxSkills, baseBudget.maxLMCalls),
+    consumed: { cycles: 0, depth: 0, memoryOps: 0, llmCalls: 0 },
   };
   
   const budgetGateConfig: Partial<KernelBudgetGateConfig> = {

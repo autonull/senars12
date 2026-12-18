@@ -21,7 +21,8 @@ export class TenantManager {
         episodes: 0,
         skills: 0,
         storageBytes: 0,
-        activeSessions: 0
+        activeSessions: 0,
+        tokensPerCycle: 0
       }
     };
 

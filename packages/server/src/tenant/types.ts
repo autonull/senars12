@@ -23,6 +23,7 @@ export interface TenantState {
     skills: number;
     storageBytes: number;
     activeSessions: number;
+    tokensPerCycle: number;
   };
 }
 

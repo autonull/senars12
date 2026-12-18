@@ -14,14 +14,14 @@ const HABITAT_KINDS = [
 const habitatConfigSchema = z.object({
   id: z.string(),
   name: z.string(),
-  kind: z.enum(HABITAT_KINDS as [string, ...string[]]),
+  kind: z.enum([...HABITAT_KINDS]),
   seed: z.number(),
   maxSteps: z.number(),
-  initialState: z.record(z.unknown()),
+  initialState: z.record(z.string(), z.unknown()),
   transition: z.string(),
   reward: z.string(),
-  termination: z.record(z.unknown()),
-  metadata: z.record(z.unknown()).optional()
+  termination: z.record(z.string(), z.unknown()),
+  metadata: z.record(z.string(), z.unknown()).optional()
 });
 
 const matchSchema = z.object({
@@ -31,7 +31,7 @@ const matchSchema = z.object({
     id: z.string(),
     name: z.string(),
     kind: z.string(),
-    config: z.record(z.unknown())
+    config: z.record(z.string(), z.unknown())
   })),
   type: z.enum(['competitive', 'cooperative', 'mixed']),
   maxEpisodes: z.number(),

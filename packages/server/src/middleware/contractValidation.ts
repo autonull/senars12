@@ -27,7 +27,8 @@ export function createContractValidationMiddleware() {
       }
 
       if (route.query) {
-        const queryResult = route.query.safeParse(Object.fromEntries(c.req.query()));
+        const queryObj = c.req.query() as Record<string, string>;
+        const queryResult = route.query.safeParse(queryObj);
         if (!queryResult.success) {
           return c.json({ error: 'Invalid query parameters', details: queryResult.error.flatten() }, 400);
         }

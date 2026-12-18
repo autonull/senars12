@@ -19,13 +19,13 @@ interface ToolResult {
 const toolSchema = z.object({
   name: z.string(),
   description: z.string(),
-  parameters: z.record(z.unknown()),
+  parameters: z.record(z.string(), z.unknown()),
   execute: z.string().optional() // Store as string, will be converted to function
 });
 
 const executeSchema = z.object({
   name: z.string(),
-  args: z.record(z.unknown())
+  args: z.record(z.string(), z.unknown())
 });
 
 function createDefaultExecute(toolName: string) {
@@ -114,8 +114,8 @@ export function createToolsRoutes(): CapabilityRoutes {
       tools.post('/register', async (c) => {
         const isolation = getTenantIsolation(c);
         if (!toolRegistry) return c.json({ error: 'Tools not initialized' }, 400);
-        const tool = toolSchema.parse(await c.req.json());
-        toolRegistry.register(isolation.tenantId, tool as Tool);
+        const tool = toolSchema.parse(await c.req.json()) as Omit<Tool, 'execute'> & { execute?: string };
+        toolRegistry.register(isolation.tenantId, tool);
         return c.json({ success: true, tenantId: isolation.tenantId });
       });
 
