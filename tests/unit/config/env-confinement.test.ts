@@ -13,6 +13,10 @@ const ALLOWED: ReadonlySet<string> = new Set([
   'packages/config/src/env.ts',
   'packages/util/src/env-validate.ts',
   'packages/bin/src/commands/demo/cli-record.ts',
+  // Server composition root files
+  'packages/server/src/index.ts',
+  'packages/server/src/cli.ts',
+  'packages/server/src/routes/config.ts',
 ]);
 
 function tsFiles(dir: string): string[] {

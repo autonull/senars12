@@ -70,8 +70,8 @@ export async function createClient(options: CreateClientOptions): Promise<Client
 
   const baseUrl = options.url;
   const apiKey = options.apiKey;
-  const tenantId = options.tenantId;
-  const sessionId = options.sessionId;
+  const tenantId = options.tenantId || 'default';
+  const sessionId = options.sessionId || 'default';
 
   const contractClient = createTypedClient({ url: baseUrl, apiKey, tenantId, sessionId });
 
@@ -104,18 +104,26 @@ export async function createClient(options: CreateClientOptions): Promise<Client
 
   const persistenceClient: PersistenceClient = {
     async saveState(subsystems, options = {}) {
-      return contractClient.savePersistence(tenantId || 'default', sessionId || 'default', subsystems, options);
+      return contractClient.savePersistence(tenantId, sessionId, subsystems, options);
     },
     async loadState(options = {}) {
-      return contractClient.loadPersistence(tenantId || 'default', sessionId || 'default', options);
+      return contractClient.loadPersistence(tenantId, sessionId, options);
     },
     async listCheckpoints() {
-      return contractClient.listCheckpoints(tenantId || 'default', sessionId);
+      return contractClient.listCheckpoints(tenantId, sessionId);
     },
     async getCheckpoint(version) {
-      return contractClient.getCheckpoint(tenantId || 'default', sessionId || 'default', version);
+      return contractClient.getCheckpoint(tenantId, sessionId, version);
     }
   };
+
+  const buildHeaders = (extra: Record<string, string> = {}) => ({
+    'Authorization': `Bearer ${apiKey}`,
+    'X-Tenant-ID': tenantId,
+    'X-Session-ID': sessionId,
+    'Content-Type': 'application/json',
+    ...extra
+  });
 
   return {
     tenantId,
@@ -124,21 +132,20 @@ export async function createClient(options: CreateClientOptions): Promise<Client
       yield* chatStream(transport, messages);
     },
     async save() {
-      const res = await fetch(`${baseUrl}/v1/state/save`, {
+      const res = await fetch(`${baseUrl}/v1/persistence/state/save`, {
         method: 'POST',
-        headers: { 'Authorization': `Bearer ${apiKey}` }
+        headers: buildHeaders(),
+        body: JSON.stringify({ tenantId, sessionId, subsystems: {} })
       });
       if (!res.ok) throw new Error(`Failed to save state: ${res.status}`);
-      return res.json();
+      const result = await res.json();
+      return result.state;
     },
     async load(state: CognitiveState) {
-      const res = await fetch(`${baseUrl}/v1/state/load`, {
+      const res = await fetch(`${baseUrl}/v1/persistence/state/load`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${apiKey}`
-        },
-        body: JSON.stringify(state)
+        headers: buildHeaders(),
+        body: JSON.stringify({ tenantId, sessionId, subsystems: state })
       });
       if (!res.ok) throw new Error(`Failed to load state: ${res.status}`);
     },

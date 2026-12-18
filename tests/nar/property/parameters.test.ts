@@ -5,7 +5,7 @@ import {
   PARAMETER_SPACE,
   validateParameters,
 } from '@senars/config/cognitive-parameters';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 
 type Bound = { min: number; max: number; default: number };
 type SpaceLeaf = Bound;

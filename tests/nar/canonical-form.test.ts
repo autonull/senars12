@@ -20,7 +20,7 @@ import {
 import { OPERATORS } from '@senars/terms/operators';
 import type { Term } from '@senars/terms/types';
 import { createTask } from '@senars/types';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 
 const a = TermBuilder.atom('a');
 const b = TermBuilder.atom('b');

@@ -450,6 +450,11 @@ docker run -p 3000:3000 -p 3001:3001 -p 9090:9090 ghcr.io/senars/server:latest
 
 **Status:** 2026-12-18 — v2.0 (Week 3-4 Production Readiness Complete). Server builds and starts successfully. All 22 capability routes registered and loaded. Health, Ready, OpenAPI endpoints verified working. **Week 1 Integration Testing COMPLETE**: Client SDK smoke test ✅, Tenant CRUD ✅, Persistence round-trip ✅, Capability route spot-check ✅, Rate limiting ✅, WebSocket chat streaming ✅. **Week 2 Hardening COMPLETE**: OTel integration ✅, Structured JSON logs ✅, MCP implementation ✅, WebSocket cognitive event streaming ✅, Tenant isolation enforcement ✅ (memory, tools), Config schema validation ✅, Unit tests for routes ✅ (93 tests passing). **Week 3-4 Production Readiness COMPLETE**: Soak test automation ✅, Dockerfile ✅, GateRegistry quota enforcement ✅, Incremental checkpoint benchmark ✅ (~8.5x speedup), M3 sabotage→auto-fix litmus ✅. Ready for production deployment.
 
+**Known Issues (Post-MVP):**
+- `@senars/agent` build fails due to tsdown/rolldown zod locale issue (pre-existing, not blocking core server/client)
+- OpenAPI client generation blocked by openapi-typescript TS 7.x incompatibility
+- Full repo `pnpm typecheck` has 107 errors in non-core packages (tests/e2e, ui/server, conversational)
+
 ---
 
 ## 10. Next Steps for Fresh Session (Prioritized)
@@ -484,7 +489,7 @@ docker run -p 3000:3000 -p 3001:3001 -p 9090:9090 ghcr.io/senars/server:latest
 |---|------|---------|
 | 15 | **Soak test automation** | ✅ Script created at `scripts/soak-test.ts`; run with `pnpm soak:test [hours]` |
 | 16 | **Dockerfile + multi-arch** | ✅ Dockerfile created at root; multi-arch build requires CI environment (podman cgroup issue in dev) |
-| 17 | **OpenAPI client generation** | `openapi-typescript /v1/openapi/openapi.json -o packages/client/src/api.d.ts` |
+| 17 | **OpenAPI client generation** | ⚠️ Blocked: openapi-typescript incompatible with TS 7.x; requires upstream fix or workaround |
 | 18 | **GateRegistry quota enforcement** | ✅ Created `packages/server/src/tenant/budget-quota.ts` with tenant quota → budget mapping |
 | 19 | **Incremental checkpoint bench** | ✅ Script at `scripts/checkpoint-bench.ts`; run `pnpm bench:checkpoint` — ~8.5x speedup for incremental |
 | 20 | **M3 sabotage→auto-fix litmus** | ✅ Added sabotage→auto-fix loop test in `tests/nar/integration/self-improvement-litmus.test.ts` |
@@ -555,8 +560,8 @@ kill $SERVER_PID
 # Run: pnpm soak:test 24
 # 2. Dockerfile + multi-arch ✅
 # Build: docker buildx build --platform linux/amd64,linux/arm64 -t ghcr.io/senars/server .
-# 3. OpenAPI client generation 🔄
-# Run: pnpm openapi:generate (requires server running; TS 7.x compat issue)
+# 3. OpenAPI client generation ⚠️ BLOCKED
+# openapi-typescript incompatible with TS 7.x; requires upstream fix
 # 4. GateRegistry quota enforcement ✅
 # Budget-quota mapping in packages/server/src/tenant/budget-quota.ts
 # 5. Incremental checkpoint bench ✅

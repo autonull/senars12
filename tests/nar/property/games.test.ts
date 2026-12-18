@@ -1,5 +1,5 @@
 import { createArcadeRegistry } from '@senars/game';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 
 describe('Game spec contract (property)', () => {
   const registry = createArcadeRegistry();

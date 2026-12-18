@@ -383,5 +383,12 @@ if (import.meta.main) {
       enabled: process.env.OTEL_ENABLED !== 'false',
     },
   };
+
+  // Ensure default tenant exists
+  if (!tenantManager.getTenant('default')) {
+    tenantManager.createTenant({ id: 'default', profile: 'agent' });
+    logger.info('Created default tenant');
+  }
+
   await startServer(config);
 }

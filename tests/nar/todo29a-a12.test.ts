@@ -16,7 +16,7 @@ import {
 import { serializeTerm } from '@senars/terms/impls/serialize';
 import { OPERATORS } from '@senars/terms/operators';
 import type { OperatorKey, Term } from '@senars/terms/types';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { canonicalFormFailures } from '../../scripts/lib/codegen/terms-canonical.js';
 
 const kinds = () => Object.keys(OPERATORS) as (keyof typeof OPERATORS)[];
