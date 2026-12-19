@@ -210,7 +210,7 @@ function setSeed(seed: number): void { }
 
 const economyStateSchema = z.object({
   tasks: z.array(z.unknown()).optional(),
-  config: z.record(z.unknown()).optional()
+  config: z.record(z.string(), z.unknown()).optional()
 });
 
 const taskSchema = z.object({
@@ -220,22 +220,22 @@ const taskSchema = z.object({
   utility: z.number().optional(),
   cost: z.number().optional(),
   deadline: z.number().optional(),
-  metadata: z.record(z.unknown()).optional()
+  metadata: z.record(z.string(), z.unknown()).optional()
 });
 
 const scheduleSchema = z.object({
   budget: z.number(),
-  config: z.record(z.unknown()).optional()
+  config: z.record(z.string(), z.unknown()).optional()
 });
 
 const voiSchema = z.object({
   tasks: z.array(z.unknown()),
-  context: z.record(z.unknown()).optional()
+  context: z.record(z.string(), z.unknown()).optional()
 });
 
 const overlaySchema = z.object({
   type: z.enum(['learning', 'maintenance', 'exploration', 'crisis', 'time-pressure']),
-  params: z.record(z.unknown()).optional()
+  params: z.record(z.string(), z.unknown()).optional()
 });
 
 const tenantEconomyStates = new Map<string, EconomyState>();
@@ -371,7 +371,7 @@ export function createEconomyRoutes(): CapabilityRoutes {
         const isolation = getTenantIsolation(c);
         const state = getEconomyState(isolation.tenantId);
         if (!state) return c.json({ error: 'Economy not initialized' }, 400);
-        const { taskId, context } = z.object({ taskId: z.string(), context: z.record(z.unknown()).optional() }).parse(await c.req.json());
+        const { taskId, context } = z.object({ taskId: z.string(), context: z.record(z.string(), z.unknown()).optional() }).parse(await c.req.json());
         const task = getTask(state, taskId);
         if (!task) return c.json({ error: 'Task not found' }, 404);
         const result = metareason(task, context);
@@ -383,7 +383,7 @@ export function createEconomyRoutes(): CapabilityRoutes {
         const state = getEconomyState(isolation.tenantId);
         if (!state) return c.json({ error: 'Economy not initialized' }, 400);
         const { type, params } = overlaySchema.parse(await c.req.json());
-        let overlay;
+        let overlay: Overlay;
         switch (type) {
           case 'learning': overlay = createLearningOverlay(params); break;
           case 'maintenance': overlay = createMaintenanceOverlay(params); break;

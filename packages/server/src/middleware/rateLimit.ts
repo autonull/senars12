@@ -2,8 +2,8 @@ import { createMiddleware } from 'hono/factory';
 import { createGateRegistry } from '@senars/governance/gates';
 
 interface RateLimitConfig {
-  windowMs: number;
-  maxRequests: number;
+  windowMs?: number;
+  maxRequests?: number;
   keyGenerator?: (c: any) => string;
   skipSuccessfulRequests?: boolean;
   skipFailedRequests?: boolean;

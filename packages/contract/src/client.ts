@@ -60,7 +60,7 @@ export async function fetchTyped<T>(
   routeName: keyof typeof routes,
   options: {
     params?: Record<string, string>;
-    query?: Record<string, string>;
+    query?: Record<string, string | undefined>;
     body?: unknown;
   } = {}
 ): Promise<T> {
@@ -68,8 +68,16 @@ export async function fetchTyped<T>(
   let url = buildUrl(config, route, options.params);
 
   if (options.query) {
-    const searchParams = new URLSearchParams(options.query);
-    url += `?${searchParams.toString()}`;
+    const searchParams = new URLSearchParams();
+    for (const [key, value] of Object.entries(options.query)) {
+      if (value !== undefined) {
+        searchParams.append(key, value);
+      }
+    }
+    const queryString = searchParams.toString();
+    if (queryString) {
+      url += `?${queryString}`;
+    }
   }
 
   const init = buildFetchOptions(config, route, options);

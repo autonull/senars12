@@ -49,7 +49,7 @@ function jsonSchemaToZodShape(schema: Record<string, unknown>): Record<string, z
         zodType = z.array(z.unknown());
         break;
       case 'object':
-        zodType = z.record(z.unknown());
+        zodType = z.record(z.string(), z.unknown());
         break;
       default:
         zodType = z.unknown();
@@ -69,7 +69,7 @@ function registerMcpTools(server: McpServer, toolManager: ToolManager): void {
   const tools = toolManager.list();
   
   for (const tool of tools) {
-    const schema = tool.parameters ?? { type: 'object', properties: {} };
+    const schema = (tool.parameters ?? { type: 'object', properties: {} }) as Record<string, unknown>;
     const zodShape = jsonSchemaToZodShape(schema);
     
     server.tool(

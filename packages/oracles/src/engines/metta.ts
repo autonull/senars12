@@ -123,7 +123,7 @@ export class MettaOracle extends PinnedOracle<MettaInput, MettaResult> {
 
       return {
         success: true,
-        results: [this.atomToJson(result)],
+        results: [this.atomToJson(result as MeTTaAtom)],
         durationMs,
       };
     } catch (e) {

@@ -128,23 +128,23 @@ class SimpleGraphOp implements GraphOpType {
 
 const lensSchema = z.object({
   id: z.string(),
-  spec: z.record(z.unknown())
+  spec: z.record(z.string(), z.unknown())
 });
 
 const graphOpSchema = z.object({
   op: z.string(),
-  node: z.record(z.unknown()).optional(),
-  edge: z.record(z.unknown()).optional()
+  node: z.record(z.string(), z.unknown()).optional(),
+  edge: z.record(z.string(), z.unknown()).optional()
 });
 
 const reasoningControlSchema = z.object({
   type: z.enum(['submit', 'step', 'run', 'ask', 'abort', 'retract', 'revise', 'adjust_budget', 'adjust_provider']),
-  payload: z.record(z.unknown())
+  payload: z.record(z.string(), z.unknown())
 });
 
 const syncSchema = z.object({
   type: z.enum(['request', 'snapshot', 'metrics', 'events', 'cycle_state', 'cycle_step', 'focus_set', 'lens_set']),
-  payload: z.record(z.unknown())
+  payload: z.record(z.string(), z.unknown())
 });
 
 const tenantLenses = new Map<string, Map<string, Lens>>();
@@ -213,7 +213,7 @@ export function createLensesRoutes(): CapabilityRoutes {
         const isolation = getTenantIsolation(c);
         const lens = getLenses(isolation.tenantId).get(c.req.param('id'));
         if (!lens) return c.json({ error: 'Lens not found' }, 404);
-        const modulation = z.record(z.unknown()).parse(await c.req.json());
+        const modulation = z.record(z.string(), z.unknown()).parse(await c.req.json());
         lens.modulate(modulation as ModulationSpec);
         return c.json({ state: lens.getState(), tenantId: isolation.tenantId });
       });
@@ -236,7 +236,7 @@ export function createLensesRoutes(): CapabilityRoutes {
 
       lensesRoute.post('/graph/nodes', async (c) => {
         const isolation = getTenantIsolation(c);
-        const { id, type, data } = z.object({ id: z.string(), type: z.enum(['nar_concept', 'metta_atom', 'metta_skill']), data: z.record(z.unknown()) }).parse(await c.req.json());
+        const { id, type, data } = z.object({ id: z.string(), type: z.enum(['nar_concept', 'metta_atom', 'metta_skill']), data: z.record(z.string(), z.unknown()) }).parse(await c.req.json());
         let node: GraphNodeData;
         switch (type) {
           case 'nar_concept': node = new SimpleGraphNode(id, 'nar_concept', data); break;

@@ -304,7 +304,7 @@ export class PersistenceManager {
         .filter(f => f.startsWith('checkpoint_') || f.startsWith('snapshot_'))
         .map(f => {
           const match = f.match(/_(v\d+)_(\d+)\.json/);
-          return match ? { file: f, version: parseInt(match[1].slice(1)), timestamp: parseInt(match[2]) } : null;
+          return match ? { file: f, version: parseInt(match[1]!.slice(1)), timestamp: parseInt(match[2]!) } : null;
         })
         .filter(Boolean)
         .sort((a, b) => b!.timestamp - a!.timestamp);

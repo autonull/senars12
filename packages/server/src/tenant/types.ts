@@ -10,7 +10,7 @@ export interface TenantQuotas {
 export interface TenantConfig {
   id: string;
   profile: 'agent' | 'user' | 'admin';
-  quotas: TenantQuotas;
+  quotas?: TenantQuotas;
 }
 
 export interface TenantState {

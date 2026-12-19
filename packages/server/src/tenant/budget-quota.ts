@@ -84,7 +84,7 @@ export function getTenantGateRegistry(tenantId: string): GateRegistry {
     throw new Error(`Tenant ${tenantId} not found`);
   }
   
-  const { reasoningBudget, budgetGateConfig } = mapTenantQuotasToBudget(tenant.config.quotas);
+  const { reasoningBudget, budgetGateConfig } = mapTenantQuotasToBudget(tenant.config.quotas!);
   
   const registry = createGateRegistry();
   registry.initialize({

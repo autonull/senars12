@@ -1,5 +1,5 @@
 import { createMiddleware } from 'hono/factory';
-import { routes, type RouteDefinition } from '@senars/contract/routes';
+import { routes } from '@senars/contract/routes';
 import { z } from 'zod';
 
 // Global flag to track middleware execution
@@ -7,6 +7,13 @@ declare global {
   var __contractValidationCalled: boolean;
 }
 globalThis.__contractValidationCalled = false;
+
+type RouteWithValidation = {
+  params?: z.ZodSchema;
+  query?: z.ZodSchema;
+  request?: z.ZodSchema;
+  method: string;
+};
 
 export function createContractValidationMiddleware() {
   return createMiddleware(async (c, next) => {
@@ -16,7 +23,7 @@ export function createContractValidationMiddleware() {
     }
 
     const { routeKey, params } = match;
-    const route = routes[routeKey] as RouteDefinition;
+    const route = routes[routeKey] as RouteWithValidation;
 
     try {
       if (route.params) {
@@ -35,7 +42,7 @@ export function createContractValidationMiddleware() {
       }
 
       if (route.request && ['post', 'put', 'patch'].includes(route.method)) {
-        const body = await c.req.json().catch(() => ({}));
+        const body = await c.req.json().catch(() => ({})) as Record<string, unknown>;
         const bodyResult = route.request.safeParse(body);
         if (!bodyResult.success) {
           return c.json({ error: 'Invalid request body', details: bodyResult.error.flatten() }, 400);
@@ -64,12 +71,18 @@ function findMatchingRoute(method: string, path: string): { routeKey: keyof type
     const params: Record<string, string> = {};
     let matches = true;
     for (let i = 0; i < routeParts.length; i++) {
-      if (routeParts[i].startsWith(':')) {
-        const paramName = routeParts[i].slice(1);
-        params[paramName] = pathParts[i];
+      const routePart = routeParts[i];
+      const pathPart = pathParts[i];
+      if (!routePart || !pathPart) {
+        matches = false;
+        break;
+      }
+      if (routePart.startsWith(':')) {
+        const paramName = routePart.slice(1);
+        params[paramName] = pathPart;
         continue;
       }
-      if (routeParts[i] !== pathParts[i]) {
+      if (routePart !== pathPart) {
         matches = false;
         break;
       }

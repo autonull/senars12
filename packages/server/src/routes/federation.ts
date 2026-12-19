@@ -37,7 +37,7 @@ function verifyDocPin(artifact: any, expectedDigest: string): boolean {
 
 const artifactSchema = z.object({
   content: z.string(),
-  metadata: z.record(z.unknown()).optional()
+  metadata: z.record(z.string(), z.unknown()).optional()
 });
 
 const verifySchema = z.object({
@@ -57,7 +57,7 @@ const bookSchema = z.object({
     id: z.string(),
     type: z.string(),
     content: z.unknown(),
-    metadata: z.record(z.unknown()).optional()
+    metadata: z.record(z.string(), z.unknown()).optional()
   })).optional()
 });
 
@@ -80,14 +80,14 @@ const governanceSchema = z.object({
   policies: z.array(z.object({
     scope: z.string(),
     action: z.string(),
-    conditions: z.record(z.unknown()).optional()
+    conditions: z.record(z.string(), z.unknown()).optional()
   }))
 });
 
 const lifecycleSchema = z.object({
   artifactId: z.string(),
   phase: z.enum(LIFECYCLE_PHASES as [string, ...string[]]),
-  metadata: z.record(z.unknown()).optional()
+  metadata: z.record(z.string(), z.unknown()).optional()
 });
 
 const repertoireSchema = z.object({

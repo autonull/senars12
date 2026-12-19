@@ -144,7 +144,7 @@ export function createWorldsRoutes(): CapabilityRoutes {
 
       worlds.post('/scoring/competitive', async (c) => {
         const isolation = getTenantIsolation(c);
-        const { match, results } = z.object({ match: matchSchema, results: z.record(z.array(z.unknown())) }).parse(await c.req.json());
+        const { match, results } = z.object({ match: matchSchema, results: z.record(z.string(), z.array(z.unknown())) }).parse(await c.req.json());
         return c.json({ message: 'Scoring function registered', scoring: 'competitive', tenantId: isolation.tenantId });
       });
 

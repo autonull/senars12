@@ -9,7 +9,8 @@ export class TenantManager {
       throw new Error(`Tenant ${config.id} already exists`);
     }
 
-    const quotas = { ...DEFAULT_QUOTAS[config.profile], ...config.quotas };
+    const baseQuotas = DEFAULT_QUOTAS[config.profile];
+    const quotas: TenantQuotas = { ...baseQuotas, ...config.quotas };
     const now = Date.now();
 
     const state: TenantState = {
@@ -29,7 +30,7 @@ export class TenantManager {
     this.tenants.set(config.id, state);
     this.contexts.set(config.id, {
       tenantId: config.id,
-      quotas: state.config.quotas,
+      quotas,
       namespacePrefix: `tenant:${config.id}:`
     });
 
@@ -99,7 +100,7 @@ export class TenantManager {
     
     const statKey = statKeyMap[resource];
     const current = tenant.stats[statKey] ?? 0;
-    const limit = tenant.config.quotas[resource];
+    const limit = tenant.config.quotas?.[resource] ?? 0;
     return current + requested <= limit;
   }
 

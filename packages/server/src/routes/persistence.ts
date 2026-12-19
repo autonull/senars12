@@ -10,7 +10,7 @@ import { getTenantIsolation } from '../tenant/isolation';
 const saveStateSchema = z.object({
   tenantId: z.string(),
   sessionId: z.string(),
-  subsystems: z.record(z.unknown()),
+  subsystems: z.record(z.string(), z.unknown()),
   incremental: z.boolean().optional(),
   sinceVersion: z.number().optional(),
   includeSubsystems: z.array(z.string()).optional()
@@ -88,9 +88,9 @@ export function createPersistenceRoutes(): CapabilityRoutes {
             .map(f => {
               const match = f.match(/(checkpoint|snapshot)_v(\d+)_(\d+)\.json/);
               return match ? {
-                type: match[1],
-                version: parseInt(match[2]),
-                timestamp: parseInt(match[3]),
+                type: match[1]!,
+                version: parseInt(match[2]!),
+                timestamp: parseInt(match[3]!),
                 file: f
               } : null;
             })

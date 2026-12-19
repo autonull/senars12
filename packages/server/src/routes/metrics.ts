@@ -58,7 +58,8 @@ export function createMetricsRoutes(): CapabilityRoutes {
 
       metrics.post('/cognitive-state/start', async (c) => {
         if (cognitiveStateUpdateInterval) return c.json({ status: 'already_running' });
-        const { intervalMs } = c.req.json().catch(() => ({ intervalMs: 10000 }));
+        const body = await c.req.json().catch(() => ({ intervalMs: 10000 }));
+        const { intervalMs } = body;
         cognitiveStateUpdateInterval = setInterval(() => {
           updateCognitiveStateMetrics({
             beliefCount: 0,

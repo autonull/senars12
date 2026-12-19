@@ -110,7 +110,7 @@ function induceEpisodeSchemas(episodes: any[]): any[] {
 }
 
 const focusConfigSchema = z.object({
-  options: z.record(z.unknown()).optional()
+  options: z.record(z.string(), z.unknown()).optional()
 });
 
 const stepSchema = z.object({
@@ -124,13 +124,13 @@ const bagSchema = z.object({
 
 const treeSchema = z.object({
   id: z.string(),
-  options: z.record(z.unknown()).optional()
+  options: z.record(z.string(), z.unknown()).optional()
 });
 
 const schedulerSchema = z.object({
   id: z.string(),
   budget: z.number(),
-  options: z.record(z.unknown()).optional()
+  options: z.record(z.string(), z.unknown()).optional()
 });
 
 const tenantFoci = new Map<string, Focus>();
@@ -290,7 +290,7 @@ export function createFocusRoutes(): CapabilityRoutes {
 
       focusRoute.post('/schedulers', async (c) => {
         const isolation = getTenantIsolation(c);
-        const { id, budget, options } = z.object({ id: z.string(), budget: z.number(), options: z.record(z.unknown()).optional() }).parse(await c.req.json());
+        const { id, budget, options } = z.object({ id: z.string(), budget: z.number(), options: z.record(z.string(), z.unknown()).optional() }).parse(await c.req.json());
         const scheduler = createFocusScheduler(budget, options);
         getSchedulers(isolation.tenantId).set(id, scheduler);
         return c.json({ id, tenantId: isolation.tenantId });
@@ -332,7 +332,7 @@ export function createFocusRoutes(): CapabilityRoutes {
 
       focusRoute.post('/meta', async (c) => {
         const isolation = getTenantIsolation(c);
-        const { id, options } = z.object({ id: z.string(), options: z.record(z.unknown()).optional() }).parse(await c.req.json());
+        const { id, options } = z.object({ id: z.string(), options: z.record(z.string(), z.unknown()).optional() }).parse(await c.req.json());
         const mf = createMetaFocus(id, options);
         getMetaFoci(isolation.tenantId).set(id, mf);
         return c.json({ id, state: mf.getState(), tenantId: isolation.tenantId });
@@ -347,7 +347,7 @@ export function createFocusRoutes(): CapabilityRoutes {
 
       focusRoute.post('/schema/store', async (c) => {
         const isolation = getTenantIsolation(c);
-        const { schema, metadata } = z.object({ schema: z.unknown(), metadata: z.record(z.unknown()).optional() }).parse(await c.req.json());
+        const { schema, metadata } = z.object({ schema: z.unknown(), metadata: z.record(z.string(), z.unknown()).optional() }).parse(await c.req.json());
         const id = getSchemaStore(isolation.tenantId).store(schema, metadata);
         return c.json({ id, tenantId: isolation.tenantId });
       });

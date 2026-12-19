@@ -9,6 +9,7 @@ import type {
   CheckpointMetadata,
   ClientConfig
 } from '@senars/contract';
+import type { ToolCall } from '@senars/types/tools';
 
 export type {
   ChatMessage,
@@ -21,6 +22,7 @@ export type {
   CheckpointMetadata,
   ClientConfig
 } from '@senars/contract';
+export type { ToolCall } from '@senars/types/tools';
 
 export interface Transport {
   connect(): Promise<void>;

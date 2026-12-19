@@ -76,9 +76,10 @@ export function createTenantRoutes(): CapabilityRoutes {
       tenants.patch('/:id', async (c) => {
         const id = c.req.param('id');
         // Use validated body from middleware if available
-        const updates = (c.get('validatedBody') || await c.req.json().catch(() => ({}))) as Partial<TenantConfig>;
+        const validatedBody = c.var.validatedBody as Partial<TenantConfig> | undefined;
+        const body = validatedBody ?? await c.req.json().catch(() => ({})) as Partial<TenantConfig>;
         try {
-          const tenant = tenantManager.updateTenant(id, updates);
+          const tenant = tenantManager.updateTenant(id, body);
           return c.json(tenant);
         } catch (error) {
           return c.json({ error: error instanceof Error ? error.message : 'Failed to update tenant' }, 400);
@@ -111,14 +112,15 @@ export function createTenantRoutes(): CapabilityRoutes {
         const id = c.req.param('id');
         const tenant = tenantManager.getTenant(id);
         if (!tenant) return c.json({ error: 'Tenant not found' }, 404);
+        const quotas = tenant.config.quotas!;
         return c.json({
           stats: tenant.stats,
-          quotas: tenant.config.quotas,
+          quotas,
           usagePercent: {
-            concepts: (tenant.stats.concepts / tenant.config.quotas.maxConcepts) * 100,
-            episodes: (tenant.stats.episodes / tenant.config.quotas.maxEpisodes) * 100,
-            skills: (tenant.stats.skills / tenant.config.quotas.maxSkills) * 100,
-            storage: (tenant.stats.storageBytes / tenant.config.quotas.maxStorageBytes) * 100
+            concepts: (tenant.stats.concepts / quotas.maxConcepts) * 100,
+            episodes: (tenant.stats.episodes / quotas.maxEpisodes) * 100,
+            skills: (tenant.stats.skills / quotas.maxSkills) * 100,
+            storage: (tenant.stats.storageBytes / quotas.maxStorageBytes) * 100
           }
         });
       });

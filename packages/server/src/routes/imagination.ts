@@ -45,13 +45,13 @@ function createOracleFromScenario(scenario: Scenario): HiddenModelOracle {
 }
 
 const treadmillConfigSchema = z.object({
-  config: z.record(z.unknown()).optional()
+  config: z.record(z.string(), z.unknown()).optional()
 });
 
 const scenarioSchema = z.object({
   profile: z.enum(['contradiction_storm', 'drift', 'induction', 'overload', 'transitive']).optional(),
   seed: z.string().optional(),
-  config: z.record(z.unknown()).optional()
+  config: z.record(z.string(), z.unknown()).optional()
 });
 
 const oracleSchema = z.object({
@@ -135,7 +135,7 @@ export function createImaginationRoutes(): CapabilityRoutes {
 
       imagination.post('/scenarios/generate-multiple', async (c) => {
         const isolation = getTenantIsolation(c);
-        const { count, profile, config } = z.object({ count: z.number(), profile: z.string().optional(), config: z.record(z.unknown()).optional() }).parse(await c.req.json());
+        const { count, profile, config } = z.object({ count: z.number(), profile: z.string().optional(), config: z.record(z.string(), z.unknown()).optional() }).parse(await c.req.json());
         const genConfig = config || {};
         const generated = generateMultipleScenarios(count, profile, genConfig);
         const results = generated.map((s, i) => {

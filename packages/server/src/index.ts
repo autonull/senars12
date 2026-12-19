@@ -1,17 +1,23 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { WebSocketServer, WebSocket } from 'ws';
-import { createServer } from 'http';
+import { createServer, Server } from 'http';
 import { createRateLimitMiddleware } from './middleware/rateLimit';
 import { createContractValidationMiddleware } from './middleware/contractValidation';
 import { createOtelMiddleware, shutdownOtelMiddleware } from './middleware/otel';
-import { serve } from '@hono/node-server';
+import { getRequestListener } from '@hono/node-server';
 import { tenantManager } from './tenant/TenantManager';
 import { createLogger } from '@senars/util/logger';
 import { CognitiveEventsMsg } from '@senars/protocol/sync';
 import { ToolManager } from '@senars/tools/impls/ToolManager';
 import { discoverTools } from '@senars/tools';
 import { startMcpHttpServer, stopMcpServer } from './mcp';
+
+declare module 'hono' {
+  interface ContextVariableMap {
+    validatedBody?: unknown;
+  }
+}
 
 const logger = createLogger({ scope: 'server', format: 'json' });
 
@@ -88,7 +94,7 @@ interface TenantContext {
 }
 
 function createApp(config: ServerConfig): Hono {
-  const app = new Hono<{ Variables: { tenant?: TenantContext } }>();
+  const app = new Hono<{ Variables: { tenant?: TenantContext; validatedBody?: unknown } }>();
 
   app.use('*', cors());
   
@@ -333,11 +339,8 @@ export async function startServer(config: ServerConfig): Promise<void> {
     cap.mount(app);
   }
 
-  const httpServer = serve({
-    fetch: app.fetch,
-    port: config.port,
-    hostname: '0.0.0.0'
-  }, () => {
+  const httpServer: Server = createServer(getRequestListener(app.fetch));
+  httpServer.listen(config.port, '0.0.0.0', () => {
     logger.info('Server started', {
       rest: `http://localhost:${config.port}`,
       websocket: `ws://localhost:${config.port}/v1/ws`,

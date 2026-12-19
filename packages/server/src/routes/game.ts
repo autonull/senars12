@@ -5,7 +5,7 @@ import { getTenantIsolation } from '../tenant/isolation';
 
 const gameSpecSchema = z.object({
   gameId: z.string(),
-  config: z.record(z.unknown()).optional()
+  config: z.record(z.string(), z.unknown()).optional()
 });
 
 const stepSchema = z.object({

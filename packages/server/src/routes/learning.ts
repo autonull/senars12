@@ -11,6 +11,7 @@ const learningConfigSchema = z.object({
 
 interface Learner {
   domain: string;
+  config?: Record<string, unknown>;
   getState(): any;
   train(data: any): Promise<void>;
 }
@@ -58,7 +59,7 @@ export function createLearningRoutes(): CapabilityRoutes {
         const isolation = getTenantIsolation(c);
         const registry = getLearnerRegistry(isolation.tenantId);
         if (!registry) return c.json({ error: 'Learning not initialized' }, 400);
-        const { domain, config } = z.object({ domain: z.string(), config: z.record(z.unknown()).optional() }).parse(await c.req.json());
+        const { domain, config } = z.object({ domain: z.string(), config: z.record(z.string(), z.unknown()).optional() }).parse(await c.req.json());
         const learner: Learner = {
           domain,
           config: config ?? {},

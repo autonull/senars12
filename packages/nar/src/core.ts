@@ -115,12 +115,11 @@ import { createKernelRewind, type KernelRewind, type RewindReport } from '@senar
 import { StreamReasoner } from '@senars/stream/reasoner';
 import { TaskManager } from '@senars/task';
 import { rehydrateTask } from '@senars/task/record';
-import type { Term } from '@senars/terms';
+import type { Term, Truth as TruthType } from '@senars/terms';
 import {
   fromNarsese,
   getSubject,
   Truth,
-  type TruthType,
   termParser,
   termsEqual,
 } from '@senars/terms';

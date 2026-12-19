@@ -40,7 +40,7 @@ export interface AdminClient {
   createTenant(config: TenantConfig): Promise<Tenant>;
   getTenant(id: string): Promise<Tenant | null>;
   updateTenant(id: string, config: Partial<TenantConfig>): Promise<Tenant>;
-  deleteTenant(id: string): Promise<void>;
+  deleteTenant(id: string): Promise<{ success: boolean }>;
   getTenantContext(id: string): Promise<{ tenantId: string; quotas: TenantConfig['quotas']; namespacePrefix: string } | null>;
   checkQuota(tenantId: string, resource: keyof TenantConfig['quotas'], requested: number): Promise<{ allowed: boolean }>;
   getTenantStats(id: string): Promise<{ stats: Tenant['stats']; quotas: TenantConfig['quotas']; usagePercent: Record<string, number> } | null>;

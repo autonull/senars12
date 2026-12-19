@@ -236,7 +236,7 @@ function uuid(): any {
 }
 
 const boundsSchema = z.object({
-  bounds: z.record(z.unknown())
+  bounds: z.record(z.string(), z.unknown())
 });
 
 const envSchema = z.object({
@@ -246,12 +246,12 @@ const envSchema = z.object({
 
 const configLoadSchema = z.object({
   path: z.string().optional(),
-  overrides: z.record(z.unknown()).optional()
+  overrides: z.record(z.string(), z.unknown()).optional()
 });
 
 const paramSchema = z.object({
   scope: z.string(),
-  spec: z.record(z.unknown())
+  spec: z.record(z.string(), z.unknown())
 });
 
 const ledgerSchema = z.object({
@@ -318,7 +318,7 @@ export function createConfigRoutes(): CapabilityRoutes {
         const isolation = getTenantIsolation(c);
         const { key, value } = envSchema.parse(await c.req.json());
         const parsed = parseEnvValue(value);
-        return c.json({ key, parsed, booleanSpelling: isBooleanSpelling(value), truthy: isTruthy(value), tenantId: isolation.tenantId });
+        return c.json({ key, parsed, booleanSpelling: isBooleanSpelling(value ?? ''), truthy: isTruthy(value ?? ''), tenantId: isolation.tenantId });
       });
 
       config.post('/env/overrides', async (c) => {
@@ -360,7 +360,7 @@ export function createConfigRoutes(): CapabilityRoutes {
       config.post('/validate', async (c) => {
         const isolation = getTenantIsolation(c);
         const { schema, data } = z.object({ schema: z.string(), data: z.unknown() }).parse(await c.req.json());
-        let validator;
+        let validator: { parse: (data: unknown) => unknown };
         switch (schema) {
           case 'app': validator = validatorFor(appConfigSchema); break;
           case 'bot': validator = validatorFor(botConfigSchema); break;
@@ -424,7 +424,7 @@ export function createConfigRoutes(): CapabilityRoutes {
           oldValue: z.unknown(),
           newValue: z.unknown(),
           outcome: z.unknown(),
-          metadata: z.record(z.unknown()).optional()
+          metadata: z.record(z.string(), z.unknown()).optional()
         }).parse(await c.req.json());
         ledger.record(record);
         return c.json({ success: true, tenantId: isolation.tenantId });

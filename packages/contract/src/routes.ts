@@ -59,7 +59,7 @@ export const routes = {
     params: z.object({ name: z.string() }),
     query: emptyQuery,
     headers: emptyHeaders,
-    request: z.record(z.unknown()),
+    request: z.record(z.string(), z.unknown()),
     response: z.object({ result: z.unknown(), args: z.unknown() })
   },
 
@@ -153,7 +153,7 @@ export const routes = {
     response: z.object({
       stats: TenantSchema.shape.stats,
       quotas: TenantConfigSchema.shape.quotas,
-      usagePercent: z.record(z.number())
+      usagePercent: z.record(z.string(), z.number())
     }).nullable()
   },
   quotaCheck: {
@@ -236,7 +236,7 @@ export const routes = {
     path: '/v1/metrics/metrics.json',
     query: emptyQuery,
     headers: emptyHeaders,
-    response: z.record(z.unknown())
+    response: z.record(z.string(), z.unknown())
   },
 
   // OpenAPI
@@ -301,7 +301,7 @@ export const routes = {
     path: '/v1/tools/execute',
     query: emptyQuery,
     headers: emptyHeaders,
-    request: z.object({ name: z.string(), args: z.record(z.unknown()) }),
+    request: z.object({ name: z.string(), args: z.record(z.string(), z.unknown()) }),
     response: z.object({ success: z.boolean(), result: z.unknown().optional(), error: z.string().optional() })
   },
   economyInitialize: {
@@ -325,7 +325,7 @@ export const routes = {
     path: '/v1/federation/artifacts/pin',
     query: emptyQuery,
     headers: emptyHeaders,
-    request: z.object({ content: z.string(), metadata: z.record(z.unknown()).optional() }),
+    request: z.object({ content: z.string(), metadata: z.record(z.string(), z.unknown()).optional() }),
     response: z.unknown()
   },
   imaginationTreadmillInitialize: {

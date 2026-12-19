@@ -31,14 +31,14 @@ function createCortexFromLM(lmConfig?: any, promptBuilder?: string): LLMCortex {
 }
 
 const cortexConfigSchema = z.object({
-  lmConfig: z.record(z.unknown()).optional(),
+  lmConfig: z.record(z.string(), z.unknown()).optional(),
   promptBuilder: z.string().optional()
 });
 
 const synthesizeSchema = z.object({
   prompt: z.string(),
-  context: z.record(z.unknown()).optional(),
-  options: z.record(z.unknown()).optional()
+  context: z.record(z.string(), z.unknown()).optional(),
+  options: z.record(z.string(), z.unknown()).optional()
 });
 
 const tenantCortices = new Map<string, LLMCortex>();

@@ -7,25 +7,18 @@ import type { GateName } from '@senars/generated';
 import { SenarsError } from './senars-error';
 
 export { errMsg, toError, degrade } from './error';
-export { EngineError, type EngineError } from './engine';
-export {
-  ConfigurationError,
-  type ConfigurationError,
-  OperationError,
-  type OperationError,
-  ValidationError,
-  type ValidationError,
-} from './nar-errors';
+export { EngineError } from './engine';
+export type { EngineError as EngineErrorType } from './engine';
+export { ConfigurationError, OperationError } from './nar-errors';
+export type { ConfigurationError as ConfigurationErrorType, OperationError as OperationErrorType, ValidationError as ValidationErrorType } from './nar-errors';
+export { ValidationError } from './nar-errors';
 export { PolicyViolation } from './policy';
 export type { ErrorCode } from './senars-error';
 export { isRetryableError, RETRYABLE_ERROR_CODES, SenarsError } from './senars-error';
-export { ToolError, type ToolError } from './tool';
-export {
-  ConnectionError,
-  type ConnectionError,
-  TransportError,
-  type TransportError,
-} from './transport';
+export { ToolError } from './tool';
+export type { ToolError as ToolErrorType } from './tool';
+export { ConnectionError, TransportError } from './transport';
+export type { ConnectionError as ConnectionErrorType, TransportError as TransportErrorType } from './transport';
 
 /** E1: assembly-time failure, typed by the builder step that failed. */
 export class BuilderError extends SenarsError {

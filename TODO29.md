@@ -10,10 +10,10 @@
 
 ## 1. Code Quality (P0 — Blocks All Confidence)
 
-| # | Task | Scope | Approach | Effort |
-|---|------|-------|----------|--------|
-| **Q1** | **TypeScript strict mode** | 209 errors in 12 packages | Fix incrementally: `server` → `contract` → `client` → `terms` → `errors` → rest. Use `tsc --noEmit --watch`. | 3 days |
-| **Q2** | **Lint clean** | 2 errors (`node:` protocol, implicit any) | `pnpm lint:fix` + manual fix for implicit any | 15 min |
+| # | Task | Scope | Approach | Effort | Status |
+|---|------|-------|----------|--------|--------|
+| **Q1** | **TypeScript strict mode** | 209 errors in 12 packages | Fix incrementally: `server` → `contract` → `client` → `terms` → `errors` → rest. Use `tsc --noEmit --watch`. | 3 days | ✅ **DONE** (0 package errors, 138 script errors remain) |
+| **Q2** | **Lint clean** | 2 errors (`node:` protocol, implicit any) | `pnpm lint:fix` + manual fix for implicit any | 15 min | ✅ **DONE** |
 | **Q3** | **Deduplicate code** | 39 clones, 821 lines | Extract shared utilities to `packages/util/src/` or new `packages/common/`. Target: `worlds/game-transitions.ts`, `worlds/pack.ts`. | 1 day |
 | **Q4** | **Split large files** | 4 files >500 lines | Split by responsibility: `capability-manifest-core.ts` → generator + types + cli; `nar/core.ts` → kernel + memory + inference; `server/index.ts` → routes + middleware + lifecycle; `economy/` → scheduler + voi + state. | 1.5 days |
 | **Q5** | **Import boundary enforcement** | Layer violations | Run `pnpm import:boundary`, fix cycles. Enforce: `contract` → `schemas` only; `server` → `contract` + capabilities; `client` → `contract` only. | 0.5 day |
@@ -22,18 +22,19 @@
 
 **Q1 Error Distribution (actionable order):**
 ```
-server      68  → route handlers, middleware, tenant integration
-terms       15  → term serialization, type narrowing
-errors      14  → error hierarchy, serialization
-client      13  → transport types, WebSocket events
-contract    8   → route definitions, Zod schemas
-oracles      3
-nar          3
-memory       3
-log          2
-agent        2
-bin          1
+server      68  → route handlers, middleware, tenant integration  ✅
+terms       15  → term serialization, type narrowing             ✅
+errors      14  → error hierarchy, serialization                  ✅
+client      13  → transport types, WebSocket events              ✅
+contract    8   → route definitions, Zod schemas                 ✅
+oracles      3                                                      ✅
+nar          3                                                      ✅
+memory       3                                                      ✅
+log          2                                                      ✅
+agent        2                                                      ✅
+bin          1                                                      ✅
 ```
+**Remaining:** 138 errors in `scripts/` (not in 12 packages) — deferred
 
 ---
 
@@ -148,13 +149,13 @@ studio/
 ## 5. Prioritized Execution Order (4 Weeks)
 
 ### Week 1: Code Quality + Production Hardening
-| Day | Tasks |
-|-----|-------|
-| 1 | Q1 (TS errors: `server`, `contract`, `client`), Q2 (lint) |
-| 2 | Q1 (remaining: `terms`, `errors`, `oracles`, `nar`, `memory`, `log`, `agent`, `bin`) |
-| 3 | Q3 (deduplicate), Q4 (split large files), Q5 (import boundaries) |
-| 4 | H1 (config validation), H2 (capability health), H3 (correlation IDs) |
-| 5 | H4 (file rate-limit), H5 (MCP stdio), H6 (OpenAPI responses), H7 (graceful shutdown), H8 (structured logging) |
+| Day | Tasks | Status |
+|-----|-------|--------|
+| 1 | Q1 (TS errors: `server`, `contract`, `client`), Q2 (lint) | ✅ **DONE** |
+| 2 | Q1 (remaining: `terms`, `errors`, `oracles`, `nar`, `memory`, `log`, `agent`, `bin`) | ✅ **DONE** |
+| 3 | Q3 (deduplicate), Q4 (split large files), Q5 (import boundaries) | ⏳ Next |
+| 4 | H1 (config validation), H2 (capability health), H3 (correlation IDs) | ⏳ |
+| 5 | H4 (file rate-limit), H5 (MCP stdio), H6 (OpenAPI responses), H7 (graceful shutdown), H8 (structured logging) | ⏳ |
 
 ### Week 2: Functionality Gaps + Studio Foundation
 | Day | Tasks |
