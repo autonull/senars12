@@ -13,148 +13,23 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import type { FacultySpec } from '@senars/faculties/specs';
 import type { OracleOperation } from '@senars/oracles/oracle';
 import { GATE_GROUPS, GATES } from './lib/core/gates.ts';
-
-/** Real source file per oracle provider (TODO17 P6: the previous
- * `src/oracles/engines/<provider>.ts` template named files that do not
- * exist — only engines/ programs live there). */
-const ORACLE_SOURCE_BY_PROVIDER: Record<string, string> = {
-  lm: 'packages/oracles/src/lm.ts',
-  retrieval: 'packages/oracles/src/retrieval.ts',
-  z3: 'packages/oracles/src/engines/z3.ts',
-  clingo: 'packages/oracles/src/engines/clingo.ts',
-  minisat: 'packages/oracles/src/engines/minisat.ts',
-  'tau-prolog': 'packages/oracles/src/engines/tau-prolog.ts',
-  metta: 'packages/oracles/src/engines/metta.ts',
-  custom: 'packages/oracles/src/OracleSpec.ts',
-  formalization: 'packages/oracles/src/formalization.ts',
-  embedding: 'packages/oracles/src/embedding.ts',
-  distillation: 'packages/oracles/src/distillation.ts',
-  gbnf: 'packages/oracles/src/gbnf.ts',
-  learnedHead: 'packages/oracles/src/learned-head.ts',
-  cascade: 'packages/oracles/src/cascade-gates.ts',
-  creditAssignment: 'packages/oracles/src/credit-assignment.ts',
-  imagination: 'packages/oracles/src/imagination.ts',
-};
-
-const SELF_MOD_OP_SOURCE: Record<string, string> = {
-  tuneKnob: 'tune-knob',
-  switchStrategy: 'switch-strategy',
-  shadowRun: 'shadow-run',
-  scaffoldCapability: 'scaffold-capability',
-  registerTool: 'register-tool',
-  registerRule: 'register-rule',
-  applyFix: 'apply-fix',
-};
-
-/** Real transport homes (serve commands in bin; surface cli/mcp in surface). */
-const TRANSPORT_SOURCE: Record<string, string> = {
-  cli: 'packages/surface/src/cli/repl.ts',
-  http: 'packages/bin/src/commands/serve/http.ts',
-  ws: 'packages/bin/src/commands/serve/ws.ts',
-  irc: 'packages/bin/src/bot/connections.ts',
-  mcp: 'packages/surface/src/mcp/server.ts',
-  stdio: 'packages/bin/src/lib/mcp/transports.ts',
-};
+import {
+  CAPABILITY_CATEGORIES,
+  type CapabilityCategory,
+  type BehavioralTest,
+  type CapabilityManifestEntry,
+  type CapabilityManifest,
+  type PreservationGateResult,
+  ORACLE_SOURCE_BY_PROVIDER,
+  SELF_MOD_OP_SOURCE,
+  TRANSPORT_SOURCE,
+  GAME_IMPL_SOURCE,
+  GAME_CLASS_NAME,
+  hashEntry,
+} from './capability-manifest-types.ts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(__dirname, '..');
-
-/** Capability categories aligned with faculty categories. */
-export const CAPABILITY_CATEGORIES = [
-  'perception',
-  'inference',
-  'learning',
-  'reasoning',
-  'planning',
-  'evaluation',
-  'communication',
-  'governance',
-  'memory',
-  'coordination',
-  'games',
-  'rl',
-  'analysis',
-  'self-mod',
-  'focus',
-  'nl',
-  'schema',
-  'transport',
-  'mining',
-] as const;
-
-export type CapabilityCategory = (typeof CAPABILITY_CATEGORIES)[number];
-
-/** A behavioral test reference. */
-export interface BehavioralTest {
-  /** Test file path relative to repo root. */
-  path: string;
-  /** Test suite name (describe block). */
-  suite: string;
-  /** Test case name (it block). */
-  case: string;
-  /** What behavior this test verifies. */
-  verifies: string;
-}
-
-/** Capability manifest entry. */
-export interface CapabilityManifestEntry {
-  /** Unique capability ID. */
-  id: string;
-  /** Human-readable name. */
-  name: string;
-  /** Category. */
-  category: CapabilityCategory;
-  /** Owner (team/individual). */
-  owner: string;
-  /** Description of the user-facing behavior. */
-  behavior: string;
-  /** Behavioral tests that verify this capability. */
-  tests: BehavioralTest[];
-  /** Source module(s) implementing this capability. */
-  sources: string[];
-  /** Dependencies on other capabilities. */
-  dependsOn: string[];
-  /** Since when this capability exists (version/tag). */
-  since: string;
-  /** Whether this capability is active. */
-  active: boolean;
-  /** Generated proof refs (TODO17 §1.5): `spawned:<test>`, `program:<name>`,
-   * `gate:<name>`, or `journey` — every ref must resolve (capability:gate). */
-  proof: string[];
-  /** Content hash for integrity. */
-  hash: string;
-}
-
-/** The capability manifest. */
-export interface CapabilityManifest {
-  /** Manifest version. */
-  version: number;
-  /** Generation timestamp. */
-  generatedAt: string;
-  /** All capabilities. */
-  capabilities: CapabilityManifestEntry[];
-  /** Capability index by ID. */
-  byId: Record<string, CapabilityManifestEntry>;
-}
-
-/** Preservation gate result. */
-export interface PreservationGateResult {
-  /** Whether the gate passes. */
-  pass: boolean;
-  /** Missing capabilities (had a home, now lost). */
-  missing: CapabilityManifestEntry[];
-  /** New capabilities (not in previous manifest). */
-  added: CapabilityManifestEntry[];
-  /** Modified capabilities (hash changed). */
-  modified: { previous: CapabilityManifestEntry; current: CapabilityManifestEntry }[];
-  /** Disposition for missing capabilities. */
-  dispositions: Record<string, 'archived' | 'moved' | 'consolidated' | 'unknown'>;
-}
-
-/** Generate content hash for an entry. */
-function hashEntry(entry: Omit<CapabilityManifestEntry, 'hash'>): string {
-  return createHash('sha256').update(JSON.stringify(entry)).digest('hex').slice(0, 16);
-}
 
 /** Extract capabilities from faculty specifications. */
 export function extractFacultyCapabilities(
@@ -626,7 +501,7 @@ export function extractGameCapabilities(): CapabilityManifestEntry[] {
       ],
       sources: [
         'packages/game/src/registry.ts',
-        `packages/game/src/impls/${GAME_IMPL_SOURCE[game.id] ?? 'ReasoningGame'}.ts`,
+        `packages/game/src/impls/${GAME_CLASS_NAME[game.id] ?? 'ReasoningGame'}.ts`,
       ],
       dependsOn: [],
       since: '0.1.0',
@@ -686,20 +561,6 @@ export function extractRLBaselineCapabilities(): CapabilityManifestEntry[] {
 
   return capabilities;
 }
-
-const GAME_IMPL_SOURCE: Record<string, string> = {
-  snake: 'SnakeGame',
-  tetris: 'TetrisGame',
-  '2048': 'Game2048',
-  tictactoe: 'TicTacToe',
-  gridworld: 'GridWorldGame',
-  bandit: 'BanditGame',
-  catch: 'CatchGame',
-  arithmetic: 'ArithmeticGame',
-  rps: 'RPSGame',
-  conversation: 'ConversationGame',
-  metagame: 'MetaGame',
-};
 
 /** Extract capabilities from cognitive analyzers. */
 export function extractAnalyzerCapabilities(): CapabilityManifestEntry[] {
