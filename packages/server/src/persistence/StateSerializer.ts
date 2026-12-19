@@ -1,4 +1,4 @@
-import { createHash } from 'crypto';
+import { computeChecksum, type ChecksummableState } from '@senars/common/persistence';
 import {
   CognitiveState,
   PersistenceOptions,
@@ -55,7 +55,7 @@ export class StateSerializer {
       }
     };
 
-    state.metadata.checksum = this.computeChecksum(state);
+    state.metadata.checksum = computeChecksum(state as ChecksummableState);
 
     const metadata: CheckpointMetadata = {
       version: state.version,
@@ -69,19 +69,6 @@ export class StateSerializer {
     };
 
     return { state, metadata };
-  }
-
-  private computeChecksum(state: CognitiveState): string {
-    const hash = createHash('sha256');
-    const content = JSON.stringify({
-      version: state.version,
-      timestamp: state.timestamp,
-      tenantId: state.tenantId,
-      sessionId: state.sessionId,
-      subsystems: state.subsystems
-    });
-    hash.update(content);
-    return hash.digest('hex').slice(0, 16);
   }
 
   serializeIncremental(

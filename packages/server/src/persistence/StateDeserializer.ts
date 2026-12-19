@@ -1,4 +1,4 @@
-import { createHash } from 'crypto';
+import { computeChecksum, mergeArraysById, type ChecksummableState } from '@senars/common/persistence';
 import { CognitiveState, CheckpointMetadata, PersistenceOptions } from './types';
 import { createEmptyState } from './StateSerializer';
 
@@ -26,23 +26,10 @@ export class StateDeserializer {
       throw new Error('Missing metadata or checksum in state');
     }
 
-    const expectedChecksum = this.computeChecksum(state);
+    const expectedChecksum = computeChecksum(state as ChecksummableState);
     if (state.metadata.checksum !== expectedChecksum) {
       throw new Error(`Checksum mismatch: expected ${expectedChecksum}, got ${state.metadata.checksum}`);
     }
-  }
-
-  private computeChecksum(state: CognitiveState): string {
-    const hash = createHash('sha256');
-    const content = JSON.stringify({
-      version: state.version,
-      timestamp: state.timestamp,
-      tenantId: state.tenantId,
-      sessionId: state.sessionId,
-      subsystems: state.subsystems
-    });
-    hash.update(content);
-    return hash.digest('hex').slice(0, 16);
   }
 
   mergeIncremental(base: CognitiveState, incremental: CognitiveState): CognitiveState {
@@ -58,7 +45,7 @@ export class StateDeserializer {
       const k = key as keyof typeof incremental.subsystems;
       if (value && Array.isArray(value)) {
         const baseArray = (mergedSubsystems[k] as { id?: string }[] | undefined) ?? [];
-        mergedSubsystems[k] = this.mergeArrays(baseArray, value as { id?: string }[]) as any;
+        mergedSubsystems[k] = mergeArraysById(baseArray, value as { id?: string }[]) as any;
       } else if (value && typeof value === 'object') {
         mergedSubsystems[k] = { ...(mergedSubsystems[k] as object), ...(value as object) } as any;
       } else {
@@ -74,19 +61,6 @@ export class StateDeserializer {
         savedAt: Date.now()
       }
     };
-  }
-
-  private mergeArrays<T extends { id?: string }>(base: T[], incoming: T[]): T[] {
-    const map = new Map<string, T>();
-    for (const item of base) {
-      const key = item.id ?? JSON.stringify(item);
-      map.set(key, item);
-    }
-    for (const item of incoming) {
-      const key = item.id ?? JSON.stringify(item);
-      map.set(key, item);
-    }
-    return Array.from(map.values());
   }
 
   createBaseState(tenantId: string, sessionId: string): CognitiveState {

@@ -72,19 +72,19 @@
 | **Q6** TODO/FIXME triage | All 869 comments are numbered project refs |
 | **Q8** | OpenAPI response schemas — 49 `z.unknown()` replaced with proper Zod schemas in `contract/src/routes.ts` and `contract/src/schemas.ts`; type-safe client, API docs, validation enabled |
 | **Q9** | WS protocol unification — Migrated WS to `packages/protocol` envelope + `CognitiveDelta`/`GraphOp`; added WS route definitions in `contract/src/routes.ts`; server WS handler validates against protocol schemas |
+| **Q3** | Deduplicate game-transitions — Extracted to `packages/common/src/game-transitions/` (types, transitions, rewards, terminations, factory); `packages/worlds/src/game-transitions.ts` now re-exports from `@senars/common` |
+| **Q3b** | Deduplicate persistence — Merged array merge logic to `packages/common/src/persistence/array-merge.ts` with `mergeArraysById`, `mergeObjects`, `computeChecksum`; `StateSerializer` and `StateDeserializer` now use shared utilities |
 
 ### 1.2 Remaining (Dependency-Ordered)
 
 | # | Task | Scope | Approach | Effort | Blocks |
 |---|------|-------|----------|--------|--------|
-| **Q3** | **Deduplicate game-transitions** | 38 clones, 416 lines (53.7%) | Extract to `packages/common/src/game-transitions/` — factory, rewards, termination, serializer | 1 day | — |
-| **Q3b** | **Deduplicate persistence** | 2 clones (serializer/deserializer) | Merge array merge logic to `packages/common/src/persistence/array-merge.ts` | 0.25 day | — |
 | **Q4a** | **Split nar/core.ts** (1457 lines) | Kernel + Memory + Inference + Autonomy | Extract: `nar-kernel.ts`, `nar-memory.ts`, `nar-inference.ts`, `nar-autonomy.ts` | 1 day | H2, H7, H10 |
 | **Q4b** | **Split server/index.ts** (404 lines) | Routes + Middleware + Lifecycle + MCP | Extract: `server/routes.ts`, `server/middleware.ts`, `server/lifecycle.ts`, `server/mcp.ts` | 0.5 day | H1, H3, H4, H5, H7 |
 | **Q4c** | **Split economy/** (2464 lines) | Scheduler + VOI + State + Aging | Already modular; verify boundaries, add barrel exports | 0.25 day | — |
 | **Q7** | **Test coverage baseline** | 10 packages <50% | Add tests for critical paths only: routes, serialization, tenant isolation | 0.5 day | — |
 
-**Order:** (Q3, Q3b, Q4a, Q4b, Q4c in parallel) → Q7
+**Order:** (Q4a, Q4b, Q4c in parallel) → Q7
 
 ---
 
@@ -358,8 +358,8 @@ pnpm openapi:generate
                       ├──→ H15 (WS validation)
                       └──→ I2 (Studio graph types)
 
-Q3 (game-transitions) ──→ packages/common/
-Q3b (persistence merge) ──→ packages/common/
+✅ Q3 (game-transitions) ──→ packages/common/
+✅ Q3b (persistence merge) ──→ packages/common/
 
 Q4a (NAR split) ──┬──→ H2 (capability health)
                   ├──→ H7 (graceful shutdown)
@@ -376,14 +376,14 @@ Q4b (Server split) ──┬──→ H1 (config validation)
 
 H3 ──→ H8 (logging with correlation)
 H2 ──→ H12 (health endpoints)
-Q3b ──→ H11 (persistence migration)
+✅Q3b ──→ H11 (persistence migration)
 ```
 
 **Critical Path:** ✅Q8 → ✅Q9 → Q4b → (H1,H3,H4,H5,H8,H14,H15) + Q4a → (H2,H7,H10,H13) → H12
 
-**Parallelizable:** Q3, Q3b, Q4a, Q4b, Q4c, Q7 run concurrently after Q8+Q9.
+**Parallelizable:** ✅Q3, ✅Q3b, Q4a, Q4b, Q4c, Q7 run concurrently after Q8+Q9.
 
 ---
 
 *Generated: 2026-12-19 | Architecture-enhanced for protocol-first, component reuse, and unified WS*
-*Updated: 2026-12-19 — Q8, Q9 complete*
+*Updated: 2026-12-19 — Q8, Q9, Q3, Q3b complete*
