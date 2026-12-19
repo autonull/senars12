@@ -5,6 +5,8 @@ import { createRateLimitMiddleware, createTenantRateLimitMiddleware } from './mi
 import { createOtelMiddleware, shutdownOtelMiddleware } from './middleware/otel';
 import { createCorrelationIdMiddleware } from './middleware/correlationId';
 import { createStructuredLoggingMiddleware } from './middleware/structuredLog';
+import { createWsValidationMiddleware, validateWsMessage } from './middleware/wsValidation';
+import { ToolManager } from '@senars/tools';
 import { tenantManager } from './tenant/TenantManager';
 import { capabilities } from './capabilities';
 import { createKernelRoutes } from './routes/kernel';
@@ -34,6 +36,20 @@ import type { ServerConfig, CapabilityRoutes, HealthStatus } from './index';
 const logger = createLogger({ scope: 'server:routes' });
 
 let capabilityInstances: CapabilityRoutes[] | null = null;
+let toolManager: ToolManager | null = null;
+
+export function getToolManager(): ToolManager {
+  if (!toolManager) {
+    toolManager = new ToolManager({ sandboxMode: true });
+    const { discoverTools } = require('@senars/tools');
+    const discoveredTools = discoverTools();
+    for (const tool of discoveredTools) {
+      toolManager.register(tool);
+    }
+    logger.info('WS ToolManager initialized', { count: discoveredTools.length });
+  }
+  return toolManager;
+}
 
 export function getCapabilityInstances(): CapabilityRoutes[] {
   if (!capabilityInstances) {
@@ -193,9 +209,31 @@ export function mountWebSocketRoutes(wss: import('ws').WebSocketServer): void {
     ws.on('message', (data) => {
       try {
         const message = JSON.parse(data.toString());
-        handleWebSocketMessage(ws, client, message);
+        
+        // Validate message against protocol schemas
+        const validation = validateWsMessage(message);
+        if (!validation.success) {
+          logger.warn('WS message validation failed', { 
+            errors: validation.error?.flatten().fieldErrors,
+            tenantId 
+          });
+          ws.send(JSON.stringify({ 
+            type: 'error', 
+            code: 'INVALID_MESSAGE', 
+            message: 'Invalid message format',
+            details: validation.error?.flatten() 
+          }));
+          return;
+        }
+        
+        handleWebSocketMessage(ws, client, validation.data!);
       } catch (error) {
-        logger.warn('Invalid WebSocket message', { error: String(error) });
+        if (error instanceof SyntaxError) {
+          logger.warn('Invalid JSON in WS message', { tenantId });
+          ws.send(JSON.stringify({ type: 'error', code: 'INVALID_JSON', message: 'Invalid JSON' }));
+        } else {
+          logger.warn('Invalid WebSocket message', { error: String(error) });
+        }
       }
     });
 
@@ -233,7 +271,76 @@ function handleWebSocketMessage(ws: import('ws').WebSocket, client: WSClient, me
     ws.send(JSON.stringify({ type: 'pong', timestamp: Date.now() }));
   } else if (message.type === 'pong') {
     client.lastPong = Date.now();
+  } else if (message.type === 'chat.user') {
+    handleChatMessage(ws, client, message);
   }
+}
+
+async function handleChatMessage(ws: import('ws').WebSocket, client: WSClient, message: any): Promise<void> {
+  const content = message.content;
+  const contexts = message.contexts ?? [];
+  
+  // Emit chat.agent.stream start
+  ws.send(JSON.stringify({ type: 'chat.agent.stream', delta: '', messageId: `msg-${Date.now()}` }));
+  
+  try {
+    const tm = getToolManager();
+    
+    // Simple tool detection - in production would use LLM
+    const toolCall = detectToolCall(content);
+    if (toolCall) {
+      // Emit tool_call event
+      ws.send(JSON.stringify({ 
+        type: 'chat.tool_call', 
+        name: toolCall.name, 
+        args: toolCall.args,
+        callId: `call-${Date.now()}`
+      }));
+      
+      // Execute tool
+      const result = await tm.execute(toolCall.name, toolCall.args);
+      
+      // Emit tool_result event
+      ws.send(JSON.stringify({ 
+        type: 'chat.tool_result', 
+        callId: `call-${Date.now()}`,
+        result: result.success ? result.result : { error: result.error },
+        isError: !result.success
+      }));
+    }
+    
+    // Emit completion
+    const response = toolCall ? `Executed ${toolCall.name}` : `Received: ${content}`;
+    ws.send(JSON.stringify({ 
+      type: 'chat.agent.complete', 
+      content: response,
+      messageId: `msg-${Date.now()}`
+    }));
+  } catch (error) {
+    logger.error('Chat handling error', error, { tenantId: client.tenantId });
+    ws.send(JSON.stringify({ 
+      type: 'chat.agent.complete', 
+      content: `Error: ${error instanceof Error ? error.message : String(error)}`,
+      messageId: `msg-${Date.now()}`
+    }));
+  }
+}
+
+function detectToolCall(content: string): { name: string; args: Record<string, unknown> } | null {
+  // Simple pattern matching for tool calls - in production use LLM
+  const patterns = [
+    { pattern: /sleep\s+(\d+)/i, name: 'sleep', argMap: (m: RegExpMatchArray) => ({ ms: parseInt(m[1], 10) }) },
+    { pattern: /explain\s+(.+)/i, name: 'explain', argMap: (m: RegExpMatchArray) => ({ concept: m[1].trim() }) },
+  ];
+  
+  for (const { pattern, name, argMap } of patterns) {
+    const match = content.match(pattern);
+    if (match) {
+      return { name, args: argMap(match) };
+    }
+  }
+  
+  return null;
 }
 
 export function broadcastCognitiveEvents(tenantId: string, events: any[]): void {
