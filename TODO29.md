@@ -1,210 +1,200 @@
-# TODO29.md — Production Hardening & Remaining Work (Post-TODO28)
+# TODO29.md — Code Quality + IDE Webapp + Production Hardening
 
-**Goal:** Address all remaining limitations from TODO28, achieve production-ready distributed build, and organize ongoing maintenance work.
+**Goal:** Consolidate deferred work, solidify existing functionality, and build the IDE webapp (local-first, not SaaS).
 
-**Context:** TODO28 v2.0 complete (2026-12-18). Core server/client functional with tsx runtime. Three blockers remain for production deployment.
+**Context:** TODO28 complete — 3 tracks + infrastructure done. Server runs, client works, tests pass. Remaining: 209 TS errors, 2 lint errors, code quality debt, and the IDE webapp.
 
 ---
 
-## Status Update (2026-12-18)
+## 1. Code Quality (Must Fix — Blocks Confidence)
 
-### ✅ WORKING (Development)
-- **All tests pass**: 1264 unit, 56 integration, 9 contract
-- **Core packages build**: `@senars/contract`, `@senars/client`, `@senars/server` + 27 dependencies
-- **Development server** (tsx): All endpoints verified (health, ready, metrics, OpenAPI, tenant CRUD, persistence)
-- **Client SDK**: save/load, chat, admin, persistence APIs functional
+| # | Area | Scope | Effort | Priority |
+|---|------|-------|--------|----------|
+| **Q1** | **TypeScript strict mode** | 209 errors across 12 packages (68 in `server`, 15 `terms`, 14 `errors`, 13 `client`, 8 `contract`, 3 `oracles`/`nar`/`memory`, 2 `log`/`agent`, 1 `bin`) | 3-5 days | **P0** |
+| **Q2** | **Lint clean** | 2 errors (`server/src/index.ts` node: protocol, `economy.ts` implicit any) | 30 min | **P0** |
+| **Q3** | **Duplicate code** | 39 clones, 821 lines (`worlds/src/game-transitions.ts`, `worlds/src/pack.ts`, others) | 2 days | **P1** |
+| **Q4** | **Large file splitting** | >500 lines: `scripts/capability-manifest-core.ts` (1530), `packages/nar/src/core.ts` (1458), `packages/server/src/index.ts` (1400+), `packages/economy/src/*.ts` | 2 days | **P1** |
+| **Q5** | **TODO/FIXME triage** | 869 comments — categorize: fix / delete / promote to issue | 1 day | **P2** |
+| **Q6** | **Test coverage** | 35% overall — target <50% uncovered in core packages | 2 days | **P2** |
+| **Q7** | **Import boundary enforcement** | `pnpm import:boundary` — ensure no circular / layer violations | 1 day | **P1** |
 
-### ⚠️ BLOCKED (Production Build)
-| Blocker | Status | Root Cause |
-|---------|--------|------------|
-| **B1: Built server fails** | ❌ | `@senars/util` multi-entry build creates subpath files that resolve `@senars/errors` via pnpm symlinks to source (not dist). Node.js can't execute TypeScript source. |
-| **B2: Full workspace build** | ⚠️ Partial | 28/79 core packages built. Cycles in turbo config prevent `pnpm turbo build`. |
-| **B3: OpenAPI client gen** | ❌ | `openapi-typescript@7.x` incompatible with TS 7.x. |
-
-### 🔧 Root Cause Analysis (B1)
+**Q1 Breakdown (Top 5 packages):**
 ```
-@senars/server (alwaysBundle: ['@senars/*']) 
-  → bundles @senars/util (multi-entry, 321 files)
-    → each subpath file imports @senars/errors
-      → pnpm symlink: packages/util/node_modules/@senars/errors → ../../../errors (SOURCE)
-      → Node.js tries to execute TypeScript source → ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX
-```
-
-**Fix requires**: Either (a) build all packages with `pnpm pack`/`pnpm deploy` to create production node_modules pointing to dist, or (b) use Docker multi-stage build that installs from source.
-
----
-
-## 0. Critical Blockers (Must Fix for Production)
-
-| # | Blocker | Impact | Effort | Approach |
-|---|---------|--------|--------|----------|
-| B1 | **Built server fails** | Cannot run `node packages/server/dist/index.mjs` | 1 day | Docker multi-stage build OR `pnpm deploy` |
-| B2 | **Full workspace build** | Cannot publish to npm / deploy Docker | 2 days | Fix turbo cycles + automate package configs |
-| B3 | **OpenAPI client gen blocked** | No generated TS client for consumers | 0.5 days | Switch to `orval` or downgrade TS for gen |
-
----
-
-## 1. Blocker B1: Fix Built Server Output
-
-### Root Cause
-`@senars/util` built as multi-entry (321 files). Each subpath file has `import ... from '@senars/errors'`. At runtime, Node.js resolves `@senars/errors` via pnpm workspace symlink to SOURCE directory (not dist), causing TypeScript syntax error.
-
-### Verified Workarounds
-| Approach | Works? | Notes |
-|----------|--------|-------|
-| `tsx` dev runtime | ✅ | TypeScript executed directly |
-| Docker multi-stage build | 🔄 TBD | Build from source in clean environment |
-| `pnpm deploy --prod` | 🔄 TBD | Creates production node_modules with dist |
-| Single-entry @senars/util | ⚠️ | Requires changing all subpath imports |
-
-### Recommended: Docker Multi-Stage Build
-```dockerfile
-# Build stage
-FROM node:22-alpine AS builder
-WORKDIR /app
-COPY . .
-RUN pnpm install --frozen-lockfile
-RUN pnpm run --filter @senars/server build
-# ... build all deps in order
-
-# Runtime stage  
-FROM node:22-alpine
-WORKDIR /app
-COPY --from=builder /app/packages/server/dist ./dist
-COPY --from=builder /app/packages/*/dist ./node_modules/@senars/
-# ... copy all workspace dist outputs
-CMD ["node", "dist/index.mjs", "--config", "server.yaml"]
+server      68  — route handlers, middleware, tenant integration
+terms       15  — term serialization, type narrowing
+errors      14  — error hierarchy, serialization
+client      13  — transport types, WebSocket events
+contract    8   — route definitions, Zod schemas
 ```
 
 ---
 
-## 2. Blocker B2: Full Workspace Build & Publish
+## 2. Production Hardening (Must Fix — Blocks Deploy)
 
-### Progress (2026-12-18)
-- ✅ 28 core packages built with `scripts/build-core.ts`
-- ✅ Package configs fixed: `main`, `types`, `exports`, `build` script, `tsdown.config.ts`
-- ❌ Turbo cycles prevent `pnpm turbo build`
+| # | Task | Why | Effort |
+|---|------|-----|--------|
+| **H1** | **Production build works** | `node dist/index.mjs` exits immediately — pnpm workspace symlinks point to source, not dist. Need `pnpm deploy` or Docker multi-stage. | 1 day |
+| **H2** | **Config schema validation** | Server accepts env vars but no schema validation on startup. Add Zod schema for `ServerConfig`. | 0.5 day |
+| **H3** | **Graceful degradation** | If capability fails to load, server continues but no health signal. Add capability health to `/ready`. | 0.5 day |
+| **H4** | **Request tracing** | OTel middleware exists but no request-ID propagation to logs. Add correlation IDs. | 0.5 day |
+| **H5** | **Rate limit persistence** | In-memory only — resets on restart. Add Redis-backed or file-backed option. | 1 day |
+| **H6** | **MCP stdio transport** | Only HTTP MCP works. Add stdio for Claude Desktop / IDE integration. | 1 day |
+| **H7** | **OpenAPI spec completeness** | 45 routes defined but many return `z.unknown()`. Add response schemas for all capability routes. | 1 day |
 
-### Turbo Cycle Fix Needed
-```json
-// turbo.json - remove cycles
-"tasks": {
-  "build": { "dependsOn": [] }  // Remove "^build" to break cycles
-}
+---
+
+## 3. IDE Webapp — "Senars Studio" (Local-First)
+
+**Vision:** Local Electron/React app connecting to `npx @senars/server` — visualize cognitive state, debug NAR cycles, inspect beliefs/goals/skills, replay traces, edit configs.
+
+### 3.1 Architecture
+```
+┌─────────────────────────────────────────────────────────────┐
+│  Senars Studio (Electron + React + Vite)                    │
+│  ├── Main: spawns @senars/server child process              │
+│  ├── Renderer: React + WebSocket to server                  │
+│  └── Preload: typed IPC bridge (contract types)             │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                    WebSocket + REST
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│  @senars/server (existing, unchanged)                       │
+│  ├── REST: /v1/*                                            │
+│  ├── WS:  /v1/ws (cognitive events, chat)                   │
+│  └── MCP: /mcp (tool inspection)                            │
+└─────────────────────────────────────────────────────────────┘
 ```
 
-### Remaining Packages to Build (51)
+### 3.2 Phased Plan
+
+| Phase | Features | Effort |
+|-------|----------|--------|
+| **I1: Foundation** | Electron + Vite + React + TS setup, `@senars/client` integration, server spawn/management, WebSocket connection + reconnection | 3 days |
+| **I2: Cognitive Dashboard** | Real-time belief/goal/contradiction/drive/tool event stream, NAR cycle visualizer (input → inference → output), concept graph (force-directed), attention/focus bags | 5 days |
+| **I3: Debugging Tools** | Trace replay (step through `/v1/replay`), checkpoint browser (load/save state), economy scheduler view (VOI, tasks), kernel budget/admission | 4 days |
+| **I4: Configuration & Authoring** | Config editor (Zod-validated, from `/v1/openapi`), schema induction UI, capability registry browser, dialogue capture/retrospect | 3 days |
+| **I5: Polish** | Dark/light theme, keyboard shortcuts, export/import sessions, plugin API for custom views | 2 days |
+
+**Total: ~17 days (3.5 weeks)**
+
+### 3.3 Tech Stack
+- **Electron 30+** (security, context isolation)
+- **React 18 + TypeScript 7** (strict)
+- **Vite** (HWS, fast builds)
+- **@senars/client** (typed API)
+- **Zustand** (state)
+- **React Flow / Cytoscape** (graphs)
+- **Monaco Editor** (config editing)
+- **Tailwind CSS** (styling)
+
+### 3.4 Reuse Existing UI Assets
+- `/ui/src/client/` — React components, graph viz, spacegraph
+- `/ui/spacegraphjs7/` — fractal workspace, force-directed layouts
+- `/ui/src/server/` — existing Electron main process (if any)
+
+---
+
+## 4. Essential Functionality Gaps (Solidify Core)
+
+| # | Gap | Impact | Fix |
+|---|-----|--------|-----|
+| **F1** | **No integration test suite** | Can't verify server+client together in CI | Add `tests/integration/server-client.test.ts` with real server |
+| **F2** | **WebSocket reconnection** | Client `TransportManager` has auto-failover but no WS-specific backoff | Add exponential backoff + jitter |
+| **F3** | **Streaming chat parity** | REST `/v1/chat` returns mock; WS chat streams but no tool-call loop | Implement full tool-call → result → continue loop |
+| **F4** | **Tenant isolation audit** | `tenant:{id}:` prefix added but not verified end-to-end | Add test: 2 tenants, verify no cross-leak |
+| **F5** | **Persistence migration** | Version field exists but no migration logic | Add `StateMigrator` with versioned upgrader |
+| **F6** | **Capability health endpoints** | `/ready` doesn't check capability init status | Each capability exports `healthCheck()` |
+| **F7** | **API versioning** | No version in routes — breaking changes impossible | Add `/v1/` prefix (done), plan `/v2/` strategy |
+
+---
+
+## 5. Prioritized Execution Order
+
+### Week 1: Code Quality + Production Hardening (P0/P1)
 ```
-@senars/admit, @senars/autonomy, @senars/capability, @senars/cli, @senars/codec,
-@senars/commands, @senars/cooperation, @senars/decision, @senars/drives,
-@senars/eval, @senars/facade, @senars/faculties, @senars/feedback, @senars/game,
-@senars/governance, @senars/imagination, @senars/io, @senars/lenses,
-@senars/log, @senars/lm, @senars/loop, @senars/mcp, @senars/metta,
-@senars/mining, @senars/motor, @senars/nl, @senars/oracles, @senars/ports,
-@senars/profiles, @senars/proposal, @senars/query, @senars/reason,
-@senars/reflex, @senars/resources, @senars/rl, @senars/rlfp, @senars/rules,
-@senars/schemas, @senars/self, @senars/state, @senars/stream, @senars/surface,
-@senars/task, @senars/verification, @senars/vite-config, @senars/worlds,
-@senars/ui-components, @senars/ui-webllm, @senars/cortex, @senars/federation,
-@senars/replay, @senars/tenant, @senars/persistence, @senars/mcp
+Day 1-2: Q1 (TS errors) — start with server, contract, client (core packages)
+Day 3:   Q2 (lint), Q3 (duplicates), Q4 (large files)
+Day 4:   H1 (prod build), H2 (config validation), H3 (capability health)
+Day 5:   H4 (request tracing), H7 (OpenAPI completeness)
+```
+
+### Week 2: Production Hardening + Functionality Gaps
+```
+Day 1-2: H5 (rate limit persistence), H6 (MCP stdio)
+Day 3-4: F1 (integration tests), F2 (WS reconnection), F3 (streaming chat)
+Day 5:   F4 (tenant isolation audit), F5 (persistence migration), F6 (capability health)
+```
+
+### Week 3-5: IDE Webapp (Phases I1-I3)
+```
+Week 3:  I1 (Foundation) + I2 start (Cognitive Dashboard)
+Week 4:  I2 complete + I3 (Debugging Tools)
+Week 5:  I4 (Configuration), I5 (Polish)
+```
+
+### Week 6: Hardening + Release
+```
+- Soak test (24h)
+- Docker multi-arch build
+- Electron app packaging (nsis/dmg/appimage)
+- Documentation + README
 ```
 
 ---
 
-## 3. Blocker B3: OpenAPI Client Generation
+## 6. Non-Goals (Explicit)
 
-### Workaround: Use `orval`
-```bash
-pnpm add -D orval
-# Create orval.config.ts
-pnpm orval
-```
-
----
-
-## 4. Remaining TODO28 Items
-
-| Item | Status | Next Action |
-|------|--------|-------------|
-| Tenant isolation (all routes) | ⚠️ Partial | Add `tenant:{id}:` prefix to all 18 capability routes |
-| `@senars/agent` build (zod locale) | ⚠️ Mitigated | `dts: false` works |
-| Full repo typecheck | ⚠️ ~200 errors | Fix core first; defer test/ui |
-| Large file splitting | 📋 Deferred | `core.ts` (1458), `capability-manifest-core.ts` (1530) |
-| Duplicate code cleanup | 📋 Deferred | 39 clones, 821 lines (jscpd) |
-| TODO triage | 📋 Deferred | 869 TODO/FIXME/XXX |
+- ❌ Capability Marketplace (registry service)
+- ❌ Federation auto-sync policies
+- ❌ Hosted SaaS / multi-tenant hosting
+- ❌ Visual IDE as a service
+- ❌ New reasoning algorithms
+- ❌ Backwards compatibility (no users)
 
 ---
 
-## 5. Proposed Milestones
+## 7. Key Files to Modify
 
-### Week 1: Unblock Production Build
-| Day | Task |
-|-----|------|
-| 1 | Create Dockerfile with multi-stage build |
-| 2 | Test Docker build locally |
-| 3 | Fix turbo cycles, automate remaining package builds |
-| 4 | Implement orval for OpenAPI client gen |
-| 5 | Verify Docker image runs correctly |
-
-### Week 2: Hardening
-| Day | Task |
-|-----|------|
-| 1-2 | Complete tenant isolation for all 18 capability routes |
-| 3 | Fix core package typecheck errors |
-| 4 | Security: API key rotation, request limits, CORS |
-| 5 | Observability: health deps, metrics cardinality |
-
-### Week 3: Polish & Release
-| Day | Task |
-|-----|------|
-| 1 | CLI polish: `senars serve`, config discovery |
-| 2 | Benchmark automation + baseline |
-| 3 | Documentation: API reference, deployment guide |
-| 4 | Release candidate: tag, publish to ghcr.io |
-| 5 | TODO triage + large file splitting |
+| Area | Files |
+|------|-------|
+| TS Errors | `packages/server/src/**`, `packages/contract/src/**`, `packages/client/src/**`, `packages/terms/src/**`, `packages/errors/src/**` |
+| Duplicates | `packages/worlds/src/game-transitions.ts`, `packages/worlds/src/pack.ts` |
+| Large Files | `scripts/capability-manifest-core.ts`, `packages/nar/src/core.ts`, `packages/server/src/index.ts` |
+| Production Build | `package.json` (add `deploy` script), `Dockerfile` (multi-stage) |
+| IDE Webapp | New: `studio/` (Electron app), reuse `/ui/src/client/**`, `/ui/spacegraphjs7/**` |
 
 ---
 
-## 6. Quick Reference
+## 8. Success Criteria
 
-### Current Working Commands (Development)
-```bash
-# Development (tsx runtime - WORKS)
-node --experimental-vm-modules node_modules/.pnpm/tsx@4.23.16/node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.root.json packages/server/src/index.ts --config server.yaml
-
-# Testing
-pnpm test:unit      # 1264 pass
-pnpm test:integration  # 56 pass
-pnpm test:contracts    # 9 pass
-
-# Core packages (WORK)
-pnpm run --filter @senars/contract build
-pnpm run --filter @senars/client build  
-pnpm run --filter @senars/server build
-```
-
-### Broken Commands (Production)
-```bash
-# Built server runtime (BLOCKED by B1)
-node packages/server/dist/index.mjs --config server.yaml
-
-# Full workspace build (BLOCKED by B2)
-pnpm turbo build
-
-# OpenAPI client gen (BLOCKED by B3)
-pnpm openapi:generate
-```
+| Metric | Target |
+|--------|--------|
+| `pnpm tsc --noEmit` | 0 errors |
+| `pnpm lint` | 0 errors |
+| `pnpm test` | 100% pass |
+| Production server | `node dist/index.mjs` runs 24h+ |
+| IDE Webapp | Launches, connects to local server, shows live cognitive events |
+| Docker image | `<500MB`, multi-arch, starts in <10s |
 
 ---
 
-## 7. Session Startup Checklist
+## 9. Quick Start (After TODO29)
 
 ```bash
-# 1. Verify current state
-cd /home/me/senars12
-pnpm test:unit 2>&1 | tail -5
+# 1. Code quality
+pnpm tsc --noEmit && pnpm lint && pnpm test
 
-# 2. Create Dockerfile for production build
-# 3. Test Docker build
-# 4. Proceed with remaining items
+# 2. Production build
+pnpm deploy --prod /tmp/senars-prod && node /tmp/senars-prod/packages/server/dist/index.mjs
+
+# 3. IDE Webapp (dev)
+cd studio && pnpm dev  # spawns server + Electron
+
+# 4. Deploy
+docker buildx build --platform linux/amd64,linux/arm64 -t ghcr.io/senars/server .
+docker run -p 3000:3000 ghcr.io/senars/server
+
+# 5. Studio release
+cd studio && pnpm build:electron  # .dmg / .exe / .AppImage
 ```
