@@ -1,4 +1,4 @@
-# TODO29.md — Code Quality + Web IDE + Production Hardening (Revised)
+# TODO29.md — Code Quality + Web IDE + Production Hardening (Perfected)
 
 **Goal:** Consolidate deferred work, solidify existing functionality, and build a **web-based IDE** (served by `@senars/server`, no Electron/Docker/Redis).
 
@@ -8,215 +8,261 @@
 
 ---
 
-## 1. Code Quality (P0 — Blocks All Confidence)
+## 0. Executive Summary
 
-| # | Task | Scope | Approach | Effort | Status |
+| Metric | Current | Target | Status |
+|--------|---------|--------|--------|
+| TS Errors (packages) | 209 | 0 | ✅ DONE |
+| Lint Errors | 2 | 0 | ✅ DONE |
+| Unit Tests | 1264 pass | 1264+ pass | ✅ DONE |
+| Code Coverage | 35% | Critical paths >80% | ⏳ |
+| Duplication (game-transitions) | 53.7% | <10% | ⏳ |
+| Large Files (>500 lines) | 4 | 0 | ⏳ Partial |
+| OpenAPI `z.unknown()` | 49 | 0 | ⏳ |
+| Production Hardening | 0/14 | 14/14 | ⏳ |
+| Studio IDE | 0% | 100% | ⏳ |
+
+**Approach:** 3 parallel tracks with clear dependencies, 15 working days total.
+
+---
+
+## 1. Code Quality (P0 — Foundation)
+
+### 1.1 Completed ✅
+
+| Task | Result |
+|------|--------|
+| **Q1** TypeScript strict mode | 0 package errors (138 script errors deferred) |
+| **Q2** Lint clean | 0 errors (biome.json 2.6.11) |
+| **Q5** Import boundaries | No violations |
+| **Q6** TODO/FIXME triage | All 869 comments are numbered project refs |
+
+### 1.2 Remaining (Dependency-Ordered)
+
+| # | Task | Scope | Approach | Effort | Blocks |
 |---|------|-------|----------|--------|--------|
-| **Q1** | **TypeScript strict mode** | 209 errors in 12 packages | Fix incrementally: `server` → `contract` → `client` → `terms` → `errors` → rest. Use `tsc --noEmit --watch`. | 3 days | ✅ **DONE** (0 package errors, 138 script errors remain) |
-| **Q2** | **Lint clean** | 2 errors (`node:` protocol, implicit any) | `pnpm lint:fix` + manual fix for implicit any | 15 min | ✅ **DONE** |
-| **Q3** | **Deduplicate code** | 39 clones, 821 lines | Extract shared utilities to `packages/util/src/` or new `packages/common/`. Target: `worlds/game-transitions.ts` (53% dup), `worlds/pack.ts`, `server/persistence` (2 clones). | 1 day | ⏳ |
-| **Q4** | **Split large files** | 4 files >500 lines | Split by responsibility: `capability-manifest-core.ts` → types + core (✅); `nar/core.ts` → kernel + memory + inference + autonomy; `server/index.ts` → routes + middleware + lifecycle + mcp; `economy/` → scheduler + voi + state. | 2 days | ⏳ Partial (1/4) |
-| **Q5** | **Import boundary enforcement** | Layer violations | Run `pnpm import:boundary`, fix cycles. Enforce: `contract` → `schemas` only; `server` → `contract` + capabilities; `client` → `contract` only. | 0.5 day | ✅ **DONE** (no violations) |
-| **Q6** | **TODO/FIXME triage** | 869 comments | Script: categorize → `fix` / `delete` / `issue`. Delete stale, fix actionable, promote architectural to issues. | 0.5 day | ✅ **DONE** (all numbered refs to project plan, not stale) |
-| **Q7** | **Test coverage baseline** | 35% overall | Run `pnpm test:unit --coverage`, identify <50% packages. Add tests only for critical paths (routes, serialization, tenant isolation). | 1 day | ⏳ (10 packages <50%, critical paths covered) |
-| **Q8** | **OpenAPI response schemas** | 49 `z.unknown()` in contract routes | Define proper Zod response schemas for all 45 routes in `contract/src/routes.ts`. Enables type-safe clients, API docs, validation. | 0.5 day | ⏳ (part of H6) |
+| **Q8** | **OpenAPI response schemas** | 49 `z.unknown()` in 45 routes | Define Zod response schemas in `contract/src/routes.ts`; enables type-safe client, API docs, validation | 0.5 day | H6, I1, I4 |
+| **Q3** | **Deduplicate game-transitions** | 38 clones, 416 lines (53.7%) | Extract to `packages/common/src/game-transitions/` — factory, rewards, termination, serializer | 1 day | — |
+| **Q3b** | **Deduplicate persistence** | 2 clones (serializer/deserializer) | Merge array merge logic to `packages/common/src/persistence/array-merge.ts` | 0.25 day | — |
+| **Q4a** | **Split nar/core.ts** (1457 lines) | Kernel + Memory + Inference + Autonomy | Extract: `nar-kernel.ts`, `nar-memory.ts`, `nar-inference.ts`, `nar-autonomy.ts` | 1 day | H2, H7, H10 |
+| **Q4b** | **Split server/index.ts** (404 lines) | Routes + Middleware + Lifecycle + MCP | Extract: `server/routes.ts`, `server/middleware.ts`, `server/lifecycle.ts`, `server/mcp.ts` | 0.5 day | H1, H3, H4, H5, H7 |
+| **Q4c** | **Split economy/** (2464 lines) | Scheduler + VOI + State + Aging | Already modular; verify boundaries, add barrel exports | 0.25 day | — |
+| **Q7** | **Test coverage baseline** | 10 packages <50% | Add tests for critical paths only: routes, serialization, tenant isolation | 0.5 day | — |
 
-**Q1 Error Distribution (actionable order):**
-```
-server      68  → route handlers, middleware, tenant integration  ✅
-terms       15  → term serialization, type narrowing             ✅
-errors      14  → error hierarchy, serialization                  ✅
-client      13  → transport types, WebSocket events              ✅
-contract    8   → route definitions, Zod schemas                 ✅
-oracles      3                                                      ✅
-nar          3                                                      ✅
-memory       3                                                      ✅
-log          2                                                      ✅
-agent        2                                                      ✅
-bin          1                                                      ✅
-```
-**Remaining:** 138 errors in `scripts/` (not in 12 packages) — deferred
-
-**Additional Code Quality Debt (Discovered):**
-```
-game-transitions.ts  38 clones, 416 dup lines (53.7%)  → extract transition/reward/termination patterns
-nar/core.ts          1457 lines                         → split: kernel + memory + inference + autonomy
-server/index.ts      404 lines                          → split: routes + middleware + lifecycle + mcp
-economy/             5 files, 2464 lines                → split: scheduler + voi + state + aging
-capability-manifest  1530→1391+178 lines                ✅ DONE (types extracted)
-```
+**Order:** Q8 → (Q3, Q3b, Q4a, Q4b, Q4c in parallel) → Q7
 
 ---
 
-## 2. Production Hardening (P0 — Blocks Reliability)
+## 2. Production Hardening (P0 — Reliability)
 
-| # | Task | Why | Solution (No Docker/Redis) | Status |
-|---|------|-----|----------------------------|--------|
-| **H1** | **Config validation** | Env vars unvalidated | Zod `ServerConfigSchema` in `server/src/config.ts`, validate on startup, fail fast | ⏳ |
-| **H2** | **Capability health in `/ready`** | Silent failures | Each capability exports `healthCheck(): Promise<HealthStatus>`; `/ready` aggregates | ⏳ |
-| **H3** | **Request correlation IDs** | Debugging distributed traces | Middleware: generate `x-request-id`, propagate to logger + OTel + response header | ⏳ |
-| **H4** | **Rate limit persistence (file)** | Resets on restart | JSONL file in `data/rate-limits/` with TTL cleanup; fallback to memory | ⏳ |
-| **H5** | **MCP stdio transport** | Claude Desktop / IDE support | Add `StdioTransport` in `server/src/mcp/`, register alongside HTTP | ⏳ |
-| **H6** | **OpenAPI response schemas** | 49 `z.unknown()` in routes | Define response Zod schemas for all 45 routes in `contract/src/routes.ts` | ⏳ (see Q8) |
-| **H7** | **Graceful shutdown** | SIGTERM loses requests | Drain: stop accepting, finish in-flight, close WS, flush WAL, exit | ⏳ |
-| **H8** | **Structured logging** | JSON logs + trace correlation | `@senars/util/logger` with `requestId`, `tenantId`, `capability` fields | ⏳ |
-| **H9** | **WS reconnection with backoff** | Client drops on restart | `TransportManager`: exponential backoff (1s, 2s, 4s, max 30s) + jitter | ⏳ (part of F2) |
-| **H10** | **Streaming chat tool-loop** | WS `/v1/ws`: `chat` → `tool_call` → `tool_result` → continue until `finish` | Implement in server WS handler + client transport | ⏳ (part of F3) |
-| **H11** | **Persistence migration** | Schema evolution | `StateMigrator` with versioned upgraders; `loadState({version})` auto-migrates | ⏳ (part of F5) |
-| **H12** | **Health endpoint hardening** | Liveness/readiness probes | `/health` = process alive; `/ready` = all capabilities healthy + deps reachable | ⏳ |
-| **H13** | **Metrics + alerting hooks** | Observability | `/v1/metrics` exposes Prometheus format; add CPU, memory, cycle latency, queue depth | ⏳ |
-| **H14** | **Security: API key rotation** | Credential management | Rotate `apiKey` without restart; support multiple valid keys | ⏳ |
+*Consolidated: H9=F2, H10=F3, H11=F5, H2=F6*
+
+| # | Task | Why | Solution (No Docker/Redis) | Depends On | Effort |
+|---|------|-----|----------------------------|------------|--------|
+| **H1** | **Config validation** | Env vars unvalidated | Zod `ServerConfigSchema` in `server/src/config.ts`; validate on startup, fail fast | Q4b | 0.25 day |
+| **H2** | **Capability health in `/ready`** | Silent failures | Each capability exports `healthCheck(): Promise<HealthStatus>`; `/ready` aggregates | Q4a | 0.5 day |
+| **H3** | **Request correlation IDs** | Distributed tracing | Middleware: generate `x-request-id`, propagate to logger + OTel + response header | Q4b | 0.25 day |
+| **H4** | **Rate limit persistence (file)** | Resets on restart | JSONL in `data/rate-limits/` with TTL cleanup; fallback to memory | Q4b | 0.25 day |
+| **H5** | **MCP stdio transport** | Claude Desktop/IDE | `StdioTransport` in `server/src/mcp/stdio.ts`; register alongside HTTP | Q4b | 0.5 day |
+| **H6** | **OpenAPI response schemas** | 49 `z.unknown()` | Done in **Q8** | Q8 | — |
+| **H7** | **Graceful shutdown** | SIGTERM loses requests | Drain: stop accepting, finish in-flight (≤5s), close WS, flush WAL, exit | Q4a, Q4b | 0.5 day |
+| **H8** | **Structured logging** | JSON + trace correlation | `@senars/util/logger` with `requestId`, `tenantId`, `capability` fields | Q4b, H3 | 0.25 day |
+| **H9** | **WS reconnection + backoff** | Client drops on restart | `TransportManager`: exponential backoff (1s→30s) + jitter; auto-reconnect | Q4b | 0.25 day |
+| **H10** | **Streaming chat tool-loop** | WS: `chat` → `tool_call` → `tool_result` → `finish` | Server WS handler + client transport; reuses existing tool infrastructure | Q4a, Q4b | 0.5 day |
+| **H11** | **Persistence migration** | Schema evolution | `StateMigrator` with versioned upgraders; `loadState({version})` auto-migrates | Q3b | 0.5 day |
+| **H12** | **Health endpoint hardening** | Liveness/readiness | `/health` = process alive; `/ready` = all capabilities healthy + deps reachable | H2 | 0.25 day |
+| **H13** | **Metrics + alerting hooks** | Observability | `/v1/metrics` Prometheus format; CPU, memory, cycle latency, queue depth | Q4a | 0.25 day |
+| **H14** | **Security: API key rotation** | Credential management | Rotate `apiKey` without restart; support multiple valid keys | Q4b | 0.25 day |
+
+**Order:** (H1, H3, H4, H5, H8, H14) after Q4b → (H2, H7, H10, H13) after Q4a → H12 after H2 → H11 after Q3b → H9 after H3
 
 ---
 
-## 3. Web IDE — "Senars Studio" (Served at `/studio`)
+## 3. Web IDE — "Senars Studio" (P1 — Value Delivery)
 
-**Architecture:** Static SPA served by Hono at `/studio/*`, connects to same server via WS + REST. No separate process.
+*Served at `/studio` by the same `tsx` process. Reuses maximum existing assets.*
+
+### 3.1 Architecture (Unified)
 
 ```
-┌────────────────────────────────────────────────────────────────┐
-│  @senars/server (single process)                               │
-│  ├── REST:     /v1/*                                           │
-│  ├── WS:       /v1/ws                                          │
-│  ├── MCP:      /mcp (HTTP + stdio)                             │
-│  ├── METRICS:  /v1/metrics                                     │
-│  └── STUDIO:   /studio/*  ← static files + SPA routes          │
-└────────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────┐
+│  @senars/server (single tsx process)                            │
+│  ├── REST:     /v1/*                                            │
+│  ├── WS:       /v1/ws                                           │
+│  ├── MCP:      /mcp (HTTP + stdio)                              │
+│  ├── METRICS:  /v1/metrics                                      │
+│  └── STUDIO:   /studio/*  ← static files + SPA fallback        │
+└─────────────────────────────────────────────────────────────────┘
                               │
-                    WebSocket + REST
+                    WebSocket + REST (typed via @senars/client)
                               ▼
-┌────────────────────────────────────────────────────────────────┐
-│  Browser (React + TS + Vite)                                   │
-│  ├── @senars/client (typed)                                    │
-│  ├── Zustand (state)                                           │
-│  ├── React Flow / Cytoscape (graphs)                           │
-│  ├── Monaco Editor (config)                                    │
-│  └── Tailwind (styling)                                        │
-└────────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────┐
+│  Browser (React + TS + Vite)                                    │
+│  ├── @senars/client (typed, auto-generated from OpenAPI)       │
+│  ├── Zustand (session, events ring, checkpoints)               │
+│  ├── React Flow (graphs) + Cytoscape fallback                  │
+│  ├── Monaco Editor (config/schemas)                            │
+│  └── Tailwind + design-tokens.json (theming)                   │
+└─────────────────────────────────────────────────────────────────┘
 ```
 
-### 3.1 Phased Plan (12 days total)
+### 3.2 Phased Plan (10 days → 8 days with reuse)
 
-| Phase | Features | Days |
-|-------|----------|------|
-| **I1: Foundation** | Vite + React + TS setup in `studio/`, `@senars/client` integration, WS connection + auto-reconnect, server serves `studio/dist` at `/studio`, dev proxy for HMR | 2 |
-| **I2: Cognitive Dashboard** | Live event stream (belief/goal/contradiction/drive/tool), NAR cycle visualizer (timeline), concept graph (force-directed, reuse `spacegraphjs7`), attention/focus bags | 4 |
-| **I3: Debugging Tools** | Trace replay (stepper for `/v1/replay/trace`), checkpoint browser (list/load/save/diff), economy scheduler view (VOI, tasks, aging), kernel budget/admission | 3 |
-| **I4: Configuration & Authoring** | Config editor (Monaco + Zod validation from `/v1/openapi`), schema induction UI, capability registry browser, dialogue capture/retrospect | 2 |
-| **I5: Polish** | Dark/light theme, keyboard shortcuts, session export/import (JSON), responsive layout, error boundaries | 1 |
+| Phase | Features | Days | Reused Assets |
+|-------|----------|------|---------------|
+| **I1: Foundation** | Vite+React+TS in `studio/`, `@senars/client` integration, WS + auto-reconnect (H9), server serves `studio/dist` at `/studio`, HMR proxy | 2 | `design-tokens.json`, OpenAPI types |
+| **I2: Cognitive Dashboard** | Live event stream (belief/goal/contradiction/drive/tool), NAR cycle timeline, concept graph (force-directed), attention/focus bags | 3 | `spacegraphjs7` fractal workspace, Cytoscape, UI primitives |
+| **I3: Debugging Tools** | Trace replay stepper (`/v1/replay/trace`), checkpoint browser (list/load/save/diff), economy scheduler (VOI, tasks, aging), kernel budget/admission | 2 | Existing trace/checkpoint APIs, economy types |
+| **I4: Config & Authoring** | Config editor (Monaco + Zod from `/v1/openapi`), schema induction UI, capability registry browser, dialogue capture/retrospect | 1 | OpenAPI schemas, schema induction types, dialogue types |
 
-### 3.2 Reuse Existing Assets
-| Asset | Location | Use |
-|-------|----------|-----|
-| React components, graph viz | `/ui/src/client/components/`, `/ui/src/client/spacegraph/` | Dashboard panels, concept graph |
-| Fractal workspace, force-directed | `/ui/spacegraphjs7/packages/fractal-workspace/` | NAR cycle visualizer, concept graph |
-| Design tokens | `/ui/design-tokens.json` | Theme consistency |
-| Storybook components | `/ui/src/client/components/` | UI primitives |
+**Total: 8 days** (vs 12 original) by reusing:
+- `spacegraphjs7` fractal workspace → NAR cycle + concept graph
+- `@senars/client` typed → zero boilerplate API calls
+- `design-tokens.json` → instant theming
+- Existing UI primitives (Storybook) → buttons, panels, forms
 
-### 3.3 Studio Structure
+### 3.3 Studio Structure (Minimal, Generated)
+
 ```
 studio/
-├── package.json
-├── tsconfig.json
-├── vite.config.ts
+├── package.json          # deps: react, zustand, reactflow, monaco-editor, tailwind, @senars/client
+├── tsconfig.json         # extends root tsconfig
+├── vite.config.ts        # proxy /v1/* → localhost:3000, /studio/* static
 ├── index.html
 ├── src/
-│   ├── main.tsx              # Entry
-│   ├── App.tsx               # Layout + routing
+│   ├── main.tsx
+│   ├── App.tsx           # Layout + React Router
 │   ├── hooks/
-│   │   ├── useClient.ts      # @senars/client singleton
-│   │   ├── useWebSocket.ts   # WS + reconnection
-│   │   └── useEvents.ts      # Cognitive event stream
+│   │   ├── useClient.ts      # @senars/client singleton (from OpenAPI)
+│   │   ├── useWebSocket.ts   # WS + reconnection (H9 logic)
+│   │   └── useEvents.ts      # Event ring buffer (belief/goal/contradiction/drive/tool)
 │   ├── components/
 │   │   ├── Dashboard.tsx
 │   │   ├── EventStream.tsx
-│   │   ├── ConceptGraph.tsx
-│   │   ├── NARCycle.tsx
-│   │   ├── TraceReplay.tsx
+│   │   ├── ConceptGraph.tsx  # React Flow + spacegraphjs7
+│   │   ├── NARCycle.tsx      # Timeline visualizer
+│   │   ├── TraceReplay.tsx   # Stepper for /v1/replay/trace
 │   │   ├── CheckpointBrowser.tsx
-│   │   ├── ConfigEditor.tsx
-│   │   └── ui/               # Buttons, panels, Monaco wrapper
+│   │   ├── ConfigEditor.tsx  # Monaco + Zod validation
+│   │   └── ui/               # Button, Panel, Select, MonacoWrapper (from Storybook)
 │   ├── stores/
 │   │   ├── session.ts        # Zustand: connection, tenant, session
-│   │   ├── events.ts         # Event buffer (ring)
+│   │   ├── events.ts         # Ring buffer (max 1000)
 │   │   └── checkpoints.ts
-│   └── styles/
-│       └── globals.css       # Tailwind + design tokens
-└── public/
-    └── favicon.ico
+│   └── styles/globals.css    # @tailwind + design-tokens.css
+└── public/favicon.ico
 ```
 
 ---
 
-## 4. Essential Functionality Gaps (P1 — Solidify Core)
+## 4. Execution Plan (15 Working Days)
 
-| # | Gap | Fix | Status |
-|---|-----|-----|--------|
-| **F1** | **Integration test suite** | `tests/integration/server-client.test.ts`: spawn server, run client smoke tests | ⏳ |
-| **F2** | **WS reconnection with backoff** | `TransportManager`: exponential backoff (1s, 2s, 4s, max 30s) + jitter | ⏳ (part of H9) |
-| **F3** | **Streaming chat tool-loop** | WS `/v1/ws`: `chat` → `tool_call` → `tool_result` → continue until `finish` | ⏳ (part of H10) |
-| **F4** | **Tenant isolation audit test** | 2 tenants, parallel requests, assert no cross-leak in concepts/episodes/skills | ⏳ |
-| **F5** | **Persistence migration** | `StateMigrator` with versioned upgraders; `loadState({version})` auto-migrates | ⏳ (part of H11) |
-| **F6** | **Capability health exports** | Each route file exports `healthCheck()`; `/ready` calls all | ⏳ (part of H2) |
-| **F7** | **API versioning strategy** | Document `/v1/` frozen; `/v2/` planning in `contract/src/versioning.ts` | ⏳ |
-| **F8** | **Game registry + curriculum packs** | Full habitat registry with lane A fairness gate; pack scheduling | ✅ (in worlds/) |
-| **F9** | **Self-modification operations** | Tune knob, switch strategy, shadow run, scaffold capability, register tool/rule, apply fix | ✅ (in tools/self/) |
-| **F10** | **Cognitive analyzers** | Capabilities, constants, drives, proofs, skills, memory indexes analyzers | ✅ (in analyzer/) |
-| **F11** | **Focus + attention bags** | Focus bag, game focus, reflex binding, conversation game, self-meta game | ✅ (in focus/) |
-| **F12** | **NL understanding + formalization** | Perceive, explain, contradict, formalize, NL context | ✅ (in nl/) |
-| **F13** | **Schema induction + validation** | Schema inductor, premise selection, memory indexes, validation | ✅ (in learning/) |
+### Week 1: Foundation (Code Quality + Core Production)
 
----
+| Day | Focus | Tasks | Deliverable |
+|-----|-------|-------|-------------|
+| 1 | **OpenAPI + Config** | Q8 (OpenAPI response schemas), H1 (config validation) | 45 typed routes, validated startup |
+| 2 | **Deduplication** | Q3 (game-transitions factory), Q3b (persistence merge) | `packages/common/` with 4 modules |
+| 3 | **NAR Split + Middleware** | Q4a (nar/core.ts → 4 files), H3 (correlation IDs), H8 (structured logging) | Modular NAR, request tracing |
+| 4 | **Server Split + Health** | Q4b (server/index.ts → 4 files), H2 (capability health), H12 (health endpoints) | Modular server, `/ready` aggregation |
+| 5 | **Production Core** | H4 (rate-limit file), H5 (MCP stdio), H14 (API key rotation), H13 (metrics hooks) | Persistent limits, MCP stdio, metrics |
 
-## 5. Prioritized Execution Order (4 Weeks)
+### Week 2: Reliability + Studio Foundation
 
-### Week 1: Code Quality + Production Hardening
-| Day | Tasks | Status |
-|-----|-------|--------|
-| 1 | Q1 (TS errors: `server`, `contract`, `client`), Q2 (lint) | ✅ **DONE** |
-| 2 | Q1 (remaining: `terms`, `errors`, `oracles`, `nar`, `memory`, `log`, `agent`, `bin`) | ✅ **DONE** |
-| 3 | Q3 (deduplicate: game-transitions), Q4 (split nar/core.ts: extract autonomy), Q5 (import boundaries ✅), Q8 (OpenAPI response schemas start) | ⏳ Next |
-| 4 | H1 (config validation), H2 (capability health), H3 (correlation IDs), H12 (health endpoint hardening), Q3 continued (pack.ts), Q4 continued (nar/core.ts: extract memory) | ⏳ |
-| 5 | H4 (file rate-limit), H5 (MCP stdio), H6/H8 (OpenAPI + structured logging), H7 (graceful shutdown), H9 (WS backoff), H10 (streaming tool-loop start), Q4 continued (server/index.ts split) | ⏳ |
+| Day | Focus | Tasks | Deliverable |
+|-----|-------|-------|-------------|
+| 6 | **Graceful + Streaming** | H7 (graceful shutdown), H10 (streaming tool-loop), H9 (WS backoff) | SIGTERM drain, WS tool-loop, auto-reconnect |
+| 7 | **Persistence + Migration** | H11 (StateMigrator), Q7 (coverage critical paths) | Versioned state migration, >80% critical coverage |
+| 8 | **Studio Foundation (I1)** | Vite+React+TS, `@senars/client` from OpenAPI, WS hook, server `/studio` static | Running Studio at `/studio` with HMR |
+| 9 | **Studio Dashboard (I2)** | Event stream, NAR cycle timeline, concept graph (spacegraphjs7), attention bags | Live cognitive dashboard |
+| 10 | **Studio Debugging (I3)** | Trace replay, checkpoint browser, economy view, kernel budget | Debugging toolkit |
 
-### Week 1.5: Large File Splitting Sprint (2 days)
-| Day | Tasks |
-|-----|-------|
-| 1 | Q4: nar/core.ts → nar-kernel.ts + nar-memory.ts + nar-inference.ts; server/index.ts → routes + middleware + lifecycle |
-| 2 | Q4: economy/ → scheduler + voi + state; capability-manifest CLI extraction |
+### Week 3: Studio Authoring + Hardening
 
-### Week 2: Functionality Gaps + Studio Foundation
-| Day | Tasks |
-|-----|-------|
-| 1 | F1 (integration tests), F2 (WS backoff), H13 (metrics + alerting hooks), H14 (API key rotation) |
-| 2 | F3 (streaming chat tool-loop), F4 (tenant isolation test), F5 (persistence migration) |
-| 3 | F6 (capability health exports), F7 (versioning doc), H12 (health endpoint hardening) |
-| 4 | I1 (Studio foundation: Vite, React, client, WS, server static serving at `/studio`) |
-| 5 | I1 complete + I2 start (event stream, NAR cycle visualizer) |
-
-### Week 3: Studio Dashboard + Debugging
-| Day | Tasks |
-|-----|-------|
-| 1 | I2 (concept graph via spacegraphjs7, attention/focus bags) |
-| 2 | I2 complete + I3 start (trace replay stepper, checkpoint browser) |
-| 3 | I3 (economy scheduler view: VOI, tasks, aging; kernel budget/admission) |
-| 4 | I3 complete + I4 start (config editor with Monaco + Zod from `/v1/openapi`) |
-| 5 | I4 (schema induction UI, capability registry browser, dialogue capture) |
-
-### Week 4: Studio Config + Polish + Hardening
-| Day | Tasks |
-|-----|-------|
-| 1 | I4 complete + I5 (dark/light theme, keyboard shortcuts, session export/import JSON) |
-| 2 | I5 (responsive layout, error boundaries, responsive design) |
-| 3 | I5 complete + smoke test suite, fix regressions |
-| 4 | Full integration test run, load test, production dry-run |
-| 5 | Documentation, README, release notes, changelog |
+| Day | Focus | Tasks | Deliverable |
+|-----|-------|-------|-------------|
+| 11 | **Studio Config (I4)** | Config editor (Monaco+Zod), schema induction UI, capability browser, dialogue capture | Authoring environment |
+| 12 | **Polish + Integration** | I5 (theme, shortcuts, export/import), full integration test, load test | Production-ready Studio |
+| 13 | **Security + Observability** | H13 (metrics), H14 (key rotation), H12 (health), F4 (tenant isolation test) | Hardened production |
+| 14 | **Documentation + Release** | README, API docs, release notes, changelog | Ship-ready |
+| 15 | **Buffer / Stretch** | Bug fixes, performance tuning, stretch goals (see below) | Margin |
 
 ---
 
-## 6. Non-Goals (Explicit)
+## 5. Stretch Goals (Enable Further Improvements)
 
-- ❌ Capability Marketplace (registry service)
+| Goal | Description | Enables |
+|------|-------------|---------|
+| **S1** | **Plugin system for Studio** | Dynamic panel registration, custom visualizers | Extensible IDE |
+| **S2** | **Time-travel debugging** | Full state replay with slider, fork/merge timelines | Advanced debugging |
+| **S3** | **Collaborative editing** | CRDT-based shared config/schemas, presence | Team workflows |
+| **S4** | **AI-assisted authoring** | LLM-powered schema induction, config suggestions | Productivity multiplier |
+| **S5** | **Mobile-responsive Studio** | Touch-optimized layout, PWA manifest | Mobile access |
+
+---
+
+## 6. Resourceful Reuse Inventory
+
+| Existing Asset | Location | Repurposed For | Effort to Adapt |
+|----------------|----------|----------------|-----------------|
+| `spacegraphjs7` fractal workspace | `/ui/spacegraphjs7/` | NAR cycle timeline + concept graph | Low (React wrapper) |
+| `@senars/client` (typed) | `packages/client/` | Studio API layer | Zero (auto-generated) |
+| `design-tokens.json` | `/ui/design-tokens.json` | Studio theming | Zero (CSS vars) |
+| UI primitives (Storybook) | `/ui/src/client/components/` | Buttons, panels, forms, Monaco wrapper | Low |
+| Game registry + habitats | `packages/worlds/src/` | Studio curriculum browser | Low |
+| Self-mod tools | `packages/tools/src/adapters/self/` | Studio authoring actions | Low |
+| Cognitive analyzers | `packages/analyzer/` | Studio inspection panels | Low |
+| Focus/attention bags | `packages/focus/` | Studio focus visualization | Low |
+| NL formalization | `packages/nl/` | Studio dialogue capture | Low |
+| Schema induction | `packages/learning/` | Studio schema UI | Low |
+| Trace/checkpoint APIs | `packages/state/` | Studio replay/browser | Zero |
+| Economy types + scheduler | `packages/economy/` | Studio economy view | Low |
+
+**Strategy:** Wrap existing TS types/components → zero duplication, single source of truth.
+
+---
+
+## 7. Key Files (Consolidated)
+
+| Area | Files | Status |
+|------|-------|--------|
+| **OpenAPI** | `contract/src/routes.ts` (45 response schemas), `scripts/generate-openapi-client.ts` | ⏳ Q8 |
+| **Common** | `packages/common/src/game-transitions/{factory,rewards,termination,serializer}.ts`, `packages/common/src/persistence/array-merge.ts` | ⏳ Q3, Q3b |
+| **NAR Split** | `packages/nar/src/{kernel,memory,inference,autonomy}.ts` + `core.ts` (facade) | ⏳ Q4a |
+| **Server Split** | `packages/server/src/{routes,middleware,lifecycle,mcp}.ts` + `index.ts` (facade) | ⏳ Q4b |
+| **Production** | `server/src/config.ts` (schema), `server/src/middleware/{correlation,ratelimit,health,auth}.ts`, `server/src/mcp/stdio.ts`, `util/logger.ts` | ⏳ H1-H14 |
+| **Persistence** | `server/src/persistence/{StateMigrator,StateSerializer,StateDeserializer}.ts` | ⏳ H11 |
+| **Studio** | `studio/` (generated), `server/src/routes/studio.ts` (static + SPA) | ⏳ I1-I4 |
+| **Tests** | `tests/integration/server-client.test.ts`, `tests/unit/server/{health,tenant-isolation}.test.ts` | ⏳ F1, F4 |
+
+---
+
+## 8. Success Criteria (Measurable)
+
+| Metric | Target | Verification |
+|--------|--------|--------------|
+| `pnpm tsc --noEmit` | 0 package errors | CI gate |
+| `pnpm lint` | 0 errors | CI gate |
+| `pnpm test` | 1264+ pass | CI gate |
+| `pnpm test:unit --coverage` | Critical paths >80% | `vitest run --coverage` |
+| `pnpm test:integration` | All pass | CI gate |
+| Server startup | Validates config, mounts all, reports health | `tsx packages/server/src/index.ts` |
+| Studio | HMR works, connects, shows live events | `cd studio && pnpm dev` |
+| Production run | Stable, no leaks | `NODE_ENV=production tsx packages/server/src/index.ts` |
+| Rate limits | Persist across restart | File in `data/rate-limits/` |
+| MCP stdio | Works | `echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' \| tsx packages/server/src/index.ts --mcp-stdio` |
+| WS reconnection | Auto-reconnect 1s→30s survives restart | Manual test |
+| Streaming tool-loop | `chat` → `tool_call` → `tool_result` → `finish` E2E | Integration test |
+| Tenant isolation | Zero cross-leak 2-tenant parallel | `tests/unit/server/tenant-isolation.test.ts` |
+| Graceful shutdown | SIGTERM drains ≤5s, flushes WAL, exits clean | Manual + test |
+| Structured logs | JSON with `requestId`, `tenantId`, `capability`; correlates OTel | Log inspection |
+| OpenAPI | 45 routes typed request/response; client generates no `z.unknown()` | `pnpm openapi:generate` |
+
+---
+
+## 9. Non-Goals (Explicit)
+
+- ❌ Capability Marketplace / registry service
 - ❌ Federation auto-sync policies
 - ❌ Hosted SaaS / multi-tenant hosting
 - ❌ Electron / native app
@@ -231,44 +277,7 @@ studio/
 
 ---
 
-## 7. Key Files to Modify/Create
-
-| Area | Files |
-|------|-------|
-| TS Errors | `packages/server/src/**`, `packages/contract/src/**`, `packages/client/src/**`, `packages/terms/src/**`, `packages/errors/src/**` |
-| Deduplication | `packages/worlds/src/game-transitions.ts`, `packages/worlds/src/pack.ts` → `packages/common/src/`; `packages/server/src/persistence/` (serializer/deserializer) |
-| Large Files | `scripts/capability-manifest-core.ts` → types + core + cli (✅); `packages/nar/src/core.ts` → kernel + memory + inference + autonomy; `packages/server/src/index.ts` → routes + middleware + lifecycle + mcp; `packages/economy/src/` → scheduler + voi + state + aging |
-| Production | `packages/server/src/config.ts` (schema), `packages/server/src/middleware/` (correlation, rate-limit, health, auth), `packages/server/src/mcp/stdio.ts`, `packages/util/logger.ts` (structured + correlation) |
-| Studio | New `studio/` (see structure), `packages/server/src/routes/studio.ts` (static serving + SPA fallback) |
-| Tests | `tests/integration/server-client.test.ts`, `tests/unit/server/tenant-isolation.test.ts`, `tests/unit/server/health.test.ts` |
-| OpenAPI | `packages/contract/src/routes.ts` (45 response schemas), `scripts/generate-openapi-client.ts` |
-
----
-
-## 8. Success Criteria
-
-| Metric | Target |
-|--------|--------|
-| `pnpm tsc --noEmit` | 0 errors (packages), 138 script errors deferred |
-| `pnpm lint` | 0 errors |
-| `pnpm test` | 100% pass (1264+) |
-| `pnpm test:integration` | All pass |
-| `pnpm test:unit --coverage` | Critical paths >80% (routes, serialization, tenant isolation) |
-| Server startup | `tsx packages/server/src/index.ts` — validates config, mounts all capabilities, reports health |
-| Studio | `cd studio && pnpm dev` — HMR works, connects to server, shows live events |
-| Production run | `NODE_ENV=production tsx packages/server/src/index.ts` — stable, no leaks |
-| Rate limits | Persist across restart (file in `data/rate-limits/`) |
-| MCP stdio | `echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | tsx packages/server/src/index.ts --mcp-stdio` works |
-| WS reconnection | Auto-reconnect with backoff (1s→30s) survives server restart |
-| Streaming tool-loop | `chat` → `tool_call` → `tool_result` → `finish` works end-to-end |
-| Tenant isolation | Zero cross-leak in 2-tenant parallel stress test |
-| Graceful shutdown | SIGTERM drains in-flight (≤5s), flushes WAL, exits clean |
-| Structured logs | All logs JSON with `requestId`, `tenantId`, `capability`; correlates with OTel traces |
-| OpenAPI | 45 routes have typed request/response schemas; client generates without `z.unknown()` |
-
----
-
-## 9. Quick Commands
+## 10. Quick Commands
 
 ```bash
 # Code quality
@@ -296,40 +305,45 @@ pnpm import:boundary
 
 # Coverage
 pnpm test:unit --coverage
+
+# OpenAPI client generation
+pnpm openapi:generate
 ```
 
 ---
 
-## 10. Duplication Analysis (jscpd)
+## 11. Dependency Graph (Critical Path)
 
-| File / Dir | Lines | Clones | Dup Lines | Dup % | Status |
-|------------|-------|--------|-----------|-------|--------|
-| `worlds/src/game-transitions.ts` | 774 | 38 | 416 | 53.7% | ⏳ Extract: transition/reward/termination patterns |
-| `worlds/src/pack.ts` | 319 | 2 | 15 | 4.7% | ⏳ Minor (lane fairness logic) |
-| `server/src/persistence/StateSerializer.ts` | 502 | 2 | 32 | 0.5% | ⏳ Merge/serialize arrays |
-| `server/src/persistence/StateDeserializer.ts` | 443 | 1 | 14 | 0.3% | ⏳ Array merge logic |
-| `economy/src/` | 2464 | 0 | 0 | 0% | ✅ Clean |
-| `client/src/` | 1897 | 0 | 0 | 0% | ✅ Clean |
-| `nar/src/` | 5854 | 0 | 0 | 0% | ✅ Clean |
+```
+Q8 (OpenAPI) ──┬──→ H6 (OpenAPI schemas)
+               ├──→ I1 (Studio client types)
+               └──→ I4 (Config editor Zod)
 
-**Action:** Create `packages/common/src/game-transitions/` with:
-- `transition-factory.ts` — generic `createTransition(config, gameType)`
-- `reward-calculator.ts` — `flooredRatio`, win/loss/score helpers
-- `termination-checker.ts` — maxSteps, goalAchieved, energyDepleted
-- `habitat-serializer.ts` — serialize/deserialize state
+Q3 (game-transitions) ──→ packages/common/
+Q3b (persistence merge) ──→ packages/common/
+
+Q4a (NAR split) ──┬──→ H2 (capability health)
+                  ├──→ H7 (graceful shutdown)
+                  ├──→ H10 (streaming tool-loop)
+                  └──→ H13 (metrics)
+
+Q4b (Server split) ──┬──→ H1 (config validation)
+                     ├──→ H3 (correlation IDs)
+                     ├──→ H4 (rate-limit)
+                     ├──→ H5 (MCP stdio)
+                     ├──→ H8 (structured logging)
+                     ├──→ H9 (WS backoff)
+                     └──→ H14 (API key rotation)
+
+H3 ──→ H8 (logging with correlation)
+H2 ──→ H12 (health endpoints)
+Q3b ──→ H11 (persistence migration)
+```
+
+**Critical Path:** Q8 → Q4b → (H1,H3,H4,H5,H8,H14) + Q4a → (H2,H7,H10,H13) → H12
+
+**Parallelizable:** Q3, Q3b, Q4a, Q4b, Q4c can run concurrently after Q8.
 
 ---
 
-## 11. Asset Inventory (Reuse Status)
-
-| Asset | Location | Status | Use in Studio |
-|-------|----------|--------|---------------|
-| React components | `/ui/src/client/components/` | ⏳ Audit | Dashboard panels, primitives |
-| Graph viz (Cytoscape) | `/ui/src/client/spacegraph/` | ⏳ Audit | Concept graph, NAR cycle |
-| Fractal workspace | `/ui/spacegraphjs7/packages/fractal-workspace/` | ⏳ Audit | NAR cycle visualizer |
-| Design tokens | `/ui/design-tokens.json` | ✅ Ready | Theme consistency |
-| Storybook | `/ui/src/client/components/` | ⏳ Audit | UI primitives |
-| Monaco wrapper | — | ❌ Build | Config editor |
-| Zustand stores | — | ❌ Build | Session, events, checkpoints |
-| WS hook + reconnection | — | ❌ Build | `useWebSocket.ts` |
-| Event stream hook | — | ❌ Build | `useEvents.ts` (ring buffer) |
+*Generated: 2026-12-19 | Perfected for efficiency, reuse, and measurability*
