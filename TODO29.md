@@ -75,12 +75,13 @@
 | **Q3** | Deduplicate game-transitions — Extracted to `packages/common/src/game-transitions/` (types, transitions, rewards, terminations, factory); `packages/worlds/src/game-transitions.ts` now re-exports from `@senars/common` |
 | **Q3b** | Deduplicate persistence — Merged array merge logic to `packages/common/src/persistence/array-merge.ts` with `mergeArraysById`, `mergeObjects`, `computeChecksum`; `StateSerializer` and `StateDeserializer` now use shared utilities |
 | **Q4a** | Split nar/core.ts — Extracted to `nar-kernel.ts` (execution, cycle driving, rewind), `nar-memory.ts` (beliefs, goals, query, trace, formalizer), `nar-inference.ts` (System One, LM, rules, proposals), `nar-autonomy.ts` (autonomy loop, drives, games, self-meta-game) |
+| **Q4b** | Split server/index.ts — Extracted to `server/routes.ts` (HTTP routes, WS routes, broadcasting), `server/middleware.ts` (barrel + correlationId, apiKey), `server/lifecycle.ts` (startup/shutdown, MCP stdio), `server/mcp.ts` (MCP exports), `server/capabilities.ts` (capability registry) |
 
 ### 1.2 Remaining (Dependency-Ordered)
 
 | # | Task | Scope | Approach | Effort | Blocks |
 |---|------|-------|----------|--------|--------|
-| **Q4b** | **Split server/index.ts** (404 lines) | Routes + Middleware + Lifecycle + MCP | Extract: `server/routes.ts`, `server/middleware.ts`, `server/lifecycle.ts`, `server/mcp.ts` | 0.5 day | H1, H3, H4, H5, H7 |
+| **Q4b** | **Split server/index.ts** (404 lines) | Routes + Middleware + Lifecycle + MCP | Extract: `server/routes.ts`, `server/middleware.ts`, `server/lifecycle.ts`, `server/mcp.ts` | 0.5 day | H1, H3, H4, H5, H7 | ✅ DONE |
 | **Q4c** | **Split economy/** (2464 lines) | Scheduler + VOI + State + Aging | Already modular; verify boundaries, add barrel exports | 0.25 day | — |
 | **Q7** | **Test coverage baseline** | 10 packages <50% | Add tests for critical paths only: routes, serialization, tenant isolation | 0.5 day | — |
 
@@ -262,7 +263,7 @@ studio/
 | **WS Protocol** | `contract/src/routes.ts` (CognitiveDelta/GraphOp routes), `protocol/src/` (types) | ⏳ Q9 |
 | **Common** | `packages/common/src/game-transitions/{factory,rewards,termination,serializer}.ts`, `packages/common/src/persistence/array-merge.ts` | ⏳ Q3, Q3b |
 | **NAR Split** | `packages/nar/src/{kernel,memory,inference,autonomy}.ts` + `core.ts` (facade) | ⏳ Q4a |
-| **Server Split** | `packages/server/src/{routes,middleware,lifecycle,mcp}.ts` + `index.ts` (facade) | ⏳ Q4b |
+| **Server Split** | `packages/server/src/{routes,middleware,lifecycle,mcp,capabilities}.ts` + `index.ts` (facade) | ✅ Q4b |
 | **Production** | `server/src/config.ts` (schema), `server/src/middleware/{correlation,ratelimit,health,auth,ws-validation}.ts`, `server/src/mcp/stdio.ts`, `util/logger.ts` | ⏳ H1-H15 |
 | **Persistence** | `server/src/persistence/{StateMigrator,StateSerializer,StateDeserializer}.ts` | ⏳ H11 |
 | **Studio** | `studio/` (generated), `server/src/routes/studio.ts` (static + SPA) | ⏳ I1-I4 |
@@ -366,7 +367,7 @@ pnpm openapi:generate
                      ├──→ H10 (streaming tool-loop)
                      └──→ H13 (metrics)
 
-Q4b (Server split) ──┬──→ H1 (config validation)
+✅ Q4b (Server split) ──┬──→ H1 (config validation)
                      ├──→ H3 (correlation IDs)
                      ├──→ H4 (rate-limit)
                      ├──→ H5 (MCP stdio)
@@ -379,11 +380,11 @@ H2 ──→ H12 (health endpoints)
 ✅Q3b ──→ H11 (persistence migration)
 ```
 
-**Critical Path:** ✅Q8 → ✅Q9 → Q4b → (H1,H3,H4,H5,H8,H14,H15) + ✅Q4a → (H2,H7,H10,H13) → H12
+**Critical Path:** ✅Q8 → ✅Q9 → ✅Q4b → (H1,H3,H4,H5,H8,H14,H15) + ✅Q4a → (H2,H7,H10,H13) → H12
 
-**Parallelizable:** ✅Q3, ✅Q3b, ✅Q4a, Q4b, Q4c, Q7 run concurrently after Q8+Q9.
+**Parallelizable:** ✅Q3, ✅Q3b, ✅Q4a, ✅Q4b, Q4c, Q7 run concurrently after Q8+Q9.
 
 ---
 
 *Generated: 2026-12-19 | Architecture-enhanced for protocol-first, component reuse, and unified WS*
-*Updated: 2026-12-19 — Q8, Q9, Q3, Q3b, Q4a complete*
+*Updated: 2026-12-19 — Q8, Q9, Q3, Q3b, Q4a, Q4b complete*
