@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { CapabilityRoutes } from '../index';
+import { getTenantIsolation } from '../tenant/isolation';
 
 const BUILTIN_LENS_IDS = ['default', 'compact', 'detailed', 'debug'];
 const builtinLensSpecs: Record<string, any> = {
@@ -146,8 +147,22 @@ const syncSchema = z.object({
   payload: z.record(z.unknown())
 });
 
-let lenses = new Map<string, Lens>();
-let graphNodes = new Map<string, GraphNodeData>();
+const tenantLenses = new Map<string, Map<string, Lens>>();
+const tenantGraphNodes = new Map<string, Map<string, GraphNodeData>>();
+
+function getLenses(tenantId: string): Map<string, Lens> {
+  if (!tenantLenses.has(tenantId)) {
+    tenantLenses.set(tenantId, new Map());
+  }
+  return tenantLenses.get(tenantId)!;
+}
+
+function getGraphNodes(tenantId: string): Map<string, GraphNodeData> {
+  if (!tenantGraphNodes.has(tenantId)) {
+    tenantGraphNodes.set(tenantId, new Map());
+  }
+  return tenantGraphNodes.get(tenantId)!;
+}
 
 export function createLensesRoutes(): CapabilityRoutes {
   return {
@@ -155,61 +170,72 @@ export function createLensesRoutes(): CapabilityRoutes {
       const lensesRoute = new Hono();
 
       lensesRoute.get('/builtin', async (c) => {
+        const isolation = getTenantIsolation(c);
         return c.json({
           ids: BUILTIN_LENS_IDS,
           specs: builtinLensSpecs,
           labels: LENS_LABELS,
           descriptions: LENS_DESCRIPTIONS,
           fields: LENS_FIELDS,
-          colors: LENS_COLORS_HEX
+          colors: LENS_COLORS_HEX,
+          tenantId: isolation.tenantId
         });
       });
 
       lensesRoute.get('/builtin/:id', async (c) => {
+        const isolation = getTenantIsolation(c);
         const id = c.req.param('id');
         if (!isBuiltinLens(id)) return c.json({ error: 'Builtin lens not found' }, 404);
-        return c.json({ id, spec: builtinLensSpecs[id], schema: lensSpecToJsonSchema(builtinLensSpecs[id]) });
+        return c.json({ id, spec: builtinLensSpecs[id], schema: lensSpecToJsonSchema(builtinLensSpecs[id]), tenantId: isolation.tenantId });
       });
 
       lensesRoute.post('/create', async (c) => {
+        const isolation = getTenantIsolation(c);
         const { id, spec } = lensSchema.parse(await c.req.json());
         const lens = new SimpleLens(id, spec as LensSpec);
-        lenses.set(id, lens);
-        return c.json({ id, lens: lens.getState() });
+        getLenses(isolation.tenantId).set(id, lens);
+        return c.json({ id, lens: lens.getState(), tenantId: isolation.tenantId });
       });
 
       lensesRoute.get('/', async (c) => {
-        return c.json({ lenses: Array.from(lenses.keys()) });
+        const isolation = getTenantIsolation(c);
+        return c.json({ lenses: Array.from(getLenses(isolation.tenantId).keys()), tenantId: isolation.tenantId });
       });
 
       lensesRoute.get('/:id', async (c) => {
-        const lens = lenses.get(c.req.param('id'));
+        const isolation = getTenantIsolation(c);
+        const lens = getLenses(isolation.tenantId).get(c.req.param('id'));
         if (!lens) return c.json({ error: 'Lens not found' }, 404);
-        return c.json({ id: c.req.param('id'), state: lens.getState() });
+        return c.json({ id: c.req.param('id'), state: lens.getState(), tenantId: isolation.tenantId });
       });
 
       lensesRoute.post('/:id/modulate', async (c) => {
-        const lens = lenses.get(c.req.param('id'));
+        const isolation = getTenantIsolation(c);
+        const lens = getLenses(isolation.tenantId).get(c.req.param('id'));
         if (!lens) return c.json({ error: 'Lens not found' }, 404);
         const modulation = z.record(z.unknown()).parse(await c.req.json());
         lens.modulate(modulation as ModulationSpec);
-        return c.json({ state: lens.getState() });
+        return c.json({ state: lens.getState(), tenantId: isolation.tenantId });
       });
 
       lensesRoute.delete('/:id', async (c) => {
-        lenses.delete(c.req.param('id'));
-        return c.json({ success: true });
+        const isolation = getTenantIsolation(c);
+        getLenses(isolation.tenantId).delete(c.req.param('id'));
+        return c.json({ success: true, tenantId: isolation.tenantId });
       });
 
       lensesRoute.get('/fields', async (c) => {
-        return c.json({ fields: LENS_FIELDS });
+        const isolation = getTenantIsolation(c);
+        return c.json({ fields: LENS_FIELDS, tenantId: isolation.tenantId });
       });
 
       lensesRoute.get('/graph/edge-types', async (c) => {
-        return c.json({ types: EDGE_TYPES, labels: EDGE_LABELS, colors: CONNECTION_COLORS });
+        const isolation = getTenantIsolation(c);
+        return c.json({ types: EDGE_TYPES, labels: EDGE_LABELS, colors: CONNECTION_COLORS, tenantId: isolation.tenantId });
       });
 
       lensesRoute.post('/graph/nodes', async (c) => {
+        const isolation = getTenantIsolation(c);
         const { id, type, data } = z.object({ id: z.string(), type: z.enum(['nar_concept', 'metta_atom', 'metta_skill']), data: z.record(z.unknown()) }).parse(await c.req.json());
         let node: GraphNodeData;
         switch (type) {
@@ -218,64 +244,76 @@ export function createLensesRoutes(): CapabilityRoutes {
           case 'metta_skill': node = new SimpleGraphNode(id, 'metta_skill', data); break;
           default: node = new SimpleGraphNode(id, type, data);
         }
-        graphNodes.set(id, node);
-        return c.json({ id, node: node.toJSON() });
+        getGraphNodes(isolation.tenantId).set(id, node);
+        return c.json({ id, node: node.toJSON(), tenantId: isolation.tenantId });
       });
 
       lensesRoute.get('/graph/nodes', async (c) => {
-        return c.json({ nodes: Array.from(graphNodes.keys()) });
+        const isolation = getTenantIsolation(c);
+        return c.json({ nodes: Array.from(getGraphNodes(isolation.tenantId).keys()), tenantId: isolation.tenantId });
       });
 
       lensesRoute.get('/graph/nodes/:id', async (c) => {
-        const node = graphNodes.get(c.req.param('id'));
+        const isolation = getTenantIsolation(c);
+        const node = getGraphNodes(isolation.tenantId).get(c.req.param('id'));
         if (!node) return c.json({ error: 'Node not found' }, 404);
-        return c.json({ id: c.req.param('id'), node: node.toJSON() });
+        return c.json({ id: c.req.param('id'), node: node.toJSON(), tenantId: isolation.tenantId });
       });
 
       lensesRoute.post('/graph/ops', async (c) => {
+        const isolation = getTenantIsolation(c);
         const { op, node, edge } = graphOpSchema.parse(await c.req.json());
         const graphOp = new SimpleGraphOp(op, node, edge);
-        return c.json({ op: graphOp.toJSON() });
+        return c.json({ op: graphOp.toJSON(), tenantId: isolation.tenantId });
       });
 
       lensesRoute.post('/reasoning/control', async (c) => {
+        const isolation = getTenantIsolation(c);
         const { type, payload } = reasoningControlSchema.parse(await c.req.json());
         const msg: any = { type, payload, correlationId: `corr-${Date.now()}` };
-        return c.json({ response: { status: 'ok', correlationId: msg.correlationId } });
+        return c.json({ response: { status: 'ok', correlationId: msg.correlationId }, tenantId: isolation.tenantId });
       });
 
       lensesRoute.post('/sync', async (c) => {
+        const isolation = getTenantIsolation(c);
         const { type, payload } = syncSchema.parse(await c.req.json());
-        return c.json({ success: true });
+        return c.json({ success: true, tenantId: isolation.tenantId });
       });
 
       lensesRoute.get('/chat/schemas', async (c) => {
+        const isolation = getTenantIsolation(c);
         return c.json({
           message: 'ChatMessage schema',
           user: 'ChatUserMsg schema',
           stream: 'ChatAgentStream schema',
-          complete: 'ChatAgentComplete schema'
+          complete: 'ChatAgentComplete schema',
+          tenantId: isolation.tenantId
         });
       });
 
       lensesRoute.get('/lm/schemas', async (c) => {
+        const isolation = getTenantIsolation(c);
         return c.json({
           status: 'LMStatusMsg schema',
           status_request: 'LMStatusRequest schema',
-          switch: 'LMSwitchMsg schema'
+          switch: 'LMSwitchMsg schema',
+          tenantId: isolation.tenantId
         });
       });
 
       lensesRoute.get('/config/schemas', async (c) => {
+        const isolation = getTenantIsolation(c);
         return c.json({
           field: 'ConfigField schema',
           schema: 'ConfigSchemaMsg schema',
-          set: 'ConfigSetMsg schema'
+          set: 'ConfigSetMsg schema',
+          tenantId: isolation.tenantId
         });
       });
 
       lensesRoute.get('/error-codes', async (c) => {
-        return c.json({ codes: ['INVALID_REQUEST', 'NOT_FOUND', 'UNAUTHORIZED', 'INTERNAL_ERROR'] });
+        const isolation = getTenantIsolation(c);
+        return c.json({ codes: ['INVALID_REQUEST', 'NOT_FOUND', 'UNAUTHORIZED', 'INTERNAL_ERROR'], tenantId: isolation.tenantId });
       });
 
       app.route('/v1/lenses', lensesRoute);

@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { CapabilityRoutes } from '../index';
+import { getTenantIsolation } from '../tenant/isolation';
 
 interface Scenario {
   id: string;
@@ -57,9 +58,31 @@ const oracleSchema = z.object({
   scenario: z.unknown()
 });
 
-let treadmill: CognitiveTreadmill | null = null;
-const oracles = new Map<string, HiddenModelOracle>();
-const scenarios = new Map<string, Scenario>();
+const tenantTreadmills = new Map<string, CognitiveTreadmill>();
+const tenantOracles = new Map<string, Map<string, HiddenModelOracle>>();
+const tenantScenarios = new Map<string, Map<string, Scenario>>();
+
+function getTreadmill(tenantId: string): CognitiveTreadmill | null {
+  return tenantTreadmills.get(tenantId) ?? null;
+}
+
+function setTreadmill(tenantId: string, treadmill: CognitiveTreadmill): void {
+  tenantTreadmills.set(tenantId, treadmill);
+}
+
+function getOracles(tenantId: string): Map<string, HiddenModelOracle> {
+  if (!tenantOracles.has(tenantId)) {
+    tenantOracles.set(tenantId, new Map());
+  }
+  return tenantOracles.get(tenantId)!;
+}
+
+function getScenarios(tenantId: string): Map<string, Scenario> {
+  if (!tenantScenarios.has(tenantId)) {
+    tenantScenarios.set(tenantId, new Map());
+  }
+  return tenantScenarios.get(tenantId)!;
+}
 
 export function createImaginationRoutes(): CapabilityRoutes {
   return {
@@ -67,96 +90,114 @@ export function createImaginationRoutes(): CapabilityRoutes {
       const imagination = new Hono();
 
       imagination.post('/treadmill/initialize', async (c) => {
+        const isolation = getTenantIsolation(c);
         const { config } = treadmillConfigSchema.parse(await c.req.json());
-        treadmill = createTreadmill(config);
-        return c.json({ status: 'initialized' });
+        const t = createTreadmill(config);
+        setTreadmill(isolation.tenantId, t);
+        return c.json({ status: 'initialized', tenantId: isolation.tenantId });
       });
 
       imagination.post('/treadmill/run', async (c) => {
-        if (!treadmill) return c.json({ error: 'Treadmill not initialized' }, 400);
+        const isolation = getTenantIsolation(c);
+        const t = getTreadmill(isolation.tenantId);
+        if (!t) return c.json({ error: 'Treadmill not initialized' }, 400);
         const { steps } = z.object({ steps: z.number().optional() }).parse(await c.req.json());
-        const result = await treadmill.run(steps);
-        return c.json(result);
+        const result = await t.run(steps);
+        return c.json({ ...result, tenantId: isolation.tenantId });
       });
 
       imagination.get('/treadmill/state', async (c) => {
-        if (!treadmill) return c.json({ error: 'Treadmill not initialized' }, 400);
-        return c.json(treadmill.getState());
+        const isolation = getTenantIsolation(c);
+        const t = getTreadmill(isolation.tenantId);
+        if (!t) return c.json({ error: 'Treadmill not initialized' }, 400);
+        return c.json({ ...t.getState(), tenantId: isolation.tenantId });
       });
 
       imagination.post('/treadmill/stop', async (c) => {
-        if (!treadmill) return c.json({ error: 'Treadmill not initialized' }, 400);
-        treadmill.stop();
-        return c.json({ success: true });
+        const isolation = getTenantIsolation(c);
+        const t = getTreadmill(isolation.tenantId);
+        if (!t) return c.json({ error: 'Treadmill not initialized' }, 400);
+        t.stop();
+        return c.json({ success: true, tenantId: isolation.tenantId });
       });
 
       imagination.post('/scenarios/generate', async (c) => {
+        const isolation = getTenantIsolation(c);
         const { profile, seed, config } = scenarioSchema.parse(await c.req.json());
         const genConfig = config || {};
         const scenario = profile
           ? generateScenario(profile, seed, genConfig)
           : generateScenario('contradiction_storm', seed, genConfig);
         const id = `scenario_${Date.now()}`;
-        scenarios.set(id, scenario);
-        return c.json({ id, scenario });
+        getScenarios(isolation.tenantId).set(id, scenario);
+        return c.json({ id, scenario, tenantId: isolation.tenantId });
       });
 
       imagination.post('/scenarios/generate-multiple', async (c) => {
+        const isolation = getTenantIsolation(c);
         const { count, profile, config } = z.object({ count: z.number(), profile: z.string().optional(), config: z.record(z.unknown()).optional() }).parse(await c.req.json());
         const genConfig = config || {};
         const generated = generateMultipleScenarios(count, profile, genConfig);
         const results = generated.map((s, i) => {
           const id = `scenario_${Date.now()}_${i}`;
-          scenarios.set(id, s);
+          getScenarios(isolation.tenantId).set(id, s);
           return { id, scenario: s };
         });
-        return c.json({ scenarios: results });
+        return c.json({ scenarios: results, tenantId: isolation.tenantId });
       });
 
       imagination.get('/scenarios', async (c) => {
-        return c.json({ scenarios: Array.from(scenarios.keys()) });
+        const isolation = getTenantIsolation(c);
+        return c.json({ scenarios: Array.from(getScenarios(isolation.tenantId).keys()), tenantId: isolation.tenantId });
       });
 
       imagination.get('/scenarios/:id', async (c) => {
-        const scenario = scenarios.get(c.req.param('id'));
+        const isolation = getTenantIsolation(c);
+        const scenario = getScenarios(isolation.tenantId).get(c.req.param('id'));
         if (!scenario) return c.json({ error: 'Not found' }, 404);
-        return c.json({ id: c.req.param('id'), scenario });
+        return c.json({ id: c.req.param('id'), scenario, tenantId: isolation.tenantId });
       });
 
       imagination.delete('/scenarios/:id', async (c) => {
-        scenarios.delete(c.req.param('id'));
-        return c.json({ success: true });
+        const isolation = getTenantIsolation(c);
+        getScenarios(isolation.tenantId).delete(c.req.param('id'));
+        return c.json({ success: true, tenantId: isolation.tenantId });
       });
 
       imagination.post('/oracles/create', async (c) => {
+        const isolation = getTenantIsolation(c);
         const { scenario } = oracleSchema.parse(await c.req.json());
         const oracle = createOracleFromScenario(scenario as Scenario);
         const id = `oracle_${Date.now()}`;
-        oracles.set(id, oracle);
-        return c.json({ id, oracle: oracle.getState() });
+        getOracles(isolation.tenantId).set(id, oracle);
+        return c.json({ id, oracle: oracle.getState(), tenantId: isolation.tenantId });
       });
 
       imagination.get('/oracles', async (c) => {
-        return c.json({ oracles: Array.from(oracles.keys()) });
+        const isolation = getTenantIsolation(c);
+        return c.json({ oracles: Array.from(getOracles(isolation.tenantId).keys()), tenantId: isolation.tenantId });
       });
 
       imagination.get('/oracles/:id', async (c) => {
-        const oracle = oracles.get(c.req.param('id'));
+        const isolation = getTenantIsolation(c);
+        const oracle = getOracles(isolation.tenantId).get(c.req.param('id'));
         if (!oracle) return c.json({ error: 'Not found' }, 404);
-        return c.json({ id: c.req.param('id'), state: oracle.getState() });
+        return c.json({ id: c.req.param('id'), state: oracle.getState(), tenantId: isolation.tenantId });
       });
 
       imagination.post('/oracles/:id/expect', async (c) => {
-        const oracle = oracles.get(c.req.param('id'));
+        const isolation = getTenantIsolation(c);
+        const oracle = getOracles(isolation.tenantId).get(c.req.param('id'));
         if (!oracle) return c.json({ error: 'Not found' }, 404);
         const { input } = z.object({ input: z.unknown() }).parse(await c.req.json());
         const expectation = oracle.expect(input);
-        return c.json({ expectation });
+        return c.json({ expectation, tenantId: isolation.tenantId });
       });
 
       imagination.delete('/oracles/:id', async (c) => {
-        oracles.delete(c.req.param('id'));
-        return c.json({ success: true });
+        const isolation = getTenantIsolation(c);
+        getOracles(isolation.tenantId).delete(c.req.param('id'));
+        return c.json({ success: true, tenantId: isolation.tenantId });
       });
 
       app.route('/v1/imagine', imagination);

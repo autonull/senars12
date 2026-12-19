@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { CapabilityRoutes } from '../index';
+import { getTenantIsolation } from '../tenant/isolation';
 
 const HABITAT_KINDS = [
   'gridworld',
@@ -51,17 +52,20 @@ export function createWorldsRoutes(): CapabilityRoutes {
       const worlds = new Hono();
 
       worlds.get('/schemas/arena', async (c) => {
+        const isolation = getTenantIsolation(c);
         return c.json({
           ArenaId: 'string',
           ArenaAgent: { id: 'string', name: 'string', kind: 'string', config: 'object', habitatStates: 'map', scorecard: 'object' },
           ArenaMatch: { id: 'string', habitat: 'HabitatConfig', agents: 'ArenaAgent[]', type: 'enum', maxEpisodes: 'number', seed: 'number' },
           ArenaTournament: { id: 'string', matches: 'ArenaMatch[]', scoring: 'function', ranking: 'enum' },
           ScoringFunction: 'function(match, results) => Map<string, number>',
-          competitiveScoring: 'function'
+          competitiveScoring: 'function',
+          tenantId: isolation.tenantId
         });
       });
 
       worlds.get('/schemas/habitat', async (c) => {
+        const isolation = getTenantIsolation(c);
         return c.json({
           HabitatId: 'string',
           HabitatKind: HABITAT_KINDS,
@@ -70,11 +74,13 @@ export function createWorldsRoutes(): CapabilityRoutes {
           EntityState: { type: 'string', position: '{x,y}', properties: 'Map', active: 'boolean' },
           HabitatAction: 'object',
           HabitatStepResult: 'object',
-          HabitatRegistry: 'object'
+          HabitatRegistry: 'object',
+          tenantId: isolation.tenantId
         });
       });
 
       worlds.get('/schemas/pack', async (c) => {
+        const isolation = getTenantIsolation(c);
         return c.json({
           LaneId: 'string',
           PackLaneConfig: 'object',
@@ -82,53 +88,64 @@ export function createWorldsRoutes(): CapabilityRoutes {
           defaultLaneAConfig: 'PackLaneConfig',
           PackScheduler: 'object',
           EpisodeResult: 'object',
-          Scorecard: 'object'
+          Scorecard: 'object',
+          tenantId: isolation.tenantId
         });
       });
 
       worlds.get('/schemas/scorecard', async (c) => {
+        const isolation = getTenantIsolation(c);
         return c.json({
           FoldId: 'string',
           EvaluationFold: 'object',
           FoldAggregates: 'object',
-          EvaluationCertificate: 'object'
+          EvaluationCertificate: 'object',
+          tenantId: isolation.tenantId
         });
       });
 
       worlds.get('/schemas/world-packs', async (c) => {
+        const isolation = getTenantIsolation(c);
         return c.json({
           WorldProfile: ['world', 'probe', 'curriculum', 'attention'],
           WorldPackConfig: 'object',
-          AttentionStrategy: 'object'
+          AttentionStrategy: 'object',
+          tenantId: isolation.tenantId
         });
       });
 
       worlds.get('/schemas/mining-lane', async (c) => {
-        return c.json({ MiningLaneConfig: 'object' });
+        const isolation = getTenantIsolation(c);
+        return c.json({ MiningLaneConfig: 'object', tenantId: isolation.tenantId });
       });
 
       worlds.get('/schemas/soak', async (c) => {
-        return c.json({ SoakConfig: 'object' });
+        const isolation = getTenantIsolation(c);
+        return c.json({ SoakConfig: 'object', tenantId: isolation.tenantId });
       });
 
       worlds.post('/habitats/validate', async (c) => {
+        const isolation = getTenantIsolation(c);
         const config = habitatConfigSchema.parse(await c.req.json());
-        return c.json({ valid: true, config });
+        return c.json({ valid: true, config, tenantId: isolation.tenantId });
       });
 
       worlds.post('/matches/validate', async (c) => {
+        const isolation = getTenantIsolation(c);
         const match = matchSchema.parse(await c.req.json());
-        return c.json({ valid: true, match });
+        return c.json({ valid: true, match, tenantId: isolation.tenantId });
       });
 
       worlds.post('/tournaments/validate', async (c) => {
+        const isolation = getTenantIsolation(c);
         const tournament = tournamentSchema.parse(await c.req.json());
-        return c.json({ valid: true, tournament });
+        return c.json({ valid: true, tournament, tenantId: isolation.tenantId });
       });
 
       worlds.post('/scoring/competitive', async (c) => {
+        const isolation = getTenantIsolation(c);
         const { match, results } = z.object({ match: matchSchema, results: z.record(z.array(z.unknown())) }).parse(await c.req.json());
-        return c.json({ message: 'Scoring function registered', scoring: 'competitive' });
+        return c.json({ message: 'Scoring function registered', scoring: 'competitive', tenantId: isolation.tenantId });
       });
 
       app.route('/v1/worlds', worlds);

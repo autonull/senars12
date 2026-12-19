@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { CapabilityRoutes } from '../index';
+import { getTenantIsolation } from '../tenant/isolation';
 
 interface FocusState {
   [key: string]: any;
@@ -127,17 +128,68 @@ const treeSchema = z.object({
 });
 
 const schedulerSchema = z.object({
+  id: z.string(),
   budget: z.number(),
   options: z.record(z.unknown()).optional()
 });
 
-let focus: Focus | null = null;
-const bags = new Map<string, FocusBag>();
-const trees = new Map<string, FocusTree>();
-const schedulers = new Map<string, FocusScheduler>();
-const gameFoci = new Map<string, GameFocus>();
-const metaFoci = new Map<string, MetaFocus>();
-const schemaStore = createSchemaStore();
+const tenantFoci = new Map<string, Focus>();
+const tenantBags = new Map<string, Map<string, FocusBag>>();
+const tenantTrees = new Map<string, Map<string, FocusTree>>();
+const tenantSchedulers = new Map<string, Map<string, FocusScheduler>>();
+const tenantGameFoci = new Map<string, Map<string, GameFocus>>();
+const tenantMetaFoci = new Map<string, Map<string, MetaFocus>>();
+const tenantSchemaStores = new Map<string, SchemaStore>();
+
+function getFocus(tenantId: string): Focus | null {
+  return tenantFoci.get(tenantId) ?? null;
+}
+
+function setFocus(tenantId: string, focus: Focus): void {
+  tenantFoci.set(tenantId, focus);
+}
+
+function getBags(tenantId: string): Map<string, FocusBag> {
+  if (!tenantBags.has(tenantId)) {
+    tenantBags.set(tenantId, new Map());
+  }
+  return tenantBags.get(tenantId)!;
+}
+
+function getTrees(tenantId: string): Map<string, FocusTree> {
+  if (!tenantTrees.has(tenantId)) {
+    tenantTrees.set(tenantId, new Map());
+  }
+  return tenantTrees.get(tenantId)!;
+}
+
+function getSchedulers(tenantId: string): Map<string, FocusScheduler> {
+  if (!tenantSchedulers.has(tenantId)) {
+    tenantSchedulers.set(tenantId, new Map());
+  }
+  return tenantSchedulers.get(tenantId)!;
+}
+
+function getGameFoci(tenantId: string): Map<string, GameFocus> {
+  if (!tenantGameFoci.has(tenantId)) {
+    tenantGameFoci.set(tenantId, new Map());
+  }
+  return tenantGameFoci.get(tenantId)!;
+}
+
+function getMetaFoci(tenantId: string): Map<string, MetaFocus> {
+  if (!tenantMetaFoci.has(tenantId)) {
+    tenantMetaFoci.set(tenantId, new Map());
+  }
+  return tenantMetaFoci.get(tenantId)!;
+}
+
+function getSchemaStore(tenantId: string): SchemaStore {
+  if (!tenantSchemaStores.has(tenantId)) {
+    tenantSchemaStores.set(tenantId, createSchemaStore());
+  }
+  return tenantSchemaStores.get(tenantId)!;
+}
 
 export function createFocusRoutes(): CapabilityRoutes {
   return {
@@ -145,158 +197,187 @@ export function createFocusRoutes(): CapabilityRoutes {
       const focusRoute = new Hono();
 
       focusRoute.post('/initialize', async (c) => {
+        const isolation = getTenantIsolation(c);
         const { options } = focusConfigSchema.parse(await c.req.json());
-        focus = createFocus(options);
-        return c.json({ status: 'initialized' });
+        const f = createFocus(options);
+        setFocus(isolation.tenantId, f);
+        return c.json({ status: 'initialized', tenantId: isolation.tenantId });
       });
 
       focusRoute.post('/step', async (c) => {
-        if (!focus) return c.json({ error: 'Focus not initialized' }, 400);
+        const isolation = getTenantIsolation(c);
+        const f = getFocus(isolation.tenantId);
+        if (!f) return c.json({ error: 'Focus not initialized' }, 400);
         const { task } = stepSchema.parse(await c.req.json());
-        const report = focus.step(task);
+        const report = f.step(task);
         return c.json(report);
       });
 
       focusRoute.get('/state', async (c) => {
-        if (!focus) return c.json({ error: 'Focus not initialized' }, 400);
-        return c.json(focus.getState());
+        const isolation = getTenantIsolation(c);
+        const f = getFocus(isolation.tenantId);
+        if (!f) return c.json({ error: 'Focus not initialized' }, 400);
+        return c.json({ ...f.getState(), tenantId: isolation.tenantId });
       });
 
       focusRoute.post('/bags', async (c) => {
+        const isolation = getTenantIsolation(c);
         const { id, capacity } = bagSchema.parse(await c.req.json());
         const bag = createFocusBag(id, capacity ?? 100);
-        bags.set(id, bag);
-        return c.json({ id, bag: bag.getState() });
+        getBags(isolation.tenantId).set(id, bag);
+        return c.json({ id, bag: bag.getState(), tenantId: isolation.tenantId });
       });
 
       focusRoute.get('/bags', async (c) => {
-        return c.json({ bags: Array.from(bags.keys()) });
+        const isolation = getTenantIsolation(c);
+        return c.json({ bags: Array.from(getBags(isolation.tenantId).keys()), tenantId: isolation.tenantId });
       });
 
       focusRoute.get('/bags/:id', async (c) => {
-        const bag = bags.get(c.req.param('id'));
+        const isolation = getTenantIsolation(c);
+        const bag = getBags(isolation.tenantId).get(c.req.param('id'));
         if (!bag) return c.json({ error: 'Bag not found' }, 404);
-        return c.json({ id: c.req.param('id'), state: bag.getState() });
+        return c.json({ id: c.req.param('id'), state: bag.getState(), tenantId: isolation.tenantId });
       });
 
       focusRoute.post('/bags/:id/add', async (c) => {
-        const bag = bags.get(c.req.param('id'));
+        const isolation = getTenantIsolation(c);
+        const bag = getBags(isolation.tenantId).get(c.req.param('id'));
         if (!bag) return c.json({ error: 'Bag not found' }, 404);
         const { concept } = await c.req.json();
         bag.add(concept);
-        return c.json({ state: bag.getState() });
+        return c.json({ state: bag.getState(), tenantId: isolation.tenantId });
       });
 
       focusRoute.delete('/bags/:id', async (c) => {
-        bags.delete(c.req.param('id'));
-        return c.json({ success: true });
+        const isolation = getTenantIsolation(c);
+        getBags(isolation.tenantId).delete(c.req.param('id'));
+        return c.json({ success: true, tenantId: isolation.tenantId });
       });
 
       focusRoute.post('/trees', async (c) => {
+        const isolation = getTenantIsolation(c);
         const { id, options } = treeSchema.parse(await c.req.json());
         const tree = createFocusTree(id, options);
-        trees.set(id, tree);
-        return c.json({ id, tree: tree.getState() });
+        getTrees(isolation.tenantId).set(id, tree);
+        return c.json({ id, tree: tree.getState(), tenantId: isolation.tenantId });
       });
 
       focusRoute.get('/trees', async (c) => {
-        return c.json({ trees: Array.from(trees.keys()) });
+        const isolation = getTenantIsolation(c);
+        return c.json({ trees: Array.from(getTrees(isolation.tenantId).keys()), tenantId: isolation.tenantId });
       });
 
       focusRoute.get('/trees/:id', async (c) => {
-        const tree = trees.get(c.req.param('id'));
+        const isolation = getTenantIsolation(c);
+        const tree = getTrees(isolation.tenantId).get(c.req.param('id'));
         if (!tree) return c.json({ error: 'Tree not found' }, 404);
-        return c.json({ id: c.req.param('id'), state: tree.getState() });
+        return c.json({ id: c.req.param('id'), state: tree.getState(), tenantId: isolation.tenantId });
       });
 
       focusRoute.get('/trees/:id/rollup', async (c) => {
-        const tree = trees.get(c.req.param('id'));
+        const isolation = getTenantIsolation(c);
+        const tree = getTrees(isolation.tenantId).get(c.req.param('id'));
         if (!tree) return c.json({ error: 'Tree not found' }, 404);
-        return c.json({ rollup: tree.rollup() });
+        return c.json({ rollup: tree.rollup(), tenantId: isolation.tenantId });
       });
 
       focusRoute.delete('/trees/:id', async (c) => {
-        trees.delete(c.req.param('id'));
-        return c.json({ success: true });
+        const isolation = getTenantIsolation(c);
+        getTrees(isolation.tenantId).delete(c.req.param('id'));
+        return c.json({ success: true, tenantId: isolation.tenantId });
       });
 
       focusRoute.post('/schedulers', async (c) => {
+        const isolation = getTenantIsolation(c);
         const { id, budget, options } = z.object({ id: z.string(), budget: z.number(), options: z.record(z.unknown()).optional() }).parse(await c.req.json());
         const scheduler = createFocusScheduler(budget, options);
-        schedulers.set(id, scheduler);
-        return c.json({ id });
+        getSchedulers(isolation.tenantId).set(id, scheduler);
+        return c.json({ id, tenantId: isolation.tenantId });
       });
 
       focusRoute.post('/schedulers/:id/tick', async (c) => {
-        const scheduler = schedulers.get(c.req.param('id'));
+        const isolation = getTenantIsolation(c);
+        const scheduler = getSchedulers(isolation.tenantId).get(c.req.param('id'));
         if (!scheduler) return c.json({ error: 'Scheduler not found' }, 404);
         const result = scheduler.tick();
-        return c.json(result);
+        return c.json({ ...result, tenantId: isolation.tenantId });
       });
 
       focusRoute.get('/schedulers', async (c) => {
-        return c.json({ schedulers: Array.from(schedulers.keys()) });
+        const isolation = getTenantIsolation(c);
+        return c.json({ schedulers: Array.from(getSchedulers(isolation.tenantId).keys()), tenantId: isolation.tenantId });
       });
 
       focusRoute.delete('/schedulers/:id', async (c) => {
-        schedulers.delete(c.req.param('id'));
-        return c.json({ success: true });
+        const isolation = getTenantIsolation(c);
+        getSchedulers(isolation.tenantId).delete(c.req.param('id'));
+        return c.json({ success: true, tenantId: isolation.tenantId });
       });
 
       focusRoute.post('/game', async (c) => {
+        const isolation = getTenantIsolation(c);
         const { id, gameSpec } = z.object({ id: z.string(), gameSpec: z.unknown() }).parse(await c.req.json());
         const gf = createGameFocus(id, gameSpec);
-        gameFoci.set(id, gf);
-        return c.json({ id, state: gf.getState() });
+        getGameFoci(isolation.tenantId).set(id, gf);
+        return c.json({ id, state: gf.getState(), tenantId: isolation.tenantId });
       });
 
       focusRoute.get('/game/:id', async (c) => {
-        const gf = gameFoci.get(c.req.param('id'));
+        const isolation = getTenantIsolation(c);
+        const gf = getGameFoci(isolation.tenantId).get(c.req.param('id'));
         if (!gf) return c.json({ error: 'Game focus not found' }, 404);
-        return c.json({ id: c.req.param('id'), state: gf.getState() });
+        return c.json({ id: c.req.param('id'), state: gf.getState(), tenantId: isolation.tenantId });
       });
 
       focusRoute.post('/meta', async (c) => {
+        const isolation = getTenantIsolation(c);
         const { id, options } = z.object({ id: z.string(), options: z.record(z.unknown()).optional() }).parse(await c.req.json());
         const mf = createMetaFocus(id, options);
-        metaFoci.set(id, mf);
-        return c.json({ id, state: mf.getState() });
+        getMetaFoci(isolation.tenantId).set(id, mf);
+        return c.json({ id, state: mf.getState(), tenantId: isolation.tenantId });
       });
 
       focusRoute.get('/meta/:id', async (c) => {
-        const mf = metaFoci.get(c.req.param('id'));
+        const isolation = getTenantIsolation(c);
+        const mf = getMetaFoci(isolation.tenantId).get(c.req.param('id'));
         if (!mf) return c.json({ error: 'Meta focus not found' }, 404);
-        return c.json({ id: c.req.param('id'), state: mf.getState() });
+        return c.json({ id: c.req.param('id'), state: mf.getState(), tenantId: isolation.tenantId });
       });
 
       focusRoute.post('/schema/store', async (c) => {
+        const isolation = getTenantIsolation(c);
         const { schema, metadata } = z.object({ schema: z.unknown(), metadata: z.record(z.unknown()).optional() }).parse(await c.req.json());
-        const id = schemaStore.store(schema, metadata);
-        return c.json({ id });
+        const id = getSchemaStore(isolation.tenantId).store(schema, metadata);
+        return c.json({ id, tenantId: isolation.tenantId });
       });
 
       focusRoute.get('/schema/:id', async (c) => {
-        const schema = schemaStore.get(c.req.param('id'));
+        const isolation = getTenantIsolation(c);
+        const schema = getSchemaStore(isolation.tenantId).get(c.req.param('id'));
         if (!schema) return c.json({ error: 'Schema not found' }, 404);
-        return c.json(schema);
+        return c.json({ ...schema, tenantId: isolation.tenantId });
       });
 
       focusRoute.post('/nal-ab', async (c) => {
+        const isolation = getTenantIsolation(c);
         const { premise, hypothesis } = z.object({ premise: z.unknown(), hypothesis: z.unknown() }).parse(await c.req.json());
         const result = runNalAB(premise, hypothesis);
-        return c.json(result);
+        return c.json({ ...result, tenantId: isolation.tenantId });
       });
 
       focusRoute.post('/belief/seed', async (c) => {
+        const isolation = getTenantIsolation(c);
         const { belief, evidence } = z.object({ belief: z.unknown(), evidence: z.array(z.unknown()) }).parse(await c.req.json());
         const seeded = seedBelief(belief, evidence);
-        return c.json(seeded);
+        return c.json({ ...seeded, tenantId: isolation.tenantId });
       });
 
       focusRoute.post('/schema/induce', async (c) => {
+        const isolation = getTenantIsolation(c);
         const { episodes } = z.object({ episodes: z.array(z.unknown()) }).parse(await c.req.json());
         const schemas = induceEpisodeSchemas(episodes);
-        return c.json({ schemas });
+        return c.json({ schemas, tenantId: isolation.tenantId });
       });
 
       app.route('/v1/focus', focusRoute);

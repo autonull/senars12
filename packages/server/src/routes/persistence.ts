@@ -5,6 +5,7 @@ import { promises as fs } from 'fs';
 import type { CapabilityRoutes } from '../index';
 import { persistenceManager } from '../persistence/PersistenceManager';
 import { PersistenceOptions } from '../persistence/types';
+import { getTenantIsolation } from '../tenant/isolation';
 
 const saveStateSchema = z.object({
   tenantId: z.string(),
@@ -34,6 +35,7 @@ export function createPersistenceRoutes(): CapabilityRoutes {
       const persistence = new Hono();
 
       persistence.post('/state/save', async (c) => {
+        const isolation = getTenantIsolation(c);
         const body = saveStateSchema.parse(await c.req.json());
         const options: PersistenceOptions = {
           incremental: body.incremental,
@@ -48,13 +50,14 @@ export function createPersistenceRoutes(): CapabilityRoutes {
             body.subsystems as any,
             options
           );
-          return c.json({ state, metadata });
+          return c.json({ state, metadata, tenantId: isolation.tenantId });
         } catch (error) {
           return c.json({ error: error instanceof Error ? error.message : 'Failed to save state' }, 500);
         }
       });
 
       persistence.post('/state/load', async (c) => {
+        const isolation = getTenantIsolation(c);
         const body = loadStateSchema.parse(await c.req.json());
         const options: PersistenceOptions = {
           incremental: body.incremental,
@@ -67,13 +70,14 @@ export function createPersistenceRoutes(): CapabilityRoutes {
           if (!state) {
             return c.json({ error: 'State not found' }, 404);
           }
-          return c.json({ state });
+          return c.json({ state, tenantId: isolation.tenantId });
         } catch (error) {
           return c.json({ error: error instanceof Error ? error.message : 'Failed to load state' }, 500);
         }
       });
 
       persistence.get('/state/checkpoints', async (c) => {
+        const isolation = getTenantIsolation(c);
         const { tenantId, sessionId } = listCheckpointsSchema.parse(c.req.query());
         const tenantDir = join(persistenceManager.config.dataDir, 'checkpoints', tenantId);
 
@@ -93,13 +97,14 @@ export function createPersistenceRoutes(): CapabilityRoutes {
             .filter(Boolean)
             .sort((a, b) => b!.timestamp - a!.timestamp);
 
-          return c.json({ checkpoints });
+          return c.json({ checkpoints, tenantId: isolation.tenantId });
         } catch {
-          return c.json({ checkpoints: [] });
+          return c.json({ checkpoints: [], tenantId: isolation.tenantId });
         }
       });
 
       persistence.get('/state/checkpoints/:version', async (c) => {
+        const isolation = getTenantIsolation(c);
         const { tenantId, sessionId } = listCheckpointsSchema.parse(c.req.query());
         const version = parseInt(c.req.param('version'));
 
@@ -112,15 +117,16 @@ export function createPersistenceRoutes(): CapabilityRoutes {
 
           const filepath = join(tenantDir, checkpointFile);
           const data = await fs.readFile(filepath, 'utf-8');
-          return c.json({ state: JSON.parse(data) });
+          return c.json({ state: JSON.parse(data), tenantId: isolation.tenantId });
         } catch {
           return c.json({ error: 'Checkpoint not found' }, 404);
         }
       });
 
       persistence.post('/wal/flush', async (c) => {
+        const isolation = getTenantIsolation(c);
         await persistenceManager.close();
-        return c.json({ success: true });
+        return c.json({ success: true, tenantId: isolation.tenantId });
       });
 
       app.route('/v1/persistence', persistence);

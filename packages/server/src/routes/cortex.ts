@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { CapabilityRoutes } from '../index';
+import { getTenantIsolation } from '../tenant/isolation';
 
 interface CortexSynthesizeRequest {
   prompt: string;
@@ -40,7 +41,15 @@ const synthesizeSchema = z.object({
   options: z.record(z.unknown()).optional()
 });
 
-let cortex: LLMCortex | null = null;
+const tenantCortices = new Map<string, LLMCortex>();
+
+function getCortex(tenantId: string): LLMCortex | null {
+  return tenantCortices.get(tenantId) ?? null;
+}
+
+function setCortex(tenantId: string, cortex: LLMCortex): void {
+  tenantCortices.set(tenantId, cortex);
+}
 
 export function createCortexRoutes(): CapabilityRoutes {
   return {
@@ -48,29 +57,37 @@ export function createCortexRoutes(): CapabilityRoutes {
       const cortexRoute = new Hono();
 
       cortexRoute.post('/initialize', async (c) => {
+        const isolation = getTenantIsolation(c);
         const { lmConfig, promptBuilder } = cortexConfigSchema.parse(await c.req.json());
-        cortex = createCortexFromLM(lmConfig, promptBuilder);
-        return c.json({ status: 'initialized' });
+        const cctx = createCortexFromLM(lmConfig, promptBuilder);
+        setCortex(isolation.tenantId, cctx);
+        return c.json({ status: 'initialized', tenantId: isolation.tenantId });
       });
 
       cortexRoute.post('/synthesize', async (c) => {
-        if (!cortex) return c.json({ error: 'Cortex not initialized' }, 400);
+        const isolation = getTenantIsolation(c);
+        const cctx = getCortex(isolation.tenantId);
+        if (!cctx) return c.json({ error: 'Cortex not initialized' }, 400);
         const { prompt, context, options } = synthesizeSchema.parse(await c.req.json());
         const request: CortexSynthesizeRequest = { prompt, context, options };
-        const response = await cortex.synthesize(request);
-        return c.json(response);
+        const response = await cctx.synthesize(request);
+        return c.json({ ...response, tenantId: isolation.tenantId });
       });
 
       cortexRoute.get('/state', async (c) => {
-        if (!cortex) return c.json({ error: 'Cortex not initialized' }, 400);
-        return c.json(cortex.getState());
+        const isolation = getTenantIsolation(c);
+        const cctx = getCortex(isolation.tenantId);
+        if (!cctx) return c.json({ error: 'Cortex not initialized' }, 400);
+        return c.json({ ...cctx.getState(), tenantId: isolation.tenantId });
       });
 
       cortexRoute.post('/prompt-builder', async (c) => {
-        if (!cortex) return c.json({ error: 'Cortex not initialized' }, 400);
+        const isolation = getTenantIsolation(c);
+        const cctx = getCortex(isolation.tenantId);
+        if (!cctx) return c.json({ error: 'Cortex not initialized' }, 400);
         const { builder } = z.object({ builder: z.string() }).parse(await c.req.json());
-        cortex.setPromptBuilder(builder);
-        return c.json({ success: true });
+        cctx.setPromptBuilder(builder);
+        return c.json({ success: true, tenantId: isolation.tenantId });
       });
 
       app.route('/v1/cortex', cortexRoute);

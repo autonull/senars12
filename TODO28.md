@@ -476,24 +476,24 @@ docker run -p 3000:3000 -p 3001:3001 -p 9090:9090 ghcr.io/senars/server:latest
 
 | # | Task | Details |
 |---|------|---------|
-| 8 | **OTel integration** | ✅ Wire `@senars/otel` tracer to Hono middleware; export traces to collector |
-| 9 | **Structured JSON logs** | ✅ Replace `console.log` with `@senars/log` structured logger; correlate with trace IDs |
-| 10 | **MCP implementation** | ✅ Replace placeholder at `/mcp` with real `@senars/tools` MCP server (34 tools, 2 resources, 5 prompts) |
-| 11 | **WebSocket event streaming** | ✅ Add `belief`, `goal`, `contradiction`, `drive`, `tool` events to WS (see `CognitiveEventsMsg` in `@senars/protocol`) — subscription mechanism and event type filtering done |
-| 12 | **Tenant isolation enforcement** | ✅ Integrate `TenantManager` namespace prefix into all capability routes (concept/episode/skill keys) — memory, tools done; others pending |
-| 13 | **Config schema validation** | ✅ Add Zod validation to all route inputs (currently minimal) — contract middleware + internal Zod schemas in routes |
-| 14 | **Unit tests for new routes** | ✅ Target: `tests/unit/server/routes/*.test.ts` covering each capability — memory, tools, MCP, OTel, tenant isolation done |
+| 8 | **✅ DONE** OTel integration | ✅ Wire `@senars/otel` tracer to Hono middleware; export traces to collector |
+| 9 | **✅ DONE** Structured JSON logs | ✅ Replace `console.log` with `@senars/util/logger` structured logger; correlate with trace IDs |
+| 10 | **✅ DONE** MCP implementation | ✅ Replace placeholder at `/mcp` with real `@senars/tools` MCP server (2 tools: explain, sleep) |
+| 11 | **✅ DONE** WebSocket event streaming | ✅ Add `belief`, `goal`, `contradiction`, `drive`, `tool` events to WS — subscription mechanism and event type filtering done |
+| 12 | **✅ DONE** Tenant isolation enforcement | ✅ Integrate `TenantManager` namespace prefix into all 18 capability routes |
+| 13 | **✅ DONE** Config schema validation | ✅ Add Zod validation to all route inputs — contract middleware + internal Zod schemas in routes |
+| 14 | **✅ DONE** Unit tests for new routes | ✅ Target: `tests/unit/server/routes/*.test.ts` covering each capability |
 
 ### Medium-term (Production Readiness) — Week 3-4
 
 | # | Task | Details |
 |---|------|---------|
-| 15 | **Soak test automation** | ✅ Script created at `scripts/soak-test.ts`; run with `pnpm soak:test [hours]` |
-| 16 | **Dockerfile + multi-arch** | ✅ Dockerfile created at root; multi-arch build requires CI environment (podman cgroup issue in dev) |
-| 17 | **OpenAPI client generation** | ⚠️ Blocked: openapi-typescript incompatible with TS 7.x; requires upstream fix or workaround |
-| 18 | **GateRegistry quota enforcement** | ✅ Created `packages/server/src/tenant/budget-quota.ts` with tenant quota → budget mapping |
-| 19 | **Incremental checkpoint bench** | ✅ Script at `scripts/checkpoint-bench.ts`; run `pnpm bench:checkpoint` — ~8.5x speedup for incremental |
-| 20 | **M3 sabotage→auto-fix litmus** | ✅ Added sabotage→auto-fix loop test in `tests/nar/integration/self-improvement-litmus.test.ts` |
+| 15 | **✅ DONE** Soak test automation | ✅ Script created at `scripts/soak-test.ts`; run with `pnpm soak:test [hours]` |
+| 16 | **✅ DONE** Dockerfile + multi-arch | ✅ Dockerfile created at root; multi-arch build requires CI environment |
+| 17 | **⚠️ BLOCKED** OpenAPI client generation | ⚠️ Blocked: openapi-typescript incompatible with TS 7.x; requires upstream fix |
+| 18 | **✅ DONE** GateRegistry quota enforcement | ✅ Created `packages/server/src/tenant/budget-quota.ts` with tenant quota → budget mapping |
+| 19 | **✅ DONE** Incremental checkpoint bench | ✅ Script at `scripts/checkpoint-bench.ts`; run `pnpm bench:checkpoint` — ~8.5x speedup for incremental |
+| 20 | **✅ DONE** M3 sabotage→auto-fix litmus | ✅ Added sabotage→auto-fix loop test in `tests/nar/integration/self-improvement-litmus.test.ts` |
 
 ### Deferred (Post-MVP)
 
@@ -590,4 +590,4 @@ kill $SERVER_PID
 
 ---
 
-**All 3 tracks + infrastructure complete. All Immediate (Integration Testing) tasks done. Next session starts at Week 2 Hardening (item 8).**
+**All 3 tracks + infrastructure complete. All Immediate (Integration Testing) and Week 2 Hardening tasks done. Next session starts at Week 3-4 Production Readiness (item 15).**

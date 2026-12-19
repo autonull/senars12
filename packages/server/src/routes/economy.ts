@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { CapabilityRoutes } from '../index';
+import { getTenantIsolation } from '../tenant/isolation';
 
 interface EconomyState {
   tasks: any[];
@@ -237,7 +238,15 @@ const overlaySchema = z.object({
   params: z.record(z.unknown()).optional()
 });
 
-let economyState: EconomyState | null = null;
+const tenantEconomyStates = new Map<string, EconomyState>();
+
+function getEconomyState(tenantId: string): EconomyState | null {
+  return tenantEconomyStates.get(tenantId) ?? null;
+}
+
+function setEconomyState(tenantId: string, state: EconomyState): void {
+  tenantEconomyStates.set(tenantId, state);
+}
 
 export function createEconomyRoutes(): CapabilityRoutes {
   return {
@@ -245,104 +254,134 @@ export function createEconomyRoutes(): CapabilityRoutes {
       const economy = new Hono();
 
       economy.post('/initialize', async (c) => {
+        const isolation = getTenantIsolation(c);
         const body = economyStateSchema.parse(await c.req.json());
-        economyState = body.tasks ? createEconomyState(body.tasks, body.config) : createInitialState(body.config);
-        return c.json({ status: 'initialized', stats: getStats(economyState) });
+        const state = body.tasks ? createEconomyState(body.tasks, body.config) : createInitialState(body.config);
+        setEconomyState(isolation.tenantId, state);
+        return c.json({ status: 'initialized', stats: getStats(state), tenantId: isolation.tenantId });
       });
 
       economy.get('/state', async (c) => {
-        if (!economyState) return c.json({ error: 'Economy not initialized' }, 400);
-        return c.json({ state: economyState, stats: getStats(economyState) });
+        const isolation = getTenantIsolation(c);
+        const state = getEconomyState(isolation.tenantId);
+        if (!state) return c.json({ error: 'Economy not initialized' }, 400);
+        return c.json({ state, stats: getStats(state), tenantId: isolation.tenantId });
       });
 
       economy.post('/reset', async (c) => {
-        economyState = createInitialState();
-        return c.json({ status: 'reset', stats: getStats(economyState) });
+        const isolation = getTenantIsolation(c);
+        const state = createInitialState();
+        setEconomyState(isolation.tenantId, state);
+        return c.json({ status: 'reset', stats: getStats(state), tenantId: isolation.tenantId });
       });
 
       economy.post('/tasks', async (c) => {
-        if (!economyState) return c.json({ error: 'Economy not initialized' }, 400);
+        const isolation = getTenantIsolation(c);
+        const state = getEconomyState(isolation.tenantId);
+        if (!state) return c.json({ error: 'Economy not initialized' }, 400);
         const task = taskSchema.parse(await c.req.json());
-        const newState = addTask(economyState, task);
-        economyState = newState;
-        return c.json({ task: newState.tasks.find(t => t.id === task.id), stats: getStats(newState) });
+        const newState = addTask(state, task);
+        setEconomyState(isolation.tenantId, newState);
+        return c.json({ task: newState.tasks.find(t => t.id === task.id), stats: getStats(newState), tenantId: isolation.tenantId });
       });
 
       economy.get('/tasks', async (c) => {
-        if (!economyState) return c.json({ error: 'Economy not initialized' }, 400);
+        const isolation = getTenantIsolation(c);
+        const state = getEconomyState(isolation.tenantId);
+        if (!state) return c.json({ error: 'Economy not initialized' }, 400);
         const { kind, limit } = z.object({ kind: z.string().optional(), limit: z.number().optional() }).parse(c.req.query());
-        const tasks = kind ? getTasksByKind(economyState, kind) : getAllTasks(economyState);
-        return c.json({ tasks: limit ? tasks.slice(0, limit) : tasks });
+        const tasks = kind ? getTasksByKind(state, kind) : getAllTasks(state);
+        return c.json({ tasks: limit ? tasks.slice(0, limit) : tasks, tenantId: isolation.tenantId });
       });
 
       economy.get('/tasks/:id', async (c) => {
-        if (!economyState) return c.json({ error: 'Economy not initialized' }, 400);
-        const task = getTask(economyState, c.req.param('id'));
+        const isolation = getTenantIsolation(c);
+        const state = getEconomyState(isolation.tenantId);
+        if (!state) return c.json({ error: 'Economy not initialized' }, 400);
+        const task = getTask(state, c.req.param('id'));
         if (!task) return c.json({ error: 'Task not found' }, 404);
-        return c.json({ task });
+        return c.json({ task, tenantId: isolation.tenantId });
       });
 
       economy.patch('/tasks/:id', async (c) => {
-        if (!economyState) return c.json({ error: 'Economy not initialized' }, 400);
+        const isolation = getTenantIsolation(c);
+        const state = getEconomyState(isolation.tenantId);
+        if (!state) return c.json({ error: 'Economy not initialized' }, 400);
         const updates = await c.req.json();
-        const newState = updateTask(economyState, c.req.param('id'), updates);
-        economyState = newState;
+        const newState = updateTask(state, c.req.param('id'), updates);
+        setEconomyState(isolation.tenantId, newState);
         const task = getTask(newState, c.req.param('id'));
-        return c.json({ task, stats: getStats(newState) });
+        return c.json({ task, stats: getStats(newState), tenantId: isolation.tenantId });
       });
 
       economy.delete('/tasks/:id', async (c) => {
-        if (!economyState) return c.json({ error: 'Economy not initialized' }, 400);
-        const newState = removeTask(economyState, c.req.param('id'));
-        economyState = newState;
-        return c.json({ success: true, stats: getStats(newState) });
+        const isolation = getTenantIsolation(c);
+        const state = getEconomyState(isolation.tenantId);
+        if (!state) return c.json({ error: 'Economy not initialized' }, 400);
+        const newState = removeTask(state, c.req.param('id'));
+        setEconomyState(isolation.tenantId, newState);
+        return c.json({ success: true, stats: getStats(newState), tenantId: isolation.tenantId });
       });
 
       economy.post('/schedule', async (c) => {
-        if (!economyState) return c.json({ error: 'Economy not initialized' }, 400);
+        const isolation = getTenantIsolation(c);
+        const state = getEconomyState(isolation.tenantId);
+        if (!state) return c.json({ error: 'Economy not initialized' }, 400);
         const { budget, config } = scheduleSchema.parse(await c.req.json());
-        const result: SchedulerResult = schedule(economyState, budget, config);
-        return c.json(result);
+        const result: SchedulerResult = schedule(state, budget, config);
+        return c.json({ ...result, tenantId: isolation.tenantId });
       });
 
       economy.post('/voi', async (c) => {
-        if (!economyState) return c.json({ error: 'Economy not initialized' }, 400);
+        const isolation = getTenantIsolation(c);
+        const state = getEconomyState(isolation.tenantId);
+        if (!state) return c.json({ error: 'Economy not initialized' }, 400);
         const { tasks, context } = voiSchema.parse(await c.req.json());
         const voi = calculateVoI(tasks, context);
         const detailed = calculateDetailedVoI(tasks, context);
-        return c.json({ voi, breakdown: detailed });
+        return c.json({ voi, breakdown: detailed, tenantId: isolation.tenantId });
       });
 
       economy.get('/stats', async (c) => {
-        if (!economyState) return c.json({ error: 'Economy not initialized' }, 400);
-        return c.json(getStats(economyState));
+        const isolation = getTenantIsolation(c);
+        const state = getEconomyState(isolation.tenantId);
+        if (!state) return c.json({ error: 'Economy not initialized' }, 400);
+        return c.json({ ...getStats(state), tenantId: isolation.tenantId });
       });
 
       economy.get('/pick-history', async (c) => {
-        if (!economyState) return c.json({ error: 'Economy not initialized' }, 400);
+        const isolation = getTenantIsolation(c);
+        const state = getEconomyState(isolation.tenantId);
+        if (!state) return c.json({ error: 'Economy not initialized' }, 400);
         const { limit } = z.object({ limit: z.number().optional() }).parse(c.req.query());
-        const history = getPickHistory(economyState);
-        return c.json({ history: limit ? history.slice(-limit) : history });
+        const history = getPickHistory(state);
+        return c.json({ history: limit ? history.slice(-limit) : history, tenantId: isolation.tenantId });
       });
 
       economy.post('/aging/apply', async (c) => {
-        if (!economyState) return c.json({ error: 'Economy not initialized' }, 400);
-        const newState = applyAging(economyState);
-        economyState = newState;
-        return c.json({ stats: getStats(newState) });
+        const isolation = getTenantIsolation(c);
+        const state = getEconomyState(isolation.tenantId);
+        if (!state) return c.json({ error: 'Economy not initialized' }, 400);
+        const newState = applyAging(state);
+        setEconomyState(isolation.tenantId, newState);
+        return c.json({ stats: getStats(newState), tenantId: isolation.tenantId });
       });
 
       economy.post('/metareason', async (c) => {
-        if (!economyState) return c.json({ error: 'Economy not initialized' }, 400);
+        const isolation = getTenantIsolation(c);
+        const state = getEconomyState(isolation.tenantId);
+        if (!state) return c.json({ error: 'Economy not initialized' }, 400);
         const { taskId, context } = z.object({ taskId: z.string(), context: z.record(z.unknown()).optional() }).parse(await c.req.json());
-        const task = getTask(economyState, taskId);
+        const task = getTask(state, taskId);
         if (!task) return c.json({ error: 'Task not found' }, 404);
         const result = metareason(task, context);
-        return c.json(result);
+        return c.json({ ...result, tenantId: isolation.tenantId });
       });
 
       economy.post('/overlays', async (c) => {
-        if (!economyState) return c.json({ error: 'Economy not initialized' }, 400);
+        const isolation = getTenantIsolation(c);
+        const state = getEconomyState(isolation.tenantId);
+        if (!state) return c.json({ error: 'Economy not initialized' }, 400);
         const { type, params } = overlaySchema.parse(await c.req.json());
         let overlay;
         switch (type) {
@@ -352,21 +391,24 @@ export function createEconomyRoutes(): CapabilityRoutes {
           case 'crisis': overlay = createCrisisOverlay(params); break;
           case 'time-pressure': overlay = createTimePressureOverlay(params); break;
         }
-        const newState = activateOverlay(economyState, overlay!);
-        economyState = newState;
-        return c.json({ stats: getStats(newState) });
+        const newState = activateOverlay(state, overlay!);
+        setEconomyState(isolation.tenantId, newState);
+        return c.json({ stats: getStats(newState), tenantId: isolation.tenantId });
       });
 
       economy.post('/overlays/deactivate', async (c) => {
-        if (!economyState) return c.json({ error: 'Economy not initialized' }, 400);
+        const isolation = getTenantIsolation(c);
+        const state = getEconomyState(isolation.tenantId);
+        if (!state) return c.json({ error: 'Economy not initialized' }, 400);
         const { overlayId } = z.object({ overlayId: z.string() }).parse(await c.req.json());
-        const newState = deactivateOverlay(economyState, overlayId);
-        economyState = newState;
-        return c.json({ stats: getStats(newState) });
+        const newState = deactivateOverlay(state, overlayId);
+        setEconomyState(isolation.tenantId, newState);
+        return c.json({ stats: getStats(newState), tenantId: isolation.tenantId });
       });
 
       economy.get('/overlays/builtin', async (c) => {
-        return c.json({ overlays: getBuiltinOverlays() });
+        const isolation = getTenantIsolation(c);
+        return c.json({ overlays: getBuiltinOverlays(), tenantId: isolation.tenantId });
       });
 
       app.route('/v1/economy', economy);

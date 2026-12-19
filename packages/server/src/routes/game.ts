@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { CapabilityRoutes } from '../index';
+import { getTenantIsolation } from '../tenant/isolation';
 
 const gameSpecSchema = z.object({
   gameId: z.string(),
@@ -41,8 +42,8 @@ class UnknownGameError extends Error {
   }
 }
 
-let gameRegistry: GameRegistry | null = null;
-const activeGames = new Map<string, Game>();
+const tenantGameRegistries = new Map<string, GameRegistry>();
+const activeGames = new Map<string, Map<string, Game>>();
 
 const builtInGames: Record<string, GameSpec> = {
   arithmetic: { id: 'arithmetic', name: 'Arithmetic', configSchema: {} },
@@ -64,42 +65,66 @@ function createDefaultGame(spec: GameSpec): Game {
   };
 }
 
+function getGameRegistry(tenantId: string): GameRegistry | null {
+  return tenantGameRegistries.get(tenantId) ?? null;
+}
+
+function setGameRegistry(tenantId: string, registry: GameRegistry): void {
+  tenantGameRegistries.set(tenantId, registry);
+}
+
+function getActiveGames(tenantId: string): Map<string, Game> {
+  if (!activeGames.has(tenantId)) {
+    activeGames.set(tenantId, new Map());
+  }
+  return activeGames.get(tenantId)!;
+}
+
 export function createGameRoutes(): CapabilityRoutes {
   return {
     mount(app: Hono) {
       const game = new Hono();
 
       game.post('/initialize', async (c) => {
-        gameRegistry = {
+        const isolation = getTenantIsolation(c);
+        const registry: GameRegistry = {
           list() { return Object.keys(builtInGames); },
           getSpec(id: string) { return builtInGames[id] ?? { id, name: id, configSchema: {} }; },
           create(id: string, config?: any) { return createDefaultGame(builtInGames[id] ?? { id, name: id, configSchema: {} }); }
         };
-        return c.json({ status: 'initialized', games: gameRegistry.list() });
+        setGameRegistry(isolation.tenantId, registry);
+        return c.json({ status: 'initialized', games: registry.list(), tenantId: isolation.tenantId });
       });
 
       game.get('/list', async (c) => {
-        if (!gameRegistry) return c.json({ error: 'Games not initialized' }, 400);
-        return c.json({ games: gameRegistry.list() });
+        const isolation = getTenantIsolation(c);
+        const registry = getGameRegistry(isolation.tenantId);
+        if (!registry) return c.json({ error: 'Games not initialized' }, 400);
+        return c.json({ games: registry.list(), tenantId: isolation.tenantId });
       });
 
       game.get('/specs', async (c) => {
-        if (!gameRegistry) return c.json({ error: 'Games not initialized' }, 400);
+        const isolation = getTenantIsolation(c);
+        const registry = getGameRegistry(isolation.tenantId);
+        if (!registry) return c.json({ error: 'Games not initialized' }, 400);
         const specs: Record<string, GameSpec> = {};
-        for (const id of gameRegistry.list()) {
-          specs[id] = gameRegistry.getSpec(id);
+        for (const id of registry.list()) {
+          specs[id] = registry.getSpec(id);
         }
-        return c.json({ specs });
+        return c.json({ specs, tenantId: isolation.tenantId });
       });
 
       game.post('/create', async (c) => {
-        if (!gameRegistry) return c.json({ error: 'Games not initialized' }, 400);
+        const isolation = getTenantIsolation(c);
+        const registry = getGameRegistry(isolation.tenantId);
+        if (!registry) return c.json({ error: 'Games not initialized' }, 400);
         const { gameId, config } = gameSpecSchema.parse(await c.req.json());
         try {
-          const gameInstance = gameRegistry.create(gameId, config);
+          const gameInstance = registry.create(gameId, config);
           const id = `${gameId}_${Date.now()}`;
-          activeGames.set(id, gameInstance);
-          return c.json({ id, gameId, state: gameInstance.getState() });
+          const games = getActiveGames(isolation.tenantId);
+          games.set(id, gameInstance);
+          return c.json({ id, gameId, state: gameInstance.getState(), tenantId: isolation.tenantId });
         } catch (error) {
           if (error instanceof UnknownGameError) {
             return c.json({ error: error.message }, 404);
@@ -109,33 +134,41 @@ export function createGameRoutes(): CapabilityRoutes {
       });
 
       game.get('/:id', async (c) => {
+        const isolation = getTenantIsolation(c);
         const id = c.req.param('id');
-        const gameInstance = activeGames.get(id);
+        const games = getActiveGames(isolation.tenantId);
+        const gameInstance = games.get(id);
         if (!gameInstance) return c.json({ error: 'Game not found' }, 404);
-        return c.json({ id, state: gameInstance.getState() });
+        return c.json({ id, state: gameInstance.getState(), tenantId: isolation.tenantId });
       });
 
       game.post('/:id/step', async (c) => {
+        const isolation = getTenantIsolation(c);
         const id = c.req.param('id');
-        const gameInstance = activeGames.get(id);
+        const games = getActiveGames(isolation.tenantId);
+        const gameInstance = games.get(id);
         if (!gameInstance) return c.json({ error: 'Game not found' }, 404);
         const { action } = stepSchema.parse(await c.req.json());
         const outcome = gameInstance.step(action);
-        return c.json({ outcome, state: gameInstance.getState() });
+        return c.json({ outcome, state: gameInstance.getState(), tenantId: isolation.tenantId });
       });
 
       game.post('/:id/reset', async (c) => {
+        const isolation = getTenantIsolation(c);
         const id = c.req.param('id');
-        const gameInstance = activeGames.get(id);
+        const games = getActiveGames(isolation.tenantId);
+        const gameInstance = games.get(id);
         if (!gameInstance) return c.json({ error: 'Game not found' }, 404);
         gameInstance.reset();
-        return c.json({ state: gameInstance.getState() });
+        return c.json({ state: gameInstance.getState(), tenantId: isolation.tenantId });
       });
 
       game.delete('/:id', async (c) => {
+        const isolation = getTenantIsolation(c);
         const id = c.req.param('id');
-        activeGames.delete(id);
-        return c.json({ success: true });
+        const games = getActiveGames(isolation.tenantId);
+        games.delete(id);
+        return c.json({ success: true, tenantId: isolation.tenantId });
       });
 
       app.route('/v1/env', game);

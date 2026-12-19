@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { CapabilityRoutes } from '../index';
+import { getTenantIsolation } from '../tenant/isolation';
 
 const LIFECYCLE_PHASES = [
   'proposed',
@@ -121,124 +122,151 @@ export function createFederationRoutes(): CapabilityRoutes {
       const federation = new Hono();
 
       federation.post('/artifacts/pin', async (c) => {
+        const isolation = getTenantIsolation(c);
         const { content, metadata } = artifactSchema.parse(await c.req.json());
         const artifact = pinDocArtifact(content, metadata);
-        return c.json(artifact);
+        return c.json({ ...artifact, tenantId: isolation.tenantId });
       });
 
       federation.post('/artifacts/verify', async (c) => {
+        const isolation = getTenantIsolation(c);
         const { artifactId, expectedDigest } = verifySchema.parse(await c.req.json());
         const valid = verifyDocPin({ id: artifactId, digest: expectedDigest, content: '', metadata: {} }, expectedDigest);
-        return c.json({ valid, artifactId });
+        return c.json({ valid, artifactId, tenantId: isolation.tenantId });
       });
 
       federation.get('/artifacts/digest/:content', async (c) => {
+        const isolation = getTenantIsolation(c);
         const content = c.req.param('content');
         const digest = docDigest(content);
         const id = docArtifactId(content);
-        return c.json({ id, digest });
+        return c.json({ id, digest, tenantId: isolation.tenantId });
       });
 
       federation.get('/schemas/autonomy', async (c) => {
+        const isolation = getTenantIsolation(c);
         return c.json({
           AutonomyLevel: ['minimal', 'supervised', 'semi-autonomous', 'autonomous', 'full'],
           AutonomyLevelConfig: 'object',
-          AutonomyPolicy: 'object'
+          AutonomyPolicy: 'object',
+          tenantId: isolation.tenantId
         });
       });
 
       federation.post('/autonomy/validate', async (c) => {
+        const isolation = getTenantIsolation(c);
         const config = autonomySchema.parse(await c.req.json());
-        return c.json({ valid: true, config });
+        return c.json({ valid: true, config, tenantId: isolation.tenantId });
       });
 
       federation.get('/schemas/book', async (c) => {
+        const isolation = getTenantIsolation(c);
         return c.json({
           BookEntry: { id: 'string', type: 'string', content: 'unknown', metadata: 'object' },
-          BookIndex: 'object'
+          BookIndex: 'object',
+          tenantId: isolation.tenantId
         });
       });
 
       federation.post('/books/validate', async (c) => {
+        const isolation = getTenantIsolation(c);
         const book = bookSchema.parse(await c.req.json());
-        return c.json({ valid: true, book });
+        return c.json({ valid: true, book, tenantId: isolation.tenantId });
       });
 
       federation.get('/schemas/curriculum', async (c) => {
+        const isolation = getTenantIsolation(c);
         return c.json({
           Curriculum: 'object',
           CurriculumStep: { id: 'string', name: 'string', description: 'string', prerequisites: 'string[]' },
-          RlfpPreferenceLabel: 'object'
+          RlfpPreferenceLabel: 'object',
+          tenantId: isolation.tenantId
         });
       });
 
       federation.post('/curriculum/validate', async (c) => {
+        const isolation = getTenantIsolation(c);
         const curriculum = curriculumSchema.parse(await c.req.json());
-        return c.json({ valid: true, curriculum });
+        return c.json({ valid: true, curriculum, tenantId: isolation.tenantId });
       });
 
       federation.get('/schemas/governance', async (c) => {
+        const isolation = getTenantIsolation(c);
         return c.json({
           GovernancePolicy: 'object',
           PolicyScope: ['admission', 'promotion', 'operation', 'retirement'],
-          PolicyAction: ['allow', 'deny', 'defer', 'require_approval']
+          PolicyAction: ['allow', 'deny', 'defer', 'require_approval'],
+          tenantId: isolation.tenantId
         });
       });
 
       federation.post('/governance/validate', async (c) => {
+        const isolation = getTenantIsolation(c);
         const governance = governanceSchema.parse(await c.req.json());
-        return c.json({ valid: true, governance });
+        return c.json({ valid: true, governance, tenantId: isolation.tenantId });
       });
 
       federation.get('/schemas/lifecycle', async (c) => {
+        const isolation = getTenantIsolation(c);
         return c.json({
           LIFECYCLE_PHASES,
           LifecyclePhase: 'string',
-          LifecycleTransition: 'object'
+          LifecycleTransition: 'object',
+          tenantId: isolation.tenantId
         });
       });
 
       federation.post('/lifecycle/validate', async (c) => {
+        const isolation = getTenantIsolation(c);
         const lifecycle = lifecycleSchema.parse(await c.req.json());
-        return c.json({ valid: true, lifecycle });
+        return c.json({ valid: true, lifecycle, tenantId: isolation.tenantId });
       });
 
       federation.get('/schemas/repertoire', async (c) => {
+        const isolation = getTenantIsolation(c);
         return c.json({
           Repertoire: 'object',
-          RepertoireEntry: { id: 'string', type: 'string', skill: 'unknown', confidence: 'number' }
+          RepertoireEntry: { id: 'string', type: 'string', skill: 'unknown', confidence: 'number' },
+          tenantId: isolation.tenantId
         });
       });
 
       federation.post('/repertoire/validate', async (c) => {
+        const isolation = getTenantIsolation(c);
         const repertoire = repertoireSchema.parse(await c.req.json());
-        return c.json({ valid: true, repertoire });
+        return c.json({ valid: true, repertoire, tenantId: isolation.tenantId });
       });
 
       federation.get('/schemas/standing', async (c) => {
+        const isolation = getTenantIsolation(c);
         return c.json({
           StandingPolicyName: Object.keys(STANDING_POLICIES),
           StandingOutcome: 'object',
-          STANDING_POLICIES
+          STANDING_POLICIES,
+          tenantId: isolation.tenantId
         });
       });
 
       federation.post('/standing/validate', async (c) => {
+        const isolation = getTenantIsolation(c);
         const standing = standingSchema.parse(await c.req.json());
-        return c.json({ valid: true, standing });
+        return c.json({ valid: true, standing, tenantId: isolation.tenantId });
       });
 
       federation.get('/schemas/sandbox', async (c) => {
+        const isolation = getTenantIsolation(c);
         return c.json({
           Fuel: 'object',
           SandboxLimits: { maxSteps: 'number', maxMemory: 'number', maxTime: 'number' },
-          SandboxResult: 'object'
+          SandboxResult: 'object',
+          tenantId: isolation.tenantId
         });
       });
 
       federation.post('/sandbox/validate', async (c) => {
+        const isolation = getTenantIsolation(c);
         const sandbox = sandboxSchema.parse(await c.req.json());
-        return c.json({ valid: true, sandbox });
+        return c.json({ valid: true, sandbox, tenantId: isolation.tenantId });
       });
 
       app.route('/v1/federation', federation);

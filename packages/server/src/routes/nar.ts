@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { CapabilityRoutes } from '../index';
+import { getTenantIsolation } from '../tenant/isolation';
 
 const narConfigSchema = z.object({
   profile: z.enum(['device', 'desktop', 'server']).optional(),
@@ -22,7 +23,15 @@ interface NARRuntime {
   querySkills(query: string, limit?: number): Promise<any[]>;
 }
 
-let narRuntime: NARRuntime | null = null;
+const narRuntimes = new Map<string, NARRuntime>();
+
+function getNARRuntime(tenantId: string): NARRuntime | null {
+  return narRuntimes.get(tenantId) ?? null;
+}
+
+function setNARRuntime(tenantId: string, runtime: NARRuntime): void {
+  narRuntimes.set(tenantId, runtime);
+}
 
 export function createNARRoutes(config?: any): CapabilityRoutes {
   return {
@@ -30,8 +39,9 @@ export function createNARRoutes(config?: any): CapabilityRoutes {
       const nar = new Hono();
 
       nar.post('/initialize', async (c) => {
+        const isolation = getTenantIsolation(c);
         const cfg = narConfigSchema.parse(await c.req.json());
-        narRuntime = {
+        const runtime: NARRuntime = {
           config: { ...config, ...cfg },
           async cycle(input: string, options?: { budget?: number }) {
             return { input, cycles: 1, derivations: [], beliefs: [] };
@@ -41,39 +51,50 @@ export function createNARRoutes(config?: any): CapabilityRoutes {
           async queryBeliefs(query: string, limit?: number) { return []; },
           async querySkills(query: string, limit?: number) { return []; }
         };
-        return c.json({ status: 'initialized', config: narRuntime.config });
+        setNARRuntime(isolation.tenantId, runtime);
+        return c.json({ status: 'initialized', config: runtime.config, tenantId: isolation.tenantId });
       });
 
       nar.post('/cycle', async (c) => {
-        if (!narRuntime) return c.json({ error: 'NAR not initialized' }, 400);
+        const isolation = getTenantIsolation(c);
+        const runtime = getNARRuntime(isolation.tenantId);
+        if (!runtime) return c.json({ error: 'NAR not initialized' }, 400);
         const { input, budget } = cycleSchema.parse(await c.req.json());
-        const result = await narRuntime.cycle(input, { budget });
+        const result = await runtime.cycle(input, { budget });
         return c.json(result);
       });
 
       nar.get('/state', async (c) => {
-        if (!narRuntime) return c.json({ error: 'NAR not initialized' }, 400);
-        return c.json(narRuntime.getState());
+        const isolation = getTenantIsolation(c);
+        const runtime = getNARRuntime(isolation.tenantId);
+        if (!runtime) return c.json({ error: 'NAR not initialized' }, 400);
+        return c.json({ ...runtime.getState(), tenantId: isolation.tenantId });
       });
 
       nar.post('/concepts', async (c) => {
-        if (!narRuntime) return c.json({ error: 'NAR not initialized' }, 400);
+        const isolation = getTenantIsolation(c);
+        const runtime = getNARRuntime(isolation.tenantId);
+        if (!runtime) return c.json({ error: 'NAR not initialized' }, 400);
         const { query, limit } = z.object({ query: z.string(), limit: z.number().optional() }).parse(await c.req.json());
-        const concepts = await narRuntime.queryConcepts(query, limit);
+        const concepts = await runtime.queryConcepts(query, limit);
         return c.json(concepts);
       });
 
       nar.post('/beliefs', async (c) => {
-        if (!narRuntime) return c.json({ error: 'NAR not initialized' }, 400);
+        const isolation = getTenantIsolation(c);
+        const runtime = getNARRuntime(isolation.tenantId);
+        if (!runtime) return c.json({ error: 'NAR not initialized' }, 400);
         const { query, limit } = z.object({ query: z.string(), limit: z.number().optional() }).parse(await c.req.json());
-        const beliefs = await narRuntime.queryBeliefs(query, limit);
+        const beliefs = await runtime.queryBeliefs(query, limit);
         return c.json(beliefs);
       });
 
       nar.post('/skills', async (c) => {
-        if (!narRuntime) return c.json({ error: 'NAR not initialized' }, 400);
+        const isolation = getTenantIsolation(c);
+        const runtime = getNARRuntime(isolation.tenantId);
+        if (!runtime) return c.json({ error: 'NAR not initialized' }, 400);
         const { query, limit } = z.object({ query: z.string(), limit: z.number().optional() }).parse(await c.req.json());
-        const skills = await narRuntime.querySkills(query, limit);
+        const skills = await runtime.querySkills(query, limit);
         return c.json(skills);
       });
 

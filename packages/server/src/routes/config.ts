@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { CapabilityRoutes } from '../index';
+import { getTenantIsolation } from '../tenant/isolation';
 
 const cognitiveBounds = { temperature: { min: 0, max: 2 }, topP: { min: 0, max: 1 }, maxTokens: { min: 1, max: 32768 } };
 const narCoreBounds = { cycles: { min: 1, max: 1000 }, concepts: { min: 10, max: 100000 } };
@@ -267,65 +268,78 @@ export function createConfigRoutes(): CapabilityRoutes {
       const config = new Hono();
 
       config.get('/bounds/cognitive', async (c) => {
-        return c.json(cognitiveBounds);
+        const isolation = getTenantIsolation(c);
+        return c.json({ ...cognitiveBounds, tenantId: isolation.tenantId });
       });
 
       config.get('/bounds/nar-core', async (c) => {
-        return c.json(narCoreBounds);
+        const isolation = getTenantIsolation(c);
+        return c.json({ ...narCoreBounds, tenantId: isolation.tenantId });
       });
 
       config.get('/bounds/system-one', async (c) => {
-        return c.json(cognitiveBounds);
+        const isolation = getTenantIsolation(c);
+        return c.json({ ...cognitiveBounds, tenantId: isolation.tenantId });
       });
 
       config.get('/bounds/flat', async (c) => {
-        return c.json(flatBounds);
+        const isolation = getTenantIsolation(c);
+        return c.json({ ...flatBounds, tenantId: isolation.tenantId });
       });
 
       config.get('/bounds/nested', async (c) => {
-        return c.json(nestedBounds);
+        const isolation = getTenantIsolation(c);
+        return c.json({ ...nestedBounds, tenantId: isolation.tenantId });
       });
 
       config.post('/bounds/validate', async (c) => {
+        const isolation = getTenantIsolation(c);
         const { bounds } = boundsSchema.parse(await c.req.json());
         const result = validateAgainstBounds(bounds);
-        return c.json(result);
+        return c.json({ ...result, tenantId: isolation.tenantId });
       });
 
       config.get('/defaults/nar-core', async (c) => {
-        return c.json({ defaults: narCoreDefaults, schema: narCoreDefaultsSchema });
+        const isolation = getTenantIsolation(c);
+        return c.json({ defaults: narCoreDefaults, schema: narCoreDefaultsSchema, tenantId: isolation.tenantId });
       });
 
       config.get('/defaults/system-one', async (c) => {
-        return c.json({ defaults: systemOneDefaults, schema: systemOneSchema });
+        const isolation = getTenantIsolation(c);
+        return c.json({ defaults: systemOneDefaults, schema: systemOneSchema, tenantId: isolation.tenantId });
       });
 
       config.get('/defaults/app', async (c) => {
-        return c.json({ defaults: DEFAULT_APP_CONFIG });
+        const isolation = getTenantIsolation(c);
+        return c.json({ defaults: DEFAULT_APP_CONFIG, tenantId: isolation.tenantId });
       });
 
       config.post('/env/parse', async (c) => {
+        const isolation = getTenantIsolation(c);
         const { key, value } = envSchema.parse(await c.req.json());
         const parsed = parseEnvValue(value);
-        return c.json({ key, parsed, booleanSpelling: isBooleanSpelling(value), truthy: isTruthy(value) });
+        return c.json({ key, parsed, booleanSpelling: isBooleanSpelling(value), truthy: isTruthy(value), tenantId: isolation.tenantId });
       });
 
       config.post('/env/overrides', async (c) => {
+        const isolation = getTenantIsolation(c);
         const overrides = readEnvOverrides();
-        return c.json({ overrides, map: SENARS_ENV_MAP });
+        return c.json({ overrides, map: SENARS_ENV_MAP, tenantId: isolation.tenantId });
       });
 
       config.post('/load', async (c) => {
+        const isolation = getTenantIsolation(c);
         const { path, overrides } = configLoadSchema.parse(await c.req.json());
         const loaded = path ? loadConfig(path) : loadConfigFromEnv();
         if (overrides) {
           const merged = withDefaults({ ...loaded, ...overrides });
-          return c.json(merged);
+          return c.json({ ...merged, tenantId: isolation.tenantId });
         }
-        return c.json(withDefaults(loaded));
+        return c.json({ ...withDefaults(loaded), tenantId: isolation.tenantId });
       });
 
       config.get('/schemas', async (c) => {
+        const isolation = getTenantIsolation(c);
         return c.json({
           app: appConfigSchema,
           bot: botConfigSchema,
@@ -338,11 +352,13 @@ export function createConfigRoutes(): CapabilityRoutes {
           irc: ircSchema,
           inference: inferenceSchema,
           backends: backendsSchema,
-          agentSection: agentSectionSchema
+          agentSection: agentSectionSchema,
+          tenantId: isolation.tenantId
         });
       });
 
       config.post('/validate', async (c) => {
+        const isolation = getTenantIsolation(c);
         const { schema, data } = z.object({ schema: z.string(), data: z.unknown() }).parse(await c.req.json());
         let validator;
         switch (schema) {
@@ -359,43 +375,49 @@ export function createConfigRoutes(): CapabilityRoutes {
         }
         try {
           const result = parseOrThrow(validator, data);
-          return c.json({ valid: true, data: result });
+          return c.json({ valid: true, data: result, tenantId: isolation.tenantId });
         } catch (error) {
           if (error instanceof ZodValidationError) {
-            return c.json({ valid: false, errors: error.errors });
+            return c.json({ valid: false, errors: error.errors, tenantId: isolation.tenantId });
           }
-          return c.json({ valid: false, error: String(error) });
+          return c.json({ valid: false, error: String(error), tenantId: isolation.tenantId });
         }
       });
 
       config.get('/cognitive-parameters', async (c) => {
-        return c.json({ defaults: DEFAULT_COGNITIVE_PARAMETERS });
+        const isolation = getTenantIsolation(c);
+        return c.json({ defaults: DEFAULT_COGNITIVE_PARAMETERS, tenantId: isolation.tenantId });
       });
 
       config.post('/parameters/table', async (c) => {
+        const isolation = getTenantIsolation(c);
         const { scope, spec } = paramSchema.parse(await c.req.json());
         paramTable.setScope(scope, spec);
-        return c.json({ success: true });
+        return c.json({ success: true, tenantId: isolation.tenantId });
       });
 
       config.get('/parameters/table', async (c) => {
-        return c.json({ scopes: paramTable.getScopes() });
+        const isolation = getTenantIsolation(c);
+        return c.json({ scopes: paramTable.getScopes(), tenantId: isolation.tenantId });
       });
 
       config.get('/parameters/table/:scope', async (c) => {
+        const isolation = getTenantIsolation(c);
         const scope = c.req.param('scope');
         const spec = paramTable.getScope(scope);
         if (!spec) return c.json({ error: 'Scope not found' }, 404);
-        return c.json({ scope, spec });
+        return c.json({ scope, spec, tenantId: isolation.tenantId });
       });
 
       config.post('/ledger/initialize', async (c) => {
+        const isolation = getTenantIsolation(c);
         const { path } = ledgerSchema.parse(await c.req.json());
         ledger = new ParameterLedger(path || DEFAULT_LEDGER_PATH);
-        return c.json({ status: 'initialized', path: path || DEFAULT_LEDGER_PATH });
+        return c.json({ status: 'initialized', path: path || DEFAULT_LEDGER_PATH, tenantId: isolation.tenantId });
       });
 
       config.post('/ledger/record', async (c) => {
+        const isolation = getTenantIsolation(c);
         if (!ledger) return c.json({ error: 'Ledger not initialized' }, 400);
         const record = z.object({
           parameter: z.string(),
@@ -405,41 +427,48 @@ export function createConfigRoutes(): CapabilityRoutes {
           metadata: z.record(z.unknown()).optional()
         }).parse(await c.req.json());
         ledger.record(record);
-        return c.json({ success: true });
+        return c.json({ success: true, tenantId: isolation.tenantId });
       });
 
       config.get('/ledger/history', async (c) => {
+        const isolation = getTenantIsolation(c);
         if (!ledger) return c.json({ error: 'Ledger not initialized' }, 400);
         const { parameter, limit } = z.object({ parameter: z.string().optional(), limit: z.number().optional() }).parse(c.req.query());
         const history = ledger.getHistory(parameter, limit);
-        return c.json({ history });
+        return c.json({ history, tenantId: isolation.tenantId });
       });
 
       config.post('/ledger/improve', async (c) => {
+        const isolation = getTenantIsolation(c);
         if (!ledger) return c.json({ error: 'Ledger not initialized' }, 400);
         const { parameter, targetOutcome } = z.object({ parameter: z.string(), targetOutcome: z.unknown() }).parse(await c.req.json());
         const improvement = ledger.suggestImprovement(parameter, targetOutcome);
-        return c.json(improvement);
+        return c.json({ ...improvement, tenantId: isolation.tenantId });
       });
 
       config.get('/paths', async (c) => {
-        return c.json({ cacheDir: CACHE_DIR, cacheRoot: cacheRoot() });
+        const isolation = getTenantIsolation(c);
+        return c.json({ cacheDir: CACHE_DIR, cacheRoot: cacheRoot(), tenantId: isolation.tenantId });
       });
 
       config.post('/paths/cache', async (c) => {
+        const isolation = getTenantIsolation(c);
         const { path } = z.object({ path: z.string() }).parse(await c.req.json());
-        return c.json({ cachePath: cachePath(path) });
+        return c.json({ cachePath: cachePath(path), tenantId: isolation.tenantId });
       });
 
       config.get('/pressure', async (c) => {
-        return c.json(PRESSURE);
+        const isolation = getTenantIsolation(c);
+        return c.json({ ...PRESSURE, tenantId: isolation.tenantId });
       });
 
       config.get('/criticality', async (c) => {
-        return c.json({ levels: CRITICALITY_LEVELS, schema: criticalitySchema });
+        const isolation = getTenantIsolation(c);
+        return c.json({ levels: CRITICALITY_LEVELS, schema: criticalitySchema, tenantId: isolation.tenantId });
       });
 
       config.get('/validators', async (c) => {
+        const isolation = getTenantIsolation(c);
         return c.json({
           intAtLeast,
           intBetween,
@@ -450,7 +479,8 @@ export function createConfigRoutes(): CapabilityRoutes {
           temperature,
           timestamp,
           unitInterval,
-          uuid
+          uuid,
+          tenantId: isolation.tenantId
         });
       });
 

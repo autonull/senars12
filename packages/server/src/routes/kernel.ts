@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { CapabilityRoutes } from '../index';
+import { getTenantIsolation } from '../tenant/isolation';
 
 const kernelConfigSchema = z.object({
   maxCycles: z.number().optional(),
@@ -16,7 +17,15 @@ interface KernelRuntime {
   admit(concept: any, source: string): Promise<any>;
 }
 
-let kernelRuntime: KernelRuntime | null = null;
+const kernelRuntimes = new Map<string, KernelRuntime>();
+
+function getKernelRuntime(tenantId: string): KernelRuntime | null {
+  return kernelRuntimes.get(tenantId) ?? null;
+}
+
+function setKernelRuntime(tenantId: string, runtime: KernelRuntime): void {
+  kernelRuntimes.set(tenantId, runtime);
+}
 
 export function createKernelRoutes(config?: any): CapabilityRoutes {
   return {
@@ -24,8 +33,9 @@ export function createKernelRoutes(config?: any): CapabilityRoutes {
       const kernel = new Hono();
 
       kernel.post('/initialize', async (c) => {
+        const isolation = getTenantIsolation(c);
         const cfg = kernelConfigSchema.parse(await c.req.json());
-        kernelRuntime = {
+        const runtime: KernelRuntime = {
           config: { ...config, ...cfg },
           async step(input: string, options?: { budget?: number }) {
             return { input, cycles: 1, derivations: [] };
@@ -34,31 +44,40 @@ export function createKernelRoutes(config?: any): CapabilityRoutes {
           getAdmissionStatus() { return { admitted: 0, rejected: 0 }; },
           async admit(concept: any, source: string) { return { admitted: true, concept }; }
         };
-        return c.json({ status: 'initialized', config: kernelRuntime.config });
+        setKernelRuntime(isolation.tenantId, runtime);
+        return c.json({ status: 'initialized', config: runtime.config, tenantId: isolation.tenantId });
       });
 
       kernel.post('/step', async (c) => {
-        if (!kernelRuntime) return c.json({ error: 'Kernel not initialized' }, 400);
+        const isolation = getTenantIsolation(c);
+        const runtime = getKernelRuntime(isolation.tenantId);
+        if (!runtime) return c.json({ error: 'Kernel not initialized' }, 400);
         const { input, budget } = z.object({ input: z.string(), budget: z.number().optional() }).parse(await c.req.json());
-        const result = await kernelRuntime.step(input, { budget });
+        const result = await runtime.step(input, { budget });
         return c.json(result);
       });
 
       kernel.get('/budget', async (c) => {
-        if (!kernelRuntime) return c.json({ error: 'Kernel not initialized' }, 400);
-        return c.json(kernelRuntime.getBudgetStatus());
+        const isolation = getTenantIsolation(c);
+        const runtime = getKernelRuntime(isolation.tenantId);
+        if (!runtime) return c.json({ error: 'Kernel not initialized' }, 400);
+        return c.json({ ...runtime.getBudgetStatus(), tenantId: isolation.tenantId });
       });
 
       kernel.get('/admission', async (c) => {
-        if (!kernelRuntime) return c.json({ error: 'Kernel not initialized' }, 400);
-        return c.json(kernelRuntime.getAdmissionStatus());
+        const isolation = getTenantIsolation(c);
+        const runtime = getKernelRuntime(isolation.tenantId);
+        if (!runtime) return c.json({ error: 'Kernel not initialized' }, 400);
+        return c.json({ ...runtime.getAdmissionStatus(), tenantId: isolation.tenantId });
       });
 
       kernel.post('/admit', async (c) => {
-        if (!kernelRuntime) return c.json({ error: 'Kernel not initialized' }, 400);
+        const isolation = getTenantIsolation(c);
+        const runtime = getKernelRuntime(isolation.tenantId);
+        if (!runtime) return c.json({ error: 'Kernel not initialized' }, 400);
         const { concept, source } = z.object({ concept: z.unknown(), source: z.string() }).parse(await c.req.json());
-        const result = await kernelRuntime.admit(concept, source);
-        return c.json(result);
+        const result = await runtime.admit(concept, source);
+        return c.json({ ...result, tenantId: isolation.tenantId });
       });
 
       app.route('/v1/kernel', kernel);

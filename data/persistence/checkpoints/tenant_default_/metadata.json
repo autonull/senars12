@@ -1,13 +1,11 @@
 {
   "latest": {
     "version": 1,
-    "timestamp": 1797621259565,
+    "timestamp": 1797670236749,
     "tenantId": "default",
     "sessionId": "default",
-    "size": 226,
-    "subsystems": [
-      "concepts"
-    ],
+    "size": 213,
+    "subsystems": [],
     "incremental": false
   },
   "versions": [
@@ -40,6 +38,15 @@
       "subsystems": [
         "concepts"
       ],
+      "incremental": false
+    },
+    {
+      "version": 1,
+      "timestamp": 1797670236749,
+      "tenantId": "default",
+      "sessionId": "default",
+      "size": 213,
+      "subsystems": [],
       "incremental": false
     }
   ]

@@ -10,6 +10,7 @@ import { tenantManager } from './tenant/TenantManager';
 import { createLogger } from '@senars/util/logger';
 import { CognitiveEventsMsg } from '@senars/protocol/sync';
 import { ToolManager } from '@senars/tools/impls/ToolManager';
+import { discoverTools } from '@senars/tools';
 import { startMcpHttpServer, stopMcpServer } from './mcp';
 
 const logger = createLogger({ scope: 'server', format: 'json' });
@@ -352,10 +353,16 @@ export async function startServer(config: ServerConfig): Promise<void> {
 
   // Initialize ToolManager for MCP
   const toolManager = new ToolManager({ sandboxMode: true });
-  // TODO: Register actual tools from capabilities
+  
+  // Discover and register tools
+  const discoveredTools = discoverTools();
+  for (const tool of discoveredTools) {
+    toolManager.register(tool);
+  }
+  logger.info('Tools registered', { count: discoveredTools.length });
   
   // Start MCP HTTP server
-  // await startMcpHttpServer({ port: config.mcpPort, toolManager, path: '/mcp' });
+  await startMcpHttpServer({ port: config.mcpPort, toolManager, path: '/mcp' });
 
   // Graceful shutdown
   const shutdown = async () => {
