@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import type { CapabilityRoutes } from '../index';
+import type { CapabilityRoutes, HealthStatus } from '../index';
 import { getTenantIsolation } from '../tenant/isolation';
 
 interface Scenario {
@@ -23,6 +23,15 @@ interface HiddenModelOracle {
 
 function createTreadmill(config?: any): CognitiveTreadmill {
   return {
+    async healthCheck(): Promise<HealthStatus> {
+      return {
+        healthy: true,
+        name: 'imagination',
+        message: 'Capability operational',
+        timestamp: Date.now(),
+      };
+    },
+
     async run(steps = 10) { return { steps, results: [] }; },
     getState() { return { running: true, steps: 0 }; },
     stop() { }

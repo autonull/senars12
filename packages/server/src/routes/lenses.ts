@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import type { CapabilityRoutes } from '../index';
+import type { CapabilityRoutes, HealthStatus } from '../index';
 import { getTenantIsolation } from '../tenant/isolation';
 
 const BUILTIN_LENS_IDS = ['default', 'compact', 'detailed', 'debug'];
@@ -166,6 +166,15 @@ function getGraphNodes(tenantId: string): Map<string, GraphNodeData> {
 
 export function createLensesRoutes(): CapabilityRoutes {
   return {
+    async healthCheck(): Promise<HealthStatus> {
+      return {
+        healthy: true,
+        name: 'lenses',
+        message: 'Capability operational',
+        timestamp: Date.now(),
+      };
+    },
+
     mount(app: Hono) {
       const lensesRoute = new Hono();
 

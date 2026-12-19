@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 import { join } from 'path';
 import { promises as fs } from 'fs';
-import type { CapabilityRoutes } from '../index';
+import type { CapabilityRoutes, HealthStatus } from '../index';
 import { persistenceManager } from '../persistence/PersistenceManager';
 import { PersistenceOptions } from '../persistence/types';
 import { getTenantIsolation } from '../tenant/isolation';
@@ -31,6 +31,15 @@ const listCheckpointsSchema = z.object({
 
 export function createPersistenceRoutes(): CapabilityRoutes {
   return {
+    async healthCheck(): Promise<HealthStatus> {
+      return {
+        healthy: true,
+        name: 'persistence',
+        message: 'Capability operational',
+        timestamp: Date.now(),
+      };
+    },
+
     mount(app: Hono) {
       const persistence = new Hono();
 

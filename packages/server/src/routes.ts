@@ -29,17 +29,71 @@ import { createFederationRoutes } from './routes/federation';
 import { createFocusRoutes } from './routes/focus';
 import { createEconomyRoutes } from './routes/economy';
 import { createVerificationRoutes } from './routes/verification';
-import type { ServerConfig } from './index';
+import type { ServerConfig, CapabilityRoutes, HealthStatus } from './index';
 
 const logger = createLogger({ scope: 'server:routes' });
 
-export interface WSClient {
-  ws: import('ws').WebSocket;
-  tenantId: string;
-  subscriptions: Set<string>;
+let capabilityInstances: CapabilityRoutes[] | null = null;
+
+export function getCapabilityInstances(): CapabilityRoutes[] {
+  if (!capabilityInstances) {
+    capabilityInstances = [
+      createKernelRoutes(),
+      createMemoryRoutes(),
+      createNARRoutes(),
+      createWorldsRoutes(),
+      createGameRoutes(),
+      createPersistenceRoutes(),
+      createTenantRoutes(),
+      createLearningRoutes(),
+      createEngineRoutes(),
+      createToolsRoutes(),
+      createDialogueRoutes(),
+      createOpenAPIRoutes(),
+      createMetricsRoutes(),
+      createConfigRoutes(),
+      createReplayRoutes(),
+      createCortexRoutes(),
+      createLensesRoutes(),
+      createImaginationRoutes(),
+      createFederationRoutes(),
+      createFocusRoutes(),
+      createEconomyRoutes(),
+      createVerificationRoutes(),
+    ];
+  }
+  return capabilityInstances;
 }
 
-export const wsClients = new Map<import('ws').WebSocket, WSClient>();
+export async function checkAllCapabilitiesHealth(): Promise<HealthStatus[]> {
+  const instances = getCapabilityInstances();
+  const results: HealthStatus[] = [];
+  
+  for (const cap of instances) {
+    if (cap.healthCheck) {
+      try {
+        const health = await cap.healthCheck();
+        results.push(health);
+      } catch (error) {
+        results.push({
+          healthy: false,
+          name: 'unknown',
+          message: error instanceof Error ? error.message : String(error),
+          timestamp: Date.now(),
+        });
+      }
+    } else {
+      results.push({
+        healthy: true,
+        name: 'unknown',
+        message: 'No health check implemented',
+        timestamp: Date.now(),
+      });
+    }
+  }
+  
+  return results;
+}
 
 export function createApp(config: ServerConfig): Hono<{ Variables: { tenant?: any; validatedBody?: unknown } }> {
   const app = new Hono<{ Variables: { tenant?: any; validatedBody?: unknown } }>();
@@ -88,6 +142,19 @@ export function mountCoreRoutes(app: Hono): void {
   createVerificationRoutes().mount(app);
 }
 
+const WS_HEARTBEAT_INTERVAL = 30000; // 30 seconds
+const WS_HEARTBEAT_TIMEOUT = 10000; // 10 seconds
+
+interface WSClient {
+  ws: import('ws').WebSocket;
+  tenantId: string;
+  subscriptions: Set<string>;
+  lastPong: number;
+  heartbeatTimer?: ReturnType<typeof setInterval>;
+}
+
+export const wsClients = new Map<import('ws').WebSocket, WSClient>();
+
 export function mountWebSocketRoutes(wss: import('ws').WebSocketServer): void {
   wss.on('connection', (ws, req) => {
     const url = new URL(req.url ?? '/', `http://localhost`);
@@ -99,9 +166,29 @@ export function mountWebSocketRoutes(wss: import('ws').WebSocketServer): void {
       return;
     }
 
-    const client: WSClient = { ws, tenantId, subscriptions: new Set() };
+    const client: WSClient = { 
+      ws, 
+      tenantId, 
+      subscriptions: new Set(),
+      lastPong: Date.now(),
+    };
     wsClients.set(ws, client);
     logger.info('WebSocket connected', { tenantId, clientCount: wsClients.size });
+
+    // Start heartbeat
+    client.heartbeatTimer = setInterval(() => {
+      if (ws.readyState !== import('ws').WebSocket.OPEN) {
+        if (client.heartbeatTimer) clearInterval(client.heartbeatTimer);
+        return;
+      }
+      const now = Date.now();
+      if (now - client.lastPong > WS_HEARTBEAT_INTERVAL + WS_HEARTBEAT_TIMEOUT) {
+        logger.warn('WebSocket heartbeat timeout', { tenantId });
+        ws.close(4002, 'Heartbeat timeout');
+        return;
+      }
+      ws.send(JSON.stringify({ type: 'ping', timestamp: now }));
+    }, WS_HEARTBEAT_INTERVAL);
 
     ws.on('message', (data) => {
       try {
@@ -112,9 +199,15 @@ export function mountWebSocketRoutes(wss: import('ws').WebSocketServer): void {
       }
     });
 
-    ws.on('close', () => {
+    ws.on('close', (code, reason) => {
+      if (client.heartbeatTimer) clearInterval(client.heartbeatTimer);
       wsClients.delete(ws);
-      logger.info('WebSocket disconnected', { tenantId, clientCount: wsClients.size });
+      logger.info('WebSocket disconnected', { 
+        tenantId, 
+        clientCount: wsClients.size, 
+        code, 
+        reason: reason.toString() 
+      });
     });
 
     ws.on('error', (error) => {
@@ -138,6 +231,8 @@ function handleWebSocketMessage(ws: import('ws').WebSocket, client: WSClient, me
     }
   } else if (message.type === 'ping') {
     ws.send(JSON.stringify({ type: 'pong', timestamp: Date.now() }));
+  } else if (message.type === 'pong') {
+    client.lastPong = Date.now();
   }
 }
 

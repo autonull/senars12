@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import type { CapabilityRoutes } from '../index';
+import type { CapabilityRoutes, HealthStatus } from '../index';
 import { getTenantIsolation } from '../tenant/isolation';
 
 interface Tool {
@@ -89,6 +89,15 @@ let toolRegistry: TenantToolRegistry | null = null;
 
 export function createToolsRoutes(): CapabilityRoutes {
   return {
+    async healthCheck(): Promise<HealthStatus> {
+      return {
+        healthy: true,
+        name: 'tools',
+        message: 'Capability operational',
+        timestamp: Date.now(),
+      };
+    },
+
     mount(app: Hono) {
       const tools = new Hono();
 

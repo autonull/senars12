@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import type { CapabilityRoutes } from '../index';
+import type { CapabilityRoutes, HealthStatus } from '../index';
 import { getTenantIsolation } from '../tenant/isolation';
 
 const CYCLE_STAGES = ['perceive', 'propose', 'admit', 'execute', 'learn'] as const;
@@ -138,6 +138,15 @@ function setProducer(tenantId: string, producer: LMProposalProducer): void {
 
 export function createReplayRoutes(): CapabilityRoutes {
   return {
+    async healthCheck(): Promise<HealthStatus> {
+      return {
+        healthy: true,
+        name: 'replay',
+        message: 'Capability operational',
+        timestamp: Date.now(),
+      };
+    },
+
     mount(app: Hono) {
       const replay = new Hono();
 

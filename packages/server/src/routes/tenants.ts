@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import type { CapabilityRoutes } from '../index';
+import type { CapabilityRoutes, HealthStatus } from '../index';
 import { tenantManager } from '../tenant/TenantManager';
 import { TenantConfig, TenantQuotas, DEFAULT_QUOTAS } from '../tenant/types';
 
@@ -37,6 +37,15 @@ const quotaCheckSchema = z.object({
 
 export function createTenantRoutes(): CapabilityRoutes {
   return {
+    async healthCheck(): Promise<HealthStatus> {
+      return {
+        healthy: true,
+        name: 'tenants',
+        message: 'Capability operational',
+        timestamp: Date.now(),
+      };
+    },
+
     mount(app: Hono) {
       const tenants = new Hono();
 

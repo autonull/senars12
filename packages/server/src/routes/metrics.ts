@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
-import type { CapabilityRoutes } from '../index';
+import type { CapabilityRoutes, HealthStatus } from '../index';
+import { checkAllCapabilitiesHealth } from '../routes';
 
 let metricsServerStarted = false;
 let cognitiveStateUpdateInterval: ReturnType<typeof setInterval> | null = null;
@@ -49,7 +50,20 @@ export function createMetricsRoutes(): CapabilityRoutes {
       });
 
       metrics.get('/ready', async (c) => {
-        return c.json({ status: 'ready', timestamp: Date.now(), checks: { metrics: true, capabilities: 0 } });
+        const capabilityHealth = await checkAllCapabilitiesHealth();
+        const healthyCount = capabilityHealth.filter(h => h.healthy).length;
+        const allHealthy = capabilityHealth.every(h => h.healthy);
+        
+        return c.json({
+          status: allHealthy ? 'ready' : 'degraded',
+          timestamp: Date.now(),
+          checks: {
+            metrics: true,
+            capabilities: capabilityHealth.length,
+            healthyCapabilities: healthyCount,
+            capabilityDetails: capabilityHealth,
+          },
+        }, allHealthy ? 200 : 503);
       });
 
       metrics.get('/health', async (c) => {

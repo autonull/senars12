@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import type { CapabilityRoutes } from '../index';
+import type { CapabilityRoutes, HealthStatus } from '../index';
 import { getTenantIsolation } from '../tenant/isolation';
 
 const kernelConfigSchema = z.object({
@@ -81,6 +81,16 @@ export function createKernelRoutes(config?: any): CapabilityRoutes {
       });
 
       app.route('/v1/kernel', kernel);
-    }
+    },
+    async healthCheck(): Promise<HealthStatus> {
+      const runtimeCount = kernelRuntimes.size;
+      return {
+        healthy: true,
+        name: 'kernel',
+        message: `${runtimeCount} kernel runtime(s) active`,
+        details: { runtimeCount },
+        timestamp: Date.now(),
+      };
+    },
   };
 }

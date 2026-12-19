@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import type { CapabilityRoutes } from '../index';
+import type { CapabilityRoutes, HealthStatus } from '../index';
 import { getTenantIsolation } from '../tenant/isolation';
 
 const gameSpecSchema = z.object({
@@ -59,6 +59,15 @@ const builtInGames: Record<string, GameSpec> = {
 
 function createDefaultGame(spec: GameSpec): Game {
   return {
+    async healthCheck(): Promise<HealthStatus> {
+      return {
+        healthy: true,
+        name: 'game',
+        message: 'Capability operational',
+        timestamp: Date.now(),
+      };
+    },
+
     getState() { return { spec: spec.id, score: 0, step: 0 }; },
     step(action: any) { return { reward: 0, terminated: false, info: {} }; },
     reset() { }

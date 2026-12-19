@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import type { CapabilityRoutes } from '../index';
+import type { CapabilityRoutes, HealthStatus } from '../index';
 import { getTenantIsolation } from '../tenant/isolation';
 
 interface DialogueCapture {
@@ -14,6 +14,15 @@ interface Reconsolidator {
 
 function createDialogueCapture(): DialogueCapture {
   return {
+    async healthCheck(): Promise<HealthStatus> {
+      return {
+        healthy: true,
+        name: 'dialogue',
+        message: 'Capability operational',
+        timestamp: Date.now(),
+      };
+    },
+
     episodic: new Map(),
     async onExchange(tenantId: string, input: any) {
       return `turn-${Date.now()}`;

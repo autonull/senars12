@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import type { CapabilityRoutes } from '../index';
+import type { CapabilityRoutes, HealthStatus } from '../index';
 import { getTenantIsolation } from '../tenant/isolation';
 
 interface CortexSynthesizeRequest {
@@ -22,6 +22,15 @@ interface LLMCortex {
 
 function createCortexFromLM(lmConfig?: any, promptBuilder?: string): LLMCortex {
   return {
+    async healthCheck(): Promise<HealthStatus> {
+      return {
+        healthy: true,
+        name: 'cortex',
+        message: 'Capability operational',
+        timestamp: Date.now(),
+      };
+    },
+
     async synthesize(request: CortexSynthesizeRequest) {
       return { text: `Synthesized: ${request.prompt}`, events: [] };
     },
