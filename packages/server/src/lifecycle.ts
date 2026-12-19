@@ -1,9 +1,9 @@
-import { createServer as createHttpServer, Server } from 'http';
+import { createServer as createHttpServer, Server, IncomingMessage, ServerResponse } from 'http';
 import { WebSocketServer } from 'ws';
 import { getRequestListener } from '@hono/node-server';
 import { createLogger } from '@senars/util/logger';
 import { TenantManager } from './tenant/TenantManager';
-import { createApp, mountCoreRoutes, mountWebSocketRoutes, broadcastCognitiveEvents, broadcastToTenant } from './routes';
+import { createApp, mountCoreRoutes, mountWebSocketRoutes, broadcastCognitiveEvents, broadcastToTenant, wsClients } from './routes';
 import { startMcpHttpServer, startMcpStdioServer, stopMcpServer, createMcpServer } from './mcp';
 import { ToolManager, discoverTools } from '@senars/tools';
 import { registerBuiltinCapabilities } from './capabilities';
@@ -17,6 +17,44 @@ export interface ServerContext {
   wss: WebSocketServer;
   toolManager: ToolManager;
   config: ServerConfig;
+}
+
+const SHUTDOWN_TIMEOUT_MS = 5000;
+let isShuttingDown = false;
+let activeRequests = 0;
+
+export function trackRequest(): void {
+  activeRequests++;
+}
+
+export function releaseRequest(): void {
+  activeRequests = Math.max(0, activeRequests - 1);
+}
+
+function createRequestTrackingListener(fetch: (req: Request) => Promise<Response>) {
+  return async (req: IncomingMessage, res: ServerResponse) => {
+    if (isShuttingDown) {
+      res.writeHead(503, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Server shutting down' }));
+      return;
+    }
+    trackRequest();
+    try {
+      const request = new Request(req.url ?? '/', {
+        method: req.method,
+        headers: req.headers as HeadersInit,
+        body: req.method !== 'GET' && req.method !== 'HEAD' ? req : undefined,
+      });
+      const response = await fetch(request);
+      res.writeHead(response.status, Object.fromEntries(response.headers));
+      res.end(await response.text());
+    } catch (error) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Internal server error' }));
+    } finally {
+      releaseRequest();
+    }
+  };
 }
 
 export async function startServer(config: ServerConfig): Promise<ServerContext> {
@@ -39,7 +77,8 @@ export async function startServer(config: ServerConfig): Promise<ServerContext> 
   const app = createApp(validatedConfig);
   mountCoreRoutes(app);
 
-  const httpServer = createHttpServer(getRequestListener(app.fetch));
+  const fetch = app.fetch;
+  const httpServer = createHttpServer(createRequestTrackingListener(fetch));
   
   const wss = new WebSocketServer({ server: httpServer, path: '/v1/ws' });
   mountWebSocketRoutes(wss);
@@ -96,13 +135,59 @@ export async function startMcpStdio(config: ServerConfig): Promise<void> {
 }
 
 export async function shutdown(context: ServerContext): Promise<void> {
+  if (isShuttingDown) {
+    logger.warn('Shutdown already in progress');
+    return;
+  }
+  isShuttingDown = true;
   logger.info('Shutting down...');
+
+  // Stop accepting new connections
+  context.httpServer.close();
+  context.wss.close();
+
+  // Close all WebSocket connections
+  for (const [ws] of wsClients) {
+    ws.close(1001, 'Server shutting down');
+  }
+  wsClients.clear();
+
+  // Wait for in-flight requests to complete (max 5s)
+  const startWait = Date.now();
+  while (activeRequests > 0 && Date.now() - startWait < SHUTDOWN_TIMEOUT_MS) {
+    logger.info('Waiting for in-flight requests', { activeRequests, elapsed: Date.now() - startWait });
+    await new Promise(r => setTimeout(r, 100));
+  }
+
+  if (activeRequests > 0) {
+    logger.warn('Shutdown timeout reached, forcing close', { activeRequests });
+  }
+
+  // Flush persistence / WAL
+  try {
+    const { PersistenceManager } = await import('./persistence/PersistenceManager');
+    const pm = PersistenceManager.getInstance();
+    await pm.flush();
+    logger.info('Persistence flushed');
+  } catch (error) {
+    logger.error('Failed to flush persistence', error);
+  }
+
   await shutdownOtelMiddleware();
   await stopMcpServer();
-  context.httpServer.close();
-  for (const [ws] of (await import('./routes')).wsClients) {
-    ws.close();
-  }
+
+  logger.info('Shutdown complete');
+}
+
+export function registerShutdownHandlers(context: ServerContext): void {
+  const shutdownHandler = async (signal: string) => {
+    logger.info(`Received ${signal}, initiating graceful shutdown`);
+    await shutdown(context);
+    process.exit(0);
+  };
+
+  process.on('SIGTERM', () => shutdownHandler('SIGTERM'));
+  process.on('SIGINT', () => shutdownHandler('SIGINT'));
 }
 
 export { broadcastCognitiveEvents, broadcastToTenant };

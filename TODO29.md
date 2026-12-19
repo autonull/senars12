@@ -101,14 +101,14 @@
 | **H4** | **Rate limit persistence (file)** | Resets on restart | JSONL in `data/rate-limits/` with TTL cleanup; fallback to memory | Q4b | 0.25 day | ✅ DONE |
 | **H5** | **MCP stdio transport** | Claude Desktop/IDE | `StdioTransport` in `server/src/mcp/stdio.ts`; register alongside HTTP | Q4b | 0.5 day | ✅ DONE |
 | **H6** | **OpenAPI response schemas** | 49 `z.unknown()` | Done in **Q8** | Q8 | — |
-| **H7** | **Graceful shutdown** | SIGTERM loses requests | Drain: stop accepting, finish in-flight (≤5s), close WS, flush WAL, exit | Q4a, Q4b | 0.5 day |
+| **H7** | **Graceful shutdown** | SIGTERM loses requests | Drain: stop accepting, finish in-flight (≤5s), close WS, flush WAL, exit | Q4a, Q4b | 0.5 day | ✅ DONE |
 | **H8** | **Structured logging** | JSON + trace correlation | `@senars/util/logger` with `requestId`, `tenantId`, `capability` fields | Q4b, H3 | 0.25 day | ✅ DONE |
 | **H9** | **WS reconnection + backoff** | Client drops on restart | `TransportManager`: exponential backoff (1s→30s) + jitter; auto-reconnect | Q4b | 0.25 day | ✅ DONE |
 | **H10** | **Streaming chat tool-loop** | WS: `chat` → `tool_call` → `tool_result` → `finish` | Server WS handler + client transport; reuses existing tool infrastructure | Q4a, Q4b | 0.5 day |
 | **H11** | **Persistence migration** | Schema evolution | `StateMigrator` with versioned upgraders; `loadState({version})` auto-migrates | Q3b | 0.5 day |
-| **H12** | **Health endpoint hardening** | Liveness/readiness | `/health` = process alive; `/ready` = all capabilities healthy + deps reachable | H2 | 0.25 day |
-| **H13** | **Metrics + alerting hooks** | Observability | `/v1/metrics` Prometheus format; CPU, memory, cycle latency, queue depth | Q4a | 0.25 day |
-| **H14** | **Security: API key rotation** | Credential management | Rotate `apiKey` without restart; support multiple valid keys | Q4b | 0.25 day |
+| **H12** | **Health endpoint hardening** | Liveness/readiness | `/health` = process alive; `/ready` = all capabilities healthy + deps reachable | H2 | 0.25 day | ✅ DONE |
+| **H13** | **Metrics + alerting hooks** | Observability | `/v1/metrics` Prometheus format; CPU, memory, cycle latency, queue depth | Q4a | 0.25 day | ✅ DONE |
+| **H14** | **Security: API key rotation** | Credential management | Rotate `apiKey` without restart; support multiple valid keys | Q4b | 0.25 day | ✅ DONE |
 | **H15** | **WS message validation** | Protocol enforcement | Validate WS messages against `protocol` schemas; reject invalid | Q9 | 0.25 day |
 
 **Order:** (H1, H3, H4, H5, H8, H14) after Q4b → (H2, H7, H10, H13) after Q4a → H12 after H2 → H11 after Q3b → H9 after H3 → H15 after Q9
@@ -380,11 +380,11 @@ H2 ──→ H12 (health endpoints)
 ✅Q3b ──→ H11 (persistence migration)
 ```
 
-**Critical Path:** ✅Q8 → ✅Q9 → ✅Q4b → (H1,H3,H4,H5,H8,H14,H15) + ✅Q4a → (H2,H7,H10,H13) → H12
+**Critical Path:** ✅Q8 → ✅Q9 → ✅Q4b → (✅H1,✅H3,✅H4,✅H5,✅H8,✅H9,✅H14,H15) + ✅Q4a → (✅H2,✅H7,H10,✅H13) → ✅H12
 
 **Parallelizable:** ✅Q3, ✅Q3b, ✅Q4a, ✅Q4b, Q4c, Q7 run concurrently after Q8+Q9.
 
 ---
 
 *Generated: 2026-12-19 | Architecture-enhanced for protocol-first, component reuse, and unified WS*
-*Updated: 2026-12-19 — Q8, Q9, Q3, Q3b, Q4a, Q4b complete*
+*Updated: 2026-12-19 — Q8, Q9, Q3, Q3b, Q4a, Q4b complete | H1, H2, H3, H4, H5, H7, H8, H9, H12, H13, H14 complete*

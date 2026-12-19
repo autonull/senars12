@@ -1,11 +1,7 @@
-import { startServer } from './index';
+import { loadConfigFromEnv } from './config';
+import { startServer, registerShutdownHandlers } from './lifecycle';
 
-const config = {
-  port: Number(process.env.PORT) || 3000,
-  wsPort: Number(process.env.WS_PORT) || 3001,
-  mcpPort: Number(process.env.MCP_PORT) || 3002,
-  metricsPort: Number(process.env.METRICS_PORT) || 9090,
-  apiKey: process.env.API_KEY
-};
+const config = loadConfigFromEnv();
 
-await startServer(config);
+const context = await startServer(config);
+registerShutdownHandlers(context);

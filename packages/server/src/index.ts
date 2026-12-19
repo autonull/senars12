@@ -15,7 +15,7 @@ export interface CapabilityRoutes {
 }
 
 export { createServerApp } from './routes';
-export { startServer, startMcpStdio, shutdown, broadcastCognitiveEvents, broadcastToTenant } from './lifecycle';
+export { startServer, startMcpStdio, shutdown, registerShutdownHandlers, trackRequest, releaseRequest } from './lifecycle';
 export { createApp, mountCoreRoutes, mountWebSocketRoutes, broadcastCognitiveEvents as broadcastCognitiveEventsRoute, broadcastToTenant as broadcastToTenantRoute, wsClients, type WSClient } from './routes';
 export { 
   createContractValidationMiddleware,
