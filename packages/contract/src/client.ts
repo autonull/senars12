@@ -124,7 +124,7 @@ export function createTypedClient(config: ClientConfig) {
       if (tenantConfig.quotas !== undefined) body.quotas = tenantConfig.quotas;
       return fetchTyped(config, 'tenantUpdate', { params: { id }, body });
     },
-    deleteTenant: (id: string) => fetchTyped(config, 'tenantDelete', { params: { id } }),
+    deleteTenant: (id: string) => fetchTyped<{ success: boolean }>(config, 'tenantDelete', { params: { id } }),
     getTenantContext: (id: string) => fetchTyped(config, 'tenantContext', { params: { id } }),
     getTenantStats: (id: string) => fetchTyped(config, 'tenantStats', { params: { id } }),
     checkQuota: (tenantId: string, resource: string, requested: number) =>

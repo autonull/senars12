@@ -57,12 +57,8 @@ export class StateDeserializer {
     for (const [key, value] of Object.entries(incremental.subsystems)) {
       const k = key as keyof typeof incremental.subsystems;
       if (value && Array.isArray(value)) {
-        const baseArray = mergedSubsystems[k] as unknown[] | undefined;
-        if (baseArray) {
-          mergedSubsystems[k] = this.mergeArrays(baseArray, value as unknown[]) as any;
-        } else {
-          mergedSubsystems[k] = value as any;
-        }
+        const baseArray = (mergedSubsystems[k] as { id?: string }[] | undefined) ?? [];
+        mergedSubsystems[k] = this.mergeArrays(baseArray, value as { id?: string }[]) as any;
       } else if (value && typeof value === 'object') {
         mergedSubsystems[k] = { ...(mergedSubsystems[k] as object), ...(value as object) } as any;
       } else {
