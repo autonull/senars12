@@ -1,4 +1,4 @@
-# TODO29.md — Code Quality + Web IDE + Production Hardening (Perfected)
+# TODO29.md — Code Quality + Web IDE + Production Hardening (Architecture-Enhanced)
 
 **Goal:** Consolidate deferred work, solidify existing functionality, and build a **web-based IDE** (served by `@senars/server`, no Electron/Docker/Redis).
 
@@ -8,7 +8,7 @@
 
 ---
 
-## 0. Executive Summary
+## 0. Executive Summary & Architecture Vision
 
 | Metric | Current | Target | Status |
 |--------|---------|--------|--------|
@@ -22,7 +22,41 @@
 | Production Hardening | 0/14 | 14/14 | ⏳ |
 | Studio IDE | 0% | 100% | ⏳ |
 
-**Approach:** 3 parallel tracks with clear dependencies, 15 working days total.
+### Unified Architecture (Single `tsx` Process)
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  @senars/server (single tsx process)                                        │
+│  ├── REST:     /v1/*          ← contract routes (typed via OpenAPI)        │
+│  ├── WS:       /v1/ws         ← protocol envelope + CognitiveDelta/GraphOp │
+│  ├── MCP:      /mcp           ← surface MCP server (HTTP + stdio)          │
+│  ├── METRICS:  /v1/metrics    ← Prometheus format                          │
+│  └── STUDIO:   /studio/*      ← static files + SPA (React + Lit components) │
+└─────────────────────────────────────────────────────────────────────────────┘
+                              │
+                    WebSocket (protocol envelope) + REST
+                              ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  Browser — "Senars Studio"                                                  │
+│  ├── @senars/client (typed, auto-generated from OpenAPI)                   │
+│  ├── Zustand (session, events ring, checkpoints, graph state)              │
+│  ├── React + Lit hybrid: React app shell + Lit UI-components (primitives,  │
+│  │   views: code-view, diff-view, tree-view, table-view, sparkline)        │
+│  ├── React Flow + protocol GraphNodeDataView (real-time graph via WS)      │
+│  ├── Monaco Editor (config/schemas via ui-webllm for local LLM)            │
+│  └── Tailwind + design-tokens.json (theming)                               │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### Key Architectural Improvements
+
+1. **Protocol-First WS**: Use `packages/protocol` envelope (`msg`, `variant`) + `CognitiveDelta`/`GraphOp` for real-time graph — single source of truth for WS messages
+2. **Lit + React Hybrid**: Wrap `@senars/ui-components` (Lit) as React components via `@lit-labs/react` — zero duplication, native Web Components
+3. **Surface MCP**: Reuse `packages/surface/src/mcp/server.ts` directly — no duplicate MCP implementation
+4. **Graph Protocol**: `packages/protocol` has `GraphNodeDataView`, `GraphOp`, `CognitiveDelta` — Studio consumes directly
+5. **Events Unification**: `packages/events` cognitive taxonomy → Studio event stream via WS
+6. **ui-webllm**: Local LLM in Studio config editor for schema induction assistance
+7. **Generated Types**: `packages/generated` schemas → Studio type safety
 
 ---
 
@@ -48,8 +82,9 @@
 | **Q4b** | **Split server/index.ts** (404 lines) | Routes + Middleware + Lifecycle + MCP | Extract: `server/routes.ts`, `server/middleware.ts`, `server/lifecycle.ts`, `server/mcp.ts` | 0.5 day | H1, H3, H4, H5, H7 |
 | **Q4c** | **Split economy/** (2464 lines) | Scheduler + VOI + State + Aging | Already modular; verify boundaries, add barrel exports | 0.25 day | — |
 | **Q7** | **Test coverage baseline** | 10 packages <50% | Add tests for critical paths only: routes, serialization, tenant isolation | 0.5 day | — |
+| **Q9** | **WS protocol unification** | Ad-hoc WS types | Migrate WS to `packages/protocol` envelope + `CognitiveDelta`/`GraphOp`; add routes in `contract/src/routes.ts` | 0.5 day | I1, I2 |
 
-**Order:** Q8 → (Q3, Q3b, Q4a, Q4b, Q4c in parallel) → Q7
+**Order:** Q8 → (Q3, Q3b, Q4a, Q4b, Q4c, Q9 in parallel) → Q7
 
 ---
 
@@ -73,8 +108,9 @@
 | **H12** | **Health endpoint hardening** | Liveness/readiness | `/health` = process alive; `/ready` = all capabilities healthy + deps reachable | H2 | 0.25 day |
 | **H13** | **Metrics + alerting hooks** | Observability | `/v1/metrics` Prometheus format; CPU, memory, cycle latency, queue depth | Q4a | 0.25 day |
 | **H14** | **Security: API key rotation** | Credential management | Rotate `apiKey` without restart; support multiple valid keys | Q4b | 0.25 day |
+| **H15** | **WS message validation** | Protocol enforcement | Validate WS messages against `protocol` schemas; reject invalid | Q9 | 0.25 day |
 
-**Order:** (H1, H3, H4, H5, H8, H14) after Q4b → (H2, H7, H10, H13) after Q4a → H12 after H2 → H11 after Q3b → H9 after H3
+**Order:** (H1, H3, H4, H5, H8, H14) after Q4b → (H2, H7, H10, H13) after Q4a → H12 after H2 → H11 after Q3b → H9 after H3 → H15 after Q9
 
 ---
 
@@ -82,162 +118,159 @@
 
 *Served at `/studio` by the same `tsx` process. Reuses maximum existing assets.*
 
-### 3.1 Architecture (Unified)
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│  @senars/server (single tsx process)                            │
-│  ├── REST:     /v1/*                                            │
-│  ├── WS:       /v1/ws                                           │
-│  ├── MCP:      /mcp (HTTP + stdio)                              │
-│  ├── METRICS:  /v1/metrics                                      │
-│  └── STUDIO:   /studio/*  ← static files + SPA fallback        │
-└─────────────────────────────────────────────────────────────────┘
-                              │
-                    WebSocket + REST (typed via @senars/client)
-                              ▼
-┌─────────────────────────────────────────────────────────────────┐
-│  Browser (React + TS + Vite)                                    │
-│  ├── @senars/client (typed, auto-generated from OpenAPI)       │
-│  ├── Zustand (session, events ring, checkpoints)               │
-│  ├── React Flow (graphs) + Cytoscape fallback                  │
-│  ├── Monaco Editor (config/schemas)                            │
-│  └── Tailwind + design-tokens.json (theming)                   │
-└─────────────────────────────────────────────────────────────────┘
-```
-
-### 3.2 Phased Plan (10 days → 8 days with reuse)
+### 3.1 Phased Plan (8 days → 7 days with reuse)
 
 | Phase | Features | Days | Reused Assets |
 |-------|----------|------|---------------|
-| **I1: Foundation** | Vite+React+TS in `studio/`, `@senars/client` integration, WS + auto-reconnect (H9), server serves `studio/dist` at `/studio`, HMR proxy | 2 | `design-tokens.json`, OpenAPI types |
-| **I2: Cognitive Dashboard** | Live event stream (belief/goal/contradiction/drive/tool), NAR cycle timeline, concept graph (force-directed), attention/focus bags | 3 | `spacegraphjs7` fractal workspace, Cytoscape, UI primitives |
-| **I3: Debugging Tools** | Trace replay stepper (`/v1/replay/trace`), checkpoint browser (list/load/save/diff), economy scheduler (VOI, tasks, aging), kernel budget/admission | 2 | Existing trace/checkpoint APIs, economy types |
-| **I4: Config & Authoring** | Config editor (Monaco + Zod from `/v1/openapi`), schema induction UI, capability registry browser, dialogue capture/retrospect | 1 | OpenAPI schemas, schema induction types, dialogue types |
+| **I1: Foundation** | Vite+React+TS in `studio/`, `@senars/client` from OpenAPI, WS hook (protocol envelope), server `/studio` static, HMR proxy | 2 | `design-tokens.json`, OpenAPI types, `protocol` WS types |
+| **I2: Cognitive Dashboard** | Live event stream (belief/goal/contradiction/drive/tool via `events` taxonomy), NAR cycle timeline, concept graph (protocol `GraphNodeDataView` + React Flow), attention/focus bags | 2 | `spacegraphjs7` fractal workspace, `protocol` GraphNodeDataView/GraphOp, `events` cognitive taxonomy, UI primitives |
+| **I3: Debugging Tools** | Trace replay stepper (`/v1/replay/trace`), checkpoint browser (list/load/save/diff), economy scheduler (VOI, tasks, aging), kernel budget/admission | 2 | Existing trace/checkpoint APIs, economy types, kernel types, `ui-components` tree-view, table-view |
+| **I4: Config & Authoring** | Config editor (Monaco + Zod from `/v1/openapi`), schema induction UI (`ui-webllm` local LLM), capability registry browser (surface MCP tools), dialogue capture/retrospect | 1 | OpenAPI schemas, `ui-webllm`, `surface` MCP tools, `ui-components` code-view, diff-view |
 
-**Total: 8 days** (vs 12 original) by reusing:
-- `spacegraphjs7` fractal workspace → NAR cycle + concept graph
-- `@senars/client` typed → zero boilerplate API calls
+**Total: 7 days** (vs 12 original) by reusing:
+- `protocol` GraphNodeDataView/GraphOp/CognitiveDelta → Studio real-time graph
+- `ui-components` (Lit) via `@lit-labs/react` → primitives, views, overlays
+- `surface` MCP server → Studio capability browser
+- `ui-webllm` → local LLM in config editor
 - `design-tokens.json` → instant theming
-- Existing UI primitives (Storybook) → buttons, panels, forms
+- `events` cognitive taxonomy → Studio event stream
+- `@senars/client` typed → zero boilerplate API calls
+- `generated` schemas → Studio type safety
 
-### 3.3 Studio Structure (Minimal, Generated)
+### 3.2 Studio Structure (Minimal, Generated)
 
 ```
 studio/
-├── package.json          # deps: react, zustand, reactflow, monaco-editor, tailwind, @senars/client
+├── package.json          # deps: react, zustand, reactflow, monaco-editor, tailwind, @lit-labs/react, @senars/client, @senars/protocol, @senars/ui-components, @senars/ui-webllm
 ├── tsconfig.json         # extends root tsconfig
-├── vite.config.ts        # proxy /v1/* → localhost:3000, /studio/* static
+├── vite.config.ts        # proxy /v1/* → localhost:3000, /studio/* static, optimizeDeps: @lit-labs/react
 ├── index.html
 ├── src/
 │   ├── main.tsx
 │   ├── App.tsx           # Layout + React Router
-│   ├── hooks/
-│   │   ├── useClient.ts      # @senars/client singleton (from OpenAPI)
-│   │   ├── useWebSocket.ts   # WS + reconnection (H9 logic)
-│   │   └── useEvents.ts      # Event ring buffer (belief/goal/contradiction/drive/tool)
 │   ├── components/
+│   │   ├── ui/           # @lit-labs/react wrappers: Button, Panel, Input, CodeView, DiffView, TreeView, TableView, Sparkline, ToolApproval
 │   │   ├── Dashboard.tsx
 │   │   ├── EventStream.tsx
-│   │   ├── ConceptGraph.tsx  # React Flow + spacegraphjs7
-│   │   ├── NARCycle.tsx      # Timeline visualizer
+│   │   ├── ConceptGraph.tsx  # React Flow + protocol GraphNodeDataView
+│   │   ├── NARCycle.tsx      # Timeline visualizer (spacegraphjs7)
 │   │   ├── TraceReplay.tsx   # Stepper for /v1/replay/trace
 │   │   ├── CheckpointBrowser.tsx
-│   │   ├── ConfigEditor.tsx  # Monaco + Zod validation
-│   │   └── ui/               # Button, Panel, Select, MonacoWrapper (from Storybook)
+│   │   ├── ConfigEditor.tsx  # Monaco + Zod + ui-webllm
+│   │   └── CapabilityBrowser.tsx # surface MCP tools
+│   ├── hooks/
+│   │   ├── useClient.ts      # @senars/client singleton
+│   │   ├── useWebSocket.ts   # WS (protocol envelope) + reconnection (H9)
+│   │   └── useEvents.ts      # Event ring buffer (events taxonomy)
 │   ├── stores/
 │   │   ├── session.ts        # Zustand: connection, tenant, session
 │   │   ├── events.ts         # Ring buffer (max 1000)
-│   │   └── checkpoints.ts
+│   │   ├── checkpoints.ts
+│   │   └── graph.ts          # GraphNodeDataView state + GraphOp application
 │   └── styles/globals.css    # @tailwind + design-tokens.css
 └── public/favicon.ico
 ```
 
+### 3.3 WS Protocol (Protocol-First)
+
+```typescript
+// packages/protocol/src/envelope.ts → msg('cognitive.delta', { seqId, lens, ops, meta })
+// packages/protocol/src/graph-ops.ts → GraphOp (add_node, update_node, remove_node, add_edge, remove_edge)
+// packages/protocol/src/graph-view.ts → GraphNodeDataView (truth, lensData, layout, cognitionShape)
+
+// Server WS handler (server/src/middleware/ws.ts):
+//   - Subscribe to events bus → emit CognitiveDelta via WS
+//   - Accept GraphOp from client (graph mutations)
+
+// Studio WS hook:
+//   - Parse protocol envelope
+//   - Apply GraphOps to graph store
+//   - Emit cognitive events to event store
+```
+
 ---
 
-## 4. Execution Plan (15 Working Days)
+## 4. Execution Plan (14 Working Days)
 
 ### Week 1: Foundation (Code Quality + Core Production)
 
 | Day | Focus | Tasks | Deliverable |
 |-----|-------|-------|-------------|
-| 1 | **OpenAPI + Config** | Q8 (OpenAPI response schemas), H1 (config validation) | 45 typed routes, validated startup |
-| 2 | **Deduplication** | Q3 (game-transitions factory), Q3b (persistence merge) | `packages/common/` with 4 modules |
+| 1 | **OpenAPI + WS Protocol** | Q8 (OpenAPI response schemas), Q9 (WS protocol unification: add CognitiveDelta/GraphOp routes) | 45 typed routes, protocol-first WS |
+| 2 | **Deduplication** | Q3 (game-transitions factory), Q3b (persistence merge) | `packages/common/` with 5 modules |
 | 3 | **NAR Split + Middleware** | Q4a (nar/core.ts → 4 files), H3 (correlation IDs), H8 (structured logging) | Modular NAR, request tracing |
 | 4 | **Server Split + Health** | Q4b (server/index.ts → 4 files), H2 (capability health), H12 (health endpoints) | Modular server, `/ready` aggregation |
-| 5 | **Production Core** | H4 (rate-limit file), H5 (MCP stdio), H14 (API key rotation), H13 (metrics hooks) | Persistent limits, MCP stdio, metrics |
+| 5 | **Production Core** | H1 (config validation), H4 (rate-limit file), H5 (MCP stdio), H14 (API key rotation), H13 (metrics hooks) | Persistent limits, MCP stdio, metrics |
 
 ### Week 2: Reliability + Studio Foundation
 
 | Day | Focus | Tasks | Deliverable |
 |-----|-------|-------|-------------|
-| 6 | **Graceful + Streaming** | H7 (graceful shutdown), H10 (streaming tool-loop), H9 (WS backoff) | SIGTERM drain, WS tool-loop, auto-reconnect |
+| 6 | **Graceful + Streaming** | H7 (graceful shutdown), H10 (streaming tool-loop), H9 (WS backoff), H15 (WS validation) | SIGTERM drain, WS tool-loop, auto-reconnect, protocol validation |
 | 7 | **Persistence + Migration** | H11 (StateMigrator), Q7 (coverage critical paths) | Versioned state migration, >80% critical coverage |
-| 8 | **Studio Foundation (I1)** | Vite+React+TS, `@senars/client` from OpenAPI, WS hook, server `/studio` static | Running Studio at `/studio` with HMR |
-| 9 | **Studio Dashboard (I2)** | Event stream, NAR cycle timeline, concept graph (spacegraphjs7), attention bags | Live cognitive dashboard |
-| 10 | **Studio Debugging (I3)** | Trace replay, checkpoint browser, economy view, kernel budget | Debugging toolkit |
+| 8 | **Studio Foundation (I1)** | Vite+React+TS, `@senars/client` from OpenAPI, WS hook (protocol envelope), server `/studio` static, `@lit-labs/react` + `ui-components` | Running Studio at `/studio` with HMR, Lit primitives working |
+| 9 | **Studio Dashboard (I2)** | Event stream (events taxonomy), NAR cycle timeline (spacegraphjs7), concept graph (protocol GraphNodeDataView + React Flow + GraphOp application), attention/focus bags | Live cognitive dashboard with real-time graph |
+| 10 | **Studio Debugging (I3)** | Trace replay stepper, checkpoint browser (tree-view), economy scheduler (table-view + sparkline), kernel budget/admission | Debugging toolkit |
 
 ### Week 3: Studio Authoring + Hardening
 
 | Day | Focus | Tasks | Deliverable |
 |-----|-------|-------|-------------|
-| 11 | **Studio Config (I4)** | Config editor (Monaco+Zod), schema induction UI, capability browser, dialogue capture | Authoring environment |
-| 12 | **Polish + Integration** | I5 (theme, shortcuts, export/import), full integration test, load test | Production-ready Studio |
-| 13 | **Security + Observability** | H13 (metrics), H14 (key rotation), H12 (health), F4 (tenant isolation test) | Hardened production |
+| 11 | **Studio Config (I4)** | Config editor (Monaco + Zod + ui-webllm local LLM), schema induction UI, capability browser (surface MCP tools), dialogue capture (ui-components tool-approval) | Authoring environment with AI assist |
+| 12 | **Polish + Integration** | I5 (theme via design-tokens, shortcuts, export/import), full integration test, load test | Production-ready Studio |
+| 13 | **Security + Observability** | H13 (metrics), H14 (key rotation), H12 (health), H15 (WS validation), F4 (tenant isolation test) | Hardened production |
 | 14 | **Documentation + Release** | README, API docs, release notes, changelog | Ship-ready |
-| 15 | **Buffer / Stretch** | Bug fixes, performance tuning, stretch goals (see below) | Margin |
 
 ---
 
-## 5. Stretch Goals (Enable Further Improvements)
+## 5. Resourceful Reuse Inventory (22 Assets)
 
-| Goal | Description | Enables |
-|------|-------------|---------|
-| **S1** | **Plugin system for Studio** | Dynamic panel registration, custom visualizers | Extensible IDE |
-| **S2** | **Time-travel debugging** | Full state replay with slider, fork/merge timelines | Advanced debugging |
-| **S3** | **Collaborative editing** | CRDT-based shared config/schemas, presence | Team workflows |
-| **S4** | **AI-assisted authoring** | LLM-powered schema induction, config suggestions | Productivity multiplier |
-| **S5** | **Mobile-responsive Studio** | Touch-optimized layout, PWA manifest | Mobile access |
+| Existing Asset | Location | Repurposed For | Effort |
+|----------------|----------|----------------|--------|
+| **Protocol Graph Types** | `packages/protocol/src/graph-{nodes,ops,view}.ts` | Studio real-time graph (GraphNodeDataView, GraphOp, CognitiveDelta) | Zero (direct import) |
+| **Protocol Envelope** | `packages/protocol/src/envelope.ts` | WS message framing (msg, variant) | Zero |
+| **UI Components (Lit)** | `packages/ui-components/src/` | Studio primitives + views (Button, Panel, CodeView, DiffView, TreeView, TableView, Sparkline, ToolApproval) | Low (`@lit-labs/react` wrapper) |
+| **Surface MCP Server** | `packages/surface/src/mcp/server.ts` | Studio capability browser + MCP integration | Zero (direct reuse) |
+| **Surface MCP Tools** | `packages/surface/src/mcp/tools.generated.ts` | Studio MCP tool registry | Zero |
+| **UI WebLLM** | `packages/ui-webllm/src/webllm.ts` | Config editor local LLM (schema induction assist) | Low |
+| **Design Tokens** | `packages/ui-components/src/design-tokens.json` | Studio theming | Zero (CSS vars) |
+| **Events Taxonomy** | `packages/events/src/taxonomy.ts` | Studio event stream (belief/goal/contradiction/drive/tool) | Zero |
+| **Generated Schemas** | `packages/generated/src/schemas.ts` | Studio type safety | Zero |
+| **Spacegraphjs7** | `packages/ui/spacegraphjs7/` | NAR cycle timeline + concept graph layout | Low (React wrapper) |
+| **Cognitive Analyzers** | `packages/analyzer/` | Studio inspection panels | Low |
+| **Focus/Attention** | `packages/focus/` | Studio focus visualization | Low |
+| **NL Formalization** | `packages/nl/` | Studio dialogue capture | Low |
+| **Schema Induction** | `packages/learning/` | Studio schema UI | Low |
+| **Trace/Checkpoint** | `packages/state/` | Studio replay/browser | Zero |
+| **Economy Types** | `packages/economy/` | Studio economy view | Low |
+| **Game Registry** | `packages/worlds/` | Studio curriculum browser | Low |
+| **Self-Mod Tools** | `packages/tools/src/adapters/self/` | Studio authoring actions | Low |
+| **Kernel Types** | `packages/kernel/` | Studio kernel budget/admission | Low |
+| **Config Types** | `packages/config/` | Studio config editor Zod schemas | Zero |
+| **Log Store** | `packages/log/` | Studio trace replay | Zero |
+| **Admit/Repertoire** | `packages/admit/` | Studio capability registry | Low |
 
----
-
-## 6. Resourceful Reuse Inventory
-
-| Existing Asset | Location | Repurposed For | Effort to Adapt |
-|----------------|----------|----------------|-----------------|
-| `spacegraphjs7` fractal workspace | `/ui/spacegraphjs7/` | NAR cycle timeline + concept graph | Low (React wrapper) |
-| `@senars/client` (typed) | `packages/client/` | Studio API layer | Zero (auto-generated) |
-| `design-tokens.json` | `/ui/design-tokens.json` | Studio theming | Zero (CSS vars) |
-| UI primitives (Storybook) | `/ui/src/client/components/` | Buttons, panels, forms, Monaco wrapper | Low |
-| Game registry + habitats | `packages/worlds/src/` | Studio curriculum browser | Low |
-| Self-mod tools | `packages/tools/src/adapters/self/` | Studio authoring actions | Low |
-| Cognitive analyzers | `packages/analyzer/` | Studio inspection panels | Low |
-| Focus/attention bags | `packages/focus/` | Studio focus visualization | Low |
-| NL formalization | `packages/nl/` | Studio dialogue capture | Low |
-| Schema induction | `packages/learning/` | Studio schema UI | Low |
-| Trace/checkpoint APIs | `packages/state/` | Studio replay/browser | Zero |
-| Economy types + scheduler | `packages/economy/` | Studio economy view | Low |
-
-**Strategy:** Wrap existing TS types/components → zero duplication, single source of truth.
+**Strategy:** Direct import → `@lit-labs/react` wrapper → minimal adapter. Zero duplication.
 
 ---
 
-## 7. Key Files (Consolidated)
+## 6. Key Files (Consolidated)
 
 | Area | Files | Status |
 |------|-------|--------|
 | **OpenAPI** | `contract/src/routes.ts` (45 response schemas), `scripts/generate-openapi-client.ts` | ⏳ Q8 |
+| **WS Protocol** | `contract/src/routes.ts` (CognitiveDelta/GraphOp routes), `protocol/src/` (types) | ⏳ Q9 |
 | **Common** | `packages/common/src/game-transitions/{factory,rewards,termination,serializer}.ts`, `packages/common/src/persistence/array-merge.ts` | ⏳ Q3, Q3b |
 | **NAR Split** | `packages/nar/src/{kernel,memory,inference,autonomy}.ts` + `core.ts` (facade) | ⏳ Q4a |
 | **Server Split** | `packages/server/src/{routes,middleware,lifecycle,mcp}.ts` + `index.ts` (facade) | ⏳ Q4b |
-| **Production** | `server/src/config.ts` (schema), `server/src/middleware/{correlation,ratelimit,health,auth}.ts`, `server/src/mcp/stdio.ts`, `util/logger.ts` | ⏳ H1-H14 |
+| **Production** | `server/src/config.ts` (schema), `server/src/middleware/{correlation,ratelimit,health,auth,ws-validation}.ts`, `server/src/mcp/stdio.ts`, `util/logger.ts` | ⏳ H1-H15 |
 | **Persistence** | `server/src/persistence/{StateMigrator,StateSerializer,StateDeserializer}.ts` | ⏳ H11 |
 | **Studio** | `studio/` (generated), `server/src/routes/studio.ts` (static + SPA) | ⏳ I1-I4 |
 | **Tests** | `tests/integration/server-client.test.ts`, `tests/unit/server/{health,tenant-isolation}.test.ts` | ⏳ F1, F4 |
 
 ---
 
-## 8. Success Criteria (Measurable)
+## 7. Success Criteria (Measurable)
 
 | Metric | Target | Verification |
 |--------|--------|--------------|
@@ -247,7 +280,7 @@ studio/
 | `pnpm test:unit --coverage` | Critical paths >80% | `vitest run --coverage` |
 | `pnpm test:integration` | All pass | CI gate |
 | Server startup | Validates config, mounts all, reports health | `tsx packages/server/src/index.ts` |
-| Studio | HMR works, connects, shows live events | `cd studio && pnpm dev` |
+| Studio | HMR works, connects, shows live events, graph updates | `cd studio && pnpm dev` |
 | Production run | Stable, no leaks | `NODE_ENV=production tsx packages/server/src/index.ts` |
 | Rate limits | Persist across restart | File in `data/rate-limits/` |
 | MCP stdio | Works | `echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' \| tsx packages/server/src/index.ts --mcp-stdio` |
@@ -257,10 +290,12 @@ studio/
 | Graceful shutdown | SIGTERM drains ≤5s, flushes WAL, exits clean | Manual + test |
 | Structured logs | JSON with `requestId`, `tenantId`, `capability`; correlates OTel | Log inspection |
 | OpenAPI | 45 routes typed request/response; client generates no `z.unknown()` | `pnpm openapi:generate` |
+| WS protocol | All WS messages validate against `protocol` schemas | `H15` test |
+| Studio graph | Real-time GraphNodeDataView updates via GraphOp | Visual verification |
 
 ---
 
-## 9. Non-Goals (Explicit)
+## 8. Non-Goals (Explicit)
 
 - ❌ Capability Marketplace / registry service
 - ❌ Federation auto-sync policies
@@ -277,7 +312,7 @@ studio/
 
 ---
 
-## 10. Quick Commands
+## 9. Quick Commands
 
 ```bash
 # Code quality
@@ -312,12 +347,16 @@ pnpm openapi:generate
 
 ---
 
-## 11. Dependency Graph (Critical Path)
+## 10. Dependency Graph (Critical Path)
 
 ```
 Q8 (OpenAPI) ──┬──→ H6 (OpenAPI schemas)
                ├──→ I1 (Studio client types)
                └──→ I4 (Config editor Zod)
+
+Q9 (WS Protocol) ──┬──→ I1 (Studio WS types)
+                   ├──→ H15 (WS validation)
+                   └──→ I2 (Studio graph types)
 
 Q3 (game-transitions) ──→ packages/common/
 Q3b (persistence merge) ──→ packages/common/
@@ -340,10 +379,10 @@ H2 ──→ H12 (health endpoints)
 Q3b ──→ H11 (persistence migration)
 ```
 
-**Critical Path:** Q8 → Q4b → (H1,H3,H4,H5,H8,H14) + Q4a → (H2,H7,H10,H13) → H12
+**Critical Path:** Q8 → Q9 → Q4b → (H1,H3,H4,H5,H8,H14,H15) + Q4a → (H2,H7,H10,H13) → H12
 
-**Parallelizable:** Q3, Q3b, Q4a, Q4b, Q4c can run concurrently after Q8.
+**Parallelizable:** Q3, Q3b, Q4a, Q4b, Q4c, Q7 run concurrently after Q8+Q9.
 
 ---
 
-*Generated: 2026-12-19 | Perfected for efficiency, reuse, and measurability*
+*Generated: 2026-12-19 | Architecture-enhanced for protocol-first, component reuse, and unified WS*
