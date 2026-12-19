@@ -3,6 +3,8 @@ import { createLogger } from '@senars/util/logger';
 import { createContractValidationMiddleware } from './middleware/contractValidation';
 import { createRateLimitMiddleware, createTenantRateLimitMiddleware } from './middleware/rateLimit';
 import { createOtelMiddleware, shutdownOtelMiddleware } from './middleware/otel';
+import { createCorrelationIdMiddleware } from './middleware/correlationId';
+import { createStructuredLoggingMiddleware } from './middleware/structuredLog';
 import { tenantManager } from './tenant/TenantManager';
 import { capabilities } from './capabilities';
 import { createKernelRoutes } from './routes/kernel';
@@ -43,6 +45,8 @@ export function createApp(config: ServerConfig): Hono<{ Variables: { tenant?: an
   const app = new Hono<{ Variables: { tenant?: any; validatedBody?: unknown } }>();
 
   app.use(createOtelMiddleware(config.otel));
+  app.use(createCorrelationIdMiddleware());
+  app.use(createStructuredLoggingMiddleware());
   app.use(createContractValidationMiddleware());
   app.use(createRateLimitMiddleware());
   app.use(createTenantRateLimitMiddleware(

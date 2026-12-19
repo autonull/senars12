@@ -17,6 +17,8 @@ const ALLOWED: ReadonlySet<string> = new Set([
   'packages/server/src/index.ts',
   'packages/server/src/cli.ts',
   'packages/server/src/routes/config.ts',
+  'packages/server/src/config.ts', // Server config validation entry point
+  'packages/server/src/middleware/structuredLog.ts', // Production logging config
 ]);
 
 function tsFiles(dir: string): string[] {

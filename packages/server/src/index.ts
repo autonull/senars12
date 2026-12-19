@@ -1,17 +1,5 @@
 import { Hono } from 'hono';
-
-export interface ServerConfig {
-  port: number;
-  wsPort: number;
-  mcpPort: number;
-  metricsPort: number;
-  apiKey?: string;
-  otel?: {
-    serviceName?: string;
-    otlpEndpoint?: string;
-    enabled?: boolean;
-  };
-}
+import type { ServerConfig } from './config';
 
 export interface CapabilityRoutes {
   mount(app: Hono): void;
@@ -30,8 +18,11 @@ export {
   shutdownOtelMiddleware,
   createCorrelationIdMiddleware,
   createApiKeyMiddleware,
+  createStructuredLoggingMiddleware,
+  configureProductionLogging,
 } from './middleware';
 export { generateApiKey, validateApiKey, revokeApiKey, listApiKeys, cleanupExpiredKeys, type RotatedApiKey } from './middleware/apiKey';
 export { startMcpHttpServer, startMcpStdioServer, stopMcpServer, createMcpServer, getMcpServer, type McpServerConfig } from './mcp';
 export { TenantManager } from './tenant/TenantManager';
 export { createLogger } from '@senars/util/logger';
+export { validateConfig, loadConfigFromEnv, ServerConfigSchema, type ServerConfig } from './config';

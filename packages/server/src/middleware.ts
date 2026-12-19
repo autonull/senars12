@@ -3,3 +3,4 @@ export { createRateLimitMiddleware, createTenantRateLimitMiddleware, clearRateLi
 export { createOtelMiddleware, shutdownOtelMiddleware } from './middleware/otel';
 export { createCorrelationIdMiddleware } from './middleware/correlationId';
 export { createApiKeyMiddleware } from './middleware/apiKey';
+export { createStructuredLoggingMiddleware, configureProductionLogging } from './middleware/structuredLog';

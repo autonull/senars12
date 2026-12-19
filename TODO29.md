@@ -95,14 +95,14 @@
 
 | # | Task | Why | Solution (No Docker/Redis) | Depends On | Effort |
 |---|------|-----|----------------------------|------------|--------|
-| **H1** | **Config validation** | Env vars unvalidated | Zod `ServerConfigSchema` in `server/src/config.ts`; validate on startup, fail fast | Q4b | 0.25 day |
+| **H1** | **Config validation** | Env vars unvalidated | Zod `ServerConfigSchema` in `server/src/config.ts`; validate on startup, fail fast | Q4b | 0.25 day | ✅ DONE |
 | **H2** | **Capability health in `/ready`** | Silent failures | Each capability exports `healthCheck(): Promise<HealthStatus>`; `/ready` aggregates | Q4a | 0.5 day |
 | **H3** | **Request correlation IDs** | Distributed tracing | Middleware: generate `x-request-id`, propagate to logger + OTel + response header | Q4b | 0.25 day |
-| **H4** | **Rate limit persistence (file)** | Resets on restart | JSONL in `data/rate-limits/` with TTL cleanup; fallback to memory | Q4b | 0.25 day |
-| **H5** | **MCP stdio transport** | Claude Desktop/IDE | `StdioTransport` in `server/src/mcp/stdio.ts`; register alongside HTTP | Q4b | 0.5 day |
+| **H4** | **Rate limit persistence (file)** | Resets on restart | JSONL in `data/rate-limits/` with TTL cleanup; fallback to memory | Q4b | 0.25 day | ✅ DONE |
+| **H5** | **MCP stdio transport** | Claude Desktop/IDE | `StdioTransport` in `server/src/mcp/stdio.ts`; register alongside HTTP | Q4b | 0.5 day | ✅ DONE |
 | **H6** | **OpenAPI response schemas** | 49 `z.unknown()` | Done in **Q8** | Q8 | — |
 | **H7** | **Graceful shutdown** | SIGTERM loses requests | Drain: stop accepting, finish in-flight (≤5s), close WS, flush WAL, exit | Q4a, Q4b | 0.5 day |
-| **H8** | **Structured logging** | JSON + trace correlation | `@senars/util/logger` with `requestId`, `tenantId`, `capability` fields | Q4b, H3 | 0.25 day |
+| **H8** | **Structured logging** | JSON + trace correlation | `@senars/util/logger` with `requestId`, `tenantId`, `capability` fields | Q4b, H3 | 0.25 day | ✅ DONE |
 | **H9** | **WS reconnection + backoff** | Client drops on restart | `TransportManager`: exponential backoff (1s→30s) + jitter; auto-reconnect | Q4b | 0.25 day |
 | **H10** | **Streaming chat tool-loop** | WS: `chat` → `tool_call` → `tool_result` → `finish` | Server WS handler + client transport; reuses existing tool infrastructure | Q4a, Q4b | 0.5 day |
 | **H11** | **Persistence migration** | Schema evolution | `StateMigrator` with versioned upgraders; `loadState({version})` auto-migrates | Q3b | 0.5 day |

@@ -213,14 +213,7 @@ export async function startMcpHttpServer(config: McpServerConfig): Promise<void>
   });
 }
 
-export async function startMcpStdioServer(config: McpServerConfig): Promise<void> {
-  const server = await createMcpServer(config);
-  
-  const transport = new StdioServerTransport();
-  await server.connect(transport);
-  
-  logger.info('MCP stdio server started');
-}
+// startMcpStdioServer moved to ./stdio.ts with full capability registration
 
 export async function stopMcpServer(): Promise<void> {
   if (mcpServerInstance) {

@@ -8,7 +8,7 @@ import { startMcpHttpServer, startMcpStdioServer, stopMcpServer, createMcpServer
 import { ToolManager, discoverTools } from '@senars/tools';
 import { registerBuiltinCapabilities } from './capabilities';
 import { shutdownOtelMiddleware } from './middleware/otel';
-import type { ServerConfig } from './index';
+import { validateConfig, loadConfigFromEnv, type ServerConfig } from './config';
 
 const logger = createLogger({ scope: 'server:lifecycle' });
 
@@ -20,6 +20,7 @@ export interface ServerContext {
 }
 
 export async function startServer(config: ServerConfig): Promise<ServerContext> {
+  const validatedConfig = validateConfig(config);
   logger.info('Starting server...');
 
   const tenantManager = TenantManager.getInstance();
@@ -35,7 +36,7 @@ export async function startServer(config: ServerConfig): Promise<ServerContext> 
     logger.error('Failed to register capabilities', error);
   }
 
-  const app = createApp(config);
+  const app = createApp(validatedConfig);
   mountCoreRoutes(app);
 
   const httpServer = createHttpServer(getRequestListener(app.fetch));
@@ -50,16 +51,16 @@ export async function startServer(config: ServerConfig): Promise<ServerContext> 
   }
   logger.info('Tools registered', { count: discoveredTools.length });
 
-  await startMcpHttpServer({ port: config.mcpPort, toolManager, path: '/mcp' });
+  await startMcpHttpServer({ port: validatedConfig.mcpPort, toolManager, path: '/mcp' });
 
-  httpServer.listen(config.port, '0.0.0.0', () => {
+  httpServer.listen(validatedConfig.port, '0.0.0.0', () => {
     logger.info('Server started', {
-      rest: `http://localhost:${config.port}`,
-      websocket: `ws://localhost:${config.port}/v1/ws`,
-      openapi: `http://localhost:${config.port}/v1/openapi`,
-      metrics: `http://localhost:${config.port}/v1/metrics/metrics`,
-      health: `http://localhost:${config.port}/health`,
-      ready: `http://localhost:${config.port}/ready`,
+      rest: `http://localhost:${validatedConfig.port}`,
+      websocket: `ws://localhost:${validatedConfig.port}/v1/ws`,
+      openapi: `http://localhost:${validatedConfig.port}/v1/openapi`,
+      metrics: `http://localhost:${validatedConfig.port}/v1/metrics/metrics`,
+      health: `http://localhost:${validatedConfig.port}/health`,
+      ready: `http://localhost:${validatedConfig.port}/ready`,
     });
   });
 
@@ -67,11 +68,12 @@ export async function startServer(config: ServerConfig): Promise<ServerContext> 
     httpServer,
     wss,
     toolManager,
-    config,
+    config: validatedConfig,
   };
 }
 
 export async function startMcpStdio(config: ServerConfig): Promise<void> {
+  const validatedConfig = validateConfig(config);
   const tenantManager = TenantManager.getInstance();
   if (!tenantManager.getTenant('default')) {
     tenantManager.createTenant({ id: 'default', profile: 'agent' });
@@ -90,7 +92,7 @@ export async function startMcpStdio(config: ServerConfig): Promise<void> {
   }
   logger.info('Tools registered', { count: discoveredTools.length });
 
-  await startMcpStdioServer({ port: config.mcpPort, toolManager, path: '/mcp' });
+  await startMcpStdioServer({ port: validatedConfig.mcpPort, toolManager, path: '/mcp' });
 }
 
 export async function shutdown(context: ServerContext): Promise<void> {
