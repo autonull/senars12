@@ -7,8 +7,72 @@ import {
   TenantConfigSchema,
   CognitiveStateSchema,
   PersistenceOptionsSchema,
-  CheckpointMetadataSchema
+  CheckpointMetadataSchema,
+  CapabilitiesResponseSchema,
+  ChatResponseSchema,
+  ToolExecuteResponseSchema,
+  StateSaveResponseSchema,
+  StateLoadResponseSchema,
+  TenantContextResponseSchema,
+  TenantStatsResponseSchema,
+  QuotaCheckResponseSchema,
+  PersistenceSaveResponseSchema,
+  PersistenceLoadResponseSchema,
+  PersistenceCheckpointsResponseSchema,
+  PersistenceCheckpointResponseSchema,
+  MetricsTextResponseSchema,
+  MetricsJsonResponseSchema,
+  OpenAPIJsonResponseSchema,
+  OpenAPIYamlResponseSchema,
+  DialogueCaptureResponseSchema,
+  InitializeResponseSchema,
+  ToolExecuteResultSchema,
+  ConfigLoadResponseSchema
 } from './schemas';
+import {
+  IncomingFromClient,
+  IncomingFromServer,
+  ChatUserMsg,
+  ChatAgentStream,
+  ChatAgentComplete,
+  SyncRequest,
+  StateSnapshot,
+  CognitiveDelta,
+  CognitiveEventsMsg,
+  TelemetryMsg,
+  LensListMsg,
+  LensDefinedMsg,
+  LensFieldsMsg,
+  NodeHistoryMsg,
+  LMStatusMsg,
+  LMStatusRequest,
+  LMSwitchMsg,
+  ConfigSchemaMsg,
+  ConfigSetMsg,
+  LensSet,
+  FocusSet,
+  ObjectSetMsg,
+  LensDefineMsg,
+  NodeHistoryRequestMsg,
+  ServerError,
+  UiCommandMsg,
+  ReasoningControlResponse,
+  CycleStateMsg,
+  CycleStepMsg,
+  CyclePauseMsg,
+  CycleResumeMsg,
+  CycleRewindMsg,
+  ReasoningSubmitMsg,
+  ReasoningAskMsg,
+  ReasoningStepMsg,
+  ReasoningRunMsg,
+  ReasoningAbortMsg,
+  ReasoningRetractMsg,
+  ReasoningReviseMsg,
+  ReasoningAddGoalMsg,
+  ReasoningAdjustBudgetMsg,
+  ReasoningAdjustProviderMsg
+} from '@senars/protocol';
 
 const emptyQuery = z.object({});
 const emptyHeaders = z.object({});
@@ -34,7 +98,7 @@ export const routes = {
     path: '/v1/capabilities',
     query: emptyQuery,
     headers: emptyHeaders,
-    response: z.object({ capabilities: z.array(z.object({})) })
+    response: CapabilitiesResponseSchema
   },
 
   // Chat
@@ -49,7 +113,7 @@ export const routes = {
       model: z.string().optional(),
       stream: z.boolean().optional()
     }),
-    response: z.unknown()
+    response: ChatResponseSchema
   },
 
   // Tools
@@ -60,7 +124,7 @@ export const routes = {
     query: emptyQuery,
     headers: emptyHeaders,
     request: z.record(z.string(), z.unknown()),
-    response: z.object({ result: z.unknown(), args: z.unknown() })
+    response: ToolExecuteResponseSchema
   },
 
   // State
@@ -70,7 +134,7 @@ export const routes = {
     query: emptyQuery,
     headers: emptyHeaders,
     request: z.unknown(),
-    response: z.object({ state: z.unknown(), timestamp: z.number() })
+    response: StateSaveResponseSchema
   },
   stateLoad: {
     method: 'post' as const,
@@ -78,7 +142,7 @@ export const routes = {
     query: emptyQuery,
     headers: emptyHeaders,
     request: z.unknown(),
-    response: z.object({ success: z.boolean() })
+    response: StateLoadResponseSchema
   },
 
   // Admin - Tenants
@@ -138,11 +202,7 @@ export const routes = {
     params: z.object({ id: z.string() }),
     query: emptyQuery,
     headers: emptyHeaders,
-    response: z.object({
-      tenantId: z.string(),
-      quotas: TenantConfigSchema.shape.quotas,
-      namespacePrefix: z.string()
-    }).nullable()
+    response: TenantContextResponseSchema
   },
   tenantStats: {
     method: 'get' as const,
@@ -150,11 +210,7 @@ export const routes = {
     params: z.object({ id: z.string() }),
     query: emptyQuery,
     headers: emptyHeaders,
-    response: z.object({
-      stats: TenantSchema.shape.stats,
-      quotas: TenantConfigSchema.shape.quotas,
-      usagePercent: z.record(z.string(), z.number())
-    }).nullable()
+    response: TenantStatsResponseSchema
   },
   quotaCheck: {
     method: 'post' as const,
@@ -166,7 +222,7 @@ export const routes = {
       resource: z.enum(['maxConcepts', 'maxEpisodes', 'maxSkills', 'maxTokensPerCycle', 'maxConcurrentSessions', 'maxStorageBytes']),
       requested: z.number().positive()
     }),
-    response: z.object({ allowed: z.boolean(), tenantId: z.string(), resource: z.string(), requested: z.number() })
+    response: QuotaCheckResponseSchema
   },
 
   // Persistence
@@ -183,10 +239,7 @@ export const routes = {
       sinceVersion: z.number().optional(),
       includeSubsystems: z.array(z.string()).optional()
     }),
-    response: z.object({
-      state: CognitiveStateSchema,
-      metadata: CheckpointMetadataSchema
-    })
+    response: PersistenceSaveResponseSchema
   },
   persistenceLoad: {
     method: 'post' as const,
@@ -200,19 +253,14 @@ export const routes = {
       sinceVersion: z.number().optional(),
       includeSubsystems: z.array(z.string()).optional()
     }),
-    response: z.object({ state: CognitiveStateSchema.nullable() })
+    response: PersistenceLoadResponseSchema
   },
   persistenceCheckpoints: {
     method: 'get' as const,
     path: '/v1/persistence/state/checkpoints',
     query: z.object({ tenantId: z.string(), sessionId: z.string().optional() }),
     headers: emptyHeaders,
-    response: z.object({ checkpoints: z.array(z.object({
-      type: z.string(),
-      version: z.number(),
-      timestamp: z.number(),
-      file: z.string()
-    })) })
+    response: PersistenceCheckpointsResponseSchema
   },
   persistenceCheckpoint: {
     method: 'get' as const,
@@ -220,7 +268,7 @@ export const routes = {
     params: z.object({ version: z.string() }),
     query: z.object({ tenantId: z.string(), sessionId: z.string().optional() }),
     headers: emptyHeaders,
-    response: z.object({ state: z.unknown() }).nullable()
+    response: PersistenceCheckpointResponseSchema
   },
 
   // Metrics
@@ -229,14 +277,14 @@ export const routes = {
     path: '/v1/metrics/metrics',
     query: emptyQuery,
     headers: emptyHeaders,
-    response: z.string()
+    response: MetricsTextResponseSchema
   },
   metricsJson: {
     method: 'get' as const,
     path: '/v1/metrics/metrics.json',
     query: emptyQuery,
     headers: emptyHeaders,
-    response: z.record(z.string(), z.unknown())
+    response: MetricsJsonResponseSchema
   },
 
   // OpenAPI
@@ -245,14 +293,14 @@ export const routes = {
     path: '/v1/openapi/openapi.json',
     query: emptyQuery,
     headers: emptyHeaders,
-    response: z.unknown()
+    response: OpenAPIJsonResponseSchema
   },
   openapiYaml: {
     method: 'get' as const,
     path: '/v1/openapi/openapi.yaml',
     query: emptyQuery,
     headers: emptyHeaders,
-    response: z.string()
+    response: OpenAPIYamlResponseSchema
   },
 
   // Capability routes (minimal definitions - extend as needed)
@@ -262,7 +310,7 @@ export const routes = {
     query: emptyQuery,
     headers: emptyHeaders,
     request: z.unknown(),
-    response: z.object({ turnId: z.string() })
+    response: DialogueCaptureResponseSchema
   },
   narInitialize: {
     method: 'post' as const,
@@ -270,7 +318,7 @@ export const routes = {
     query: emptyQuery,
     headers: emptyHeaders,
     request: z.unknown(),
-    response: z.unknown()
+    response: InitializeResponseSchema
   },
   kernelInitialize: {
     method: 'post' as const,
@@ -278,7 +326,7 @@ export const routes = {
     query: emptyQuery,
     headers: emptyHeaders,
     request: z.unknown(),
-    response: z.unknown()
+    response: InitializeResponseSchema
   },
   memoryInitialize: {
     method: 'post' as const,
@@ -286,7 +334,7 @@ export const routes = {
     query: emptyQuery,
     headers: emptyHeaders,
     request: z.unknown(),
-    response: z.unknown()
+    response: InitializeResponseSchema
   },
   toolsInitialize: {
     method: 'post' as const,
@@ -294,7 +342,7 @@ export const routes = {
     query: emptyQuery,
     headers: emptyHeaders,
     request: z.unknown(),
-    response: z.object({ status: z.string() })
+    response: InitializeResponseSchema
   },
   toolsExecute: {
     method: 'post' as const,
@@ -302,7 +350,7 @@ export const routes = {
     query: emptyQuery,
     headers: emptyHeaders,
     request: z.object({ name: z.string(), args: z.record(z.string(), z.unknown()) }),
-    response: z.object({ success: z.boolean(), result: z.unknown().optional(), error: z.string().optional() })
+    response: ToolExecuteResultSchema
   },
   economyInitialize: {
     method: 'post' as const,
@@ -310,7 +358,7 @@ export const routes = {
     query: emptyQuery,
     headers: emptyHeaders,
     request: z.unknown(),
-    response: z.unknown()
+    response: InitializeResponseSchema
   },
   focusInitialize: {
     method: 'post' as const,
@@ -318,7 +366,7 @@ export const routes = {
     query: emptyQuery,
     headers: emptyHeaders,
     request: z.unknown(),
-    response: z.unknown()
+    response: InitializeResponseSchema
   },
   federationArtifactsPin: {
     method: 'post' as const,
@@ -326,7 +374,7 @@ export const routes = {
     query: emptyQuery,
     headers: emptyHeaders,
     request: z.object({ content: z.string(), metadata: z.record(z.string(), z.unknown()).optional() }),
-    response: z.unknown()
+    response: InitializeResponseSchema
   },
   imaginationTreadmillInitialize: {
     method: 'post' as const,
@@ -334,14 +382,14 @@ export const routes = {
     query: emptyQuery,
     headers: emptyHeaders,
     request: z.unknown(),
-    response: z.unknown()
+    response: InitializeResponseSchema
   },
   lensesBuiltin: {
     method: 'get' as const,
     path: '/v1/lenses/builtin',
     query: emptyQuery,
     headers: emptyHeaders,
-    response: z.unknown()
+    response: z.record(z.string(), z.unknown())
   },
   cortexInitialize: {
     method: 'post' as const,
@@ -349,7 +397,7 @@ export const routes = {
     query: emptyQuery,
     headers: emptyHeaders,
     request: z.unknown(),
-    response: z.unknown()
+    response: InitializeResponseSchema
   },
   replayTraceInitialize: {
     method: 'post' as const,
@@ -357,7 +405,7 @@ export const routes = {
     query: emptyQuery,
     headers: emptyHeaders,
     request: z.unknown(),
-    response: z.unknown()
+    response: InitializeResponseSchema
   },
   configLoad: {
     method: 'post' as const,
@@ -365,7 +413,273 @@ export const routes = {
     query: emptyQuery,
     headers: emptyHeaders,
     request: z.unknown(),
-    response: z.unknown()
+    response: ConfigLoadResponseSchema
+  },
+
+  // WebSocket protocol message schemas (for validation and documentation)
+  wsIncoming: {
+    method: 'ws' as const,
+    path: '/ws',
+    query: emptyQuery,
+    headers: emptyHeaders,
+    request: IncomingFromClient,
+    response: IncomingFromServer
+  },
+  wsChatUser: {
+    method: 'ws' as const,
+    path: '/ws',
+    query: emptyQuery,
+    headers: emptyHeaders,
+    request: ChatUserMsg,
+    response: z.union([ChatAgentStream, ChatAgentComplete])
+  },
+  wsSync: {
+    method: 'ws' as const,
+    path: '/ws',
+    query: emptyQuery,
+    headers: emptyHeaders,
+    request: SyncRequest,
+    response: StateSnapshot
+  },
+  wsCognitiveDelta: {
+    method: 'ws' as const,
+    path: '/ws',
+    query: emptyQuery,
+    headers: emptyHeaders,
+    request: z.never(),
+    response: CognitiveDelta
+  },
+  wsCognitiveEvents: {
+    method: 'ws' as const,
+    path: '/ws',
+    query: emptyQuery,
+    headers: emptyHeaders,
+    request: z.never(),
+    response: CognitiveEventsMsg
+  },
+  wsTelemetry: {
+    method: 'ws' as const,
+    path: '/ws',
+    query: emptyQuery,
+    headers: emptyHeaders,
+    request: z.never(),
+    response: TelemetryMsg
+  },
+  wsLensList: {
+    method: 'ws' as const,
+    path: '/ws',
+    query: emptyQuery,
+    headers: emptyHeaders,
+    request: z.never(),
+    response: LensListMsg
+  },
+  wsLensDefined: {
+    method: 'ws' as const,
+    path: '/ws',
+    query: emptyQuery,
+    headers: emptyHeaders,
+    request: LensDefineMsg,
+    response: LensDefinedMsg
+  },
+  wsLensFields: {
+    method: 'ws' as const,
+    path: '/ws',
+    query: emptyQuery,
+    headers: emptyHeaders,
+    request: z.object({ type: z.literal('lens.fields'), lensId: z.string() }),
+    response: LensFieldsMsg
+  },
+  wsNodeHistory: {
+    method: 'ws' as const,
+    path: '/ws',
+    query: emptyQuery,
+    headers: emptyHeaders,
+    request: NodeHistoryRequestMsg,
+    response: NodeHistoryMsg
+  },
+  wsLMStatus: {
+    method: 'ws' as const,
+    path: '/ws',
+    query: emptyQuery,
+    headers: emptyHeaders,
+    request: LMStatusRequest,
+    response: LMStatusMsg
+  },
+  wsLMSwitch: {
+    method: 'ws' as const,
+    path: '/ws',
+    query: emptyQuery,
+    headers: emptyHeaders,
+    request: LMSwitchMsg,
+    response: LMStatusMsg
+  },
+  wsConfigSchema: {
+    method: 'ws' as const,
+    path: '/ws',
+    query: emptyQuery,
+    headers: emptyHeaders,
+    request: z.object({ type: z.literal('config.schema') }),
+    response: ConfigSchemaMsg
+  },
+  wsConfigSet: {
+    method: 'ws' as const,
+    path: '/ws',
+    query: emptyQuery,
+    headers: emptyHeaders,
+    request: ConfigSetMsg,
+    response: ConfigSchemaMsg
+  },
+  wsLensSet: {
+    method: 'ws' as const,
+    path: '/ws',
+    query: emptyQuery,
+    headers: emptyHeaders,
+    request: LensSet,
+    response: z.object({ type: z.literal('lens.ack'), lensId: z.string() })
+  },
+  wsFocusSet: {
+    method: 'ws' as const,
+    path: '/ws',
+    query: emptyQuery,
+    headers: emptyHeaders,
+    request: FocusSet,
+    response: z.object({ type: z.literal('focus.ack'), term: z.string() })
+  },
+  wsObjectSet: {
+    method: 'ws' as const,
+    path: '/ws',
+    query: emptyQuery,
+    headers: emptyHeaders,
+    request: ObjectSetMsg,
+    response: z.object({ type: z.literal('object.ack'), objectId: z.string() })
+  },
+  wsReasoningSubmit: {
+    method: 'ws' as const,
+    path: '/ws',
+    query: emptyQuery,
+    headers: emptyHeaders,
+    request: ReasoningSubmitMsg,
+    response: ReasoningControlResponse
+  },
+  wsReasoningAsk: {
+    method: 'ws' as const,
+    path: '/ws',
+    query: emptyQuery,
+    headers: emptyHeaders,
+    request: ReasoningAskMsg,
+    response: ReasoningControlResponse
+  },
+  wsReasoningStep: {
+    method: 'ws' as const,
+    path: '/ws',
+    query: emptyQuery,
+    headers: emptyHeaders,
+    request: ReasoningStepMsg,
+    response: ReasoningControlResponse
+  },
+  wsReasoningRun: {
+    method: 'ws' as const,
+    path: '/ws',
+    query: emptyQuery,
+    headers: emptyHeaders,
+    request: ReasoningRunMsg,
+    response: ReasoningControlResponse
+  },
+  wsReasoningAbort: {
+    method: 'ws' as const,
+    path: '/ws',
+    query: emptyQuery,
+    headers: emptyHeaders,
+    request: ReasoningAbortMsg,
+    response: ReasoningControlResponse
+  },
+  wsReasoningRetract: {
+    method: 'ws' as const,
+    path: '/ws',
+    query: emptyQuery,
+    headers: emptyHeaders,
+    request: ReasoningRetractMsg,
+    response: ReasoningControlResponse
+  },
+  wsReasoningRevise: {
+    method: 'ws' as const,
+    path: '/ws',
+    query: emptyQuery,
+    headers: emptyHeaders,
+    request: ReasoningReviseMsg,
+    response: ReasoningControlResponse
+  },
+  wsReasoningAddGoal: {
+    method: 'ws' as const,
+    path: '/ws',
+    query: emptyQuery,
+    headers: emptyHeaders,
+    request: ReasoningAddGoalMsg,
+    response: ReasoningControlResponse
+  },
+  wsReasoningAdjustBudget: {
+    method: 'ws' as const,
+    path: '/ws',
+    query: emptyQuery,
+    headers: emptyHeaders,
+    request: ReasoningAdjustBudgetMsg,
+    response: ReasoningControlResponse
+  },
+  wsReasoningAdjustProvider: {
+    method: 'ws' as const,
+    path: '/ws',
+    query: emptyQuery,
+    headers: emptyHeaders,
+    request: ReasoningAdjustProviderMsg,
+    response: ReasoningControlResponse
+  },
+  wsCycleStep: {
+    method: 'ws' as const,
+    path: '/ws',
+    query: emptyQuery,
+    headers: emptyHeaders,
+    request: CycleStepMsg,
+    response: CycleStateMsg
+  },
+  wsCyclePause: {
+    method: 'ws' as const,
+    path: '/ws',
+    query: emptyQuery,
+    headers: emptyHeaders,
+    request: CyclePauseMsg,
+    response: CycleStateMsg
+  },
+  wsCycleResume: {
+    method: 'ws' as const,
+    path: '/ws',
+    query: emptyQuery,
+    headers: emptyHeaders,
+    request: CycleResumeMsg,
+    response: CycleStateMsg
+  },
+  wsCycleRewind: {
+    method: 'ws' as const,
+    path: '/ws',
+    query: emptyQuery,
+    headers: emptyHeaders,
+    request: CycleRewindMsg,
+    response: CycleStateMsg
+  },
+  wsServerError: {
+    method: 'ws' as const,
+    path: '/ws',
+    query: emptyQuery,
+    headers: emptyHeaders,
+    request: z.never(),
+    response: ServerError
+  },
+  wsUiCommand: {
+    method: 'ws' as const,
+    path: '/ws',
+    query: emptyQuery,
+    headers: emptyHeaders,
+    request: z.never(),
+    response: UiCommandMsg
   }
 } as const;
 

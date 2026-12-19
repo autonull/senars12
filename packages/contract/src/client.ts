@@ -12,7 +12,7 @@ export interface FetchOptions {
 
 export function buildUrl(config: ClientConfig, route: RouteDefinition, params?: Record<string, string>): string {
   const baseUrl = config.url.replace(/\/$/, '');
-  let path = route.path;
+  let path: string = route.path;
 
   if (params) {
     for (const [key, value] of Object.entries(params)) {
@@ -31,8 +31,9 @@ export function buildUrl(config: ClientConfig, route: RouteDefinition, params?: 
 
 export function buildFetchOptions(config: ClientConfig, route: RouteDefinition, options: {
   params?: Record<string, string>;
-  query?: Record<string, string>;
+  query?: Record<string, string | undefined>;
   body?: unknown;
+  headers?: Record<string, string>;
 }): RequestInit {
   const headers: Record<string, string> = {
     'Authorization': `Bearer ${config.apiKey}`,
@@ -57,14 +58,15 @@ export function buildFetchOptions(config: ClientConfig, route: RouteDefinition, 
 
 export async function fetchTyped<T>(
   config: ClientConfig,
-  routeName: keyof typeof routes,
+  routeName: string,
   options: {
     params?: Record<string, string>;
     query?: Record<string, string | undefined>;
     body?: unknown;
+    headers?: Record<string, string>;
   } = {}
 ): Promise<T> {
-  const route = routes[routeName] as RouteDefinition;
+  const route = routes[routeName as keyof typeof routes] as RouteDefinition;
   let url = buildUrl(config, route, options.params);
 
   if (options.query) {

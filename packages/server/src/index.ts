@@ -8,7 +8,50 @@ import { createOtelMiddleware, shutdownOtelMiddleware } from './middleware/otel'
 import { getRequestListener } from '@hono/node-server';
 import { tenantManager } from './tenant/TenantManager';
 import { createLogger } from '@senars/util/logger';
-import { CognitiveEventsMsg } from '@senars/protocol/sync';
+import { 
+  CognitiveEventsMsg,
+  ChatUserMsg,
+  ChatAgentStream,
+  ChatAgentComplete,
+  SyncRequest,
+  StateSnapshot,
+  CognitiveDelta,
+  TelemetryMsg,
+  LensListMsg,
+  LensDefinedMsg,
+  LensFieldsMsg,
+  NodeHistoryMsg,
+  LMStatusMsg,
+  LMStatusRequest,
+  LMSwitchMsg,
+  ConfigSchemaMsg,
+  ConfigSetMsg,
+  LensSet,
+  FocusSet,
+  ObjectSetMsg,
+  LensDefineMsg,
+  NodeHistoryRequestMsg,
+  ServerError,
+  UiCommandMsg,
+  ReasoningControlResponse,
+  CycleStateMsg,
+  CycleStepMsg,
+  CyclePauseMsg,
+  CycleResumeMsg,
+  CycleRewindMsg,
+  ReasoningSubmitMsg,
+  ReasoningAskMsg,
+  ReasoningStepMsg,
+  ReasoningRunMsg,
+  ReasoningAbortMsg,
+  ReasoningRetractMsg,
+  ReasoningReviseMsg,
+  ReasoningAddGoalMsg,
+  ReasoningAdjustBudgetMsg,
+  ReasoningAdjustProviderMsg,
+  IncomingFromClient,
+  IncomingFromServer
+} from '@senars/protocol';
 import { ToolManager } from '@senars/tools/impls/ToolManager';
 import { discoverTools } from '@senars/tools';
 import { startMcpHttpServer, stopMcpServer } from './mcp';
@@ -209,7 +252,137 @@ function mountWebSocketRoutes(wss: WebSocketServer): void {
 async function handleWSMessage(client: WSClient, msg: any): Promise<void> {
   const { ws, tenantId } = client;
 
-  switch (msg.type) {
+  // Validate incoming message against protocol schema
+  const parseResult = IncomingFromClient.safeParse(msg);
+  if (!parseResult.success) {
+    logger.warn('Invalid WebSocket message format', { 
+      error: parseResult.error.message,
+      tenantId 
+    });
+    ws.send(JSON.stringify(ServerError.parse({ 
+      code: 'INVALID_MESSAGE', 
+      message: 'Invalid message format' 
+    })));
+    return;
+  }
+
+  const protocolMsg = parseResult.data;
+
+  switch (protocolMsg.type) {
+    case 'chat.user': {
+      // Echo with streaming protocol
+      ws.send(JSON.stringify(ChatAgentStream.parse({ type: 'chat.agent.stream', delta: 'Processing...' })));
+      ws.send(JSON.stringify(ChatAgentComplete.parse({ 
+        type: 'chat.agent.complete', 
+        content: 'Response received', 
+        messageId: crypto.randomUUID() 
+      })));
+      break;
+    }
+    case 'sync.request': {
+      // Send state snapshot
+      ws.send(JSON.stringify(StateSnapshot.parse({ 
+        type: 'state.snapshot', 
+        seqId: Date.now(), 
+        data: { graph: { nodes: [], edges: [] }, workingMemory: [], config: {} } 
+      })));
+      break;
+    }
+    case 'lens.set': {
+      ws.send(JSON.stringify({ type: 'lens.ack', lensId: protocolMsg.lens }));
+      break;
+    }
+    case 'focus.set': {
+      ws.send(JSON.stringify({ type: 'focus.ack', term: protocolMsg.term }));
+      break;
+    }
+    case 'object.set': {
+      ws.send(JSON.stringify({ type: 'object.ack', objectId: protocolMsg.objectId }));
+      break;
+    }
+    case 'lens.define': {
+      ws.send(JSON.stringify(LensDefinedMsg.parse({ 
+        type: 'lens.defined', 
+        lens: protocolMsg.lens 
+      })));
+      break;
+    }
+    case 'lens.fields': {
+      ws.send(JSON.stringify(LensFieldsMsg.parse({ 
+        type: 'lens.fields', 
+        fields: [] 
+      })));
+      break;
+    }
+    case 'node.history.request': {
+      ws.send(JSON.stringify(NodeHistoryMsg.parse({ 
+        type: 'node.history', 
+        term: protocolMsg.term, 
+        history: [] 
+      })));
+      break;
+    }
+    case 'lm.status.request': {
+      ws.send(JSON.stringify(LMStatusMsg.parse({ 
+        type: 'lm.status', 
+        data: { provider: 'local', model: 'default' } 
+      })));
+      break;
+    }
+    case 'lm.switch': {
+      ws.send(JSON.stringify(LMStatusMsg.parse({ 
+        type: 'lm.status', 
+        data: { provider: protocolMsg.provider, model: protocolMsg.model } 
+      })));
+      break;
+    }
+    case 'config.schema': {
+      ws.send(JSON.stringify(ConfigSchemaMsg.parse({ 
+        type: 'config.schema', 
+        schema: {} 
+      })));
+      break;
+    }
+    case 'config.set': {
+      ws.send(JSON.stringify(ConfigSchemaMsg.parse({ 
+        type: 'config.schema', 
+        schema: { [protocolMsg.key]: protocolMsg.value } 
+      })));
+      break;
+    }
+    case 'reasoning.submit':
+    case 'reasoning.ask':
+    case 'reasoning.step':
+    case 'reasoning.run':
+    case 'reasoning.abort':
+    case 'reasoning.retract':
+    case 'reasoning.revise':
+    case 'reasoning.add_goal':
+    case 'reasoning.adjust_budget':
+    case 'reasoning.adjust_provider': {
+      ws.send(JSON.stringify(ReasoningControlResponse.parse({ 
+        type: 'reasoning.response', 
+        requestId: protocolMsg.requestId, 
+        status: 'accepted' 
+      })));
+      break;
+    }
+    case 'cycle.step':
+    case 'cycle.pause':
+    case 'cycle.resume':
+    case 'cycle.rewind': {
+      ws.send(JSON.stringify(CycleStateMsg.parse({ 
+        type: 'cycle.state', 
+        state: 'running', 
+        cycleCount: 0 
+      })));
+      break;
+    }
+    case 'ping': {
+      ws.send(JSON.stringify({ type: 'pong', timestamp: Date.now() }));
+      break;
+    }
+    // Legacy message types (backward compatibility)
     case 'chat': {
       ws.send(JSON.stringify({ type: 'content', delta: 'Streaming response...' }));
       ws.send(JSON.stringify({ type: 'done' }));
@@ -240,12 +413,7 @@ async function handleWSMessage(client: WSClient, msg: any): Promise<void> {
       }
       break;
     }
-    case 'ping': {
-      ws.send(JSON.stringify({ type: 'pong', timestamp: Date.now() }));
-      break;
-    }
     case 'cognitive.subscribe': {
-      // Subscribe to specific cognitive event types
       const eventTypes = ['belief', 'goal', 'contradiction', 'drive', 'tool', 'all'];
       if (msg.eventTypes && Array.isArray(msg.eventTypes)) {
         for (const eventType of msg.eventTypes) {
@@ -273,7 +441,10 @@ async function handleWSMessage(client: WSClient, msg: any): Promise<void> {
       break;
     }
     default: {
-      ws.send(JSON.stringify({ type: 'error', error: `Unknown message type: ${msg.type}` }));
+      ws.send(JSON.stringify(ServerError.parse({ 
+        code: 'UNKNOWN_MESSAGE_TYPE', 
+        message: `Unknown message type: ${(protocolMsg as any).type}` 
+      })));
     }
   }
 }

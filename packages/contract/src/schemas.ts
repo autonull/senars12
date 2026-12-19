@@ -111,6 +111,95 @@ export const CheckpointMetadataSchema = z.object({
   parentVersion: z.number().optional()
 });
 
+export const CapabilitySchema = z.object({});
+
+export const CapabilitiesResponseSchema = z.object({
+  capabilities: z.array(CapabilitySchema)
+});
+
+export const ChatResponseSchema = z.object({
+  response: z.string()
+});
+
+export const ToolExecuteResponseSchema = z.object({
+  result: z.string(),
+  args: z.record(z.string(), z.unknown())
+});
+
+export const StateSaveResponseSchema = z.object({
+  state: z.record(z.string(), z.unknown()),
+  timestamp: z.number()
+});
+
+export const StateLoadResponseSchema = z.object({
+  success: z.boolean()
+});
+
+export const TenantContextResponseSchema = z.object({
+  tenantId: z.string(),
+  quotas: TenantConfigSchema.shape.quotas,
+  namespacePrefix: z.string()
+}).nullable();
+
+export const TenantStatsResponseSchema = z.object({
+  stats: TenantSchema.shape.stats,
+  quotas: TenantConfigSchema.shape.quotas,
+  usagePercent: z.record(z.string(), z.number())
+}).nullable();
+
+export const QuotaCheckResponseSchema = z.object({
+  allowed: z.boolean(),
+  tenantId: z.string(),
+  resource: z.string(),
+  requested: z.number()
+});
+
+export const PersistenceSaveResponseSchema = z.object({
+  state: CognitiveStateSchema,
+  metadata: CheckpointMetadataSchema
+});
+
+export const PersistenceLoadResponseSchema = z.object({
+  state: CognitiveStateSchema.nullable()
+});
+
+export const PersistenceCheckpointsResponseSchema = z.object({
+  checkpoints: z.array(z.object({
+    type: z.string(),
+    version: z.number(),
+    timestamp: z.number(),
+    file: z.string()
+  }))
+});
+
+export const PersistenceCheckpointResponseSchema = z.object({
+  state: z.record(z.string(), z.unknown())
+}).nullable();
+
+export const MetricsTextResponseSchema = z.string();
+
+export const MetricsJsonResponseSchema = z.record(z.string(), z.unknown());
+
+export const OpenAPIJsonResponseSchema = z.record(z.string(), z.unknown());
+
+export const OpenAPIYamlResponseSchema = z.string();
+
+export const DialogueCaptureResponseSchema = z.object({
+  turnId: z.string()
+});
+
+export const InitializeResponseSchema = z.object({
+  status: z.string()
+});
+
+export const ToolExecuteResultSchema = z.object({
+  success: z.boolean(),
+  result: z.unknown().optional(),
+  error: z.string().optional()
+});
+
+export const ConfigLoadResponseSchema = z.record(z.string(), z.unknown());
+
 export const ClientConfigSchema = z.object({
   url: z.string().url(),
   apiKey: z.string(),

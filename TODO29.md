@@ -70,21 +70,21 @@
 | **Q2** Lint clean | 0 errors (biome.json 2.6.11) |
 | **Q5** Import boundaries | No violations |
 | **Q6** TODO/FIXME triage | All 869 comments are numbered project refs |
+| **Q8** | OpenAPI response schemas — 49 `z.unknown()` replaced with proper Zod schemas in `contract/src/routes.ts` and `contract/src/schemas.ts`; type-safe client, API docs, validation enabled |
+| **Q9** | WS protocol unification — Migrated WS to `packages/protocol` envelope + `CognitiveDelta`/`GraphOp`; added WS route definitions in `contract/src/routes.ts`; server WS handler validates against protocol schemas |
 
 ### 1.2 Remaining (Dependency-Ordered)
 
 | # | Task | Scope | Approach | Effort | Blocks |
 |---|------|-------|----------|--------|--------|
-| **Q8** | **OpenAPI response schemas** | 49 `z.unknown()` in 45 routes | Define Zod response schemas in `contract/src/routes.ts`; enables type-safe client, API docs, validation | 0.5 day | H6, I1, I4 |
 | **Q3** | **Deduplicate game-transitions** | 38 clones, 416 lines (53.7%) | Extract to `packages/common/src/game-transitions/` — factory, rewards, termination, serializer | 1 day | — |
 | **Q3b** | **Deduplicate persistence** | 2 clones (serializer/deserializer) | Merge array merge logic to `packages/common/src/persistence/array-merge.ts` | 0.25 day | — |
 | **Q4a** | **Split nar/core.ts** (1457 lines) | Kernel + Memory + Inference + Autonomy | Extract: `nar-kernel.ts`, `nar-memory.ts`, `nar-inference.ts`, `nar-autonomy.ts` | 1 day | H2, H7, H10 |
 | **Q4b** | **Split server/index.ts** (404 lines) | Routes + Middleware + Lifecycle + MCP | Extract: `server/routes.ts`, `server/middleware.ts`, `server/lifecycle.ts`, `server/mcp.ts` | 0.5 day | H1, H3, H4, H5, H7 |
 | **Q4c** | **Split economy/** (2464 lines) | Scheduler + VOI + State + Aging | Already modular; verify boundaries, add barrel exports | 0.25 day | — |
 | **Q7** | **Test coverage baseline** | 10 packages <50% | Add tests for critical paths only: routes, serialization, tenant isolation | 0.5 day | — |
-| **Q9** | **WS protocol unification** | Ad-hoc WS types | Migrate WS to `packages/protocol` envelope + `CognitiveDelta`/`GraphOp`; add routes in `contract/src/routes.ts` | 0.5 day | I1, I2 |
 
-**Order:** Q8 → (Q3, Q3b, Q4a, Q4b, Q4c, Q9 in parallel) → Q7
+**Order:** (Q3, Q3b, Q4a, Q4b, Q4c in parallel) → Q7
 
 ---
 
@@ -350,13 +350,13 @@ pnpm openapi:generate
 ## 10. Dependency Graph (Critical Path)
 
 ```
-Q8 (OpenAPI) ──┬──→ H6 (OpenAPI schemas)
-               ├──→ I1 (Studio client types)
-               └──→ I4 (Config editor Zod)
+✅ Q8 (OpenAPI) ──┬──→ H6 (OpenAPI schemas)
+                 ├──→ I1 (Studio client types)
+                 └──→ I4 (Config editor Zod)
 
-Q9 (WS Protocol) ──┬──→ I1 (Studio WS types)
-                   ├──→ H15 (WS validation)
-                   └──→ I2 (Studio graph types)
+✅ Q9 (WS Protocol) ──┬──→ I1 (Studio WS types)
+                      ├──→ H15 (WS validation)
+                      └──→ I2 (Studio graph types)
 
 Q3 (game-transitions) ──→ packages/common/
 Q3b (persistence merge) ──→ packages/common/
@@ -379,10 +379,11 @@ H2 ──→ H12 (health endpoints)
 Q3b ──→ H11 (persistence migration)
 ```
 
-**Critical Path:** Q8 → Q9 → Q4b → (H1,H3,H4,H5,H8,H14,H15) + Q4a → (H2,H7,H10,H13) → H12
+**Critical Path:** ✅Q8 → ✅Q9 → Q4b → (H1,H3,H4,H5,H8,H14,H15) + Q4a → (H2,H7,H10,H13) → H12
 
 **Parallelizable:** Q3, Q3b, Q4a, Q4b, Q4c, Q7 run concurrently after Q8+Q9.
 
 ---
 
 *Generated: 2026-12-19 | Architecture-enhanced for protocol-first, component reuse, and unified WS*
+*Updated: 2026-12-19 — Q8, Q9 complete*
