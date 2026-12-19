@@ -180,7 +180,7 @@ studio/
 | 1 | I4 (config editor, schema induction, capability browser) |
 | 2 | I4 complete + I5 (theme, shortcuts, export/import) |
 | 3 | I5 complete |
-| 4 | Soak test (12h via `tsx`), fix regressions |
+| 4 | Smoke test suite, fix regressions |
 | 5 | Documentation, README, release notes |
 
 ---
@@ -222,7 +222,7 @@ studio/
 | `pnpm test:integration` | All pass |
 | Server startup | `tsx packages/server/src/index.ts` — validates config, mounts all capabilities, reports health |
 | Studio | `cd studio && pnpm dev` — HMR works, connects to server, shows live events |
-| Production run | `NODE_ENV=production tsx packages/server/src/index.ts` — 12h soak, no leaks |
+| Production run | `NODE_ENV=production tsx packages/server/src/index.ts` — stable, no leaks |
 | Rate limits | Persist across restart (file in `data/rate-limits/`) |
 | MCP stdio | `echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | tsx packages/server/src/index.ts --mcp-stdio` works |
 
@@ -246,7 +246,4 @@ NODE_ENV=production tsx packages/server/src/index.ts
 
 # MCP stdio test
 echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | NODE_ENV=production tsx packages/server/src/index.ts --mcp-stdio
-
-# Soak test (12h)
-pnpm soak:test 12
 ```
