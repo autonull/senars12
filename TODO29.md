@@ -123,7 +123,7 @@
 
 | Phase | Features | Days | Reused Assets |
 |-------|----------|------|---------------|
-| **I1: Foundation** | Vite+React+TS in `studio/`, `@senars/client` from OpenAPI, WS hook (protocol envelope), server `/studio` static, HMR proxy | 2 | `design-tokens.json`, OpenAPI types, `protocol` WS types |
+| **I1: Foundation** | Vite+React+TS in `studio/`, `@senars/client` from OpenAPI, WS hook (protocol envelope), server `/studio` static, HMR proxy | 2 | `design-tokens.json`, OpenAPI types, `protocol` WS types | ✅ DONE via ui reuse (see below) |
 | **I2: Cognitive Dashboard** | Live event stream (belief/goal/contradiction/drive/tool via `events` taxonomy), NAR cycle timeline, concept graph (protocol `GraphNodeDataView` + React Flow), attention/focus bags | 2 | `spacegraphjs7` fractal workspace, `protocol` GraphNodeDataView/GraphOp, `events` cognitive taxonomy, UI primitives |
 | **I3: Debugging Tools** | Trace replay stepper (`/v1/replay/trace`), checkpoint browser (list/load/save/diff), economy scheduler (VOI, tasks, aging), kernel budget/admission | 2 | Existing trace/checkpoint APIs, economy types, kernel types, `ui-components` tree-view, table-view |
 | **I4: Config & Authoring** | Config editor (Monaco + Zod from `/v1/openapi`), schema induction UI (`ui-webllm` local LLM), capability registry browser (surface MCP tools), dialogue capture/retrospect | 1 | OpenAPI schemas, `ui-webllm`, `surface` MCP tools, `ui-components` code-view, diff-view |
@@ -266,7 +266,7 @@ studio/
 | **Server Split** | `packages/server/src/{routes,middleware,lifecycle,mcp,capabilities}.ts` + `index.ts` (facade) | ✅ Q4b |
 | **Production** | `server/src/config.ts` (schema), `server/src/middleware/{correlation,ratelimit,health,auth,ws-validation}.ts`, `server/src/mcp/stdio.ts`, `util/logger.ts` | ⏳ H1-H15 |
 | **Persistence** | `server/src/persistence/{StateMigrator,StateSerializer,StateDeserializer}.ts` | ✅ H11 |
-| **Studio** | `studio/` (generated), `server/src/routes/studio.ts` (static + SPA) | ⏳ I1-I4 |
+| **Studio** | `ui/` Lit app (existing, `apps/studio`) + `server/src/routes/studio.ts` (static + SPA, `/ws` alias) | ✅ I1, ⏳ I2-I4 |
 | **Tests** | `tests/integration/server-client.test.ts`, `tests/unit/server/{health,tenant-isolation}.test.ts` | ⏳ F1, F4 |
 
 ---
@@ -387,4 +387,4 @@ H2 ──→ H12 (health endpoints)
 ---
 
 *Generated: 2026-12-19 | Architecture-enhanced for protocol-first, component reuse, and unified WS*
-*Updated: 2026-12-20 — Q8, Q9, Q3, Q3b, Q4a, Q4b, Q4c, Q7 complete | H1-H15 ALL complete. Code-quality + hardening tracks done; Studio (I1-I5) remains.*
+*Updated: 2026-12-20 — Q8, Q9, Q3, Q3b, Q4a, Q4b, Q4c, Q7 complete | H1-H15 ALL complete | I1 complete via ui reuse (existing Lit Studio in `ui/` served by server at `/studio` + `/ws` alias; no greenfield React studio/). I2-I5 remain.*

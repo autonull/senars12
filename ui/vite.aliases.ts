@@ -3046,6 +3046,8 @@ export const resolveAliases = [
 { find: '@senars/server/routes/memory.js', replacement: resolve(root, '../packages/server/src/routes/memory.ts') },
 { find: '@senars/server/routes/replay', replacement: resolve(root, '../packages/server/src/routes/replay.ts') },
 { find: '@senars/server/routes/replay.js', replacement: resolve(root, '../packages/server/src/routes/replay.ts') },
+{ find: '@senars/server/routes/studio', replacement: resolve(root, '../packages/server/src/routes/studio.ts') },
+{ find: '@senars/server/routes/studio.js', replacement: resolve(root, '../packages/server/src/routes/studio.ts') },
 { find: '@senars/server/routes/worlds', replacement: resolve(root, '../packages/server/src/routes/worlds.ts') },
 { find: '@senars/server/routes/worlds.js', replacement: resolve(root, '../packages/server/src/routes/worlds.ts') },
 { find: '@senars/strategies/attention', replacement: resolve(root, '../packages/strategies/src/attention/index.ts') },

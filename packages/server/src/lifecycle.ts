@@ -5,7 +5,7 @@ import { Hono } from 'hono';
 import { createLogger } from '@senars/util/logger';
 import { tenantManager } from './tenant/TenantManager';
 import { persistenceManager } from './persistence/PersistenceManager';
-import { createApp, mountCoreRoutes, mountWebSocketRoutes, broadcastCognitiveEvents, broadcastToTenant, wsClients } from './routes';
+import { createApp, mountCoreRoutes, mountWebSocketRoutes, createWebSocketServer, broadcastCognitiveEvents, broadcastToTenant, wsClients } from './routes';
 import { startMcpHttpServer, startMcpStdioServer, stopMcpServer, createMcpServer } from './mcp';
 import { ToolManager, discoverTools } from '@senars/tools';
 import { registerBuiltinCapabilities } from './capabilities';
@@ -81,7 +81,7 @@ export async function startServer(config: ServerConfig): Promise<ServerContext> 
   const fetch = app.fetch;
   const httpServer = createHttpServer(createRequestTrackingListener(fetch));
   
-  const wss = new WebSocketServer({ server: httpServer, path: '/v1/ws' });
+  const wss = createWebSocketServer(httpServer);
   mountWebSocketRoutes(wss);
 
   const toolManager = new ToolManager({ sandboxMode: true });

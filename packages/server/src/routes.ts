@@ -31,6 +31,10 @@ import { createFederationRoutes } from './routes/federation';
 import { createFocusRoutes } from './routes/focus';
 import { createEconomyRoutes } from './routes/economy';
 import { createVerificationRoutes } from './routes/verification';
+import { createStudioRoutes } from './routes/studio';
+export { DEFAULT_STUDIO_DIST } from './routes/studio';
+import { WebSocketServer } from 'ws';
+import type { Server as HttpServer } from 'node:http';
 import type { ServerConfig, CapabilityRoutes, HealthStatus } from './index';
 
 const logger = createLogger({ scope: 'server:routes' });
@@ -76,6 +80,7 @@ export function getCapabilityInstances(): CapabilityRoutes[] {
       createFocusRoutes(),
       createEconomyRoutes(),
       createVerificationRoutes(),
+      createStudioRoutes(),
     ];
   }
   return capabilityInstances;
@@ -156,6 +161,7 @@ export function mountCoreRoutes(app: Hono): void {
   createFocusRoutes().mount(app);
   createEconomyRoutes().mount(app);
   createVerificationRoutes().mount(app);
+  createStudioRoutes().mount(app);
 }
 
 const WS_HEARTBEAT_INTERVAL = 30000; // 30 seconds
@@ -170,6 +176,24 @@ export interface WSClient {
 }
 
 export const wsClients = new Map<import('ws').WebSocket, WSClient>();
+
+/**
+ * WebSocket server accepting upgrades on both `/v1/ws` (canonical) and `/ws`
+ * (the ui client's same-origin default in `core/ws-client`), so the existing
+ * Studio client connects unmodified.
+ */
+export function createWebSocketServer(httpServer: HttpServer): WebSocketServer {
+  const wss = new WebSocketServer({ noServer: true });
+  httpServer.on('upgrade', (req, socket, head) => {
+    const { pathname } = new URL(req.url ?? '/', 'http://localhost');
+    if (pathname === '/v1/ws' || pathname === '/ws') {
+      wss.handleUpgrade(req, socket, head, (ws) => wss.emit('connection', ws, req));
+    } else {
+      socket.destroy();
+    }
+  });
+  return wss;
+}
 
 export function mountWebSocketRoutes(wss: import('ws').WebSocketServer): void {
   wss.on('connection', (ws, req) => {

@@ -3040,6 +3040,8 @@ export const aliases = [
 { find: '@senars/server/routes/memory.js', replacement: path.resolve(import.meta.dirname, './packages/server/src/routes/memory.ts') },
 { find: '@senars/server/routes/replay', replacement: path.resolve(import.meta.dirname, './packages/server/src/routes/replay.ts') },
 { find: '@senars/server/routes/replay.js', replacement: path.resolve(import.meta.dirname, './packages/server/src/routes/replay.ts') },
+{ find: '@senars/server/routes/studio', replacement: path.resolve(import.meta.dirname, './packages/server/src/routes/studio.ts') },
+{ find: '@senars/server/routes/studio.js', replacement: path.resolve(import.meta.dirname, './packages/server/src/routes/studio.ts') },
 { find: '@senars/server/routes/worlds', replacement: path.resolve(import.meta.dirname, './packages/server/src/routes/worlds.ts') },
 { find: '@senars/server/routes/worlds.js', replacement: path.resolve(import.meta.dirname, './packages/server/src/routes/worlds.ts') },
 { find: '@senars/strategies/attention', replacement: path.resolve(import.meta.dirname, './packages/strategies/src/attention/index.ts') },
