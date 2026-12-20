@@ -83,7 +83,7 @@
 |---|------|-------|----------|--------|--------|
 | **Q4b** | **Split server/index.ts** (404 lines) | Routes + Middleware + Lifecycle + MCP | Extract: `server/routes.ts`, `server/middleware.ts`, `server/lifecycle.ts`, `server/mcp.ts` | 0.5 day | H1, H3, H4, H5, H7 | ✅ DONE |
 | **Q4c** | **Split economy/** (2464 lines) | Scheduler + VOI + State + Aging | Already modular; verify boundaries, add barrel exports | 0.25 day | — | ✅ DONE |
-| **Q7** | **Test coverage baseline** | 10 packages <50% | Add tests for critical paths only: routes, serialization, tenant isolation | 0.5 day | — |
+| **Q7** | **Test coverage baseline** | 10 packages <50% | Add tests for critical paths only: routes, serialization, tenant isolation | 0.5 day | — | ✅ DONE |
 
 **Order:** (Q4b, Q4c in parallel) → Q7
 
@@ -387,4 +387,4 @@ H2 ──→ H12 (health endpoints)
 ---
 
 *Generated: 2026-12-19 | Architecture-enhanced for protocol-first, component reuse, and unified WS*
-*Updated: 2026-12-20 — Q8, Q9, Q3, Q3b, Q4a, Q4b complete | H1-H15 ALL complete*
+*Updated: 2026-12-20 — Q8, Q9, Q3, Q3b, Q4a, Q4b, Q4c, Q7 complete | H1-H15 ALL complete. Code-quality + hardening tracks done; Studio (I1-I5) remains.*

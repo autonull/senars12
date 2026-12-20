@@ -7,6 +7,7 @@ import { persistenceManager } from '../persistence/PersistenceManager';
 import { StateDeserializer } from '../persistence/StateDeserializer';
 import { PersistenceOptions } from '../persistence/types';
 import { getTenantIsolation } from '../tenant/isolation';
+import { tenantManager } from '../tenant/TenantManager';
 
 const saveStateSchema = z.object({
   tenantId: z.string(),
@@ -91,7 +92,7 @@ export function createPersistenceRoutes(): CapabilityRoutes {
       persistence.get('/state/checkpoints', async (c) => {
         const isolation = getTenantIsolation(c);
         const { tenantId, sessionId } = listCheckpointsSchema.parse(c.req.query());
-        const tenantDir = join(persistenceManager.config.dataDir, 'checkpoints', tenantId);
+        const tenantDir = join(persistenceManager.config.dataDir, 'checkpoints', tenantManager.getNamespacePrefix(tenantId).replace(/:/g, '_'));
 
         try {
           const files = await fs.readdir(tenantDir);
@@ -120,7 +121,7 @@ export function createPersistenceRoutes(): CapabilityRoutes {
         const { tenantId, sessionId } = listCheckpointsSchema.parse(c.req.query());
         const version = parseInt(c.req.param('version'));
 
-        const tenantDir = join(persistenceManager.config.dataDir, 'checkpoints', tenantId);
+        const tenantDir = join(persistenceManager.config.dataDir, 'checkpoints', tenantManager.getNamespacePrefix(tenantId).replace(/:/g, '_'));
 
         try {
           const files = await fs.readdir(tenantDir);
