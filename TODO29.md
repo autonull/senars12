@@ -82,7 +82,7 @@
 | # | Task | Scope | Approach | Effort | Blocks |
 |---|------|-------|----------|--------|--------|
 | **Q4b** | **Split server/index.ts** (404 lines) | Routes + Middleware + Lifecycle + MCP | Extract: `server/routes.ts`, `server/middleware.ts`, `server/lifecycle.ts`, `server/mcp.ts` | 0.5 day | H1, H3, H4, H5, H7 | ✅ DONE |
-| **Q4c** | **Split economy/** (2464 lines) | Scheduler + VOI + State + Aging | Already modular; verify boundaries, add barrel exports | 0.25 day | — |
+| **Q4c** | **Split economy/** (2464 lines) | Scheduler + VOI + State + Aging | Already modular; verify boundaries, add barrel exports | 0.25 day | — | ✅ DONE |
 | **Q7** | **Test coverage baseline** | 10 packages <50% | Add tests for critical paths only: routes, serialization, tenant isolation | 0.5 day | — |
 
 **Order:** (Q4b, Q4c in parallel) → Q7
