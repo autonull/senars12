@@ -1,8 +1,10 @@
 import { createServer as createHttpServer, Server, IncomingMessage, ServerResponse } from 'http';
 import { WebSocketServer } from 'ws';
 import { getRequestListener } from '@hono/node-server';
+import { Hono } from 'hono';
 import { createLogger } from '@senars/util/logger';
-import { TenantManager } from './tenant/TenantManager';
+import { tenantManager } from './tenant/TenantManager';
+import { persistenceManager } from './persistence/PersistenceManager';
 import { createApp, mountCoreRoutes, mountWebSocketRoutes, broadcastCognitiveEvents, broadcastToTenant, wsClients } from './routes';
 import { startMcpHttpServer, startMcpStdioServer, stopMcpServer, createMcpServer } from './mcp';
 import { ToolManager, discoverTools } from '@senars/tools';
@@ -31,7 +33,7 @@ export function releaseRequest(): void {
   activeRequests = Math.max(0, activeRequests - 1);
 }
 
-function createRequestTrackingListener(fetch: (req: Request) => Promise<Response>) {
+function createRequestTrackingListener(fetch: (req: Request, ...args: never[]) => Promise<Response> | Response) {
   return async (req: IncomingMessage, res: ServerResponse) => {
     if (isShuttingDown) {
       res.writeHead(503, { 'Content-Type': 'application/json' });
@@ -43,7 +45,7 @@ function createRequestTrackingListener(fetch: (req: Request) => Promise<Response
       const request = new Request(req.url ?? '/', {
         method: req.method,
         headers: req.headers as HeadersInit,
-        body: req.method !== 'GET' && req.method !== 'HEAD' ? req : undefined,
+        body: req.method !== 'GET' && req.method !== 'HEAD' ? (req as unknown as BodyInit) : undefined,
       });
       const response = await fetch(request);
       res.writeHead(response.status, Object.fromEntries(response.headers));
@@ -61,7 +63,6 @@ export async function startServer(config: ServerConfig): Promise<ServerContext> 
   const validatedConfig = validateConfig(config);
   logger.info('Starting server...');
 
-  const tenantManager = TenantManager.getInstance();
   if (!tenantManager.getTenant('default')) {
     tenantManager.createTenant({ id: 'default', profile: 'agent' });
     logger.info('Created default tenant');
@@ -75,7 +76,7 @@ export async function startServer(config: ServerConfig): Promise<ServerContext> 
   }
 
   const app = createApp(validatedConfig);
-  mountCoreRoutes(app);
+  mountCoreRoutes(app as unknown as Hono);
 
   const fetch = app.fetch;
   const httpServer = createHttpServer(createRequestTrackingListener(fetch));
@@ -112,26 +113,7 @@ export async function startServer(config: ServerConfig): Promise<ServerContext> 
 }
 
 export async function startMcpStdio(config: ServerConfig): Promise<void> {
-  const validatedConfig = validateConfig(config);
-  const tenantManager = TenantManager.getInstance();
-  if (!tenantManager.getTenant('default')) {
-    tenantManager.createTenant({ id: 'default', profile: 'agent' });
-  }
-
-  try {
-    await registerBuiltinCapabilities();
-  } catch (error) {
-    logger.error('Failed to register capabilities', error);
-  }
-
-  const toolManager = new ToolManager({ sandboxMode: true });
-  const discoveredTools = discoverTools();
-  for (const tool of discoveredTools) {
-    toolManager.register(tool);
-  }
-  logger.info('Tools registered', { count: discoveredTools.length });
-
-  await startMcpStdioServer({ port: validatedConfig.mcpPort, toolManager, path: '/mcp' });
+  await startMcpStdioServer(validateConfig(config));
 }
 
 export async function shutdown(context: ServerContext): Promise<void> {
@@ -165,9 +147,7 @@ export async function shutdown(context: ServerContext): Promise<void> {
 
   // Flush persistence / WAL
   try {
-    const { PersistenceManager } = await import('./persistence/PersistenceManager');
-    const pm = PersistenceManager.getInstance();
-    await pm.flush();
+    await persistenceManager.flush();
     logger.info('Persistence flushed');
   } catch (error) {
     logger.error('Failed to flush persistence', error);

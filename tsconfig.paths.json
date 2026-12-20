@@ -35,6 +35,9 @@
       "@senars/commands": [
         "./packages/commands/src/index.ts"
       ],
+      "@senars/common": [
+        "./packages/common/src/index.ts"
+      ],
       "@senars/config": [
         "./packages/config/src/index.ts"
       ],
@@ -271,6 +274,9 @@
       ],
       "@senars/commands/*": [
         "./packages/commands/src/*"
+      ],
+      "@senars/common/*": [
+        "./packages/common/src/*"
       ],
       "@senars/config/*": [
         "./packages/config/src/*"

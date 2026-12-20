@@ -4,6 +4,7 @@ import { join } from 'path';
 import { promises as fs } from 'fs';
 import type { CapabilityRoutes, HealthStatus } from '../index';
 import { persistenceManager } from '../persistence/PersistenceManager';
+import { StateDeserializer } from '../persistence/StateDeserializer';
 import { PersistenceOptions } from '../persistence/types';
 import { getTenantIsolation } from '../tenant/isolation';
 
@@ -21,6 +22,7 @@ const loadStateSchema = z.object({
   sessionId: z.string(),
   incremental: z.boolean().optional(),
   sinceVersion: z.number().optional(),
+  targetVersion: z.number().int().positive().optional(),
   includeSubsystems: z.array(z.string()).optional()
 });
 
@@ -71,6 +73,7 @@ export function createPersistenceRoutes(): CapabilityRoutes {
         const options: PersistenceOptions = {
           incremental: body.incremental,
           sinceVersion: body.sinceVersion,
+          targetVersion: body.targetVersion,
           includeSubsystems: body.includeSubsystems as any
         };
 
@@ -126,7 +129,9 @@ export function createPersistenceRoutes(): CapabilityRoutes {
 
           const filepath = join(tenantDir, checkpointFile);
           const data = await fs.readFile(filepath, 'utf-8');
-          return c.json({ state: JSON.parse(data), tenantId: isolation.tenantId });
+          const targetVersion = c.req.query('targetVersion') ? parseInt(c.req.query('targetVersion')!) : undefined;
+          const state = new StateDeserializer().deserialize(data, { targetVersion });
+          return c.json({ state, tenantId: isolation.tenantId });
         } catch {
           return c.json({ error: 'Checkpoint not found' }, 404);
         }

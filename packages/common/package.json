@@ -7,7 +7,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./game-transitions": "./src/game-transitions/index.ts",
-    "./persistence": "./src/persistence/index.ts"
+    "./persistence": "./src/persistence/index.ts",
+    "./habitat": "./src/habitat.ts"
   },
   "scripts": {
     "test": "vitest run",

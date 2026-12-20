@@ -18,6 +18,7 @@
     "build": "tsdown"
   },
   "dependencies": {
+    "@senars/common": "workspace:*",
     "@senars/admit": "workspace:*",
     "@senars/errors": "workspace:*",
     "@senars/game": "workspace:*",

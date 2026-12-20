@@ -15,6 +15,7 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
     "@senars/agent": "workspace:*",
+    "@senars/common": "workspace:*",
     "@senars/cognitive": "workspace:*",
     "@senars/contract": "workspace:*",
     "@senars/dialogue": "workspace:*",

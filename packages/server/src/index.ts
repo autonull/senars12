@@ -43,5 +43,11 @@ export {
 export { generateApiKey, validateApiKey, revokeApiKey, listApiKeys, cleanupExpiredKeys, type RotatedApiKey } from './middleware/apiKey';
 export { startMcpHttpServer, startMcpStdioServer, stopMcpServer, createMcpServer, getMcpServer, type McpServerConfig } from './mcp';
 export { TenantManager } from './tenant/TenantManager';
+export {
+  CURRENT_STATE_VERSION, createDefaultSubsystems,
+  StateSerializer, createEmptyState, StateDeserializer,
+  StateMigrator, stateMigrator, migrateState, getStateVersion,
+  PersistenceManager, persistenceManager,
+} from './persistence';
 export { createLogger } from '@senars/util/logger';
 export { validateConfig, loadConfigFromEnv, ServerConfigSchema, type ServerConfig } from './config';

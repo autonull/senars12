@@ -1,10 +1,14 @@
 import { computeChecksum, mergeArraysById, type ChecksummableState } from '@senars/common/persistence';
-import { CognitiveState, CheckpointMetadata, PersistenceOptions } from './types';
+import { CognitiveState, PersistenceOptions } from './types';
 import { createEmptyState } from './StateSerializer';
+import { StateMigrator, stateMigrator } from './StateMigrator';
 
 export class StateDeserializer {
+  constructor(private readonly migrator: StateMigrator = stateMigrator) {}
+
   deserialize(data: string | object, options: PersistenceOptions = {}): CognitiveState {
-    const state = typeof data === 'string' ? JSON.parse(data) : data;
+    const raw = typeof data === 'string' ? JSON.parse(data) : data;
+    const state = this.migrator.migrate<CognitiveState>(raw, options.targetVersion);
     this.validateState(state);
     return state;
   }

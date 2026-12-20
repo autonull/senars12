@@ -105,7 +105,7 @@
 | **H8** | **Structured logging** | JSON + trace correlation | `@senars/util/logger` with `requestId`, `tenantId`, `capability` fields | Q4b, H3 | 0.25 day | ✅ DONE |
 | **H9** | **WS reconnection + backoff** | Client drops on restart | `TransportManager`: exponential backoff (1s→30s) + jitter; auto-reconnect | Q4b | 0.25 day | ✅ DONE |
 | **H10** | **Streaming chat tool-loop** | WS: `chat` → `tool_call` → `tool_result` → `finish` | Server WS handler + client transport; reuses existing tool infrastructure | Q4a, Q4b | 0.5 day | ✅ DONE |
-| **H11** | **Persistence migration** | Schema evolution | `StateMigrator` with versioned upgraders; `loadState({version})` auto-migrates | Q3b | 0.5 day |
+| **H11** | **Persistence migration** | Schema evolution | `StateMigrator` with versioned upgraders; `loadState({version})` auto-migrates | Q3b | 0.5 day | ✅ DONE |
 | **H12** | **Health endpoint hardening** | Liveness/readiness | `/health` = process alive; `/ready` = all capabilities healthy + deps reachable | H2 | 0.25 day | ✅ DONE |
 | **H13** | **Metrics + alerting hooks** | Observability | `/v1/metrics` Prometheus format; CPU, memory, cycle latency, queue depth | Q4a | 0.25 day | ✅ DONE |
 | **H14** | **Security: API key rotation** | Credential management | Rotate `apiKey` without restart; support multiple valid keys | Q4b | 0.25 day | ✅ DONE |
@@ -265,7 +265,7 @@ studio/
 | **NAR Split** | `packages/nar/src/{kernel,memory,inference,autonomy}.ts` + `core.ts` (facade) | ⏳ Q4a |
 | **Server Split** | `packages/server/src/{routes,middleware,lifecycle,mcp,capabilities}.ts` + `index.ts` (facade) | ✅ Q4b |
 | **Production** | `server/src/config.ts` (schema), `server/src/middleware/{correlation,ratelimit,health,auth,ws-validation}.ts`, `server/src/mcp/stdio.ts`, `util/logger.ts` | ⏳ H1-H15 |
-| **Persistence** | `server/src/persistence/{StateMigrator,StateSerializer,StateDeserializer}.ts` | ⏳ H11 |
+| **Persistence** | `server/src/persistence/{StateMigrator,StateSerializer,StateDeserializer}.ts` | ✅ H11 |
 | **Studio** | `studio/` (generated), `server/src/routes/studio.ts` (static + SPA) | ⏳ I1-I4 |
 | **Tests** | `tests/integration/server-client.test.ts`, `tests/unit/server/{health,tenant-isolation}.test.ts` | ⏳ F1, F4 |
 
@@ -377,7 +377,7 @@ pnpm openapi:generate
 
 H3 ──→ H8 (logging with correlation)
 H2 ──→ H12 (health endpoints)
-✅Q3b ──→ H11 (persistence migration)
+✅Q3b ──→ ✅ H11 (persistence migration)
 ```
 
 **Critical Path:** ✅Q8 → ✅Q9 → ✅Q4b → (✅H1,✅H3,✅H4,✅H5,✅H8,✅H9,✅H14,✅H15) + ✅Q4a → (✅H2,✅H7,✅H10,✅H13) → ✅H12
@@ -387,4 +387,4 @@ H2 ──→ H12 (health endpoints)
 ---
 
 *Generated: 2026-12-19 | Architecture-enhanced for protocol-first, component reuse, and unified WS*
-*Updated: 2026-12-19 — Q8, Q9, Q3, Q3b, Q4a, Q4b complete | H1-H10, H12-H15 complete (only H11 remaining)*
+*Updated: 2026-12-20 — Q8, Q9, Q3, Q3b, Q4a, Q4b complete | H1-H15 ALL complete*

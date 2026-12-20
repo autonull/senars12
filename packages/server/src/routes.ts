@@ -161,7 +161,7 @@ export function mountCoreRoutes(app: Hono): void {
 const WS_HEARTBEAT_INTERVAL = 30000; // 30 seconds
 const WS_HEARTBEAT_TIMEOUT = 10000; // 10 seconds
 
-interface WSClient {
+export interface WSClient {
   ws: import('ws').WebSocket;
   tenantId: string;
   subscriptions: Set<string>;

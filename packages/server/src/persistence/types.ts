@@ -1,3 +1,6 @@
+/** Current on-disk schema version. Bump when CognitiveState shape changes; add a StateMigrator upgrader for the previous version. */
+export const CURRENT_STATE_VERSION = 2;
+
 export interface CognitiveState {
   version: number;
   timestamp: number;
@@ -22,6 +25,8 @@ export interface CognitiveState {
     clientVersion: string;
     serverVersion: string;
     checksum: string;
+    /** Original version when this state was upgraded by StateMigrator during load. */
+    migratedFrom?: number;
   };
 }
 
@@ -261,6 +266,8 @@ export interface ReputationState {
 export interface PersistenceOptions {
   incremental?: boolean;
   sinceVersion?: number;
+  /** Migrate loaded state up to this schema version (default CURRENT_STATE_VERSION). No downgrades. */
+  targetVersion?: number;
   includeSubsystems?: (keyof CognitiveState['subsystems'])[];
   compression?: boolean;
 }
@@ -274,4 +281,25 @@ export interface CheckpointMetadata {
   subsystems: string[];
   incremental: boolean;
   parentVersion?: number;
+}
+export function createDefaultSubsystems(now: number = Date.now()): CognitiveState['subsystems'] {
+  return {
+    concepts: [],
+    episodes: [],
+    beliefs: [],
+    skills: [],
+    drives: { drives: {}, lastUpdated: now },
+    rlfp: { policies: {}, rewards: [], explorationRate: 0.1 },
+    schemas: { schemas: {}, inductions: [] },
+    capabilities: { registered: [], active: [] },
+    dialogue: { sessions: [], retrospectives: [], reconsolidationQueue: [] },
+    focus: { attention: [], bags: [] },
+    economy: { budgetAllocations: [], transactions: [], voiScores: {} },
+    kernel: {
+      cycleCount: 0,
+      budgetState: { total: 0, consumed: 0, remaining: 0, scopes: {} },
+      admissionState: { admitted: 0, rejected: 0, threshold: 0, pending: 0 },
+      reputationState: { sources: {} }
+    }
+  };
 }

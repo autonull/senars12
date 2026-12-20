@@ -1,26 +1,15 @@
 import { computeChecksum, type ChecksummableState } from '@senars/common/persistence';
 import {
+  CURRENT_STATE_VERSION,
+  createDefaultSubsystems,
   CognitiveState,
   PersistenceOptions,
-  CheckpointMetadata,
-  ConceptState,
-  EpisodeState,
-  BeliefState,
-  SkillState,
-  DriveState,
-  RlFPState,
-  SchemaState,
-  CapabilityState,
-  DialogueState,
-  FocusState,
-  EconomyState,
-  KernelState
+  CheckpointMetadata
 } from './types';
 
 export class StateSerializer {
-  private version = 1;
-  private tenantId: string;
-  private sessionId: string;
+  private readonly tenantId: string;
+  private readonly sessionId: string;
 
   constructor(tenantId: string, sessionId: string) {
     this.tenantId = tenantId;
@@ -37,12 +26,12 @@ export class StateSerializer {
     const filteredSubsystems = {} as CognitiveState['subsystems'];
     for (const key of includedSubsystems) {
       if (subsystems[key]) {
-        filteredSubsystems[key] = subsystems[key];
+        (filteredSubsystems as Record<string, unknown>)[key] = subsystems[key];
       }
     }
 
     const state: CognitiveState = {
-      version: this.version,
+      version: CURRENT_STATE_VERSION,
       timestamp,
       tenantId: this.tenantId,
       sessionId: this.sessionId,
@@ -82,12 +71,12 @@ export class StateSerializer {
     for (const [key, value] of Object.entries(subsystems)) {
       const k = key as keyof typeof subsystems;
       if (this.hasChangedSince(value, lastCheckpoint.subsystems[k], sinceVersion)) {
-        diffSubsystems[k] = value;
+        (diffSubsystems as Record<string, unknown>)[k] = value;
       }
     }
 
     const state: CognitiveState = {
-      version: this.version,
+      version: CURRENT_STATE_VERSION,
       timestamp,
       tenantId: this.tenantId,
       sessionId: this.sessionId,
@@ -100,7 +89,7 @@ export class StateSerializer {
       }
     };
 
-    state.metadata.checksum = this.computeChecksum(state);
+    state.metadata.checksum = computeChecksum(state as ChecksummableState);
 
     const metadata: CheckpointMetadata = {
       version: state.version,
@@ -126,29 +115,11 @@ export class StateSerializer {
 export function createEmptyState(tenantId: string, sessionId: string): CognitiveState {
   const now = Date.now();
   return {
-    version: 1,
+    version: CURRENT_STATE_VERSION,
     timestamp: now,
     tenantId,
     sessionId,
-    subsystems: {
-      concepts: [],
-      episodes: [],
-      beliefs: [],
-      skills: [],
-      drives: { drives: {}, lastUpdated: now },
-      rlfp: { policies: {}, rewards: [], explorationRate: 0.1 },
-      schemas: { schemas: {}, inductions: [] },
-      capabilities: { registered: [], active: [] },
-      dialogue: { sessions: [], retrospectives: [], reconsolidationQueue: [] },
-      focus: { attention: [], bags: [] },
-      economy: { budgetAllocations: [], transactions: [], voiScores: {} },
-      kernel: {
-        cycleCount: 0,
-        budgetState: { total: 0, consumed: 0, remaining: 0, scopes: {} },
-        admissionState: { admitted: 0, rejected: 0, threshold: 0, pending: 0 },
-        reputationState: { sources: {} }
-      }
-    },
+    subsystems: createDefaultSubsystems(now),
     metadata: {
       savedAt: now,
       clientVersion: '0.1.0',

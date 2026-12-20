@@ -100,10 +100,10 @@ export class PersistenceManager {
     options: PersistenceOptions = {}
   ): Promise<CognitiveState | null> {
     if (options.incremental && options.sinceVersion) {
-      return this.loadIncremental(tenantId, sessionId, options.sinceVersion);
+      return this.loadIncremental(tenantId, sessionId, options.sinceVersion, options);
     }
 
-    const checkpoint = await this.loadLatestCheckpoint(tenantId, sessionId);
+    const checkpoint = await this.loadLatestCheckpoint(tenantId, sessionId, options);
     if (checkpoint) {
       return checkpoint;
     }
@@ -114,9 +114,10 @@ export class PersistenceManager {
   private async loadIncremental(
     tenantId: string,
     sessionId: string,
-    sinceVersion: number
+    sinceVersion: number,
+    options: PersistenceOptions = {}
   ): Promise<CognitiveState | null> {
-    const base = await this.loadCheckpoint(tenantId, sessionId, sinceVersion);
+    const base = await this.loadCheckpoint(tenantId, sessionId, sinceVersion, options);
     if (!base) return null;
 
     const walEntries = await this.readWalSince(tenantId, sessionId, sinceVersion);
@@ -145,7 +146,7 @@ export class PersistenceManager {
     await fs.writeFile(metaFile, JSON.stringify(meta, null, 2));
   }
 
-  private async loadLatestCheckpoint(tenantId: string, sessionId: string): Promise<CognitiveState | null> {
+  private async loadLatestCheckpoint(tenantId: string, sessionId: string, options: PersistenceOptions = {}): Promise<CognitiveState | null> {
     const tenantDir = join(this.config.dataDir, 'checkpoints', tenantManager.getNamespacePrefix(tenantId).replace(/:/g, '_'));
     const metaFile = join(tenantDir, 'metadata.json');
 
@@ -157,13 +158,13 @@ export class PersistenceManager {
       const filepath = join(tenantDir, filename);
 
       const data = await fs.readFile(filepath, 'utf-8');
-      return this.deserializer.deserialize(data);
+      return this.deserializer.deserialize(data, options);
     } catch {
       return null;
     }
   }
 
-  private async loadCheckpoint(tenantId: string, sessionId: string, version: number): Promise<CognitiveState | null> {
+  private async loadCheckpoint(tenantId: string, sessionId: string, version: number, options: PersistenceOptions = {}): Promise<CognitiveState | null> {
     const tenantDir = join(this.config.dataDir, 'checkpoints', tenantManager.getNamespacePrefix(tenantId).replace(/:/g, '_'));
 
     try {
@@ -173,7 +174,7 @@ export class PersistenceManager {
 
       const filepath = join(tenantDir, checkpointFile);
       const data = await fs.readFile(filepath, 'utf-8');
-      return this.deserializer.deserialize(data);
+      return this.deserializer.deserialize(data, options);
     } catch {
       return null;
     }
@@ -271,9 +272,9 @@ export class PersistenceManager {
         }
       } else if (typeof subsystem === 'object' && subsystem !== null) {
         if (op.type === 'set' && op.value) {
-          (subsystem as Record<string, unknown>)[op.key] = op.value;
+          (subsystem as unknown as Record<string, unknown>)[op.key] = op.value;
         } else if (op.type === 'delete') {
-          delete (subsystem as Record<string, unknown>)[op.key];
+          delete (subsystem as unknown as Record<string, unknown>)[op.key];
         }
       }
     }
@@ -329,11 +330,23 @@ export class PersistenceManager {
     }
   }
 
-  async close(): Promise<void> {
-    if (this.walBuffer.length > 0) {
-      const walDir = join(this.config.dataDir, 'wal');
+  async flush(): Promise<void> {
+    if (this.walBuffer.length === 0) return;
+    const byTenant = new Map<string, WalEntry[]>();
+    for (const entry of this.walBuffer) {
+      const dir = join(this.config.dataDir, 'wal', tenantManager.getNamespacePrefix(entry.tenantId).replace(/:/g, '_'));
+      byTenant.set(dir, [...(byTenant.get(dir) ?? []), entry]);
+    }
+    const buffered = this.walBuffer;
+    for (const [walDir, entries] of byTenant) {
+      this.walBuffer = entries;
       await this.flushWal(walDir);
     }
+    this.walBuffer = buffered.slice(buffered.length); // flushWal cleared each tenant slice
+  }
+
+  async close(): Promise<void> {
+    await this.flush();
   }
 }
 
