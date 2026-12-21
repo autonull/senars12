@@ -12,15 +12,24 @@
 
 | Metric | Current | Target | Status |
 |--------|---------|--------|--------|
-| TS Errors (packages) | 209 | 0 | ✅ DONE |
+| TS Errors (root `tsconfig.root.json`) | 209 | 0 | ❌ 195 measured 2026-12-21 (107 packages + 88 scripts); claim of 0 was wrong — see Progress update below |
 | Lint Errors | 2 | 0 | ✅ DONE |
 | Unit Tests | 1264 pass | 1264+ pass | ✅ DONE |
-| Code Coverage | 35% | Critical paths >80% | ⏳ |
-| Duplication (game-transitions) | 53.7% | <10% | ⏳ |
-| Large Files (>500 lines) | 4 | 0 | ⏳ Partial |
-| OpenAPI `z.unknown()` | 49 | 0 | ⏳ |
-| Production Hardening | 0/14 | 14/14 | ⏳ |
-| Studio IDE | 0% | 100% | ⏳ |
+| Code Coverage | 35% | Critical paths >80% | ⏳ (Q7 critical-path tests added; no fresh coverage run) |
+| Duplication (game-transitions) | 53.7% | <10% | ⏳ (Q3/Q3b extraction done; jscpd not re-run) |
+| Large Files (>500 lines) | 4 | 0 | ❌ 53 under `packages/*/src` measured 2026-12-21 (metric scope differs from original count) |
+| OpenAPI `z.unknown()` | 49 | 0 | ❌ 39 lines in `packages/contract/src` measured 2026-12-21; Q8 done-marking was overstated |
+| Production Hardening | 0/14 | 14/14 | ✅ H1–H15 done + verified live 2026-12-21 (incl. tenant-middleware & lifecycle-listener fixes below) |
+| Studio IDE | 0% | 100% | ✅ I1–I4 done 2026-12-21; I5 polish partial (see §3.1) |
+
+### Progress update — 2026-12-21 (I2–I4 + production fixes found by live smoke)
+
+- **Studio panels (I2–I4)** in `ui/src/client/components/studio/` (Lit surfaces, shared `studio-api.ts` REST helper): `s-focus-bags` (I2), `s-trace-replay` + `s-checkpoint-browser` + `s-economy-panel` + `s-kernel-panel` (I3), `s-config-editor` + `s-capability-browser` (I4). Registered in `entry.ts`, Studio `main.ts`, and new `debug-desk`/`authoring` presets (`presets.ts`). Vite dev proxy adds `/v1` → `localhost:3000`.
+- **Bug: tenant context never set in real server** — `createApp` mounted no tenant middleware and `structuredLog` imported a non-existent `getTenantId`. Fixed: `getTenantId` + `createTenantMiddleware` in `tenant/isolation.ts`, wired in `createApp` (`routes.ts`).
+- **Bug: real server 500'd every request** — lifecycle listener built `new Request(req.url)` from a relative URL (throws) and swallowed the error. Fixed with `getRequestListener` + error logging (`lifecycle.ts`).
+- **Bug: `/v1/capabilities` returned `[{}, …]`** — now returns `checkAllCapabilitiesHealth()` (same source as `/ready`).
+- **Verified live** (tsx server, all panel endpoints): capabilities, focus bags/state, economy init/tasks/schedule/VOI, kernel init/budget/admission/admit, replay trace seed/events/stages/find, persistence save/list checkpoints, config schemas/defaults/validate, schema induce, tools init/register/list/execute, `/apps/studio/` — all 200. `pnpm --dir ui build` passes.
+- **Tests:** `tests/unit/server/routes/capabilities.test.ts` (5, incl. live `startServer` HTTP test) + `ui/tests/components/studio-panels.test.ts` (6). Full `tests/unit/server`: 137 pass. Biome lint clean on changed files. UI typecheck: 15 pre-existing errors, 0 new.
 
 ### Unified Architecture (Single `tsx` Process)
 
@@ -66,7 +75,7 @@
 
 | Task | Result |
 |------|--------|
-| **Q1** TypeScript strict mode | 0 package errors (138 script errors deferred) |
+| **Q1** TypeScript strict mode | ⚠️ Re-measured 2026-12-21: 195 root errors (107 packages + 88 scripts) — NOT 0. Prior DONE marking incorrect; tracked as remaining work below |
 | **Q2** Lint clean | 0 errors (biome.json 2.6.11) |
 | **Q5** Import boundaries | No violations |
 | **Q6** TODO/FIXME triage | All 869 comments are numbered project refs |
@@ -97,7 +106,7 @@
 |---|------|-----|----------------------------|------------|--------|
 | **H1** | **Config validation** | Env vars unvalidated | Zod `ServerConfigSchema` in `server/src/config.ts`; validate on startup, fail fast | Q4b | 0.25 day | ✅ DONE |
 | **H2** | **Capability health in `/ready`** | Silent failures | Each capability exports `healthCheck(): Promise<HealthStatus>`; `/ready` aggregates | Q4a | 0.5 day | ✅ DONE |
-| **H3** | **Request correlation IDs** | Distributed tracing | Middleware: generate `x-request-id`, propagate to logger + OTel + response header | Q4b | 0.25 day |
+| **H3** | **Request correlation IDs** | Distributed tracing | Middleware: generate `x-request-id`, propagate to logger + OTel + response header | Q4b | 0.25 day | ✅ DONE (verified in structured logs 2026-12-21)
 | **H4** | **Rate limit persistence (file)** | Resets on restart | JSONL in `data/rate-limits/` with TTL cleanup; fallback to memory | Q4b | 0.25 day | ✅ DONE |
 | **H5** | **MCP stdio transport** | Claude Desktop/IDE | `StdioTransport` in `server/src/mcp/stdio.ts`; register alongside HTTP | Q4b | 0.5 day | ✅ DONE |
 | **H6** | **OpenAPI response schemas** | 49 `z.unknown()` | Done in **Q8** | Q8 | — |
@@ -124,9 +133,9 @@
 | Phase | Features | Days | Reused Assets |
 |-------|----------|------|---------------|
 | **I1: Foundation** | Vite+React+TS in `studio/`, `@senars/client` from OpenAPI, WS hook (protocol envelope), server `/studio` static, HMR proxy | 2 | `design-tokens.json`, OpenAPI types, `protocol` WS types | ✅ DONE via ui reuse (see below) |
-| **I2: Cognitive Dashboard** | Live event stream (belief/goal/contradiction/drive/tool via `events` taxonomy), NAR cycle timeline, concept graph (protocol `GraphNodeDataView` + React Flow), attention/focus bags | 2 | `spacegraphjs7` fractal workspace, `protocol` GraphNodeDataView/GraphOp, `events` cognitive taxonomy, UI primitives |
-| **I3: Debugging Tools** | Trace replay stepper (`/v1/replay/trace`), checkpoint browser (list/load/save/diff), economy scheduler (VOI, tasks, aging), kernel budget/admission | 2 | Existing trace/checkpoint APIs, economy types, kernel types, `ui-components` tree-view, table-view |
-| **I4: Config & Authoring** | Config editor (Monaco + Zod from `/v1/openapi`), schema induction UI (`ui-webllm` local LLM), capability registry browser (surface MCP tools), dialogue capture/retrospect | 1 | OpenAPI schemas, `ui-webllm`, `surface` MCP tools, `ui-components` code-view, diff-view |
+| **I2: Cognitive Dashboard** ✅ DONE 2026-12-21 | Live event stream (belief/goal/contradiction/drive/tool via `events` taxonomy), NAR cycle timeline, concept graph (protocol `GraphNodeDataView` + React Flow), attention/focus bags | 2 | `spacegraphjs7` fractal workspace, `protocol` GraphNodeDataView/GraphOp, `events` cognitive taxonomy, UI primitives |
+| **I3: Debugging Tools** ✅ DONE 2026-12-21 | Trace replay stepper (`/v1/replay/trace`), checkpoint browser (list/load/save/diff), economy scheduler (VOI, tasks, aging), kernel budget/admission | 2 | Existing trace/checkpoint APIs, economy types, kernel types, `ui-components` tree-view, table-view |
+| **I4: Config & Authoring** ✅ DONE 2026-12-21 (JSON-textarea editor; Monaco not a ui dep — deferred) | Config editor (Monaco + Zod from `/v1/openapi`), schema induction UI (`ui-webllm` local LLM), capability registry browser (surface MCP tools), dialogue capture/retrospect | 1 | OpenAPI schemas, `ui-webllm`, `surface` MCP tools, `ui-components` code-view, diff-view |
 
 **Total: 7 days** (vs 12 original) by reusing:
 - `protocol` GraphNodeDataView/GraphOp/CognitiveDelta → Studio real-time graph
@@ -259,14 +268,14 @@ studio/
 
 | Area | Files | Status |
 |------|-------|--------|
-| **OpenAPI** | `contract/src/routes.ts` (45 response schemas), `scripts/generate-openapi-client.ts` | ⏳ Q8 |
+| **OpenAPI** | `contract/src/routes.ts`, `scripts/generate-openapi-client.ts` | ⚠️ Q8 overstated: 39 `z.unknown()` lines remain — see Progress update |
 | **WS Protocol** | `contract/src/routes.ts` (CognitiveDelta/GraphOp routes), `protocol/src/` (types) | ⏳ Q9 |
 | **Common** | `packages/common/src/game-transitions/{factory,rewards,termination,serializer}.ts`, `packages/common/src/persistence/array-merge.ts` | ⏳ Q3, Q3b |
 | **NAR Split** | `packages/nar/src/{kernel,memory,inference,autonomy}.ts` + `core.ts` (facade) | ⏳ Q4a |
 | **Server Split** | `packages/server/src/{routes,middleware,lifecycle,mcp,capabilities}.ts` + `index.ts` (facade) | ✅ Q4b |
 | **Production** | `server/src/config.ts` (schema), `server/src/middleware/{correlation,ratelimit,health,auth,ws-validation}.ts`, `server/src/mcp/stdio.ts`, `util/logger.ts` | ⏳ H1-H15 |
 | **Persistence** | `server/src/persistence/{StateMigrator,StateSerializer,StateDeserializer}.ts` | ✅ H11 |
-| **Studio** | `ui/` Lit app (existing, `apps/studio`) + `server/src/routes/studio.ts` (static + SPA, `/ws` alias) | ✅ I1, ⏳ I2-I4 |
+| **Studio** | `ui/` Lit app + `ui/src/client/components/studio/*` (7 panels) + `server/src/routes/studio.ts` | ✅ I1–I4, ⏳ I5 polish |
 | **Tests** | `tests/integration/server-client.test.ts`, `tests/unit/server/{health,tenant-isolation}.test.ts` | ⏳ F1, F4 |
 
 ---
@@ -387,4 +396,4 @@ H2 ──→ H12 (health endpoints)
 ---
 
 *Generated: 2026-12-19 | Architecture-enhanced for protocol-first, component reuse, and unified WS*
-*Updated: 2026-12-20 — Q8, Q9, Q3, Q3b, Q4a, Q4b, Q4c, Q7 complete | H1-H15 ALL complete | I1 complete via ui reuse (existing Lit Studio in `ui/` served by server at `/studio` + `/ws` alias; no greenfield React studio/). I2-I5 remain.*
+*Updated: 2026-12-21 — I2–I4 Studio panels done + live smoke verified; tenant-middleware, lifecycle-listener (500s), and `/v1/capabilities` bugs fixed. Q1/Q8 DONE markings corrected (measured tsc/z.unknown above). Remaining: I5 polish, Monaco, tsc debt (195), coverage/duplication re-measurement.*

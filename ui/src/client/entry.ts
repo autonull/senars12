@@ -21,6 +21,13 @@ import './components/contradiction-badge';
 import './components/aspect-panel';
 
 // Phase 1: Instrument components
+import './components/studio/capability-browser';
+import './components/studio/checkpoint-browser';
+import './components/studio/config-editor';
+import './components/studio/economy-panel';
+import './components/studio/focus-bags';
+import './components/studio/kernel-panel';
+import './components/studio/trace-replay';
 import './components/instrument/cycle-controls';
 import './components/instrument/trace-viewer';
 import './components/instrument/gate-inspector';

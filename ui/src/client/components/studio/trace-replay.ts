@@ -1,0 +1,133 @@
+/**
+ * Trace replay stepper (I3) — `/v1/replay/trace/*`: load cycle-trace events,
+ * step prev/next (and slider), filter by stage, search; seed a sample trace
+ * when the server has none.
+ */
+import { html, nothing } from 'lit';
+import { customElement, state } from 'lit/decorators.js';
+import { defineSurface, SurfaceComponent } from '../../core/surface';
+import { api, clampIndex, errorMessage, jsonText, panelStyles, qs } from './studio-api';
+
+interface TraceEvent {
+  stage?: string;
+  [k: string]: unknown;
+}
+
+const SAMPLE_EVENTS: TraceEvent[] = [
+  { stage: 'perceive', term: '<bird --> animal>' },
+  { stage: 'propose', term: '<robin --> bird>' },
+  { stage: 'admit', verdict: 'accepted' },
+  { stage: 'execute', tool: 'deduce' },
+  { stage: 'learn', term: '<robin --> animal>', truth: { f: 1, c: 0.81 } },
+];
+
+@customElement('s-trace-replay')
+export class STraceReplay extends SurfaceComponent {
+  static override styles = panelStyles;
+  @state() private events: TraceEvent[] = [];
+  @state() private stages: string[] = [];
+  @state() private index = 0;
+  @state() private stage = '';
+  @state() private query = '';
+  @state() private hits: unknown = null;
+  @state() private error = '';
+  @state() private loaded = false;
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    void this.refresh();
+  }
+
+  protected override surfaceState() {
+    return this.loaded ? 'ready' : 'loading';
+  }
+
+  protected override surfaceApi() {
+    return { events: () => this.events, index: () => this.index, step: (n: number) => this.step(n), refresh: () => this.refresh() };
+  }
+
+  private step(n: number): void {
+    this.index = clampIndex(this.index + n, this.events.length);
+    this.requestUpdate();
+  }
+
+  private async call<T>(run: () => Promise<T>): Promise<T | undefined> {
+    try {
+      this.error = '';
+      return await run();
+    } catch (e) {
+      this.error = errorMessage(e);
+      return undefined;
+    }
+  }
+
+  private async refresh(): Promise<void> {
+    const stagesRes = await this.call(() => api<{ stages: string[] }>('/v1/replay/trace/stages'));
+    if (stagesRes) this.stages = stagesRes.stages ?? [];
+    const res = await this.call(() => api<{ events: TraceEvent[] }>(`/v1/replay/trace/events${qs({ stage: this.stage || undefined })}`));
+    if (res) {
+      this.events = res.events ?? [];
+      this.index = clampIndex(this.index, this.events.length);
+    }
+    this.loaded = true;
+    this.requestUpdate();
+  }
+
+  private async seed(): Promise<void> {
+    if ((await this.call(() => api('/v1/replay/trace/initialize', { method: 'POST', body: JSON.stringify({ events: SAMPLE_EVENTS }) }))) !== undefined) await this.refresh();
+  }
+
+  private async search(): Promise<void> {
+    this.hits = await this.call(() => api('/v1/replay/trace/find', { method: 'POST', body: JSON.stringify({ query: this.query }) }));
+    this.requestUpdate();
+  }
+
+  protected override renderLoading() {
+    return html`<div class="body muted">Loading trace…</div>`;
+  }
+
+  protected override renderBody() {
+    const current = this.events[this.index];
+    return html`
+      <div class="head"><strong>Trace Replay</strong>
+        <button class="btn" @click=${() => void this.refresh()}>Refresh</button>
+        <button class="btn" @click=${() => void this.seed()}>Seed sample</button>
+      </div>
+      <div class="body">
+        ${this.error ? html`<div class="err">${this.error}</div>` : nothing}
+        <div class="row">
+          <label>Stage
+            <select @change=${(e: Event) => { this.stage = (e.target as HTMLSelectElement).value; void this.refresh(); }}>
+              <option value="">all</option>
+              ${this.stages.map((s) => html`<option value=${s} ?selected=${this.stage === s}>${s}</option>`)}
+            </select>
+          </label>
+          <input placeholder="find in trace" .value=${this.query} @input=${(e: Event) => (this.query = (e.target as HTMLInputElement).value)} />
+          <button class="btn" @click=${() => void this.search()}>Find</button>
+        </div>
+        ${this.events.length === 0
+          ? html`<p class="muted">No trace events. Seed a sample trace or run cycles first.</p>`
+          : html`
+              <div class="row">
+                <button class="btn" @click=${() => this.step(-1)} ?disabled=${this.index <= 0}>◀ Prev</button>
+                <span>${this.index + 1} / ${this.events.length}${current?.stage ? ` · ${current.stage}` : ''}</span>
+                <button class="btn" @click=${() => this.step(1)} ?disabled=${this.index >= this.events.length - 1}>Next ▶</button>
+              </div>
+              <input type="range" min="0" max=${this.events.length - 1} .value=${String(this.index)}
+                @input=${(e: Event) => { this.index = clampIndex(Number((e.target as HTMLInputElement).value), this.events.length); this.requestUpdate(); }} />
+              <pre>${jsonText(current)}</pre>`}
+        ${this.hits !== null && this.hits !== undefined ? html`<pre>${jsonText(this.hits)}</pre>` : nothing}
+      </div>`;
+  }
+}
+
+defineSurface(
+  { id: 'trace-replay', title: 'Trace Replay', group: 'studio', a11y: { role: 'region' }, capability: 'reasoning', placement: 'panel' },
+  STraceReplay
+);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    's-trace-replay': STraceReplay;
+  }
+}

@@ -91,6 +91,30 @@ const instrument: Composition = {
   globals: { ...GRAPH_GLOBALS, layer: 'concepts' },
 };
 
+/** Debugging desk (I3): trace replay, checkpoints, economy, kernel, focus. */
+const debugDesk: Composition = {
+  id: 'debug-desk',
+  name: 'Debug Desk',
+  layout: 'grid',
+  cells: [
+    { surface: 's-trace-replay' },
+    { surface: 's-checkpoint-browser' },
+    { surface: 's-economy-panel' },
+    { surface: 's-kernel-panel' },
+    { surface: 's-focus-bags' },
+  ],
+  globals: GRAPH_GLOBALS,
+};
+
+/** Authoring desk (I4): config editor + schema induction, capability/tool browser. */
+const authoringDesk: Composition = {
+  id: 'authoring',
+  name: 'Authoring',
+  layout: 'h',
+  cells: [{ surface: 's-config-editor' }, { surface: 's-capability-browser' }],
+  globals: GRAPH_GLOBALS,
+};
+
 /** Every Studio preset. */
 export const STUDIO_PRESETS: readonly Composition[] = [
   chatGraph,
@@ -100,6 +124,8 @@ export const STUDIO_PRESETS: readonly Composition[] = [
   dashboard,
   study,
   instrument,
+  debugDesk,
+  authoringDesk,
 ];
 
 /** The composition the Studio opens on when the URL names none. */

@@ -34,6 +34,9 @@ export function releaseRequest(): void {
 }
 
 function createRequestTrackingListener(fetch: (req: Request, ...args: never[]) => Promise<Response> | Response) {
+  // `getRequestListener` builds an absolute-URL Request from the raw Node
+  // req/res pair (a bare `new Request(req.url)` throws on the relative URL).
+  const listener = getRequestListener(fetch as never);
   return async (req: IncomingMessage, res: ServerResponse) => {
     if (isShuttingDown) {
       res.writeHead(503, { 'Content-Type': 'application/json' });
@@ -42,16 +45,10 @@ function createRequestTrackingListener(fetch: (req: Request, ...args: never[]) =
     }
     trackRequest();
     try {
-      const request = new Request(req.url ?? '/', {
-        method: req.method,
-        headers: req.headers as HeadersInit,
-        body: req.method !== 'GET' && req.method !== 'HEAD' ? (req as unknown as BodyInit) : undefined,
-      });
-      const response = await fetch(request);
-      res.writeHead(response.status, Object.fromEntries(response.headers));
-      res.end(await response.text());
+      await listener(req, res);
     } catch (error) {
-      res.writeHead(500, { 'Content-Type': 'application/json' });
+      logger.error('HTTP request failed', { path: req.url, method: req.method, error: error instanceof Error ? error.message : String(error) });
+      if (!res.headersSent) res.writeHead(500, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: 'Internal server error' }));
     } finally {
       releaseRequest();

@@ -33,6 +33,32 @@ export function getTenantIsolation(c: Context): TenantIsolation {
   };
 }
 
+export const DEFAULT_TENANT_ID = 'default';
+
+/** Resolve the tenant id for a request: context, then `x-tenant-id`, then `?tenant=`, then default. */
+export function getTenantId(c: Context): string {
+  const tenant = c.get('tenant') as { tenantId: string } | undefined;
+  return tenant?.tenantId ?? c.req.header('x-tenant-id') ?? c.req.query('tenant') ?? DEFAULT_TENANT_ID;
+}
+
+/**
+ * Tenant middleware: resolve and validate the tenant, then set it on the
+ * context for `getTenantIsolation`. Unknown explicit tenants are rejected;
+ * the implicit `default` tenant is created on demand (as in `startServer`),
+ * so a bare `createApp` is usable without lifecycle setup.
+ */
+export function createTenantMiddleware() {
+  return async (c: Context, next: () => Promise<void>) => {
+    const tenantId = getTenantId(c);
+    if (!tenantManager.getTenant(tenantId)) {
+      if (tenantId !== DEFAULT_TENANT_ID) return c.json({ error: 'Tenant not found' }, 404);
+      tenantManager.createTenant({ id: DEFAULT_TENANT_ID, profile: 'agent' });
+    }
+    c.set('tenant', { tenantId });
+    await next();
+  };
+}
+
 /**
  * Middleware to add tenant isolation helpers to context.
  * Runs after the main tenant middleware.

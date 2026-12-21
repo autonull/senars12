@@ -8,7 +8,7 @@ import { createStructuredLoggingMiddleware } from './middleware/structuredLog';
 import { createWsValidationMiddleware, validateWsMessage } from './middleware/wsValidation';
 import { ToolManager } from '@senars/tools';
 import { tenantManager } from './tenant/TenantManager';
-import { capabilities } from './capabilities';
+import { createTenantMiddleware } from './tenant/isolation';
 import { createKernelRoutes } from './routes/kernel';
 import { createMemoryRoutes } from './routes/memory';
 import { createNARRoutes } from './routes/nar';
@@ -121,6 +121,7 @@ export function createApp(config: ServerConfig): Hono<{ Variables: { tenant?: an
 
   app.use(createOtelMiddleware(config.otel));
   app.use(createCorrelationIdMiddleware());
+  app.use(createTenantMiddleware());
   app.use(createStructuredLoggingMiddleware());
   app.use(createContractValidationMiddleware());
   app.use(createRateLimitMiddleware());
@@ -137,7 +138,7 @@ export function createServerApp(config: ServerConfig): Hono {
 }
 
 export function mountCoreRoutes(app: Hono): void {
-  app.get('/v1/capabilities', (c) => c.json({ capabilities: capabilities.map(() => ({})) }));
+  app.get('/v1/capabilities', async (c) => c.json({ capabilities: await checkAllCapabilitiesHealth() }));
   
   createKernelRoutes().mount(app);
   createMemoryRoutes().mount(app);
