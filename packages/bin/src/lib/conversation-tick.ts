@@ -138,8 +138,8 @@ export function createConversationTickPhase(
  */
 export function installConversationTick(
   agent: { 
-    setMacroPipeline(phases: MacroPhase[]): void; 
-    getMacroPipeline?(): readonly MacroPhase[];
+    setMacroPipeline(phases: unknown[]): void; 
+    getMacroPipeline?(): readonly unknown[];
     episodicMemory?: EpisodicMemory;
   },
   game: AttachedGame | null

@@ -115,12 +115,12 @@ async function runBenchmarks(): Promise<void> {
   };
   
   // Benchmark full state serialization
-  const fullSerialize = await benchmark('Full State Serialize', () => {
+  const fullSerialize = await benchmark('Full State Serialize', async () => {
     return JSON.stringify(mockState);
   }, 1000);
   
   // Benchmark incremental state serialization
-  const incSerialize = await benchmark('Incremental State Serialize', () => {
+  const incSerialize = await benchmark('Incremental State Serialize', async () => {
     return JSON.stringify(incrementalState);
   }, 1000);
   

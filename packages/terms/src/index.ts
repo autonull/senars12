@@ -75,7 +75,7 @@ export {
 export { isInvalidTaskTerm, isTautology, validateTaskTerm } from './impls/validation';
 export { canonicalTerm, TERM_REDUCERS, type TermReducer } from './reduce';
 export { canonicalTask, TASK_REDUCERS, type TaskReducer } from './reduce-task';
-export { Truth, isTruthEqual } from './impls/Truth';
+export { Truth, isTruthEqual } from '@senars/kernel/truth';
 export type { AtomicTerm, CompoundTerm, OperatorKey, OperatorSymbol, Term } from './types';
 export {
   COPULA_SYMBOLS,

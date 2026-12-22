@@ -57,8 +57,8 @@ function getLegalActions(env: any, stateId: string): number[] {
   if (envType === 'gridworld') {
     const parts = stateId.split('_');
     if (parts.length >= 3) {
-      const row = parseInt(parts[1], 10);
-      const col = parseInt(parts[2], 10);
+      const row = parseInt(parts[1] ?? '0', 10);
+      const col = parseInt(parts[2] ?? '0', 10);
       const actions: number[] = [];
       if (row > 0) actions.push(0); // up
       if (col < 2) actions.push(1); // right
@@ -124,7 +124,7 @@ async function checkOracleAblation(dir: string): Promise<void> {
   for (const record of records) {
     // Parse env from filename or game field
     const gameParts = record.game.split('-');
-    const seed = parseInt(gameParts[0], 10);
+    const seed = parseInt(gameParts[0] ?? '0', 10);
     
     // Determine env from arm or stateId
     let env = 'bandit';
@@ -156,7 +156,7 @@ async function checkOracleAblation(dir: string): Promise<void> {
         testGame.reset();
         // For bandit, just step directly
         if (env === 'bandit' || env === 'nonstationary') {
-          const { reward } = testGame.step(action);
+          const { reward } = testGame.step(action as 0 | 1 | 2);
           rewards.push(reward);
         } else {
           // For other envs, we can't easily navigate to exact state

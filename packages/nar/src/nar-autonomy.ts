@@ -19,9 +19,11 @@ import type { RLFPLearner } from '@senars/rlfp';
 import type { SystemOneRuntime } from '@senars/facade/system-one';
 import { NARLM } from './nar-lm';
 import type { LMService, SeNARSRegistry } from '@senars/lm';
-import { RuleProcessor } from '@senars/facade/RuleProcessor';
+import { RuleProcessor } from '@senars/rules';
 import { ControlBudgets } from '@senars/kernel/control-budgets';
 import type { LMProposalProducer } from '@senars/proposal/lm-rule-producer';
+import type { ToolManager } from '@senars/tools';
+import { ProofMettaProposer } from '@senars/meta';
 
 export interface NarAutonomyDeps {
   config: NARConfig;
@@ -42,6 +44,11 @@ export class NarAutonomy {
   readonly systemOne: SystemOneRuntime;
   readonly gates: GateRegistry;
   readonly rng: any;
+  readonly processor: RuleProcessor;
+  readonly rlfp?: RLFPLearner;
+  readonly tools?: ToolManager;
+  readonly proposals?: LMProposalProducer;
+  readonly budgets?: ControlBudgets;
 
   driveManager?: DriveManager;
   games?: GameManager;
@@ -57,18 +64,31 @@ export class NarAutonomy {
     this.systemOne = systemOne;
     this.gates = gates;
     this.rng = rng;
+    this.processor = processor;
+    this.rlfp = rlfp;
+    this.tools = tools;
+    this.proposals = proposals;
+    this.budgets = budgets;
 
     this.driveManager = new DriveManager({
       input: (text, type, truth) => this.io?.input?.(text, type, truth),
     });
     this.driveManager.setSystemEventBus(eventBus);
 
+    const proofMettaProposer = config.proofMettaProposer?.enabled
+      ? new ProofMettaProposer({
+          maxRules: config.proofMettaProposer.maxRules,
+          minConfidence: config.proofMettaProposer.minConfidence,
+          patternMinSupport: config.proofMettaProposer.patternMinSupport,
+        })
+      : undefined;
+
     this.games = new GameManager(
       systemOne,
       rng,
       config.proposals,
       eventBus,
-      config.proofMettaProposer,
+      proofMettaProposer,
       gates
     );
   }
@@ -93,11 +113,11 @@ export class NarAutonomy {
       games: this.games,
       systemOne: this.systemOne,
       gates: this.gates,
-      processor: deps.processor,
-      rlfp: deps.rlfp,
-      tools: deps.tools,
-      proposals: deps.proposals,
-      budgets: deps.budgets,
+      processor: this.processor,
+      rlfp: this.rlfp,
+      tools: this.tools,
+      proposals: this.proposals,
+      budgets: this.budgets,
       eventBus: this.eventBus,
     });
   }

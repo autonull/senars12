@@ -354,8 +354,8 @@ async function handleChatMessage(ws: import('ws').WebSocket, client: WSClient, m
 function detectToolCall(content: string): { name: string; args: Record<string, unknown> } | null {
   // Simple pattern matching for tool calls - in production use LLM
   const patterns = [
-    { pattern: /sleep\s+(\d+)/i, name: 'sleep', argMap: (m: RegExpMatchArray) => ({ ms: parseInt(m[1], 10) }) },
-    { pattern: /explain\s+(.+)/i, name: 'explain', argMap: (m: RegExpMatchArray) => ({ concept: m[1].trim() }) },
+    { pattern: /sleep\s+(\d+)/i, name: 'sleep', argMap: (m: RegExpMatchArray) => ({ ms: parseInt(m[1] ?? '0', 10) }) },
+    { pattern: /explain\s+(.+)/i, name: 'explain', argMap: (m: RegExpMatchArray) => ({ concept: (m[1] ?? '').trim() }) },
   ];
   
   for (const { pattern, name, argMap } of patterns) {

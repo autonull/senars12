@@ -19,16 +19,16 @@ import type { Explanation, ConflictExplanation } from '@senars/nl/explanation';
 import { LogStoreStatePersister } from '@senars/log/StatePersister';
 import type { LogStore } from '@senars/log/store';
 import { rngBoundaryPort } from './config';
-import { rehydrateTask } from '@senars/task/recovery';
+import { rehydrateTask } from '@senars/task/record';
 import { currentIdCount, primeIdCount } from '@senars/util/id';
 import type { RLFPLearner } from '@senars/rlfp';
 import type { DriveManager } from '@senars/drives';
-import { RuleProcessor } from '@senars/facade/RuleProcessor';
+import { RuleProcessor } from '@senars/rules';
 import { CognitiveController } from '@senars/cognitive';
 import { ControlBudgets } from '@senars/kernel/control-budgets';
 import type { EventBus } from '@senars/events';
 import type { ParameterLedger } from '@senars/config/parameter-ledger';
-import type { KernelRewind } from './kernel/rewind';
+import type { KernelRewind } from '@senars/state/checkpoint';
 import type { NARConfig } from './config';
 
 export interface NarMemoryDeps {

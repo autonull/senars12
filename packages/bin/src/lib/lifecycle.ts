@@ -164,7 +164,11 @@ export async function createAgentFromEnv(
   // chats through this agent steps the conversation game per turn, not only
   // the bot entry. Entries installing their own pipeline replace it wholesale.
   const conversationGame = await attachConversationGame(nar, episodicMemory);
-  installConversationTick(coreAgent, conversationGame);
+  installConversationTick(coreAgent as { 
+    setMacroPipeline(phases: unknown[]): void; 
+    getMacroPipeline?(): readonly unknown[];
+    episodicMemory?: EpisodicMemory;
+  }, conversationGame);
 
   // LM rules from config (`bot.lmRules.rules`) — presets by id, unknown ids logged.
   if (appConfig.bot.lmRules.enabled && appConfig.bot.lmRules.rules.length > 0) {

@@ -70,7 +70,7 @@ async function main() {
   console.log(`Running ${sessions} dialogue sessions...\n`);
 
   for (let i = 0; i < sessions; i++) {
-    const msg = messages[i % messages.length];
+    const msg = messages[i % messages.length]!;
     console.log(`Session ${i + 1}/${sessions} - User: ${msg}`);
     
     let fullResponse = '';

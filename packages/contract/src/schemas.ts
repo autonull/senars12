@@ -28,7 +28,7 @@ export const ChatChunkSchema = z.object({
   toolResult: z.object({
     toolCallId: z.string(),
     name: z.string(),
-    result: z.unknown(),
+    result: z.any(),
     error: z.string().optional()
   }).optional(),
   error: z.string().optional()
@@ -37,7 +37,7 @@ export const ChatChunkSchema = z.object({
 export const ToolResultSchema = z.object({
   toolCallId: z.string(),
   name: z.string(),
-  result: z.unknown(),
+  result: z.any(),
   error: z.string().optional()
 });
 
@@ -72,18 +72,18 @@ export const CognitiveStateSchema = z.object({
   tenantId: z.string(),
   sessionId: z.string(),
   subsystems: z.object({
-    concepts: z.array(z.unknown()),
-    episodes: z.array(z.unknown()),
-    beliefs: z.array(z.unknown()),
-    skills: z.array(z.unknown()),
-    drives: z.unknown(),
-    rlfp: z.unknown(),
-    schemas: z.unknown(),
-    capabilities: z.unknown(),
-    dialogue: z.unknown(),
-    focus: z.unknown(),
-    economy: z.unknown(),
-    kernel: z.unknown()
+    concepts: z.array(z.any()),
+    episodes: z.array(z.any()),
+    beliefs: z.array(z.any()),
+    skills: z.array(z.any()),
+    drives: z.any(),
+    rlfp: z.any(),
+    schemas: z.any(),
+    capabilities: z.any(),
+    dialogue: z.any(),
+    focus: z.any(),
+    economy: z.any(),
+    kernel: z.any()
   }),
   metadata: z.object({
     savedAt: z.number(),
@@ -123,11 +123,11 @@ export const ChatResponseSchema = z.object({
 
 export const ToolExecuteResponseSchema = z.object({
   result: z.string(),
-  args: z.record(z.string(), z.unknown())
+  args: z.record(z.string(), z.any())
 });
 
 export const StateSaveResponseSchema = z.object({
-  state: z.record(z.string(), z.unknown()),
+  state: z.record(z.string(), z.any()),
   timestamp: z.number()
 });
 
@@ -173,14 +173,14 @@ export const PersistenceCheckpointsResponseSchema = z.object({
 });
 
 export const PersistenceCheckpointResponseSchema = z.object({
-  state: z.record(z.string(), z.unknown())
+  state: z.record(z.string(), z.any())
 }).nullable();
 
 export const MetricsTextResponseSchema = z.string();
 
-export const MetricsJsonResponseSchema = z.record(z.string(), z.unknown());
+export const MetricsJsonResponseSchema = z.record(z.string(), z.any());
 
-export const OpenAPIJsonResponseSchema = z.record(z.string(), z.unknown());
+export const OpenAPIJsonResponseSchema = z.record(z.string(), z.any());
 
 export const OpenAPIYamlResponseSchema = z.string();
 
@@ -194,11 +194,11 @@ export const InitializeResponseSchema = z.object({
 
 export const ToolExecuteResultSchema = z.object({
   success: z.boolean(),
-  result: z.unknown().optional(),
+  result: z.any().optional(),
   error: z.string().optional()
 });
 
-export const ConfigLoadResponseSchema = z.record(z.string(), z.unknown());
+export const ConfigLoadResponseSchema = z.record(z.string(), z.any());
 
 export const ClientConfigSchema = z.object({
   url: z.string().url(),

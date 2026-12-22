@@ -171,7 +171,7 @@ async function runDistillation(config: DistillationConfig): Promise<void> {
           const manifoldProposal = manifoldReflex.propose({ stateId } as Perception, actionNames);
           
           // Execute best action (from LM for distillation)
-          const action = lmProposal[0]?.action ?? actionNames[2];
+          const action = lmProposal[0]?.action ?? actionNames[2]!;
           const actionIdx = actionNames.indexOf(action);
           const { reward, terminal } = game.step(actionIdx);
 

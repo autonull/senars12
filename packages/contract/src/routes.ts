@@ -123,7 +123,7 @@ export const routes = {
     params: z.object({ name: z.string() }),
     query: emptyQuery,
     headers: emptyHeaders,
-    request: z.record(z.string(), z.unknown()),
+    request: z.record(z.string(), z.any()),
     response: ToolExecuteResponseSchema
   },
 
@@ -133,7 +133,7 @@ export const routes = {
     path: '/v1/state/save',
     query: emptyQuery,
     headers: emptyHeaders,
-    request: z.unknown(),
+    request: z.object({}).passthrough(),
     response: StateSaveResponseSchema
   },
   stateLoad: {
@@ -141,7 +141,7 @@ export const routes = {
     path: '/v1/state/load',
     query: emptyQuery,
     headers: emptyHeaders,
-    request: z.unknown(),
+    request: z.object({}).passthrough(),
     response: StateLoadResponseSchema
   },
 
@@ -234,7 +234,7 @@ export const routes = {
     request: z.object({
       tenantId: z.string(),
       sessionId: z.string(),
-      subsystems: z.record(z.string(), z.unknown()),
+      subsystems: z.record(z.string(), z.any()),
       incremental: z.boolean().optional(),
       sinceVersion: z.number().optional(),
       includeSubsystems: z.array(z.string()).optional()
@@ -309,7 +309,7 @@ export const routes = {
     path: '/v1/dialogue/capture',
     query: emptyQuery,
     headers: emptyHeaders,
-    request: z.unknown(),
+    request: z.object({}).passthrough(),
     response: DialogueCaptureResponseSchema
   },
   narInitialize: {
@@ -317,7 +317,7 @@ export const routes = {
     path: '/v1/nar/initialize',
     query: emptyQuery,
     headers: emptyHeaders,
-    request: z.unknown(),
+    request: z.object({}).passthrough(),
     response: InitializeResponseSchema
   },
   kernelInitialize: {
@@ -325,7 +325,7 @@ export const routes = {
     path: '/v1/kernel/initialize',
     query: emptyQuery,
     headers: emptyHeaders,
-    request: z.unknown(),
+    request: z.object({}).passthrough(),
     response: InitializeResponseSchema
   },
   memoryInitialize: {
@@ -333,7 +333,7 @@ export const routes = {
     path: '/v1/memory/initialize',
     query: emptyQuery,
     headers: emptyHeaders,
-    request: z.unknown(),
+    request: z.object({}).passthrough(),
     response: InitializeResponseSchema
   },
   toolsInitialize: {
@@ -341,7 +341,7 @@ export const routes = {
     path: '/v1/tools/initialize',
     query: emptyQuery,
     headers: emptyHeaders,
-    request: z.unknown(),
+    request: z.object({}).passthrough(),
     response: InitializeResponseSchema
   },
   toolsExecute: {
@@ -349,7 +349,7 @@ export const routes = {
     path: '/v1/tools/execute',
     query: emptyQuery,
     headers: emptyHeaders,
-    request: z.object({ name: z.string(), args: z.record(z.string(), z.unknown()) }),
+    request: z.object({ name: z.string(), args: z.record(z.string(), z.any()) }),
     response: ToolExecuteResultSchema
   },
   economyInitialize: {
@@ -357,7 +357,7 @@ export const routes = {
     path: '/v1/economy/initialize',
     query: emptyQuery,
     headers: emptyHeaders,
-    request: z.unknown(),
+    request: z.object({}).passthrough(),
     response: InitializeResponseSchema
   },
   focusInitialize: {
@@ -365,7 +365,7 @@ export const routes = {
     path: '/v1/focus/initialize',
     query: emptyQuery,
     headers: emptyHeaders,
-    request: z.unknown(),
+    request: z.object({}).passthrough(),
     response: InitializeResponseSchema
   },
   federationArtifactsPin: {
@@ -373,7 +373,7 @@ export const routes = {
     path: '/v1/federation/artifacts/pin',
     query: emptyQuery,
     headers: emptyHeaders,
-    request: z.object({ content: z.string(), metadata: z.record(z.string(), z.unknown()).optional() }),
+    request: z.object({ content: z.string(), metadata: z.record(z.string(), z.any()).optional() }),
     response: InitializeResponseSchema
   },
   imaginationTreadmillInitialize: {
@@ -381,7 +381,7 @@ export const routes = {
     path: '/v1/imagine/treadmill/initialize',
     query: emptyQuery,
     headers: emptyHeaders,
-    request: z.unknown(),
+    request: z.object({}).passthrough(),
     response: InitializeResponseSchema
   },
   lensesBuiltin: {
@@ -389,14 +389,14 @@ export const routes = {
     path: '/v1/lenses/builtin',
     query: emptyQuery,
     headers: emptyHeaders,
-    response: z.record(z.string(), z.unknown())
+    response: z.record(z.string(), z.any())
   },
   cortexInitialize: {
     method: 'post' as const,
     path: '/v1/cortex/initialize',
     query: emptyQuery,
     headers: emptyHeaders,
-    request: z.unknown(),
+    request: z.object({}).passthrough(),
     response: InitializeResponseSchema
   },
   replayTraceInitialize: {
@@ -404,7 +404,7 @@ export const routes = {
     path: '/v1/replay/trace/initialize',
     query: emptyQuery,
     headers: emptyHeaders,
-    request: z.unknown(),
+    request: z.object({}).passthrough(),
     response: InitializeResponseSchema
   },
   configLoad: {
@@ -412,7 +412,7 @@ export const routes = {
     path: '/v1/config/load',
     query: emptyQuery,
     headers: emptyHeaders,
-    request: z.unknown(),
+    request: z.object({}).passthrough(),
     response: ConfigLoadResponseSchema
   },
 

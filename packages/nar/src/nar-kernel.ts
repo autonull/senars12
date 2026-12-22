@@ -6,7 +6,7 @@
 
 import type { NARConfig } from './config';
 import { NARExecution } from './nar-execution';
-import { createKernelRewind, type KernelRewind, type RewindReport } from './kernel/rewind';
+import { createKernelRewind, type KernelRewind, type RewindReport } from '@senars/state/checkpoint';
 import type { DerivationStep, KernelControlState } from '@senars/schemas';
 
 export interface NarKernelDeps {
