@@ -9,7 +9,6 @@ import { keyedBy, pushCapped, takeFirst } from '@senars/util/collections';
 import { toError } from '@senars/util/error';
 import { CallTallySeries, createCallTally } from '@senars/util/tally';
 import { countContradictions } from '@senars/cognitive/impls/conflict-utils';
-import type { DriveManager } from '@senars/drives';
 import { type ControlBudgetPort, UNBUDGETED } from '@senars/kernel/control-budgets';
 import { GATE_LOG_CAPACITY } from '@senars/kernel/event-ring';
 import type { MemoryReader } from '@senars/memory/ports';
@@ -18,7 +17,7 @@ import type { ModelRuleSelector } from '@senars/strategies/types';
 import type { StampType, Term } from '@senars/terms';
 import { TermMap, termDepth, termKey } from '@senars/terms';
 import { Truth } from '@senars/kernel/truth';
-import type { NarEventBus, Task } from '@senars/types';
+import type { NarEventBus } from '@senars/types';
 import type {
   InferenceTable,
   ModelRule,
@@ -30,50 +29,16 @@ import type {
   RulePromptContext,
   RuleResult,
 } from '../types';
+import type { MetaDepthState, ModelRuleExecutionEntry, RuleProcessorHost } from './processor-types';
 import { loadBuiltinTable } from './builtin-table';
 import { META_AIKR_BOUNDS, shouldActivateMetaReasoning } from './meta-rules';
+import { applyModelRules as applyModelRulesToResults, type ModelRuleApplyState } from './model-rules';
 import { RuleIndex } from './RuleIndex';
 import { DerivationRecorder } from './recorder';
 import { buildResult, deriveStamp, NEUTRAL_FN, validateRuleOutput } from './rule-utils';
 
 /** Rules whose performance is tallied — a bounded series, not an open-ended map. */
 const MAX_TRACKED_RULES = 512;
-
-export interface ModelRuleExecutionEntry {
-  ruleId: string;
-  ruleName: string;
-  status: 'fired' | 'skipped' | 'timeout' | 'aborted';
-  durationMs: number;
-  tasksProduced: number;
-  timestamp: number;
-}
-
-/**
- * Narrow read-only view of the owning engine that the processor needs. Keeps
- * the rule layer free of any dependency on the NAR facade (dependency
- * inversion: the host is injected structurally, not imported).
- */
-export interface RuleProcessorHost {
-  getBeliefs(filter?: Record<string, unknown>): Task[];
-  getDriveManager(): DriveManager | undefined;
-  /** Optional: constitution refusal for rule conclusions (TODO16 §1.9). Absent ⇒ no refusal. */
-  violatesConstitution?(term: Term): boolean;
-  /** Optional: the cycle a rule fire belongs to, stamped onto the fire record. */
-  getCycleCount?(): number;
-  /** Optional: the run correlation a fire belongs to, stamped onto the fire record (C3.1). */
-  getCorrelationId?(): string | undefined;
-}
-
-/**
- * Meta-reasoning nesting. A high-water mark rather than a spend: the number a
- * meta derivation is *at* in the chain, which is structural. The spend — how
- * many meta derivations a step may make — is the `control-work` scope (A7), so
- * there is one place that answers "how much" and this only answers "how deep".
- */
-interface MetaDepthState {
-  currentDepth: number;
-  maxDepth: number;
-}
 
 export class RuleProcessor {
   private readonly table: InferenceTable;
@@ -292,11 +257,35 @@ export class RuleProcessor {
     signal?: AbortSignal,
     context?: RulePromptContext
   ): AsyncGenerator<RuleResult> {
-    yield* this.applyModelRulesImpl(work.p1, work.p2, {
+    yield* applyModelRulesToResults(this.#modelRuleApplyState(), work.p1, work.p2, {
       signal,
       singlePremise: work.p2 === undefined,
       context,
     });
+  }
+
+  /** The state slice the extracted model-rule sweep reads and mutates. */
+  #modelRuleApplyState(): ModelRuleApplyState {
+    const processor = this;
+    return {
+      modelRules: this.modelRules,
+      modelRuleSelector: this.modelRuleSelector,
+      maxModelRulesPerStep: this.maxModelRulesPerStep,
+      get rotationIndex() {
+        return processor.modelRuleRotationIndex;
+      },
+      set rotationIndex(v: number) {
+        processor.modelRuleRotationIndex = v;
+      },
+      memory: this.memory,
+      recorder: this.recorder,
+      rulePromptContext: () => this.rulePromptContext(),
+      constitutionRefused: (term) => this.#constitutionRefused(term),
+      recordExecution: (rule, status, durationMs, tasksProduced) =>
+        this.#recordModelRuleExecution(rule as ModelRule, status, durationMs, tasksProduced),
+      emitDerivationAccepted: (step) => this.#emitDerivationAccepted(step),
+      handleError: (error, ruleId) => this.handleRuleError(error, ruleId),
+    };
   }
 
   /**
@@ -468,113 +457,6 @@ export class RuleProcessor {
     this.metaDepth.currentDepth = Math.max(this.metaDepth.currentDepth, depth);
   }
 
-  private async *applyModelRulesImpl(
-    p1: RuleInput,
-    p2?: RuleInput,
-    opts?: {
-      signal?: AbortSignal;
-      singlePremise?: boolean;
-      context?: RulePromptContext;
-    }
-  ): AsyncGenerator<RuleResult> {
-    if (this.modelRules.length === 0 || opts?.signal?.aborted) return;
-
-    const isSinglePremise = opts?.singlePremise ?? !p2;
-    const effectiveP2 = p2 ?? p1;
-
-    const maxPriority = Math.max(
-      this.memory?.getConcept(p1.term)?.priority ?? 0,
-      this.memory?.getConcept(effectiveP2.term)?.priority ?? 0
-    );
-
-    const selected = this.modelRuleSelector
-      ? this.modelRuleSelector.select(this.modelRules, {
-          maxRules: this.maxModelRulesPerStep,
-          conceptPriority: maxPriority,
-          rotationIndex: this.modelRuleRotationIndex,
-          premiseCount: isSinglePremise ? 1 : 2,
-          focusTerm: p1.term,
-        })
-      : this.modelRules;
-
-    this.modelRuleRotationIndex = (this.modelRuleRotationIndex + 1) % this.modelRules.length;
-    if (selected.length === 0) return;
-
-    const { totalConcepts, memoryPressure, conflictCount, driveState, activeGoals } =
-      opts?.context ?? this.rulePromptContext();
-
-    const ruleContext: Record<string, unknown> = {
-      priority: maxPriority,
-      conceptPriority: maxPriority,
-      taskTerm: p1.term.toString(),
-      secondaryTerm: effectiveP2.term.toString(),
-      totalConcepts,
-      memoryPressure,
-      driveState,
-      conflictCount,
-      truth: {
-        f: p1.truth?.f ?? 0.5,
-        c: p1.truth?.c ?? 0.5,
-      },
-      secondaryTruth: {
-        f: effectiveP2.truth?.f ?? 0.5,
-        c: effectiveP2.truth?.c ?? 0.5,
-      },
-    };
-
-    const relatedConcepts = this.memory?.getRelatedConcepts(p1.term, 5);
-    if (relatedConcepts && relatedConcepts.length > 0) {
-      ruleContext.relatedBeliefs = relatedConcepts.flatMap((c) =>
-        takeFirst(c.getBeliefs(), 2).map((b) => {
-          const truth = formatNarseseTruth(b.truth);
-          return `${b.term.toString()}${truth}`;
-        })
-      );
-    }
-
-    if (activeGoals.length > 0) ruleContext.activeGoals = activeGoals;
-
-    const results = await Promise.all(
-      selected.map(async (modelRule) => {
-        if (opts?.signal?.aborted) return [];
-        const elapsed = stopwatch();
-        try {
-          const tasks = isSinglePremise
-            ? await modelRule.apply(p1.term, p1.term, ruleContext, opts?.signal)
-            : await modelRule.apply(p1.term, effectiveP2.term, ruleContext, opts?.signal);
-          const derivedStamp = isSinglePremise ? p1.stamp : deriveStamp(p1, effectiveP2);
-          const result = tasks
-            .filter((task) => !this.#constitutionRefused(task.term))
-            .map(
-              (task) =>
-                ({
-                  term: task.term,
-                  truth: task.truth ?? Truth.NEUTRAL,
-                  stamp: derivedStamp,
-                  priority: modelRule.priority,
-                }) as RuleResult
-            );
-          // Record model-backed rule derivations
-          for (const r of result) {
-            const step = this.recorder.record(modelRule.id, p1, effectiveP2, r);
-            if (step) this.#emitDerivationAccepted(step);
-          }
-          this.#recordModelRuleExecution(
-            modelRule,
-            result.length > 0 ? 'fired' : 'timeout',
-            elapsed(),
-            result.length
-          );
-          return result;
-        } catch (error) {
-          this.handleRuleError(error, modelRule.id);
-          this.#recordModelRuleExecution(modelRule, 'timeout', elapsed(), 0);
-          return [];
-        }
-      })
-    );
-    yield* results.flat();
-  }
 
   /**
    * Emit the durable form of one rule fire (CORE.19 C1.3) without its wall-clock
