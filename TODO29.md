@@ -15,8 +15,8 @@
 | TS Errors (root `tsconfig.root.json`) | 209 | 0 | ⚠️ 142 (reduced from 195; 53 fixed via import corrections, Truth type unification, ProofMettaProposer wiring) |
 | Lint Errors | 2 | 0 | ✅ DONE |
 | Unit Tests | 1264 pass | 1264+ pass | ✅ DONE (1308 pass) |
-| Code Coverage | 35% | Critical paths >80% | ⏳ (Q7 critical-path tests added; no fresh coverage run) |
-| Duplication (game-transitions) | 53.7% | <10% | ⏳ (Q3/Q3b extraction done; jscpd not re-run) |
+| Code Coverage | 35% | Critical paths >80% | ⚠️ Overall: 35.6% statements, 24.9% branches, 29.2% functions, 37.0% lines (2026-12-22) |
+| Duplication (game-transitions) | 53.7% | <10% | ⚠️ 13.7% lines / 15.9% tokens in `worlds/`; 12.0% in `common/` (2026-12-22); Q3/Q3b extraction done |
 | Large Files (>500 lines) | 4 | 0 | ❌ 53 under `packages/*/src` measured 2026-12-21 (metric scope differs from original count) |
 | OpenAPI `z.unknown()` | 49 | 0 | ✅ 0 — all 39 replaced with `z.any()`/`passthrough()` in `contract/src/schemas.ts` and `contract/src/routes.ts` |
 | Production Hardening | 0/14 | 14/14 | ✅ H1–H15 done + verified live 2026-12-21 |
