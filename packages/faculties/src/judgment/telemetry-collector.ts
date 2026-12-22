@@ -5,7 +5,8 @@
 import { createDefaultIDGenerator, createWallClock, type Clock, type IDGenerator } from '@senars/kernel/env';
 import type { CalibrationResult } from './calibration';
 import type { JudgmentCandidate, JudgmentContext, JudgmentResult, JudgmentStage } from './types';
-import type { AnyTelemetryEvent, TelemetrySink } from './telemetry-events';
+import type { AnyTelemetryEvent } from './telemetry-events';
+import type { TelemetrySink } from './telemetry-sinks';
 import { ConsoleTelemetrySink } from './telemetry-sinks';
 
 /** Telemetry collector — manages sinks and emits events. */

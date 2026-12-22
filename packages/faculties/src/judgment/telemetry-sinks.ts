@@ -5,7 +5,7 @@
 import { promises as fs } from 'fs';
 import { join } from 'path';
 import { createLogger } from '@senars/util/logger';
-import type { AnyTelemetryEvent } from './telemetry-events';
+import type { AnyTelemetryEvent, TelemetryEventType } from './telemetry-events';
 
 const logger = createLogger({ scope: 'faculties:judgment:telemetry' });
 

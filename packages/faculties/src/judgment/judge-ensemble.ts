@@ -2,10 +2,11 @@
  * Judge Ensemble — weighted combination of judge models.
  */
 
+import { flooredRatio } from '@senars/util/numeric';
 import type { JudgmentCandidate, JudgmentContext } from './types';
 import type { TelemetryCollector } from './telemetry';
 import { LogisticJudge } from './logistic-judge';
-import type { JudgeFeatures, JudgeModel, JudgeTrainingExample } from './judge-types';
+import type { JudgeFeatures, JudgeModel, JudgeModelInfo, JudgeTrainingExample } from './judge-types';
 
 
 /** Judge ensemble for better predictions. */
