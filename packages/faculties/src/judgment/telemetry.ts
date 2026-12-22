@@ -7,7 +7,7 @@ import { join } from 'path';
 import { createDefaultIDGenerator, createWallClock, type Clock, type IDGenerator } from '@senars/kernel/env';
 import { createLogger } from '@senars/util/logger';
 import type { CalibrationResult } from './calibration';
-import type { JudgmentCandidate, JudgmentContext, JudgmentResult, JudgmentStage } from './cascade';
+import type { JudgmentCandidate, JudgmentContext, JudgmentResult, JudgmentStage } from './types';
 
 const logger = createLogger({ scope: 'faculties:judgment:telemetry' });
 
@@ -406,8 +406,8 @@ export class TelemetryCollector {
         numGoals: context.goals.length,
         numBeliefs: context.beliefs.length,
         budget: context.budget,
-        urgency: context.urgency,
-        riskTolerance: context.riskTolerance,
+        urgency: context.urgency ?? 0.5,
+        riskTolerance: context.riskTolerance ?? 0.5,
       },
     });
   }

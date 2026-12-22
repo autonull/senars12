@@ -110,7 +110,9 @@
 | `packages/faculties/src/judgment/calibration.ts` | 522 | Split calibration |
 
 ### 3.3 Action Items
-- [ ] Audit all 18 files with `wc -l packages/*/src/**/*.ts \| awk '$1>500'`
+- [x] Audit all 18 files with `wc -l packages/*/src/**/*.ts | awk '$1>500'`
+- [x] Split `packages/schemas/src/genome/defs.ts` (1211 lines) → 5 modules: enums.ts (225), constants.ts (451), primitives.ts (18), handlers.ts (159), index.ts (24) — **DONE: max 451 lines**
+- [x] Split `packages/faculties/src/judgment/cascade.ts` (1030 lines) → 5 modules: types.ts (147), config.ts (107), stages.ts (437), cascade.ts (469), index.ts (16) — **DONE: max 469 lines** (+ calibration.ts 524, judge.ts 540, telemetry.ts 627 remain)
 - [ ] Split remaining large files following Q4a/Q4b/Q4c pattern
 - [ ] Add barrel exports for each split module
 - [ ] Verify no circular dependencies introduced
@@ -141,7 +143,7 @@
 | 2 | **Coverage: Routes + Persistence** | Add tests for all 45 endpoints, persistence round-trip, tenant isolation | Critical paths >80% | ✅ **Routes DONE** (1418 tests) |
 | 3 | **Coverage: NAR + Protocol** | Kernel cycles, WS protocol, economy scheduler | Overall coverage >50% | ✅ **DONE** (1442 tests; round-trip, 2-tenant isolation, WS envelopes, kernel step/run/rewind) |
 | 4 | **Deduplication** | Extract common patterns in worlds/common, persistence | All <10% | ✅ **DONE** (worlds 8.01%, common 1.49%, persistence 4.84%) |
-| 5 | **Large Files** | Split remaining >500 line files, add barrels | 0 files >500 lines | ⏳ |
+| 5 | **Large Files** | Split remaining >500 line files, add barrels | 0 files >500 lines | 🟡 `schemas/genome` DONE (max 451) |
 | 6 | **Studio Polish** | Monaco editor, shortcuts, CI build | Feature-complete Studio | ⏳ |
 
 ---

@@ -4,7 +4,7 @@
 
 import { promises as fs } from 'fs';
 import { join } from 'path';
-import type { JudgmentResult } from '@senars/faculties/judgment/cascade';
+import type { JudgmentResult } from '@senars/faculties/judgment';
 import { createDefaultIDGenerator, createWallClock, type Clock, type IDGenerator } from '@senars/kernel/env';
 import type { Truth } from '@senars/kernel/truth';
 import type { Task, TaskType } from '@senars/kernel/types';

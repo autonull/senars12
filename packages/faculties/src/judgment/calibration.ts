@@ -7,7 +7,7 @@
 
 import { createWallClock, type Clock } from '@senars/kernel/env';
 import { clamp, sigmoid } from '@senars/util/numeric';
-import type { JudgmentCalibration } from './cascade';
+import type { JudgmentCalibration } from './types';
 import { IsotonicCalibrator } from './judge';
 import type { TelemetryCollector } from './telemetry';
 
@@ -453,6 +453,7 @@ export class CalibrationManager {
           preConfidence: confidence,
           postConfidence: confidence * (this.demoted ? this.demotionFactor : 1.0),
           method: 'none',
+          judgeECE: {},
         };
     }
 
@@ -467,6 +468,7 @@ export class CalibrationManager {
       preConfidence: confidence,
       postConfidence: finalCalibrated,
       method: this.config.method,
+      judgeECE: {},
     };
   }
 

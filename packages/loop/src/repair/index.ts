@@ -11,7 +11,7 @@ import {
   type JudgmentContext,
   type JudgmentResult,
   judgmentCascade,
-} from '@senars/faculties/judgment/cascade';
+} from '@senars/faculties/judgment';
 import type { FacultyContext, FacultyInput, FacultyOutput } from '@senars/faculties/specs';
 import type { Clock } from '@senars/kernel/env';
 import type { Term } from '@senars/terms/kernel-terms';

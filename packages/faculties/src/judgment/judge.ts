@@ -7,7 +7,7 @@
 import { flooredRatio, sigmoid } from '@senars/util/numeric';
 import { promises as fs } from 'fs';
 import { join } from 'path';
-import type { JudgmentCalibration, JudgmentCandidate, JudgmentContext } from './cascade';
+import type { JudgmentCalibration, JudgmentCandidate, JudgmentContext } from './types';
 import type { TelemetryCollector } from './telemetry';
 
 /** Judge training example. */
@@ -138,8 +138,8 @@ export class LogisticJudge implements JudgeModel {
       sourceFaculty: facultyMap[candidate.sourceFaculty] ?? -1,
       goalAlignment: this.computeGoalAlignment(candidate, context),
       beliefSupport: this.computeBeliefSupport(candidate, context),
-      urgency: context.urgency,
-      riskTolerance: context.riskTolerance,
+      urgency: context.urgency ?? 0.5,
+      riskTolerance: context.riskTolerance ?? 0.5,
       budgetFraction: context.budget > 0 ? 0.5 : 0, // Simplified
       numCandidates,
       stageReached: ['candidates', 'filter', 'score', 'select', 'calibrate'].indexOf(
@@ -435,8 +435,8 @@ export class JudgeEnsemble implements JudgeModel {
         sourceFaculty: -1,
         goalAlignment: 0,
         beliefSupport: 0,
-        urgency: context.urgency,
-        riskTolerance: context.riskTolerance,
+        urgency: context.urgency ?? 0.5,
+        riskTolerance: context.riskTolerance ?? 0.5,
         budgetFraction: context.budget > 0 ? 0.5 : 0,
         numCandidates,
         stageReached: 0,
