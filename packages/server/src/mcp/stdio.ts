@@ -3,43 +3,44 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { ToolManager, discoverTools } from '@senars/tools';
 import { createLogger } from '@senars/util/logger';
 import { registerBuiltinCapabilities } from '../capabilities';
-import { TenantManager } from '../tenant/TenantManager';
+import { tenantManager } from '../tenant/TenantManager';
 import type { ServerConfig } from '../config';
+import { z } from 'zod';
 
 const logger = createLogger({ scope: 'server:mcp:stdio' });
 
 let mcpServerInstance: McpServer | null = null;
 
-function jsonSchemaToZodShape(schema: Record<string, unknown>): Record<string, import('zod').ZodTypeAny> {
+function jsonSchemaToZodShape(schema: Record<string, unknown>): Record<string, z.ZodTypeAny> {
   const properties = (schema.properties as Record<string, unknown>) ?? {};
   const required = (schema.required as string[]) ?? [];
-  const shape: Record<string, import('zod').ZodTypeAny> = {};
+  const shape: Record<string, z.ZodTypeAny> = {};
   
   for (const [key, propSchema] of Object.entries(properties)) {
     const prop = propSchema as Record<string, unknown>;
     const type = prop.type as string;
-    let zodType: import('zod').ZodTypeAny;
+    let zodType: z.ZodTypeAny;
     
     switch (type) {
       case 'string':
-        zodType = import('zod').z.string();
-        if (prop.enum) zodType = import('zod').z.enum(prop.enum as [string, ...string[]]);
+        zodType = z.string();
+        if (prop.enum) zodType = z.enum(prop.enum as [string, ...string[]]);
         break;
       case 'number':
       case 'integer':
-        zodType = import('zod').z.number();
+        zodType = z.number();
         break;
       case 'boolean':
-        zodType = import('zod').z.boolean();
+        zodType = z.boolean();
         break;
       case 'array':
-        zodType = import('zod').z.array(import('zod').z.unknown());
+        zodType = z.array(z.unknown());
         break;
       case 'object':
-        zodType = import('zod').z.record(import('zod').z.string(), import('zod').z.unknown());
+        zodType = z.record(z.string(), z.unknown());
         break;
       default:
-        zodType = import('zod').z.unknown();
+        zodType = z.unknown();
     }
     
     if (!required.includes(key)) {
@@ -56,13 +57,15 @@ function registerMcpTools(server: McpServer, toolManager: ToolManager): void {
   const tools = toolManager.list();
   
   for (const tool of tools) {
-    const schema = (tool.parameters ?? { type: 'object', properties: {} }) as Record<string, unknown>;
+    const schema = (tool.parameters ?? { type: 'object', properties: {} }) as unknown as Record<string, unknown>;
     const zodShape = jsonSchemaToZodShape(schema);
     
-    server.tool(
+    server.registerTool(
       tool.name,
-      tool.description ?? `Execute ${tool.name}`,
-      zodShape,
+      {
+        description: tool.description ?? `Execute ${tool.name}`,
+        inputSchema: zodShape,
+      },
       async (args: Record<string, unknown>) => {
         try {
           const result = await toolManager.execute(tool.name, args);
@@ -108,7 +111,7 @@ function registerMcpTools(server: McpServer, toolManager: ToolManager): void {
 function registerMcpResources(server: McpServer, toolManager: ToolManager): void {
   server.resource(
     'tools://list',
-    { list: undefined },
+    'tools://list',
     async () => {
       const tools = toolManager.list();
       return {
@@ -135,7 +138,7 @@ function registerMcpResources(server: McpServer, toolManager: ToolManager): void
 
   server.resource(
     'tools://feedback',
-    { list: undefined },
+    'tools://feedback',
     async () => {
       const feedback = toolManager.getAllFeedback();
       return {
@@ -154,7 +157,6 @@ function registerMcpResources(server: McpServer, toolManager: ToolManager): void
 export async function startMcpStdioServer(config: ServerConfig): Promise<void> {
   logger.info('Starting MCP stdio server...');
 
-  const tenantManager = TenantManager.getInstance();
   if (!tenantManager.getTenant('default')) {
     tenantManager.createTenant({ id: 'default', profile: 'agent' });
   }
@@ -175,11 +177,6 @@ export async function startMcpStdioServer(config: ServerConfig): Promise<void> {
   const server = new McpServer({
     name: 'senars-cognitive-kernel',
     version: '0.1.0',
-    capabilities: {
-      tools: {},
-      resources: {},
-      prompts: {},
-    },
   });
 
   registerMcpTools(server, toolManager);

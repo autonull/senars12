@@ -7,9 +7,8 @@
  * Re-exports from @senars/common for deduplication.
  */
 
-export {
+export type {
   HabitatId,
-  HABITAT_KINDS,
   HabitatKind,
   HabitatConfig,
   HabitatState,
@@ -22,11 +21,15 @@ export {
   RewardFn,
   TerminationFn,
   HabitatRegistry,
+  HabitatPack,
+} from '@senars/common/habitat';
+
+export {
+  HABITAT_KINDS,
   createHabitatRegistry,
   createInitialState,
   stepHabitat,
   serializeState,
   deserializeState,
-  HabitatPack,
   createHabitatPack,
 } from '@senars/common/habitat';

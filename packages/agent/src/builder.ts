@@ -326,8 +326,9 @@ export class NARBuilder extends BaseBuilder<WiredNAR, BuilderStepRecord> {
       const { DialogueCapture } = await import('@senars/dialogue');
       dialogueCapture = new DialogueCapture({
         config: this.dialogueConfig,
-        dataset: this.systemOne?.params?.dataset,
-        embeddingCache: this.systemOne?.params?.embeddingCache,
+        // dataset and embeddingCache are optional deps - provided if System One distillation is enabled
+        // dataset: this.systemOne?.params?.distillation?.datasetPath ? ... : undefined,
+        // embeddingCache: this.systemOne?.params?.manifold ? ... : undefined,
         episodic: this.episodicMemory,
         // contrastive and enrich would be wired if System One is enabled
       });

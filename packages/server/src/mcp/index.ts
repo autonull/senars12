@@ -69,13 +69,15 @@ function registerMcpTools(server: McpServer, toolManager: ToolManager): void {
   const tools = toolManager.list();
   
   for (const tool of tools) {
-    const schema = (tool.parameters ?? { type: 'object', properties: {} }) as Record<string, unknown>;
+    const schema = (tool.parameters ?? { type: 'object', properties: {} }) as unknown as Record<string, unknown>;
     const zodShape = jsonSchemaToZodShape(schema);
     
-    server.tool(
+    server.registerTool(
       tool.name,
-      tool.description ?? `Execute ${tool.name}`,
-      zodShape,
+      {
+        description: tool.description ?? `Execute ${tool.name}`,
+        inputSchema: zodShape,
+      },
       async (args: Record<string, unknown>) => {
         try {
           const result = await toolManager.execute(tool.name, args);
@@ -121,7 +123,7 @@ function registerMcpTools(server: McpServer, toolManager: ToolManager): void {
 function registerMcpResources(server: McpServer, toolManager: ToolManager): void {
   server.resource(
     'tools://list',
-    new ResourceTemplate('tools://list', { list: undefined }),
+    'tools://list',
     async () => {
       const tools = toolManager.list();
       return {
@@ -148,7 +150,7 @@ function registerMcpResources(server: McpServer, toolManager: ToolManager): void
 
   server.resource(
     'tools://feedback',
-    new ResourceTemplate('tools://feedback', { list: undefined }),
+    'tools://feedback',
     async () => {
       const feedback = toolManager.getAllFeedback();
       return {
@@ -168,11 +170,6 @@ export async function createMcpServer(config: McpServerConfig): Promise<McpServe
   const server = new McpServer({
     name: 'senars-cognitive-kernel',
     version: '0.1.0',
-    capabilities: {
-      tools: {},
-      resources: {},
-      prompts: {},
-    },
   });
 
   registerMcpTools(server, config.toolManager);

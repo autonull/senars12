@@ -214,8 +214,7 @@ async function collectRewardRows(
         while (features.length < MAX_ACTIONS) features.push(0);
 
         // Select action using selector
-        const action = agent.selector.selectAction(stateId, agent.nar, agent.qStore, agent.actionAdapter);
-        const actionIdx = action.content?.arm ?? action.content?.dir ?? 0;
+        const actionIdx = agent.selector.selectAction(stateId, agent.nar, agent.qStore, agent.actionAdapter);
         const actionTerm = TermBuilder.atom(`${toolPrefix}${actionNames[actionIdx]}`);
 
         // Execute action
@@ -248,7 +247,7 @@ async function collectRewardRows(
     }
 
     // Dispose NAR to free resources
-    await nar.shutdown?.();
+    await nar.dispose?.();
   }
 
   return rows;

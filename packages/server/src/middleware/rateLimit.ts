@@ -101,7 +101,7 @@ function cleanupExpiredFiles(): void {
     const maxAge = 7 * 24 * 60 * 60 * 1000; // 7 days
     for (const file of files) {
       const match = file.match(/ratelimit-(\d{4}-\d{2}-\d{2})\.jsonl/);
-      if (match) {
+      if (match?.[1]) {
         const fileDate = new Date(match[1]).getTime();
         if (now - fileDate > maxAge) {
           unlinkSync(join(DATA_DIR, file));
@@ -123,7 +123,7 @@ export function createRateLimitMiddleware(config: RateLimitConfig = {}) {
   const {
     windowMs = 60000,
     maxRequests = 100,
-    keyGenerator = (c) => c.req.header('x-forwarded-for') || c.req.header('x-real-ip') || 'unknown',
+    keyGenerator = (c): string => c.req.header('x-forwarded-for') ?? c.req.header('x-real-ip') ?? 'unknown',
     skipSuccessfulRequests = false,
     skipFailedRequests = false,
     persist = true

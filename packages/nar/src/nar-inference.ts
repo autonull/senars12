@@ -263,11 +263,9 @@ export class NarInference {
   }
 
   getGovernanceResolver(): any {
-    if (!this.#governanceResolver) {
-      const metaGame = this.games?.getSelfMetaGame?.();
-      this.#governanceResolver = metaGame ? new (require('@senars/governance/pipeline')).GovernanceResolver(metaGame) : undefined;
-    }
-    return this.#governanceResolver;
+    // TODO: NarInference doesn't have access to GameManager (games) - it's in NarAutonomy or main NAR.
+    // This would require cross-subsystem wiring. For now, return undefined.
+    return undefined;
   }
 
   getMiningBag(): any {

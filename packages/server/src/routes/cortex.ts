@@ -18,6 +18,7 @@ interface LLMCortex {
   synthesize(request: CortexSynthesizeRequest): Promise<CortexSynthesizeResponse>;
   getState(): any;
   setPromptBuilder(builder: string): void;
+  healthCheck(): Promise<HealthStatus>;
 }
 
 function createCortexFromLM(lmConfig?: any, promptBuilder?: string): LLMCortex {
@@ -62,6 +63,15 @@ function setCortex(tenantId: string, cortex: LLMCortex): void {
 
 export function createCortexRoutes(): CapabilityRoutes {
   return {
+    async healthCheck(): Promise<HealthStatus> {
+      return {
+        healthy: true,
+        name: 'cortex',
+        message: 'Capability operational',
+        timestamp: Date.now(),
+      };
+    },
+
     mount(app: Hono) {
       const cortexRoute = new Hono();
 

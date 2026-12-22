@@ -31,9 +31,9 @@ import { createFederationRoutes } from './routes/federation';
 import { createFocusRoutes } from './routes/focus';
 import { createEconomyRoutes } from './routes/economy';
 import { createVerificationRoutes } from './routes/verification';
-import { createStudioRoutes } from './routes/studio';
-export { DEFAULT_STUDIO_DIST } from './routes/studio';
-import { WebSocketServer } from 'ws';
+import { createStudioRoutes, DEFAULT_STUDIO_DIST } from './routes/studio';
+export { createStudioRoutes, DEFAULT_STUDIO_DIST };
+import WebSocket, { WebSocketServer } from 'ws';
 import type { Server as HttpServer } from 'node:http';
 import type { ServerConfig, CapabilityRoutes, HealthStatus } from './index';
 
@@ -122,7 +122,7 @@ export function createApp(config: ServerConfig): Hono<{ Variables: { tenant?: an
   app.use(createOtelMiddleware(config.otel));
   app.use(createCorrelationIdMiddleware());
   app.use(createTenantMiddleware());
-  app.use(createStructuredLoggingMiddleware());
+  app.use('*', createStructuredLoggingMiddleware());
   app.use(createContractValidationMiddleware());
   app.use(createRateLimitMiddleware());
   app.use(createTenantRateLimitMiddleware(
@@ -169,14 +169,14 @@ const WS_HEARTBEAT_INTERVAL = 30000; // 30 seconds
 const WS_HEARTBEAT_TIMEOUT = 10000; // 10 seconds
 
 export interface WSClient {
-  ws: import('ws').WebSocket;
+  ws: WebSocket;
   tenantId: string;
   subscriptions: Set<string>;
   lastPong: number;
   heartbeatTimer?: ReturnType<typeof setInterval>;
 }
 
-export const wsClients = new Map<import('ws').WebSocket, WSClient>();
+export const wsClients = new Map<WebSocket, WSClient>();
 
 /**
  * WebSocket server accepting upgrades on both `/v1/ws` (canonical) and `/ws`
@@ -188,7 +188,7 @@ export function createWebSocketServer(httpServer: HttpServer): WebSocketServer {
   httpServer.on('upgrade', (req, socket, head) => {
     const { pathname } = new URL(req.url ?? '/', 'http://localhost');
     if (pathname === '/v1/ws' || pathname === '/ws') {
-      wss.handleUpgrade(req, socket, head, (ws) => wss.emit('connection', ws, req));
+      wss.handleUpgrade(req, socket, head, (ws: WebSocket) => wss.emit('connection', ws, req));
     } else {
       socket.destroy();
     }
@@ -196,8 +196,8 @@ export function createWebSocketServer(httpServer: HttpServer): WebSocketServer {
   return wss;
 }
 
-export function mountWebSocketRoutes(wss: import('ws').WebSocketServer): void {
-  wss.on('connection', (ws, req) => {
+export function mountWebSocketRoutes(wss: WebSocketServer): void {
+  wss.on('connection', (ws: WebSocket, req) => {
     const url = new URL(req.url ?? '/', `http://localhost`);
     const tenantId = url.searchParams.get('tenant') ?? 'default';
 
@@ -218,7 +218,7 @@ export function mountWebSocketRoutes(wss: import('ws').WebSocketServer): void {
 
     // Start heartbeat
     client.heartbeatTimer = setInterval(() => {
-      if (ws.readyState !== import('ws').WebSocket.OPEN) {
+      if (ws.readyState !== WebSocket.OPEN) {
         if (client.heartbeatTimer) clearInterval(client.heartbeatTimer);
         return;
       }
@@ -231,7 +231,7 @@ export function mountWebSocketRoutes(wss: import('ws').WebSocketServer): void {
       ws.send(JSON.stringify({ type: 'ping', timestamp: now }));
     }, WS_HEARTBEAT_INTERVAL);
 
-    ws.on('message', (data) => {
+    ws.on('message', (data: WebSocket.RawData) => {
       try {
         const message = JSON.parse(data.toString());
         
@@ -262,7 +262,7 @@ export function mountWebSocketRoutes(wss: import('ws').WebSocketServer): void {
       }
     });
 
-    ws.on('close', (code, reason) => {
+    ws.on('close', (code: number, reason: Buffer) => {
       if (client.heartbeatTimer) clearInterval(client.heartbeatTimer);
       wsClients.delete(ws);
       logger.info('WebSocket disconnected', { 
@@ -273,13 +273,13 @@ export function mountWebSocketRoutes(wss: import('ws').WebSocketServer): void {
       });
     });
 
-    ws.on('error', (error) => {
+    ws.on('error', (error: Error) => {
       logger.error('WebSocket error', error, { tenantId });
     });
   });
 }
 
-function handleWebSocketMessage(ws: import('ws').WebSocket, client: WSClient, message: any): void {
+function handleWebSocketMessage(ws: WebSocket, client: WSClient, message: any): void {
   if (message.type === 'subscribe') {
     const topic = message.topic;
     if (topic) {
@@ -301,7 +301,7 @@ function handleWebSocketMessage(ws: import('ws').WebSocket, client: WSClient, me
   }
 }
 
-async function handleChatMessage(ws: import('ws').WebSocket, client: WSClient, message: any): Promise<void> {
+async function handleChatMessage(ws: WebSocket, client: WSClient, message: any): Promise<void> {
   const content = message.content;
   const contexts = message.contexts ?? [];
   
@@ -329,7 +329,7 @@ async function handleChatMessage(ws: import('ws').WebSocket, client: WSClient, m
       ws.send(JSON.stringify({ 
         type: 'chat.tool_result', 
         callId: `call-${Date.now()}`,
-        result: result.success ? result.result : { error: result.error },
+        result: result.success ? result.content : { error: result.error },
         isError: !result.success
       }));
     }
@@ -373,7 +373,7 @@ export function broadcastCognitiveEvents(tenantId: string, events: any[]): void 
   const message = JSON.stringify({ events });
 
   for (const [ws, client] of wsClients) {
-    if (client.tenantId !== tenantId || ws.readyState !== import('ws').WebSocket.OPEN) continue;
+    if (client.tenantId !== tenantId || ws.readyState !== WebSocket.OPEN) continue;
 
     const hasGeneralSubscription = client.subscriptions.has('cognitive.events');
     const hasAllSubscription = client.subscriptions.has('cognitive.all');
@@ -396,7 +396,7 @@ export function broadcastCognitiveEvents(tenantId: string, events: any[]): void 
 export function broadcastToTenant(tenantId: string, message: object): void {
   const json = JSON.stringify(message);
   for (const [ws, client] of wsClients) {
-    if (client.tenantId === tenantId && ws.readyState === import('ws').WebSocket.OPEN) {
+    if (client.tenantId === tenantId && ws.readyState === WebSocket.OPEN) {
       ws.send(json);
     }
   }

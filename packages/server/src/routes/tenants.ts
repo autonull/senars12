@@ -47,7 +47,7 @@ export function createTenantRoutes(): CapabilityRoutes {
     },
 
     mount(app: Hono) {
-      const tenants = new Hono();
+      const tenants = new Hono<{ Variables: { tenant?: any; validatedBody?: unknown } }>();
 
       tenants.get('/', async (c) => {
         const all = tenantManager.listTenants();

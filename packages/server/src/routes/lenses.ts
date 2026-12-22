@@ -201,7 +201,7 @@ export function createLensesRoutes(): CapabilityRoutes {
       lensesRoute.post('/create', async (c) => {
         const isolation = getTenantIsolation(c);
         const { id, spec } = lensSchema.parse(await c.req.json());
-        const lens = new SimpleLens(id, spec as LensSpec);
+        const lens = new SimpleLens(id, spec as unknown as LensSpec);
         getLenses(isolation.tenantId).set(id, lens);
         return c.json({ id, lens: lens.getState(), tenantId: isolation.tenantId });
       });

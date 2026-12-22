@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { CapabilityRoutes, HealthStatus } from '../index';
 import { getTenantIsolation } from '../tenant/isolation';
 
-const LIFECYCLE_PHASES = [
+const LIFECYCLE_PHASES: [string, ...string[]] = [
   'proposed',
   'review',
   'approved',
@@ -11,7 +11,7 @@ const LIFECYCLE_PHASES = [
   'active',
   'deprecated',
   'retired'
-] as const;
+];
 
 const STANDING_POLICIES = {
   threshold: { name: 'threshold', description: 'Score threshold' },

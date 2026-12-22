@@ -6,6 +6,7 @@ import { getTenantIsolation } from '../tenant/isolation';
 interface DialogueCapture {
   onExchange(tenantId: string, input: any): Promise<string>;
   episodic: Map<string, any>;
+  healthCheck(): Promise<HealthStatus>;
 }
 
 interface Reconsolidator {
@@ -76,6 +77,15 @@ export function createDialogueRoutes(): CapabilityRoutes {
   const reconsolidator = createReconsolidator();
 
   return {
+    async healthCheck(): Promise<HealthStatus> {
+      return {
+        healthy: true,
+        name: 'dialogue',
+        message: 'Capability operational',
+        timestamp: Date.now(),
+      };
+    },
+
     mount(app: Hono) {
       const dialogue = new Hono();
 

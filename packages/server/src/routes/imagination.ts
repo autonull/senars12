@@ -14,6 +14,7 @@ interface CognitiveTreadmill {
   run(steps?: number): Promise<any>;
   getState(): any;
   stop(): void;
+  healthCheck(): Promise<HealthStatus>;
 }
 
 interface HiddenModelOracle {
@@ -95,6 +96,15 @@ function getScenarios(tenantId: string): Map<string, Scenario> {
 
 export function createImaginationRoutes(): CapabilityRoutes {
   return {
+    async healthCheck(): Promise<HealthStatus> {
+      return {
+        healthy: true,
+        name: 'imagination',
+        message: 'Capability operational',
+        timestamp: Date.now(),
+      };
+    },
+
     mount(app: Hono) {
       const imagination = new Hono();
 

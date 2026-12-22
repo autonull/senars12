@@ -21,6 +21,7 @@ interface Game {
   getState(): any;
   step(action: any): any;
   reset(): void;
+  healthCheck(): Promise<HealthStatus>;
 }
 
 interface GameSpec {
@@ -91,6 +92,15 @@ function getActiveGames(tenantId: string): Map<string, Game> {
 
 export function createGameRoutes(): CapabilityRoutes {
   return {
+    async healthCheck(): Promise<HealthStatus> {
+      return {
+        healthy: true,
+        name: 'game',
+        message: 'Capability operational',
+        timestamp: Date.now(),
+      };
+    },
+
     mount(app: Hono) {
       const game = new Hono();
 

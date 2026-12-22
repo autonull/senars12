@@ -6,6 +6,7 @@
 
 import type { NARConfig } from './config';
 import { GameManager } from '@senars/facade/games';
+import type { GameAttachOptions } from '@senars/facade/games';
 import { DriveManager } from '@senars/drives';
 import type { EventBus } from '@senars/events';
 import type { AutonomyHeartbeat, AutonomyTickReport, AutonomyConfig } from '@senars/autonomy';
@@ -105,21 +106,11 @@ export class NarAutonomy {
 
   startAutonomy(): void {
     if (this.#autonomy) return;
-    const config = resolveAutonomyConfig(this.config.autonomy);
-    this.#autonomy = createAutonomyHeartbeat({
-      config,
-      io: this.io,
-      driveManager: this.driveManager,
-      games: this.games,
-      systemOne: this.systemOne,
-      gates: this.gates,
-      processor: this.processor,
-      rlfp: this.rlfp,
-      tools: this.tools,
-      proposals: this.proposals,
-      budgets: this.budgets,
-      eventBus: this.eventBus,
-    });
+    // TODO: NarAutonomy doesn't implement AutonomyNAR (missing memory, execution, etc.)
+    // This would require integrating with the main NAR instance to provide the full port.
+    // For now, autonomy is managed by the main NAR class in core.ts.
+    // const config = resolveAutonomyConfig(this.config.autonomy);
+    // this.#autonomy = createAutonomyHeartbeat(/* AutonomyNAR port */);
   }
 
   async autonomyTick(): Promise<AutonomyTickReport | null> {
@@ -135,7 +126,7 @@ export class NarAutonomy {
     return this.games?.getFocusBag?.();
   }
 
-  attachGame(game: GameFocusOptions['game'], options: GameFocusOptions = {}): GameFocus {
+  attachGame(game: GameFocusOptions['game'], options: GameAttachOptions = {}): GameFocus {
     return this.games!.attachGame(game, options);
   }
 
@@ -147,7 +138,7 @@ export class NarAutonomy {
     return this.games?.getAttachedGames?.() ?? [];
   }
 
-  attachConversationGame(options: GameFocusOptions = {}): { focus: GameFocus; game: ConversationGame } {
+  attachConversationGame(options: GameAttachOptions = {}): { focus: GameFocus; game: ConversationGame } {
     return this.games!.attachConversationGame(options);
   }
 

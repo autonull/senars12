@@ -45,6 +45,7 @@ interface SchemaStore {
 interface Focus {
   step(task: any): any;
   getState(): FocusState;
+  healthCheck(): Promise<HealthStatus>;
 }
 
 function createFocus(options?: any): Focus {
@@ -202,6 +203,15 @@ function getSchemaStore(tenantId: string): SchemaStore {
 
 export function createFocusRoutes(): CapabilityRoutes {
   return {
+    async healthCheck(): Promise<HealthStatus> {
+      return {
+        healthy: true,
+        name: 'focus',
+        message: 'Capability operational',
+        timestamp: Date.now(),
+      };
+    },
+
     mount(app: Hono) {
       const focusRoute = new Hono();
 

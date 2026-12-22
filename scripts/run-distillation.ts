@@ -149,9 +149,11 @@ async function runDistillation(config: DistillationConfig): Promise<void> {
         const manifoldReflex = new ManifoldReflex(incumbent, { dataset });
 
         const budget: ReasoningBudget = {
-          maxTokens: 1000,
-          maxLatencyMs: 5000,
-          maxCost: 1.0,
+          maxCycles: 100,
+          maxDepth: 10,
+          maxMemoryOps: 1000,
+          maxLMCalls: 10,
+          wallclockDeadlineMs: 5000,
         };
 
         lmReflex.setEpisode(ep);

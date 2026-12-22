@@ -116,7 +116,7 @@ export class MettaOracle extends PinnedOracle<MettaInput, MettaResult> {
           maxSteps,
           timeout: timeoutMs,
           memoryLimit,
-        })
+        }) as any
       );
 
       const durationMs = Date.now() - startTs;
@@ -148,7 +148,9 @@ export class MettaOracle extends PinnedOracle<MettaInput, MettaResult> {
       const testRuntime = createMeTTa();
       const { Effect } = await import('effect');
       const { parseMeTTa } = await import('@senars/metta/parser/runtime');
-      await Effect.runPromise(testRuntime.evaluate(parseMeTTa('(= 1 1)')));
+      await Effect.runPromise(
+        testRuntime.evaluate(parseMeTTa('(= 1 1)')) as any
+      );
       return true;
     } catch {
       return false;

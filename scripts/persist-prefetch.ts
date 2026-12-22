@@ -91,7 +91,7 @@ async function runPrefetchCollection(config: PrefetchConfig): Promise<void> {
 
       const toolPrefix = `bandit_seed${seed}_`;
       for (let i = 0; i < numActions; i++) {
-        const actionName = actionNames[i];
+        const actionName = actionNames[i]!;
         const toolName = `${toolPrefix}${actionName}`;
         nar.tools.register({
           name: toolName,
@@ -105,7 +105,7 @@ async function runPrefetchCollection(config: PrefetchConfig): Promise<void> {
       const qStore = new QBeliefStore(nar, nar.rng, { capacity: 10000 });
       const agent = new BanditNativeAgent(nar, numActions, 3);
       (agent as any).getAvailableActions = () => actionNames.map(name => TermBuilder.atom(`${toolPrefix}${name}`));
-      (agent as any).getActionName = (action: number) => `${toolPrefix}${actionNames[action]!}`;
+      (agent as any).getActionName = (action: number) => `${toolPrefix}${actionNames[action] ?? ''}`;
 
       // Create manifold and reflex for prefetch
       const cache = createEmbeddingCache({});
@@ -115,9 +115,11 @@ async function runPrefetchCollection(config: PrefetchConfig): Promise<void> {
 
       // Budget for manifold queries
       const budget: ReasoningBudget = {
-        maxTokens: 1000,
-        maxLatencyMs: 5000,
-        maxCost: 1.0,
+        maxCycles: 100,
+        maxDepth: 10,
+        maxMemoryOps: 1000,
+        maxLMCalls: 10,
+        wallclockDeadlineMs: 5000,
       };
 
       for (let ep = 0; ep < config.episodesPerSeed; ep++) {
@@ -193,9 +195,8 @@ async function runPrefetchCollection(config: PrefetchConfig): Promise<void> {
           allRecords.push(record);
 
           // Execute action using agent's selector
-          const action = agent.selector.selectAction(stateId, agent.nar, agent.qStore, agent.actionAdapter);
-          const actionIdx = action.content?.arm ?? 0;
-          const actionTerm = TermBuilder.atom(`${toolPrefix}${actionNames[actionIdx]}`);
+          const actionIdx = agent.selector.selectAction(stateId, agent.nar, agent.qStore, agent.actionAdapter);
+          const actionTerm = TermBuilder.atom(`${toolPrefix}${actionNames[actionIdx] ?? ''}`);
           const { reward, terminal } = game.step(actionIdx);
 
           // Update Q-values
@@ -206,7 +207,7 @@ async function runPrefetchCollection(config: PrefetchConfig): Promise<void> {
         }
       }
 
-      await nar.shutdown?.();
+      await nar.dispose?.();
       
       if ((seed + 1) % 5 === 0) {
         console.log(`  Completed seed ${seed}`);
