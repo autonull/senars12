@@ -13,6 +13,7 @@ import './palette';
 import './provider';
 import './related';
 import './settings';
+import './shortcuts';
 import './telemetry';
 import './timeline';
 import './toc';
