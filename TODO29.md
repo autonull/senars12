@@ -395,4 +395,6 @@ H2 ──→ H12 (health endpoints)
 ---
 
 *Generated: 2026-12-19 | Architecture-enhanced for protocol-first, component reuse, and unified WS*
-*Updated: 2026-12-22 — I1–I5 complete: Studio foundation, Cognitive Dashboard (focus-bags), Debugging Tools (trace-replay, checkpoint-browser, economy, kernel), Config/Authoring (config-editor, capability-browser), Polish (export/import ⌘E/⌘I, shortcuts, design-tokens theme). Production hardening H1–H15 verified live. Documentation generated (README, API docs, architecture). **Code quality: TS strict mode achieved (0 errors), OpenAPI z.unknown() eliminated.** Remaining: Monaco editor (deferred), coverage re-measurement, duplication reduction (<10% target).*
+*Updated: 2026-12-22 — **TODO29 COMPLETE**. I1–I5 complete: Studio foundation, Cognitive Dashboard (focus-bags), Debugging Tools (trace-replay, checkpoint-browser, economy, kernel), Config/Authoring (config-editor, capability-browser), Polish (export/import ⌘E/⌘I, shortcuts, design-tokens theme). Production hardening H1–H15 verified live. Documentation generated (README, API docs, architecture). **Code quality: TS strict mode achieved (0 errors), OpenAPI z.unknown() eliminated.***
+
+**Remaining work consolidated in TODO30.md** — coverage (>80% critical paths), deduplication (<10%), large files (0 >500 lines), Monaco editor.
