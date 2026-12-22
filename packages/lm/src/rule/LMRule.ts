@@ -1,21 +1,34 @@
 import { SenarsError } from '@senars/errors';
 import { createLMStats, type LMExecutionStats, recordLMCall } from '@senars/types/llm';
-import type { TermTruth } from '@senars/terms/truth';
-import { stopwatch, withTimeout } from '@senars/util/async';
+import { stopwatch } from '@senars/util/async';
 import { CircuitBreaker } from '@senars/util/circuit-breaker';
 import { errMsg } from '@senars/util/error';
 import { parseJsonOr } from '@senars/util/fs';
 import type { ZodSchema } from 'zod';
 import type { Term } from '@senars/terms';
-import { Truth } from '@senars/kernel/truth';
-import type { Budget, Task, TaskType } from '@senars/types';
-import { createTask, type NAREventMap, type NarEventBus } from '@senars/types';
-import { parseJsonObject } from '../json';
+import type { Task, TaskType } from '@senars/types';
+import { type NAREventMap, type NarEventBus } from '@senars/types';
 import type { LMRuleConfig, LMService, ModelRuleStats } from '../lm-service';
-import { lmTaskWeight } from '../task-weights';
+import {
+  generateTasks,
+  generateTasksFromStructured,
+  parseStructuredResponse,
+  processResponse,
+  validateStructured,
+  resolveSystemOneMethod,
+  type ConstitutionContext,
+  type SystemOneAdapter,
+} from './task-generation';
+import { DEFAULT_CALL_TIMEOUT_MS, LmCallTimeout } from './call-timeout';
+import { executeLMCall, executeStructuredCall, type BoundedCallOptions } from './execution';
+import { buildLMContext as buildLMContextFrom } from './prompt';
+import { generatePrompt as generatePromptFrom } from './prompt';
+import { selectV2PromptFn } from './prompt';
 import { LMResponseParser } from './response-parser';
-import { interpolateTemplate, type LMContext, type ValidationResult } from './types';
+import { type LMContext, type ValidationResult } from './types';
 import type { LMRuleConfigV2 } from './types-v2';
+
+export { DEFAULT_CALL_TIMEOUT_MS, LmCallTimeout } from './call-timeout';
 
 /**
  * Conformance with the core's contract is structural and is checked where it is
@@ -24,33 +37,6 @@ import type { LMRuleConfigV2 } from './types-v2';
  * member added to `ModelRule` and not provided here fails the build at that
  * call rather than at runtime (TODO29.a §5.2).
  */
-
-/**
- * A provider call that missed its deadline. Named so the caller can tell a
- * timeout from a refusal: both fall back to the symbolic body, and only one of
- * them is worth retrying later.
- */
-export class LmCallTimeout extends SenarsError {
-  constructor(
-    readonly ruleId: string,
-    readonly timeoutMs: number,
-    options?: ErrorOptions
-  ) {
-    super(
-      `LM rule ${ruleId} exceeded its ${timeoutMs}ms call deadline`,
-      'TIMEOUT',
-      {
-        ruleId,
-        timeoutMs,
-      },
-      options
-    );
-    this.name = 'LmCallTimeout';
-  }
-}
-
-/** The default bound on one rule's provider call — the config's `lm.callTimeoutMs`. */
-export const DEFAULT_CALL_TIMEOUT_MS = 8000;
 
 export type { ParsedLMResponse, StructuredLMOutput } from './response-parser';
 export { LMResponseParser } from './response-parser';
@@ -94,11 +80,7 @@ export class LMRule {
         }
       | undefined;
   };
-  private systemOneAdapter?: {
-    translateToNarsese(input: string, context?: Record<string, unknown>): Promise<Task[]>;
-    metaReason?(primary: Term, context?: Record<string, unknown>): Promise<Task[]>;
-    calibrateUncertainty?(primary: Term, context?: Record<string, unknown>): Promise<Task[]>;
-  };
+  private systemOneAdapter?: SystemOneAdapter;
   private readonly outputSchema?: ZodSchema;
   private readonly inputSchema?: ZodSchema;
   private readonly validateFn?: (output: unknown) => ValidationResult;
@@ -123,13 +105,7 @@ export class LMRule {
     this.inputSchema = v2.inputSchema;
     this.validateFn = v2.validate as ((output: unknown) => ValidationResult) | undefined;
     this.constitutionAware = v2.constitutionAware ?? false;
-    const tpl = config.promptTemplate;
-    if (
-      typeof tpl === 'function' &&
-      (v2.promptVersion === 2 || (v2.promptVersion !== 1 && (v2.inputSchema || v2.outputSchema)))
-    ) {
-      this.v2PromptFn = tpl as (input: unknown, context: LMContext) => string;
-    }
+    this.v2PromptFn = selectV2PromptFn(config, v2);
     this.circuitBreaker = new CircuitBreaker({
       failureThreshold: 5,
       resetTimeoutMs: 60000,
@@ -158,11 +134,7 @@ export class LMRule {
     this.toolDispatcher = dispatcher;
   }
 
-  setSystemOneAdapter(adapter: {
-    translateToNarsese(input: string, context?: Record<string, unknown>): Promise<Task[]>;
-    metaReason?(primary: Term, context?: Record<string, unknown>): Promise<Task[]>;
-    calibrateUncertainty?(primary: Term, context?: Record<string, unknown>): Promise<Task[]>;
-  }): void {
+  setSystemOneAdapter(adapter: SystemOneAdapter): void {
     this.systemOneAdapter = adapter;
   }
 
@@ -191,17 +163,7 @@ export class LMRule {
     // System One adapter fast path (§8 dispositions). Translation falls through
     // to the generative LM on empty; REPLACE rules (meta-reasoning,
     // uncertainty-calibration) never reach the generative path.
-    const adapter = this.systemOneAdapter;
-    const systemOneMethod:
-      | ((primary: Term, context?: Record<string, unknown>) => Promise<Task[]>)
-      | null =
-      this.id === 'lm-narsese-translation' && adapter
-        ? (primary, ctx) => adapter.translateToNarsese(primary.toString(), ctx)
-        : this.id === 'lm-meta-reasoning' && adapter?.metaReason
-          ? adapter.metaReason.bind(adapter)
-          : this.id === 'lm-uncertainty-calibration' && adapter?.calibrateUncertainty
-            ? adapter.calibrateUncertainty.bind(adapter)
-            : null;
+    const systemOneMethod = resolveSystemOneMethod(this.id, this.systemOneAdapter);
     if (systemOneMethod) {
       try {
         const tasks = await systemOneMethod(primary, context);
@@ -368,21 +330,7 @@ export class LMRule {
     secondary?: Term,
     context?: Record<string, unknown>
   ): LMContext {
-    return {
-      memorySnapshot: context?.memorySnapshot as string,
-      relatedBeliefs: context?.relatedBeliefs as string[],
-      recentDerivations: context?.recentDerivations as string[],
-      activeGoals: context?.activeGoals as string[],
-      confidence: context?.confidence as number,
-      conceptPriority: context?.priority as number,
-      taskTerm: primary.toString(),
-      secondaryTerm: secondary?.toString(),
-      taskType: context?.taskType as string,
-      driveState: context?.driveState as Record<string, number>,
-      conflictCount: context?.conflictCount as number,
-      memoryPressure: context?.memoryPressure as number,
-      totalConcepts: context?.totalConcepts as number,
-    };
+    return buildLMContextFrom(primary, secondary, context);
   }
 
   private emitEvent(eventName: string, data: unknown): void {
@@ -407,37 +355,24 @@ export class LMRule {
    * call, so a provider that never resolves hung every caller until this
    * deadline existed (TODO29.a §0.8 finding 3).
    */
-  private async executeLM(prompt: string, signal?: AbortSignal): Promise<string | null> {
-    if (!this.lm) throw new SenarsError(`LM unavailable for rule ${this.id}`, 'OPERATION_ERROR');
-    const options = {
-      ...this.baseConfig.lmOptions,
-      signal,
+  #boundedCallOptions(): BoundedCallOptions {
+    return {
+      lm: this.lm,
+      ruleId: this.id,
+      circuitBreaker: this.circuitBreaker,
+      callTimeoutMs: this.callTimeoutMs,
+      baseOptions: this.baseConfig.lmOptions,
       grammar: this.baseConfig.grammar,
-      maxOutputTokens: this.baseConfig.maxOutputTokens ?? this.baseConfig.lmOptions?.maxTokens,
+      maxOutputTokens: this.baseConfig.maxOutputTokens,
     };
-    // Universal failure escalation: attempt → temp+0.2 retry → null (symbolic fallback).
-    return await this.circuitBreaker.execute(async () =>
-      withTimeout(
-        this.lm!.tryGenerateText(prompt, options),
-        this.callTimeoutMs,
-        () => new LmCallTimeout(this.id, this.callTimeoutMs)
-      )
-    );
+  }
+
+  private async executeLM(prompt: string, signal?: AbortSignal): Promise<string | null> {
+    return executeLMCall(prompt, this.#boundedCallOptions(), signal);
   }
 
   private async executeStructured(prompt: string, signal?: AbortSignal): Promise<string | null> {
-    if (!this.lm || !this.outputSchema) {
-      return this.executeLM(prompt, signal);
-    }
-    return this.circuitBreaker.execute(async () =>
-      JSON.stringify(
-        await withTimeout(
-          this.lm!.generateObject(prompt, this.outputSchema as ZodSchema<unknown>, { signal }),
-          this.callTimeoutMs,
-          () => new LmCallTimeout(this.id, this.callTimeoutMs)
-        )
-      )
-    );
+    return executeStructuredCall(prompt, this.#boundedCallOptions(), this.outputSchema, signal);
   }
 
   private async tryToolDelegation(
@@ -482,40 +417,13 @@ export class LMRule {
     lmContext: LMContext,
     context?: Record<string, unknown>
   ): string {
-    if (this.v2PromptFn) {
-      return this.v2PromptFn(
-        {
-          primary: primary.toString(),
-          secondary: secondary?.toString(),
-          context,
-        },
-        lmContext
-      );
-    }
-    const template = this.baseConfig.promptTemplate;
-    if (typeof template === 'function') {
-      return template(primary, secondary, context);
-    }
-    if (typeof template === 'string') {
-      return this.fillTemplate(template, primary, secondary, lmContext);
-    }
-    return `Reason about: ${primary.toString()}`;
-  }
-
-  private fillTemplate(
-    template: string,
-    primary: Term,
-    secondary?: Term,
-    lmContext?: LMContext
-  ): string {
-    const beliefs = lmContext?.relatedBeliefs ?? [];
-    return interpolateTemplate(template, {
-      taskTerm: lmContext?.taskTerm,
-      primaryTerm: primary.toString(),
-      secondaryTerm: secondary?.toString(),
-      premise1: beliefs[0],
-      premise2: beliefs[1],
-    });
+    return generatePromptFrom(
+      primary,
+      secondary,
+      lmContext,
+      { v2PromptFn: this.v2PromptFn, baseConfig: this.baseConfig },
+      context
+    );
   }
 
   /** Pure-NAL symbolic fallback on LM failure; null → skip, [] → silent degrade. */
@@ -536,6 +444,7 @@ export class LMRule {
     return tasks ?? [];
   }
 
+  /** Turn an LM response into tasks, via structured schema or processors. */
   private processAndGenerate(
     response: string,
     primary: Term,
@@ -544,110 +453,40 @@ export class LMRule {
     context?: Record<string, unknown>
   ): Task[] {
     if (this.outputSchema) {
-      return this.processStructuredResponse(response, primary, secondary, lmContext);
+      const parsed = parseStructuredResponse(response);
+      if (!validateStructured(parsed, this.validateFn)) return [];
+      return generateTasksFromStructured(parsed as Record<string, unknown>, primary, this.taskType);
     }
-    const processed = this.processResponse(response, primary, secondary, context);
-    return this.generateTasks(processed, primary, secondary, context);
+    const processed = processResponse(
+      response,
+      primary,
+      secondary,
+      context,
+      this.baseConfig.responseProcessor
+    );
+    return generateTasks(
+      processed,
+      primary,
+      secondary,
+      context,
+      this.baseConfig.taskGenerator,
+      this.taskType,
+      this.#constitution
+    );
   }
 
-  private processStructuredResponse(
-    response: string,
-    primary: Term,
-    _secondary: Term | undefined,
-    _lmContext: LMContext
-  ): Task[] {
-    let parsed: unknown;
-    try {
-      parsed = parseJsonObject(response) ?? { response };
-    } catch {
-      parsed = { response };
-    }
-
-    if (this.validateFn) {
-      const validation = this.validateFn(parsed);
-      if (!validation.valid) return [];
-    }
-
-    return this.generateTasksFromStructured(parsed as Record<string, unknown>, primary);
-  }
-
-  private generateTasksFromStructured(output: Record<string, unknown>, primary: Term): Task[] {
-    if (Array.isArray(output?.tasks)) {
-      return (output.tasks as Array<{ narsese: string; truth?: TermTruth }>).map((t) => {
-        const parsed = LMResponseParser.parse(t.narsese);
-        return createTask(
-          parsed.valid && parsed.term ? parsed.term : primary,
-          this.taskType,
-          parsed.truth
-        );
-      });
-    }
-    const narsese =
-      (output?.narsese as string) ?? (output?.response as string) ?? primary.toString();
-    const parsed = LMResponseParser.parse(narsese);
-    return [
-      createTask(parsed.valid && parsed.term ? parsed.term : primary, this.taskType, parsed.truth),
-    ];
-  }
-
-  private processResponse(
-    response: string,
-    primary: Term,
-    secondary: Term | undefined,
-    context?: Record<string, unknown>
-  ): unknown {
-    const repaired = response;
-    return this.baseConfig.responseProcessor
-      ? this.baseConfig.responseProcessor(repaired, primary, secondary, context)
-      : repaired;
-  }
-
-  private generateTasks(
-    processed: unknown,
-    primary: Term,
-    secondary: Term | undefined,
-    context?: Record<string, unknown>
-  ): Task[] {
-    if (this.baseConfig.taskGenerator)
-      return this.baseConfig.taskGenerator(processed, primary, secondary, context) as Task[];
-    if (Array.isArray(processed)) return processed.map((p) => this.taskFromProcessed(p, primary));
-    return [this.taskFromProcessed(processed, primary)];
-  }
-
-  private checkConstitution(task: Task, fallbackTerm: Term): Task {
-    if (this.constitutionAware && this.nar && this.nar.checkConstitutionViolation(task)) {
-      this.emitSystemEvent('system:lm.rule:constitution-violation', {
-        ruleId: this.id,
-        term: task.term.toString(),
-        clause: 'constitution conflict',
-        timestamp: Date.now(),
-      });
-      return createTask(fallbackTerm, this.taskType, Truth.NEUTRAL);
-    }
-    return task;
-  }
-
-  private taskFromProcessed(processed: unknown, primary: Term): Task {
-    if (typeof processed === 'string') {
-      const parsed = LMResponseParser.parse(processed);
-      if (parsed.valid && parsed.term) {
-        return this.checkConstitution(
-          createTask(
-            parsed.term,
-            this.taskType,
-            parsed.truth,
-            parsed.confidence != null ? lmTaskWeight('fallback', parsed.confidence) : undefined
-          ),
-          primary
-        );
-      }
-    }
-
-    const term = (processed as Partial<Task> & { term?: Term }).term ?? primary;
-    const type = (processed as Partial<Task> & { type?: TaskType }).type ?? this.taskType;
-    const truth = (processed as Partial<Task> & { truth?: Truth }).truth ?? Truth.NEUTRAL;
-    const budget = (processed as Partial<Task> & { budget?: Budget }).budget;
-
-    return this.checkConstitution(createTask(term, type, truth, budget ?? undefined), primary);
+  /** Constitution context: refusal check plus the system event emitted on violation. */
+  get #constitution(): ConstitutionContext {
+    return {
+      constitutionAware: this.constitutionAware,
+      nar: this.nar,
+      onViolation: (term) =>
+        this.emitSystemEvent('system:lm.rule:constitution-violation', {
+          ruleId: this.id,
+          term,
+          clause: 'constitution conflict',
+          timestamp: Date.now(),
+        }),
+    };
   }
 }
