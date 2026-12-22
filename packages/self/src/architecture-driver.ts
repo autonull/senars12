@@ -187,7 +187,7 @@ export class ArchitectureDriver {
   private async injectSelfBeliefs(gap: ArchitectureGap): Promise<void> {
     try {
       await this.nar.believe(gap.narseseBelief);
-      const { Truth } = await import('@senars/terms/impls/Truth');
+      const { Truth } = await import('@senars/kernel/truth');
       await this.nar.goal(gap.narseseGoal, Truth.create(0.8, 0.9));
     } catch (error) {
       logger.warn('Failed to inject self-beliefs:', { error: errMsg(error) });

@@ -105,7 +105,7 @@ async function runPrefetchCollection(config: PrefetchConfig): Promise<void> {
       const qStore = new QBeliefStore(nar, nar.rng, { capacity: 10000 });
       const agent = new BanditNativeAgent(nar, numActions, 3);
       (agent as any).getAvailableActions = () => actionNames.map(name => TermBuilder.atom(`${toolPrefix}${name}`));
-      (agent as any).getActionName = (action: number) => `${toolPrefix}${actionNames[action]}`;
+      (agent as any).getActionName = (action: number) => `${toolPrefix}${actionNames[action]!}`;
 
       // Create manifold and reflex for prefetch
       const cache = createEmbeddingCache({});

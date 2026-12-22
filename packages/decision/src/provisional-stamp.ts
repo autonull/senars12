@@ -1,5 +1,5 @@
 import { decayCurve } from '@senars/util/numeric';
-import type { Stamp } from '@senars/terms/impls/Stamp';
+import type { Stamp } from '@senars/terms';
 
 export interface ProvisionalStamp {
   kind: 'provisional';

@@ -11,7 +11,7 @@ import { canonicalTask } from '@senars/terms/reduce-task';
 import { createTimestamp, DEPTH_MAX, type Timestamp } from '@senars/util/primitives';
 import type { Task } from './task';
 
-export type { Source, Stamp } from '@senars/terms/impls/Stamp';
+export type { Source, Stamp } from '@senars/terms';
 export type { Truth as TruthType } from '@senars/kernel/truth';
 // Re-export domain types
 export type { AtomicTerm, CompoundTerm, Term } from '@senars/terms/types';

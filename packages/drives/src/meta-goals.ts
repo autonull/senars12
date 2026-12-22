@@ -14,7 +14,7 @@
 
 import { indexBy } from '@senars/util/collections';
 import type { Term } from '@senars/terms';
-import { termParser } from '@senars/terms/impls/parser-peggy';
+import { termParser } from '@senars/terms';
 import type { DriveState } from './types';
 
 /** Drive → self-operation goal for homeostatic injection. */

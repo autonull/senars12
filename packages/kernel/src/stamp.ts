@@ -15,7 +15,7 @@ import { SenarsError } from '@senars/errors/senars-error';
 import type { Clock } from './env';
 import { createDefaultClock } from './env';
 import type { EvidenceRef, TimestampMs, UUID } from './types';
-import type { Stamp as PublicStamp } from '@senars/terms/impls/Stamp';
+import type { Stamp as PublicStamp } from '@senars/terms';
 
 export type { EvidenceRef, TimestampMs } from './types';
 

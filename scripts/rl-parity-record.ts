@@ -599,7 +599,7 @@ async function createRecordingNativeAgent(
         const state = env.state();
         return `s_${state.row}_${state.col}`;
       };
-      getActionName = (action: number) => actionNames[action] || `action_${action}`;
+      getActionName = (action: number) => actionNames[action]! || `action_${action}`;
       getAvailableActions = () => actionNames.map(name => operationTerm(name));
       break;
     case 'nonstationary':
@@ -633,7 +633,7 @@ async function createRecordingNativeAgent(
         const state = env.state();
         return sanitizeStateId(state.paddleC + '-' + state.targetR + ',' + state.targetC);
       };
-      getActionName = (action: number) => actionNames[action] || `action_${action}`;
+      getActionName = (action: number) => actionNames[action]! || `action_${action}`;
       getAvailableActions = () => actionNames.map(name => operationTerm(name));
       break;
     case 'snake':
@@ -653,7 +653,7 @@ async function createRecordingNativeAgent(
         const state = env.state();
         return sanitizeStateId(state.snake.map(s => s.r + ',' + s.c).join(';') + '#' + state.dir);
       };
-      getActionName = (action: number) => actionNames[action] || `action_${action}`;
+      getActionName = (action: number) => actionNames[action]! || `action_${action}`;
       getAvailableActions = () => actionNames.map(name => operationTerm(name));
       break;
     default:
@@ -669,7 +669,7 @@ async function createRecordingNativeAgent(
 
   // Register tools with unique names
   for (let i = 0; i < actionNames.length; i++) {
-    const toolName = actionNames[i];
+    const toolName = actionNames[i]!;
     const armIndex = i;
     let executeFn: any;
     if (envType === 'gridworld') {

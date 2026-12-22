@@ -3,7 +3,7 @@
  */
 
 import type { Budget, TaskType } from '@senars/schemas';
-import type { Stamp } from '@senars/terms/impls/Stamp';
+import type { Stamp } from '@senars/terms';
 import type { Truth } from '@senars/kernel/truth';
 import type { Term } from '@senars/terms/types';
 import type { Timestamp } from '@senars/util/primitives';

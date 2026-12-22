@@ -77,7 +77,8 @@ export async function createClient(options: CreateClientOptions): Promise<Client
 
   const adminClient: AdminClient = {
     async listTenants() {
-      return contractClient.listTenants();
+      const result = await contractClient.listTenants();
+      return result.tenants;
     },
     async createTenant(tenantConfig) {
       return contractClient.createTenant(tenantConfig);

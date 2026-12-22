@@ -17,7 +17,7 @@ import {
   type Stamp,
   Stamp as StampFactory,
   serializeStamp,
-} from '@senars/terms/impls/Stamp';
+} from '@senars/terms';
 import { Truth } from '@senars/kernel/truth';
 import { termParser } from '@senars/terms/index';
 import type { TaskOverrides } from '@senars/types/core';

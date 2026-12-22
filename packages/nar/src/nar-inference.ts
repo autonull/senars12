@@ -79,7 +79,7 @@ export class NarInference {
     this.ruleTable = loadBuiltinTable();
     processor.setConfig({
       memory,
-      host: null,
+      host: undefined,
       budgets: controlBudgets,
       recorderEnabled: true,
     });
@@ -119,7 +119,7 @@ export class NarInference {
             outcome.ok ? 'confirmed' : 'contradicted'
           );
         },
-        trustTable: { ...ORACLE_OPERATIONS, shadow: ORACLE_OPERATIONS },
+        trustTable: Object.fromEntries(ORACLE_OPERATIONS.map((op) => [op, 1])) as Record<string, number>,
         shadowValidate: (candidate) => this.shadowValidate(candidate, memory, shadowValidator),
         admitRule: {
           admit: (declaration, admitted) =>

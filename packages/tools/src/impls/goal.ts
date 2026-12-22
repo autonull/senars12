@@ -1,6 +1,6 @@
 import { toolError } from '@senars/types/engine';
 import type { Term } from '@senars/terms';
-import { readOperationTerm } from '@senars/terms/impls/operation-term';
+import { readOperationTerm } from '@senars/terms';
 import type { Tool, ToolContext, ToolResult } from '../types';
 import { getFixPatternMapping } from './self-concept';
 

@@ -160,7 +160,7 @@ async function collectRewardRows(
     // Register tools with seed-specific prefix to avoid conflicts
     const toolPrefix = `${envType}_seed${seed}_`;
     for (let i = 0; i < numActions; i++) {
-      const actionName = actionNames[i];
+      const actionName = actionNames[i]!;
       const toolName = `${toolPrefix}${actionName}`;
       nar.tools.register({
         name: toolName,
@@ -330,7 +330,7 @@ async function runFrozenEval(
   const observations: number[] = [];
   
   for (const row of holdoutRows) {
-    const X = tf.tensor2d([row.features]);
+    const X = tf.tensor2d([row.features as number[]]);
     const logits = tf.add(tf.matMul(X, tf.transpose(W)), b).squeeze();
     const prob = tf.sigmoid(logits).dataSync()[0] ?? 0.5;
     

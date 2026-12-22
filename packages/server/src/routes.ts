@@ -133,7 +133,7 @@ export function createApp(config: ServerConfig): Hono<{ Variables: { tenant?: an
   return app;
 }
 
-export function createServerApp(config: ServerConfig): Hono {
+export function createServerApp(config: ServerConfig): Hono<{ Variables: { tenant?: any; validatedBody?: unknown } }> {
   return createApp(config);
 }
 

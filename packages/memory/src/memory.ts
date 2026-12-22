@@ -10,7 +10,7 @@ import {
   type Truth,
   termKey,
 } from '@senars/terms';
-import { atom } from '@senars/terms/impls/factory';
+import { atom } from '@senars/terms';
 import type { BeliefTruth } from '@senars/terms/truth';
 import type { Budget, Task } from '@senars/types';
 import { NEUTRAL_BUDGET } from '@senars/types';

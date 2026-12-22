@@ -46,7 +46,7 @@ async function collectRewardRows(): Promise<RewardRow[]> {
 
     const toolPrefix = `bandit_seed${seed}_`;
     for (let i = 0; i < numActions; i++) {
-      const actionName = actionNames[i];
+      const actionName = actionNames[i]!;
       const toolName = `${toolPrefix}${actionName}`;
       nar.tools.register({
         name: toolName,

@@ -128,10 +128,10 @@ async function runDistillation(config: DistillationConfig): Promise<void> {
         const toolPrefix = `bandit_${seed}_`;
         const actionNames = ['pull_arm_0', 'pull_arm_1', 'pull_arm_2'];
         for (let i = 0; i < actionNames.length; i++) {
-          const toolName = `${toolPrefix}${actionNames[i]}`;
+          const toolName = `${toolPrefix}${actionNames[i]!}`;
           nar.tools.register({
             name: toolName,
-            description: actionNames[i],
+            description: actionNames[i]!,
             parameters: { type: 'object', properties: {} },
             execute: async () => ({ success: true, content: { arm: i } }),
           });

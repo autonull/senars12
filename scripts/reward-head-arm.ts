@@ -72,9 +72,9 @@ export class RewardHeadArm implements Reflex<Perception, string> {
     if (Math.random() < this.epsilon) {
       const randomIdx = Math.floor(Math.random() * legalActions.length);
       return [{
-        action: legalActions[randomIdx],
-        value: predictions[randomIdx].score,
-        confidence: predictions[randomIdx].score,
+        action: legalActions[randomIdx]!,
+        value: predictions[randomIdx]!.score,
+        confidence: predictions[randomIdx]!.score,
         source: this.id,
       }];
     }

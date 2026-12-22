@@ -49,7 +49,7 @@ export function createCoverageConceptTools(deps: CoverageConceptDeps = {}): Tool
           try {
             // Dynamic imports keep NAR types out of the tool-adapter module graph.
             const { TermBuilder } = await import('@senars/terms/index');
-            const { Truth } = await import('@senars/terms/impls/Truth');
+            const { Truth } = await import('@senars/kernel/truth');
             const { createGateRegistry } = await import('@senars/governance/gates');
             const admit = createGateRegistry().getPerceptionGate();
 

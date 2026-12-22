@@ -9,7 +9,7 @@ import { GameManager } from '@senars/facade/games';
 import { DriveManager } from '@senars/drives';
 import type { EventBus } from '@senars/events';
 import type { AutonomyHeartbeat, AutonomyTickReport, AutonomyConfig } from '@senars/autonomy';
-import { createAutonomyHeartbeat, resolveAutonomyConfig } from '@senars/autonomy/index';
+import { createAutonomyHeartbeat, resolveAutonomyConfig, DEFAULT_AUTONOMY_CONFIG } from '@senars/autonomy/index';
 import type { FocusBag } from '@senars/focus/FocusBag';
 import type { GameFocus, GameFocusOptions, ReflexBindable } from '@senars/focus/GameFocus';
 import type { ConversationGame } from '@senars/game/impls/ConversationGame';
@@ -128,7 +128,7 @@ export class NarAutonomy {
   }
 
   getAutonomyConfig(): AutonomyConfig {
-    return this.#autonomy?.config ?? { mode: 'observe-only' };
+    return this.#autonomy?.config ?? DEFAULT_AUTONOMY_CONFIG;
   }
 
   getFocusBag(): FocusBag | undefined {

@@ -107,7 +107,7 @@ async function loadSampleStates(dir: string, sampleSize: number = 100): Promise<
   const rng = mulberry32(12345);
   for (let i = allRecords.length - 1; i > 0; i--) {
     const j = nextInt(rng, i + 1);
-    [allRecords[i], allRecords[j]] = [allRecords[j], allRecords[i]];
+    [allRecords[i]!, allRecords[j]!] = [allRecords[j]!, allRecords[i]!];
   }
   
   return allRecords.slice(0, sampleSize);

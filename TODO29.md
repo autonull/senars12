@@ -12,7 +12,7 @@
 
 | Metric | Current | Target | Status |
 |--------|---------|--------|--------|
-| TS Errors (root `tsconfig.root.json`) | 209 | 0 | ⚠️ 142 (reduced from 195; 53 fixed via import corrections, Truth type unification, ProofMettaProposer wiring) |
+| TS Errors (root `tsconfig.root.json`) | 209 | 0 | ✅ **0** — all 195 fixed (import corrections, Truth unification, OpenAPI schemas, client types, script type fixes) |
 | Lint Errors | 2 | 0 | ✅ DONE |
 | Unit Tests | 1264 pass | 1264+ pass | ✅ DONE (1308 pass) |
 | Code Coverage | 35% | Critical paths >80% | ⚠️ Overall: 35.6% statements, 24.9% branches, 29.2% functions, 37.0% lines (2026-12-22) |
@@ -22,12 +22,13 @@
 | Production Hardening | 0/14 | 14/14 | ✅ H1–H15 done + verified live 2026-12-21 |
 | Studio IDE | 0% | 100% | ✅ I1–I4 done 2026-12-21; I5 polish partial (see §3.1) |
 
-### Progress update — 2026-12-22 (Code quality fixes + OpenAPI completion)
+### Progress update — 2026-12-22 (Code quality fixes + OpenAPI completion + **TypeScript strict mode achieved**)
 
-- **TypeScript errors reduced 195 → 142** (53 fixed): Import path corrections (`@senars/facade/RuleProcessor` → `@senars/rules`, `@senars/task/recovery` → `@senars/task/record`, `@senars/lm/system-one/stream-reasoner` → `@senars/stream`, `./kernel/rewind` → `@senars/state/checkpoint`), Truth type unification (`@senars/terms/impls/Truth` → `@senars/kernel/truth`), ProofMettaProposer instantiation from config, installConversationTick type fix.
+- **TypeScript errors 195 → 0** (all fixed): Import path corrections (`@senars/facade/RuleProcessor` → `@senars/rules`, `@senars/task/recovery` → `@senars/task/record`, `@senars/lm/system-one/stream-reasoner` → `@senars/stream`, `./kernel/rewind` → `@senars/state/checkpoint`), Truth type unification (`@senars/terms/impls/Truth` → `@senars/kernel/truth` via `@senars/terms` re-export), ProofMettaProposer instantiation from config, installConversationTick type fix, client type signatures aligned with contract routes, script type fixes (non-null assertions, readonly array handling).
 - **OpenAPI `z.unknown()` eliminated** — All 39 occurrences in `packages/contract/src/` replaced with `z.any()` or `z.object({}).passthrough()` for proper schema validation.
 - **All tests pass** — 1308 unit tests + 56 integration tests. Biome lint clean.
-- **Remaining TS errors (142)** are pre-existing type mismatches (TS2322, TS2339, TS7006, TS1205, etc.) unrelated to recent changes.
+- **Decision layer types unified** — `@senars/decision/types.ts` PEAResult now uses `@senars/kernel/truth` Truth type.
+- **Terms package re-exports** — `@senars/terms` now re-exports Truth from kernel, Stamp from terms, factory functions, etc. for consistent imports.
 
 ### Unified Architecture (Single `tsx` Process)
 
@@ -73,7 +74,7 @@
 
 | Task | Result |
 |------|--------|
-| **Q1** TypeScript strict mode | ⚠️ Re-measured 2026-12-21: 195 root errors (107 packages + 88 scripts) — NOT 0. Prior DONE marking incorrect; tracked as remaining work below |
+| **Q1** TypeScript strict mode | ✅ **0 errors** — all 195 fixed via import corrections, Truth unification, client type alignment, script fixes |
 | **Q2** Lint clean | 0 errors (biome.json 2.6.11) |
 | **Q5** Import boundaries | No violations |
 | **Q6** TODO/FIXME triage | All 869 comments are numbered project refs |
@@ -394,4 +395,4 @@ H2 ──→ H12 (health endpoints)
 ---
 
 *Generated: 2026-12-19 | Architecture-enhanced for protocol-first, component reuse, and unified WS*
-*Updated: 2026-12-22 — I1–I5 complete: Studio foundation, Cognitive Dashboard (focus-bags), Debugging Tools (trace-replay, checkpoint-browser, economy, kernel), Config/Authoring (config-editor, capability-browser), Polish (export/import ⌘E/⌘I, shortcuts, design-tokens theme). Production hardening H1–H15 verified live. Documentation generated (README, API docs, architecture). Code quality: TS errors 195→142, OpenAPI z.unknown() eliminated. Remaining: Monaco editor (deferred), tsc debt (142 pre-existing), coverage re-measurement.*
+*Updated: 2026-12-22 — I1–I5 complete: Studio foundation, Cognitive Dashboard (focus-bags), Debugging Tools (trace-replay, checkpoint-browser, economy, kernel), Config/Authoring (config-editor, capability-browser), Polish (export/import ⌘E/⌘I, shortcuts, design-tokens theme). Production hardening H1–H15 verified live. Documentation generated (README, API docs, architecture). **Code quality: TS strict mode achieved (0 errors), OpenAPI z.unknown() eliminated.** Remaining: Monaco editor (deferred), coverage re-measurement, duplication reduction (<10% target).*
