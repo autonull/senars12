@@ -33,6 +33,8 @@ import type {
   ReadResourceResult,
 } from './types';
 import { createTaskHandle } from './tasks';
+import { zodToJSONSchema, zodTypeToJSONSchemaProperty } from './zod-json-schema';
+import { registerCoreTools } from './core-tools';
 
 /** Generated MCP server config. */
 export interface GeneratedMCPServerConfig extends MCPServerConfig {
@@ -57,11 +59,14 @@ export interface ProfileRegistry {
 
 /** Generated MCP server. */
 export class GeneratedMCPServer {
-  private config: GeneratedMCPServerConfig;
-  private server: MCPServer;
+  /** Server configuration (readable by core-tool registration). */
+  readonly config: GeneratedMCPServerConfig;
+  /** Underlying MCP server (readable by core-tool registration). */
+  readonly server: MCPServer;
   private genome: GenomeRegistry;
   private profiles: ProfileRegistry;
-  private logReferences: Map<string, unknown> = new Map();
+  /** Log references by URI (readable by core-tool registration). */
+  readonly logReferences: Map<string, unknown> = new Map();
 
   constructor(config: GeneratedMCPServerConfig) {
     this.config = config;
@@ -81,7 +86,7 @@ export class GeneratedMCPServer {
   /** Initialize server with generated tools. */
   private initialize(): void {
     // Register core tools
-    this.registerCoreTools();
+    registerCoreTools(this);
 
     // Register generated tools from genome
     if (this.config.enableGeneratedTools) {
@@ -98,194 +103,6 @@ export class GeneratedMCPServer {
     this.registerPrompts();
   }
 
-  /** Register core MCP tools. */
-  private registerCoreTools(): void {
-    // Initialize tool
-    this.registerTool({
-      name: 'initialize',
-      description: 'Initialize the MCP connection',
-      inputSchema: {
-        type: 'object',
-        properties: {
-          protocolVersion: { type: 'string' },
-          capabilities: { type: 'object' },
-          clientInfo: {
-            type: 'object',
-            properties: { name: { type: 'string' }, version: { type: 'string' } },
-          },
-        },
-        required: ['protocolVersion', 'capabilities', 'clientInfo'],
-      },
-      handler: async (args: Record<string, unknown>) => {
-        const params = args as unknown as InitializeParams;
-        const result: InitializeResult = {
-          protocolVersion: this.config.protocolVersion,
-          capabilities: this.config.capabilities,
-          serverInfo: { name: this.config.name, version: this.config.version },
-        };
-        return { content: [{ type: 'text', text: JSON.stringify(result) }] };
-      },
-    });
-
-    // List tools
-    this.registerTool({
-      name: 'tools/list',
-      description: 'List available tools',
-      inputSchema: { type: 'object', properties: { cursor: { type: 'string' } }, required: [] },
-      handler: async (args: Record<string, unknown>) => {
-        const params = args as ListToolsParams;
-        const tools = Array.from(this.server.tools.values());
-        const cursor = params.cursor ? parseInt(params.cursor, 10) : 0;
-        const pageSize = 50;
-        const pageTools = tools.slice(cursor, cursor + pageSize);
-        const result: ListToolsResult = {
-          tools: pageTools,
-          nextCursor: cursor + pageSize < tools.length ? String(cursor + pageSize) : undefined,
-        };
-        return { content: [{ type: 'text', text: JSON.stringify(result) }] };
-      },
-    });
-
-    // Call tool
-    this.registerTool({
-      name: 'tools/call',
-      description: 'Call a tool',
-      inputSchema: {
-        type: 'object',
-        properties: {
-          name: { type: 'string' },
-          arguments: { type: 'object' },
-        },
-        required: ['name'],
-      },
-      handler: async (args: Record<string, unknown>) => {
-        const params = args as unknown as CallToolParams;
-        const tool = this.server.tools.get(params.name);
-        if (!tool) {
-          return {
-            content: [{ type: 'text', text: `Tool not found: ${params.name}` }],
-            isError: true,
-          };
-        }
-
-        // Handle long-running tools
-        if (this.isLongRunningTool(params.name)) {
-          const task = this.createTask(params.name, params.arguments ?? {});
-          return {
-            content: [
-              { type: 'text', text: JSON.stringify({ taskId: task.id, status: 'pending' }) },
-            ],
-          };
-        }
-
-        try {
-          const result = await tool.handler(params.arguments ?? {});
-          return result;
-        } catch (error) {
-          return {
-            content: [
-              {
-                type: 'text',
-                text: `Tool error: ${error instanceof Error ? error.message : 'Unknown'}`,
-              },
-            ],
-            isError: true,
-          };
-        }
-      },
-    });
-
-    // List resources
-    this.registerTool({
-      name: 'resources/list',
-      description: 'List available resources',
-      inputSchema: { type: 'object', properties: { cursor: { type: 'string' } }, required: [] },
-      handler: async (args: Record<string, unknown>) => {
-        const params = args as ListResourcesParams;
-        const resources = Array.from(this.server.resources.values());
-        const cursor = params.cursor ? parseInt(params.cursor, 10) : 0;
-        const pageSize = 50;
-        const pageResources = resources.slice(cursor, cursor + pageSize);
-        const result: ListResourcesResult = {
-          resources: pageResources,
-          nextCursor: cursor + pageSize < resources.length ? String(cursor + pageSize) : undefined,
-        };
-        return { content: [{ type: 'text', text: JSON.stringify(result) }] };
-      },
-    });
-
-    // Read resource
-    this.registerTool({
-      name: 'resources/read',
-      description: 'Read a resource',
-      inputSchema: { type: 'object', properties: { uri: { type: 'string' } }, required: ['uri'] },
-      handler: async (args: Record<string, unknown>) => {
-        const params = args as unknown as ReadResourceParams;
-        const resource = this.server.resources.get(params.uri);
-        if (!resource) {
-          return {
-            content: [{ type: 'text', text: `Resource not found: ${params.uri}` }],
-            isError: true,
-          };
-        }
-
-        const logRef = this.logReferences.get(params.uri);
-        const result: ReadResourceResult = {
-          contents: [
-            {
-              uri: params.uri,
-              mimeType: resource.mimeType,
-              text: logRef ? JSON.stringify(logRef) : `Resource: ${resource.name}`,
-            },
-          ],
-        };
-        return { content: [{ type: 'text', text: JSON.stringify(result) }] };
-      },
-    });
-
-    // List prompts
-    this.registerTool({
-      name: 'prompts/list',
-      description: 'List available prompts',
-      inputSchema: { type: 'object', properties: { cursor: { type: 'string' } }, required: [] },
-      handler: async (args: Record<string, unknown>) => {
-        const params = args as unknown as ListPromptsParams;
-        const prompts = Array.from(this.server.prompts.values());
-        const cursor = params.cursor ? parseInt(params.cursor, 10) : 0;
-        const pageSize = 50;
-        const pagePrompts = prompts.slice(cursor, cursor + pageSize);
-        const result: ListPromptsResult = {
-          prompts: pagePrompts,
-          nextCursor: cursor + pageSize < prompts.length ? String(cursor + pageSize) : undefined,
-        };
-        return { content: [{ type: 'text', text: JSON.stringify(result) }] };
-      },
-    });
-
-    // Get prompt
-    this.registerTool({
-      name: 'prompts/get',
-      description: 'Get a prompt',
-      inputSchema: {
-        type: 'object',
-        properties: { name: { type: 'string' }, arguments: { type: 'object' } },
-        required: ['name'],
-      },
-      handler: async (args: Record<string, unknown>) => {
-        const params = args as unknown as GetPromptParams;
-        const prompt = this.server.prompts.get(params.name);
-        if (!prompt) {
-          return {
-            content: [{ type: 'text', text: `Prompt not found: ${params.name}` }],
-            isError: true,
-          };
-        }
-        const result: MCPPromptResult = await prompt.handler(params.arguments ?? {});
-        return { content: [{ type: 'text', text: JSON.stringify(result) }] };
-      },
-    });
-  }
-
   /** Register generated tools from genome. */
   private registerGeneratedTools(): void {
     for (const schema of this.genome.getAll()) {
@@ -297,7 +114,7 @@ export class GeneratedMCPServer {
         this.registerTool({
           name: schema.mcpTool.name,
           description: schema.mcpTool.description,
-          inputSchema: this.zodToJSONSchema(schema.schema),
+          inputSchema: zodToJSONSchema(schema.schema),
           handler: async (args: Record<string, unknown>) => {
             const result = schema.schema.safeParse(args);
             if (!result.success) {
@@ -511,83 +328,6 @@ export class GeneratedMCPServer {
     });
   }
 
-  /** Convert Zod schema to JSON Schema. */
-  private zodToJSONSchema(zodType: any): {
-    type: 'object';
-    properties: Record<string, any>;
-    required: string[];
-  } {
-    const typeName = zodType._def?.typeName ?? 'unknown';
-    if (typeName !== 'ZodObject') {
-      return { type: 'object', properties: {}, required: [] };
-    }
-
-    const shape = zodType.shape as Record<string, any>;
-    const properties: Record<string, any> = {};
-    for (const [key, value] of Object.entries(shape)) {
-      properties[key] = this.zodTypeToJSONSchemaProperty(value);
-    }
-    return {
-      type: 'object',
-      properties,
-      required: Object.entries(shape)
-        .filter(([, v]) => v._def?.typeName !== 'ZodOptional')
-        .map(([k]) => k),
-    };
-  }
-
-  /** Convert Zod type to JSON Schema property. */
-  private zodTypeToJSONSchemaProperty(zodType: any): any {
-    const typeName = zodType._def?.typeName ?? 'unknown';
-    switch (typeName) {
-      case 'ZodString':
-        return { type: 'string' };
-      case 'ZodNumber':
-        return { type: 'number' };
-      case 'ZodBoolean':
-        return { type: 'boolean' };
-      case 'ZodArray':
-        return { type: 'array', items: this.zodTypeToJSONSchemaProperty(zodType.element) };
-      case 'ZodOptional':
-        return this.zodTypeToJSONSchemaProperty(zodType.unwrap());
-      case 'ZodNullable':
-        return this.zodTypeToJSONSchemaProperty(zodType.unwrap());
-      case 'ZodDefault':
-        return this.zodTypeToJSONSchemaProperty(zodType._def.innerType);
-      case 'ZodObject': {
-        const shape = zodType.shape as Record<string, any>;
-        const properties: Record<string, any> = {};
-        for (const [key, value] of Object.entries(shape)) {
-          properties[key] = this.zodTypeToJSONSchemaProperty(value);
-        }
-        return {
-          type: 'object',
-          properties,
-          required: Object.entries(shape)
-            .filter(([, v]) => v._def?.typeName !== 'ZodOptional')
-            .map(([k]) => k),
-        };
-      }
-      case 'ZodUnion': {
-        return { type: 'object', properties: {}, required: [] }; // anyOf not supported in JSONSchemaProperty
-      }
-      case 'ZodEnum': {
-        return { type: 'string', enum: zodType._def.values };
-      }
-      case 'ZodLiteral': {
-        return { type: 'string', const: zodType._def.value };
-      }
-      case 'ZodRecord': {
-        return {
-          type: 'object',
-          additionalProperties: this.zodTypeToJSONSchemaProperty(zodType._def.valueType),
-        };
-      }
-      default:
-        return { type: 'object' };
-    }
-  }
-
   /** Generate prompt arguments from schema. */
   private generatePromptArguments(
     zodType: any
@@ -604,7 +344,8 @@ export class GeneratedMCPServer {
   }
 
   /** Check if tool is long-running. */
-  private isLongRunningTool(name: string): boolean {
+  /** @internal readable by core-tool registration. */
+  isLongRunningTool(name: string): boolean {
     return name.startsWith('long.') || name.includes('batch') || name.includes('train');
   }
 
