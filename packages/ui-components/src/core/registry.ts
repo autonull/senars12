@@ -1,76 +1,20 @@
 import type { ZodSchema } from 'zod';
+import { generateCapabilityDoc, generateComponentDoc, generatePresetDoc } from './registry-docs';
+import type {
+  BarrelFiles,
+  CodemodFiles,
+  MDXFiles,
+  PackageExports,
+  SchematicFiles,
+  StorybookConfig,
+  ValidationError,
+  ValidationReport,
+  ValidationWarning,
+} from './registry-types';
 import type { Capability } from './capability.js';
 import type { Plugin } from './plugin.js';
 import type { PresetConfig } from './preset.js';
 import type { AIHints, CapabilitySet, Component, Spec } from './types.js';
-
-export interface PackageExports {
-  readonly main: string;
-  readonly types: string;
-  readonly imports: Record<string, string>;
-  readonly require: Record<string, string>;
-}
-
-export interface StorybookConfig {
-  readonly stories: string[];
-  readonly addons: string[];
-  readonly framework: string;
-  readonly globals: Record<string, unknown>;
-}
-
-export interface BarrelFiles {
-  readonly index: string;
-  readonly components: string;
-  readonly capabilities: string;
-  readonly presets: string;
-  readonly core: string;
-}
-
-export interface MDXFiles {
-  [componentName: string]: string;
-}
-
-export interface CodemodFiles {
-  [fromTo: string]: string;
-}
-
-export interface SchematicFiles {
-  readonly component: string;
-  readonly test: string;
-  readonly story: string;
-  readonly codemod: string;
-  readonly docs: string;
-}
-
-export interface ValidationReport {
-  readonly valid: boolean;
-  readonly errors: ValidationError[];
-  readonly warnings: ValidationWarning[];
-  readonly stats: ValidationStats;
-}
-
-export interface ValidationError {
-  readonly code: string;
-  readonly message: string;
-  readonly path: string;
-  readonly severity: 'error' | 'warning';
-}
-
-export interface ValidationWarning {
-  readonly code: string;
-  readonly message: string;
-  readonly path: string;
-}
-
-export interface ValidationStats {
-  readonly components: number;
-  readonly capabilities: number;
-  readonly presets: number;
-  readonly plugins: number;
-  readonly exports: number;
-  readonly stories: number;
-  readonly docs: number;
-}
 
 export class ComponentRegistry {
   public readonly components = new Map<string, Component>();
@@ -231,139 +175,18 @@ export class ComponentRegistry {
     const files: MDXFiles = {};
 
     for (const component of this.getAllComponents()) {
-      files[component.name] = this.generateComponentDoc(component);
+      files[component.name] = generateComponentDoc(component);
     }
 
     for (const capability of this.getAllCapabilities()) {
-      files[`capabilities/${capability.name}`] = this.generateCapabilityDoc(capability);
+      files[`capabilities/${capability.name}`] = generateCapabilityDoc(capability);
     }
 
     for (const preset of this.getAllPresets()) {
-      files[`presets/${preset.name.toLowerCase()}`] = this.generatePresetDoc(preset);
+      files[`presets/${preset.name.toLowerCase()}`] = generatePresetDoc(preset);
     }
 
     return files;
-  }
-
-  private generateComponentDoc(component: Component): string {
-    return `---
-title: ${component.name}
-version: ${component.version}
----
-
-# ${component.name}
-
-${component.ai.purpose}
-
-## Variants
-
-${component.ai.variants.map((v) => `- ${v}`).join('\n')}
-
-## Usage Patterns
-
-${component.ai.patterns.map((p) => `- ${p}`).join('\n')}
-
-## Anti-Patterns
-
-${component.ai.antiPatterns.map((a) => `- ${a}`).join('\n')}
-
-## Related Components
-
-${component.ai.related.map((r) => `- ${r}`).join('\n')}
-
-## Capabilities
-
-${Object.entries(component.capabilities)
-  .map(([name, cap]) => `- **${name}** v${cap.version}`)
-  .join('\n')}
-
-## Props Schema
-
-\`\`\`json
-${JSON.stringify(component.spec.props, null, 2)}
-\`\`\`
-
-## State Schema
-
-\`\`\`json
-${JSON.stringify(component.spec.state, null, 2)}
-\`\`\`
-
-## Events Schema
-
-\`\`\`json
-${JSON.stringify(component.spec.events, null, 2)}
-\`\`\`
-
-## AI Hints
-
-- **Complexity**: ${component.ai.complexity}
-- **Performance**: ${JSON.stringify(component.ai.performance)}
-- **Accessibility**: ${JSON.stringify(component.ai.accessibility)}
-`;
-  }
-
-  private generateCapabilityDoc(capability: Capability): string {
-    return `---
-title: ${capability.name} Capability
-version: ${capability.version}
----
-
-# ${capability.name} Capability
-
-## Configuration Schema
-
-\`\`\`json
-${JSON.stringify(capability.configSchema, null, 2)}
-\`\`\`
-
-## Default Configuration
-
-\`\`\`json
-${JSON.stringify(capability.defaultConfig, null, 2)}
-\`\`\`
-
-## API
-
-\`\`\`json
-${JSON.stringify(capability.api, null, 2)}
-\`\`\`
-
-## Dependencies
-
-${capability.dependencies.map((d) => `- ${d}`).join('\n')}
-`;
-  }
-
-  private generatePresetDoc(preset: PresetConfig): string {
-    return `---
-title: ${preset.name} Preset
-version: ${preset.version}
----
-
-# ${preset.name}
-
-${preset.description}
-
-## Capabilities
-
-${Object.entries(preset.capabilities ?? {})
-  .map(([name, config]) => `- **${name}**: ${JSON.stringify(config)}`)
-  .join('\n')}
-
-## Components
-
-${Object.entries(preset.components)
-  .map(
-    ([name, config]) =>
-      `- **${name}**: ${config.component} ${config.capabilities ? JSON.stringify(config.capabilities) : ''}`
-  )
-  .join('\n')}
-
-## Plugins
-
-${preset.plugins.map((p) => `- ${p}`).join('\n')}
-`;
   }
 
   generateCodemods(): CodemodFiles {
@@ -530,3 +353,16 @@ export default function transformer(file, api) {
 }
 
 export const registry = new ComponentRegistry();
+
+export type {
+  BarrelFiles,
+  CodemodFiles,
+  MDXFiles,
+  PackageExports,
+  SchematicFiles,
+  StorybookConfig,
+  ValidationError,
+  ValidationReport,
+  ValidationWarning,
+  ValidationStats,
+} from './registry-types';
