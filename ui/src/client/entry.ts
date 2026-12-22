@@ -28,6 +28,7 @@ import './components/studio/economy-panel';
 import './components/studio/focus-bags';
 import './components/studio/kernel-panel';
 import './components/studio/trace-replay';
+import './components/studio/studio-state';
 import './components/instrument/cycle-controls';
 import './components/instrument/trace-viewer';
 import './components/instrument/gate-inspector';

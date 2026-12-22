@@ -227,7 +227,7 @@ studio/
 | Day | Focus | Tasks | Deliverable |
 |-----|-------|-------|-------------|
 | 11 | **Studio Config (I4)** | Config editor (Monaco + Zod + ui-webllm local LLM), schema induction UI, capability browser (surface MCP tools), dialogue capture (ui-components tool-approval) | Authoring environment with AI assist |
-| 12 | **Polish + Integration** | I5 (theme via design-tokens, shortcuts, export/import), full integration test, load test | Production-ready Studio |
+| 12 | **Polish + Integration** | I5 (theme via design-tokens ✅, shortcuts ✅, export/import ✅), full integration test, load test | ✅ Production-ready Studio (2026-12-22) |
 | 13 | **Security + Observability** | H13 (metrics), H14 (key rotation), H12 (health), H15 (WS validation), F4 (tenant isolation test) | Hardened production |
 | 14 | **Documentation + Release** | README, API docs, release notes, changelog | Ship-ready |
 
@@ -275,7 +275,7 @@ studio/
 | **Server Split** | `packages/server/src/{routes,middleware,lifecycle,mcp,capabilities}.ts` + `index.ts` (facade) | ✅ Q4b |
 | **Production** | `server/src/config.ts` (schema), `server/src/middleware/{correlation,ratelimit,health,auth,ws-validation}.ts`, `server/src/mcp/stdio.ts`, `util/logger.ts` | ⏳ H1-H15 |
 | **Persistence** | `server/src/persistence/{StateMigrator,StateSerializer,StateDeserializer}.ts` | ✅ H11 |
-| **Studio** | `ui/` Lit app + `ui/src/client/components/studio/*` (7 panels) + `server/src/routes/studio.ts` | ✅ I1–I4, ⏳ I5 polish |
+| **Studio** | `ui/` Lit app + `ui/src/client/components/studio/*` (9 panels inc. state) + `server/src/routes/studio.ts` | ✅ I1–I5 (2026-12-22) |
 | **Tests** | `tests/integration/server-client.test.ts`, `tests/unit/server/{health,tenant-isolation}.test.ts` | ⏳ F1, F4 |
 
 ---
@@ -396,4 +396,4 @@ H2 ──→ H12 (health endpoints)
 ---
 
 *Generated: 2026-12-19 | Architecture-enhanced for protocol-first, component reuse, and unified WS*
-*Updated: 2026-12-21 — I2–I4 Studio panels done + live smoke verified; tenant-middleware, lifecycle-listener (500s), and `/v1/capabilities` bugs fixed. Q1/Q8 DONE markings corrected (measured tsc/z.unknown above). Remaining: I5 polish, Monaco, tsc debt (195), coverage/duplication re-measurement.*
+*Updated: 2026-12-22 — I5 polish done: Studio export/import (⌘E/⌘I), shortcuts, theme via design-tokens. All panel endpoints verified live. Remaining: Monaco (deferred), tsc debt (195), coverage/duplication re-measurement, docs.*

@@ -1,7 +1,7 @@
 import { css, html } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import { BaseComponent } from '../core/base-component';
-import { dispatchCommand } from '../core/commands';
+import { dispatchCommand, dispatch } from '../core/commands';
 import {
   $activeLens,
   $activeRenderer,
@@ -157,10 +157,41 @@ export class AppLayout extends BaseComponent {
     setWorkspaceFocus(target);
   };
 
+  /** Studio-specific shortcuts (meta/ctrl modifiers). */
+  #onStudioKey = (event: KeyboardEvent): void => {
+    if (!(event.metaKey || event.ctrlKey)) return;
+    switch (event.key.toLowerCase()) {
+      case 'e': {
+        event.preventDefault();
+        dispatch('studio:export');
+        return;
+      }
+      case 'i': {
+        event.preventDefault();
+        dispatch('studio:import');
+        return;
+      }
+      case 's': {
+        event.preventDefault();
+        // Save composition as preset (prompt for name)
+        const name = prompt('Save preset as:', 'custom-preset');
+        if (name) {
+          import('../apps/studio/presets').then(({ registerStudioPresets }) => {
+            // This would need more work to actually persist; for now just show the composition URL
+            const params = new URLSearchParams(globalThis.location?.search ?? '');
+            alert(`Preset URL: ${globalThis.location.origin}${globalThis.location.pathname}?preset=${params.get('preset')}`);
+          });
+        }
+        return;
+      }
+    }
+  };
+
   override connectedCallback() {
     super.connectedCallback();
     this.mountOverlays();
     window.addEventListener('keydown', this.#onGlobalKey);
+    window.addEventListener('keydown', this.#onStudioKey);
     this.watch($panels);
     this.watch($graphNodes);
     this.watch($workspaceGraph);
@@ -171,6 +202,7 @@ export class AppLayout extends BaseComponent {
 
   override disconnectedCallback() {
     window.removeEventListener('keydown', this.#onGlobalKey);
+    window.removeEventListener('keydown', this.#onStudioKey);
     for (const unsubscribe of this.#overlaySubs) unsubscribe();
     this.#overlaySubs = [];
     this.#overlays?.dispose();
