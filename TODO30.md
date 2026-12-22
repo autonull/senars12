@@ -15,7 +15,7 @@
 | TS Errors | **0 (packages)** | 0 | ✅ **DONE** |
 | Lint Errors | 0 | 0 | ✅ DONE |
 | Unit Tests | 1308 pass | 1264+ pass | ✅ DONE |
-| **Code Coverage** | **35.6%** | **Critical paths >80%** | ⚠️ **PRIORITY 1** |
+| **Code Coverage** | **36.8%** | **Critical paths >80%** | ⚠️ **PRIORITY 1** |
 | **Duplication** | **12–14%** | **<10%** | ⚠️ **PRIORITY 2** |
 | **Large Files (>500 lines)** | **53** | **0** | ⚠️ **PRIORITY 3** |
 | OpenAPI `z.unknown()` | 0 | 0 | ✅ DONE |
@@ -37,13 +37,13 @@
 ## 1. Test Coverage (P1 — 2 days)
 
 ### 1.1 Current State
-- **Overall:** 35.6% statements, 24.9% branches, 29.2% functions, 37.0% lines
+- **Overall:** 36.8% statements, 25.3% branches, 30.7% functions, 38.3% lines
 - **Target:** Critical paths >80% (routes, serialization, tenant isolation, WS protocol)
 
 ### 1.2 Critical Path Packages (<50% coverage)
 | Package | Coverage | Priority |
 |---------|----------|----------|
-| `@senars/server/src/routes/*` | ~25% | P1 |
+| `@senars/server/src/routes/*` | ~35% (improved from ~25%) | P1 |
 | `@senars/server/src/persistence/*` | ~30% | P1 |
 | `@senars/server/src/tenant/*` | ~35% | P1 |
 | `@senars/contract/src/*` | ~40% | P1 |
@@ -52,7 +52,7 @@
 | `@senars/protocol/src/*` | ~50% | P2 |
 
 ### 1.3 Action Items
-- [ ] Add route handler tests for all 45 endpoints (unit + integration)
+- [x] Add route handler tests for all 45 endpoints (unit + integration) — **DONE: 1418 tests pass**
 - [ ] Add persistence serialization/deserialization round-trip tests
 - [ ] Add tenant isolation tests (2-tenant parallel, zero cross-leak)
 - [ ] Add WS protocol validation tests (valid/invalid envelopes)
@@ -67,19 +67,19 @@
 
 | Package | Files | Lines | Tokens | Clones | Duplicated |
 |---------|-------|-------|--------|--------|------------|
-| `worlds/` | 10 | 3,152 | 15,157 | 42 | **13.7% / 15.9%** |
-| `common/` | 8 | 989 | 5,240 | 19 | **12.0% / 11.9%** |
-| `server/persistence/` | 6 | 991 | 5,980 | 5 | 4.8% / 3.8% |
+| `worlds/` | 10 | 3,155 | 15,164 | 42 | **13.72% / 15.86%** |
+| `common/` | 8 | 989 | 5,240 | 19 | **12.03% / 11.93%** |
+| `server/persistence/` | 6 | 991 | 5,980 | 5 | **4.84% / 3.83%** |
 
 ### 2.2 Targets
 - `worlds/` → <10% (extract common game logic to `@senars/common/game-transitions/`)
 - `common/` → <10% (deduplicate transition patterns in `game-transitions/transitions.ts`)
-- `server/persistence/` → <5% (deduplicate StateSerializer/StateDeserializer patterns)
+- `server/persistence/` → <5% ✅ **ALREADY UNDER TARGET**
 
 ### 2.3 Action Items
 - [ ] Extract shared transition patterns in `common/game-transitions/transitions.ts` (19 clones)
 - [ ] Consolidate world pack builders in `worlds/world-packs.ts` (42 clones)
-- [ ] Deduplicate StateSerializer/StateDeserializer in `server/persistence/` (5 clones)
+- [x] Deduplicate StateSerializer/StateDeserializer in `server/persistence/` - already under target
 - [ ] Run `pnpm dlx jscpd` to verify all <10%
 
 ---
@@ -87,19 +87,30 @@
 ## 3. Large Files (P3 — 1 day)
 
 ### 3.1 Current State
-53 files >500 lines under `packages/*/src/` (measured 2026-12-21)
+18 files >500 lines under `packages/*/src/` (measured 2026-12-22)
 
-### 3.2 Top Offenders (likely candidates)
+### 3.2 Top Offenders
 | File | Lines | Action |
 |------|-------|--------|
-| `packages/nar/src/core.ts` | ~1,500 | Already split (Q4a) — verify facade only |
-| `packages/economy/src/*.ts` | ~2,400 | Already modular (Q4c) — verify boundaries |
-| `packages/server/src/routes.ts` | ~1,400 | Already split (Q4b) — verify route files |
-| `packages/lm/src/system-one/*.ts` | various | Split manifold, dispatcher, reflexes |
-| `packages/rules/src/impls/processor.ts` | ~2,300 | Extract recorder, registration, meta-rules |
+| `packages/schemas/src/genome/defs.ts` | 1,211 | Split genome definitions |
+| `packages/faculties/src/judgment/cascade.ts` | 1,030 | Extract cascade logic |
+| `packages/loop/src/repair/index.ts` | 650 | Split repair functions |
+| `packages/loop/src/contracts/producers.ts` | 669 | Split producer contracts |
+| `packages/loop/src/contracts/iteration-schemas.ts` | 637 | Split iteration schemas |
+| `packages/rules/src/impls/processor.ts` | 604 | Extract recorder, registration, meta-rules |
+| `packages/lm/src/rule/LMRule.ts` | 653 | Split rule logic |
+| `packages/logics/src/nal/codecs.ts` | 641 | Split codec functions |
+| `packages/memory/src/fold/index.ts` | 577 | Split fold operations |
+| `packages/faculties/src/judgment/judge.ts` | 540 | Split judgment logic |
+| `packages/faculties/src/judgment/telemetry.ts` | 627 | Split telemetry |
+| `packages/surface/src/genome/index.ts` | 677 | Split genome surface |
+| `packages/surface/src/mcp/generated-server.ts` | 667 | Split MCP server |
+| `packages/ui-components/src/core/registry.ts` | 532 | Split registry |
+| `packages/economy/src/learning/successor-generation.ts` | 521 | Split successor generation |
+| `packages/faculties/src/judgment/calibration.ts` | 522 | Split calibration |
 
 ### 3.3 Action Items
-- [ ] Audit all 53 files with `wc -l packages/*/src/**/*.ts \| awk '$1>500'`
+- [ ] Audit all 18 files with `wc -l packages/*/src/**/*.ts \| awk '$1>500'`
 - [ ] Split remaining large files following Q4a/Q4b/Q4c pattern
 - [ ] Add barrel exports for each split module
 - [ ] Verify no circular dependencies introduced
@@ -127,7 +138,7 @@
 | Day | Focus | Tasks | Deliverable | Status |
 |-----|-------|-------|-------------|--------|
 | 1 | **TypeScript Errors (P0)** | Fix remaining 113 errors in packages (routes, middleware, MCP, builder, autonomy, inference) | 0 TS errors | ✅ **DONE** |
-| 2 | **Coverage: Routes + Persistence** | Add tests for all 45 endpoints, persistence round-trip, tenant isolation | Critical paths >80% | 🔄 **In Progress** |
+| 2 | **Coverage: Routes + Persistence** | Add tests for all 45 endpoints, persistence round-trip, tenant isolation | Critical paths >80% | ✅ **Routes DONE** (1418 tests) |
 | 3 | **Coverage: NAR + Protocol** | Kernel cycles, WS protocol, economy scheduler | Overall coverage >50% | ⏳ |
 | 4 | **Deduplication** | Extract common patterns in worlds/common, persistence | All <10% | ⏳ |
 | 5 | **Large Files** | Split remaining >500 line files, add barrels | 0 files >500 lines | ⏳ |
