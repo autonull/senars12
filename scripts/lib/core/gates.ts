@@ -24,6 +24,7 @@ const script = (name: string, tier: Gate['tier'] = 'gate', fast = false): Gate =
 
 export const GATES: readonly Gate[] = [
   // Consolidated gate groups (~8 + preservation)
+  script('ui-build', 'gate', true), // Studio client bundle compiles (P4: Studio build in CI lane)
   script('gate:check'), // typecheck, lint, grammars, deps
   script('gate:architecture'), // import:boundary, one:oracle, core:no-lm, memory:ports, attention, proposal, dispatch, rules, control-budgets, replay, resource, cycle, fallback, cycle-path, induction, model-matrix
   script('gate:terms'), // terms:canonical, answer:no-fabrication, relevance:measured, terms:no-bool-task, narsese:literals
@@ -78,6 +79,7 @@ export const GATE_GROUPS: readonly GateGroup[] = [
   {
     name: 'check',
     scripts: [
+      'ui-build',
       'typecheck',
       'lint',
       'aliases:probe',

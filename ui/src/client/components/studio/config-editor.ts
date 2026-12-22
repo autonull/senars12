@@ -1,8 +1,11 @@
 /**
- * Config editor & schema induction (I4) — `/v1/config/{schemas,defaults/*,validate}`
+ * Config editor & schema induction (I4/I5) — `/v1/config/{schemas,defaults/*,validate}`
  * plus `/v1/focus/schema/induce`: pick a schema, edit its JSON, validate
- * server-side, export/import the document. (Monaco is not a ui dependency;
- * this is a JSON textarea editor over the same validated contract.)
+ * server-side, export/import the document. Schema induction can be assisted by
+ * the browser-local WebLLM model (`@senars/ui-webllm`), loaded lazily so the
+ * model code and weights download only when the assist is used. (Monaco is not
+ * a ui dependency; this is a JSON textarea editor over the same validated
+ * contract.)
  */
 import { html, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
@@ -21,6 +24,8 @@ export class SConfigEditor extends SurfaceComponent {
   @state() private result: unknown = null;
   @state() private induced: unknown = null;
   @state() private episodesText = '[]';
+  @state() private assistPrompt = '';
+  @state() private assistBusy = false;
   @state() private error = '';
   @state() private loaded = false;
 
@@ -72,6 +77,47 @@ export class SConfigEditor extends SurfaceComponent {
     this.requestUpdate();
   }
 
+  /** Draft induction episodes from a description with the browser-local LLM. */
+  private async assistInduction(): Promise<void> {
+    const description = this.assistPrompt.trim();
+    if (!description) {
+      this.error = 'Describe the events to turn into episodes first.';
+      this.requestUpdate();
+      return;
+    }
+    this.assistBusy = true;
+    try {
+      const { createWebLLMModel } = await import('@senars/ui-webllm/webllm');
+      const model = createWebLLMModel();
+      const result = await model.doGenerate({
+        prompt: [
+          {
+            role: 'system',
+            content:
+              'You convert a natural-language description of observed events into a JSON array of induction episodes. Reply with JSON only — an array of objects with "term" (Narsese string), "truth" ({f,c}), and optional "ts" (epoch ms). No prose.',
+          },
+          { role: 'user', content: description },
+        ],
+        temperature: 0.2,
+        maxOutputTokens: 512,
+      });
+      const text = result.content
+        .map((part) => (part.type === 'text' ? part.text : ''))
+        .join('')
+        .trim();
+      const jsonStart = text.indexOf('[');
+      const jsonEnd = text.lastIndexOf(']');
+      const json = jsonStart >= 0 && jsonEnd > jsonStart ? text.slice(jsonStart, jsonEnd + 1) : text;
+      this.episodesText = JSON.stringify(parseJson(json), null, 2);
+      this.error = '';
+    } catch (e) {
+      this.error = errorMessage(e);
+    } finally {
+      this.assistBusy = false;
+      this.requestUpdate();
+    }
+  }
+
   private exportText(): void {
     const body = `# config:${this.schema}\n${this.text}`;
     const url = URL.createObjectURL(new Blob([body], { type: 'application/json' }));
@@ -114,6 +160,14 @@ export class SConfigEditor extends SurfaceComponent {
         <details><summary>Schema catalogue</summary><pre>${jsonText(this.schemas)}</pre></details>
         <h4>Schema induction</h4>
         <textarea .value=${this.episodesText} @input=${(e: Event) => (this.episodesText = (e.target as HTMLTextAreaElement).value)} aria-label="Episodes JSON"></textarea>
+        <div class="row">
+          <input class="assist" placeholder="Describe the observed events…" .value=${this.assistPrompt}
+            @input=${(e: Event) => (this.assistPrompt = (e.target as HTMLInputElement).value)}
+            aria-label="Induction assist prompt"></input>
+          <button class="btn" @click=${() => void this.assistInduction()} ?disabled=${this.assistBusy}>
+            ${this.assistBusy ? 'Drafting…' : 'Assist (local LLM)'}
+          </button>
+        </div>
         <button class="btn" @click=${() => void this.induce()}>Induce schemas</button>
         ${this.induced !== null && this.induced !== undefined ? html`<pre>${jsonText(this.induced)}</pre>` : nothing}
       </div>`;

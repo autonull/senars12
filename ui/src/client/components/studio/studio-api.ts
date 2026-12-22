@@ -27,6 +27,7 @@ export const panelStyles = css`
   pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: var(--text-xs); }
   .item { cursor: pointer; }
   .item:hover { background: var(--colors-surface-hover); }
+  .assist { flex: 1; min-width: 12rem; }
 `;
 
 export const errorMessage = (e: unknown): string => (e instanceof Error ? e.message : String(e));
