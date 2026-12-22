@@ -20,10 +20,24 @@ import type {
   ReadResourceResult,
   MCPPromptResult,
 } from './types';
-import type { GeneratedMCPServer } from './generated-server';
+
+
+
+/** Structural view of the generated server the core tools need. */
+export interface CoreToolServer {
+  readonly config: { readonly protocolVersion: string; readonly name: string; readonly version: string; readonly capabilities: unknown };
+  readonly server: { readonly tools: Map<string, unknown>; readonly resources: Map<string, unknown>; readonly prompts: Map<string, unknown> };
+  readonly logReferences: Map<string, unknown>;
+  registerTool(tool: unknown): void;
+  isLongRunningTool(name: string): boolean;
+  createTask(tool: string, args: Record<string, unknown>, ttlMs?: number): unknown;
+  getTask(id: string): unknown;
+  updateTask(id: string, update: unknown): unknown;
+  storeLogReference(uri: string, data: unknown): void;
+}
 
 /** Register the standard MCP protocol tools on the server. */
-export function registerCoreTools(server: GeneratedMCPServer): void {
+export function registerCoreTools(server: CoreToolServer): void {
     server.registerTool({
       name: 'initialize',
       description: 'Initialize the MCP connection',

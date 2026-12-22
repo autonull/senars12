@@ -3,7 +3,7 @@
  */
 
 import { z } from 'zod';
-import type { GenomeSchema } from './index';
+import type { GenomeSchema } from './types';
 import {
   getRequiredFields,
   toPascalCase,

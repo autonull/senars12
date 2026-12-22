@@ -3,7 +3,7 @@
  */
 
 import { createDefaultIDGenerator, createWallClock, type Clock, type IDGenerator } from '@senars/kernel/env';
-import type { CalibrationResult } from './calibration';
+import type { CalibrationResult } from './calibration-types';
 import type { JudgmentCandidate, JudgmentContext, JudgmentResult, JudgmentStage } from './types';
 import type { AnyTelemetryEvent } from './telemetry-events';
 import type { TelemetrySink } from './telemetry-sinks';
