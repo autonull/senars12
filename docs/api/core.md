@@ -6,6 +6,10 @@
 
 - `Agent`
 
+- `Truth`
+
+- `isTruthEqual`
+
 - `BaseComponent`
 
 - `AUTONOMY_POLICIES`
@@ -419,8 +423,6 @@
 
 - `isTautology`
 
-- `isTruthEqual`
-
 - `isValidAtomSymbol`
 
 - `isVariableSymbol`
@@ -500,8 +502,6 @@
 - `type TermReducer`
 
 - `TermSet`
-
-- `Truth`
 
 - `taskTypeForPunctuation`
 

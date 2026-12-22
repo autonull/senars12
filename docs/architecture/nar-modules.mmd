@@ -30,6 +30,7 @@ graph TD
   cognitive_impls["cognitive/impls"]
   cognitive_impls_analyzers["cognitive/impls/analyzers"]
   commands["commands"]
+  common["common"]
   config["config"]
   cooperation["cooperation"]
   cortex["cortex"]
@@ -85,6 +86,7 @@ graph TD
   loop_repair["loop/repair"]
   mcp["mcp"]
   memory["memory"]
+  memory_associative["memory/associative"]
   memory_fold["memory/fold"]
   memory_lifecycle["memory/lifecycle"]
   memory_links["memory/links"]
@@ -178,6 +180,7 @@ graph TD
   _ --> game
   _ --> governance
   _ --> imagination
+  _ --> kernel
   _ --> lm
   _ --> lm_system-one
   _ --> log
@@ -228,6 +231,7 @@ graph TD
   agent --> cooperation
   agent --> cortex
   agent --> decision
+  agent --> dialogue
   agent --> drives
   agent --> engine
   agent --> errors
@@ -353,6 +357,7 @@ graph TD
   bin_lib --> focus
   bin_lib --> game_impls
   bin_lib --> governance_gates
+  bin_lib --> kernel
   bin_lib --> lm
   bin_lib --> lm_providers
   bin_lib --> memory
@@ -469,14 +474,15 @@ graph TD
   dialogue_impls_consumers --> terms
   dialogue_impls_consumers --> types
   dialogue_impls_consumers --> util
+  drives --> kernel
   drives --> terms
   drives --> terms_impls
   drives --> util
   drives_impls --> events
   drives_impls --> governance_gates
+  drives_impls --> kernel
   drives_impls --> schemas
   drives_impls --> terms
-  drives_impls --> terms_impls
   drives_impls --> types
   drives_impls --> util
   economy --> kernel
@@ -577,13 +583,13 @@ graph TD
   governance_gates --> schemas
   governance_gates --> terms
   governance_gates --> util
+  imagination --> kernel
   imagination --> terms
-  imagination --> terms_impls
   imagination --> types
+  imagination_impls --> kernel
   imagination_impls --> nar
   imagination_impls --> schemas
   imagination_impls --> terms
-  imagination_impls --> terms_impls
   imagination_impls --> types
   imagination_impls --> util
   io --> commands
@@ -619,6 +625,7 @@ graph TD
   learning --> errors
   learning --> focus
   learning --> governance_gates
+  learning --> kernel
   learning --> memory
   learning --> ports
   learning --> reflex
@@ -630,6 +637,7 @@ graph TD
   lm --> errors
   lm --> eval
   lm --> governance_gates
+  lm --> kernel
   lm --> learning
   lm --> memory
   lm --> metrics
@@ -651,12 +659,13 @@ graph TD
   lm_providers --> types
   lm_providers --> util
   lm_rule --> errors
+  lm_rule --> kernel
   lm_rule --> terms
-  lm_rule --> terms_impls
   lm_rule --> types
   lm_rule --> util
   lm_rule-selectors --> terms
   lm_rule-templates --> config
+  lm_rule-templates --> kernel
   lm_rule-templates --> schemas
   lm_rule-templates --> terms
   lm_rule-templates --> types
@@ -750,6 +759,7 @@ graph TD
   memory --> codec
   memory --> config
   memory --> engine
+  memory --> kernel
   memory --> learning
   memory --> log
   memory --> motor
@@ -762,6 +772,8 @@ graph TD
   memory --> terms_kernel-terms
   memory --> types
   memory --> util
+  memory_associative --> memory
+  memory_fold --> kernel
   memory_fold --> strategies
   memory_fold --> strategies_attention
   memory_fold --> terms
@@ -853,7 +865,6 @@ graph TD
   nar --> stream
   nar --> task
   nar --> terms
-  nar --> terms_impls
   nar --> tools
   nar --> types
   nar --> util
@@ -913,6 +924,7 @@ graph TD
   protocol --> schemas
   protocol --> types
   protocol --> util
+  query --> kernel
   query --> memory
   query --> schemas
   query --> terms
@@ -957,11 +969,14 @@ graph TD
   rl_baselines --> util
   rl_impls --> drives_impls
   rl_impls --> errors
+  rl_impls --> eval
+  rl_impls --> kernel
   rl_impls --> nar
   rl_impls --> terms
   rl_impls --> util
   rl_impls_adapters --> agent
   rl_impls_adapters --> errors
+  rl_impls_adapters --> kernel
   rl_impls_adapters --> terms
   rl_impls_adapters --> types
   rl_impls_adapters --> util
@@ -1000,6 +1015,7 @@ graph TD
   self --> cognitive
   self --> cognitive_impls
   self --> imagination
+  self --> kernel
   self --> lm_service
   self --> memory
   self --> metrics
@@ -1047,7 +1063,7 @@ graph TD
   strategies_sampling --> terms
   strategies_sampling --> util
   stream --> governance_gates
-  stream --> terms_impls
+  stream --> kernel
   stream --> types
   stream --> util
   surface_genome --> errors
@@ -1062,6 +1078,7 @@ graph TD
   surface_mcp --> util
   surface_mcp --> worlds
   task --> governance_gates
+  task --> kernel
   task --> memory
   task --> schemas
   task --> terms
@@ -1069,6 +1086,7 @@ graph TD
   task --> types
   task --> util
   terms --> errors
+  terms --> kernel
   terms --> terms_impls
   terms --> types
   terms --> util
@@ -1097,6 +1115,7 @@ graph TD
   tools_adapters_self --> agent
   tools_adapters_self --> cognitive_impls
   tools_adapters_self --> config
+  tools_adapters_self --> kernel
   tools_adapters_self --> nar
   tools_adapters_self --> rlfp
   tools_adapters_self --> rules
@@ -1106,6 +1125,7 @@ graph TD
   tools_impls --> errors
   tools_impls --> events
   tools_impls --> feedback
+  tools_impls --> kernel
   tools_impls --> memory
   tools_impls --> motor
   tools_impls --> terms
@@ -1117,6 +1137,7 @@ graph TD
   types --> errors
   types --> events
   types --> generated
+  types --> kernel
   types --> schemas
   types --> terms
   types --> terms_impls
@@ -1133,9 +1154,8 @@ graph TD
   verification_laws --> kernel
   verification_laws --> terms_kernel-terms
   worlds --> admit
+  worlds --> common
   worlds --> errors
-  worlds --> game
-  worlds --> game_impls
   worlds --> kernel
   worlds --> learning
   worlds --> mining
