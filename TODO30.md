@@ -12,7 +12,7 @@
 
 | Metric | Current | Target | Status |
 |--------|---------|--------|--------|
-| TS Errors | 0 | 0 | ✅ DONE |
+| TS Errors | 113 | 0 | ⚠️ **PRIORITY 0** |
 | Lint Errors | 0 | 0 | ✅ DONE |
 | Unit Tests | 1308 pass | 1264+ pass | ✅ DONE |
 | **Code Coverage** | **35.6%** | **Critical paths >80%** | ⚠️ **PRIORITY 1** |
@@ -26,6 +26,7 @@
 
 | Priority | Area | Metric | Target | Effort |
 |----------|------|--------|--------|--------|
+| **P0** | TypeScript Errors | 113 errors | 0 | 1 day |
 | **P1** | Test Coverage | 35.6% overall | Critical paths >80% | 2 days |
 | **P2** | Deduplication | 12–14% (worlds/common) | <10% | 1 day |
 | **P3** | Large Files | 53 files >500 lines | 0 | 1 day |
@@ -121,15 +122,16 @@
 
 ---
 
-## 5. Execution Plan (5 Working Days)
+## 5. Execution Plan (6 Working Days)
 
 | Day | Focus | Tasks | Deliverable |
 |-----|-------|-------|-------------|
-| 1 | **Coverage: Routes + Persistence** | Add tests for all 45 endpoints, persistence round-trip, tenant isolation | Critical paths >80% |
-| 2 | **Coverage: NAR + Protocol** | Kernel cycles, WS protocol, economy scheduler | Overall coverage >50% |
-| 3 | **Deduplication** | Extract common patterns in worlds/common, persistence | All <10% |
-| 4 | **Large Files** | Split remaining >500 line files, add barrels | 0 files >500 lines |
-| 5 | **Studio Polish** | Monaco editor, shortcuts, CI build | Feature-complete Studio |
+| 1 | **TypeScript Errors (P0)** | Fix remaining 113 errors in packages (routes, middleware, MCP, builder, autonomy, inference) | 0 TS errors |
+| 2 | **Coverage: Routes + Persistence** | Add tests for all 45 endpoints, persistence round-trip, tenant isolation | Critical paths >80% |
+| 3 | **Coverage: NAR + Protocol** | Kernel cycles, WS protocol, economy scheduler | Overall coverage >50% |
+| 4 | **Deduplication** | Extract common patterns in worlds/common, persistence | All <10% |
+| 5 | **Large Files** | Split remaining >500 line files, add barrels | 0 files >500 lines |
+| 6 | **Studio Polish** | Monaco editor, shortcuts, CI build | Feature-complete Studio |
 
 ---
 
@@ -137,6 +139,7 @@
 
 | Metric | Target | Verification |
 |--------|--------|--------------|
+| `pnpm tsc --noEmit` | 0 errors | CI gate |
 | `pnpm test:unit --coverage` | Critical paths >80% | `vitest run --coverage` |
 | `pnpm dlx jscpd packages/worlds/` | <10% lines | jscpd report |
 | `pnpm dlx jscpd packages/common/` | <10% lines | jscpd report |
