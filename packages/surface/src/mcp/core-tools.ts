@@ -15,24 +15,30 @@ import type {
   ListToolsResult,
   MCPResource,
   MCPTask,
+  MCPTool,
   MCPToolResult,
   ReadResourceParams,
   ReadResourceResult,
   MCPPromptResult,
 } from './types';
+import type { GeneratedMCPServerConfig } from './generated-server';
+import type { MCPServer } from './types';
 
 
 
 /** Structural view of the generated server the core tools need. */
 export interface CoreToolServer {
-  readonly config: { readonly protocolVersion: string; readonly name: string; readonly version: string; readonly capabilities: unknown };
-  readonly server: { readonly tools: Map<string, unknown>; readonly resources: Map<string, unknown>; readonly prompts: Map<string, unknown> };
+  readonly config: GeneratedMCPServerConfig;
+  readonly server: MCPServer;
   readonly logReferences: Map<string, unknown>;
-  registerTool(tool: unknown): void;
+  registerTool(tool: MCPTool): void;
   isLongRunningTool(name: string): boolean;
-  createTask(tool: string, args: Record<string, unknown>, ttlMs?: number): unknown;
-  getTask(id: string): unknown;
-  updateTask(id: string, update: unknown): unknown;
+  createTask(tool: string, args: Record<string, unknown>, ttlMs?: number): MCPTask;
+  getTask(id: string): MCPTask | undefined;
+  updateTask(
+    id: string,
+    update: { status?: string; result?: unknown; error?: string }
+  ): MCPTask | undefined;
   storeLogReference(uri: string, data: unknown): void;
 }
 
