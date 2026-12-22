@@ -6,9 +6,9 @@
  * from the descriptors so the registry can never drift from the specs.
  */
 
-import { Defs } from './defs';
+import { constants } from './constants';
 
-const PROJECTION_SPECS = Defs.constants.PROJECTION_SPECS;
+const PROJECTION_SPECS = constants.PROJECTION_SPECS;
 
 interface TransformDescriptor {
   readonly kind:
