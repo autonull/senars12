@@ -7,6 +7,7 @@
 export * from './arena';
 export * from './arena-lanes';
 export * from './habitat';
+export * from './habitat-factory';
 export * from './mining-lane';
 export * from './pack';
 export * from './scorecard';

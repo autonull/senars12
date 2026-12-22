@@ -1,16 +1,5 @@
 import { SenarsError } from '@senars/errors/senars-error';
 import type { Game } from '@senars/game/Game';
-import type { ArithmeticState } from '@senars/game/impls/ArithmeticGame';
-import type { CatchState } from '@senars/game/impls/CatchGame';
-import type { ConversationState } from '@senars/game/impls/ConversationGame';
-import type { Game2048State } from '@senars/game/impls/Game2048';
-import type { GridWorldState } from '@senars/game/impls/GridWorldGame';
-import type { MetaGameState } from '@senars/game/impls/MetaGame';
-import type { ReasoningState } from '@senars/game/impls/ReasoningGame';
-import type { RPSState } from '@senars/game/impls/RPSGame';
-import type { SnakeState } from '@senars/game/impls/SnakeGame';
-import type { TetrisState } from '@senars/game/impls/TetrisGame';
-import type { TicTacToeState } from '@senars/game/impls/TicTacToe';
 import type { HabitatState, HabitatAction, HabitatConfig } from '../habitat';
 import { GameEntityProps } from './types';
 
@@ -35,145 +24,105 @@ function updateEntityProps(state: HabitatState, config: HabitatConfig, game: Gam
   };
 }
 
-export const arithmeticTransition = (
+/**
+ * Factory for creating transition functions.
+ * All standard transitions follow the pattern:
+ *   const game = getGameInstance(state, config.id) as Game<State, Action>;
+ *   game.step(action.params as Action);
+ *   return updateEntityProps(state, config, game);
+ */
+export function createTransition<
+  State,
+  Action extends Record<string, unknown> | number | string
+>(): (
   state: HabitatState,
   action: HabitatAction,
   config: HabitatConfig
-): HabitatState => {
-  const game = getGameInstance(state, config.id) as Game<ArithmeticState, number>;
-  game.step(action.params.action as number);
-  return updateEntityProps(state, config, game);
-};
+) => HabitatState {
+  return (state, action, config) => {
+    const game = getGameInstance(state, config.id) as Game<State, Action>;
+    game.step(action.params as Action);
+    return updateEntityProps(state, config, game);
+  };
+}
 
-export const banditTransition = (
+/**
+ * Transition for conversation game (handles both object and string params).
+ */
+export function createConversationTransition(): (
   state: HabitatState,
   action: HabitatAction,
   config: HabitatConfig
-): HabitatState => {
-  const game = getGameInstance(state, config.id);
-  game.step(action.params.action as number);
-  return updateEntityProps(state, config, game);
-};
+) => HabitatState {
+  return (state, action, config) => {
+    const game = getGameInstance(state, config.id) as Game<any, { message: string } | string>;
+    const params = action.params as { message: string } | string;
+    game.step(params);
+    return updateEntityProps(state, config, game);
+  };
+}
 
-export const catchTransition = (
+/**
+ * Transition for reasoning game (complex action params).
+ */
+export function createReasoningTransition(): (
   state: HabitatState,
   action: HabitatAction,
   config: HabitatConfig
-): HabitatState => {
-  const game = getGameInstance(state, config.id) as Game<CatchState, number>;
-  game.step(action.params.action as number);
-  return updateEntityProps(state, config, game);
-};
+) => HabitatState {
+  return (state, action, config) => {
+    const game = getGameInstance(state, config.id) as Game<any, { action: number; answer: string }>;
+    game.step(action.params as { action: number; answer: string });
+    return updateEntityProps(state, config, game);
+  };
+}
 
-export const game2048Transition = (
+/**
+ * Transition that delegates to another (for meta-game variants).
+ */
+export function createDelegatingTransition(
+  delegate: (
+    state: HabitatState,
+    action: HabitatAction,
+    config: HabitatConfig
+  ) => HabitatState
+): (
   state: HabitatState,
   action: HabitatAction,
   config: HabitatConfig
-): HabitatState => {
-  const game = getGameInstance(state, config.id) as Game<Game2048State, number>;
-  game.step(action.params.action as number);
-  return updateEntityProps(state, config, game);
-};
+) => HabitatState {
+  return delegate;
+}
 
-export const gridworldTransition = (
-  state: HabitatState,
-  action: HabitatAction,
-  config: HabitatConfig
-): HabitatState => {
-  const game = getGameInstance(state, config.id) as Game<GridWorldState, number>;
-  game.step(action.params.action as number);
-  return updateEntityProps(state, config, game);
-};
+import type { ArithmeticState } from '@senars/game/impls/ArithmeticGame';
+import type { CatchState } from '@senars/game/impls/CatchGame';
+import type { ConversationState } from '@senars/game/impls/ConversationGame';
+import type { Game2048State } from '@senars/game/impls/Game2048';
+import type { GridWorldState } from '@senars/game/impls/GridWorldGame';
+import type { MetaGameState } from '@senars/game/impls/MetaGame';
+import type { ReasoningState } from '@senars/game/impls/ReasoningGame';
+import type { RPSState } from '@senars/game/impls/RPSGame';
+import type { SnakeState } from '@senars/game/impls/SnakeGame';
+import type { TetrisState } from '@senars/game/impls/TetrisGame';
+import type { TicTacToeState } from '@senars/game/impls/TicTacToe';
 
-export const reasoningTransition = (
-  state: HabitatState,
-  action: HabitatAction,
-  config: HabitatConfig
-): HabitatState => {
-  const game = getGameInstance(state, config.id) as Game<ReasoningState, { action: number; answer: string }>;
-  game.step(action.params as { action: number; answer: string });
-  return updateEntityProps(state, config, game);
-};
+// Pre-built transitions using the factory
+export const arithmeticTransition = createTransition<ArithmeticState, number>();
+export const banditTransition = createTransition<number, number>();
+export const catchTransition = createTransition<CatchState, number>();
+export const game2048Transition = createTransition<Game2048State, number>();
+export const gridworldTransition = createTransition<GridWorldState, number>();
+export const rpsTransition = createTransition<RPSState, number>();
+export const snakeTransition = createTransition<SnakeState, number>();
+export const tetrisTransition = createTransition<TetrisState, number>();
+export const tictactoeTransition = createTransition<TicTacToeState, number>();
 
-export const rpsTransition = (
-  state: HabitatState,
-  action: HabitatAction,
-  config: HabitatConfig
-): HabitatState => {
-  const game = getGameInstance(state, config.id) as Game<RPSState, number>;
-  game.step(action.params.action as number);
-  return updateEntityProps(state, config, game);
-};
+// Special cases
+export const conversationTransition = createConversationTransition();
+export const reasoningTransition = createReasoningTransition();
+export const focusTransition = createTransition<any, number>(); // generic action
+export const metagameTransition = createTransition<MetaGameState, number>();
 
-export const snakeTransition = (
-  state: HabitatState,
-  action: HabitatAction,
-  config: HabitatConfig
-): HabitatState => {
-  const game = getGameInstance(state, config.id) as Game<SnakeState, number>;
-  game.step(action.params.action as number);
-  return updateEntityProps(state, config, game);
-};
-
-export const tetrisTransition = (
-  state: HabitatState,
-  action: HabitatAction,
-  config: HabitatConfig
-): HabitatState => {
-  const game = getGameInstance(state, config.id) as Game<TetrisState, number>;
-  game.step(action.params.action as number);
-  return updateEntityProps(state, config, game);
-};
-
-export const tictactoeTransition = (
-  state: HabitatState,
-  action: HabitatAction,
-  config: HabitatConfig
-): HabitatState => {
-  const game = getGameInstance(state, config.id) as Game<TicTacToeState, number>;
-  game.step(action.params.action as number);
-  return updateEntityProps(state, config, game);
-};
-
-export const conversationTransition = (
-  state: HabitatState,
-  action: HabitatAction,
-  config: HabitatConfig
-): HabitatState => {
-  const game = getGameInstance(state, config.id) as Game<ConversationState, { message: string } | string>;
-  const params = action.params as { message: string } | string;
-  game.step(params);
-  return updateEntityProps(state, config, game);
-};
-
-export const focusTransition = (
-  state: HabitatState,
-  action: HabitatAction,
-  config: HabitatConfig
-): HabitatState => {
-  const game = getGameInstance(state, config.id);
-  game.step(action.params.action as number);
-  return updateEntityProps(state, config, game);
-};
-
-export const metagameTransition = (
-  state: HabitatState,
-  action: HabitatAction,
-  config: HabitatConfig
-): HabitatState => {
-  const game = getGameInstance(state, config.id) as Game<MetaGameState, number>;
-  game.step(action.params.action as number);
-  return updateEntityProps(state, config, game);
-};
-
-export const selfmetagameTransition = (
-  state: HabitatState,
-  action: HabitatAction,
-  config: HabitatConfig
-): HabitatState => metagameTransition(state, action, config);
-
-export const reasoningmetagameTransition = (
-  state: HabitatState,
-  action: HabitatAction,
-  config: HabitatConfig
-): HabitatState => metagameTransition(state, action, config);
+// Delegated transitions (aliases)
+export const selfmetagameTransition = createDelegatingTransition(metagameTransition);
+export const reasoningmetagameTransition = createDelegatingTransition(metagameTransition);

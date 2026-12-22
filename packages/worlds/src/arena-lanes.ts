@@ -17,7 +17,8 @@ import type { ArenaAgent, ArenaMatch, ArenaTournament } from './arena';
 import { createArenaAgent } from './arena';
 import type { HabitatConfig, HabitatRegistry } from './habitat';
 import { createHabitatRegistry } from './habitat';
-import type { EpisodeResult } from './pack';
+import type { EpisodeResult, LaneId } from './pack';
+import { createBaselineHabitat } from './habitat-factory';
 
 /** Lane identifier. */
 export type ArenaLaneId = 'A' | 'B' | 'C' | 'D';
@@ -37,6 +38,25 @@ export interface LaneBudget {
   maxCalls: number;
 }
 
+/** Tier-specific budget presets. */
+const TIER_BUDGETS: Record<DeliberationTier, LaneBudget> = {
+  fast: { maxTokens: 512, maxLatencyMs: 100, maxCost: 0.001, maxCalls: 2 },
+  balanced: { maxTokens: 1024, maxLatencyMs: 500, maxCost: 0.005, maxCalls: 4 },
+  deliberate: { maxTokens: 2048, maxLatencyMs: 2000, maxCost: 0.02, maxCalls: 8 },
+};
+
+/** Tier-specific model/oracle/step/temperature presets. */
+const TIER_PRESETS: Record<DeliberationTier, {
+  modelTier: 'fast' | 'balanced' | 'quality';
+  maxOracleCalls: number;
+  maxSteps: number;
+  temperature: number;
+}> = {
+  fast: { modelTier: 'fast', maxOracleCalls: 2, maxSteps: 50, temperature: 0.3 },
+  balanced: { modelTier: 'balanced', maxOracleCalls: 4, maxSteps: 100, temperature: 0.5 },
+  deliberate: { modelTier: 'quality', maxOracleCalls: 8, maxSteps: 200, temperature: 0.7 },
+};
+
 /** Lane configuration. */
 export interface LaneConfig {
   /** Lane ID (A–D). */
@@ -53,6 +73,18 @@ export interface LaneConfig {
   maxSteps: number;
   /** Temperature for generation. */
   temperature: number;
+}
+
+/** Create a single lane config from id + tier. */
+function createLaneConfig(id: ArenaLaneId, tier: DeliberationTier): LaneConfig {
+  return { id, tier, budget: TIER_BUDGETS[tier], ...TIER_PRESETS[tier] };
+}
+
+/** Default lane configurations for A–D × fast/balanced/deliberate. */
+export function createDefaultLaneConfigs(): LaneConfig[] {
+  const lanes: ArenaLaneId[] = ['A', 'B', 'C', 'D'];
+  const tiers: DeliberationTier[] = ['fast', 'balanced', 'deliberate'];
+  return lanes.flatMap((id) => tiers.map((tier) => createLaneConfig(id, tier)));
 }
 
 /** Symmetric arm configuration — all arms share the same seed/tools/schema. */
@@ -115,236 +147,12 @@ export interface CostQualitySurface {
   };
 }
 
-/** Default lane configurations for A–D × fast/balanced/deliberate. */
-export function createDefaultLaneConfigs(): LaneConfig[] {
-  return [
-    // Lane A: fast
-    {
-      id: 'A',
-      tier: 'fast',
-      budget: { maxTokens: 512, maxLatencyMs: 100, maxCost: 0.001, maxCalls: 2 },
-      modelTier: 'fast',
-      maxOracleCalls: 2,
-      maxSteps: 50,
-      temperature: 0.3,
-    },
-    {
-      id: 'A',
-      tier: 'balanced',
-      budget: { maxTokens: 1024, maxLatencyMs: 500, maxCost: 0.005, maxCalls: 4 },
-      modelTier: 'balanced',
-      maxOracleCalls: 4,
-      maxSteps: 100,
-      temperature: 0.5,
-    },
-    {
-      id: 'A',
-      tier: 'deliberate',
-      budget: { maxTokens: 2048, maxLatencyMs: 2000, maxCost: 0.02, maxCalls: 8 },
-      modelTier: 'quality',
-      maxOracleCalls: 8,
-      maxSteps: 200,
-      temperature: 0.7,
-    },
+/** Arena lane evaluator. */
+export class ArenaLaneEvaluator {
+  readonly laneConfigs: LaneConfig[];
 
-    // Lane B: fast
-    {
-      id: 'B',
-      tier: 'fast',
-      budget: { maxTokens: 512, maxLatencyMs: 100, maxCost: 0.001, maxCalls: 2 },
-      modelTier: 'fast',
-      maxOracleCalls: 2,
-      maxSteps: 50,
-      temperature: 0.3,
-    },
-    {
-      id: 'B',
-      tier: 'balanced',
-      budget: { maxTokens: 1024, maxLatencyMs: 500, maxCost: 0.005, maxCalls: 4 },
-      modelTier: 'balanced',
-      maxOracleCalls: 4,
-      maxSteps: 100,
-      temperature: 0.5,
-    },
-    {
-      id: 'B',
-      tier: 'deliberate',
-      budget: { maxTokens: 2048, maxLatencyMs: 2000, maxCost: 0.02, maxCalls: 8 },
-      modelTier: 'quality',
-      maxOracleCalls: 8,
-      maxSteps: 200,
-      temperature: 0.7,
-    },
-
-    // Lane C: fast
-    {
-      id: 'C',
-      tier: 'fast',
-      budget: { maxTokens: 512, maxLatencyMs: 100, maxCost: 0.001, maxCalls: 2 },
-      modelTier: 'fast',
-      maxOracleCalls: 2,
-      maxSteps: 50,
-      temperature: 0.3,
-    },
-    {
-      id: 'C',
-      tier: 'balanced',
-      budget: { maxTokens: 1024, maxLatencyMs: 500, maxCost: 0.005, maxCalls: 4 },
-      modelTier: 'balanced',
-      maxOracleCalls: 4,
-      maxSteps: 100,
-      temperature: 0.5,
-    },
-    {
-      id: 'C',
-      tier: 'deliberate',
-      budget: { maxTokens: 2048, maxLatencyMs: 2000, maxCost: 0.02, maxCalls: 8 },
-      modelTier: 'quality',
-      maxOracleCalls: 8,
-      maxSteps: 200,
-      temperature: 0.7,
-    },
-
-    // Lane D: fast
-    {
-      id: 'D',
-      tier: 'fast',
-      budget: { maxTokens: 512, maxLatencyMs: 100, maxCost: 0.001, maxCalls: 2 },
-      modelTier: 'fast',
-      maxOracleCalls: 2,
-      maxSteps: 50,
-      temperature: 0.3,
-    },
-    {
-      id: 'D',
-      tier: 'balanced',
-      budget: { maxTokens: 1024, maxLatencyMs: 500, maxCost: 0.005, maxCalls: 4 },
-      modelTier: 'balanced',
-      maxOracleCalls: 4,
-      maxSteps: 100,
-      temperature: 0.5,
-    },
-    {
-      id: 'D',
-      tier: 'deliberate',
-      budget: { maxTokens: 2048, maxLatencyMs: 2000, maxCost: 0.02, maxCalls: 8 },
-      modelTier: 'quality',
-      maxOracleCalls: 8,
-      maxSteps: 200,
-      temperature: 0.7,
-    },
-  ];
-}
-
-/** Create symmetric arms for a lane (all arms identical except lane assignment). */
-export function createSymmetricArms(
-  lane: ArenaLaneId,
-  tier: DeliberationTier,
-  seed: number,
-  modelProvider: string,
-  modelName: string,
-  toolConfig: Record<string, unknown> = {},
-  schemaVersion = '1.0.0'
-): SymmetricArmConfig[] {
-  const armCount = 4; // A, B, C, D each have symmetric arms
-  return Array.from({ length: armCount }, (_, i) => ({
-    id: `${lane}-${tier}-arm-${i + 1}`,
-    lane,
-    seed,
-    modelConfig: {
-      tier: tier === 'fast' ? 'fast' : tier === 'balanced' ? 'balanced' : 'quality',
-      provider: modelProvider,
-      model: modelName,
-    },
-    toolConfig: { ...toolConfig },
-    schemaVersion,
-  }));
-}
-
-/** Arena runner with lane support. */
-export class LaneArenaRunner {
-  private registry: HabitatRegistry;
-  private laneConfigs: LaneConfig[];
-  private results: Map<string, CostQualityPoint[]> = new Map();
-
-  constructor(registry: HabitatRegistry, laneConfigs: LaneConfig[] = createDefaultLaneConfigs()) {
-    this.registry = registry;
-    this.laneConfigs = laneConfigs;
-  }
-
-  /** Run a single episode for an agent in a specific lane/tier. */
-  async runEpisode(
-    agent: ArenaAgent,
-    habitat: HabitatConfig,
-    laneConfig: LaneConfig,
-    agentActFn: (
-      agent: ArenaAgent,
-      state: any,
-      habitat: HabitatConfig,
-      budget: LaneBudget
-    ) => Promise<any>
-  ): Promise<EpisodeResult> {
-    const startTime = Date.now();
-    let state = {
-      step: 0,
-      episode: 0,
-      entities: new Map(habitat.initialState.entities),
-      agent: { ...habitat.initialState.agent },
-      env: new Map(habitat.initialState.env),
-      rngState: habitat.seed.toString(),
-    };
-
-    let totalReward = 0;
-    const stepRewards: number[] = [];
-    let terminated = false;
-    let steps = 0;
-    let totalLmCalls = 0;
-    let totalOracleCalls = 0;
-
-    while (!terminated && steps < laneConfig.maxSteps) {
-      const action = await agentActFn(agent, state, habitat, laneConfig.budget);
-      totalLmCalls += action.lmCalls ?? 0;
-      totalOracleCalls += action.oracleCalls ?? 0;
-
-      // Apply action (simplified)
-      const transition = this.registry.getTransition(habitat.transition);
-      const rewardFn = this.registry.getReward(habitat.reward);
-
-      if (transition && rewardFn) {
-        const nextState = transition(state, action, habitat);
-        nextState.step = state.step + 1;
-        const reward = rewardFn(state, action, nextState, habitat);
-        totalReward += reward;
-        stepRewards.push(reward);
-        state = nextState;
-        steps++;
-
-        // Check termination
-        if (habitat.termination.maxSteps && nextState.step >= habitat.maxSteps) {
-          terminated = true;
-        }
-      } else {
-        terminated = true;
-      }
-    }
-
-    const wallTimeMs = Date.now() - startTime;
-
-    return {
-      episode: state.episode,
-      steps,
-      totalReward,
-      termination: terminated ? 'maxSteps' : 'completed',
-      stepRewards,
-      lane: `${laneConfig.id}-${laneConfig.tier}` as any,
-      metadata: {
-        wallTimeMs,
-        totalLmCalls,
-        totalOracleCalls,
-        tier: laneConfig.tier,
-        modelTier: laneConfig.modelTier,
-      },
-    };
+  constructor(configs: LaneConfig[] = createDefaultLaneConfigs()) {
+    this.laneConfigs = configs;
   }
 
   /** Run full lane evaluation across seeds. */
@@ -443,9 +251,130 @@ export class LaneArenaRunner {
     };
   }
 
+  /** Run a single episode with the agent. */
+  private async runEpisode(
+    agent: ArenaAgent,
+    habitat: HabitatConfig,
+    laneConfig: LaneConfig,
+    agentActFn: (
+      agent: ArenaAgent,
+      state: any,
+      habitat: HabitatConfig,
+      budget: LaneBudget
+    ) => Promise<any>
+  ): Promise<EpisodeResult> {
+    const registry = createHabitatRegistry();
+    let state = {
+      step: 0,
+      episode: 0,
+      entities: new Map(habitat.initialState.entities),
+      agent: { ...habitat.initialState.agent },
+      env: new Map(habitat.initialState.env),
+      rngState: habitat.seed.toString(),
+    };
+
+    let totalReward = 0;
+    let steps = 0;
+    let totalLmCalls = 0;
+    let totalOracleCalls = 0;
+    const startTime = Date.now();
+
+    while (steps < laneConfig.maxSteps) {
+      const action = await agentActFn(agent, state, habitat, laneConfig.budget);
+      totalLmCalls += (action.metadata?.lmCalls as number) ?? 0;
+      totalOracleCalls += (action.metadata?.oracleCalls as number) ?? 0;
+
+      const { stepHabitat } = await import('./habitat');
+      const result = stepHabitat(habitat, state, action, registry);
+      state = result.state;
+      totalReward += result.reward;
+      steps++;
+
+      if (result.terminated) break;
+    }
+
+    return {
+      episode: 0,
+      steps,
+      totalReward,
+      termination: 'maxSteps',
+      stepRewards: [],
+      lane: 'A' as LaneId,
+      metadata: { totalLmCalls, totalOracleCalls, wallTimeMs: Date.now() - startTime },
+    };
+  }
+
   /** Publish cost/quality surface (export as JSON). */
   publishSurface(surface: CostQualitySurface): string {
     return JSON.stringify(surface, null, 2);
+  }
+}
+
+/** Lane arena runner — executes episodes for a specific lane. */
+export class LaneArenaRunner {
+  private registry: HabitatRegistry;
+  private laneConfigs: LaneConfig[];
+
+  constructor(registry: HabitatRegistry, laneConfigs: LaneConfig[] = createDefaultLaneConfigs()) {
+    this.registry = registry;
+    this.laneConfigs = laneConfigs;
+  }
+
+  /** Run a single episode for an agent in a specific lane/tier. */
+  async runEpisode(
+    agent: ArenaAgent,
+    habitat: HabitatConfig,
+    laneConfig: LaneConfig,
+    agentActFn: (
+      agent: ArenaAgent,
+      state: any,
+      habitat: HabitatConfig,
+      budget: LaneBudget
+    ) => Promise<any>
+  ): Promise<EpisodeResult> {
+    const startTime = Date.now();
+    let state = {
+      step: 0,
+      episode: 0,
+      entities: new Map(habitat.initialState.entities),
+      agent: { ...habitat.initialState.agent },
+      env: new Map(habitat.initialState.env),
+      rngState: habitat.seed.toString(),
+    };
+
+    let totalReward = 0;
+    const stepRewards: number[] = [];
+    let terminated = false;
+    let steps = 0;
+    let totalLmCalls = 0;
+    let totalOracleCalls = 0;
+
+    while (!terminated && steps < laneConfig.maxSteps) {
+      const action = await agentActFn(agent, state, habitat, laneConfig.budget);
+      totalLmCalls += (action.metadata?.lmCalls as number) ?? 0;
+      totalOracleCalls += (action.metadata?.oracleCalls as number) ?? 0;
+
+      const { stepHabitat } = await import('./habitat');
+      const result = stepHabitat(habitat, state, action, this.registry);
+      state = result.state;
+      totalReward += result.reward;
+      stepRewards.push(result.reward);
+      steps++;
+
+      if (result.terminated) {
+        terminated = true;
+      }
+    }
+
+    return {
+      episode: 0,
+      steps,
+      totalReward,
+      termination: terminated ? 'done' : 'maxSteps',
+      stepRewards,
+      lane: laneConfig.id as LaneId,
+      metadata: { totalLmCalls, totalOracleCalls, wallTimeMs: Date.now() - startTime },
+    };
   }
 }
 
@@ -524,65 +453,6 @@ export function createBaselineArms(): BaselineArm[] {
   }));
 }
 
-/** Create a habitat for a baseline arm. */
-export function createBaselineHabitat(
-  arm: BaselineArm,
-  seed: number,
-  maxSteps: number
-): HabitatConfig {
-  const gameType = arm.config.habitatType;
-  const baseConfig = arm.config.config;
-
-  if (gameType === 'bandit') {
-    return {
-      id: `baseline-${arm.algorithm}-${seed}` as any,
-      name: `Baseline ${arm.config.name}`,
-      kind: 'bandit',
-      seed,
-      maxSteps,
-      initialState: {
-        step: 0,
-        episode: 0,
-        entities: new Map(),
-        agent: { inventory: [], energy: 100, internal: new Map() },
-        env: new Map<string, unknown>([
-          ['arms', (baseConfig as any).numArms ?? 3],
-          ['armMeans', [0.2, 0.5, 0.8] as number[]],
-        ]),
-        rngState: seed.toString(),
-      },
-      transition: 'bandit',
-      reward: 'regret',
-      termination: { maxSteps: true },
-      metadata: { game: 'bandit', baseline: arm.algorithm },
-    };
-  } else {
-    // gridworld
-    return {
-      id: `baseline-${arm.algorithm}-${seed}` as any,
-      name: `Baseline ${arm.config.name}`,
-      kind: 'gridworld',
-      seed,
-      maxSteps,
-      initialState: {
-        step: 0,
-        episode: 0,
-        entities: new Map(),
-        agent: { position: { x: 0, y: 0 }, inventory: [], energy: 100, internal: new Map() },
-        env: new Map<string, unknown>([
-          ['size', 4],
-          ['grid', ['S...', '.#..', '..#.', '...G'] as string[]],
-        ]),
-        rngState: seed.toString(),
-      },
-      transition: 'gridworld',
-      reward: 'sparse',
-      termination: { maxSteps: true, goalAchieved: true },
-      metadata: { game: 'gridworld', baseline: arm.algorithm },
-    };
-  }
-}
-
 /** Run baseline arms as arena evaluation. */
 export async function runBaselineArms(
   arms: BaselineArm[],
@@ -629,19 +499,16 @@ export async function runBaselineArms(
           // QLearning/SARSA runEpisode takes EpisodeGame<GridWorldState, GridAction>
           reward = (algorithm as any).runEpisode(game, maxStepsPerEpisode);
         }
-
         allRewards.push(reward);
         allSteps.push(maxStepsPerEpisode);
         totalWallTime += Date.now() - startTime;
       }
     }
-
     const meanReward = allRewards.reduce((a, b) => a + b, 0) / allRewards.length;
     const stdReward = Math.sqrt(
       allRewards.reduce((a, b) => a + (b - meanReward) ** 2, 0) / allRewards.length
     );
     const meanSteps = allSteps.reduce((a, b) => a + b, 0) / allSteps.length;
-
     // Map baseline to a valid lane/tier for CostQualityPoint
     const laneMap: Record<BaselineAlgorithm, ArenaLaneId> = {
       'epsilon-greedy': 'A',
@@ -659,7 +526,6 @@ export async function runBaselineArms(
       dqn: 'deliberate',
       ppo: 'deliberate',
     };
-
     points.push({
       lane: laneMap[arm.algorithm],
       tier: tierMap[arm.algorithm],
@@ -672,7 +538,6 @@ export async function runBaselineArms(
       metadata: { algorithm: arm.algorithm, config: arm.config, isBaseline: true },
     });
   }
-
   return points;
 }
 

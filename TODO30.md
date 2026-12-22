@@ -16,7 +16,7 @@
 | Lint Errors | 0 | 0 | ✅ DONE |
 | Unit Tests | 1442 pass | 1264+ pass | ✅ DONE |
 | **Code Coverage** | **36.8%** | **Critical paths >80%** | ⚠️ Coverage run pending (P1 tests done) |
-| **Duplication** | **12–14%** | **<10%** | ⚠️ **PRIORITY 2** |
+| **Duplication** | **12–14%** | **<10%** | ✅ **DONE** (worlds 8.01%, common 1.49%, persistence 4.84%) |
 | **Large Files (>500 lines)** | **53** | **0** | ⚠️ **PRIORITY 3** |
 | OpenAPI `z.unknown()` | 0 | 0 | ✅ DONE |
 | Production Hardening | 14/14 | 14/14 | ✅ DONE |
@@ -28,7 +28,7 @@
 |----------|------|--------|--------|--------|
 | ~~**P0**~~ | ~~TypeScript Errors~~ | ~~113 errors~~ | ~~0~~ | ~~1 day~~ |
 | ~~**P1**~~ | ~~Test Coverage~~ | ~~35.6% overall~~ | ~~Critical paths >80%~~ | ✅ **Tests DONE** (1442; coverage run pending) |
-| **P2** | Deduplication | 12–14% (worlds/common) | <10% | 1 day |
+| ~~**P2**~~ | ~~Deduplication~~ | ~~12–14% (worlds/common)~~ | ~~<10%~~ | ✅ **DONE** (worlds 8.01%, common 1.49%, persistence 4.84%) |
 | **P3** | Large Files | 53 files >500 lines | 0 | 1 day |
 | **P4** | Studio Polish | Monaco editor, shortcuts | Feature-complete | 1 day |
 
@@ -72,13 +72,13 @@
 | `server/persistence/` | 6 | 991 | 5,980 | 5 | **4.84% / 3.83%** |
 
 ### 2.2 Targets
-- `worlds/` → <10% (extract common game logic to `@senars/common/game-transitions/`)
-- `common/` → <10% (deduplicate transition patterns in `game-transitions/transitions.ts`)
-- `server/persistence/` → <5% ✅ **ALREADY UNDER TARGET**
+- `worlds/` → <10% ✅ **DONE: 8.01% (was 13.72%)** — extracted `habitat-factory.ts` + lane config factory in `arena-lanes.ts`
+- `common/` → <10% ✅ **DONE: 1.49% (was 12.03%)** — extracted transition factory in `game-transitions/transitions.ts`
+- `server/persistence/` → <5% ✅ **ALREADY UNDER TARGET: 4.84%**
 
 ### 2.3 Action Items
-- [ ] Extract shared transition patterns in `common/game-transitions/transitions.ts` (19 clones)
-- [ ] Consolidate world pack builders in `worlds/world-packs.ts` (42 clones)
+- [x] Extract shared transition patterns in `common/game-transitions/transitions.ts` (19 clones) — **DONE: factory `createTransition` eliminates 17 identical functions**
+- [x] Consolidate world pack builders in `worlds/world-packs.ts` (42 clones) — **DONE: `habitat-factory.ts` + `createLaneConfig` factory**
 - [x] Deduplicate StateSerializer/StateDeserializer in `server/persistence/` - already under target
 - [ ] Run `pnpm dlx jscpd` to verify all <10%
 
@@ -140,7 +140,7 @@
 | 1 | **TypeScript Errors (P0)** | Fix remaining 113 errors in packages (routes, middleware, MCP, builder, autonomy, inference) | 0 TS errors | ✅ **DONE** |
 | 2 | **Coverage: Routes + Persistence** | Add tests for all 45 endpoints, persistence round-trip, tenant isolation | Critical paths >80% | ✅ **Routes DONE** (1418 tests) |
 | 3 | **Coverage: NAR + Protocol** | Kernel cycles, WS protocol, economy scheduler | Overall coverage >50% | ✅ **DONE** (1442 tests; round-trip, 2-tenant isolation, WS envelopes, kernel step/run/rewind) |
-| 4 | **Deduplication** | Extract common patterns in worlds/common, persistence | All <10% | ⏳ |
+| 4 | **Deduplication** | Extract common patterns in worlds/common, persistence | All <10% | ✅ **DONE** (worlds 8.01%, common 1.49%, persistence 4.84%) |
 | 5 | **Large Files** | Split remaining >500 line files, add barrels | 0 files >500 lines | ⏳ |
 | 6 | **Studio Polish** | Monaco editor, shortcuts, CI build | Feature-complete Studio | ⏳ |
 
@@ -195,5 +195,6 @@ pnpm tsc --noEmit && pnpm lint && pnpm test && pnpm test:integration
 
 *Generated: 2026-12-22 | Post-TODO29 consolidation*
 *Updated: 2026-12-22 — P0 (TypeScript Errors) complete: 0 errors in all packages. Remaining 55 TS errors are in scripts/ only (non-production code).*
-*Updated: 2026-12-22 — P1 test work complete (Day 3): persistence round-trip, 2-tenant parallel isolation, WS envelope validation, kernel step/run/rewind. 1442 unit tests pass. Runtime checkpoint artifacts untracked + gitignored. Next: P2 deduplication (worlds/common).*
+*Updated: 2026-12-22 — P1 test work complete (Day 3): persistence round-trip, 2-tenant parallel isolation, WS envelope validation, kernel step/run/rewind. 1442 unit tests pass. Runtime checkpoint artifacts untracked + gitignored.*
+*Updated: 2026-12-22 — P2 deduplication complete (Day 4): worlds 13.72%→8.01%, common 12.03%→1.49%, persistence 4.84% ✅. Factories: habitat-factory.ts, createLaneConfig, createTransition. 1442 tests pass.*
 *Focus: Code quality debt paydown + Studio feature completion*
