@@ -11,6 +11,7 @@ import { Focus } from '../focus';
 import { Archive } from '../lifecycle';
 import { LinkManager } from '../links/LinkManager';
 import { MemoryIndex } from '../memory-index';
+import type { AssociativeRegistry } from '../associative';
 import type { MemoryPorts } from '../ports/index';
 import type { ConceptProjection } from './episodic';
 
@@ -23,6 +24,11 @@ export class SemanticFold {
   readonly #linkManager: LinkManager;
   readonly #config: ResolvedMemoryConfig & { embeddingGenerator?: EmbeddingGenerator };
   readonly #clock: () => number;
+
+  /** Resident concept projections by term key (read-only view for focus rebuilds). */
+  get concepts(): Map<string, ConceptProjection> {
+    return this.#concepts;
+  }
 
   constructor(
     concepts: Map<string, ConceptProjection>,
@@ -345,7 +351,7 @@ export class SemanticFold {
   }
 
   /** Get associative memories. */
-  getAssociativeMemories() {
+  getAssociativeMemories(): AssociativeRegistry | null {
     // Would need associative registry
     return null;
   }

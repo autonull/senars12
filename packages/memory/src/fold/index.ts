@@ -11,69 +11,38 @@
  * - episodic: log replay and link/revision/archive projections
  */
 
-import { NullAttentionModel } from '@senars/strategies/attention/NullAttentionModel';
 import type { AttentionModel } from '@senars/strategies/types';
-import {
-  type Stamp,
-  type Term,
-  TermMap,
-  type TermMapEntry,
-  TermSet,
-  Truth,
-  termKey,
-} from '@senars/terms';
-import { atom } from '@senars/terms';
-import type { BeliefTruth } from '@senars/terms/truth';
+import type { Stamp, Term, Truth } from '@senars/terms';
 import type { Budget, Task } from '@senars/types';
-import { NEUTRAL_BUDGET } from '@senars/types';
-import type { Episode, EpisodeType } from '@senars/types/episodic-memory';
-import { EPISODE_TYPES } from '@senars/types/episodic-memory';
-import { BoundedRing, getOrInsert } from '@senars/util/collections';
-import { LINK, PRESSURE } from '@senars/util/constants';
-import { nextInt, type RandomSource } from '@senars/util/random';
-import { AssociativeRegistry, GraphMemory } from '../associative';
-import type { ConceptGraph } from '../ConceptGraph';
-import {
-  type Concept,
-  type ConceptConfig,
-  type ConceptMergeResult,
-  type ConceptTaskType,
-  type TaskData,
-  taskFromBagItem,
-} from '../concept';
 import { DEFAULT_MEMORY_CONFIG, type MemoryConfig, type ResolvedMemoryConfig } from '../config';
 import type { EpisodicMemory } from '../EpisodicMemory';
 import type { EmbeddingGenerator } from '../embedding';
 import { Focus } from '../focus';
 import type { MemoryHealth } from '../health';
-import { Archive, Forgetting } from '../lifecycle';
-import { EmbeddingLayer } from '../links/EmbeddingLayer';
+import type { Layer } from '../links/Layer';
+import type { LinkEntry, LinkType } from '../links/types';
 import type { LinkManager } from '../links/LinkManager';
-import { LINK_LAYER } from '../links/types';
-import { MemoryIndex } from '../memory-index';
+import { type Concept, type ConceptTaskType, type TaskData } from '../concept';
+import type { ConceptGraph } from '../ConceptGraph';
 import type { LinkPort, MemoryPorts, MemoryStatistics, StorePressure } from '../ports/index';
 import type { EvictionReport } from '../pressure';
-import { evictUnderPressure } from '../pressure';
-import { selectSimilar } from '../similarity';
-import { calculateConceptStats, storePressure, tallyConcepts } from '../state';
-import { filterByTerm } from '../term-filter';
-import type { Belief, MemoryStats, Question } from '../view';
+import type { RandomSource } from '@senars/util/random';
+import type { AssociativeRegistry, Belief, MemoryStats, Question } from '../view';
+import type { SemanticSimilarity } from '../view';
 import {
   buildProjectionsFromLog,
-  createFoldAppender,
   logConceptAdded,
   logConceptArchived,
   logConceptRemoved,
   logConsolidation,
   logEviction,
-  logLinkAdded,
-  logLinkRemoved,
-  logRevision,
   logTaskAdmitted,
   rebuildFocus,
 } from './episodic';
+import { FoldLinks } from './links';
 import { ProceduralFold } from './procedural';
 import { SemanticFold } from './semantic';
+import { FoldStats } from './stats';
 
 /** Fold Memory — pure projections over the episodic log. */
 export class FoldMemory implements MemoryPorts {
@@ -86,8 +55,10 @@ export class FoldMemory implements MemoryPorts {
 
   #semantic: SemanticFold | undefined;
   #procedural: ProceduralFold | undefined;
-  #revisions: any[] = [];
-  #archiveLog: any[] = [];
+  #links: FoldLinks | undefined;
+  #stats: FoldStats | undefined;
+  #revisions: Array<{ termKey: string }> = [];
+  #archiveLog: unknown[] = [];
   #lastProjectionTs = 0;
   #projectionsBuilt = false;
   #cyclesSinceConsolidation = 0;
@@ -125,6 +96,20 @@ export class FoldMemory implements MemoryPorts {
 
     this.#semantic = new SemanticFold(concepts, this.#config, { clock: this.#clock });
     this.#procedural = new ProceduralFold(tasks, concepts, this.#clock);
+    this.#links = new FoldLinks(
+      () => this.#semantic,
+      this.#log,
+      (append) => this.#queueAppend(append)
+    );
+    this.#stats = new FoldStats(
+      () => this.#semantic,
+      () => this.#procedural,
+      () => this.#revisions,
+      this.#config,
+      this.#log,
+      (append) => this.#queueAppend(append),
+      (term) => this.removeConcept(term)
+    );
     this.#revisions = revisions;
     this.#archiveLog = archiveLog;
     this.#projectionsBuilt = true;
@@ -247,7 +232,7 @@ export class FoldMemory implements MemoryPorts {
 
   // --- TaskAdmission ---
 
-  addTask(term: Term, type: ConceptTaskType, truth?: any, budget?: Budget, stamp?: Stamp): boolean {
+  addTask(term: Term, type: ConceptTaskType, truth?: Truth, budget?: Budget, stamp?: Stamp): boolean {
     this.#ensureProjections();
     if (!this.#semantic || !this.#procedural) return false;
     const concept = this.#semantic.addConcept(term);
@@ -278,172 +263,119 @@ export class FoldMemory implements MemoryPorts {
     return this.#procedural.getGoals();
   }
 
-  // --- Belief/Question Enumeration ---
+  // --- Belief/Question Enumeration (FoldStats) ---
 
   getBeliefs(): Belief[] {
-    this.#ensureProjections();
-    if (!this.#procedural) return [];
-    return this.#procedural.getBeliefs();
+    return this.#requireStats().getBeliefs();
   }
 
   getQuestions(): Question[] {
-    this.#ensureProjections();
-    if (!this.#procedural) return [];
-    return this.#procedural.getQuestions();
+    return this.#requireStats().getQuestions();
   }
 
-  // --- StatisticsView ---
+  // --- StatisticsView (FoldStats) ---
 
   stats(): MemoryStats {
-    return this.getStatistics();
+    return this.#requireStats().stats();
   }
 
   capacityPressure(): number {
-    if (!this.#semantic) return 0;
-    return this.#semantic.capacityPressure();
+    return this.#requireStats().capacityPressure();
   }
 
   pressureBreakdown(): StorePressure {
-    if (!this.#semantic) return { concepts: 0, tasks: 0, capacity: 0 };
-    return this.#semantic.pressureBreakdown();
+    return this.#requireStats().pressureBreakdown();
   }
 
   totals(): { totalConcepts: number; totalTasks: number } {
-    if (!this.#semantic) return { totalConcepts: 0, totalTasks: 0 };
-    return this.#semantic.totals();
+    return this.#requireStats().totals();
   }
 
   getStatistics(): MemoryStatistics {
-    if (!this.#semantic)
-      return {
-        totalConcepts: 0,
-        totalTasks: 0,
-        focusedConcepts: 0,
-        archivedConcepts: 0,
-        memoryPressure: 0,
-        utilization: 0,
-        pressureByBound: { concepts: 0, tasks: 0 },
-        conceptDistribution: { lowPriority: 0, mediumPriority: 0, highPriority: 0 },
-      };
-    return this.#semantic.getStatistics();
+    return this.#requireStats().getStatistics();
   }
 
-  // --- SymbolIndex ---
+  checkHealth(): MemoryHealth {
+    return this.#requireStats().checkHealth();
+  }
+
+  getMemoryPressure(): number {
+    return this.#requireStats().getMemoryPressure();
+  }
+
+  evictionReport(): EvictionReport | undefined {
+    return this.#requireStats().evictionReport();
+  }
+
+  // --- SymbolIndex (FoldStats) ---
 
   queryBySymbol(symbol: string): Concept[] {
-    this.#ensureProjections();
-    if (!this.#semantic) return [];
-    return this.#semantic.queryBySymbol(symbol);
+    return this.#requireStats().queryBySymbol(symbol);
   }
 
   queryByTimeRange(start: number, end: number): Concept[] {
-    this.#ensureProjections();
-    if (!this.#semantic) return [];
-    return this.#semantic.queryByTimeRange(start, end);
+    return this.#requireStats().queryByTimeRange(start, end);
   }
 
   findConcepts(pattern: string, limit = 10): Concept[] {
-    this.#ensureProjections();
-    if (!this.#semantic) return [];
-    return this.#semantic.findConcepts(pattern, limit);
+    return this.#requireStats().findConcepts(pattern, limit);
   }
 
   findSimilarConcepts(term: Term, limit = 10): Concept[] {
-    this.#ensureProjections();
-    if (!this.#semantic) return [];
-    return this.#semantic.findSimilarConcepts(term, limit);
+    return this.#requireStats().findSimilarConcepts(term, limit);
   }
 
   getRelatedConcepts(term: Term, limit = 10): Concept[] {
-    this.#ensureProjections();
-    if (!this.#semantic) return [];
-    return this.#semantic.getRelatedConcepts(term, limit);
+    return this.#requireStats().getRelatedConcepts(term, limit);
   }
 
-  // --- LinkPort ---
+  // --- LinkPort (FoldLinks) ---
 
   links(): LinkPort {
-    if (!this.#semantic) throw new Error('Semantic fold not initialized');
-    return this.#semantic.getLinkManager();
+    return this.#requireLinks().links();
   }
 
   attachConceptGraph(graph: ConceptGraph): ConceptGraph {
-    if (!this.#semantic) return graph;
-    this.#semantic.getLinkManager().setLayer('graph', graph as any);
-    return graph;
+    return this.#requireLinks().attachConceptGraph(graph);
   }
 
   getLinks(
     sourceTerm: Term,
-    options?: { layer?: string; type?: string; minPriority?: number; maxResults?: number }
-  ): any[] {
-    if (!this.#semantic) return [];
-    return this.#semantic.getLinkManager().getLinks(sourceTerm, options as any);
+    options?: { layer?: string; type?: LinkType; minPriority?: number; maxResults?: number }
+  ): LinkEntry[] {
+    return this.#requireLinks().getLinks(sourceTerm, options);
   }
 
   getLinkPriority(sourceTerm: Term, targetTerm: Term, layerName = 'term'): number {
-    this.#ensureProjections();
-    if (!this.#semantic) return 0;
-    return this.#semantic.getLinkManager().getLinkPriority(sourceTerm, targetTerm, layerName);
+    return this.#requireLinks().getLinkPriority(sourceTerm, targetTerm, layerName);
   }
 
   addLink(
     sourceTerm: Term,
     targetTerm: Term,
-    options?: { layer?: string; type?: string; priority?: number }
-  ): any {
-    this.#ensureProjections();
-    if (!this.#semantic) return null;
-    const layer = options?.layer ?? 'term';
-    const priority = options?.priority ?? 1.0;
-
-    const entry = this.#semantic
-      .getLinkManager()
-      .addLink(sourceTerm, targetTerm, { layer, priority });
-    if (!entry) return null;
-
-    this.#queueAppend(logLinkAdded(this.#log, sourceTerm, targetTerm, layer, priority));
-
-    return {
-      source: termKey(sourceTerm),
-      target: termKey(targetTerm),
-      layer,
-      priority,
-      lastUpdated: this.#clock(),
-    };
+    options?: { layer?: string; type?: LinkType; priority?: number }
+  ): LinkEntry | null {
+    return this.#requireLinks().addLink(sourceTerm, targetTerm, options);
   }
 
-  removeByTerm(sourceTerm: Term, targetTerm: Term, type?: string): boolean {
-    this.#ensureProjections();
-    if (!this.#semantic) return false;
-    const layer = 'term';
-    const removed = this.#semantic
-      .getLinkManager()
-      .removeByTerm(sourceTerm, targetTerm, type as any);
-    if (removed) {
-      this.#queueAppend(logLinkRemoved(this.#log, sourceTerm, targetTerm, layer));
-    }
-    return removed;
+  removeByTerm(sourceTerm: Term, targetTerm: Term, type?: LinkType): boolean {
+    return this.#requireLinks().removeByTerm(sourceTerm, targetTerm, type);
   }
 
   removeAllLinksForTerm(term: Term): void {
-    if (!this.#semantic) return;
-    this.#semantic.getLinkManager().removeAllLinksForTerm(term);
+    this.#requireLinks().removeAllLinksForTerm(term);
   }
 
-  getLayer(name: string): any {
-    if (!this.#semantic) return undefined;
-    return this.#semantic.getLinkManager().getLayer(name);
+  getLayer(name: string): Layer | undefined {
+    return this.#requireLinks().getLayer(name);
   }
 
-  setLayer(name: string, layer: any): void {
-    if (!this.#semantic) return;
-    this.#semantic.getLinkManager().setLayer(name, layer);
+  setLayer(name: string, layer: Layer): void {
+    this.#requireLinks().setLayer(name, layer);
   }
 
   applyDecay(decayRate?: number): void {
-    if (!this.#semantic) return;
-    this.#semantic.getLinkManager().applyDecay(decayRate);
+    this.#requireLinks().applyDecay(decayRate);
   }
 
   // --- MemoryClock ---
@@ -457,11 +389,11 @@ export class FoldMemory implements MemoryPorts {
 
       if (!this.#semantic) return;
       this.#semantic.getLinkManager().applyDecay();
-      this.#applyForgetting();
+      this.#stats?.applyForgetting();
       this.#semantic.getFocus().clearFocus();
       rebuildFocus(
         this.#semantic.getFocus(),
-        (this.#semantic as any).concepts,
+        this.#semantic.concepts,
         this.#config.focusMaxConcepts
       );
 
@@ -469,101 +401,73 @@ export class FoldMemory implements MemoryPorts {
     }
   }
 
-  // --- MemoryView methods ---
+  // --- MemoryView methods (FoldStats) ---
 
   topConcepts(limit: number): Concept[] {
-    this.#ensureProjections();
-    if (!this.#semantic) return [];
-    return this.#semantic.topConcepts(limit);
+    return this.#requireStats().topConcepts(limit);
   }
 
   sampleWindow(windowSize: number, rng: RandomSource): Concept[] {
-    this.#ensureProjections();
-    if (!this.#semantic) return [];
-    return this.#semantic.sampleWindow(windowSize, rng);
+    return this.#requireStats().sampleWindow(windowSize, rng);
   }
 
-  // --- Additional Memory methods ---
+  // --- Additional Memory methods (FoldStats) ---
 
-  getEmbeddingIndex(): any {
-    if (!this.#semantic) return {};
-    return this.#semantic.getEmbeddingIndex();
+  getEmbeddingIndex(): SemanticSimilarity | undefined {
+    return this.#requireStats().getEmbeddingIndex();
   }
 
-  getAssociativeMemories(): any {
-    if (!this.#semantic) return {};
-    return this.#semantic.getAssociativeMemories();
+  getAssociativeMemories(): AssociativeRegistry {
+    return this.#requireStats().getAssociativeMemories();
   }
 
   getLinkManager(): LinkManager {
-    if (!this.#semantic) throw new Error('Semantic fold not initialized');
-    return this.#semantic.getLinkManager();
+    return this.#requireStats().getLinkManager();
   }
 
   getFocusConcepts(): Concept[] {
-    if (!this.#semantic) return [];
-    return this.#semantic.getFocusConcepts();
+    return this.#requireStats().getFocusConcepts();
   }
 
   getFocus(): Focus {
+    this.#ensureProjections();
     if (!this.#semantic) return new Focus();
     return this.#semantic.getFocus();
   }
 
   getConfig(): ResolvedMemoryConfig {
-    return this.#config;
+    return this.#requireStats().getConfig();
   }
 
-  getMemoryPressure(): number {
-    return this.capacityPressure();
-  }
-
-  getRevisionHistory(term: Term): any[] {
+  getRevisionHistory(term: Term): Array<{ termKey: string }> {
     this.#ensureProjections();
-    const key = termKey(term);
-    return this.#revisions.filter((r) => r.termKey === key);
+    return this.#requireStats().getRevisionHistory(term);
   }
 
   findDenseClusters(minStrength: number, maxClusters: number): Concept[][] {
-    if (!this.#semantic) return [];
-    return this.#semantic.findDenseClusters(minStrength, maxClusters);
+    return this.#requireStats().findDenseClusters(minStrength, maxClusters);
   }
 
   removeConceptsMatching(pattern: string): number {
-    this.#ensureProjections();
-    if (!this.#semantic) return 0;
-    return this.#semantic.removeConceptsMatching(pattern);
-  }
-
-  checkHealth(): MemoryHealth {
-    if (!this.#semantic)
-      return {
-        isHealthy: true,
-        pressureLevel: 0,
-        consolidationNeeded: false,
-        forgettingNeeded: false,
-        recommendations: [],
-      };
-    return this.#semantic.checkHealth();
+    return this.#requireStats().removeConceptsMatching(pattern);
   }
 
   compact(): void {
-    this.#applyForgetting();
-  }
-
-  evictionReport(): EvictionReport | undefined {
-    return undefined;
+    this.#requireStats().applyForgetting();
   }
 
   // --- Private helpers ---
 
-  #applyForgetting(): void {
-    if (!this.#semantic) return;
-    const victim = (this.#semantic.getLinkManager() as any).selectVictim?.(this.listConcepts());
-    if (victim) {
-      this.removeConcept(victim.term);
-      this.#queueAppend(logEviction(this.#log, 'forgetting'));
-    }
+  #requireLinks(): FoldLinks {
+    this.#ensureProjections();
+    if (!this.#links) throw new Error('Fold links not initialized');
+    return this.#links;
+  }
+
+  #requireStats(): FoldStats {
+    this.#ensureProjections();
+    if (!this.#stats) throw new Error('Fold stats not initialized');
+    return this.#stats;
   }
 }
 
