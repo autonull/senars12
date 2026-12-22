@@ -80,7 +80,8 @@ export function createMemoryRoutes(config?: any): CapabilityRoutes {
         const isolation = getTenantIsolation(c);
         const runtime = getMemoryRuntime(isolation.tenantId);
         if (!runtime) return c.json({ error: 'Memory not initialized' }, 400);
-        const { query, limit } = z.object({ query: z.string().optional(), limit: z.number().optional() }).parse(await c.req.json());
+        const query = c.req.query('query');
+        const limit = c.req.query('limit') ? parseInt(c.req.query('limit')!, 10) : undefined;
         const concepts = await runtime.queryConcepts(isolation.tenantId, query, limit);
         return c.json(concepts);
       });

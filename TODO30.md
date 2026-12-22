@@ -127,7 +127,7 @@
 | Day | Focus | Tasks | Deliverable | Status |
 |-----|-------|-------|-------------|--------|
 | 1 | **TypeScript Errors (P0)** | Fix remaining 113 errors in packages (routes, middleware, MCP, builder, autonomy, inference) | 0 TS errors | ✅ **DONE** |
-| 2 | **Coverage: Routes + Persistence** | Add tests for all 45 endpoints, persistence round-trip, tenant isolation | Critical paths >80% | ⏳ Next |
+| 2 | **Coverage: Routes + Persistence** | Add tests for all 45 endpoints, persistence round-trip, tenant isolation | Critical paths >80% | 🔄 **In Progress** |
 | 3 | **Coverage: NAR + Protocol** | Kernel cycles, WS protocol, economy scheduler | Overall coverage >50% | ⏳ |
 | 4 | **Deduplication** | Extract common patterns in worlds/common, persistence | All <10% | ⏳ |
 | 5 | **Large Files** | Split remaining >500 line files, add barrels | 0 files >500 lines | ⏳ |
