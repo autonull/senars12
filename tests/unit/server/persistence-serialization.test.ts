@@ -59,6 +59,53 @@ describe('StateSerializer incremental', () => {
   });
 });
 
+describe('serialize → deserialize round-trip', () => {
+  const serializer = new StateSerializer('tenant-a', 'session-1');
+  const deserializer = new StateDeserializer();
+
+  const populatedState = () => {
+    const base = createEmptyState('tenant-a', 'session-1');
+    base.subsystems = {
+      ...base.subsystems,
+      concepts: [{
+        id: 'c1', term: 'dog', truth: { frequency: 0.5, confidence: 0.5 },
+        source: 'test', createdAt: 1, accessCount: 0, lastAccessed: 1,
+      }],
+    };
+    return base;
+  };
+
+  it('round-trips a populated state through object and JSON-string forms', () => {
+    const { state } = serializer.serialize(populatedState().subsystems);
+    for (const input of [state, JSON.stringify(state)]) {
+      const restored = deserializer.deserialize(input);
+      expect(restored.tenantId).toBe('tenant-a');
+      expect(restored.sessionId).toBe('session-1');
+      expect(restored.subsystems.concepts).toEqual(state.subsystems.concepts);
+    }
+  });
+
+  it('round-trips only the requested subsystems when filtering', () => {
+    const { state, metadata } = serializer.serialize(populatedState().subsystems, {
+      includeSubsystems: ['concepts'],
+    });
+    expect(metadata.subsystems).toEqual(['concepts']);
+    const restored = deserializer.deserialize(state);
+    expect(Object.keys(restored.subsystems)).toEqual(['concepts']);
+  });
+
+  it('rejects tampered payloads on checksum mismatch', () => {
+    const { state } = serializer.serialize(populatedState().subsystems);
+    const tampered = {
+      ...state,
+      tenantId: 'tenant-b',
+      subsystems: { ...state.subsystems, concepts: [] },
+    };
+    expect(() => deserializer.deserialize(tampered)).toThrow(/Checksum mismatch/);
+    expect(() => deserializer.deserialize(JSON.stringify(tampered))).toThrow(/Checksum mismatch/);
+  });
+});
+
 describe('StateDeserializer.mergeIncremental', () => {
   const deserializer = new StateDeserializer();
 

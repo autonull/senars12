@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { Hono } from 'hono';
-import { tenantManager } from '@senars/server/tenant/TenantManager';
+import { TenantManager, tenantManager } from '@senars/server/tenant/TenantManager';
 import { getTenantIsolation, createTenantIsolationMiddleware, getIsolatedKey, getIsolatedKeys } from '@senars/server/tenant/isolation';
 
 describe('Tenant Isolation', () => {
@@ -157,5 +157,57 @@ describe('Tenant Isolation', () => {
       `tenant:${testTenantId}:concept:b`,
       `tenant:${testTenantId}:concept:c`,
     ]);
+  });
+});
+
+describe('two-tenant parallel isolation', () => {
+  const tenants = new TenantManager();
+  const quotas = {
+    maxConcepts: 10,
+    maxEpisodes: 10,
+    maxSkills: 10,
+    maxTokensPerCycle: 100,
+    maxConcurrentSessions: 2,
+    maxStorageBytes: 1024,
+  };
+
+  const [a, b] = ['tenant-a', 'tenant-b'].map((id) => {
+    tenants.createTenant({ id, profile: 'user', quotas });
+    return tenants.getContext(id)!;
+  });
+
+  it('never collides on isolated keys across tenants', () => {
+    const sharedKeys = ['concepts', 'episodes', 'session-42'];
+    const keysA = tenants.isolateKeys('tenant-a', sharedKeys);
+    const keysB = tenants.isolateKeys('tenant-b', sharedKeys);
+
+    expect(new Set(keysA).size).toBe(keysA.length);
+    expect(keysA.every((k) => k.startsWith('tenant:tenant-a:'))).toBe(true);
+    expect(keysB.every((k) => k.startsWith('tenant:tenant-b:'))).toBe(true);
+    expect(keysA.filter((k) => keysB.includes(k))).toHaveLength(0);
+  });
+
+  it('tracks usage independently with zero cross-leak', () => {
+    tenants.recordUsage('tenant-a', { concepts: 4, episodes: 2 });
+    tenants.recordUsage('tenant-b', { concepts: 1 });
+
+    const [statsA, statsB] = ['tenant-a', 'tenant-b'].map((id) => tenants.getTenant(id)!.stats);
+    expect(statsA.concepts).toBe(4);
+    expect(statsA.episodes).toBe(2);
+    expect(statsB.concepts).toBe(1);
+    expect(statsB.episodes).toBe(0);
+  });
+
+  it('enforces quotas per tenant without affecting the other', () => {
+    tenants.recordUsage('tenant-a', { concepts: 10 });
+
+    expect(tenants.checkQuota('tenant-a', 'maxConcepts', 1)).toBe(false);
+    expect(tenants.checkQuota('tenant-b', 'maxConcepts', 1)).toBe(true);
+  });
+
+  it('carries per-tenant context into isolation', () => {
+    expect(a.tenantId).toBe('tenant-a');
+    expect(b.namespacePrefix).toBe('tenant:tenant-b:');
+    expect(a.namespacePrefix).not.toBe(b.namespacePrefix);
   });
 });
