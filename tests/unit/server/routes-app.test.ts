@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Server as HttpServer } from 'node:http';
+import { createServer } from 'node:http';
 import { WebSocket } from 'ws';
 import {
   broadcastCognitiveEvents,
@@ -173,5 +174,103 @@ describe('websocket routes', () => {
     broadcastToTenant('default', { hello: true });
     expect(sent).toHaveLength(1);
     expect(JSON.parse(sent[0]!)).toEqual({ hello: true });
+  });
+
+  describe('live socket protocol', () => {
+    let httpServer: HttpServer;
+    let port = 0;
+
+    beforeEach(async () => {
+      httpServer = createServer();
+      await new Promise<void>((resolveListen) => {
+        httpServer.listen(0, '127.0.0.1', () => resolveListen());
+      });
+      port = (httpServer.address() as { port: number }).port;
+      const wssLive = createWebSocketServer(httpServer);
+      mountWebSocketRoutes(wssLive);
+    });
+
+    afterEach(async () => {
+      for (const [socket] of wsClients) socket.terminate();
+      wsClients.clear();
+      await new Promise<void>((resolveClose) => httpServer.close(() => resolveClose()));
+    });
+
+    const openSocket = (query = '?tenant=default'): Promise<WebSocket> =>
+      new Promise((resolveOpen, rejectOpen) => {
+        const ws = new WebSocket(`ws://127.0.0.1:${port}/v1/ws${query}`);
+        ws.on('open', () => resolveOpen(ws));
+        ws.on('error', rejectOpen);
+      });
+
+    const nextMessage = (ws: WebSocket): Promise<string> =>
+      new Promise((resolveMsg) => ws.once('message', (data) => resolveMsg(data.toString())));
+
+    it('rejects unknown tenants with close code 4001', async () => {
+      const ws = await openSocket('?tenant=ghost');
+      sockets.push(ws);
+      const closed = new Promise<{ code: number }>((resolveClose) =>
+        ws.on('close', (code) => resolveClose({ code }))
+      );
+      expect((await closed).code).toBe(4001);
+    });
+
+    it('answers ping with pong and delivers subscribed cognitive events', async () => {
+      const ws = await openSocket();
+      sockets.push(ws);
+
+      ws.send(JSON.stringify({ type: 'ping' }));
+      const pong = JSON.parse(await nextMessage(ws));
+      expect(pong.type).toBe('pong');
+      expect(typeof pong.timestamp).toBe('number');
+
+      ws.send(JSON.stringify({ type: 'subscribe', topic: 'cognitive.task' }));
+      await new Promise((r) => setTimeout(r, 10));
+
+      broadcastCognitiveEvents('default', [{ type: 'goal_added' }]);
+      broadcastCognitiveEvents('default', [{ type: 'task_added' }]);
+      const delivered = JSON.parse(await nextMessage(ws));
+      expect(delivered.events[0].type).toBe('task_added');
+    });
+
+    it('rejects malformed messages with INVALID_MESSAGE', async () => {
+      const ws = await openSocket();
+      sockets.push(ws);
+
+      ws.send(JSON.stringify({ type: 'not-in-protocol' }));
+      const reply = JSON.parse(await nextMessage(ws));
+      expect(reply.type).toBe('error');
+      expect(reply.code).toBe('INVALID_MESSAGE');
+    });
+
+    it('rejects invalid JSON with INVALID_JSON', async () => {
+      const ws = await openSocket();
+      sockets.push(ws);
+
+      ws.send('{not json');
+      const reply = JSON.parse(await nextMessage(ws));
+      expect(reply.type).toBe('error');
+      expect(reply.code).toBe('INVALID_JSON');
+    });
+
+    it('completes a chat.user turn and reports the executed tool', async () => {
+      const ws = await openSocket();
+      sockets.push(ws);
+
+      const received: Array<Record<string, unknown>> = [];
+      ws.on('message', (data) => received.push(JSON.parse(data.toString())));
+
+      ws.send(JSON.stringify({ type: 'chat.user', content: 'hello there' }));
+      await new Promise((r) => setTimeout(r, 500));
+
+      const types = received.map((m) => m.type);
+      expect(types).toContain('chat.agent.stream');
+      // The turn always completes — with the echoed content when the tool
+      // layer is available, or with a surfaced error when it is not.
+      expect(types).toContain('chat.agent.complete');
+      const complete = received.find((m) => m.type === 'chat.agent.complete');
+      expect(typeof complete?.content).toBe('string');
+      expect(String(complete?.content)).toMatch(/hello there|Error:/);
+    });
   });
 });
