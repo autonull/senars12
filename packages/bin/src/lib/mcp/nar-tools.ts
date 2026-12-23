@@ -1,0 +1,466 @@
+/**
+ * NAR MCP Tools — Tool Registrations for NAR Operations
+ * Extracted from tools.ts to reduce file size
+ */
+
+import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { positiveInt } from '@senars/config';
+import type { NAR } from '@senars/nar';
+import type { ExtendedAgent as Agent, ChatStreamEvent } from '@senars/agent/index';
+import { filterFolded } from '@senars/util/text';
+import { z } from 'zod';
+import { Truth } from '@senars/kernel/truth';
+import { takeLast, unique } from '@senars/util/collections';
+import { evaluateExpression } from '@senars/util/eval';
+import { SenarsError } from '@senars/errors/senars-error';
+import {
+  ANNOTATIONS,
+  createMCPResponse,
+  formatBeliefsForMCP,
+  registerNARRegistryTools,
+  stringifyMCP,
+} from './core';
+import type { JobManager } from './jobs';
+
+export interface NARToolsOptions {
+  jobs?: JobManager;
+  /** Require approval for mutating tools (write_file). */
+  approval?: boolean;
+}
+
+/**
+ * Drives the agent chat generator to completion, returning the final text.
+ * `onDelta` receives intermediate events so the streaming variant can forward
+ * progress notifications instead of blocking until the answer is complete.
+ */
+const chatToCompletion = async (
+  agent: Agent,
+  input: string,
+  onDelta?: (event: ChatStreamEvent) => void
+): Promise<string> => {
+  let result = '';
+  for await (const event of agent.chat(input)) {
+    if (event.kind === 'finish' || event.kind === 'aborted' || event.kind === 'error') {
+      result = event.text ?? '';
+    } else {
+      onDelta?.(event);
+    }
+  }
+  return result;
+};
+
+/** Registers an agent chat tool; `stream` mirrors deltas as progress notifications. */
+const registerChatTool = (
+  server: McpServer,
+  agent: Agent,
+  spec: { name: string; title: string; description: string; stream: boolean }
+): void => {
+  const { name, title, description, stream } = spec;
+  server.registerTool(
+    name,
+    {
+      title,
+      description,
+      inputSchema: { input: z.string(), historyLimit: z.number().optional() },
+      outputSchema: { response: z.string() },
+      annotations: ANNOTATIONS.open,
+    },
+    async ({ input }, extra) => {
+      const result = await chatToCompletion(agent, input, (event) => {
+        if (stream) {
+          extra?.sendNotification?.({
+            method: 'notifications/message',
+            params: { level: 'info', logger: 'senars', data: event },
+          });
+        }
+      });
+      return createMCPResponse(result, { response: result });
+    }
+  );
+};
+
+export function registerNARTools(
+  server: McpServer,
+  nar: NAR,
+  agent: Agent,
+  options?: NARToolsOptions
+): void {
+  server.registerTool(
+    'calculate',
+    {
+      title: 'Calculator',
+      description: 'Evaluate arithmetic/math expressions',
+      inputSchema: { expression: z.string() },
+      outputSchema: { result: z.number() },
+      annotations: ANNOTATIONS.read,
+    },
+    async ({ expression }) => {
+      const result = evaluateExpression(expression);
+      return createMCPResponse(String(result), { result });
+    }
+  );
+
+  // read_file and write_file are registered via registerNARRegistryTools from nar's tool registry
+  // This avoids duplicate registration conflicts
+
+  server.registerTool(
+    'search_memory',
+    {
+      title: 'Search Memory',
+      description: 'Search NAR memory for beliefs',
+      inputSchema: { query: z.string() },
+      outputSchema: { results: z.array(z.object({ term: z.string(), truth: z.any() })) },
+      annotations: ANNOTATIONS.read,
+    },
+    async ({ query }) => {
+      const beliefs = nar.getBeliefs();
+      const results = filterFolded(beliefs, query, (b) => b.term.toString());
+      const structuredResults = formatBeliefsForMCP(results);
+      return createMCPResponse(stringifyMCP(structuredResults), { results: structuredResults });
+    }
+  );
+
+  server.registerTool(
+    'run_reasoning',
+    {
+      title: 'Run Reasoning',
+      description: 'Run NAL inference steps',
+      inputSchema: { steps: z.number() },
+      outputSchema: {
+        derived: z.number(),
+        beliefs: z.array(z.object({ term: z.string(), truth: z.any() })),
+      },
+      annotations: ANNOTATIONS.run,
+    },
+    async ({ steps }) => {
+      const derived = await nar.run(steps);
+      const recentBeliefs = formatBeliefsForMCP(takeLast(nar.getBeliefs(), 10));
+      return createMCPResponse(stringifyMCP({ derived, beliefs: recentBeliefs }), {
+        derived,
+        beliefs: recentBeliefs,
+      });
+    }
+  );
+
+  server.registerTool(
+    'learn_belief',
+    {
+      title: 'Learn Belief',
+      description: 'Add a belief to memory',
+      inputSchema: { belief: z.string() },
+      outputSchema: { added: z.string() },
+      annotations: ANNOTATIONS.apply,
+    },
+    async ({ belief }) => {
+      await nar.believe(belief);
+      return createMCPResponse(`Added belief: ${belief}`, { added: belief });
+    }
+  );
+
+  server.registerTool(
+    'explain_belief',
+    {
+      title: 'Explain Belief',
+      description: 'Explain how a belief was derived',
+      inputSchema: { term: z.string() },
+      outputSchema: { term: z.string(), derivation: z.string() },
+      annotations: ANNOTATIONS.read,
+    },
+    async ({ term }) => {
+      const result = await nar.tools.execute('explain', { term });
+      const derivation = result.success
+        ? stringifyMCP(result.content)
+        : (result.error ?? 'Explain failed');
+      return createMCPResponse(`Derivation for ${term}: ${derivation}`, { term, derivation });
+    }
+  );
+
+  for (const stream of [false, true]) {
+    registerChatTool(server, agent, {
+      name: stream ? 'agent_chat_stream' : 'agent_chat',
+      title: stream ? 'Agent Chat Stream' : 'Agent Chat',
+      description: `Chat with the agent (${stream ? 'streaming' : 'non-streaming'})`,
+      stream,
+    });
+  }
+
+  server.registerTool(
+    'agent_believe',
+    {
+      title: 'Agent Believe',
+      description: 'Add a belief to NAR memory',
+      inputSchema: { narsese: z.string() },
+      outputSchema: { success: z.boolean() },
+      annotations: ANNOTATIONS.apply,
+    },
+    async ({ narsese }) => {
+      await agent.believe(narsese);
+      return createMCPResponse('Belief added successfully', { success: true });
+    }
+  );
+
+  server.registerTool(
+    'agent_recall',
+    {
+      title: 'Agent Recall',
+      description: 'Recall from episodic memory',
+      inputSchema: { query: z.string().optional(), limit: z.number().optional() },
+      outputSchema: z.any(),
+      annotations: ANNOTATIONS.read,
+    },
+    async ({ query, limit }) => {
+      const result = await agent.recall(query, limit);
+      return createMCPResponse(stringifyMCP(result), result as unknown as Record<string, unknown>);
+    }
+  );
+
+  server.registerTool(
+    'agent_know',
+    {
+      title: 'Agent Know',
+      description: 'Store or retrieve knowledge',
+      inputSchema: { key: z.string(), value: z.string().optional() },
+      outputSchema: {
+        key: z.string(),
+        value: z.string().optional(),
+        stored: z.boolean().optional(),
+      },
+      annotations: ANNOTATIONS.set,
+    },
+    async ({ key, value }) => {
+      if (value !== undefined) {
+        agent.know(key, value);
+        return createMCPResponse(`Stored: ${key} = ${value}`, { key, value, stored: true });
+      }
+      const result = agent.knowGet?.(key);
+      return createMCPResponse(stringifyMCP({ key, value: result }), {
+        key,
+        value: result,
+        stored: false,
+      });
+    }
+  );
+
+  server.registerTool(
+    'agent_lm_rule_enable',
+    {
+      title: 'Enable LM Rule',
+      description: 'Enable an LM rule',
+      inputSchema: { id: z.string() },
+      outputSchema: { enabled: z.boolean(), id: z.string() },
+      annotations: ANNOTATIONS.set,
+    },
+    async ({ id }) => {
+      const rule = nar.getProcessor().getModelRule(id);
+      if (!rule) {
+        return createMCPResponse(`LM rule not found: ${id}`, { enabled: false, id });
+      }
+      rule.enable();
+      return createMCPResponse(`Enabled LM rule: ${id}`, { enabled: true, id });
+    }
+  );
+
+  server.registerTool(
+    'agent_lm_rule_disable',
+    {
+      title: 'Disable LM Rule',
+      description: 'Disable an LM rule',
+      inputSchema: { id: z.string() },
+      outputSchema: { disabled: z.boolean(), id: z.string() },
+      annotations: ANNOTATIONS.set,
+    },
+    async ({ id }) => {
+      const rule = nar.getProcessor().getModelRule(id);
+      if (!rule) {
+        return createMCPResponse(`LM rule not found: ${id}`, { disabled: false, id });
+      }
+      rule.disable();
+      return createMCPResponse(`Disabled LM rule: ${id}`, { disabled: true, id });
+    }
+  );
+
+  server.registerTool(
+    'list_lm_rules',
+    {
+      title: 'List LM Rules',
+      description: 'List LM rules with their enablement state and stats',
+      inputSchema: {},
+      outputSchema: { rules: z.array(z.any()) },
+      annotations: ANNOTATIONS.read,
+    },
+    async () => {
+      const rules = nar.getProcessor().getModelRuleStats();
+      return createMCPResponse(stringifyMCP({ rules }), { rules });
+    }
+  );
+
+  server.registerTool(
+    'agent_explain',
+    {
+      title: 'Agent Explain',
+      description: 'Explain a belief or goal',
+      inputSchema: { term: z.string(), type: z.enum(['belief', 'goal']).optional() },
+      outputSchema: { term: z.string(), type: z.string(), explanation: z.string() },
+      annotations: ANNOTATIONS.read,
+    },
+    async ({ term, type }) => {
+      const result = await nar.tools.execute('explain', {
+        term,
+        includeDerivations: type !== 'goal',
+      });
+      const explanation = result.success
+        ? stringifyMCP(result.content)
+        : (result.error ?? 'Explain failed');
+      return createMCPResponse(`Explanation for ${term} (${type ?? 'belief'}): ${explanation}`, {
+        term,
+        type: type ?? 'belief',
+        explanation,
+      } as Record<string, unknown>);
+    }
+  );
+
+  server.registerTool(
+    'agent_goal_progress',
+    {
+      title: 'Agent Goal Progress',
+      description: 'Get goal progress or list active goals',
+      inputSchema: { goalId: z.string().optional() },
+      outputSchema: { goals: z.array(z.object({ goalId: z.string(), progress: z.number() })) },
+      annotations: ANNOTATIONS.read,
+    },
+    async ({ goalId }) => {
+      const goalsList = nar.getGoals();
+      const estimate = (term: string): number => {
+        let best = 0;
+        for (const b of nar.getBeliefs()) {
+          if (String(b.term) === term && b.truth) best = Math.max(best, Truth.attention(b.truth));
+        }
+        return best;
+      };
+      if (goalId) {
+        const goal = goalsList.find((g) => String(g.term) === goalId);
+        if (!goal) return createMCPResponse(`Unknown goal: ${goalId}`, { goalId, progress: 0 });
+        const goals = [{ goalId, progress: estimate(goalId) }];
+        return createMCPResponse(stringifyMCP({ goals }), { goals });
+      }
+      const goals = goalsList.map((g) => ({
+        goalId: String(g.term),
+        progress: estimate(String(g.term)),
+      }));
+      return createMCPResponse(stringifyMCP({ goals }), { goals });
+    }
+  );
+
+  server.registerTool(
+    'routing_reset',
+    {
+      title: 'Reset Routing Demotions',
+      description: 'Clear session-level routing demotions so all candidates rank normally again',
+      inputSchema: {},
+      outputSchema: { reset: z.boolean() },
+      annotations: ANNOTATIONS.set,
+    },
+    async () => {
+      const { resetDemotions } = await import('@senars/lm/index');
+      resetDemotions();
+      return createMCPResponse('Routing demotions cleared', { reset: true });
+    }
+  );
+
+  server.registerTool(
+    'get_beliefs',
+    {
+      title: 'Get Beliefs',
+      description: 'Get all beliefs from NAR memory',
+      inputSchema: {},
+      outputSchema: { beliefs: z.array(z.object({ term: z.string(), truth: z.any() })) },
+      annotations: ANNOTATIONS.read,
+    },
+    async () => {
+      const beliefs = formatBeliefsForMCP(nar.getBeliefs());
+      return createMCPResponse(stringifyMCP(beliefs), { beliefs });
+    }
+  );
+
+  server.registerTool(
+    'get_attention',
+    {
+      title: 'Get Attention',
+      description: 'Get current attention snapshot',
+      inputSchema: {},
+      outputSchema: z.any(),
+      annotations: ANNOTATIONS.read,
+    },
+    async () => {
+      const report = nar.attentionReport();
+      return createMCPResponse(stringifyMCP(report), report);
+    }
+  );
+
+  server.registerTool(
+    'run_job',
+    {
+      title: 'Run Job',
+      description:
+        'Start a fire-and-forget background job. Kinds: nar-cycles (run NAR inference steps), belief (add a belief), question (queue a question)',
+      inputSchema: {
+        kind: z.enum(['nar-cycles', 'belief', 'question']),
+        steps: positiveInt.max(10_000).optional(),
+        content: z.string().optional(),
+      },
+      outputSchema: { jobId: z.string() },
+      annotations: ANNOTATIONS.run,
+    },
+    async ({ kind, steps, content }) => {
+      const jobs = options?.jobs;
+      if (!jobs)
+        return createMCPResponse('Job manager unavailable', { error: 'jobs not available' });
+      const runFn = (): Promise<unknown> | unknown => {
+        switch (kind) {
+          case 'nar-cycles':
+            return nar.run(steps ?? 10);
+          case 'question':
+            if (!content)
+              throw new SenarsError('run_job kind=question requires content', 'VALIDATION_ERROR', {
+                kind,
+              });
+            return nar.question(content);
+          default:
+            if (!content)
+              throw new SenarsError('run_job kind=belief requires content', 'VALIDATION_ERROR', {
+                kind,
+              });
+            return nar.believe(content);
+        }
+      };
+      const id = jobs.submit(kind, runFn);
+      return createMCPResponse(`Job ${id} started (${kind})`, { jobId: id });
+    }
+  );
+
+  server.registerTool(
+    'job_status',
+    {
+      title: 'Job Status',
+      description: 'Get the status/result of a background job (or all jobs)',
+      inputSchema: { jobId: z.string().optional() },
+      outputSchema: z.any(),
+      annotations: ANNOTATIONS.read,
+    },
+    async ({ jobId }) => {
+      const jobs = options?.jobs;
+      if (!jobs)
+        return createMCPResponse('Job tracking not available', { error: 'jobs not available' });
+      if (jobId) {
+        const job = jobs.get(jobId);
+        if (!job) return createMCPResponse(`Unknown job: ${jobId}`, { error: 'unknown job id' });
+        return createMCPResponse(stringifyMCP(job), job as unknown as Record<string, unknown>);
+      }
+      return createMCPResponse(stringifyMCP({ jobs: jobs.list() }), {
+        jobs: jobs.list() as unknown as Record<string, unknown>,
+      });
+    }
+  );
+
+  registerNARRegistryTools(server, nar);
+}
