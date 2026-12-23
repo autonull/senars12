@@ -196,174 +196,127 @@ export function createReducer(): Reducer {
     (t) => getFirstArg(t)
   );
 
+  // Helper: tautology A op A -> A
+  const tautology = (op: TermOp, name: string) =>
+    rule(name, 80, (t) => t.op === op && getArgs(t)?.[0] === getArgs(t)?.[1], (t) => getFirstArg(t));
+
+  // Helper: contradiction/tautology with negation A op ~A -> constant
+  const negationTautology = (
+    op: TermOp,
+    name: string,
+    constant: 'TRUE' | 'FALSE'
+  ) =>
+    rule(name, 80, (t) => {
+      const args = getArgs(t);
+      return !!(
+        t.op === op &&
+        args &&
+        args.length >= 2 &&
+        ((args[0]?.op === TermOp.NEGATION && getArgs(args[0])?.[0] === args[1]) ||
+          (args[1]?.op === TermOp.NEGATION && getArgs(args[1])?.[0] === args[0]))
+      );
+    }, () => termInterner.constant(constant));
+
+  // Helper: absorption A op (A op2 B) -> A
+  const absorption = (
+    outerOp: TermOp,
+    innerOp: TermOp,
+    name: string
+  ) =>
+    rule(name, 70, (t) => {
+      const args = getArgs(t);
+      return (
+        t.op === outerOp &&
+        !!args &&
+        args.length >= 2 &&
+        args[1]?.op === innerOp &&
+        (getArgs(args[1]) ?? []).some((a) => a === args[0])
+      );
+    }, (t) => getFirstArg(t));
+
   // Tautology elimination: A & A -> A
-  rule(
-    'tautology_conjunction',
-    80,
-    (t) => t.op === TermOp.CONJUNCTION && getArgs(t)?.[0] === getArgs(t)?.[1],
-    (t) => getFirstArg(t)
-  );
+  tautology(TermOp.CONJUNCTION, 'tautology_conjunction');
 
   // Contradiction elimination: A & ~A -> FALSE
-  rule(
-    'contradiction_conjunction',
-    80,
-    (t) => {
-      const args = getArgs(t);
-      return !!(
-        t.op === TermOp.CONJUNCTION &&
-        args &&
-        args.length >= 2 &&
-        ((args[0]?.op === TermOp.NEGATION && getArgs(args[0])?.[0] === args[1]) ||
-          (args[1]?.op === TermOp.NEGATION && getArgs(args[1])?.[0] === args[0]))
-      );
-    },
-    () => termInterner.constant('FALSE')
-  );
+  negationTautology(TermOp.CONJUNCTION, 'contradiction_conjunction', 'FALSE');
 
   // Identity elimination: A | A -> A
-  rule(
-    'tautology_disjunction',
-    80,
-    (t) => t.op === TermOp.DISJUNCTION && getArgs(t)?.[0] === getArgs(t)?.[1],
-    (t) => getFirstArg(t)
-  );
+  tautology(TermOp.DISJUNCTION, 'tautology_disjunction');
 
   // Tautology: A | ~A -> TRUE
-  rule(
-    'tautology_disjunction_negation',
-    80,
-    (t) => {
-      const args = getArgs(t);
-      return !!(
-        t.op === TermOp.DISJUNCTION &&
-        args &&
-        args.length >= 2 &&
-        ((args[0]?.op === TermOp.NEGATION && getArgs(args[0])?.[0] === args[1]) ||
-          (args[1]?.op === TermOp.NEGATION && getArgs(args[1])?.[0] === args[0]))
-      );
-    },
-    () => termInterner.constant('TRUE')
-  );
+  negationTautology(TermOp.DISJUNCTION, 'tautology_disjunction_negation', 'TRUE');
 
   // Absorption: A & (A | B) -> A
-  rule(
-    'absorption_conjunction',
-    70,
-    (t) => {
-      const args = getArgs(t);
-      return (
-        t.op === TermOp.CONJUNCTION &&
-        !!args &&
-        args.length >= 2 &&
-        args[1]?.op === TermOp.DISJUNCTION &&
-        (getArgs(args[1]) ?? []).some((a) => a === args[0])
-      );
-    },
-    (t) => getFirstArg(t)
-  );
+  absorption(TermOp.CONJUNCTION, TermOp.DISJUNCTION, 'absorption_conjunction');
 
   // Absorption: A | (A & B) -> A
-  rule(
-    'absorption_disjunction',
-    70,
-    (t) => {
-      const args = getArgs(t);
+  absorption(TermOp.DISJUNCTION, TermOp.CONJUNCTION, 'absorption_disjunction');
+
+  // Helper: distribution A op (B op2 C) -> (A op B) op2 (A op C)
+  const distribution = (
+    outerOp: TermOp,
+    innerOp: TermOp,
+    resultOp: TermOp,
+    name: string
+  ) =>
+    rule(name, 60, (t) => {
+      if (t.op !== outerOp) return false;
+      const args = getArgs(t) ?? [];
+      // Require a non-innerOp factor and a binary innerOp
       return (
-        t.op === TermOp.DISJUNCTION &&
-        !!args &&
-        args.length >= 2 &&
-        args[1]?.op === TermOp.CONJUNCTION &&
-        (getArgs(args[1]) ?? []).some((a) => a === args[0])
+        args.some((a) => a.op === innerOp) &&
+        args.some((a) => a.op !== innerOp) &&
+        args.filter((a) => a.op === innerOp).every((a) => (getArgs(a) ?? []).length === 2)
       );
-    },
-    (t) => getFirstArg(t)
-  );
+    }, (t) => {
+      const args = getArgs(t)!;
+      const innerArg = args.find((a) => a.op === innerOp)!;
+      const otherArg = args.find((a) => a.op !== innerOp)!;
+      const innerArgs = getArgs(innerArg)!;
+      const i1 = innerArgs[0]!;
+      const i2 = innerArgs[1]!;
+      return termInterner.compound(
+        resultOp,
+        termInterner.compound(outerOp === TermOp.CONJUNCTION ? TermOp.CONJUNCTION : TermOp.DISJUNCTION, otherArg, i1),
+        termInterner.compound(outerOp === TermOp.CONJUNCTION ? TermOp.CONJUNCTION : TermOp.DISJUNCTION, otherArg, i2)
+      );
+    });
+
+  // Helper: De Morgan ~(A op B) -> ~A op' ~B
+  const deMorgan = (innerOp: TermOp, resultOp: TermOp, name: string) =>
+    rule(name, 90, (t) => t.op === TermOp.NEGATION && getArgs(t)?.[0]?.op === innerOp, (t) => {
+      const inner = getArgs(t)![0] as CompoundTerm;
+      const args = getArgs(inner)!;
+      const a = args[0]!;
+      const b = args[1]!;
+      return termInterner.compound(
+        resultOp,
+        termInterner.negation(a),
+        termInterner.negation(b)
+      );
+    });
 
   // Distribution: A & (B | C) -> (A & B) | (A & C)
-  rule(
-    'distribution_conjunction_over_disjunction',
-    60,
-    (t) => {
-      if (t.op !== TermOp.CONJUNCTION) return false;
-      const args = getArgs(t) ?? [];
-      // Require a non-disjunction factor and a binary disjunction: an
-      // all-disjunction conjunction is already CNF (otherArg would be
-      // undefined and distribution would crash — found TODO17 P6).
-      return (
-        args.some((a) => a.op === TermOp.DISJUNCTION) &&
-        args.some((a) => a.op !== TermOp.DISJUNCTION) &&
-        args.filter((a) => a.op === TermOp.DISJUNCTION).every((a) => (getArgs(a) ?? []).length === 2)
-      );
-    },
-    (t) => {
-      const args = getArgs(t)!;
-      const disjArg = args.find((a) => a.op === TermOp.DISJUNCTION)!;
-      const otherArg = args.find((a) => a.op !== TermOp.DISJUNCTION)!;
-      const disjArgs = getArgs(disjArg)!;
-      const d1 = disjArgs[0]!;
-      const d2 = disjArgs[1]!;
-      return termInterner.disjunction(
-        termInterner.conjunction(otherArg, d1),
-        termInterner.conjunction(otherArg, d2)
-      );
-    }
+  distribution(
+    TermOp.CONJUNCTION,
+    TermOp.DISJUNCTION,
+    TermOp.DISJUNCTION,
+    'distribution_conjunction_over_disjunction'
   );
 
   // Distribution: A | (B & C) -> (A | B) & (A | C)
-  rule(
-    'distribution_disjunction_over_conjunction',
-    60,
-    (t) => {
-      if (t.op !== TermOp.DISJUNCTION) return false;
-      const args = getArgs(t) ?? [];
-      return (
-        args.some((a) => a.op === TermOp.CONJUNCTION) &&
-        args.some((a) => a.op !== TermOp.CONJUNCTION) &&
-        args.filter((a) => a.op === TermOp.CONJUNCTION).every((a) => (getArgs(a) ?? []).length === 2)
-      );
-    },
-    (t) => {
-      const args = getArgs(t)!;
-      const conjArg = args.find((a) => a.op === TermOp.CONJUNCTION)!;
-      const otherArg = args.find((a) => a.op !== TermOp.CONJUNCTION)!;
-      const conjArgs = getArgs(conjArg)!;
-      const c1 = conjArgs[0]!;
-      const c2 = conjArgs[1]!;
-      return termInterner.conjunction(
-        termInterner.disjunction(otherArg, c1),
-        termInterner.disjunction(otherArg, c2)
-      );
-    }
+  distribution(
+    TermOp.DISJUNCTION,
+    TermOp.CONJUNCTION,
+    TermOp.CONJUNCTION,
+    'distribution_disjunction_over_conjunction'
   );
 
   // De Morgan: ~(A & B) -> ~A | ~B
-  rule(
-    'de_morgan_conjunction',
-    90,
-    (t) => t.op === TermOp.NEGATION && getArgs(t)?.[0]?.op === TermOp.CONJUNCTION,
-    (t) => {
-      const inner = getArgs(t)![0] as CompoundTerm;
-      const args = getArgs(inner)!;
-      const a = args[0]!;
-      const b = args[1]!;
-      return termInterner.disjunction(termInterner.negation(a), termInterner.negation(b));
-    }
-  );
+  deMorgan(TermOp.CONJUNCTION, TermOp.DISJUNCTION, 'de_morgan_conjunction');
 
   // De Morgan: ~(A | B) -> ~A & ~B
-  rule(
-    'de_morgan_disjunction',
-    90,
-    (t) => t.op === TermOp.NEGATION && getArgs(t)?.[0]?.op === TermOp.DISJUNCTION,
-    (t) => {
-      const inner = getArgs(t)![0] as CompoundTerm;
-      const args = getArgs(inner)!;
-      const a = args[0]!;
-      const b = args[1]!;
-      return termInterner.conjunction(termInterner.negation(a), termInterner.negation(b));
-    }
-  );
+  deMorgan(TermOp.DISJUNCTION, TermOp.CONJUNCTION, 'de_morgan_disjunction');
 
   // Implication elimination: (A ==> B) -> (~A | B)
   rule(
@@ -496,21 +449,22 @@ export function toNNF(term: Term): Term {
   return reducer.reduce(term).term;
 }
 
-/** Convert term to Conjunctive Normal Form (CNF). */
-export function toCNF(term: Term): Term {
+/** Convert term to CNF or DNF. */
+function toNormalForm(term: Term, _form: 'CNF' | 'DNF'): Term {
   const nnf = toNNF(term);
   const reducer = createReducer();
   // Apply distribution until fixed point
   return reducer.reduce(nnf).term;
 }
 
+/** Convert term to Conjunctive Normal Form (CNF). */
+export function toCNF(term: Term): Term {
+  return toNormalForm(term, 'CNF');
+}
+
 /** Convert term to Disjunctive Normal Form (DNF). */
 export function toDNF(term: Term): Term {
-  const nnf = toNNF(term);
-  const reducer = createReducer();
-  // Apply distribution (disjunction over conjunction) until fixed point
-  // This requires a custom reducer with different rule priorities
-  return reducer.reduce(nnf).term;
+  return toNormalForm(term, 'DNF');
 }
 
 /** Check if term is in NNF. */
@@ -550,36 +504,33 @@ export function isNNF(term: Term): boolean {
   return result;
 }
 
-/** Check if term is in CNF. */
-export function isCNF(term: Term): boolean {
+/** Check if term is in CNF or DNF. */
+function isNormalForm(
+  term: Term,
+  outerOp: TermOp,
+  innerOp: TermOp
+): boolean {
   if (!isNNF(term)) return false;
-  // CNF: conjunction of disjunctions (or a single disjunction/literal)
   const args = getArgs(term);
-  if (term.op === TermOp.CONJUNCTION && args !== null) {
-    return args.every((arg) => arg.op === TermOp.DISJUNCTION);
+  if (term.op === outerOp && args !== null) {
+    return args.every((arg) => arg.op === innerOp);
   }
   return (
-    term.op === TermOp.DISJUNCTION ||
+    term.op === innerOp ||
     term.op === TermOp.NEGATION ||
     term.op === TermOp.VARIABLE ||
     term.op === TermOp.CONSTANT
   );
 }
 
+/** Check if term is in CNF. */
+export function isCNF(term: Term): boolean {
+  return isNormalForm(term, TermOp.CONJUNCTION, TermOp.DISJUNCTION);
+}
+
 /** Check if term is in DNF. */
 export function isDNF(term: Term): boolean {
-  if (!isNNF(term)) return false;
-  // DNF: disjunction of conjunctions (or a single conjunction/literal)
-  const args = getArgs(term);
-  if (term.op === TermOp.DISJUNCTION && args !== null) {
-    return args.every((arg) => arg.op === TermOp.CONJUNCTION);
-  }
-  return (
-    term.op === TermOp.CONJUNCTION ||
-    term.op === TermOp.NEGATION ||
-    term.op === TermOp.VARIABLE ||
-    term.op === TermOp.CONSTANT
-  );
+  return isNormalForm(term, TermOp.DISJUNCTION, TermOp.CONJUNCTION);
 }
 
 /** Get all literals in a CNF/DNF term. */
