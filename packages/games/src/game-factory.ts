@@ -1,26 +1,26 @@
 /**
- * Shared habitat creation factory.
+ * Shared game creation factory.
  *
- * Eliminates duplication between arena-lanes.ts (createBaselineHabitat)
- * and world-packs.ts (createArithmeticHabitat, createBanditHabitat, etc.).
+ * Eliminates duplication between arena-lanes.ts (createBaselineGame)
+ * and game-packs.ts (createArithmeticGame, createBanditGame, etc.).
  */
 
-import type { HabitatConfig, HabitatId, EntityState } from '@senars/common/habitat';
-import { enhanceHabitatConfig } from '@senars/common/game-transitions';
+import type { GameConfig, GameId, EntityState } from '@senars/common/habitat';
+import { enhanceGameConfig } from '@senars/common/game-transitions';
 
-/** Base agent state template shared across habitats. */
+/** Base agent state template shared across games. */
 const BASE_AGENT_STATE = {
   inventory: [],
   energy: 100,
   internal: new Map<string, unknown>(),
 };
 
-/** Create base initial state for a habitat. */
+/** Create base initial state for a game. */
 function createBaseInitialState(
-  agentOverrides: Partial<HabitatConfig['initialState']['agent']> = {},
+  agentOverrides: Partial<GameConfig['initialState']['agent']> = {},
   env: Map<string, unknown>,
   seed: number
-): HabitatConfig['initialState'] {
+): GameConfig['initialState'] {
   return {
     step: 0,
     episode: 0,
@@ -31,9 +31,9 @@ function createBaseInitialState(
   };
 }
 
-/** Bandit habitat config. */
-export function createBanditHabitat(
-  id: HabitatId,
+/** Bandit game config. */
+export function createBanditGame(
+  id: GameId,
   seed: number,
   maxSteps: number,
   overrides: {
@@ -42,9 +42,9 @@ export function createBanditHabitat(
     drift?: boolean;
     name?: string;
   } = {}
-): HabitatConfig {
+): GameConfig {
   const { numArms = 3, armMeans = [0.2, 0.5, 0.8], drift = false, name } = overrides;
-  return enhanceHabitatConfig({
+  return enhanceGameConfig({
     id,
     name: name ?? id,
     kind: 'bandit',
@@ -62,9 +62,9 @@ export function createBanditHabitat(
   });
 }
 
-/** GridWorld habitat config. */
-export function createGridWorldHabitat(
-  id: HabitatId,
+/** GridWorld game config. */
+export function createGridWorldGame(
+  id: GameId,
   seed: number,
   maxSteps: number,
   overrides: {
@@ -73,9 +73,9 @@ export function createGridWorldHabitat(
     startPos?: { x: number; y: number };
     name?: string;
   } = {}
-): HabitatConfig {
+): GameConfig {
   const { grid = ['S...', '.#..', '..#.', '...G'], size = 4, startPos = { x: 0, y: 0 }, name } = overrides;
-  return enhanceHabitatConfig({
+  return enhanceGameConfig({
     id,
     name: name ?? id,
     kind: 'gridworld',
@@ -92,9 +92,9 @@ export function createGridWorldHabitat(
   });
 }
 
-/** Arithmetic habitat config. */
-export function createArithmeticHabitat(
-  id: HabitatId,
+/** Arithmetic game config. */
+export function createArithmeticGame(
+  id: GameId,
   seed: number,
   maxSteps: number,
   overrides: {
@@ -102,9 +102,9 @@ export function createArithmeticHabitat(
     operations?: string[];
     name?: string;
   } = {}
-): HabitatConfig {
+): GameConfig {
   const { difficulty = 1, operations = ['+', '-', '*', '/'], name } = overrides;
-  return enhanceHabitatConfig({
+  return enhanceGameConfig({
     id,
     name: name ?? id,
     kind: 'logic',
@@ -121,9 +121,9 @@ export function createArithmeticHabitat(
   });
 }
 
-/** Catch habitat config. */
-export function createCatchHabitat(
-  id: HabitatId,
+/** Catch game config. */
+export function createCatchGame(
+  id: GameId,
   seed: number,
   maxSteps: number,
   overrides: {
@@ -132,9 +132,9 @@ export function createCatchHabitat(
     name?: string;
     fallSpeed?: number;
   } = {}
-): HabitatConfig {
+): GameConfig {
   const { width = 10, startPos = { x: 5, y: 0 }, name, fallSpeed = 1 } = overrides;
-  return enhanceHabitatConfig({
+  return enhanceGameConfig({
     id,
     name: name ?? id,
     kind: 'gridworld',
@@ -151,18 +151,18 @@ export function createCatchHabitat(
   });
 }
 
-/** Snake habitat config. */
-export function createSnakeHabitat(
-  id: HabitatId,
+/** Snake game config. */
+export function createSnakeGame(
+  id: GameId,
   seed: number,
   maxSteps: number,
   overrides: {
     size?: number;
     name?: string;
   } = {}
-): HabitatConfig {
+): GameConfig {
   const { size = 10, name } = overrides;
-  return enhanceHabitatConfig({
+  return enhanceGameConfig({
     id,
     name: name ?? id,
     kind: 'gridworld',
@@ -179,18 +179,18 @@ export function createSnakeHabitat(
   });
 }
 
-/** Tetris habitat config. */
-export function createTetrisHabitat(
-  id: HabitatId,
+/** Tetris game config. */
+export function createTetrisGame(
+  id: GameId,
   seed: number,
   maxSteps: number,
   overrides: {
     width?: number;
     name?: string;
   } = {}
-): HabitatConfig {
+): GameConfig {
   const { width = 10, name } = overrides;
-  return enhanceHabitatConfig({
+  return enhanceGameConfig({
     id,
     name: name ?? id,
     kind: 'gridworld',
@@ -204,18 +204,18 @@ export function createTetrisHabitat(
   });
 }
 
-/** 2048 habitat config. */
-export function createGame2048Habitat(
-  id: HabitatId,
+/** 2048 game config. */
+export function createGame2048Game(
+  id: GameId,
   seed: number,
   maxSteps: number,
   overrides: {
     size?: number;
     name?: string;
   } = {}
-): HabitatConfig {
+): GameConfig {
   const { size = 4, name } = overrides;
-  return enhanceHabitatConfig({
+  return enhanceGameConfig({
     id,
     name: name ?? id,
     kind: 'logic',
@@ -229,17 +229,17 @@ export function createGame2048Habitat(
   });
 }
 
-/** RPS habitat config. */
-export function createRPSHabitat(
-  id: HabitatId,
+/** RPS game config. */
+export function createRPSGame(
+  id: GameId,
   seed: number,
   maxSteps: number,
   overrides: {
     name?: string;
   } = {}
-): HabitatConfig {
+): GameConfig {
   const { name } = overrides;
-  return enhanceHabitatConfig({
+  return enhanceGameConfig({
     id,
     name: name ?? id,
     kind: 'logic',
@@ -253,17 +253,17 @@ export function createRPSHabitat(
   });
 }
 
-/** TicTacToe habitat config. */
-export function createTicTacToeHabitat(
-  id: HabitatId,
+/** TicTacToe game config. */
+export function createTicTacToeGame(
+  id: GameId,
   seed: number,
   maxSteps: number,
   overrides: {
     name?: string;
   } = {}
-): HabitatConfig {
+): GameConfig {
   const { name } = overrides;
-  return enhanceHabitatConfig({
+  return enhanceGameConfig({
     id,
     name: name ?? id,
     kind: 'logic',
@@ -277,17 +277,17 @@ export function createTicTacToeHabitat(
   });
 }
 
-/** Conversation habitat config. */
-export function createConversationHabitat(
-  id: HabitatId,
+/** Conversation game config. */
+export function createConversationGame(
+  id: GameId,
   seed: number,
   maxSteps: number,
   overrides: {
     name?: string;
   } = {}
-): HabitatConfig {
+): GameConfig {
   const { name } = overrides;
-  return enhanceHabitatConfig({
+  return enhanceGameConfig({
     id,
     name: name ?? id,
     kind: 'dialogue',
@@ -301,9 +301,9 @@ export function createConversationHabitat(
   });
 }
 
-/** Focus habitat config. */
-export function createFocusHabitat(
-  id: HabitatId,
+/** Focus game config. */
+export function createFocusGame(
+  id: GameId,
   seed: number,
   maxSteps: number,
   overrides: {
@@ -314,9 +314,9 @@ export function createFocusHabitat(
     budget?: number;
     variant?: string;
   } = {}
-): HabitatConfig {
+): GameConfig {
   const { baseGame = 'reasoning', observesFocuses = ['reasoning', 'planning'], name, treeType, budget, variant } = overrides;
-  return enhanceHabitatConfig({
+  return enhanceGameConfig({
     id,
     name: name ?? id,
     kind: 'focus',
@@ -336,17 +336,17 @@ export function createFocusHabitat(
   });
 }
 
-/** MetaGame habitat config. */
-export function createMetaHabitat(
-  id: HabitatId,
+/** MetaGame game config. */
+export function createMetaGame(
+  id: GameId,
   seed: number,
   maxSteps: number,
   overrides: {
     name?: string;
   } = {}
-): HabitatConfig {
+): GameConfig {
   const { name } = overrides;
-  return enhanceHabitatConfig({
+  return enhanceGameConfig({
     id,
     name: name ?? id,
     kind: 'composite',
@@ -363,17 +363,17 @@ export function createMetaHabitat(
   });
 }
 
-/** SelfMetaGame habitat config. */
-export function createSelfMetaHabitat(
-  id: HabitatId,
+/** SelfMetaGame game config. */
+export function createSelfMetaGame(
+  id: GameId,
   seed: number,
   maxSteps: number,
   overrides: {
     name?: string;
   } = {}
-): HabitatConfig {
+): GameConfig {
   const { name } = overrides;
-  return enhanceHabitatConfig({
+  return enhanceGameConfig({
     id,
     name: name ?? id,
     kind: 'composite',
@@ -389,9 +389,9 @@ export function createSelfMetaHabitat(
   });
 }
 
-/** Reasoning habitat config. */
-export function createReasoningHabitat(
-  id: HabitatId,
+/** Reasoning game config. */
+export function createReasoningGame(
+  id: GameId,
   seed: number,
   maxSteps: number,
   overrides: {
@@ -402,7 +402,7 @@ export function createReasoningHabitat(
     name?: string;
     complexity?: 'low' | 'high';
   } = {}
-): HabitatConfig {
+): GameConfig {
   const {
     tier = 1,
     rewardWeights = { validity: 1, coherence: 0.5, efficiency: 0.1 },
@@ -411,7 +411,7 @@ export function createReasoningHabitat(
     name,
     complexity = 'low',
   } = overrides;
-  return enhanceHabitatConfig({
+  return enhanceGameConfig({
     id,
     name: name ?? id,
     kind: 'logic',
@@ -431,17 +431,17 @@ export function createReasoningHabitat(
   });
 }
 
-/** ReasoningMeta habitat config. */
-export function createReasoningMetaHabitat(
-  id: HabitatId,
+/** ReasoningMeta game config. */
+export function createReasoningMetaGame(
+  id: GameId,
   seed: number,
   maxSteps: number,
   overrides: {
     name?: string;
   } = {}
-): HabitatConfig {
+): GameConfig {
   const { name } = overrides;
-  return enhanceHabitatConfig({
+  return enhanceGameConfig({
     id,
     name: name ?? id,
     kind: 'composite',
@@ -458,21 +458,21 @@ export function createReasoningMetaHabitat(
   });
 }
 
-/** Baseline habitat config (for arena evaluation). */
-export function createBaselineHabitat(
+/** Baseline game config (for arena evaluation). */
+export function createBaselineGame(
   arm: {
     algorithm: string;
     config: { name: string; habitatType: 'bandit' | 'gridworld'; config: any };
   },
   seed: number,
   maxSteps: number
-): HabitatConfig {
+): GameConfig {
   const gameType = arm.config.habitatType;
   const baseConfig = arm.config.config;
 
   if (gameType === 'bandit') {
-    return createBanditHabitat(
-      `baseline-${arm.algorithm}-${seed}` as HabitatId,
+    return createBanditGame(
+      `baseline-${arm.algorithm}-${seed}` as GameId,
       seed,
       maxSteps,
       {
@@ -483,8 +483,8 @@ export function createBaselineHabitat(
     );
   } else {
     // gridworld
-    return createGridWorldHabitat(
-      `baseline-${arm.algorithm}-${seed}` as HabitatId,
+    return createGridWorldGame(
+      `baseline-${arm.algorithm}-${seed}` as GameId,
       seed,
       maxSteps,
       {

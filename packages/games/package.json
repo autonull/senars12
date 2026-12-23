@@ -1,5 +1,5 @@
 {
-  "name": "@senars/worlds",
+  "name": "@senars/games",
   "version": "0.1.0",
   "type": "module",
   "main": "./dist/index.mjs",

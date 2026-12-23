@@ -1,22 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { Hono } from 'hono';
-import { createWorldsRoutes } from '@senars/server/routes/worlds';
+import { createGamesRoutes } from '@senars/server/routes/worlds';
 import { tenantManager } from '@senars/server/tenant/TenantManager';
 import { createTenantMiddleware } from '@senars/server/tenant/isolation';
 
-describe('Worlds Routes', () => {
+describe('Games Routes', () => {
   let app: Hono;
 
   beforeEach(() => {
     app = new Hono();
     app.use('*', createTenantMiddleware());
-    createWorldsRoutes().mount(app);
+    createGamesRoutes().mount(app);
   });
 
   const headers = { 'Content-Type': 'application/json', 'x-tenant-id': 'default' };
 
   it('gets arena schema', async () => {
-    const res = await app.request('/v1/worlds/schemas/arena', {
+    const res = await app.request('/v1/games/schemas/arena', {
       method: 'GET',
       headers: { 'x-tenant-id': 'default' },
     });
@@ -26,18 +26,18 @@ describe('Worlds Routes', () => {
     expect(json.ArenaAgent).toBeDefined();
   });
 
-  it('gets habitat schema', async () => {
-    const res = await app.request('/v1/worlds/schemas/habitat', {
+  it('gets game schema', async () => {
+    const res = await app.request('/v1/games/schemas/game', {
       method: 'GET',
       headers: { 'x-tenant-id': 'default' },
     });
     expect(res.status).toBe(200);
     const json = await res.json();
-    expect(Array.isArray(json.HabitatKind)).toBe(true);
+    expect(Array.isArray(json.GameKind)).toBe(true);
   });
 
   it('gets pack schema', async () => {
-    const res = await app.request('/v1/worlds/schemas/pack', {
+    const res = await app.request('/v1/games/schemas/pack', {
       method: 'GET',
       headers: { 'x-tenant-id': 'default' },
     });
@@ -47,7 +47,7 @@ describe('Worlds Routes', () => {
   });
 
   it('gets scorecard schema', async () => {
-    const res = await app.request('/v1/worlds/schemas/scorecard', {
+    const res = await app.request('/v1/games/schemas/scorecard', {
       method: 'GET',
       headers: { 'x-tenant-id': 'default' },
     });
@@ -56,18 +56,18 @@ describe('Worlds Routes', () => {
     expect(json.FoldId).toBeDefined();
   });
 
-  it('gets world-packs schema', async () => {
-    const res = await app.request('/v1/worlds/schemas/world-packs', {
+  it('gets game-packs schema', async () => {
+    const res = await app.request('/v1/games/schemas/game-packs', {
       method: 'GET',
       headers: { 'x-tenant-id': 'default' },
     });
     expect(res.status).toBe(200);
     const json = await res.json();
-    expect(Array.isArray(json.WorldProfile)).toBe(true);
+    expect(Array.isArray(json.GameProfile)).toBe(true);
   });
 
   it('gets mining-lane schema', async () => {
-    const res = await app.request('/v1/worlds/schemas/mining-lane', {
+    const res = await app.request('/v1/games/schemas/mining-lane', {
       method: 'GET',
       headers: { 'x-tenant-id': 'default' },
     });
@@ -77,7 +77,7 @@ describe('Worlds Routes', () => {
   });
 
   it('gets soak schema', async () => {
-    const res = await app.request('/v1/worlds/schemas/soak', {
+    const res = await app.request('/v1/games/schemas/soak', {
       method: 'GET',
       headers: { 'x-tenant-id': 'default' },
     });
@@ -86,13 +86,13 @@ describe('Worlds Routes', () => {
     expect(json.SoakConfig).toBeDefined();
   });
 
-  it('validates habitat config', async () => {
-    const res = await app.request('/v1/worlds/habitats/validate', {
+  it('validates game config', async () => {
+    const res = await app.request('/v1/games/games/validate', {
       method: 'POST',
       headers,
       body: JSON.stringify({
-        id: 'test-habitat',
-        name: 'Test Habitat',
+        id: 'test-game',
+        name: 'Test Game',
         kind: 'gridworld',
         seed: 12345,
         maxSteps: 100,
@@ -109,13 +109,13 @@ describe('Worlds Routes', () => {
   });
 
   it('validates match config', async () => {
-    const res = await app.request('/v1/worlds/matches/validate', {
+    const res = await app.request('/v1/games/matches/validate', {
       method: 'POST',
       headers,
       body: JSON.stringify({
         id: 'test-match',
-        habitat: {
-          id: 'habitat-1',
+        game: {
+          id: 'game-1',
           name: 'Test',
           kind: 'gridworld',
           seed: 123,
@@ -140,8 +140,8 @@ describe('Worlds Routes', () => {
   });
 
   it('health check returns operational', async () => {
-    const health = await (await import('@senars/server/routes/worlds')).createWorldsRoutes().healthCheck();
+    const health = await (await import('@senars/server/routes/worlds')).createGamesRoutes().healthCheck();
     expect(health.healthy).toBe(true);
-    expect(health.name).toBe('worlds');
+    expect(health.name).toBe('games');
   });
 });

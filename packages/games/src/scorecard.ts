@@ -5,7 +5,7 @@
  * regression detection, and certificate generation.
  */
 
-import type { HabitatConfig, HabitatId } from './habitat';
+import type { GameConfig, GameId } from './habitat';
 import type { EpisodeResult, Scorecard, ScorecardMetrics } from './pack';
 
 /** Fold identifier. */
@@ -15,10 +15,10 @@ export type FoldId = string & { readonly __brand: unique symbol };
 export interface EvaluationFold {
   /** Fold ID. */
   id: FoldId;
-  /** Target habitat/pack. */
+  /** Target game/pack. */
   targetId: string;
   /** Target kind. */
-  targetKind: 'habitat' | 'pack';
+  targetKind: 'game' | 'pack';
   /** Scorecards in this fold (multiple seeds). */
   scorecards: Scorecard[];
   /** Fold-level aggregates. */
@@ -85,9 +85,9 @@ export const DEFAULT_THRESHOLDS: Record<string, number> = {
 /** Run evaluation fold over multiple seeds. */
 export async function runEvaluationFold(
   targetId: string,
-  targetKind: 'habitat' | 'pack',
+  targetKind: 'game' | 'pack',
   seeds: number[],
-  runEpisode: (config: HabitatConfig, seed: number) => Promise<EpisodeResult[]>,
+  runEpisode: (config: GameConfig, seed: number) => Promise<EpisodeResult[]>,
   thresholds: Record<string, number> = DEFAULT_THRESHOLDS
 ): Promise<EvaluationFold> {
   const foldId = `fold-${targetId}-${Date.now()}` as FoldId;
@@ -96,7 +96,7 @@ export async function runEvaluationFold(
   for (const seed of seeds) {
     // Create config with seed
     // Note: In real implementation, config would be retrieved from registry
-    const config = { id: targetId as HabitatId } as HabitatConfig;
+    const config = { id: targetId as GameId } as GameConfig;
 
     const episodes = await runEpisode(config, seed);
     const scorecard = createScorecardFromEpisodes(targetId, targetKind, episodes, seed);
@@ -120,7 +120,7 @@ export async function runEvaluationFold(
 /** Create scorecard from episodes (helper). */
 function createScorecardFromEpisodes(
   targetId: string,
-  targetKind: 'habitat' | 'pack',
+  targetKind: 'game' | 'pack',
   episodes: EpisodeResult[],
   seed: number
 ): Scorecard {

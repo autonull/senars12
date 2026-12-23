@@ -1,5 +1,5 @@
 /**
- * Soak Test — D7 continuous seeded world; D8 side-by-side lanes;
+ * Soak Test — D7 continuous seeded game; D8 side-by-side lanes;
  * one-hour unattended soak, replayable and recoverable — evolution included.
  */
 
@@ -19,13 +19,13 @@ import type {
   SymmetricArmConfig,
 } from './arena-lanes';
 import { createLaneArenaRunner, runNalAbAsLane } from './arena-lanes';
-import type { HabitatConfig, HabitatRegistry } from './habitat';
-import { createHabitatRegistry } from './habitat';
+import type { GameConfig, GameRegistry } from './habitat';
+import { createGameRegistry } from './habitat';
 import type { EvaluationFold } from './scorecard';
-import type { WorldPackConfig } from './world-packs';
-import { createWorldEvaluator } from './world-packs';
+import type { GamePackConfig } from './game-packs';
+import { createGameEvaluator } from './game-packs';
 
-const logger = createLogger({ scope: 'worlds:soak' });
+const logger = createLogger({ scope: 'games:soak' });
 
 /** Soak configuration. */
 export interface SoakConfig {
@@ -35,12 +35,12 @@ export interface SoakConfig {
   seeds: number[];
   /** Episodes per seed. */
   episodesPerSeed: number;
-  /** Habitat to run. */
-  habitat: HabitatConfig;
+  /** Game to run. */
+  game: GameConfig;
   /** Agent factory. */
   agentFactory: (laneConfig: LaneConfig) => ArenaAgent;
   /** Agent action function. */
-  agentActFn: (agent: ArenaAgent, state: any, habitat: HabitatConfig, budget: any) => Promise<any>;
+  agentActFn: (agent: ArenaAgent, state: any, game: GameConfig, budget: any) => Promise<any>;
   /** Lane configurations. */
   laneConfigs: LaneConfig[];
   /** Checkpoint interval (ms). */
@@ -62,7 +62,7 @@ export const defaultSoakConfig: SoakConfig = {
   durationMs: 60 * 60 * 1000, // 1 hour
   seeds: [42, 123, 456, 789, 999, 1111, 2222, 3333],
   episodesPerSeed: 10,
-  habitat: {
+  game: {
     id: 'soak-default' as any,
     name: 'Soak Default',
     kind: 'gridworld',
@@ -161,7 +161,7 @@ export class SoakRunner {
   private clock: Clock;
   private rng: RNG;
   private laneRunner: any;
-  private worldEvaluator: ReturnType<typeof createWorldEvaluator>;
+  private gameEvaluator: ReturnType<typeof createGameEvaluator>;
   private repertoire: Repertoire;
   private checkpoints: SoakCheckpoint[] = [];
   private evolutionLog: EvolutionEvent[] = [];
@@ -177,8 +177,8 @@ export class SoakRunner {
     this.config = { ...defaultSoakConfig, ...config };
     this.clock = this.config.clock ?? createDefaultClock();
     this.rng = this.config.rng ?? createDefaultRNG();
-    this.laneRunner = createLaneArenaRunner(createHabitatRegistry(), this.config.laneConfigs);
-    this.worldEvaluator = createWorldEvaluator();
+    this.laneRunner = createLaneArenaRunner(createGameRegistry(), this.config.laneConfigs);
+    this.gameEvaluator = createGameEvaluator();
     this.repertoire = createRepertoire();
   }
 
@@ -197,15 +197,15 @@ export class SoakRunner {
 
       // Run evaluation surface
       const surface = await this.laneRunner.evaluateSurface(
-        this.config.habitat,
+        this.config.game,
         this.config.agentFactory,
         this.config.agentActFn,
         this.config.seeds,
         this.config.episodesPerSeed
       );
 
-      // Run continuous world with checkpoints
-      await this.runContinuousWorld();
+      // Run continuous game with checkpoints
+      await this.runContinuousGame();
 
       // Run side-by-side lanes (D8)
       await this.runSideBySideLanes();
@@ -244,15 +244,15 @@ export class SoakRunner {
     }
   }
 
-  /** Run continuous seeded world (D7). */
-  private async runContinuousWorld(): Promise<void> {
-    const { seeds, episodesPerSeed, habitat, agentFactory, agentActFn, checkpointIntervalMs } =
+  /** Run continuous seeded game (D7). */
+  private async runContinuousGame(): Promise<void> {
+    const { seeds, episodesPerSeed, game, agentFactory, agentActFn, checkpointIntervalMs } =
       this.config;
 
     for (let seedIdx = 0; seedIdx < seeds.length && this.running; seedIdx++) {
       this.currentSeedIndex = seedIdx;
       const seed = seeds[seedIdx];
-      const seededHabitat = { ...habitat, seed };
+      const seededGame = { ...game, seed };
 
       for (let ep = 0; ep < episodesPerSeed && this.running; ep++) {
         this.currentEpisode = ep;
@@ -260,7 +260,7 @@ export class SoakRunner {
         // Run episodes for each lane/tier
         for (const laneConfig of this.config.laneConfigs) {
           const agent = agentFactory(laneConfig);
-          await this.laneRunner.runEpisode(agent, seededHabitat, laneConfig, agentActFn);
+          await this.laneRunner.runEpisode(agent, seededGame, laneConfig, agentActFn);
         }
 
         // Checkpoint

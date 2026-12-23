@@ -1,10 +1,10 @@
 /**
- * Game Transitions & Rewards — Habitat registry entries for all 14 games.
+ * Game Transitions & Rewards — Game registry entries for all 14 games.
  *
- * Bridges the `Game` interface to the `Habitat` interface by mapping:
- * - Game state → Habitat entities/agent/env
- * - Game actions → Habitat actions
- * - Game rewards → Habitat rewards
+ * Bridges the `Game` interface to the `Game` interface by mapping:
+ * - Game state → Game entities/agent/env
+ * - Game actions → Game actions
+ * - Game rewards → Game rewards
  *
  * Re-exports from @senars/common for deduplication.
  */
@@ -12,9 +12,9 @@
 export {
   createGameFromConfig,
   createGameInitialState,
-  enhanceHabitatConfig,
+  enhanceGameConfig,
   registerGameTransitions,
-  createGameHabitatRegistry,
+  createGameRegistryWithTransitions,
   arithmeticTransition,
   banditTransition,
   catchTransition,

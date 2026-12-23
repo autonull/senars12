@@ -92,6 +92,9 @@
       "@senars/game": [
         "./packages/game/src/index.ts"
       ],
+      "@senars/games": [
+        "./packages/games/src/index.ts"
+      ],
       "@senars/generated": [
         "./packages/generated/src/index.ts"
       ],
@@ -236,9 +239,6 @@
       "@senars/verification": [
         "./packages/verification/src/index.ts"
       ],
-      "@senars/worlds": [
-        "./packages/worlds/src/index.ts"
-      ],
       "@senars/admit/*": [
         "./packages/admit/src/*"
       ],
@@ -328,6 +328,9 @@
       ],
       "@senars/game/*": [
         "./packages/game/src/*"
+      ],
+      "@senars/games/*": [
+        "./packages/games/src/*"
       ],
       "@senars/generated/*": [
         "./packages/generated/src/*"
@@ -469,9 +472,6 @@
       ],
       "@senars/verification/*": [
         "./packages/verification/src/*"
-      ],
-      "@senars/worlds/*": [
-        "./packages/worlds/src/*"
       ],
       "@senars/ui-contract/*": [
         "./ui-contract/src/*"

@@ -1,7 +1,7 @@
 /**
- * World Packs — Habitat/Probe as packs behind `serve --profile world`.
+ * Game Packs — Game/Probe as packs behind `serve --profile game`.
  *
- * Keeps all 14 games as world packs / curriculum sources.
+ * Keeps all 14 games as game packs / curriculum sources.
  * Focus trees / MetaFocus / belief-seeding / weight-allocation as attention strategy/pack.
  * NAL-AB → arena A/B lane.
  * Evaluator checks FOL pre/post with Axiomatic module directly.
@@ -9,39 +9,39 @@
 
 import type { Term } from '@senars/terms/kernel-terms';
 import type { TruthValue } from '@senars/kernel/truth';
-import { createGameHabitatRegistry, enhanceHabitatConfig } from './game-transitions';
-import type { HabitatConfig, HabitatId, HabitatPack } from './habitat';
-import { createHabitatPack } from './habitat';
+import { createGameRegistryWithTransitions, enhanceGameConfig } from './game-transitions';
+import type { GameConfig, GameId, GamePack } from './habitat';
+import { createGamePack } from './habitat';
 import type { EvaluationCertificate, EvaluationFold, FoldId } from './scorecard';
 import {
-  createArithmeticHabitat,
-  createBanditHabitat,
-  createCatchHabitat,
-  createConversationHabitat,
-  createFocusHabitat,
-  createGame2048Habitat,
-  createGridWorldHabitat,
-  createMetaHabitat,
-  createReasoningHabitat,
-  createReasoningMetaHabitat,
-  createRPSHabitat,
-  createSelfMetaHabitat,
-  createSnakeHabitat,
-  createTetrisHabitat,
-  createTicTacToeHabitat,
-} from './habitat-factory';
+  createArithmeticGame,
+  createBanditGame,
+  createCatchGame,
+  createConversationGame,
+  createFocusGame,
+  createGame2048Game,
+  createGridWorldGame,
+  createMetaGame,
+  createReasoningGame,
+  createReasoningMetaGame,
+  createRPSGame,
+  createSelfMetaGame,
+  createSnakeGame,
+  createTetrisGame,
+  createTicTacToeGame,
+} from './game-factory';
 
-/** World profile types. */
-export type WorldProfile = 'world' | 'probe' | 'curriculum' | 'attention';
+/** Game profile types. */
+export type GameProfile = 'game' | 'probe' | 'curriculum' | 'attention';
 
-/** World pack configuration. */
-export interface WorldPackConfig {
+/** Game pack configuration. */
+export interface GamePackConfig {
   /** Pack ID. */
   id: string;
   /** Profile type. */
-  profile: WorldProfile;
-  /** Habitat pack. */
-  pack: HabitatPack;
+  profile: GameProfile;
+  /** Game pack. */
+  pack: GamePack;
   /** FOL pre-conditions (for evaluator). */
   preConditions: Term[];
   /** FOL post-conditions (for evaluator). */
@@ -107,104 +107,104 @@ export interface WeightAllocationConfig {
 }
 
 /** Predefined game packs (14 games). */
-export const GAME_PACKS: Record<string, () => HabitatPack> = {
+export const GAME_PACKS: Record<string, () => GamePack> = {
   /** Arithmetic game. */
   arithmetic: () =>
-    createHabitatPack('arithmetic', [
-      createArithmeticHabitat('arithmetic-easy' as HabitatId, 42, 100, { difficulty: 1 }),
-      createArithmeticHabitat('arithmetic-medium' as HabitatId, 123, 200, { difficulty: 2 }),
-      createArithmeticHabitat('arithmetic-hard' as HabitatId, 456, 300, { difficulty: 3 }),
+    createGamePack('arithmetic', [
+      createArithmeticGame('arithmetic-easy' as GameId, 42, 100, { difficulty: 1 }),
+      createArithmeticGame('arithmetic-medium' as GameId, 123, 200, { difficulty: 2 }),
+      createArithmeticGame('arithmetic-hard' as GameId, 456, 300, { difficulty: 3 }),
     ]),
 
   /** Bandit game. */
   bandit: () =>
-    createHabitatPack('bandit', [
-      createBanditHabitat('bandit-stationary' as HabitatId, 42, 1000),
-      createBanditHabitat('bandit-drift' as HabitatId, 123, 1000, { drift: true }),
+    createGamePack('bandit', [
+      createBanditGame('bandit-stationary' as GameId, 42, 1000),
+      createBanditGame('bandit-drift' as GameId, 123, 1000, { drift: true }),
     ]),
 
   /** Catch game. */
   catch: () =>
-    createHabitatPack('catch', [
-      createCatchHabitat('catch-slow' as HabitatId, 42, 500, { fallSpeed: 1 }),
-      createCatchHabitat('catch-fast' as HabitatId, 123, 500, { fallSpeed: 2 }),
+    createGamePack('catch', [
+      createCatchGame('catch-slow' as GameId, 42, 500, { fallSpeed: 1 }),
+      createCatchGame('catch-fast' as GameId, 123, 500, { fallSpeed: 2 }),
     ]),
 
   /** Conversation game. */
   conversation: () =>
-    createHabitatPack('conversation', [
-      createConversationHabitat('conversation-basic' as HabitatId, 42, 50),
+    createGamePack('conversation', [
+      createConversationGame('conversation-basic' as GameId, 42, 50),
     ]),
 
   /** Dialogue game — multi-turn dialogue with NL formalization. */
   dialogue: () =>
-    createHabitatPack('dialogue', [
-      createDialogueHabitat('dialogue-open' as HabitatId, 42, 100, { variant: 'open' }),
-      createDialogueHabitat('dialogue-task' as HabitatId, 123, 100, { variant: 'task' }),
-      createDialogueHabitat('dialogue-debate' as HabitatId, 456, 150, { variant: 'debate' }),
+    createGamePack('dialogue', [
+      createDialogueGame('dialogue-open' as GameId, 42, 100, { variant: 'open' }),
+      createDialogueGame('dialogue-task' as GameId, 123, 100, { variant: 'task' }),
+      createDialogueGame('dialogue-debate' as GameId, 456, 150, { variant: 'debate' }),
     ]),
 
   /** Focus game — attention allocation with focus trees. */
   focus: () =>
-    createHabitatPack('focus', [
-      createFocusHabitat('focus-trees' as HabitatId, 42, 200, { treeType: 'focus-tree', budget: 100 }),
-      createFocusHabitat('focus-meta' as HabitatId, 123, 200, { treeType: 'meta-focus', budget: 50 }),
-      createFocusHabitat('focus-belief' as HabitatId, 456, 200, { treeType: 'belief-seeding', budget: 30 }),
+    createGamePack('focus', [
+      createFocusGame('focus-trees' as GameId, 42, 200, { treeType: 'focus-tree', budget: 100 }),
+      createFocusGame('focus-meta' as GameId, 123, 200, { treeType: 'meta-focus', budget: 50 }),
+      createFocusGame('focus-belief' as GameId, 456, 200, { treeType: 'belief-seeding', budget: 30 }),
     ]),
 
   /** Game 2048. */
   game2048: () =>
-    createHabitatPack('game2048', [createGame2048Habitat('2048-standard' as HabitatId, 42, 1000)]),
+    createGamePack('game2048', [createGame2048Game('2048-standard' as GameId, 42, 1000)]),
 
   /** GridWorld game. */
   gridworld: () =>
-    createHabitatPack('gridworld', [
-      createGridWorldHabitat('gridworld-3x3' as HabitatId, 42, 100, { size: 3 }),
-      createGridWorldHabitat('gridworld-5x5' as HabitatId, 123, 200, { size: 5 }),
-      createGridWorldHabitat('gridworld-10x10' as HabitatId, 456, 500, { size: 10 }),
+    createGamePack('gridworld', [
+      createGridWorldGame('gridworld-3x3' as GameId, 42, 100, { size: 3 }),
+      createGridWorldGame('gridworld-5x5' as GameId, 123, 200, { size: 5 }),
+      createGridWorldGame('gridworld-10x10' as GameId, 456, 500, { size: 10 }),
     ]),
 
   /** Reasoning game. */
   reasoning: () =>
-    createHabitatPack('reasoning', [
-      createReasoningHabitat('reasoning-simple' as HabitatId, 42, 50),
-      createReasoningHabitat('reasoning-complex' as HabitatId, 123, 100, { complexity: 'high' }),
+    createGamePack('reasoning', [
+      createReasoningGame('reasoning-simple' as GameId, 42, 50),
+      createReasoningGame('reasoning-complex' as GameId, 123, 100, { complexity: 'high' }),
     ]),
 
   /** RPS game. */
-  rps: () => createHabitatPack('rps', [createRPSHabitat('rps-standard' as HabitatId, 42, 100)]),
+  rps: () => createGamePack('rps', [createRPSGame('rps-standard' as GameId, 42, 100)]),
 
   /** Snake game. */
   snake: () =>
-    createHabitatPack('snake', [
-      createSnakeHabitat('snake-small' as HabitatId, 42, 200, { size: 8 }),
-      createSnakeHabitat('snake-large' as HabitatId, 123, 500, { size: 15 }),
+    createGamePack('snake', [
+      createSnakeGame('snake-small' as GameId, 42, 200, { size: 8 }),
+      createSnakeGame('snake-large' as GameId, 123, 500, { size: 15 }),
     ]),
 
   /** Tetris game. */
   tetris: () =>
-    createHabitatPack('tetris', [createTetrisHabitat('tetris-standard' as HabitatId, 42, 500)]),
+    createGamePack('tetris', [createTetrisGame('tetris-standard' as GameId, 42, 500)]),
 
   /** TicTacToe game. */
   tictactoe: () =>
-    createHabitatPack('tictactoe', [
-      createTicTacToeHabitat('tictactoe-standard' as HabitatId, 42, 50),
+    createGamePack('tictactoe', [
+      createTicTacToeGame('tictactoe-standard' as GameId, 42, 50),
     ]),
 
   /** SelfMetaGame. */
   selfmetagame: () =>
-    createHabitatPack('selfmetagame', [
-      createSelfMetaHabitat('selfmeta-basic' as HabitatId, 42, 100),
+    createGamePack('selfmetagame', [
+      createSelfMetaGame('selfmeta-basic' as GameId, 42, 100),
     ]),
 
   /** MetaGame. */
   metagame: () =>
-    createHabitatPack('metagame', [createMetaHabitat('meta-basic' as HabitatId, 42, 100)]),
+    createGamePack('metagame', [createMetaGame('meta-basic' as GameId, 42, 100)]),
 
   /** ReasoningMetaGame. */
   reasoningmetagame: () =>
-    createHabitatPack('reasoningmetagame', [
-      createReasoningMetaHabitat('reasoningmeta-basic' as HabitatId, 42, 100),
+    createGamePack('reasoningmetagame', [
+      createReasoningMetaGame('reasoningmeta-basic' as GameId, 42, 100),
     ]),
 };
 
@@ -254,25 +254,25 @@ export const ATTENTION_STRATEGY_PACKS: Record<string, AttentionStrategy> = {
 };
 
 /** Get all game packs. */
-export function getAllGamePacks(): HabitatPack[] {
+export function getAllGamePacks(): GamePack[] {
   return Object.values(GAME_PACKS).map((fn) => fn());
 }
 
 /** Get game pack by name. */
-export function getGamePack(name: string): HabitatPack | undefined {
+export function getGamePack(name: string): GamePack | undefined {
   const fn = GAME_PACKS[name];
   return fn?.();
 }
 
-/** Create world pack config for serve --profile world. */
-export function createWorldPackConfig(
-  profile: WorldProfile = 'world',
+/** Create game pack config for serve --profile game. */
+export function createGamePackConfig(
+  profile: GameProfile = 'game',
   options: {
     game?: string;
     attentionStrategy?: string;
   } = {}
-): WorldPackConfig[] {
-  const configs: WorldPackConfig[] = [];
+): GamePackConfig[] {
+  const configs: GamePackConfig[] = [];
   if (options.game) {
     const pack = getGamePack(options.game);
     if (pack) {
@@ -285,7 +285,7 @@ export function createWorldPackConfig(
         isCurriculumSource: true,
       });
     }
-  } else if (profile === 'world' || profile === 'curriculum') {
+  } else if (profile === 'game' || profile === 'curriculum') {
     // Include all games as curriculum sources
     for (const [name, fn] of Object.entries(GAME_PACKS)) {
       configs.push({
@@ -304,7 +304,7 @@ export function createWorldPackConfig(
       configs.push({
         id: `${profile}-attention-${options.attentionStrategy}`,
         profile: 'attention',
-        pack: createHabitatPack(`attention-${options.attentionStrategy}`, []),
+        pack: createGamePack(`attention-${options.attentionStrategy}`, []),
         preConditions: [],
         postConditions: [],
         attentionStrategy: strategy,
@@ -316,21 +316,21 @@ export function createWorldPackConfig(
 }
 
 /** Evaluator checks FOL pre/post with Axiomatic module. */
-export interface WorldEvaluator {
-  /** Evaluate a world pack. */
-  evaluate(pack: WorldPackConfig): Promise<EvaluationFold>;
+export interface GameEvaluator {
+  /** Evaluate a game pack. */
+  evaluate(pack: GamePackConfig): Promise<EvaluationFold>;
   /** Check FOL pre-conditions. */
   checkPreConditions(conditions: Term[]): Promise<boolean>;
   /** Check FOL post-conditions. */
   checkPostConditions(conditions: Term[]): Promise<boolean>;
 }
 
-/** Create a world evaluator. */
-export function createWorldEvaluator(): WorldEvaluator {
+/** Create a game evaluator. */
+export function createGameEvaluator(): GameEvaluator {
   // In a real implementation, this would use the Axiomatic module
   // to check FOL pre/post conditions
   return {
-    async evaluate(pack: WorldPackConfig): Promise<EvaluationFold> {
+    async evaluate(pack: GamePackConfig): Promise<EvaluationFold> {
       // Simplified evaluation
       return {
         id: `fold-${pack.id}-${Date.now()}` as FoldId,
@@ -354,18 +354,18 @@ export function createWorldEvaluator(): WorldEvaluator {
     },
     async checkPostConditions(conditions: Term[]): Promise<boolean> {
       // Would use Axiomatic module for FOL checking
-      return true;
+      return true
     },
   };
 }
 
-/** Dialogue habitat variants (uses conversation transition). */
-function createDialogueHabitat(
-  id: HabitatId,
+/** Dialogue game variants (uses conversation transition). */
+function createDialogueGame(
+  id: GameId,
   seed: number,
   maxSteps: number,
   overrides: { variant: 'open' | 'task' | 'debate' } = { variant: 'open' }
-): HabitatConfig {
+): GameConfig {
   const { variant } = overrides;
   const topics: Record<string, string> = {
     open: 'open-ended conversation',
@@ -377,7 +377,7 @@ function createDialogueHabitat(
     task: 10,
     debate: 20,
   };
-  return enhanceHabitatConfig({
+  return enhanceGameConfig({
     id,
     name: id,
     kind: 'dialogue',

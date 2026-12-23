@@ -13,8 +13,8 @@ import { createSnakeGame } from '@senars/game/impls/SnakeGame';
 import { createTetrisGame } from '@senars/game/impls/TetrisGame';
 import { createTicTacToeGame } from '@senars/game/impls/TicTacToe';
 import { SeededRNG } from '@senars/util/random';
-import type { HabitatConfig, HabitatState, HabitatRegistry } from '../habitat';
-import { createHabitatRegistry } from '../habitat';
+import type { GameConfig, GameState, GameRegistry } from '../habitat';
+import { createGameRegistry } from '../habitat';
 import { GameEntityProps } from './types';
 import { FocusBag } from '@senars/focus';
 import { GateRegistry } from '@senars/governance/gates';
@@ -55,7 +55,7 @@ import {
 } from './rewards';
 import { defaultTermination } from './terminations';
 
-export function createGameFromConfig(config: HabitatConfig): Game<any, any> {
+export function createGameFromConfig(config: GameConfig): Game<any, any> {
   const gameType = config.metadata.game as string;
   const seed = config.seed;
   const rng = new SeededRNG(seed);
@@ -130,7 +130,7 @@ export function createGameFromConfig(config: HabitatConfig): Game<any, any> {
   }
 }
 
-export function createGameInitialState(config: HabitatConfig, game: Game<any, any>): HabitatState {
+export function createGameInitialState(config: GameConfig, game: Game<any, any>): GameState {
   const perception = game.observe();
   const gameState = game.state();
 
@@ -159,7 +159,7 @@ export function createGameInitialState(config: HabitatConfig, game: Game<any, an
   };
 }
 
-export function enhanceHabitatConfig(config: HabitatConfig): HabitatConfig {
+export function enhanceGameConfig(config: GameConfig): GameConfig {
   const game = createGameFromConfig(config);
   const initialState = createGameInitialState(config, game);
   if (config.metadata.game === 'bandit') {
@@ -176,7 +176,7 @@ export function enhanceHabitatConfig(config: HabitatConfig): HabitatConfig {
   };
 }
 
-export function registerGameTransitions(registry: HabitatRegistry): void {
+export function registerGameTransitions(registry: GameRegistry): void {
   registry.registerTransition('arithmetic', arithmeticTransition);
   registry.registerTransition('bandit', banditTransition);
   registry.registerTransition('catch', catchTransition);
@@ -212,8 +212,8 @@ export function registerGameTransitions(registry: HabitatRegistry): void {
   registry.registerTermination('default', defaultTermination);
 }
 
-export function createGameHabitatRegistry(): HabitatRegistry {
-  const registry = createHabitatRegistry();
+export function createGameRegistryWithTransitions(): GameRegistry {
+  const registry = createGameRegistry();
   registerGameTransitions(registry);
   return registry;
 }

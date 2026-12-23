@@ -13,7 +13,7 @@ import type { PreferenceData } from '@senars/rlfp/PreferenceCollector';
 import type { TrajectoryStep } from '@senars/rlfp/ReasoningTrajectoryLogger';
 import { generateId } from '@senars/util/id';
 import { clamp01 } from '@senars/util/numeric';
-import type { EvaluationCertificate } from '@senars/worlds/scorecard';
+import type { EvaluationCertificate } from '@senars/games/scorecard';
 import type { Artifact, ArtifactKind } from './repertoire';
 import type { StandingOutcome } from './standing';
 

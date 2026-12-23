@@ -1,18 +1,18 @@
 /**
- * Habitat Pack — curriculum packs with lane A fairness gate.
+ * Game Pack — curriculum packs with lane A fairness gate.
  *
- * Packs define ordered sequences of habitats for progressive learning.
+ * Packs define ordered sequences of games for progressive learning.
  * The fairness gate ensures balanced exposure across lanes.
  */
 
 import type {
   EntityState,
-  HabitatConfig,
-  HabitatId,
-  HabitatPack,
-  HabitatRegistry,
+  GameConfig,
+  GameId,
+  GamePack,
+  GameRegistry,
 } from './habitat';
-import { createHabitatPack } from './habitat';
+import { createGamePack } from './habitat';
 
 /** Lane identifier. */
 export type LaneId = string & { readonly __brand: unique symbol };
@@ -23,8 +23,8 @@ export interface PackLaneConfig {
   id: LaneId;
   /** Lane name. */
   name: string;
-  /** Habitats assigned to this lane. */
-  habitats: HabitatId[];
+  /** Games assigned to this lane. */
+  games: GameId[];
   /** Weight for fairness scheduling. */
   weight: number;
   /** Minimum steps before switching. */
@@ -40,13 +40,13 @@ export const LANE_A: LaneId = 'lane-a' as LaneId;
 export const defaultLaneAConfig: PackLaneConfig = {
   id: LANE_A,
   name: 'Primary Learning Lane',
-  habitats: [],
+  games: [],
   weight: 1.0,
   minSteps: 100,
   maxConsecutive: 1000,
 };
 
-/** Pack scheduler — manages lane fairness and habitat rotation. */
+/** Pack scheduler — manages lane fairness and game rotation. */
 export interface PackScheduler {
   /** Current lane. */
   currentLane: LaneId;
@@ -54,8 +54,8 @@ export interface PackScheduler {
   stepsInLane: number;
   /** Lane configs. */
   lanes: Map<LaneId, PackLaneConfig>;
-  /** Habitat pack. */
-  pack: HabitatPack;
+  /** Game pack. */
+  pack: GamePack;
   /** Fairness violation count. */
   fairnessViolations: number;
   /** Step history per lane. */
@@ -63,7 +63,7 @@ export interface PackScheduler {
 }
 
 /** Create a pack scheduler. */
-export function createPackScheduler(pack: HabitatPack, lanes: PackLaneConfig[]): PackScheduler {
+export function createPackScheduler(pack: GamePack, lanes: PackLaneConfig[]): PackScheduler {
   const laneMap = new Map<LaneId, PackLaneConfig>();
   for (const lane of lanes) {
     laneMap.set(lane.id, lane);
@@ -71,7 +71,7 @@ export function createPackScheduler(pack: HabitatPack, lanes: PackLaneConfig[]):
 
   // Ensure lane A exists
   if (!laneMap.has(LANE_A)) {
-    laneMap.set(LANE_A, { ...defaultLaneAConfig, habitats: pack.order });
+    laneMap.set(LANE_A, { ...defaultLaneAConfig, games: pack.order });
   }
 
   return {
@@ -84,16 +84,16 @@ export function createPackScheduler(pack: HabitatPack, lanes: PackLaneConfig[]):
   };
 }
 
-/** Get next habitat from scheduler (respects fairness). */
-export function getNextHabitat(scheduler: PackScheduler): HabitatConfig | null {
+/** Get next game from scheduler (respects fairness). */
+export function getNextGame(scheduler: PackScheduler): GameConfig | null {
   const lane = scheduler.lanes.get(scheduler.currentLane);
-  if (!lane || lane.habitats.length === 0) {
+  if (!lane || lane.games.length === 0) {
     return null;
   }
 
-  const habitatId = lane.habitats[scheduler.stepsInLane % lane.habitats.length];
-  const habitat = scheduler.pack.habitats.find((h) => h.id === habitatId);
-  return habitat ?? null;
+  const gameId = lane.games[scheduler.stepsInLane % lane.games.length];
+  const game = scheduler.pack.games.find((g) => g.id === gameId);
+  return game ?? null;
 }
 
 /** Advance scheduler (call after each step). */
@@ -150,12 +150,12 @@ export function checkFairness(scheduler: PackScheduler, window: number): boolean
   return false;
 }
 
-/** Scorecard — evaluation results for a habitat/pack. */
+/** Scorecard — evaluation results for a game/pack. */
 export interface Scorecard {
-  /** Habitat/pack ID. */
+  /** Game/pack ID. */
   targetId: string;
   /** Target kind. */
-  targetKind: 'habitat' | 'pack';
+  targetKind: 'game' | 'pack';
   /** Episode results. */
   episodes: EpisodeResult[];
   /** Aggregate metrics. */
@@ -203,7 +203,7 @@ export interface ScorecardMetrics {
 /** Create scorecard from episode results. */
 export function createScorecard(
   targetId: string,
-  targetKind: 'habitat' | 'pack',
+  targetKind: 'game' | 'pack',
   episodes: EpisodeResult[],
   seed: number
 ): Scorecard {
@@ -266,13 +266,13 @@ export function compareScorecards(
   return { regressed, details };
 }
 
-/** Predefined habitat packs for common curricula. */
-export const PREDEFINED_PACKS: Record<string, () => HabitatPack> = {
+/** Predefined game packs for common curricula. */
+export const PREDEFINED_PACKS: Record<string, () => GamePack> = {
   /** Basic gridworld progression. */
   gridworldBasic: () =>
-    createHabitatPack('gridworld-basic', [
+    createGamePack('gridworld-basic', [
       {
-        id: 'gridworld-3x3' as HabitatId,
+        id: 'gridworld-3x3' as GameId,
         name: '3x3 Gridworld',
         kind: 'gridworld',
         seed: 42,
@@ -294,7 +294,7 @@ export const PREDEFINED_PACKS: Record<string, () => HabitatPack> = {
         metadata: {},
       },
       {
-        id: 'gridworld-5x5' as HabitatId,
+        id: 'gridworld-5x5' as GameId,
         name: '5x5 Gridworld',
         kind: 'gridworld',
         seed: 123,

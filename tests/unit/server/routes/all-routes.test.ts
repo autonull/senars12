@@ -18,7 +18,7 @@ import { createMemoryRoutes } from '@senars/server/routes/memory';
 import { createToolsRoutes } from '@senars/server/routes/tools';
 import { createKernelRoutes } from '@senars/server/routes/kernel';
 import { createNARRoutes as createNarRoutes } from '@senars/server/routes/nar';
-import { createWorldsRoutes } from '@senars/server/routes/worlds';
+import { createGamesRoutes } from '@senars/server/routes/worlds';
 import { createPersistenceRoutes } from '@senars/server/routes/persistence';
 import { createStudioRoutes } from '@senars/server/routes/studio';
 import { createEngineRoutes } from '@senars/server/routes/engine';
@@ -45,7 +45,7 @@ function mountAll(app: Hono) {
   createToolsRoutes().mount(app);
   createKernelRoutes().mount(app);
   createNarRoutes().mount(app);
-  createWorldsRoutes().mount(app);
+  createGamesRoutes().mount(app);
   createPersistenceRoutes().mount(app);
   createStudioRoutes().mount(app);
   createEngineRoutes().mount(app);
@@ -190,9 +190,9 @@ describe('All Server Routes - Unit Tests', () => {
   it('nar: cycle', async () => { await testInit('/v1/nar', {}); const j = await app.request('/v1/nar/cycle', { method: 'POST', headers, body: JSON.stringify({ input: 'test' }) }); expect(j.status).toBe(200); });
   it('nar: state', async () => { await testInit('/v1/nar', {}); const j = await testList('/v1/nar/state'); expect(j.concepts).toBeDefined(); });
 
-  // Worlds
-  it('worlds: schemas', async () => { const j = await testList('/v1/worlds/schemas/arena'); expect(Object.keys(j).length).toBeGreaterThan(0); });
-  it('worlds: pack schema', async () => { const j = await testList('/v1/worlds/schemas/pack'); expect(Object.keys(j).length).toBeGreaterThan(0); });
+  // Games
+  it('games: schemas', async () => { const j = await testList('/v1/games/schemas/arena'); expect(Object.keys(j).length).toBeGreaterThan(0); });
+  it('games: pack schema', async () => { const j = await testList('/v1/games/schemas/pack'); expect(Object.keys(j).length).toBeGreaterThan(0); });
 
   // Persistence
   it('persistence: save', async () => { const j = await app.request('/v1/persistence/state/save', { method: 'POST', headers, body: JSON.stringify({ tenantId: 'default', sessionId: 'test', subsystems: {} }) }); expect(j.status).toBe(200); });

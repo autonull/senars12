@@ -12,7 +12,7 @@ import { createTenantMiddleware } from './tenant/isolation';
 import { createKernelRoutes } from './routes/kernel';
 import { createMemoryRoutes } from './routes/memory';
 import { createNARRoutes } from './routes/nar';
-import { createWorldsRoutes } from './routes/worlds';
+import { createGamesRoutes } from './routes/worlds';
 import { createGameRoutes } from './routes/game';
 import { createPersistenceRoutes } from './routes/persistence';
 import { createTenantRoutes } from './routes/tenants';
@@ -61,7 +61,7 @@ export function getCapabilityInstances(): CapabilityRoutes[] {
       createKernelRoutes(),
       createMemoryRoutes(),
       createNARRoutes(),
-      createWorldsRoutes(),
+      createGamesRoutes(),
       createGameRoutes(),
       createPersistenceRoutes(),
       createTenantRoutes(),
@@ -143,7 +143,7 @@ export function mountCoreRoutes(app: Hono): void {
   createKernelRoutes().mount(app);
   createMemoryRoutes().mount(app);
   createNARRoutes().mount(app);
-  createWorldsRoutes().mount(app);
+  createGamesRoutes().mount(app);
   createGameRoutes().mount(app);
   createPersistenceRoutes().mount(app);
   createTenantRoutes().mount(app);

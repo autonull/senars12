@@ -1,18 +1,18 @@
 import { SenarsError } from '@senars/errors/senars-error';
 import type { Game } from '@senars/game/Game';
-import type { HabitatState, HabitatAction, HabitatConfig } from '../habitat';
+import type { GameState, GameAction, GameConfig } from '../habitat';
 import { GameEntityProps } from './types';
 
-function getGameInstance(state: HabitatState, habitatId: string): Game<any, any> {
-  const entity = state.entities.get(habitatId);
+function getGameInstance(state: GameState, gameId: string): Game<any, any> {
+  const entity = state.entities.get(gameId);
   if (!entity || !entity.properties) {
-    throw new SenarsError(`Game entity not found: ${habitatId}`, 'OPERATION_ERROR', { habitatId });
+    throw new SenarsError(`Game entity not found: ${gameId}`, 'OPERATION_ERROR', { gameId });
   }
   const props = entity.properties as GameEntityProps;
   return props.gameInstance;
 }
 
-function updateEntityProps(state: HabitatState, config: HabitatConfig, game: Game<any, any>): HabitatState {
+function updateEntityProps(state: GameState, config: GameConfig, game: Game<any, any>): GameState {
   const entity = state.entities.get(config.id)!;
   const props = entity.properties as GameEntityProps;
   props.set('perception', game.observe());
@@ -35,10 +35,10 @@ export function createTransition<
   State,
   Action extends Record<string, unknown> | number | string
 >(): (
-  state: HabitatState,
-  action: HabitatAction,
-  config: HabitatConfig
-) => HabitatState {
+  state: GameState,
+  action: GameAction,
+  config: GameConfig
+) => GameState {
   return (state, action, config) => {
     const game = getGameInstance(state, config.id) as Game<State, Action>;
     game.step(action.params as Action);
@@ -50,10 +50,10 @@ export function createTransition<
  * Transition for conversation game (handles both object and string params).
  */
 export function createConversationTransition(): (
-  state: HabitatState,
-  action: HabitatAction,
-  config: HabitatConfig
-) => HabitatState {
+  state: GameState,
+  action: GameAction,
+  config: GameConfig
+) => GameState {
   return (state, action, config) => {
     const game = getGameInstance(state, config.id) as Game<any, { message: string } | string>;
     const params = action.params as { message: string } | string;
@@ -66,10 +66,10 @@ export function createConversationTransition(): (
  * Transition for reasoning game (complex action params).
  */
 export function createReasoningTransition(): (
-  state: HabitatState,
-  action: HabitatAction,
-  config: HabitatConfig
-) => HabitatState {
+  state: GameState,
+  action: GameAction,
+  config: GameConfig
+) => GameState {
   return (state, action, config) => {
     const game = getGameInstance(state, config.id) as Game<any, { action: number; answer: string }>;
     game.step(action.params as { action: number; answer: string });
@@ -82,15 +82,15 @@ export function createReasoningTransition(): (
  */
 export function createDelegatingTransition(
   delegate: (
-    state: HabitatState,
-    action: HabitatAction,
-    config: HabitatConfig
-  ) => HabitatState
+    state: GameState,
+    action: GameAction,
+    config: GameConfig
+  ) => GameState
 ): (
-  state: HabitatState,
-  action: HabitatAction,
-  config: HabitatConfig
-) => HabitatState {
+  state: GameState,
+  action: GameAction,
+  config: GameConfig
+) => GameState {
   return delegate;
 }
 

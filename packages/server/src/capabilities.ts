@@ -17,7 +17,7 @@ export async function registerBuiltinCapabilities(): Promise<void> {
     import('./routes/learning').then(m => ({ name: 'learning', factory: m.createLearningRoutes })),
     import('./routes/persistence').then(m => ({ name: 'persistence', factory: m.createPersistenceRoutes })),
     import('./routes/tenants').then(m => ({ name: 'tenants', factory: m.createTenantRoutes })),
-    import('./routes/worlds').then(m => ({ name: 'worlds', factory: m.createWorldsRoutes })),
+    import('./routes/worlds').then(m => ({ name: 'games', factory: m.createGamesRoutes })),
     import('./routes/game').then(m => ({ name: 'game', factory: m.createGameRoutes })),
     import('./routes/openapi').then(m => ({ name: 'openapi', factory: m.createOpenAPIRoutes })),
     import('./routes/metrics').then(m => ({ name: 'metrics', factory: m.createMetricsRoutes })),

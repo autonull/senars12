@@ -1,17 +1,17 @@
 /**
  * Arena — competitive/cooperative multi-agent evaluation.
  *
- * The arena runs multiple agents in shared habitats,
+ * The arena runs multiple agents in shared games,
  * enabling tournaments, cooperation tests, and comparison.
  */
 
 import { SenarsError } from '@senars/errors/senars-error';
 import type {
-  HabitatAction,
-  HabitatConfig,
-  HabitatRegistry,
-  HabitatState,
-  HabitatStepResult,
+  GameAction,
+  GameConfig,
+  GameRegistry,
+  GameState,
+  GameStepResult,
 } from './habitat';
 import type { EpisodeResult, Scorecard } from './pack';
 
@@ -28,8 +28,8 @@ export interface ArenaAgent {
   kind: string;
   /** Configuration. */
   config: Record<string, unknown>;
-  /** Current habitat state (per habitat). */
-  habitatStates: Map<string, HabitatState>;
+  /** Current game state (per game). */
+  gameStates: Map<string, GameState>;
   /** Scorecard. */
   scorecard?: Scorecard;
 }
@@ -38,8 +38,8 @@ export interface ArenaAgent {
 export interface ArenaMatch {
   /** Match ID. */
   id: string;
-  /** Habitat for this match. */
-  habitat: HabitatConfig;
+  /** Game for this match. */
+  game: GameConfig;
   /** Participating agents. */
   agents: ArenaAgent[];
   /** Match type. */
@@ -48,6 +48,10 @@ export interface ArenaMatch {
   maxEpisodes: number;
   /** Seed. */
   seed: number;
+  /** Results. */
+  results?: EpisodeResult[];
+  /** Timestamp. */
+  timestamp?: number;
 }
 
 /** Arena tournament configuration. */
@@ -137,11 +141,11 @@ export function cooperativeScoring(
 
 /** Arena runner — executes matches and tournaments. */
 export class ArenaRunner {
-  private registry: HabitatRegistry;
+  private registry: GameRegistry;
   private tournaments: Map<string, ArenaTournament> = new Map();
   private matchResults: Map<string, Map<string, EpisodeResult[]>> = new Map();
 
-  constructor(registry: HabitatRegistry) {
+  constructor(registry: GameRegistry) {
     this.registry = registry;
   }
 
@@ -155,22 +159,22 @@ export class ArenaRunner {
     match: ArenaMatch,
     agentActFn: (
       agent: ArenaAgent,
-      state: HabitatState,
-      habitat: HabitatConfig
-    ) => Promise<HabitatAction>
+      state: GameState,
+      game: GameConfig
+    ) => Promise<GameAction>
   ): Promise<Map<string, EpisodeResult[]>> {
     const results = new Map<string, EpisodeResult[]>();
 
     // Initialize agent states
     for (const agent of match.agents) {
-      agent.habitatStates.set(match.habitat.id, createInitialState(match.habitat));
+      agent.gameStates.set(match.game.id, createInitialState(match.game));
     }
 
     for (let episode = 0; episode < match.maxEpisodes; episode++) {
-      // Reset habitat for new episode
-      const state = createInitialState(match.habitat);
+      // Reset game for new episode
+      const state = createInitialState(match.game);
       for (const agent of match.agents) {
-        agent.habitatStates.set(match.habitat.id, state);
+        agent.gameStates.set(match.game.id, state);
       }
 
       const episodeResults = await this.runEpisode(match, state, agentActFn);
@@ -189,12 +193,12 @@ export class ArenaRunner {
   /** Run a single episode. */
   private async runEpisode(
     match: ArenaMatch,
-    initialState: HabitatState,
+    initialState: GameState,
     agentActFn: (
       agent: ArenaAgent,
-      state: HabitatState,
-      habitat: HabitatConfig
-    ) => Promise<HabitatAction>
+      state: GameState,
+      game: GameConfig
+    ) => Promise<GameAction>
   ): Promise<Map<string, EpisodeResult>> {
     const state = { ...initialState };
     const episodeRewards = new Map<string, number[]>();
@@ -209,20 +213,20 @@ export class ArenaRunner {
       stepRewards.set(agent.id, []);
     }
 
-    while (!terminated && steps < match.habitat.maxSteps) {
+    while (!terminated && steps < match.game.maxSteps) {
       // Each agent acts (in parallel for competitive, sequential for cooperative)
-      const actions = new Map<string, HabitatAction>();
+      const actions = new Map<string, GameAction>();
 
       if (match.type === 'cooperative') {
         // Sequential: agents act in order
         for (const agent of match.agents) {
-          const action = await agentActFn(agent, state, match.habitat);
+          const action = await agentActFn(agent, state, match.game);
           actions.set(agent.id, action);
         }
       } else {
         // Parallel: all agents act simultaneously
         const promises = match.agents.map(async (agent) => {
-          const action = await agentActFn(agent, state, match.habitat);
+          const action = await agentActFn(agent, state, match.game);
           return [agent.id, action] as const;
         });
         const actionResults = await Promise.all(promises);
@@ -232,7 +236,7 @@ export class ArenaRunner {
       }
 
       // Apply actions (simplified: first action wins for competitive)
-      let combinedAction: HabitatAction;
+      let combinedAction: GameAction;
       if (match.type === 'competitive') {
         combinedAction = actions.values().next().value!;
       } else {
@@ -243,8 +247,8 @@ export class ArenaRunner {
         };
       }
 
-      // Step habitat
-      const stepResult = stepHabitat(match.habitat, state, combinedAction, this.registry);
+      // Step game
+      const stepResult = stepGame(match.game, state, combinedAction, this.registry);
       state.step = stepResult.state.step;
       state.episode = stepResult.state.episode;
       state.entities = stepResult.state.entities;
@@ -288,9 +292,9 @@ export class ArenaRunner {
     tournamentId: string,
     agentActFn: (
       agent: ArenaAgent,
-      state: HabitatState,
-      habitat: HabitatConfig
-    ) => Promise<HabitatAction>
+      state: GameState,
+      game: GameConfig
+    ) => Promise<GameAction>
   ): Promise<ArenaTournamentResult> {
     const tournament = this.tournaments.get(tournamentId);
     if (!tournament) {
@@ -361,8 +365,8 @@ export class ArenaRunner {
   }
 }
 
-/** Create initial habitat state. */
-function createInitialState(config: HabitatConfig): HabitatState {
+/** Create initial game state. */
+function createInitialState(config: GameConfig): GameState {
   return {
     step: 0,
     episode: 0,
@@ -373,13 +377,13 @@ function createInitialState(config: HabitatConfig): HabitatState {
   };
 }
 
-/** Step habitat (re-export from habitat.ts). */
-function stepHabitat(
-  config: HabitatConfig,
-  state: HabitatState,
-  action: HabitatAction,
-  registry: HabitatRegistry
-): HabitatStepResult {
+/** Step game (re-export from habitat.ts). */
+function stepGame(
+  config: GameConfig,
+  state: GameState,
+  action: GameAction,
+  registry: GameRegistry
+): GameStepResult {
   const transition = registry.getTransition(config.transition);
   const rewardFn = registry.getReward(config.reward);
   const termination = registry.getTermination(config.termination.custom ?? 'default');
@@ -464,6 +468,6 @@ export function createArenaAgent(
     name,
     kind,
     config,
-    habitatStates: new Map(),
+    gameStates: new Map(),
   };
 }

@@ -5,7 +5,7 @@
  * MCP 2026-07-28 and 2025-era on one endpoint.
  */
 
-import type { HabitatConfig, HabitatPack } from '@senars/worlds/index';
+import type { GameConfig, GamePack } from '@senars/games/index';
 import { createTaskHandle } from './tasks';
 import type { MCPPrompt, MCPResource, MCPServer, MCPServerConfig, MCPTask, MCPTool } from './types';
 
@@ -77,17 +77,17 @@ export function cleanTasks(server: MCPServer): number {
   return cleaned;
 }
 
-/** Generate MCP tools from habitat/pack schemas. */
-export function generateToolsFromWorlds(
-  habitats: HabitatConfig[],
-  packs: HabitatPack[]
+/** Generate MCP tools from game/pack schemas. */
+export function generateToolsFromGames(
+  games: GameConfig[],
+  packs: GamePack[]
 ): MCPTool[] {
   const tools: MCPTool[] = [];
 
-  // Habitat tools
+  // Game tools
   tools.push({
-    name: 'habitat.list',
-    description: 'List available habitats',
+    name: 'game.list',
+    description: 'List available games',
     inputSchema: {
       type: 'object',
       properties: {},
@@ -97,38 +97,38 @@ export function generateToolsFromWorlds(
       content: [
         {
           type: 'text',
-          text: JSON.stringify(habitats.map((h) => ({ id: h.id, name: h.name, kind: h.kind }))),
+          text: JSON.stringify(games.map((g) => ({ id: g.id, name: g.name, kind: g.kind }))),
         },
       ],
     }),
   });
 
   tools.push({
-    name: 'habitat.run',
-    description: 'Run a habitat episode',
+    name: 'game.run',
+    description: 'Run a game episode',
     inputSchema: {
       type: 'object',
       properties: {
-        habitatId: { type: 'string' },
+        gameId: { type: 'string' },
         seed: { type: 'number' },
         maxSteps: { type: 'number' },
       },
-      required: ['habitatId'],
+      required: ['gameId'],
     },
     handler: async (args: Record<string, unknown>) => {
-      const habitatId = args.habitatId as string;
+      const gameId = args.gameId as string;
       const seed = args.seed as number | undefined;
       const maxSteps = args.maxSteps as number | undefined;
-      const habitat = habitats.find((h) => h.id === habitatId);
-      if (!habitat) {
+      const game = games.find((g) => g.id === gameId);
+      if (!game) {
         return {
-          content: [{ type: 'text', text: `Habitat not found: ${habitatId}` }],
+          content: [{ type: 'text', text: `Game not found: ${gameId}` }],
           isError: true,
         };
       }
       return {
         content: [
-          { type: 'text', text: JSON.stringify({ habitatId, seed: seed ?? habitat.seed }) },
+          { type: 'text', text: JSON.stringify({ gameId, seed: seed ?? game.seed }) },
         ],
       };
     },
@@ -137,7 +137,7 @@ export function generateToolsFromWorlds(
   // Pack tools
   tools.push({
     name: 'pack.list',
-    description: 'List available habitat packs',
+    description: 'List available game packs',
     inputSchema: {
       type: 'object',
       properties: {},
@@ -145,14 +145,14 @@ export function generateToolsFromWorlds(
     },
     handler: async () => ({
       content: [
-        { type: 'text', text: JSON.stringify(packs.map((p) => ({ id: p.id, habitats: p.order }))) },
+        { type: 'text', text: JSON.stringify(packs.map((p) => ({ id: p.id, games: p.order }))) },
       ],
     }),
   });
 
   tools.push({
     name: 'pack.run',
-    description: 'Run a habitat pack curriculum',
+    description: 'Run a game pack curriculum',
     inputSchema: {
       type: 'object',
       properties: {
@@ -177,18 +177,18 @@ export function generateToolsFromWorlds(
   // Scorecard tools
   tools.push({
     name: 'scorecard.get',
-    description: 'Get scorecard for habitat or pack',
+    description: 'Get scorecard for game or pack',
     inputSchema: {
       type: 'object',
       properties: {
         targetId: { type: 'string' },
-        targetKind: { type: 'string', enum: ['habitat', 'pack'] },
+        targetKind: { type: 'string', enum: ['game', 'pack'] },
       },
       required: ['targetId', 'targetKind'],
     },
     handler: async (args: Record<string, unknown>) => {
       const targetId = args.targetId as string;
-      const targetKind = args.targetKind as 'habitat' | 'pack';
+      const targetKind = args.targetKind as 'game' | 'pack';
       return {
         content: [{ type: 'text', text: JSON.stringify({ targetId, targetKind, metrics: {} }) }],
       };
@@ -198,19 +198,19 @@ export function generateToolsFromWorlds(
   return tools;
 }
 
-/** Generate MCP resources from worlds. */
-export function generateResourcesFromWorlds(
-  habitats: HabitatConfig[],
-  packs: HabitatPack[]
+/** Generate MCP resources from games. */
+export function generateResourcesFromGames(
+  games: GameConfig[],
+  packs: GamePack[]
 ): MCPResource[] {
   const resources: MCPResource[] = [];
 
-  // Habitat resources
-  for (const habitat of habitats) {
+  // Game resources
+  for (const game of games) {
     resources.push({
-      uri: `habitat://${habitat.id}`,
-      name: habitat.name,
-      description: `Habitat: ${habitat.name} (${habitat.kind})`,
+      uri: `game://${game.id}`,
+      name: game.name,
+      description: `Game: ${game.name} (${game.kind})`,
       mimeType: 'application/json',
     });
   }
@@ -220,7 +220,7 @@ export function generateResourcesFromWorlds(
     resources.push({
       uri: `pack://${pack.id}`,
       name: pack.id,
-      description: `Pack: ${pack.id} (${pack.habitats.length} habitats)`,
+      description: `Pack: ${pack.id} (${pack.games.length} games)`,
       mimeType: 'application/json',
     });
   }

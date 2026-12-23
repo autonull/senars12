@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { CapabilityRoutes, HealthStatus } from '../index';
 import { getTenantIsolation } from '../tenant/isolation';
 
-const HABITAT_KINDS = [
+const GAME_KINDS = [
   'gridworld',
   'bandit',
   'dialogue',
@@ -12,10 +12,10 @@ const HABITAT_KINDS = [
   'focus',
 ] as const;
 
-const habitatConfigSchema = z.object({
+const gameConfigSchema = z.object({
   id: z.string(),
   name: z.string(),
-  kind: z.enum([...HABITAT_KINDS]),
+  kind: z.enum([...GAME_KINDS]),
   seed: z.number(),
   maxSteps: z.number(),
   initialState: z.record(z.string(), z.unknown()),
@@ -27,7 +27,7 @@ const habitatConfigSchema = z.object({
 
 const matchSchema = z.object({
   id: z.string(),
-  habitat: habitatConfigSchema,
+  game: gameConfigSchema,
   agents: z.array(z.object({
     id: z.string(),
     name: z.string(),
@@ -46,26 +46,26 @@ const tournamentSchema = z.object({
   ranking: z.enum(['elo', 'points', 'winrate'])
 });
 
-export function createWorldsRoutes(): CapabilityRoutes {
+export function createGamesRoutes(): CapabilityRoutes {
   return {
     async healthCheck(): Promise<HealthStatus> {
       return {
         healthy: true,
-        name: 'worlds',
+        name: 'games',
         message: 'Capability operational',
         timestamp: Date.now(),
       };
     },
 
     mount(app: Hono) {
-      const worlds = new Hono();
+      const games = new Hono();
 
-      worlds.get('/schemas/arena', async (c) => {
+      games.get('/schemas/arena', async (c) => {
         const isolation = getTenantIsolation(c);
         return c.json({
           ArenaId: 'string',
-          ArenaAgent: { id: 'string', name: 'string', kind: 'string', config: 'object', habitatStates: 'map', scorecard: 'object' },
-          ArenaMatch: { id: 'string', habitat: 'HabitatConfig', agents: 'ArenaAgent[]', type: 'enum', maxEpisodes: 'number', seed: 'number' },
+          ArenaAgent: { id: 'string', name: 'string', kind: 'string', config: 'object', gameStates: 'map', scorecard: 'object' },
+          ArenaMatch: { id: 'string', game: 'GameConfig', agents: 'ArenaAgent[]', type: 'enum', maxEpisodes: 'number', seed: 'number' },
           ArenaTournament: { id: 'string', matches: 'ArenaMatch[]', scoring: 'function', ranking: 'enum' },
           ScoringFunction: 'function(match, results) => Map<string, number>',
           competitiveScoring: 'function',
@@ -73,22 +73,22 @@ export function createWorldsRoutes(): CapabilityRoutes {
         });
       });
 
-      worlds.get('/schemas/habitat', async (c) => {
+      games.get('/schemas/game', async (c) => {
         const isolation = getTenantIsolation(c);
         return c.json({
-          HabitatId: 'string',
-          HabitatKind: HABITAT_KINDS,
-          HabitatConfig: { id: 'HabitatId', name: 'string', kind: 'HabitatKind', seed: 'number', maxSteps: 'number', initialState: 'HabitatState', transition: 'string', reward: 'string', termination: 'TerminationCondition', metadata: 'object' },
-          HabitatState: { step: 'number', episode: 'number', entities: 'Map', agent: 'AgentState', env: 'Map', rngState: 'string' },
+          GameId: 'string',
+          GameKind: GAME_KINDS,
+          GameConfig: { id: 'GameId', name: 'string', kind: 'GameKind', seed: 'number', maxSteps: 'number', initialState: 'GameState', transition: 'string', reward: 'string', termination: 'TerminationCondition', metadata: 'object' },
+          GameState: { step: 'number', episode: 'number', entities: 'Map', agent: 'AgentState', env: 'Map', rngState: 'string' },
           EntityState: { type: 'string', position: '{x,y}', properties: 'Map', active: 'boolean' },
-          HabitatAction: 'object',
-          HabitatStepResult: 'object',
-          HabitatRegistry: 'object',
+          GameAction: 'object',
+          GameStepResult: 'object',
+          GameRegistry: 'object',
           tenantId: isolation.tenantId
         });
       });
 
-      worlds.get('/schemas/pack', async (c) => {
+      games.get('/schemas/pack', async (c) => {
         const isolation = getTenantIsolation(c);
         return c.json({
           LaneId: 'string',
@@ -102,7 +102,7 @@ export function createWorldsRoutes(): CapabilityRoutes {
         });
       });
 
-      worlds.get('/schemas/scorecard', async (c) => {
+      games.get('/schemas/scorecard', async (c) => {
         const isolation = getTenantIsolation(c);
         return c.json({
           FoldId: 'string',
@@ -113,51 +113,51 @@ export function createWorldsRoutes(): CapabilityRoutes {
         });
       });
 
-      worlds.get('/schemas/world-packs', async (c) => {
+      games.get('/schemas/game-packs', async (c) => {
         const isolation = getTenantIsolation(c);
         return c.json({
-          WorldProfile: ['world', 'probe', 'curriculum', 'attention'],
-          WorldPackConfig: 'object',
+          GameProfile: ['game', 'probe', 'curriculum', 'attention'],
+          GamePackConfig: 'object',
           AttentionStrategy: 'object',
           tenantId: isolation.tenantId
         });
       });
 
-      worlds.get('/schemas/mining-lane', async (c) => {
+      games.get('/schemas/mining-lane', async (c) => {
         const isolation = getTenantIsolation(c);
         return c.json({ MiningLaneConfig: 'object', tenantId: isolation.tenantId });
       });
 
-      worlds.get('/schemas/soak', async (c) => {
+      games.get('/schemas/soak', async (c) => {
         const isolation = getTenantIsolation(c);
         return c.json({ SoakConfig: 'object', tenantId: isolation.tenantId });
       });
 
-      worlds.post('/habitats/validate', async (c) => {
+      games.post('/games/validate', async (c) => {
         const isolation = getTenantIsolation(c);
-        const config = habitatConfigSchema.parse(await c.req.json());
+        const config = gameConfigSchema.parse(await c.req.json());
         return c.json({ valid: true, config, tenantId: isolation.tenantId });
       });
 
-      worlds.post('/matches/validate', async (c) => {
+      games.post('/matches/validate', async (c) => {
         const isolation = getTenantIsolation(c);
         const match = matchSchema.parse(await c.req.json());
         return c.json({ valid: true, match, tenantId: isolation.tenantId });
       });
 
-      worlds.post('/tournaments/validate', async (c) => {
+      games.post('/tournaments/validate', async (c) => {
         const isolation = getTenantIsolation(c);
         const tournament = tournamentSchema.parse(await c.req.json());
         return c.json({ valid: true, tournament, tenantId: isolation.tenantId });
       });
 
-      worlds.post('/scoring/competitive', async (c) => {
+      games.post('/scoring/competitive', async (c) => {
         const isolation = getTenantIsolation(c);
         const { match, results } = z.object({ match: matchSchema, results: z.record(z.string(), z.array(z.unknown())) }).parse(await c.req.json());
         return c.json({ message: 'Scoring function registered', scoring: 'competitive', tenantId: isolation.tenantId });
       });
 
-      app.route('/v1/worlds', worlds);
+      app.route('/v1/games', games);
     }
   };
 }

@@ -9,7 +9,7 @@ import type { Curriculum } from '@senars/admit/curriculum';
 import type { Artifact, ArtifactKind } from '@senars/admit/repertoire';
 import { SenarsError } from '@senars/errors/senars-error';
 import { KeyedRegistry } from '@senars/util/keyed-collection';
-import type { HabitatConfig, HabitatPack, Scorecard } from '@senars/worlds/index';
+import type { GameConfig, GamePack, Scorecard } from '@senars/games/index';
 import type { MCPTool } from './types';
 
 /** Tool registration with category. */
@@ -110,21 +110,21 @@ export const CORE_TOOLS: MCPTool[] = [
   },
 ];
 
-/** World/habitat tools (generated from world configs). */
-export function generateWorldTools(habitats: HabitatConfig[], packs: HabitatPack[]): MCPTool[] {
+/** Game tools (generated from game configs). */
+export function generateGameTools(games: GameConfig[], packs: GamePack[]): MCPTool[] {
   const tools: MCPTool[] = [];
 
-  // Habitat tools
+  // Game tools
   tools.push({
-    name: 'world.habitat.list',
-    description: 'List all available habitats',
+    name: 'game.list',
+    description: 'List all available games',
     inputSchema: { type: 'object', properties: {}, required: [] },
     handler: async () => ({
       content: [
         {
           type: 'text',
           text: JSON.stringify(
-            habitats.map((h) => ({ id: h.id, name: h.name, kind: h.kind, maxSteps: h.maxSteps }))
+            games.map((g) => ({ id: g.id, name: g.name, kind: g.kind, maxSteps: g.maxSteps }))
           ),
         },
       ],
@@ -132,52 +132,52 @@ export function generateWorldTools(habitats: HabitatConfig[], packs: HabitatPack
   });
 
   tools.push({
-    name: 'world.habitat.get',
-    description: 'Get habitat configuration',
+    name: 'game.get',
+    description: 'Get game configuration',
     inputSchema: {
       type: 'object',
-      properties: { habitatId: { type: 'string' } },
-      required: ['habitatId'],
+      properties: { gameId: { type: 'string' } },
+      required: ['gameId'],
     },
     handler: async (args: Record<string, unknown>) => {
-      const habitatId = args.habitatId as string;
-      const habitat = habitats.find((h) => h.id === habitatId);
-      if (!habitat) {
-        return { content: [{ type: 'text', text: `Not found: ${habitatId}` }], isError: true };
+      const gameId = args.gameId as string;
+      const game = games.find((g) => g.id === gameId);
+      if (!game) {
+        return { content: [{ type: 'text', text: `Not found: ${gameId}` }], isError: true };
       }
-      return { content: [{ type: 'text', text: JSON.stringify(habitat) }] };
+      return { content: [{ type: 'text', text: JSON.stringify(game) }] };
     },
   });
 
   tools.push({
-    name: 'world.habitat.run',
-    description: 'Run a habitat episode',
+    name: 'game.run',
+    description: 'Run a game episode',
     inputSchema: {
       type: 'object',
       properties: {
-        habitatId: { type: 'string' },
+        gameId: { type: 'string' },
         seed: { type: 'number' },
         maxSteps: { type: 'number' },
         actions: { type: 'array', items: { type: 'object' } },
       },
-      required: ['habitatId'],
+      required: ['gameId'],
     },
     handler: async (args: Record<string, unknown>) => {
-      const habitatId = args.habitatId as string;
+      const gameId = args.gameId as string;
       const seed = args.seed as number | undefined;
       const maxSteps = args.maxSteps as number | undefined;
-      const habitat = habitats.find((h) => h.id === habitatId);
-      if (!habitat) {
-        return { content: [{ type: 'text', text: `Not found: ${habitatId}` }], isError: true };
+      const game = games.find((g) => g.id === gameId);
+      if (!game) {
+        return { content: [{ type: 'text', text: `Not found: ${gameId}` }], isError: true };
       }
-      // In real implementation, execute habitat
+      // In real implementation, execute game
       return {
         content: [
           {
             type: 'text',
             text: JSON.stringify({
-              habitatId,
-              seed: seed ?? habitat.seed,
+              gameId,
+              seed: seed ?? game.seed,
               steps: 0,
               reward: 0,
               terminated: true,
@@ -190,19 +190,19 @@ export function generateWorldTools(habitats: HabitatConfig[], packs: HabitatPack
 
   // Pack tools
   tools.push({
-    name: 'world.pack.list',
-    description: 'List all habitat packs',
+    name: 'pack.list',
+    description: 'List all game packs',
     inputSchema: { type: 'object', properties: {}, required: [] },
     handler: async () => ({
       content: [
-        { type: 'text', text: JSON.stringify(packs.map((p) => ({ id: p.id, habitats: p.order }))) },
+        { type: 'text', text: JSON.stringify(packs.map((p) => ({ id: p.id, games: p.order }))) },
       ],
     }),
   });
 
   tools.push({
-    name: 'world.pack.run',
-    description: 'Run a habitat pack curriculum',
+    name: 'pack.run',
+    description: 'Run a game pack curriculum',
     inputSchema: {
       type: 'object',
       properties: {
@@ -230,20 +230,20 @@ export function generateWorldTools(habitats: HabitatConfig[], packs: HabitatPack
 
   // Scorecard tools
   tools.push({
-    name: 'world.scorecard.get',
+    name: 'scorecard.get',
     description: 'Get evaluation scorecard',
     inputSchema: {
       type: 'object',
       properties: {
         targetId: { type: 'string' },
-        targetKind: { type: 'string', enum: ['habitat', 'pack'] },
+        targetKind: { type: 'string', enum: ['game', 'pack'] },
         seed: { type: 'number' },
       },
       required: ['targetId', 'targetKind'],
     },
     handler: async (args: Record<string, unknown>) => {
       const targetId = args.targetId as string;
-      const targetKind = args.targetKind as 'habitat' | 'pack';
+      const targetKind = args.targetKind as 'game' | 'pack';
       // In real implementation, fetch scorecard
       return {
         content: [{ type: 'text', text: JSON.stringify({ targetId, targetKind, metrics: {} }) }],
@@ -464,10 +464,10 @@ export function generateReasoningTools(): MCPTool[] {
 }
 
 /** All generated tools combined. */
-export function generateAllTools(habitats: HabitatConfig[], packs: HabitatPack[]): MCPTool[] {
+export function generateAllTools(games: GameConfig[], packs: GamePack[]): MCPTool[] {
   return [
     ...CORE_TOOLS,
-    ...generateWorldTools(habitats, packs),
+    ...generateGameTools(games, packs),
     ...generateArtifactTools(),
     ...generateCurriculumTools(),
     ...generateMiningTools(),

@@ -1,18 +1,18 @@
 /**
- * Habitat Pack — world definition for seeded, replayable scenarios.
+ * Game Pack — definition for seeded, replayable game scenarios.
  *
- * A habitat is a self-contained world with deterministic initialization,
+ * A game is a self-contained scenario with deterministic initialization,
  * explicit state transitions, and verifiable outcomes.
  */
 
 import { SenarsError } from '@senars/errors/senars-error';
 import { KeyedRegistry } from '@senars/util/keyed-collection';
 
-/** Habitat identifier. */
-export type HabitatId = string & { readonly __brand: unique symbol };
+/** Game identifier. */
+export type GameId = string & { readonly __brand: unique symbol };
 
-/** Habitat kind. */
-export const HABITAT_KINDS = [
+/** Game kind. */
+export const GAME_KINDS = [
   'gridworld',
   'bandit',
   'dialogue',
@@ -21,22 +21,22 @@ export const HABITAT_KINDS = [
   'focus',
 ] as const;
 
-export type HabitatKind = (typeof HABITAT_KINDS)[number];
+export type GameKind = (typeof GAME_KINDS)[number];
 
-/** Habitat configuration. */
-export interface HabitatConfig {
-  /** Unique habitat ID. */
-  id: HabitatId;
+/** Game configuration. */
+export interface GameConfig {
+  /** Unique game ID. */
+  id: GameId;
   /** Human-readable name. */
   name: string;
-  /** Kind of habitat. */
-  kind: HabitatKind;
+  /** Kind of game. */
+  kind: GameKind;
   /** Random seed for deterministic replay. */
   seed: number;
   /** Maximum steps per episode. */
   maxSteps: number;
   /** Initial state specification. */
-  initialState: HabitatState;
+  initialState: GameState;
   /** Transition function name (registered in registry). */
   transition: string;
   /** Reward function name (registered in registry). */
@@ -47,8 +47,8 @@ export interface HabitatConfig {
   metadata: Record<string, unknown>;
 }
 
-/** Habitat state snapshot. */
-export interface HabitatState {
+/** Game state snapshot. */
+export interface GameState {
   /** Step counter. */
   step: number;
   /** Episode counter. */
@@ -63,7 +63,7 @@ export interface HabitatState {
   rngState: string;
 }
 
-/** Entity in the habitat. */
+/** Entity in the game. */
 export interface EntityState {
   /** Entity type. */
   type: string;
@@ -75,7 +75,7 @@ export interface EntityState {
   active: boolean;
 }
 
-/** Agent state in habitat. */
+/** Agent state in game. */
 export interface AgentState {
   /** Current position. */
   position?: { x: number; y: number };
@@ -99,10 +99,10 @@ export interface TerminationCondition {
   custom?: string;
 }
 
-/** Habitat step result. */
-export interface HabitatStepResult {
+/** Game step result. */
+export interface GameStepResult {
   /** Next state. */
-  state: HabitatState;
+  state: GameState;
   /** Reward received. */
   reward: number;
   /** Whether episode terminated. */
@@ -113,8 +113,8 @@ export interface HabitatStepResult {
   info: Record<string, unknown>;
 }
 
-/** Habitat action. */
-export interface HabitatAction {
+/** Game action. */
+export interface GameAction {
   /** Action type. */
   type: string;
   /** Parameters. */
@@ -125,23 +125,23 @@ export interface HabitatAction {
 
 /** Transition function signature. */
 export type TransitionFn = (
-  state: HabitatState,
-  action: HabitatAction,
-  config: HabitatConfig
-) => HabitatState;
+  state: GameState,
+  action: GameAction,
+  config: GameConfig
+) => GameState;
 
 /** Reward function signature. */
 export type RewardFn = (
-  state: HabitatState,
-  action: HabitatAction,
-  nextState: HabitatState,
-  config: HabitatConfig
+  state: GameState,
+  action: GameAction,
+  nextState: GameState,
+  config: GameConfig
 ) => number;
 
 /** Termination function signature. */
 export type TerminationFn = (
-  state: HabitatState,
-  config: HabitatConfig
+  state: GameState,
+  config: GameConfig
 ) => { terminated: boolean; reason?: string };
 
 /** Function registration with metadata. */
@@ -150,8 +150,8 @@ interface FunctionRegistration<Fn> {
   readonly fn: Fn;
 }
 
-/** Habitat registry using KeyedRegistry for each function type. */
-export class HabitatRegistry {
+/** Game registry using KeyedRegistry for each function type. */
+export class GameRegistry {
   readonly transitions: KeyedRegistry<FunctionRegistration<TransitionFn>>;
   readonly rewards: KeyedRegistry<FunctionRegistration<RewardFn>>;
   readonly terminations: KeyedRegistry<FunctionRegistration<TerminationFn>>;
@@ -230,13 +230,13 @@ export class HabitatRegistry {
   }
 }
 
-/** Create a habitat registry instance. */
-export function createHabitatRegistry(): HabitatRegistry {
-  return new HabitatRegistry();
+/** Create a game registry instance. */
+export function createGameRegistry(): GameRegistry {
+  return new GameRegistry();
 }
 
-/** Create initial habitat state from config. */
-export function createInitialState(config: HabitatConfig): HabitatState {
+/** Create initial game state from config. */
+export function createInitialState(config: GameConfig): GameState {
   return {
     step: 0,
     episode: 0,
@@ -247,13 +247,13 @@ export function createInitialState(config: HabitatConfig): HabitatState {
   };
 }
 
-/** Execute one habitat step. */
-export function stepHabitat(
-  config: HabitatConfig,
-  state: HabitatState,
-  action: HabitatAction,
-  registry: HabitatRegistry
-): HabitatStepResult {
+/** Execute one game step. */
+export function stepGame(
+  config: GameConfig,
+  state: GameState,
+  action: GameAction,
+  registry: GameRegistry
+): GameStepResult {
   const transition = registry.getTransition(config.transition);
   const rewardFn = registry.getReward(config.reward);
   const termination = registry.getTermination(config.termination.custom ?? 'default');
@@ -301,8 +301,8 @@ export function stepHabitat(
   };
 }
 
-/** Serialize habitat state for logging/replay. */
-export function serializeState(state: HabitatState): string {
+/** Serialize game state for logging/replay. */
+export function serializeState(state: GameState): string {
   return JSON.stringify({
     step: state.step,
     episode: state.episode,
@@ -313,8 +313,8 @@ export function serializeState(state: HabitatState): string {
   });
 }
 
-/** Deserialize habitat state. */
-export function deserializeState(data: string): HabitatState {
+/** Deserialize game state. */
+export function deserializeState(data: string): GameState {
   const obj = JSON.parse(data);
   return {
     step: obj.step,
@@ -331,28 +331,28 @@ export function deserializeState(data: string): HabitatState {
   };
 }
 
-/** Habitat pack — collection of habitats for a curriculum. */
-export interface HabitatPack {
+/** Game pack — collection of games for a curriculum. */
+export interface GamePack {
   /** Pack identifier. */
   id: string;
-  /** Habitats in this pack. */
-  habitats: HabitatConfig[];
+  /** Games in this pack. */
+  games: GameConfig[];
   /** Ordering for curriculum. */
-  order: HabitatId[];
+  order: GameId[];
   /** Pack metadata. */
   metadata: Record<string, unknown>;
 }
 
-/** Create a habitat pack. */
-export function createHabitatPack(
+/** Create a game pack. */
+export function createGamePack(
   id: string,
-  habitats: HabitatConfig[],
-  order?: HabitatId[]
-): HabitatPack {
+  games: GameConfig[],
+  order?: GameId[]
+): GamePack {
   return {
     id,
-    habitats,
-    order: order ?? habitats.map((h) => h.id),
+    games,
+    order: order ?? games.map((g) => g.id),
     metadata: {},
   };
 }

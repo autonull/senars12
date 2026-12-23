@@ -1,5 +1,5 @@
 import type { Game } from '@senars/game/Game';
-import type { HabitatState, HabitatAction, HabitatConfig } from '../habitat';
+import type { GameState, GameAction, GameConfig } from '../habitat';
 
 export interface GameEntityProps extends Map<string, unknown> {
   gameInstance: Game<any, any>;
@@ -9,15 +9,15 @@ export interface GameEntityProps extends Map<string, unknown> {
 }
 
 export interface TransitionFn {
-  (state: HabitatState, action: HabitatAction, config: HabitatConfig): HabitatState;
+  (state: GameState, action: GameAction, config: GameConfig): GameState;
 }
 
 export interface RewardFn {
-  (state: HabitatState, action: HabitatAction, nextState: HabitatState, config: HabitatConfig): number;
+  (state: GameState, action: GameAction, nextState: GameState, config: GameConfig): number;
 }
 
 export interface TerminationFn {
-  (state: HabitatState): { terminated: boolean; reason: string };
+  (state: GameState): { terminated: boolean; reason: string };
 }
 
 export interface GameTransitionDef {

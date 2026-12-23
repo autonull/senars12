@@ -7,7 +7,7 @@ import type { Artifact, ArtifactKind } from '@senars/admit/repertoire';
 import { SenarsError } from '@senars/errors/senars-error';
 import type { MinedSchema } from '@senars/mining/schemas';
 import { KeyedRegistry } from '@senars/util/keyed-collection';
-import type { HabitatConfig, HabitatPack, Scorecard } from '@senars/worlds/index';
+import type { GameConfig, GamePack, Scorecard } from '@senars/games/index';
 import type { MCPResource } from './types';
 
 /** Resource template for dynamic resources. */
@@ -111,51 +111,51 @@ function matchTemplate(template: string, uri: string): Record<string, string> | 
   return match.groups ?? {};
 }
 
-/** Generate world resources. */
-export function generateWorldResources(
-  habitats: HabitatConfig[],
-  packs: HabitatPack[]
+/** Generate game resources. */
+export function generateGameResources(
+  games: GameConfig[],
+  packs: GamePack[]
 ): { static: MCPResource[]; templates: MCPResourceTemplate[] } {
   const staticResources: MCPResource[] = [];
   const templates: MCPResourceTemplate[] = [];
 
-  // Static habitat list
+  // Static game list
   staticResources.push({
-    uri: 'world://habitats',
-    name: 'All Habitats',
-    description: 'List of all available habitats',
+    uri: 'game://games',
+    name: 'All Games',
+    description: 'List of all available games',
     mimeType: 'application/json',
   });
 
   // Static pack list
   staticResources.push({
-    uri: 'world://packs',
+    uri: 'game://packs',
     name: 'All Packs',
-    description: 'List of all habitat packs',
+    description: 'List of all game packs',
     mimeType: 'application/json',
   });
 
-  // Habitat template
+  // Game template
   templates.push({
-    uriTemplate: 'habitat://{id}',
-    nameTemplate: 'Habitat: {id}',
-    descriptionTemplate: 'Habitat configuration for {id}',
+    uriTemplate: 'game://{id}',
+    nameTemplate: 'Game: {id}',
+    descriptionTemplate: 'Game configuration for {id}',
     mimeType: 'application/json',
     resolve: async (params) => ({
-      uri: `habitat://${params.id}`,
-      name: `Habitat: ${params.id}`,
+      uri: `game://${params.id}`,
+      name: `Game: ${params.id}`,
       mimeType: 'application/json',
     }),
   });
 
-  // Habitat state template
+  // Game state template
   templates.push({
-    uriTemplate: 'habitat://{id}/state',
-    nameTemplate: 'Habitat State: {id}',
+    uriTemplate: 'game://{id}/state',
+    nameTemplate: 'Game State: {id}',
     mimeType: 'application/json',
     resolve: async (params) => ({
-      uri: `habitat://${params.id}/state`,
-      name: `Habitat State: ${params.id}`,
+      uri: `game://${params.id}/state`,
+      name: `Game State: ${params.id}`,
       mimeType: 'application/json',
     }),
   });
@@ -287,18 +287,18 @@ export function generateMiningResources(): {
 
 /** All generated resources. */
 export function generateAllResources(
-  habitats: HabitatConfig[],
-  packs: HabitatPack[]
+  games: GameConfig[],
+  packs: GamePack[]
 ): { static: MCPResource[]; templates: MCPResourceTemplate[] } {
-  const world = generateWorldResources(habitats, packs);
+  const game = generateGameResources(games, packs);
   const artifact = generateArtifactResources();
   const curriculum = generateCurriculumResources();
   const mining = generateMiningResources();
 
   return {
-    static: [...world.static, ...artifact.static, ...curriculum.static, ...mining.static],
+    static: [...game.static, ...artifact.static, ...curriculum.static, ...mining.static],
     templates: [
-      ...world.templates,
+      ...game.templates,
       ...artifact.templates,
       ...curriculum.templates,
       ...mining.templates,
