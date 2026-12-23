@@ -101,7 +101,7 @@ const DESCRIPTIONS: Readonly<Record<string, string>> = {
   '@senars/ui-contract': 'Neutral UI contract cell types shared by core and web.',
   '@senars/util': 'Shared utilities — collections, text, numeric, hashing, disposal.',
   '@senars/verification': 'Verification laws, cross-engine checks and interpreters.',
-  '@senars/worlds': 'Seeded habitats, world packs, scorecards and arenas.',
+  '@senars/games': 'Seeded games, game packs, scorecards and arenas.',
 };
 
 /** First sentence of a package index header, when one exists. */

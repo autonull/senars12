@@ -37,7 +37,7 @@ export {
   type SurpriseEvent,
 } from '@senars/mining/schema-mining';
 
-/** Mining lane configuration for world packs. */
+/** Mining lane configuration for game packs. */
 export interface MiningLaneConfig {
   /** Lane identifier. */
   id: string;

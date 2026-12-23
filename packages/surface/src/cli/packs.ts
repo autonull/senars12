@@ -78,15 +78,15 @@ export function createPackManager(app: CLIApp): PackManager {
 
   // World pack
   manager.register({
-    name: 'world',
-    description: 'Habitat and pack management',
+    name: 'game',
+    description: 'Game and pack management',
     commands: [
-      'world-habitat-list',
-      'world-habitat-get',
-      'world-habitat-run',
-      'world-pack-list',
-      'world-pack-run',
-      'world-scorecard-get',
+      'game-list',
+      'game-get',
+      'game-run',
+      'pack-list',
+      'pack-run',
+      'scorecard-get',
     ],
   });
 

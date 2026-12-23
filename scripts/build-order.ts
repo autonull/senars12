@@ -118,7 +118,7 @@ const buildOrder = [
   '@senars/verification',
   '@senars/lenses',
   '@senars/federation',
-  '@senars/worlds',
+  '@senars/games',
   '@senars/game',
   '@senars/agent',
   '@senars/otel',

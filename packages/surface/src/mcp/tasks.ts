@@ -158,8 +158,8 @@ export interface TaskTTLConfig {
 /** Default task TTL config. */
 export const defaultTaskTTLConfig: TaskTTLConfig = {
   default: {
-    'world.habitat.run': 60000,
-    'world.pack.run': 300000,
+    'game.run': 60000,
+    'pack.run': 300000,
     'logic.prove': 120000,
     'artifact.admit': 30000,
     'curriculum.generate': 120000,

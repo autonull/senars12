@@ -8,7 +8,7 @@
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
 import { ensureDir } from '@senars/util/fs';
-import { createMiningLane, runMiningCycle, DEFAULT_MINING_LANE_CONFIG } from '@senars/worlds/mining-lane';
+import { createMiningLane, runMiningCycle, DEFAULT_MINING_LANE_CONFIG } from '@senars/games/mining-lane';
 import type { MiningContext, MiningEvent, InductionResult } from '@senars/mining/schema-mining';
 import type { Episode } from '@senars/types/episodic-memory';
 import type { Task } from '@senars/types/task';
