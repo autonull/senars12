@@ -45,6 +45,44 @@ export interface FoldView<T> {
   getData(): T;
 }
 
+/** Shared FoldView implementation: tracks version/staleness around rebuild/clear. */
+function createViewBase<T>(
+  name: string,
+  data: T,
+  rebuild: () => void,
+  clear: () => void
+): FoldView<T> {
+  let version = 0;
+  let lastUpdated = 0;
+  let stale = true;
+
+  return {
+    name,
+    get version() {
+      return version;
+    },
+    get lastUpdated() {
+      return lastUpdated;
+    },
+    get stale() {
+      return stale;
+    },
+    async refresh() {
+      rebuild();
+      version++;
+      lastUpdated = Date.now();
+      stale = false;
+    },
+    evict() {
+      clear();
+      stale = true;
+    },
+    getData() {
+      return data;
+    },
+  };
+}
+
 /** Causal index fold view. */
 export interface CausalIndexView extends FoldView<CausalIndexData> {
   causedBy(id: string): Episode[];
@@ -59,9 +97,6 @@ export interface CausalIndexData {
 /** Create a causal index fold view. */
 export function createCausalIndexView(getLog: () => Episode[]): CausalIndexView {
   const data: CausalIndexData = { byCauses: new Map(), byConsequences: new Map() };
-  let version = 0;
-  let lastUpdated = 0;
-  let stale = true;
 
   const rebuild = (): void => {
     const log = getLog();
@@ -80,40 +115,22 @@ export function createCausalIndexView(getLog: () => Episode[]): CausalIndexView 
         data.byConsequences.set(consequence, arr);
       }
     }
-    version++;
-    lastUpdated = Date.now();
-    stale = false;
   };
 
-  return {
-    name: 'CausalIndex',
-    get version() {
-      return version;
-    },
-    get lastUpdated() {
-      return lastUpdated;
-    },
-    get stale() {
-      return stale;
-    },
-    async refresh() {
-      rebuild();
-    },
-    evict() {
+  return Object.assign(
+    createViewBase('CausalIndex', data, rebuild, () => {
       data.byCauses.clear();
       data.byConsequences.clear();
-      stale = true;
-    },
-    getData() {
-      return data;
-    },
-    causedBy(id: string) {
-      return data.byCauses.get(id) ?? [];
-    },
-    leadingTo(id: string) {
-      return data.byConsequences.get(id) ?? [];
-    },
-  };
+    }),
+    {
+      causedBy(id: string) {
+        return data.byCauses.get(id) ?? [];
+      },
+      leadingTo(id: string) {
+        return data.byConsequences.get(id) ?? [];
+      },
+    }
+  );
 }
 
 /** Concept graph fold view. */
@@ -132,9 +149,6 @@ const EDGE_KEY = (source: string, target: string): string => `${source}->${targe
 /** Create a concept graph fold view. */
 export function createConceptGraphView(getLog: () => Episode[]): ConceptGraphView {
   const data: ConceptGraphData = { edges: [], adjacency: new Map() };
-  let version = 0;
-  let lastUpdated = 0;
-  let stale = true;
 
   const rebuild = (): void => {
     const log = getLog();
@@ -147,7 +161,7 @@ export function createConceptGraphView(getLog: () => Episode[]): ConceptGraphVie
         const source = terms[i]!;
         const target = terms[i + 1]!;
         const key = EDGE_KEY(source, target);
-        let edge = data.edges.find((e) => e.targetTerm.toString() === target && e.targetTerm.toString() === target);
+        let edge = data.edges.find((e) => e.targetTerm.toString() === target);
         if (!edge) {
           edge = { targetTerm: atom(target), weight: 0, evidenceCount: 0, lastUpdated: Date.now() };
           data.edges.push(edge);
@@ -162,56 +176,40 @@ export function createConceptGraphView(getLog: () => Episode[]): ConceptGraphVie
       arr.push(edge);
       data.adjacency.set(edge.targetTerm.toString(), arr);
     }
-    version++;
-    lastUpdated = Date.now();
-    stale = false;
   };
 
-  return {
-    name: 'ConceptGraph',
-    get version() {
-      return version;
-    },
-    get lastUpdated() {
-      return lastUpdated;
-    },
-    get stale() {
-      return stale;
-    },
-    async refresh() {
-      rebuild();
-    },
-    evict() {
+  return Object.assign(
+    createViewBase('ConceptGraph', data, rebuild, () => {
       data.edges = [];
       data.adjacency.clear();
-      stale = true;
-    },
-    getData() {
-      return data;
-    },
-    neighbors(term: Term, depth = 1): CoActivationEdge[] {
-      const key = term.toString();
-      const visited = new Set<string>();
-      const result: CoActivationEdge[] = [];
-      const queue: { key: string; depth: number }[] = [{ key, depth }];
+    }),
+    {
+      neighbors(term: Term, depth = 1): CoActivationEdge[] {
+        const key = term.toString();
+        const visited = new Set<string>();
+        const result: CoActivationEdge[] = [];
+        const queue: { key: string; depth: number }[] = [{ key, depth }];
 
-      while (queue.length > 0) {
-        const { key: currentKey, depth: currentDepth } = queue.shift()!;
-        if (visited.has(currentKey) || currentDepth > depth) continue;
-        visited.add(currentKey);
-        const edges = data.adjacency.get(currentKey) ?? [];
-        for (const edge of edges) {
-          result.push(edge);
-          if (currentDepth < depth) queue.push({ key: edge.targetTerm.toString(), depth: currentDepth + 1 });
+        while (queue.length > 0) {
+          const { key: currentKey, depth: currentDepth } = queue.shift()!;
+          if (visited.has(currentKey) || currentDepth > depth) continue;
+          visited.add(currentKey);
+          const edges = data.adjacency.get(currentKey) ?? [];
+          for (const edge of edges) {
+            result.push(edge);
+            if (currentDepth < depth) {
+              queue.push({ key: edge.targetTerm.toString(), depth: currentDepth + 1 });
+            }
+          }
         }
-      }
-      return result;
-    },
-    subgraph(terms: Term[]): CoActivationEdge[] {
-      const termKeys = new Set(terms.map((t) => t.toString()));
-      return data.edges.filter((e) => termKeys.has(e.targetTerm.toString()));
-    },
-  };
+        return result;
+      },
+      subgraph(terms: Term[]): CoActivationEdge[] {
+        const termKeys = new Set(terms.map((t) => t.toString()));
+        return data.edges.filter((e) => termKeys.has(e.targetTerm.toString()));
+      },
+    }
+  );
 }
 
 /** Associative memory fold view. */
@@ -226,9 +224,6 @@ export interface AssociativeMemoryData {
 /** Create an associative memory fold view. */
 export function createAssociativeMemoryView(getLog: () => Episode[]): AssociativeMemoryView {
   const data: AssociativeMemoryData = { index: new Map() };
-  let version = 0;
-  let lastUpdated = 0;
-  let stale = true;
 
   const rebuild = (): void => {
     const log = getLog();
@@ -242,37 +237,17 @@ export function createAssociativeMemoryView(getLog: () => Episode[]): Associativ
         data.index.set(term, hits);
       }
     }
-    version++;
-    lastUpdated = Date.now();
-    stale = false;
   };
 
-  return {
-    name: 'AssociativeMemory',
-    get version() {
-      return version;
-    },
-    get lastUpdated() {
-      return lastUpdated;
-    },
-    get stale() {
-      return stale;
-    },
-    async refresh() {
-      rebuild();
-    },
-    evict() {
-      data.index.clear();
-      stale = true;
-    },
-    getData() {
-      return data;
-    },
-    recall(cue: Term, limit = 10): RecallHit[] {
-      const termKey = cue.toString();
-      return (data.index.get(termKey) ?? []).slice(0, limit);
-    },
-  };
+  return Object.assign(
+    createViewBase('AssociativeMemory', data, rebuild, () => data.index.clear()),
+    {
+      recall(cue: Term, limit = 10): RecallHit[] {
+        const termKey = cue.toString();
+        return (data.index.get(termKey) ?? []).slice(0, limit);
+      },
+    }
+  );
 }
 
 /** Embedding layer fold view. */
@@ -292,9 +267,6 @@ export function createEmbeddingLayerView(
   embeddingGenerator: any
 ): EmbeddingLayerView {
   const data: EmbeddingLayerData = { embeddings: new Map(), generator: embeddingGenerator };
-  let version = 0;
-  let lastUpdated = 0;
-  let stale = true;
 
   const rebuild = (): void => {
     const log = getLog();
@@ -311,46 +283,26 @@ export function createEmbeddingLayerView(
         }
       }
     }
-    version++;
-    lastUpdated = Date.now();
-    stale = false;
   };
 
-  return {
-    name: 'EmbeddingLayer',
-    get version() {
-      return version;
-    },
-    get lastUpdated() {
-      return lastUpdated;
-    },
-    get stale() {
-      return stale;
-    },
-    async refresh() {
-      rebuild();
-    },
-    evict() {
-      data.embeddings.clear();
-      stale = true;
-    },
-    getData() {
-      return data;
-    },
-    similar(term: Term, limit = 10): { term: Term; similarity: number }[] {
-      const queryVec = embeddingGenerator(term.toString());
-      const scored: { term: Term; similarity: number }[] = [];
-      for (const [, embedding] of data.embeddings) {
-        const sim = cosineNormalized(queryVec, embedding.embedding);
-        if (sim > 0) scored.push({ term: embedding.term, similarity: sim });
-      }
-      scored.sort((a, b) => b.similarity - a.similarity);
-      return scored.slice(0, limit);
-    },
-    addEmbedding(term: Term, vector: number[]) {
-      data.embeddings.set(term.toString(), { term, embedding: vector });
-    },
-  };
+  return Object.assign(
+    createViewBase('EmbeddingLayer', data, rebuild, () => data.embeddings.clear()),
+    {
+      similar(term: Term, limit = 10): { term: Term; similarity: number }[] {
+        const queryVec = embeddingGenerator(term.toString());
+        const scored: { term: Term; similarity: number }[] = [];
+        for (const [, embedding] of data.embeddings) {
+          const sim = cosineNormalized(queryVec, embedding.embedding);
+          if (sim > 0) scored.push({ term: embedding.term, similarity: sim });
+        }
+        scored.sort((a, b) => b.similarity - a.similarity);
+        return scored.slice(0, limit);
+      },
+      addEmbedding(term: Term, vector: number[]) {
+        data.embeddings.set(term.toString(), { term, embedding: vector });
+      },
+    }
+  );
 }
 
 /** Episode consolidator fold view. */
@@ -366,9 +318,6 @@ export interface EpisodeConsolidatorData {
 /** Create an episode consolidator fold view. */
 export function createEpisodeConsolidatorView(getLog: () => Episode[]): EpisodeConsolidatorView {
   const data: EpisodeConsolidatorData = { candidates: [] };
-  let version = 0;
-  let lastUpdated = 0;
-  let stale = true;
 
   const rebuild = (): void => {
     const log = getLog();
@@ -390,43 +339,25 @@ export function createEpisodeConsolidatorView(getLog: () => Episode[]): EpisodeC
       }
     }
 
-    version++;
-    lastUpdated = Date.now();
-    stale = false;
   };
 
-  return {
-    name: 'EpisodeConsolidator',
-    get version() {
-      return version;
-    },
-    get lastUpdated() {
-      return lastUpdated;
-    },
-    get stale() {
-      return stale;
-    },
-    async refresh() {
-      rebuild();
-    },
-    evict() {
+  return Object.assign(
+    createViewBase('EpisodeConsolidator', data, rebuild, () => {
       data.candidates = [];
-      stale = true;
-    },
-    getData() {
-      return data;
-    },
-    candidates() {
-      return data.candidates;
-    },
-    consolidate(candidate: EpisodeCandidate): ConsolidationResult {
-      return {
-        summary: candidate.episode,
-        merged: [candidate.id],
-        scanned: 1,
-      };
-    },
-  };
+    }),
+    {
+      candidates() {
+        return data.candidates;
+      },
+      consolidate(candidate: EpisodeCandidate): ConsolidationResult {
+        return {
+          summary: candidate.episode,
+          merged: [candidate.id],
+          scanned: 1,
+        };
+      },
+    }
+  );
 }
 
 /** Analyzer fold view for data-driven registration. */
@@ -458,9 +389,6 @@ function createAnalyzer<T>(
 
   const doRebuild = (): void => {
     rebuild(data, getLog());
-    version++;
-    lastUpdated = Date.now();
-    stale = false;
   };
 
   return {
