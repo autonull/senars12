@@ -10,7 +10,7 @@
 
 ## 0. Executive Summary
 
-**Last progress update:** P1 large-file pass: 21 files split (28 → 7 remaining over 500 lines), generated schema output unchanged, tests green.
+**Last progress update:** P1 complete: the final 7 files were split; 0 source files exceed 500 lines. Tests pass 3× deterministically, all gates green. P2 duplication remains next.
 
 | Metric | Current | Target | Status |
 |---|---|---|---|
@@ -22,7 +22,7 @@
 | `complexity:budget` | **green** (`truth.ts` split; kernel 4186/7926 LOC) | green | ✅ DONE |
 | `refs:scan` | **green** (0 zero-ref, 0 uncited, 0 stale flakes) | green | ✅ DONE |
 | Zero-ref modules | **0** | 0 | ✅ DONE |
-| Source files >500 lines (excl. generated) | **7** | 0 | ❌ P1 remaining |
+| Source files >500 lines (excl. generated) | **0** | 0 | ✅ DONE |
 | Duplication — `terms` | not remeasured (no local jscpd binary; avoid network) | <5% | ❌ P2 remaining |
 | Duplication — `ui-components` | not remeasured | <4% | ❌ P2 remaining |
 | Duplication — `bin` | not remeasured | <2% | ❌ P2 remaining |
@@ -56,6 +56,8 @@
 | Audit tooling | Added `pnpm refs:oversize` recursive large-file audit (`scripts/oversize-files.ts`) | current |
 | P1 split pass 2 | Split `observe-tools`, `routes`, `bridge`, `taxonomy`, `policies`, `phases`, `create-agent`, `oracle`, `pins`, `bag`, `ledger`, `arena-lanes`, `self-model`, `admission-machinery`, `demo record`, `contract`, `select`, `appraise`, `engine`, `step`, `schemas/genome/events/nar` into focused modules/barrels; 28 → 7 >500-line files | current |
 | Flake hardening | `gate-correlation-id.test.ts` also injects `NOOP_MEASUREMENT` so another test file globally enabling tracing cannot make grants mint ids | current |
+| P1 split pass 3 | Split `nar/core.ts`, `focus/GameFocus.ts`, `nar/nar-execution.ts`, `memory/memory.ts`, `admit/repertoire.ts`, `admit/sandbox.ts`, `kernel/reduce.ts` into focused modules with stable facade/barrels; 7 → 0 files >500 lines | current |
+| Honesty allowlist | Moved the `sandbox.ts` operator-refusal allowlist entry to split module `sandbox-operators.ts`; honesty census green | current |
 
 ### 1.5 Flaky gate-correlation-id test — ✅ FIXED
 `tests/unit/core/gate-correlation-id.test.ts` no longer installs a process-wide id source. `KernelGate` exposes a protected `correlationIdSource` (wired through `KernelBudgetGateConfig.correlationIdSource`), and the test injects its counting source per gate, so concurrent files sharing the module cache cannot replace it.
@@ -88,17 +90,17 @@ Current failures include:
 
 ## 3. P1 — Large Files (target ≤500 lines each, excl. generated 3374-line `schemas.ts`)
 
-**Done in prior passes:** `truth.ts`, `fold-views.ts`, `OracleSpec.ts`, `loop/contract.ts`, and 21 further modules in the latest pass (see §1). Only 7 files remain over 500 lines. Audit with `pnpm refs:oversize`.
+**Done in all passes:** `truth.ts`, `fold-views.ts`, `OracleSpec.ts`, `loop/contract.ts`, 21 modules in pass 2, and the final 7 modules in pass 3 (see §1). **0 files now exceed 500 lines.** `pnpm refs:oversize -- --check` is green.
 
-| File | Lines | Split Direction |
+| File | Prior lines | Result |
 |---|---|---|
-| `nar/src/core.ts` | 1457 | Extract composition steps (memory, inference, execution wiring) into builder functions/modules |
-| `focus/src/GameFocus.ts` | 784 | Extract tick pipeline stages + handover/telemetry |
-| `nar/src/nar-execution.ts` | 781 | Extract cycle stages (`perceive`/`attend`/`reason`/`authorize`/`propose`/`learn`) |
-| `memory/src/memory.ts` | 765 | Extract concept store facade + consolidation hooks |
-| `admit/src/repertoire.ts` | 740 | Split artifact/book types from store logic |
-| `admit/src/sandbox.ts` | 699 | Split sandbox types and interpreter/evaluation stages |
-| `kernel/src/reduce.ts` | 587 | Acceptable under 650 per-file cap; optional further split |
+| `nar/src/core.ts` | 1457 | ✅ 79-line facade + 7 focused modules |
+| `focus/src/GameFocus.ts` | 784 | ✅ 200-line facade + 8 focused modules |
+| `nar/src/nar-execution.ts` | 781 | ✅ 456-line facade + 5 focused modules |
+| `memory/src/memory.ts` | 765 | ✅ 448-line facade + 10 focused modules |
+| `admit/src/repertoire.ts` | 740 | ✅ 373-line facade + 2 focused modules |
+| `admit/src/sandbox.ts` | 699 | ✅ 78-line facade + 4 focused modules |
+| `kernel/src/reduce.ts` | 587 | ✅ 11-line barrel + 4 focused modules (all <300 LOC) |
 
 **Pattern:** keep the original path as a barrel re-export so importers and alias tables stay stable; run `pnpm aliases:generate` after new files appear. Verify no cycles (`pnpm deps:gate`) and no new zero-ref modules (`pnpm refs:scan`).
 
@@ -159,8 +161,8 @@ Recompute with: `pnpm dlx jscpd packages/<pkg>/src --min-lines 6 --min-tokens 40
 | 2 | P0 scripts TS errors (55) — stale call sites fixed, dead one-offs deleted, supported scripts cited | ✅ DONE |
 | 3 | P3 correctness/type dedupe (cognitive types, analyzer isolation, ConceptGraph edges, truth helpers) | ✅ DONE |
 | 4 | P1 tooling (`refs:oversize`) + iterative splits (`fold-views`, `OracleSpec`, `loop/contract`, then 21 more files) | ✅ DONE |
-| 5 | P1 remaining 7 files (table in §3), prioritize tier 1: `nar/core.ts`, `GameFocus.ts`, `nar-execution.ts`, `memory.ts`, then `repertoire`, `sandbox` | ⬜ IN PROGRESS |
-| 6 | P2 duplication: remeasure per package (use local tool or add devDependency; avoid network), then `terms`, `oracles`, `bin` under target | ⬜ TODO |
+| 5 | P1 remaining 7 files (table in §3), prioritize tier 1: `nar/core.ts`, `GameFocus.ts`, `nar-execution.ts`, `memory.ts`, then `repertoire`, `sandbox`, `reduce` | ✅ DONE |
+| 6 | P2 duplication: remeasure per package (use local tool or add devDependency; avoid network), then `terms`, `oracles`, `bin` under target | ⬜ NEXT |
 | 7 | P2 remaining packages; keep `impact`/`top-level` tests green | ⬜ TODO |
 | 8 | Final verification: full gates, determinism rerun, docs/readme regeneration, commit | ⬜ TODO |
 
@@ -168,6 +170,7 @@ Recompute with: `pnpm dlx jscpd packages/<pkg>/src --min-lines 6 --min-tokens 40
 - `pnpm gate:exports` needs package `dist/` outputs; `pnpm exports:audit` is green without a build.
 - `scripts/capability-inventory.ts` reads oracle operations from `packages/oracles/src/oracle-types.ts` (kept in sync after the split).
 - P2 numbers in §4 are stale baselines from 2026-12-24; some modules (e.g. `terms` map/set) were already deduplicated before this pass. Recompute before editing.
+- No local `jscpd` binary exists in the workspace; P2 requires installing it as a devDependency or using an offline-capable clone scanner before taking measurements.
 - `pnpm refs:oversize -- --check` can be used as the future P1 gate once the remaining table reaches zero.
 
 ## 8. Success Criteria (measurable)
@@ -176,10 +179,10 @@ Recompute with: `pnpm dlx jscpd packages/<pkg>/src --min-lines 6 --min-tokens 40
 |---|---|---|
 | `pnpm tsc --noEmit` | 0 errors (packages + scripts) | ✅ 0 |
 | `pnpm lint` | 0 | ✅ 0 |
-| `pnpm test:unit` / `pnpm test:integration` | all pass, deterministic (repeat 3×) | ✅ 1459 / 56 (one run; repeat before release) |
+| `pnpm test:unit` / `pnpm test:integration` | all pass, deterministic (repeat 3×) | ✅ 1459 / 56 (3 consecutive runs) |
 | `pnpm complexity:budget` | green | ✅ green |
 | `pnpm refs:scan` | zero-ref = 0, no stale registry/uncited findings | ✅ green |
-| Files >500 lines (excl. `generated/`) | 0 | ❌ 7 remaining |
+| Files >500 lines (excl. `generated/`) | 0 | ✅ 0 (`refs:oversize --check` green) |
 | `jscpd` per package (min-lines 6, min-tokens 40) | every package <5%, tier hotspots <2–3% | ⬜ not remeasured |
 | `pnpm aliases:generate` diff | stable; alias tables not regrown | ✅ stable |
 | `pnpm exports:audit` / `pnpm gate:exports` | pass after barrel changes | ✅ audit green; gate needs built `dist/` |
@@ -222,4 +225,4 @@ pnpm vitest-configs:generate
 
 ---
 
-*Generated: 2026-12-24 | Last progress update: P0/P3 green, P1 28 → 7 files remaining | Baseline: post-cleanup session (commits `a131d33b1`..`f97598025`)*
+*Generated: 2026-12-24 | Last progress update: P1 complete (7 → 0 files >500 lines), gates green, tests repeated 3×; P2 next | Baseline: post-cleanup session (commits `a131d33b1`..`f97598025`)*

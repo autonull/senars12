@@ -30,7 +30,7 @@ interface AllowlistEntry {
 }
 
 const ALLOWLIST: readonly AllowlistEntry[] = [
-  { file: 'packages/admit/src/sandbox.ts', includes: 'Operator not implemented', reason: 'loud refusal for unsupported operators' },
+  { file: 'packages/admit/src/sandbox-operators.ts', includes: 'Operator not implemented', reason: 'loud refusal for unsupported operators' },
   { file: 'packages/tools/src/adapters/self/register-rule.ts', includes: 'is not implemented', reason: 'honest not-supported report: validation runs, registration refused' },
   { file: 'packages/tools/src/adapters/self/register-rule.ts', includes: 'compilation step not implemented', reason: 'honest not-supported report string returned to the caller' },
   { file: 'packages/tools/src/adapters/self/register-tool.ts', includes: 'compilation step not implemented', reason: 'honest not-supported report string returned to the caller' },

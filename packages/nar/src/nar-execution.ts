@@ -1,93 +1,47 @@
 import { envBool } from '@senars/config';
 import type { EventBus as NarEventBus } from '@senars/events';
 import type { KernelControlState } from '@senars/schemas';
-import { BoundedRing, indexBy, keyedBy, rankBy } from '@senars/util/collections';
+import { BoundedRing, keyedBy } from '@senars/util/collections';
 import { errMsg } from '@senars/util/error';
-import { createLogger } from '@senars/util/logger';
-import { mean, roundTo } from '@senars/util/numeric';
 import type { CognitiveController } from '@senars/cognitive';
-import { ADMISSION_ORDER_CALL_SITE, EGRESS_VETO_CALL_SITE } from '@senars/decision/call-sites';
 import type { DriveManager } from '@senars/drives';
-import { DECISION_DERIVATIONS_SCOPE } from '@senars/kernel/budget-scopes';
 import { ControlBudgets } from '@senars/kernel/control-budgets';
 import type { GateRegistry } from '@senars/governance/gates/GateRegistry';
 import type { KernelBudgetGate } from '@senars/governance/gates/KernelBudgetGate';
 import type { MemoryPorts } from '@senars/memory/ports';
 import type { NARConfig } from './config';
-import { askSafely, type DecisionPort } from '@senars/ports/index';
+import type { DecisionPort } from '@senars/ports/index';
 import { CycleTrace } from '@senars/proposal/cycle-trace';
 import type { LMProposalProducer } from '@senars/proposal/lm-rule-producer';
 import type { CycleStage, TraceRegion } from '@senars/proposal/stages';
 import type { PolicyOptimizer, RLFPLearner } from '@senars/rlfp';
-import {
-  type RankableDerivation,
-  type RankingOptions,
-  rankDerivations,
-} from '@senars/rules/impls/ranking';
 import type { ReasoningAboutReasoning } from '@senars/self';
 import type { TaskManager } from '@senars/task';
-import { classifyTask, type TaskSignal } from '@senars/task';
-import { isCompound, operationNameOf, type Term, TermSet } from '@senars/terms';
-import { Truth } from '@senars/kernel/truth';
 import { type PhaseTimerSummary, summarizeRegions } from './trace';
 import type { Task } from '@senars/types';
-import { createTask } from '@senars/types';
+import { logger } from './nar-execution-logger';
+import {
+  admitDerivedTask,
+  type CycleSignals,
+  rankForAdmission,
+  vetoAtEgress,
+} from './nar-execution-admission';
+import { stimulateDrives } from './nar-execution-drives';
+import {
+  buildCognitiveStateSummary,
+  dispatchToolGoals as dispatchPendingToolGoals,
+  injectMetaGoals,
+} from './nar-execution-observability';
+import type { NARExecutionOptions } from './nar-execution-types';
 
-/** Cognitive state summary for observability */
-export interface CognitiveStateSummary {
-  timestamp: string;
-  active_drives: Record<string, number>;
-  active_meta_goals: string[];
-  pending_tool_executions: string[];
-  aikr_pressure: 'unknown' | 'low' | 'medium' | 'high';
-  rlfp_reward_avg: number;
-}
-
-const logger = createLogger({ scope: 'nar:execution' });
-
-export interface NARExecutionOptions {
-  memory: MemoryPorts;
-  taskManager: TaskManager;
-  config: NARConfig;
-  rlfp?: RLFPLearner;
-  policyOptimizer?: PolicyOptimizer;
-  cognitiveController: CognitiveController;
-  driveManager?: DriveManager;
-  systemEventBus?: NarEventBus;
-  self?: ReasoningAboutReasoning;
-  toolGoalExecutor?: (goalTerm: Task['term']) => Promise<unknown>;
-  gates: GateRegistry;
-  /**
-   * TODO29.a §5.7: the declared control budgets, re-opened at the top of every
-   * cycle. Absent ⇒ the declared defaults over the same gate, which is what a
-   * NAR built without a composition root gets.
-   */
-  budgets?: ControlBudgets;
-  /** Absent in the no-producer configuration: the cycle then stages nothing. */
-  proposals?: LMProposalProducer;
-  /**
-   * TODO29.a §5.11, A11: the decision layer, reached from the cycle. **Optional
-   * per call site** — a NAR built without one takes its own declared path, which
-   * is the four-configuration matrix in miniature.
-   *
-   * Read from `config` when not given, so binding a port is a configuration
-   * change rather than a wiring change: `nar.ts` is under a monolith budget that
-   * exists to keep composition out of the facade, and a port that has to be
-   * threaded through the constructor is a line of that budget spent on nothing.
-   */
-  decision?: DecisionPort;
-  /** Optional callback invoked at the end of each cycle for learning consolidation (Phase C REFACTOR.todo1). */
-  onCycleEnd?: (cycleCount: number, config: NARConfig) => Promise<void>;
-  /** Instance-owned cycle telemetry (C12); absent ⇒ the execution owns a fresh trace. */
-  cycleTrace?: CycleTrace;
-}
+export type { CognitiveStateSummary, NARExecutionOptions } from './nar-execution-types';
 
 export class NARExecution {
   private _cycleCount = 0;
   /** The kernel control state (CORE.19 C2.1). `manual` driving is `running`. */
   #controlState: KernelControlState = 'running';
   private readonly cycleTrace: CycleTrace;
-  private readonly cycleSignals = {
+  private readonly cycleSignals: CycleSignals = {
     testPassed: false,
     testFailed: false,
     contradictionDetected: false,
@@ -132,47 +86,7 @@ export class NARExecution {
 
   /** Stimulate drives based on events — homeostatic regulation. Public so tool layer can report outcomes. */
   stimulateDrives(event: string, _data?: Record<string, unknown>): void {
-    if (!this.driveManager) return;
-
-    switch (event) {
-      case 'test_failed':
-        // On test failure → competence decays, triggers repair
-        this.driveManager.stimulate('competence', -0.15);
-        this.driveManager.stimulate('coherence', -0.1);
-        break;
-      case 'test_passed':
-        // On successful test run → competence replenished
-        this.driveManager.stimulate('competence', 0.1);
-        this.driveManager.stimulate('curiosity', 0.05);
-        break;
-      case 'contradiction_detected':
-        // On contradiction detected → coherence decays
-        this.driveManager.stimulate('coherence', -0.2);
-        this.driveManager.stimulate('curiosity', 0.1);
-        break;
-      case 'low_coverage':
-        // On low coverage concept → curiosity stimulated
-        this.driveManager.stimulate('curiosity', 0.15);
-        break;
-      case 'scenario_passed':
-        // On scenario pass → curiosity replenished
-        this.driveManager.stimulate('curiosity', 0.05);
-        this.driveManager.stimulate('competence', 0.05);
-        break;
-      case 'schema_promoted':
-        // Schema promotion replenishes coherence
-        this.driveManager.stimulate('coherence', 0.1);
-        break;
-      case 'capability_added':
-        // New capability added
-        this.driveManager.stimulate('competence', 0.15);
-        this.driveManager.stimulate('curiosity', 0.1);
-        break;
-      case 'knob_tuned':
-        // Knob tuning
-        this.driveManager.stimulate('competence', 0.1);
-        break;
-    }
+    stimulateDrives(this.driveManager, event);
   }
 
   /** Record RLFP reward for averaging and pass to learner */
@@ -250,7 +164,11 @@ export class NARExecution {
           // `proposal-application` is a declared scope, so a spent budget and a full
           // queue are the same kind of event with the same kind of reason (§5.7).
           // Symbolic derivations are not charged here: only what arrived from the seam.
-          for (const task of await this.rankForAdmission(await this.vetoAtEgress(results), ranking))
+          for (const task of await rankForAdmission(
+            this.decision,
+            await vetoAtEgress(this.decision, this.config.systemOne, results),
+            ranking
+          ))
             this.admit(task);
           // `proposal-application` is a declared scope, so a spent budget and a
           // full queue become the same kind of event with the same kind of reason
@@ -362,56 +280,15 @@ export class NARExecution {
     }
   }
 
-  /** The one path from a cycle's work into memory, and it goes through the gate. */
   private admit(task: Task): void {
-    const result = this.gates
-      .getPerceptionGate()
-      .admitTask(task.term, task.type, task.truth, 'derivation', task.stamp.id);
-
-    // Unreachable while `decideAdmission` always admits: the gate is an ingress
-    // filter, and on the tick's write path it is an event emitter with source
-    // calibration. Kept because a future refusal policy (TODO33 P3.9) has exactly
-    // one place to land — and a branch that is never taken must say why.
-    if (!result.admitted) {
-      logger.warn('Perception gate rejected derived task', {
-        reason: result.rejectionReason,
-        term: task.term.toString(),
-      });
-      return;
-    }
-
-    this.memory.addTask(task.term, task.type, task.truth, task.budget, task.stamp);
-    if (task.type !== 'belief' || !this.systemEventBus) return;
-
-    this.systemEventBus.emit('nar:derivation', {
-      term: task.term.toString(),
-      confidence: task.truth?.c ?? 0,
-      timestamp: this.now(),
+    admitDerivedTask({
+      task,
+      gates: this.gates,
+      memory: this.memory,
+      systemEventBus: this.systemEventBus,
+      cycleSignals: this.cycleSignals,
+      now: () => this.now(),
     });
-    for (const signal of classifyTask(task.term)) {
-      switch (signal) {
-        case 'test-passed':
-          this.cycleSignals.testPassed = true;
-          break;
-        case 'test-failed':
-          this.cycleSignals.testFailed = true;
-          break;
-        case 'contradiction':
-          this.cycleSignals.contradictionDetected = true;
-          // Phase C (REFACTOR.todo3 §10a M5): typed event alongside the drive
-          // stimulation — SelfMetaGame subscribes for resolution intake.
-          this.systemEventBus.emit('contradiction', {
-            source: 'nal',
-            term: task.term,
-            mettaVote: false,
-            nalVote: true,
-            at: this.now(),
-          });
-          break;
-        // Other signals (schema-promoted, capability-added, goal-achieved, goal-failed)
-        // are classified but not yet acted upon; they can drive future homeostatic responses.
-      }
-    }
   }
 
   /**
@@ -419,123 +296,6 @@ export class NARExecution {
    * progress may not depend on a provider, and every await inside the pump is
    * bounded — the error is logged and the cycle continues either way.
    */
-  /**
-   * The one stage that may consult a decision, and it is consulted for **order,
-   * not for admission**. `rankDerivations` truncates to `ranking.maxAdmissions`,
-   * so a decision that reorders the candidates changes which of them fit through
-   * a truncation the configuration already declared — it does not create an
-   * admission the symbolic ranking would have refused.
-   *
-   * Everything §5.11 requires of a bound port, in the order the code does it:
-   * absence, refusal, timeout, breaker-open and out-of-domain all arrive as *no
-   * decision* and fall through to the symbolic order, and every task either way
-   * still goes through {@link admit} — the same gate — so the port cannot bypass
-   * admission. It is `epistemic`, so a `Truth` conclusion stays confined to
-   * `Truth` through that gate rather than being written here.
-   *
-   * `SynthesisQuery` is not reachable from here: `position: 'cycle'` is excluded
-   * for it in `CycleDecisionRequest`, so `P` cannot be asked from a cycle stage at
-   * all. The exclusion is in the type, not in a comment.
-   */
-  private async rankForAdmission<T extends RankableDerivation>(
-    results: T[],
-    ranking: RankingOptions | undefined
-  ): Promise<T[]> {
-    const ranked = rankDerivations(results, ranking);
-    if (!this.decision || ranked.length === 0) return ranked;
-
-    const answer = await askSafely(
-      this.decision,
-      {
-        kind: 'classify',
-        instruction: 'Which of these conclusions should be admitted first?',
-        space: ranked.map((task) => task.term.toString()),
-        axis: 'epistemic',
-        budget: DECISION_DERIVATIONS_SCOPE,
-        position: 'cycle',
-      },
-      ADMISSION_ORDER_CALL_SITE.timeoutMs
-    );
-    if (answer?.kind !== 'classify' || answer.abstained) return ranked;
-
-    // Restricted to the terms the decision was shown and the symbolic ranking
-    // already admitted, so an invented option cannot widen the set — only the
-    // order of the set that was on offer.
-    const weight = indexBy(
-      answer.distribution,
-      ({ option }) => option,
-      ({ p }) => p
-    );
-    return rankBy(ranked, (task) => weight.get(task.term.toString()) ?? 0);
-  }
-
-  /**
-   * TODO32 M2: egress judging — opt-in, bounded, and a **veto**, not an order.
-   *
-   * Three properties, and each is load-bearing:
-   *
-   * - **It only ever removes.** The candidates are the same ones
-   *   `rankDerivations` is about to select, so a veto can shrink what is
-   *   committed and never widen it. TODO30 §7's invariant — optimization may
-   *   never change *what counts as* committed state — holds by construction
-   *   rather than by review. It runs *before* ranking so that a vetoed
-   *   candidate never consumes an admission slot it would not have taken.
-   * - **It is not a second admission path.** Survivors go through {@link admit},
-   *   the same gate, the same event. There is no other route into memory.
-   * - **Absence means no veto, and is recorded.** This is deliberately the
-   *   opposite of ingress, which fails *closed*. The baselines differ: ingress
-   *   would otherwise let an injection through unjudged, whereas here the
-   *   baseline is the symbolic ranking that already ran, so a dead judge costs
-   *   the extra safety net and nothing else. Failing closed would halt cognition
-   *   on a provider fault — the one thing a bounded runtime may not do — so a
-   *   fault, an abstention and a timeout all return the candidate unchanged and
-   *   log, because a silently dropped veto is the failure mode worth avoiding.
-   */
-  private async vetoAtEgress<T extends RankableDerivation>(candidates: T[]): Promise<T[]> {
-    const egress = this.config.systemOne?.egressJudging;
-    if (!egress?.enabled || !this.decision || candidates.length === 0) return candidates;
-
-    // Bounded on purpose: an evaluate head judges one embedding, so this is one
-    // embedding per candidate. Unbounded, cognition's cost would track
-    // `ranking.maxAdmissions` instead of the configuration that declared it.
-    const judged = candidates.slice(0, egress.maxCandidates);
-    const scores = await Promise.all(
-      judged.map((task) =>
-        askSafely(
-          this.decision,
-          {
-            kind: 'evaluate',
-            instruction:
-              'Does this conclusion contradict what is already committed? Score 0 for support, 1 for strong conflict.',
-            rubric: egress.rubric,
-            axis: 'epistemic',
-            target: task.term.toString(),
-            budget: EGRESS_VETO_CALL_SITE.budget,
-            position: EGRESS_VETO_CALL_SITE.position,
-          },
-          EGRESS_VETO_CALL_SITE.timeoutMs
-        )
-      )
-    );
-
-    const vetoed = new Set<T>();
-    for (const [index, task] of judged.entries()) {
-      const verdict = scores[index];
-      // null, abstained, or a different query kind all read the same way: the
-      // judgment did not arrive, so this candidate is not vetoed.
-      if (verdict?.kind !== 'evaluate' || verdict.abstained) continue;
-      if (verdict.score < egress.vetoThreshold) continue;
-      vetoed.add(task);
-      logger.warn('Egress judging vetoed a derived conclusion', {
-        term: task.term.toString(),
-        score: verdict.score,
-        threshold: egress.vetoThreshold,
-      });
-    }
-
-    return vetoed.size === 0 ? candidates : candidates.filter((task) => !vetoed.has(task));
-  }
-
   private pumpProposals(signal?: AbortSignal): void {
     this.proposals
       ?.pump(signal)
@@ -657,83 +417,26 @@ export class NARExecution {
   /** Emit cognitive state summary for observability */
   private emitCognitiveStateSummary(): void {
     if (!this.systemEventBus) return;
-
-    const driveStates = this.driveManager?.getAllStates() ?? [];
-    const activeDrives: Record<string, number> = {};
-    for (const ds of driveStates) {
-      activeDrives[ds.spec.id] = ds.currentIntensity;
-    }
-
-    // Both of the population-sized reads in the cycle are `control-work` (A7):
-    // observability that costs O(N) is control work and is bounded like it.
-    const goals = this.budgets.charge('control-work') ? (this.memory.getGoals?.() ?? []) : [];
-    const activeMetaGoals = goals
-      .filter((g) => operationNameOf(g.term) !== undefined)
-      .map((g) => g.term.toString())
-      .slice(0, 10);
-
-    // Calculate AIKR pressure
-    const stats = this.budgets.charge('control-work') ? this.memory.getStatistics?.() : undefined;
-    // An exhausted `control-work` budget means *unmeasured*, and "no pressure" and
-    // "no measurement" are different answers — reporting 'low' for both makes a
-    // bounded system look healthy precisely when it is going blind.
-    const memoryPressure = stats?.memoryPressure;
-    let aikrPressure: CognitiveStateSummary['aikr_pressure'] = 'unknown';
-    if (memoryPressure !== undefined) {
-      aikrPressure = memoryPressure > 0.8 ? 'high' : memoryPressure > 0.5 ? 'medium' : 'low';
-    }
-
-    // Average RLFP reward
-    const rlfpRewardAvg = mean(this._rlfpRewardHistory);
-
-    const summary: CognitiveStateSummary = {
-      timestamp: new Date(this.now()).toISOString(),
-      active_drives: activeDrives,
-      active_meta_goals: activeMetaGoals,
-      pending_tool_executions: [], // Would be populated by tool execution tracking
-      aikr_pressure: aikrPressure,
-      rlfp_reward_avg: roundTo(rlfpRewardAvg),
-    };
-
-    this.systemEventBus.emit('cognitive:state:summary', summary);
+    this.systemEventBus.emit(
+      'cognitive:state:summary',
+      buildCognitiveStateSummary(
+        () => this.now(),
+        this.driveManager,
+        this.memory,
+        this.budgets,
+        this._rlfpRewardHistory
+      )
+    );
   }
 
-  /**
-   * Inject meta-goals driven by homeostatic drive state (CORE.19 C5.6).
-   *
-   * The mapping and the decision live behind `config.driveMetaGoals` — an
-   * **optional** policy, absent by default, so a NAR that does not bind one runs
-   * exactly as it did when this path was inert. When a drive falls below the
-   * policy's threshold, the corresponding self-operation goal is injected so the
-   * tool layer can act (e.g. switch strategy, run scenarios).
-   */
   private injectMetaGoals(): void {
-    const policy = this.config.driveMetaGoals;
-    if (!policy || !this.driveManager) return;
-
-    const activeTerms = new TermSet();
-    // De-duplicating against every goal is control work (A7) — and the only
-    // reason to skip it is an exhausted budget, not a missing method.
-    if (this.budgets.charge('control-work'))
-      for (const goal of this.memory.getGoals?.() ?? []) activeTerms.add(goal.term);
-    // Include pending tasks so we don't re-inject the same goal across cycles
-    const peeked = this.taskManager.peekTask();
-    if (peeked) {
-      activeTerms.add(peeked.term);
-    }
-
-    for (const term of policy.plan({
-      drives: this.driveManager.getAllStates(),
-      active: activeTerms,
-    })) {
-      this.taskManager.addTask(createTask(term, 'goal', Truth.NEUTRAL));
-      logger.debug('Injected meta-goal from drive', { goal: term.toString() });
-    }
-  }
-
-  /** A tool goal is an `operation`: `move(dir-->left)`, by kind and by nothing else. */
-  private isToolGoal(term: Term): boolean {
-    return operationNameOf(term) !== undefined;
+    injectMetaGoals(
+      this.config.driveMetaGoals,
+      this.driveManager,
+      this.budgets,
+      this.memory,
+      this.taskManager
+    );
   }
 
   /**
@@ -743,39 +446,11 @@ export class NARExecution {
    * reasoner via TaskManager.processPending().
    */
   private async dispatchToolGoals(): Promise<void> {
-    if (!this.toolGoalExecutor) return;
-
-    for (const task of this.taskManager.getPending()) {
-      if (!this.isToolGoal(task.term)) continue;
-
-      // Take ownership of the goal so it is not re-added as a plain memory goal.
-      this.taskManager.removePending(task.stamp.id);
-
-      try {
-        const result = (await this.toolGoalExecutor(task.term)) as
-          | { success?: boolean; error?: string }
-          | undefined;
-        const ok = result?.success !== false;
-        logger.debug('Dispatched tool goal', {
-          goal: task.term.toString(),
-          success: ok,
-          error: result?.error,
-        });
-        if (ok) {
-          this.recordRLFPReward(0.7, 'tool-goal-success');
-          this.driveManager?.stimulate('competence', 0.1);
-        } else {
-          this.recordRLFPReward(-0.3, 'tool-goal-failure');
-          this.driveManager?.stimulate('competence', -0.1);
-        }
-      } catch (e) {
-        logger.warn('Tool goal dispatch failed', {
-          goal: task.term.toString(),
-          error: errMsg(e),
-        });
-        this.recordRLFPReward(-0.5, 'tool-goal-error');
-        this.driveManager?.stimulate('competence', -0.15);
-      }
-    }
+    await dispatchPendingToolGoals({
+      toolGoalExecutor: this.toolGoalExecutor,
+      taskManager: this.taskManager,
+      recordReward: (reward, context) => this.recordRLFPReward(reward, context),
+      driveManager: this.driveManager,
+    });
   }
 }
