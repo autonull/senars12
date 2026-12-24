@@ -425,108 +425,57 @@ export class LoopRecorder {
     return this.iteration;
   }
 
-  /** Record iteration. */
-  async recordIteration(payload: IterationRecord['payload']): Promise<void> {
+  /** Write a record when recording is enabled. */
+  private async writeRecord(type: RecordType, payload: unknown): Promise<void> {
     if (!this.enabled) return;
     await this.store.write({
-      type: 'iteration',
+      type,
       id: this.ids.uuid(),
       iteration: this.iteration,
       timestamp: this.clock.now(),
       correlationId: this.correlationId,
       payload,
-    });
+    } as LoopRecord);
+  }
+
+  /** Record iteration. */
+  async recordIteration(payload: IterationRecord['payload']): Promise<void> {
+    return this.writeRecord('iteration', payload);
   }
 
   /** Record selection. */
   async recordSelection(payload: SelectionRecord['payload']): Promise<void> {
-    if (!this.enabled) return;
-    await this.store.write({
-      type: 'selection',
-      id: this.ids.uuid(),
-      iteration: this.iteration,
-      timestamp: this.clock.now(),
-      correlationId: this.correlationId,
-      payload,
-    });
+    return this.writeRecord('selection', payload);
   }
 
   /** Record action. */
   async recordAction(payload: ActionRecord['payload']): Promise<void> {
-    if (!this.enabled) return;
-    await this.store.write({
-      type: 'action',
-      id: this.ids.uuid(),
-      iteration: this.iteration,
-      timestamp: this.clock.now(),
-      correlationId: this.correlationId,
-      payload,
-    });
+    return this.writeRecord('action', payload);
   }
 
   /** Record judgment. */
   async recordJudgment(payload: JudgmentRecord['payload']): Promise<void> {
-    if (!this.enabled) return;
-    await this.store.write({
-      type: 'judgment',
-      id: this.ids.uuid(),
-      iteration: this.iteration,
-      timestamp: this.clock.now(),
-      correlationId: this.correlationId,
-      payload,
-    });
+    return this.writeRecord('judgment', payload);
   }
 
   /** Record oracle call. */
   async recordOracle(payload: OracleRecord['payload']): Promise<void> {
-    if (!this.enabled) return;
-    await this.store.write({
-      type: 'oracle',
-      id: this.ids.uuid(),
-      iteration: this.iteration,
-      timestamp: this.clock.now(),
-      correlationId: this.correlationId,
-      payload,
-    });
+    return this.writeRecord('oracle', payload);
   }
 
   /** Record contract check. */
   async recordContract(payload: ContractRecord['payload']): Promise<void> {
-    if (!this.enabled) return;
-    await this.store.write({
-      type: 'contract',
-      id: this.ids.uuid(),
-      iteration: this.iteration,
-      timestamp: this.clock.now(),
-      correlationId: this.correlationId,
-      payload,
-    });
+    return this.writeRecord('contract', payload);
   }
 
   /** Record repair. */
   async recordRepair(payload: RepairRecord['payload']): Promise<void> {
-    if (!this.enabled) return;
-    await this.store.write({
-      type: 'repair',
-      id: this.ids.uuid(),
-      iteration: this.iteration,
-      timestamp: this.clock.now(),
-      correlationId: this.correlationId,
-      payload,
-    });
+    return this.writeRecord('repair', payload);
   }
 
   /** Record appraisal. */
   async recordAppraisal(payload: AppraisalRecord['payload']): Promise<void> {
-    if (!this.enabled) return;
-    await this.store.write({
-      type: 'appraisal',
-      id: this.ids.uuid(),
-      iteration: this.iteration,
-      timestamp: this.clock.now(),
-      correlationId: this.correlationId,
-      payload,
-    });
+    return this.writeRecord('appraisal', payload);
   }
 
   /** Get correlation ID. */
