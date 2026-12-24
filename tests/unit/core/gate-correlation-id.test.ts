@@ -1,4 +1,5 @@
 import { createDefaultReasoningBudget, KernelBudgetGate } from '@senars/governance/gates/KernelBudgetGate';
+import { NOOP_MEASUREMENT } from '@senars/kernel/measurement';
 import { describe, expect, it } from 'vitest';
 
 /**
@@ -11,8 +12,9 @@ import { describe, expect, it } from 'vitest';
  * The id is now minted by a memoized thunk the decision asks for, which is the
  * same answer whenever the decision actually needs one.
  *
- * Counted through the gate's correlation-id source seam so concurrent test files
- * sharing the process module cache cannot replace it.
+ * Counted through the gate's correlation-id source seam and a no-op measurement port,
+ * so concurrent test files sharing the process module cache cannot replace the id
+ * source or globally enable tracing.
  */
 const withCountedIds = (
   fn: (minted: () => number, correlationIdSource: () => string) => void
@@ -31,6 +33,7 @@ describe('gate correlation ids are minted where they are used', () => {
       const gate = new KernelBudgetGate({
         defaultBudget: { ...createDefaultReasoningBudget(), maxLMCalls: 1000 },
         correlationIdSource,
+        measurement: NOOP_MEASUREMENT,
       });
       const before = minted();
       for (let i = 0; i < 500; i++) {
@@ -46,6 +49,7 @@ describe('gate correlation ids are minted where they are used', () => {
       const gate = new KernelBudgetGate({
         defaultBudget: { ...createDefaultReasoningBudget(), maxLMCalls: 1 },
         correlationIdSource,
+        measurement: NOOP_MEASUREMENT,
       });
       gate.check({ operation: 'lm-call', estimatedCost: 1 });
       const before = minted();
@@ -62,7 +66,10 @@ describe('gate correlation ids are minted where they are used', () => {
 
   it("uses a caller's correlation id rather than minting one", () => {
     withCountedIds((minted, correlationIdSource) => {
-      const gate = new KernelBudgetGate({ correlationIdSource });
+      const gate = new KernelBudgetGate({
+        correlationIdSource,
+        measurement: NOOP_MEASUREMENT,
+      });
       const before = minted();
 
       expect(

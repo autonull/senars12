@@ -40,150 +40,28 @@ import type { Stamp } from '@senars/kernel/stamp';
 import { computeTrustProfile, reviseEvidenceVector, type EvidenceVector } from '@senars/kernel/trust';
 import { evaluatePolicy } from './policy-dsl';
 
-/** Bounded depth of a seam's own log, matching the kernel gates' rings. */
-export const PROPOSAL_LOG_CAPACITY = 1000;
+import {
+  type AdmissionVerdict,
+  type ProposalBoundary,
+  type ProposalEventSink,
+  type ProposalLifecycleStats,
+  type ProposalPorts,
+  type ProposalQueueLimits,
+  DEFAULT_QUEUE_LIMITS,
+  DIM_OPERATION,
+  PROPOSAL_LOG_CAPACITY,
+} from './proposal-types';
+import { judgeProposal } from './proposal-judge';
 
-/** How deep each queue may get before its own policy applies. */
-export interface ProposalQueueLimits {
-  /** Content drops its oldest above this depth; the displaced proposal is recorded. */
-  maxPendingContent: number;
-  /** A rule proposal is refused above this depth, never displaced. */
-  maxPendingRules: number;
-}
-
-export const DEFAULT_QUEUE_LIMITS: ProposalQueueLimits = {
-  maxPendingContent: 64,
-  maxPendingRules: 16,
-};
-
-/** What the lifecycle needs to know about the world to judge a proposal. */
-export interface ProposalBoundary {
-  /** Whether a referenced term still resolves. A reference that does not is a rejection, not a salvage. */
-  resolves(reference: string): boolean;
-  /**
-   * StampStore port for the stage-3 trust floor (TODO15 §1.2/S2c): resolves a
-   * proposal's `stampRefs` to stamps. Boundaries that supply no resolver keep
-   * the pre-S2c path (stage 1 only); a bound resolver is fail-closed.
-   */
-  resolveStamp?(stampId: string): Stamp | undefined;
-  /** Evidence-kind trust table for the floor (unknown kinds ceiling at 0). */
-  trustTable?: Readonly<Record<string, number>>;
-  /** Instance clock for the cosign TTL (default `Date.now`); injected by tests/boundaries. */
-  now?: () => number;
-  /**
-   * Resolve a row's `policyDsl` artifact reference to its program (stage 5).
-   * A declared policy with no resolver — or an unresolvable reference —
-   * refuses `policy`: declared policy never silently passes.
-   */
-  resolvePolicy?(ref: string): DSLProgram | undefined;
-  /** Source-faculty standing for the stage-5 context (absent ⇒ unset variable). */
-  standingOf?(source: string): number | undefined;
-  /**
-   * Instance AutonomyMode ceiling tier (C18): effective tier is the minimum
-   * (most restrictive) of the row tier and this ceiling.
-   */
-  autonomyCeiling?: string;
-  /**
-   * Autonomy-dial adjustment (C18): may move the effective tier, but the
-   * judge clamps it to never exceed the descriptor row's tier.
-   */
-  adjustTier?(info: {
-    readonly tier: string;
-    readonly sourceTier?: string;
-    readonly standing?: number;
-  }): string | undefined;
-  /**
-   * VOI score for queue ordering (§1.2 queue discipline, S4.4): when bound,
-   * `admit()` drains each queue highest-VOI first (id tie-break).
-   */
-  voiOf?(proposal: Proposal): number;
-}
-
-/** Tier restrictiveness ranks: REJECT < review < PR < auto-merge. */
-const TIER_RANK: Readonly<Record<string, number>> = {
-  REJECT: 0,
-  REQUIRE_HUMAN_REVIEW: 1,
-  CREATE_PR: 2,
-  AUTO_MERGE: 3,
-};
-
-/**
- * Instance infrastructure ports (TODO15 §1.2/S2c): the budget gate the
- * lifecycle quotes against at judge time (stage 2, advisory) and reserves
- * through at commit. Unbound = pre-S2c path; bound = fail-closed.
- */
-export interface ProposalPorts {
-  budget?: BudgetGatePort;
-  /** Class table override (default the loaded genome table); per-instance tables land with profiles. */
-  classTable?: readonly MutationClassDescriptor[];
-}
-
-/** Mutation-row budget dimension → the budget resource it spends (loaded vocab → leaf table). */
-const DIM_RESOURCE: Readonly<Record<string, BudgetResource>> = {
-  cycles: 'cycles',
-  derivation: 'cycles',
-  llmCalls: 'llmCalls',
-};
-
-/**
- * Validation-latency windows per row clock (§1.2 stage 4): evidence stamps
- * older than their class window are stale and refuse at the trust floor.
- */
-const CLOCK_WINDOW_MS: Readonly<Record<string, number>> = {
-  ms: 1_000,
-  sec: 60_000,
-  hours: 3_600_000,
-  days: 86_400_000,
-  weeks: 604_800_000,
-};
-
-/** Mutation-row budget dimension → the gate operation that reserves it. */
-const DIM_OPERATION: Readonly<Record<string, BudgetOperation>> = {
-  cycles: 'derivation',
-  derivation: 'derivation',
-  llmCalls: 'lm-call',
-};
-
-/** Where committed events go. The event log is the source of truth for the revision. */
-export type ProposalEventSink = (event: CognitiveEvent) => void;
-
-export type AdmissionVerdict =
-  | {
-      readonly admitted: true;
-      readonly proposal: Proposal;
-      /** Per-claim evidence adopted at judging (S2b): kinds from the trust profile. */
-      readonly evidenceVector?: EvidenceVector;
-    }
-  | {
-      /** Stage 6 (§1.2): held for cosignature — not refused, not committed. */
-      readonly admitted: true;
-      readonly pendingCosign: { readonly requestedFrom: string; readonly expiresAt: number };
-      readonly proposal: Proposal;
-      readonly evidenceVector?: EvidenceVector;
-    }
-  | {
-      readonly admitted: false;
-      readonly proposal: Proposal;
-      readonly reason: ProposalRejection;
-      readonly detail: string;
-    };
-
-export interface ProposalLifecycleStats {
-  /** The committed revision proposals are judged against. Derived from the log. */
-  revision: number;
-  contentPending: number;
-  rulePending: number;
-  /** Content proposals the drop-oldest policy displaced. Regenerable, so cheap. */
-  contentDropped: number;
-  /** Rule proposals the bounded queue refused. Never silent: each is recorded. */
-  rulesRefused: number;
-  /** Rejections recorded, by reason. The seam's whole audit surface. */
-  rejected: number;
-  /** Admissions committed. Equal to the `proposal.admitted` events in the log. */
-  admitted: number;
-  /** Proposals held awaiting cosignature (live only; expiry is lazy at `admit`). */
-  cosignPending: number;
-}
+export type {
+  AdmissionVerdict,
+  ProposalBoundary,
+  ProposalEventSink,
+  ProposalLifecycleStats,
+  ProposalPorts,
+  ProposalQueueLimits,
+} from './proposal-types';
+export { DEFAULT_QUEUE_LIMITS, PROPOSAL_LOG_CAPACITY } from './proposal-types';
 
 export class ProposalLifecycle {
   private content: Proposal[] = [];
@@ -268,204 +146,20 @@ export class ProposalLifecycle {
     return this.content.length + this.rules.length;
   }
 
-  /**
-   * The applicability rule (§3.3), as a pure function of the boundary. A
-   * proposal is checked against the committed revision, its schema version, and
-   * whether everything it reads still resolves — in that order, because a stale
-   * base is a different failure from an evicted reference and an operator needs
-   * to tell them apart.
-   */
   judge(
     proposal: Proposal,
     boundary: ProposalBoundary = { resolves: () => true }
   ): AdmissionVerdict {
-    const refused = (reason: ProposalRejection, detail: string): AdmissionVerdict => ({
-      admitted: false,
+    return judgeProposal(
+      {
+        revision: this.revision,
+        classTable: this.classTable,
+        ports: this.ports,
+        claimVectors: this.claimVectors,
+      },
       proposal,
-      reason,
-      detail,
-    });
-    if (proposal.schemaVersion !== PROPOSAL_SCHEMA_VERSION) {
-      return refused(
-        'schema-version',
-        `schema v${proposal.schemaVersion} against a core at v${PROPOSAL_SCHEMA_VERSION}`
-      );
-    }
-    let cosignHeld: { requestedFrom: string; expiresAt: number } | undefined;
-    let trustCeiling: number | undefined;
-    let evidenceVector: EvidenceVector | undefined;
-    if (proposal.mutationClass !== undefined) {
-      const row = findClass(this.classTable, proposal.mutationClass);
-      if (!row) {
-        return refused(
-          'unknown-mutation-class',
-          `unknown mutation class '${proposal.mutationClass}'`
-        );
-      }
-      const effectCheck = checkEffects(row, proposal.effects ?? { writes: [], egress: [] });
-      if (!effectCheck.ok) {
-        return refused('effect-barred', effectCheck.detail);
-      }
-      // Stage 2 (§1.2): budget quote — advisory arithmetic on the gate's
-      // remaining budget (no charge; the reserve is at commit). Price is the
-      // proposal's declared cycle budget against every dimension the row
-      // declares; an unpriceable dimension refuses fail-closed.
-      if (this.ports.budget) {
-        const budget = this.ports.budget.getBudget();
-        for (const dim of row.budgetDims) {
-          const resource = DIM_RESOURCE[dim];
-          if (!resource) {
-            return refused('budget', `unpriceable budget dimension '${dim}' for class '${row.id}'`);
-          }
-          const remaining = budget[BUDGET_RESOURCES[resource].total] - budget.consumed[resource];
-          if (proposal.cyclesPerProposal > remaining) {
-            return refused(
-              'budget',
-              `quote ${proposal.cyclesPerProposal} exceeds remaining ${remaining} on '${dim}'`
-            );
-          }
-        }
-      }
-      // Stage 3 (§1.2): the computed trust profile of the proposal's evidence
-      // stamps must clear the class row's floor and carry every required kind.
-      // Active only at boundaries that bind the StampStore port — unbound
-      // boundaries are the pre-S2c path, a bound resolver never salvages.
-      if (boundary.resolveStamp) {
-        const refs: Stamp['evidenceRefs'][number][] = [];
-        const stamps: Stamp[] = [];
-        for (const stampId of proposal.stampRefs ?? []) {
-          const stamp = boundary.resolveStamp(stampId);
-          if (!stamp) return refused('trust-floor', `unresolvable stamp '${stampId}'`);
-          stamps.push(stamp);
-          refs.push(...stamp.evidenceRefs);
-        }
-        const profile = computeTrustProfile(refs, boundary.trustTable ?? {}, {
-          collapse: row.collapseRule,
-        });
-        trustCeiling = profile.ceiling;
-        if (proposal.kind === 'content' && proposal.payload.truth) {
-          const observation = {
-            f: proposal.payload.truth.frequency,
-            c: proposal.payload.truth.confidence,
-          };
-          const prior = this.claimVectors.get(proposal.payload.term) ?? {};
-          evidenceVector = Object.keys(profile.perKind).reduce(
-            (acc, kind) => reviseEvidenceVector(acc, kind, observation),
-            prior
-          );
-        }
-        const missingKinds = row.requiredEvidenceKinds.filter((kind) => !(kind in profile.perKind));
-        if (missingKinds.length > 0) {
-          return refused(
-            'trust-floor',
-            `missing required evidence kinds: ${missingKinds.join(', ')}`
-          );
-        }
-        if (profile.ceiling < row.minTrust) {
-          return refused(
-            'trust-floor',
-            `trust ceiling ${profile.ceiling} below class floor ${row.minTrust}`
-          );
-        }
-        // Stage 4 (§1.2): validation evidence freshness per the row clock.
-        // Active only at clock-bound boundaries: stamp timestamps live in the
-        // instance-clock domain, so an unbound (wall-clock) comparison would
-        // refuse everything minted by a deterministic clock.
-        if (boundary.now) {
-          const windowMs = CLOCK_WINDOW_MS[row.clock];
-          if (windowMs === undefined) {
-            return refused('validation', `unknown validation clock '${row.clock}' for class '${row.id}'`);
-          }
-          const now = boundary.now();
-          const stale = stamps.find((s) => now - s.ts > windowMs);
-          if (stale) {
-            return refused(
-              'validation',
-              `evidence stamp '${stale.id}' older than ${row.clock} window (${windowMs}ms)`
-            );
-          }
-        }
-      }
-      const sourceTier = proposal.source?.split(':')[0];
-      // Stage 5 (§1.2): the row's declared DSL policy over the pure context.
-      // Comparison-only, fuel-metered; unresolvable or failing policy refuses.
-      if (row.policyDsl !== undefined) {
-        const program = boundary.resolvePolicy?.(row.policyDsl);
-        if (!program) {
-          return refused('policy', `unresolvable policyDsl '${row.policyDsl}'`);
-        }
-        const outcome = evaluatePolicy(program, {
-          trustCeiling,
-          sourceTier,
-          standing: proposal.source ? boundary.standingOf?.(proposal.source) : undefined,
-        });
-        if (!outcome.ok) return refused('policy', outcome.detail);
-      }
-      // Stages 5–6 (§1.2): source-tier policy. Effective tier = min(row tier,
-      // instance ceiling), then dial adjustment clamped to the row bound.
-      // REJECT refuses outright; review tiers hold pending cosignature.
-      let tier = sourceTier ? row.tierBySource[sourceTier] : undefined;
-      if (tier !== undefined && sourceTier !== undefined) {
-        const rowTier = tier;
-        const rowRank = TIER_RANK[rowTier];
-        const ceiling = boundary.autonomyCeiling;
-        const ceilingRank = ceiling !== undefined ? TIER_RANK[ceiling] : undefined;
-        if (
-          ceiling !== undefined &&
-          ceilingRank !== undefined &&
-          rowRank !== undefined &&
-          ceilingRank < rowRank
-        ) {
-          tier = ceiling;
-        }
-        const adjusted = boundary.adjustTier?.({
-          tier,
-          sourceTier,
-          standing: proposal.source ? boundary.standingOf?.(proposal.source) : undefined,
-        });
-        if (
-          adjusted !== undefined &&
-          TIER_RANK[adjusted] !== undefined &&
-          rowRank !== undefined &&
-          TIER_RANK[adjusted] <= rowRank
-        ) {
-          tier = adjusted;
-        }
-      }
-      if (tier === 'REJECT') {
-        return refused(
-          'policy',
-          `source tier '${sourceTier}' is barred from class '${row.id}' by table row`
-        );
-      }
-      if (tier === 'CREATE_PR' || tier === 'REQUIRE_HUMAN_REVIEW') {
-        cosignHeld = {
-          requestedFrom: 'human',
-          expiresAt: (boundary.now?.() ?? Date.now()) + row.pendingTtlMs,
-        };
-      }
-    }
-    if (proposal.baseRevision !== this.revision) {
-      return refused(
-        'stale-revision',
-        `base r${proposal.baseRevision} against committed r${this.revision}`
-      );
-    }
-    const missing = proposal.references.filter((reference) => !boundary.resolves(reference));
-    if (missing.length > 0) {
-      return refused('evicted-reference', `unresolved: ${missing.join(', ')}`);
-    }
-    if (proposal.kind === 'rule' && !proposal.payload.body) {
-      return refused('failed-schema', 'a rule proposal requires a body');
-    }
-    if (cosignHeld)
-      return {
-        admitted: true,
-        pendingCosign: cosignHeld,
-        proposal,
-        ...(evidenceVector ? { evidenceVector } : {}),
-      };
-    return { admitted: true, proposal, ...(evidenceVector ? { evidenceVector } : {}) };
+      boundary
+    );
   }
 
   /**

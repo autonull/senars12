@@ -21,32 +21,16 @@ import type {
   Histogram,
   Bag,
 } from './bag-types';
+import type { RandomSource as RandomSourceType } from './random';
 import { ambientRng, shuffleInPlace, weightedSample } from './random';
 
-// Re-export the consolidated types
-export type {
-  BagItem,
-  BagOptions,
-  EvictStrategy,
-  InternalEntry,
-  PressureLevel,
-  PressureTransition,
-  PressureListener,
-  CyclesBudget,
-  Histogram,
-  Bag,
-};
+export type * from './bag-types';
 
 const logger = createLogger({ scope: 'util:bag' });
 
 /** Monotonic bag serial — uniqueness without entropy. */
 let bagSerial = 0;
-const nextBagSerial = (): number => bagSerial++;
 
-import type { RandomSource as RandomSourceType } from './random';
-
-/** The bag interface — what a bag is, not how it works. */
-// Re-exported from ../bag/types above
 
 /** Bounded priority bag — the one implementation. */
 export class PriorityBag<T extends BagItem> implements Bag<T> {
@@ -84,7 +68,7 @@ export class PriorityBag<T extends BagItem> implements Bag<T> {
     this.#rng = options.rng ?? ambientRng;
     // Informational id only: clock + monotonic counter, never an entropy draw
     // (a seeded run's bags must not reach Math.random just to be named).
-    this.id = options.id ?? `bag-${this.#clock()}-${nextBagSerial()}`;
+    this.id = options.id ?? `bag-${this.#clock()}-${bagSerial++}`;
     this.#decayRate = options.decayRate ?? 0;
     this.#forgetRate = options.forgetRate ?? 0;
     this.#onPressure = options.onPressure;

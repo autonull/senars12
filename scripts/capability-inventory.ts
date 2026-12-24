@@ -71,7 +71,7 @@ const inventory = {
   sourceFiles: srcFiles.length,
   exportedSymbols: srcFiles.reduce((n, f) => n + exportsOf(texts.get(f)!).length, 0),
   faculties: quotedList(texts.get('packages/faculties/src/specs.ts') ?? '', 'export const FACULTIES'),
-  oracleOperations: quotedList(texts.get('packages/oracles/src/oracle.ts') ?? '', 'export const ORACLE_OPERATIONS'),
+  oracleOperations: quotedList(texts.get('packages/oracles/src/oracle-types.ts') ?? '', 'export const ORACLE_OPERATIONS'),
   slashCommands: [...new Set([...allText.matchAll(/name:\s*'(\/\w[\w-]*)'/g)].map((m) => m[1]!))].sort(),
   scripts: readdirSync('scripts').filter((f) => f.endsWith('.ts')).sort(),
   zeroReferenceModules: [...zeroReference].sort(),

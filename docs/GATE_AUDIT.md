@@ -7,7 +7,7 @@
 
 - **4 gate implementations** in `src/governance/gates/` (L2 registrations behind kernel stage ports).
 - **5 kernel ports** declared in `packages/kernel/src/`.
-- **113 log-writer files** (256 mint/emit/record call sites) — the event surface the audit enumerates below.
+- **116 log-writer files** (256 mint/emit/record call sites) — the event surface the audit enumerates below.
 - Admission is fail-closed at the proposal judge (§1.2 stages 0–7); gates record decisions, the log is the audit truth.
 
 ## 1. Gate implementations
@@ -43,7 +43,6 @@
 | `packages/server/src/routes/economy.ts` | 6 | .record( 6 |
 | `packages/server/src/routes/focus.ts` | 6 | .record( 6 |
 | `packages/capability/src/space.ts` | 5 | .record( 5 |
-| `packages/contract/src/routes.ts` | 5 | .record( 5 |
 | `packages/mining/src/schema-mining.ts` | 5 | emitEvent( 5 |
 | `packages/schemas/src/genome/schemas/oracle.ts` | 5 | .record( 5 |
 | `packages/server/src/routes/config.ts` | 5 | .record( 5 |
@@ -54,6 +53,7 @@
 | `packages/schemas/src/genome/schemas/events/nar.ts` | 4 | .record( 4 |
 | `packages/server/src/routes/federation.ts` | 4 | .record( 4 |
 | `packages/server/src/routes/replay.ts` | 4 | .record( 4 |
+| `packages/contract/src/routes-initialize.ts` | 3 | .record( 3 |
 | `packages/log/src/topics.ts` | 3 | .append( 3 |
 | `packages/proposal/src/lifecycle.ts` | 3 | .record( 3 |
 | `packages/protocol/src/sync.ts` | 3 | .record( 3 |
@@ -63,7 +63,6 @@
 | `packages/admit/src/admission-machinery.ts` | 2 | .record( 2 |
 | `packages/agent/src/Agent.ts` | 2 | mintCognitiveEvent( 1; .append( 1 |
 | `packages/bin/src/bot/runtime.ts` | 2 | .record( 2 |
-| `packages/bin/src/lib/mcp/observe-tools.ts` | 2 | .record( 2 |
 | `packages/dialogue/src/impls/DialogueTextStore.ts` | 2 | .append( 2 |
 | `packages/dialogue/src/impls/retrospect.ts` | 2 | .record( 1; .append( 1 |
 | `packages/governance/src/gates/KernelBudgetGate.ts` | 2 | mintCognitiveEvent( 1; emitEvent( 1 |
@@ -86,11 +85,15 @@
 | `packages/agent/src/create-agent.ts` | 1 | .record( 1 |
 | `packages/bin/src/commands/dialogue/react.ts` | 1 | .record( 1 |
 | `packages/bin/src/lib/health.ts` | 1 | .append( 1 |
+| `packages/bin/src/lib/mcp/observe-bundle-tools.ts` | 1 | .record( 1 |
+| `packages/bin/src/lib/mcp/observe-run-tools.ts` | 1 | .record( 1 |
 | `packages/config/src/lm-schema.ts` | 1 | .record( 1 |
 | `packages/config/src/parameter-ledger.ts` | 1 | .append( 1 |
 | `packages/config/src/parameter-table.ts` | 1 | .record( 1 |
 | `packages/config/src/system-one.ts` | 1 | .record( 1 |
 | `packages/contract/src/client.ts` | 1 | .append( 1 |
+| `packages/contract/src/routes-core.ts` | 1 | .record( 1 |
+| `packages/contract/src/routes-persistence.ts` | 1 | .record( 1 |
 | `packages/dialogue/src/impls/consumers/adapt.ts` | 1 | .record( 1 |
 | `packages/dialogue/src/impls/consumers/reconsolidate.ts` | 1 | .append( 1 |
 | `packages/faculties/src/judgment/calibration-manager.ts` | 1 | .record( 1 |

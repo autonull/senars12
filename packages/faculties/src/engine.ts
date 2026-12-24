@@ -34,147 +34,26 @@ import {
   type FacultyManifest,
 } from './manifest';
 
-/** Unwrap a Term|Task faculty slot to its kernel Term. */
-const asTerm = (value: Term | { term: Term }): Term =>
-  typeof (value as Term).op === 'string' ? (value as Term) : (value as { term: Term }).term;
+import {
+  applyBindings,
+  asTerm,
+  flattenConjunction,
+  termToProlog,
+} from './faculty-prolog';
 
-/** Prolog variable name for a kernel variable name (tau-prolog `Var` ids). */
-const prologVarName = (name: string): string => {
-  const clean = name.replace(/^[?$#*%]+/, '').replace(/[^A-Za-z0-9_]/g, '_');
-  if (!clean) return '_Var';
-  return /^[A-Z_]/.test(clean) ? clean : clean[0]!.toUpperCase() + clean.slice(1);
-};
+import { buildPrompt, hashInput, parseOracleOutput } from './faculty-output';
+import type {
+  FacultyEngineConfig,
+  FacultyEngineStats,
+  FacultyInvocationContext,
+} from './faculty-engine-types';
 
-/** Prolog atom literal for a constant value. */
-const prologAtom = (value: string): string => {
-  if (/^[a-z][A-Za-z0-9_]*$/.test(value) || /^-?\d+(\.\d+)?$/.test(value)) return value;
-  return `'${value.replace(/'/g, "''")}'`;
-};
+export type {
+  FacultyEngineConfig,
+  FacultyEngineStats,
+  FacultyInvocationContext,
+} from './faculty-engine-types';
 
-/** Compound-op functor names, shared by program and query derivation. */
-const OP_FUNCTORS: Readonly<Partial<Record<TermOp, string>>> = {
-  [TermOp.INHERITANCE]: 'inheritance',
-  [TermOp.SIMILARITY]: 'similarity',
-  [TermOp.IMPLICATION]: 'implication',
-  [TermOp.PREDICTIVE_IMPLICATION]: 'predictive_implication',
-  [TermOp.EQUIVALENCE]: 'equivalence',
-  [TermOp.CONJUNCTION]: 'conjunction',
-  [TermOp.DISJUNCTION]: 'disjunction',
-  [TermOp.NEGATION]: 'negation',
-  [TermOp.PRODUCT]: 'product',
-  [TermOp.PREDICTION]: 'prediction',
-};
-
-const functorOf = (op: TermOp): string =>
-  OP_FUNCTORS[op] ?? `term_${op.replace(/[^A-Za-z0-9]/g, '_')}`;
-
-/** Kernel term → Prolog term string (facts, rules and queries alike). */
-const termToProlog = (term: Term): string => {
-  if (term.op === TermOp.VARIABLE) return prologVarName((term as VariableTerm).name);
-  if (term.op === TermOp.CONSTANT) return prologAtom(term.value);
-  const compound = term as CompoundTerm;
-  return `${functorOf(compound.op)}(${compound.args.map(termToProlog).join(', ')})`;
-};
-
-/** Flatten conjunction facts for program derivation. */
-const flattenConjunction = (term: Term): Term[] =>
-  term.op === TermOp.CONJUNCTION
-    ? (term as CompoundTerm).args.flatMap(flattenConjunction)
-    : [term];
-
-/** Rebuild a kernel term from a tau-prolog binding value. */
-const termFromPrologValue = (value: unknown): Term => {
-  if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
-    return termInterner.constant(String(value));
-  }
-  if (value && typeof value === 'object') {
-    const v = value as { type?: string; name?: string; args?: unknown[] };
-    if (v.type === 'compound') {
-      return termInterner.compound(
-        TermOp.PRODUCT,
-        termInterner.constant(v.name ?? '?'),
-        ...(v.args ?? []).map(termFromPrologValue)
-      );
-    }
-    if (v.type === 'var') return termInterner.variable(v.name ?? '_');
-  }
-  return termInterner.constant(String(value));
-};
-
-/** Apply solution bindings to the query term, yielding the conclusion term. */
-const applyBindings = (term: Term, bindings: Record<string, unknown>): Term => {
-  if (term.op === TermOp.VARIABLE) {
-    const key = prologVarName((term as VariableTerm).name);
-    return key in bindings ? termFromPrologValue(bindings[key]) : term;
-  }
-  if (term.op === TermOp.CONSTANT) return term;
-  const compound = term as CompoundTerm;
-  return termInterner.compound(
-    compound.op,
-    ...compound.args.map((arg) => applyBindings(arg, bindings))
-  );
-};
-
-/** Faculty engine configuration. */
-export interface FacultyEngineConfig {
-  /** Faculty registry to use (isolated by default). */
-  registry?: FacultyRegistry;
-  /** Oracle registry to use (isolated by default). */
-  oracles?: OracleRegistry;
-  /** LM service for standard oracle registry (if not providing custom oracles). */
-  lmService?: ILMService | null;
-  /** Clock (deterministic clock by default). */
-  clock?: Clock;
-  /** ID generator (deterministic by default). */
-  ids?: IDGenerator;
-  /** Pin store for deterministic replay. */
-  pinStore?: OraclePinStore;
-  /** Default timeout for faculty calls. */
-  defaultTimeoutMs?: number;
-  /** Whether to enable fallback on oracle failure. */
-  enableFallback?: boolean;
-  /** Binding manifests (default: one core manifest per registered spec). */
-  manifests?: readonly FacultyManifest[];
-  /** Whether to emit telemetry. */
-  telemetry?: boolean;
-}
-
-/** Faculty invocation context. */
-export interface FacultyInvocationContext {
-  /** Unique invocation ID. */
-  invocationId: string;
-  /** Faculty being invoked. */
-  faculty: string;
-  /** Input to the faculty. */
-  input: FacultyInput;
-  /** Start timestamp. */
-  startTs: number;
-  /** Oracle call metadata. */
-  oracleMeta?: FacultyOracleMeta;
-  /** Recorded binding-fold decision for this invocation (S3.1). */
-  binding?: BindingDecision;
-}
-
-/** Faculty engine statistics. */
-export interface FacultyEngineStats {
-  totalInvocations: number;
-  successfulInvocations: number;
-  failedInvocations: number;
-  fallbackInvocations: number;
-  pinnedInvocations: number;
-  totalDurationMs: number;
-  byFaculty: Record<
-    string,
-    {
-      calls: number;
-      successes: number;
-      fallbacks: number;
-      avgDurationMs: number;
-    }
-  >;
-}
-
-/** Faculty engine. */
 export class FacultyEngine {
   private registry: FacultyRegistry;
   private oracles: OracleRegistry;
@@ -405,7 +284,7 @@ export class FacultyEngine {
     const oracleOutput = await oracle.call(oracleInput);
 
     // Parse oracle output into faculty output
-    const facultyOutput = this.parseOracleOutput<T>(oracleOutput, spec, oracleInput.args, input);
+    const facultyOutput = parseOracleOutput<T>(oracleOutput, spec, oracleInput.args, input);
 
     // Attach oracle metadata
     facultyOutput.oracleMeta = {
@@ -425,14 +304,14 @@ export class FacultyEngine {
 
     switch (spec.oracleOperation) {
       case 'lm.generateText': {
-        const prompt = this.buildPrompt(input, spec);
+        const prompt = buildPrompt(input, spec);
         return {
           operation: 'lm.generateText',
           args: [prompt, { task: 'quality', temperature: 0.3 }],
         };
       }
       case 'lm.generateObject': {
-        const prompt = this.buildPrompt(input, spec);
+        const prompt = buildPrompt(input, spec);
         // Schema would be derived from spec.outputSchema
         return {
           operation: 'lm.generateObject',
@@ -497,29 +376,6 @@ export class FacultyEngine {
     }
   }
 
-  /** Build prompt for LM oracles. */
-  private buildPrompt(input: FacultyInput, spec: FacultySpec): string {
-    const { primary, secondary, context } = input;
-    const primaryStr = primary.toString();
-    const secondaryStr = secondary?.toString() ?? '';
-
-    // Faculty-specific prompt templates
-    const templates: Record<string, string> = {
-      grounding: `Find concrete referents for: ${primaryStr}`,
-      abduction: `Generate hypotheses explaining: ${primaryStr}`,
-      induction: `Induce general pattern from: ${primaryStr} with examples: ${secondaryStr}`,
-      analogy: `Find analogies between: ${primaryStr} and ${secondaryStr}`,
-      evaluation: `Evaluate outcome: ${primaryStr} against goal: ${secondaryStr}`,
-      communication:
-        context?.metadata?.direction === 'to-natural'
-          ? `Translate to natural language: ${primaryStr}`
-          : `Translate to Narsese: ${primaryStr}`,
-      planning: `Decompose goal into plan: ${primaryStr}`,
-    };
-
-    return templates[spec.name] ?? `Process: ${primaryStr}`;
-  }
-
   /** Engine-faculty program from invocation metadata — never fabricated. */
   private metadataProgram(input: FacultyInput, spec: FacultySpec, key: string): string {
     const program = input.context?.metadata?.[key];
@@ -565,74 +421,6 @@ export class FacultyEngine {
     const metadata = input.context?.metadata?.prologQuery;
     if (typeof metadata === 'string' && metadata.length > 0) return metadata;
     return termToProlog(asTerm(input.primary));
-  }
-
-  /** Parse oracle output into faculty output. */
-  private parseOracleOutput<T>(
-    oracleOutput: OracleOutput,
-    spec: FacultySpec,
-    oracleArgs: unknown[],
-    input?: FacultyInput
-  ): FacultyOutput<T> {
-    // Tau-Prolog engine results carry solutions, not faculty conclusions:
-    // translate each solution into a conclusion term by applying its
-    // bindings to the primary (query) term. A failed query yields no
-    // conclusions — never a fabricated one.
-    let result = oracleOutput.value as T;
-    if (spec.oracleOperation === 'engine.tau-prolog') {
-      const value = oracleOutput.value as
-        | { success?: unknown; solutions?: Array<{ bindings?: Record<string, unknown> }> }
-        | null;
-      const primary = input ? asTerm(input.primary) : undefined;
-      const inferenceType = input?.context?.metadata?.inferenceType;
-      const conclusions =
-        value?.success === true && Array.isArray(value.solutions)
-          ? value.solutions.map((solution) => ({
-              term: primary
-                ? applyBindings(primary, solution.bindings ?? {})
-                : undefined,
-              bindings: solution.bindings ?? {},
-              inferenceType: typeof inferenceType === 'string' ? inferenceType : 'deduction',
-            }))
-          : [];
-      result = { conclusions } as T;
-    }
-    // Confidence: the oracle value's own claim when present, else neutral 0.5
-    // (unknown) — never an invented evidence strength.
-    const claimed = (oracleOutput.value as { confidence?: unknown } | null)?.confidence;
-    const confidence =
-      typeof claimed === 'number' && Number.isFinite(claimed)
-        ? Math.min(1, Math.max(0, claimed))
-        : 0.5;
-    return {
-      faculty: spec.name,
-      result,
-      confidence,
-      evidence: [
-        {
-          source: 'oracle',
-          description: `Oracle ${spec.oracleOperation} result`,
-          strength: confidence,
-          oracleCallId: oracleOutput.meta.callId,
-        },
-      ],
-      fallbackUsed: false,
-      durationMs: oracleOutput.meta.durationMs,
-    };
-  }
-
-  /** Hash faculty input for pinning. */
-  private hashInput(input: FacultyInput): string {
-    const json = JSON.stringify(
-      {
-        faculty: input.faculty,
-        primary: input.primary?.toString(),
-        secondary: input.secondary?.toString(),
-        context: input.context,
-      },
-      (_, v) => (typeof v === 'bigint' ? v.toString() : v)
-    );
-    return createHash('sha256').update(json).digest('hex').substring(0, 32);
   }
 
   /** Initialize faculty stats. */

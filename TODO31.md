@@ -10,7 +10,7 @@
 
 ## 0. Executive Summary
 
-**Last progress update:** P0 gate restoration complete, P3 correctness/type dedupe complete, P1 tooling added, and 4 large files split (28 remain over 500 lines).
+**Last progress update:** P1 large-file pass: 21 files split (28 → 7 remaining over 500 lines), generated schema output unchanged, tests green.
 
 | Metric | Current | Target | Status |
 |---|---|---|---|
@@ -19,10 +19,10 @@
 | Lint (`biome`) | 0 errors | 0 | ✅ green |
 | Package `tsc` | 0 errors | 0 | ✅ green |
 | Script `tsc` | **0 errors** | 0 | ✅ DONE |
-| `complexity:budget` | **green** (`truth.ts` split; kernel 4179/7926 LOC) | green | ✅ DONE |
+| `complexity:budget` | **green** (`truth.ts` split; kernel 4186/7926 LOC) | green | ✅ DONE |
 | `refs:scan` | **green** (0 zero-ref, 0 uncited, 0 stale flakes) | green | ✅ DONE |
 | Zero-ref modules | **0** | 0 | ✅ DONE |
-| Source files >500 lines (excl. generated) | **28** | 0 | ❌ P1 remaining |
+| Source files >500 lines (excl. generated) | **7** | 0 | ❌ P1 remaining |
 | Duplication — `terms` | not remeasured (no local jscpd binary; avoid network) | <5% | ❌ P2 remaining |
 | Duplication — `ui-components` | not remeasured | <4% | ❌ P2 remaining |
 | Duplication — `bin` | not remeasured | <2% | ❌ P2 remaining |
@@ -54,6 +54,8 @@
 | Memory fold views | Split `fold-views.ts` → `fold-view-base.ts`, `fold-analyzers.ts` (722 → 368/309/56); fixed shared analyzer state + concept-graph edge identity/traversal, with focused tests | current |
 | Plugin/contract splits | `OracleSpec.ts` → `oracle-spec-schemas.ts` (646 → 367/326); `loop/contract.ts` → `contract-defs.ts` (730 → 302/459) | current |
 | Audit tooling | Added `pnpm refs:oversize` recursive large-file audit (`scripts/oversize-files.ts`) | current |
+| P1 split pass 2 | Split `observe-tools`, `routes`, `bridge`, `taxonomy`, `policies`, `phases`, `create-agent`, `oracle`, `pins`, `bag`, `ledger`, `arena-lanes`, `self-model`, `admission-machinery`, `demo record`, `contract`, `select`, `appraise`, `engine`, `step`, `schemas/genome/events/nar` into focused modules/barrels; 28 → 7 >500-line files | current |
+| Flake hardening | `gate-correlation-id.test.ts` also injects `NOOP_MEASUREMENT` so another test file globally enabling tracing cannot make grants mint ids | current |
 
 ### 1.5 Flaky gate-correlation-id test — ✅ FIXED
 `tests/unit/core/gate-correlation-id.test.ts` no longer installs a process-wide id source. `KernelGate` exposes a protected `correlationIdSource` (wired through `KernelBudgetGateConfig.correlationIdSource`), and the test injects its counting source per gate, so concurrent files sharing the module cache cannot replace it.
@@ -65,7 +67,7 @@
 ### 2.1 `complexity:budget` (kernel LOC) — ✅ DONE
 - Split `packages/kernel/src/truth.ts` (588 lines) into `truth-core.ts` (356) + `truth-verification.ts` (238) with `truth.ts` as barrel.
 - Updated `scripts/complexity-budget.ts`: replaced `truth.ts` cap 550 with deliberate `truth-core.ts` cap 400 (the split artifact; under the 500-line P1 target).
-- Re-run: `pnpm complexity:budget` → green (kernel 4179/7926 LOC).
+- Re-run: `pnpm complexity:budget` → green (kernel 4186/7926 LOC).
 
 ### 2.2 `refs:scan` findings — ✅ DONE
 Current failures include:
@@ -86,40 +88,17 @@ Current failures include:
 
 ## 3. P1 — Large Files (target ≤500 lines each, excl. generated 3374-line `schemas.ts`)
 
-**Done in this update:** `kernel/src/truth.ts` (split), `memory/src/fold-views.ts` (split), `oracles/src/OracleSpec.ts` (split), `loop/src/contract.ts` (split). Audit command is now `pnpm refs:oversize`.
-
-**Remaining: 28 files over 500 lines.**
+**Done in prior passes:** `truth.ts`, `fold-views.ts`, `OracleSpec.ts`, `loop/contract.ts`, and 21 further modules in the latest pass (see §1). Only 7 files remain over 500 lines. Audit with `pnpm refs:oversize`.
 
 | File | Lines | Split Direction |
 |---|---|---|
-| `nar/src/core.ts` | 1457 | Extract composition steps (memory, inference, execution wiring) into builder functions/modules; do not re-introduce unused stub classes |
+| `nar/src/core.ts` | 1457 | Extract composition steps (memory, inference, execution wiring) into builder functions/modules |
 | `focus/src/GameFocus.ts` | 784 | Extract tick pipeline stages + handover/telemetry |
 | `nar/src/nar-execution.ts` | 781 | Extract cycle stages (`perceive`/`attend`/`reason`/`authorize`/`propose`/`learn`) |
-| `bin/src/lib/mcp/observe-tools.ts` | 776 | Split into observe-run tools vs bundle/replay tools |
 | `memory/src/memory.ts` | 765 | Extract concept store facade + consolidation hooks |
 | `admit/src/repertoire.ts` | 740 | Split artifact/book types from store logic |
-| `loop/src/appraise.ts` | 714 | Split rubric stages |
-| `admit/src/sandbox.ts` | 699 | Split policy vs execution |
-| `faculties/src/engine.ts` | 697 | Split engine wiring from stage handlers |
-| `contract/src/routes.ts` | 690 | Split route groups by resource |
-| `proposal/src/lifecycle.ts` | 682 | Split lifecycle state machine from gate adapters |
-| `kernel/src/step.ts` | 670 | Split stage implementations |
-| `agent/src/phases.ts` | 650 | Split phase definitions |
-| `admit/src/policies.ts` | 591 | Split policy rules |
-| `schemas/src/genome/schemas/events/nar.ts` | 590 | Generator data module — split by event family if practical |
-| `kernel/src/reduce.ts` | 587 | Acceptable under 650 cap; optional further split |
-| `events/src/bridge.ts` | 587 | Split adapters by event family |
-| `events/src/taxonomy.ts` | 578 | Data table — keep, or split per domain |
-| `loop/src/select.ts` | 568 | Split candidate filters/scoring |
-| `oracles/src/oracle.ts` | 564 | Split registry/oracle interfaces |
-| `agent/src/create-agent.ts` | 555 | Split factory presets |
-| `util/src/ledger.ts` | 533 | Split schema helpers |
-| `bin/src/commands/demo/record.ts` | 525 | Split recording helpers |
-| `oracles/src/pins.ts` | 517 | Split pin store serialization |
-| `util/src/bag.ts` | 514 | Split priority/bag operations |
-| `games/src/arena-lanes.ts` | 507 | Extend lane config factory |
-| `loop/src/self-model.ts` | 505 | Split self-model updates |
-| `admit/src/admission-machinery.ts` | 504 | Split pipeline stages |
+| `admit/src/sandbox.ts` | 699 | Split sandbox types and interpreter/evaluation stages |
+| `kernel/src/reduce.ts` | 587 | Acceptable under 650 per-file cap; optional further split |
 
 **Pattern:** keep the original path as a barrel re-export so importers and alias tables stay stable; run `pnpm aliases:generate` after new files appear. Verify no cycles (`pnpm deps:gate`) and no new zero-ref modules (`pnpm refs:scan`).
 
@@ -179,14 +158,15 @@ Recompute with: `pnpm dlx jscpd packages/<pkg>/src --min-lines 6 --min-tokens 40
 | 1 | P0 gates: `truth.ts` split, flaky test isolation, `refs:scan` zero-ref/schema repair, script updates | ✅ DONE |
 | 2 | P0 scripts TS errors (55) — stale call sites fixed, dead one-offs deleted, supported scripts cited | ✅ DONE |
 | 3 | P3 correctness/type dedupe (cognitive types, analyzer isolation, ConceptGraph edges, truth helpers) | ✅ DONE |
-| 4 | P1 tooling (`refs:oversize`) + first splits (`fold-views`, `OracleSpec`, `loop/contract`) | ✅ DONE |
-| 5 | P1 remaining 28 files (table in §3), prioritize tier 1: `nar/core.ts`, `GameFocus.ts`, `nar-execution.ts`, `observe-tools.ts`, `memory.ts` | ⬜ NEXT |
+| 4 | P1 tooling (`refs:oversize`) + iterative splits (`fold-views`, `OracleSpec`, `loop/contract`, then 21 more files) | ✅ DONE |
+| 5 | P1 remaining 7 files (table in §3), prioritize tier 1: `nar/core.ts`, `GameFocus.ts`, `nar-execution.ts`, `memory.ts`, then `repertoire`, `sandbox` | ⬜ IN PROGRESS |
 | 6 | P2 duplication: remeasure per package (use local tool or add devDependency; avoid network), then `terms`, `oracles`, `bin` under target | ⬜ TODO |
 | 7 | P2 remaining packages; keep `impact`/`top-level` tests green | ⬜ TODO |
 | 8 | Final verification: full gates, determinism rerun, docs/readme regeneration, commit | ⬜ TODO |
 
 **Clarifications for next session:**
 - `pnpm gate:exports` needs package `dist/` outputs; `pnpm exports:audit` is green without a build.
+- `scripts/capability-inventory.ts` reads oracle operations from `packages/oracles/src/oracle-types.ts` (kept in sync after the split).
 - P2 numbers in §4 are stale baselines from 2026-12-24; some modules (e.g. `terms` map/set) were already deduplicated before this pass. Recompute before editing.
 - `pnpm refs:oversize -- --check` can be used as the future P1 gate once the remaining table reaches zero.
 
@@ -199,7 +179,7 @@ Recompute with: `pnpm dlx jscpd packages/<pkg>/src --min-lines 6 --min-tokens 40
 | `pnpm test:unit` / `pnpm test:integration` | all pass, deterministic (repeat 3×) | ✅ 1459 / 56 (one run; repeat before release) |
 | `pnpm complexity:budget` | green | ✅ green |
 | `pnpm refs:scan` | zero-ref = 0, no stale registry/uncited findings | ✅ green |
-| Files >500 lines (excl. `generated/`) | 0 | ❌ 28 remaining |
+| Files >500 lines (excl. `generated/`) | 0 | ❌ 7 remaining |
 | `jscpd` per package (min-lines 6, min-tokens 40) | every package <5%, tier hotspots <2–3% | ⬜ not remeasured |
 | `pnpm aliases:generate` diff | stable; alias tables not regrown | ✅ stable |
 | `pnpm exports:audit` / `pnpm gate:exports` | pass after barrel changes | ✅ audit green; gate needs built `dist/` |
@@ -242,4 +222,4 @@ pnpm vitest-configs:generate
 
 ---
 
-*Generated: 2026-12-24 | Last progress update: P0 gates green, P3 done, P1 28 files remaining | Baseline: post-cleanup session (commits `a131d33b1`..`f97598025`)*
+*Generated: 2026-12-24 | Last progress update: P0/P3 green, P1 28 → 7 files remaining | Baseline: post-cleanup session (commits `a131d33b1`..`f97598025`)*

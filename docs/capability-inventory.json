@@ -1,7 +1,7 @@
 {
   "generatedBy": "scripts/capability-inventory.ts — DO NOT EDIT (regenerate: pnpm capability:inventory --out docs/capability-inventory.json)",
-  "sourceFiles": 1318,
-  "exportedSymbols": 6304,
+  "sourceFiles": 1347,
+  "exportedSymbols": 6346,
   "faculties": [
     "grounding",
     "inference",
@@ -248,7 +248,7 @@
     "packages/schemas/src/proposal-events.ts"
   ],
   "singletonExports": [
-    "packages/agent/src/phases.ts:159 export const CONTENT_DISCOURSE_TOKENS = new Set([",
+    "packages/agent/src/phase-narration.ts:32 export const CONTENT_DISCOURSE_TOKENS = new Set([",
     "packages/bin/src/lib/cli.ts:25 export const commandRegistry = new Map<string, CommandModule>();",
     "packages/generated/src/schemas.ts:3267 export const DURABLE_EVENT_TYPES = new Set(durableEventTypes);",
     "packages/generated/src/schemas.ts:3275 export const RECALLED_EVENT_TYPES = new Set(recalledEventTypesArr);",
@@ -272,6 +272,7 @@
     "packages/kernel/src/budget-scopes.ts -> @senars/schemas/reasoning-budget",
     "packages/kernel/src/budget-scopes.ts -> @senars/schemas/reasoning-budget",
     "packages/kernel/src/budget-scopes.ts -> @senars/schemas/reasoning-budget",
+    "packages/kernel/src/builtin-rules.ts -> @senars/terms/kernel-terms/intern",
     "packages/kernel/src/control-budgets.ts -> @senars/budget/budget-resources",
     "packages/kernel/src/control-budgets.ts -> @senars/schemas/gate-io",
     "packages/kernel/src/control-budgets.ts -> @senars/schemas/index",
