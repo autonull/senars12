@@ -122,7 +122,7 @@ function getStateId(env: any, envType: string): string {
     }
     case 'snake': {
       const state = env.state();
-      return state.snake.map(s => `${s.r},${s.c}`).join(';') + `#${state.dir}`;
+      return state.snake.map((s: { r: number; c: number }) => `${s.r},${s.c}`).join(';') + `#${state.dir}`;
     }
     default:
       return 'unknown_state';
@@ -218,7 +218,7 @@ async function collectRewardRows(
         const actionTerm = TermBuilder.atom(`${toolPrefix}${actionNames[actionIdx]}`);
 
         // Execute action
-        const { reward, terminal } = gameInstance.step(actionIdx);
+        const { reward, terminal } = (gameInstance as any).step(actionIdx);
 
         // Label: reward > 0
         const label = reward > 0 ? 1 : 0;
@@ -272,7 +272,7 @@ async function trainRewardHead(
   };
 
   console.log(`Training reward head: ${jobId}`);
-  console.log(`  Dataset: ${rows.length} rows, ${rows[0].features.length} features`);
+  console.log(`  Dataset: ${rows.length} rows, ${rows[0]?.features.length ?? 0} features`);
   console.log(`  Dataset digest: ${datasetDigest}`);
   console.log(`  Epochs: ${epochs}, LR: ${learningRate}`);
 
@@ -368,7 +368,7 @@ async function runFrozenEval(
   }));
   
   const canonical = frozenRows
-    .map((r) => `${r.headId}|${r.predicted.toFixed(6)}|${r.observed.toFixed(6)}`)
+    .map((r) => `${r.headId}|${r.predicted.toFixed(6)}|${(r.observed ?? 0).toFixed(6)}`)
     .sort()
     .join('\n');
   const digest = sha256Prefixed(canonical);
@@ -408,7 +408,7 @@ async function writeTrainingReport(
     timestamp: Date.now(),
     dataset: {
       rows: rows.length,
-      featureDim: rows[0].features.length,
+      featureDim: rows[0]?.features.length ?? 0,
       labelDist: {
         0: rows.filter(r => r.label === 0).length,
         1: rows.filter(r => r.label === 1).length,

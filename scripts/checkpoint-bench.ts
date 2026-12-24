@@ -25,7 +25,7 @@ function percentile(arr: number[], p: number): number {
   const sorted = [...arr].sort((a, b) => a - b);
   if (sorted.length === 0) return 0;
   const idx = Math.ceil(p / 100 * sorted.length) - 1;
-  return sorted[Math.max(0, idx)];
+  return sorted[Math.max(0, idx)] ?? 0;
 }
 
 async function benchmark<T>(

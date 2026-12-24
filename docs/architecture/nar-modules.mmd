@@ -27,10 +27,10 @@ graph TD
   cli["cli"]
   codec["codec"]
   cognitive["cognitive"]
+  cognitive_fold-queries["cognitive/fold-queries"]
   cognitive_impls["cognitive/impls"]
   cognitive_impls_analyzers["cognitive/impls/analyzers"]
   commands["commands"]
-  common["common"]
   config["config"]
   cooperation["cooperation"]
   cortex["cortex"]
@@ -53,6 +53,7 @@ graph TD
   focus["focus"]
   game["game"]
   game_impls["game/impls"]
+  games["games"]
   generated["generated"]
   governance["governance"]
   governance_gates["governance/gates"]
@@ -80,6 +81,7 @@ graph TD
   logics["logics"]
   logics_axiomatic["logics/axiomatic"]
   logics_nal["logics/nal"]
+  logics_nal_codecs["logics/nal/codecs"]
   logics_nal_rules["logics/nal/rules"]
   loop["loop"]
   loop_contracts["loop/contracts"]
@@ -165,7 +167,6 @@ graph TD
   util_collections["util/collections"]
   verification["verification"]
   verification_laws["verification/laws"]
-  worlds["worlds"]
   _ --> agent
   _ --> autonomy
   _ --> bag
@@ -204,6 +205,7 @@ graph TD
   _ --> types
   _ --> util
   admit --> errors
+  admit --> games
   admit --> generated
   admit --> governance
   admit --> kernel
@@ -219,7 +221,6 @@ graph TD
   admit --> types
   admit --> util
   admit --> verification_laws
-  admit --> worlds
   agent --> autonomy
   agent --> bag
   agent --> budget
@@ -399,12 +400,12 @@ graph TD
   codec --> memory
   codec --> terms
   codec --> types
-  cognitive --> kernel
-  cognitive --> memory
   cognitive --> strategies
-  cognitive --> terms
-  cognitive --> types
-  cognitive --> util
+  cognitive_fold-queries --> kernel
+  cognitive_fold-queries --> memory
+  cognitive_fold-queries --> terms
+  cognitive_fold-queries --> types
+  cognitive_fold-queries --> util
   cognitive_impls --> config
   cognitive_impls --> events
   cognitive_impls --> kernel
@@ -457,7 +458,7 @@ graph TD
   decision --> kernel
   decision --> ports
   decision --> schemas
-  decision --> terms_impls
+  decision --> terms
   decision --> util
   dialogue --> lm_system-one
   dialogue --> schemas
@@ -476,7 +477,6 @@ graph TD
   dialogue_impls_consumers --> util
   drives --> kernel
   drives --> terms
-  drives --> terms_impls
   drives --> util
   drives_impls --> events
   drives_impls --> governance_gates
@@ -618,7 +618,6 @@ graph TD
   kernel --> errors
   kernel --> schemas
   kernel --> terms
-  kernel --> terms_impls
   kernel --> terms_kernel-terms
   kernel --> util
   learning --> bag
@@ -693,7 +692,6 @@ graph TD
   lm_system-one --> reflex
   lm_system-one --> schemas
   lm_system-one --> terms
-  lm_system-one --> terms_impls
   lm_system-one --> types
   lm_system-one --> util
   log --> cognitive_impls
@@ -731,13 +729,14 @@ graph TD
   logics_nal --> terms_kernel-terms
   logics_nal --> terms_kernel-terms_term-internal
   logics_nal --> util
+  logics_nal_codecs --> kernel
+  logics_nal_codecs --> terms_kernel-terms
   logics_nal_rules --> errors
   logics_nal_rules --> kernel
   logics_nal_rules --> terms_kernel-terms
   logics_nal_rules --> terms_kernel-terms_term-internal
   loop --> economy
   loop --> faculties
-  loop --> faculties_judgment
   loop --> generated
   loop --> kernel
   loop --> log
@@ -750,7 +749,6 @@ graph TD
   loop_contracts --> terms
   loop_contracts --> util
   loop_repair --> faculties
-  loop_repair --> faculties_judgment
   loop_repair --> kernel
   loop_repair --> terms
   loop_repair --> terms_kernel-terms
@@ -768,7 +766,6 @@ graph TD
   memory --> strategies
   memory --> strategies_attention
   memory --> terms
-  memory --> terms_impls
   memory --> terms_kernel-terms
   memory --> types
   memory --> util
@@ -777,7 +774,6 @@ graph TD
   memory_fold --> strategies
   memory_fold --> strategies_attention
   memory_fold --> terms
-  memory_fold --> terms_impls
   memory_fold --> types
   memory_fold --> util
   memory_lifecycle --> terms
@@ -1001,7 +997,6 @@ graph TD
   rules_impls --> strategies
   rules_impls --> strategies_lm-graph
   rules_impls --> terms
-  rules_impls --> terms_impls
   rules_impls --> types
   rules_impls --> util
   rules_nal --> terms
@@ -1073,16 +1068,15 @@ graph TD
   surface_mcp --> admit
   surface_mcp --> config
   surface_mcp --> errors
+  surface_mcp --> games
   surface_mcp --> mining
   surface_mcp --> profiles
   surface_mcp --> util
-  surface_mcp --> worlds
   task --> governance_gates
   task --> kernel
   task --> memory
   task --> schemas
   task --> terms
-  task --> terms_impls
   task --> types
   task --> util
   terms --> errors
@@ -1129,7 +1123,6 @@ graph TD
   tools_impls --> memory
   tools_impls --> motor
   tools_impls --> terms
-  tools_impls --> terms_impls
   tools_impls --> types
   tools_impls --> util
   types --> budget
@@ -1140,7 +1133,6 @@ graph TD
   types --> kernel
   types --> schemas
   types --> terms
-  types --> terms_impls
   types --> util
   util --> config
   util --> errors
@@ -1153,13 +1145,3 @@ graph TD
   verification --> util
   verification_laws --> kernel
   verification_laws --> terms_kernel-terms
-  worlds --> admit
-  worlds --> common
-  worlds --> errors
-  worlds --> kernel
-  worlds --> learning
-  worlds --> mining
-  worlds --> rl
-  worlds --> terms
-  worlds --> types
-  worlds --> util

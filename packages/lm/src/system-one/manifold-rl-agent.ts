@@ -1,6 +1,7 @@
 import type { ReasoningBudget } from '@senars/schemas';
 import { QTable, ucb } from '@senars/util/bandit';
 import { maxBy } from '@senars/util/collections';
+import { flooredRatio } from '@senars/util/numeric';
 import { ambientRng, nextInt } from '@senars/util/random';
 import { type Game, type GameOutcome, perceptionKey } from '@senars/game/Game';
 import type { Decider } from './decide';
@@ -228,7 +229,10 @@ export class ManifoldRLAgent {
     const rawValue = (p?: EvaluateProposition): number =>
       p && !p.abstained && p.kind === 'evaluate' ? p.score : 0;
     const meanValue =
-      triples.reduce((sum, t) => sum + rawValue(t.value), 0) / Math.max(1, triples.length);
+      flooredRatio(
+      triples.reduce((sum, t) => sum + rawValue(t.value), 0),
+      triples.length
+    );
     const featureRows: DecisionFeatureRow[] = legalActions.map((action, i) => ({
       action: String(action),
       features: decisionFeatures(triples[i]!, meanValue),

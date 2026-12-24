@@ -9,7 +9,8 @@ import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
 import { ensureDir } from '@senars/util/fs';
 import { createMiningLane, runMiningCycle, DEFAULT_MINING_LANE_CONFIG } from '@senars/games/mining-lane';
-import type { MiningContext, MiningEvent, InductionResult } from '@senars/mining/schema-mining';
+import type { MiningContext, MiningEvent } from '@senars/mining/schema-mining';
+import type { InductionResult } from '@senars/learning/schema-induction';
 import type { Episode } from '@senars/types/episodic-memory';
 import type { Task } from '@senars/types/task';
 import { NAR } from '@senars/nar';
@@ -95,12 +96,10 @@ async function createMockMiningContext(repoId: string, seed: number): Promise<Mi
   for (let ep = 0; ep < 20; ep++) {
     const episode: Episode = {
       id: `ep-${repoId}-${ep}`,
-      sessionId: `session-${repoId}`,
-      correlationId: `corr-${repoId}-${ep}`,
       timestamp: Date.now() + ep * 1000,
       type: 'input',
       content: `Task ${ep} for ${repoId}`,
-      metadata: { repoId, seed },
+      metadata: { repoId, seed, sessionId: `session-${repoId}`, correlationId: `corr-${repoId}-${ep}` },
     };
     episodes.push(episode);
 
@@ -114,7 +113,7 @@ async function createMockMiningContext(repoId: string, seed: number): Promise<Mi
         term: { type: 'atom', value: term, toString: () => term } as any,
         truth: { f: 0.6 + Math.random() * 0.4, c: 0.5 + Math.random() * 0.5 },
         timestamp: Date.now() + step * 100,
-      } as Task);
+      } as unknown as Task);
     }
     derivationChains.push(chain);
   }
@@ -123,8 +122,6 @@ async function createMockMiningContext(repoId: string, seed: number): Promise<Mi
   for (let i = 0; i < 5; i++) {
     episodes.push({
       id: `reward-${repoId}-${i}`,
-      sessionId: `session-${repoId}`,
-      correlationId: `corr-reward-${repoId}-${i}`,
       timestamp: Date.now() + 10000 + i * 100,
       type: 'reaction',
       content: 'reward',

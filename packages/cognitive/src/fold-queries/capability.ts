@@ -7,20 +7,9 @@ import type { LogEntry, FoldQueryContext, AnalyzerResult } from './types';
 // Capability Analyzer
 // ============================================================================
 
-export interface CapabilitySnapshot {
-  timestamp: number;
-  activeRules: string[];
-  activeTools: string[];
-  lmProviders: string[];
-  pipelineStages: string[];
-  memoryState: { concepts: number; beliefs: number; episodes: number };
-}
+import type { CapabilityDiff, CapabilitySnapshot } from '../types';
 
-export interface CapabilityDiff {
-  added: string[];
-  removed: string[];
-  changed: Array<{ name: string; before: string; after: string }>;
-}
+export type { CapabilityDiff, CapabilitySnapshot };
 
 /** Fold query: get capability snapshot from log. */
 export async function getCapabilitySnapshotFold(

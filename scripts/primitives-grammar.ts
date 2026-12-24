@@ -37,6 +37,14 @@ const DECLARED: readonly { readonly file: string; readonly reason: string }[] = 
     reason: 'the primitives themselves — this is where the curves are defined',
   },
   {
+    file: 'packages/util/src/numeric/curves.ts',
+    reason: 'the primitives themselves — sigmoid, softFalloff and nearlyEqual are defined here',
+  },
+  {
+    file: 'packages/util/src/numeric/saturation.ts',
+    reason: 'the primitives themselves — softSquash is the saturation curve defined here',
+  },
+  {
     file: 'packages/rl/src/baseline/math.ts',
     reason: 'Abramowitz-Stegun erf approximation — 1/(1+p*x) is the AS 7.1.26 form, not softFalloff',
   },

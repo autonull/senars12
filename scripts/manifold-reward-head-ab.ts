@@ -59,7 +59,7 @@ const clamp01 = (x: number): number => Math.min(1, Math.max(0, x));
 interface CollectedRow {
   episode: number;
   features: number[];
-  label: number;
+  label: 0 | 1;
   rawValue: number;
 }
 
@@ -132,7 +132,7 @@ async function main(): Promise<void> {
   // Collect taken-action rows (bandit feedback) with incumbent raw values.
   const rows: CollectedRow[] = [];
   let currentEpisode = -1;
-  let pendingRow: LabeledDecisionRow | undefined;
+  const decisionRows: LabeledDecisionRow[] = [];
   const collectRng = new SeededRNG(7);
   const collector = new ManifoldRLAgent({
     cache,
@@ -141,7 +141,7 @@ async function main(): Promise<void> {
     epsilon: 0.15,
     rng: () => collectRng.next(),
     onLabeledDecision: (row) => {
-      pendingRow = row;
+      decisionRows.push(row);
     },
   });
   const COLLECT_EPISODES = 80;
@@ -150,11 +150,9 @@ async function main(): Promise<void> {
     const game = new GridWorldGame({ grid: GRID, seed: 100 + ep });
     game.reset();
     for (let step = 0; step < 30; step++) {
-      pendingRow = undefined;
+      decisionRows.length = 0;
       const decision = await collector.step(game);
-      // TypeScript narrows pendingRow to undefined after the assignment above,
-      // so we capture it in a variable before the check.
-      const row = pendingRow as LabeledDecisionRow;
+      const row = decisionRows.pop();
       if (!row) throw new Error('labeled decision row missing');
       rows.push({
         episode: currentEpisode,

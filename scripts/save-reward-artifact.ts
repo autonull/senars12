@@ -79,7 +79,7 @@ async function collectRewardRows(): Promise<RewardRow[]> {
         }
 
         const action = agent.selector.selectAction(stateId, agent.nar, agent.qStore, agent.actionAdapter);
-        const actionIdx = action.content?.arm ?? 0;
+        const actionIdx = action;
         const actionTerm = TermBuilder.atom(`${toolPrefix}${actionNames[actionIdx]}`);
 
         const { reward, terminal } = game.step(actionIdx);
@@ -99,7 +99,7 @@ async function collectRewardRows(): Promise<RewardRow[]> {
       }
     }
 
-    await nar.shutdown?.();
+    await nar.dispose();
   }
 
   return rows;

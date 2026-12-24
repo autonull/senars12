@@ -41,13 +41,13 @@ async function generateClient(): Promise<void> {
       console.log('Using local OpenAPI spec file');
     } else {
       console.warn('No running server or local spec found. Start server or build first.');
-      console.warn('Run: npx @senars/server & then pnpm openapi:generate');
+      console.warn('Run: pnpm exec senars-server & then pnpm openapi:generate');
       process.exit(1);
     }
   }
 
   // Run openapi-typescript
-  const result = spawnSync('npx', ['openapi-typescript', specUrl, '-o', OUTPUT_PATH], {
+  const result = spawnSync('pnpm', ['exec', 'openapi-typescript', specUrl, '-o', OUTPUT_PATH], {
     cwd: ROOT,
     stdio: 'inherit',
     shell: true,

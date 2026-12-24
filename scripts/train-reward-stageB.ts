@@ -20,13 +20,12 @@ import {
   ModelRegistry,
   RewardRow,
   TrainingJobSpec,
-  EvalMetrics,
   TrainingJobResult,
   datasetDigestOf,
   expectedArtifactDigest,
   RewardArtifact,
 } from '@senars/lm/system-one/training-seam';
-import { createFrozenEvalSet, evalMetrics, assertFrozenNonRegression, loadEvalSet } from '@senars/lm/system-one/eval-set';
+import { createFrozenEvalSet, evalMetrics, assertFrozenNonRegression, loadEvalSet, type EvalMetrics } from '@senars/lm/system-one/eval-set';
 import { sha256Prefixed } from '@senars/util/hash';
 import { mean } from '@senars/util/numeric';
 
@@ -236,7 +235,7 @@ async function runFrozenEval(
       // Dot product
       let dot = 0;
       for (let i = 0; i < featureDim; i++) {
-        dot += features[i] * weights[i];
+        dot += (features[i] ?? 0) * (weights[i] ?? 0);
       }
       dot += bias;
       pred = 1 / (1 + Math.exp(-dot)); // sigmoid

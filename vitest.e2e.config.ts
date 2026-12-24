@@ -18,6 +18,7 @@ export default defineConfig({
       '**/tests/contracts/**/*.test.ts',
       '**/tests/demo/**/*.test.ts',
       '**/tests/faculties/**/*.test.ts',
+      '**/tests/gates/gates-boundary.test.ts',
       '**/tests/generated/**/*.test.ts',
       '**/tests/integration/**/*.test.ts',
       '**/tests/io/**/*.test.ts',

@@ -81,11 +81,11 @@ async function main() {
   }
 
   console.log('\n=== Episodes ===');
-  const episodes = await episodicMemory.recall('dialogue', 1000);
+  const episodes = await episodicMemory.getEpisodes({ type: 'dialogue', limit: 1000 });
   console.log(`Dialogue episodes: ${episodes.length}`);
   
   // Count unique sessions
-  const sessionIds = new Set(episodes.map(e => {
+  const sessionIds = new Set(episodes.map((e: { content: string }) => {
     try {
       const content = JSON.parse(e.content);
       return content.sessionId;

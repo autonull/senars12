@@ -70,7 +70,7 @@ function getLegalActions(env: any, stateId: string): number[] {
   if (envType === 'catch') {
     const parts = stateId.split('-');
     if (parts.length >= 2) {
-      const paddleC = parseInt(parts[0].replace('p', ''), 10);
+      const paddleC = parseInt((parts[0] ?? '').replace('p', ''), 10);
       const actions: number[] = [];
       if (paddleC > 0) actions.push(0); // left
       actions.push(1); // stay

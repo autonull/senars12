@@ -16,7 +16,7 @@ const TOTAL_BUDGET = 7926;
 const PER_FILE_CAPS: Readonly<Record<string, number>> = {
   'packages/kernel/src/step.ts': 700,
   'packages/kernel/src/reduce.ts': 650,
-  'packages/kernel/src/truth.ts': 550,
+  'packages/kernel/src/truth-core.ts': 400,
   'packages/kernel/src/stamp.ts': 450,
   'packages/kernel/src/env.ts': 300,
 };

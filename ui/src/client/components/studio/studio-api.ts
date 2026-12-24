@@ -6,6 +6,7 @@
  * request carries `x-tenant-id` (see `createTenantMiddleware` server-side).
  */
 import { css } from 'lit';
+import { unique } from '@senars/util/collections';
 
 export const DEFAULT_TENANT = 'default';
 
@@ -74,7 +75,7 @@ export function diffValues(before: unknown, after: unknown, path = '', out: Diff
     return out;
   }
   if (isObj(before) && isObj(after)) {
-    for (const k of [...new Set([...Object.keys(before), ...Object.keys(after)])].sort()) {
+    for (const k of unique([...Object.keys(before), ...Object.keys(after)]).sort()) {
       diffValues(before[k], after[k], path ? `${path}.${k}` : k, out, cap);
     }
     return out;

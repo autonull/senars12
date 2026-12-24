@@ -33,6 +33,7 @@ export abstract class KernelGate<TEvent extends CognitiveEvent = CognitiveEvent>
 
   /** Measurement plane (C57): the telemetry fan-out by default, instance port when bound. */
   protected measurement: MeasurementPort = createTelemetryMeasurement();
+  protected correlationIdSource: () => string = makeId;
 
   /** Bind an instance measurement port (composition root). */
   protected setMeasurement(measurement?: MeasurementPort): void {
@@ -91,7 +92,7 @@ export abstract class KernelGate<TEvent extends CognitiveEvent = CognitiveEvent>
     getCorrelationId: (input: TInput) => string | undefined
   ): TOutput {
     let correlationId = getCorrelationId(input);
-    const correlation = (): string => (correlationId ??= makeId());
+    const correlation = (): string => (correlationId ??= this.correlationIdSource());
     const output = decide(input, correlation);
     const outcome = this.outcomeOf(output);
     this.measurement.recordGateDecision(gateName, operation, outcome.granted, outcome.reason, correlation);

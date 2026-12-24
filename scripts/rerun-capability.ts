@@ -85,22 +85,24 @@ async function runMatchedRuns(config: RerunConfig): Promise<void> {
       let runDetections = 0;
       for (const [scenarioId, outputs] of Object.entries(capabilityRun.outputs)) {
         for (let i = 0; i < outputs.length; i++) {
-          const output = outputs[i].text;
+          const output = outputs[i]?.text ?? '';
           if (detectPhenotype(output, config.phenotype)) {
             runDetections++;
             totalDetections++;
-            const probe = capabilityRun.report.verdicts.find(
-              v => v.scenario === scenarioId && v.probe === i
+            const scenarioVerdicts = capabilityRun.report.verdicts.find(
+              (v) => v.scenarioId === scenarioId
             );
             results.push({
               run: run + 1,
               phenotypeDetected: true,
               scenario: scenarioId,
-              probe: probe?.probe ?? `probe-${i}`,
+              probe: `probe-${i}`,
               output: output.slice(0, 200),
               metrics: capabilityRun.metrics,
             });
-            console.log(`  ⚠️  Phenotype detected in ${scenarioId}:${probe?.probe ?? i}`);
+            console.log(
+              `  ⚠️  Phenotype detected in ${scenarioId}:${i} (${scenarioVerdicts?.verdicts[i] ?? 'unknown'})`
+            );
             console.log(`     Output: ${output.slice(0, 100)}...`);
           }
         }

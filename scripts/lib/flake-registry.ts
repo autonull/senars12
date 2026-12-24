@@ -22,14 +22,6 @@ export const FLAKE_REGISTRY: readonly FlakeEntry[] = [
     note: 'TODO17 Batch B: deterministic first-pull coverage per arm before stochastic selection; verified standalone ×3.',
   },
   {
-    file: 'tests/nar/todo27-resolution.test.ts',
-    name: 'a singleton keeps the state it accumulated across resolutions',
-    mechanism:
-      'Absolute edge-count assertion over the process-wide RuleGraph singleton (s15 root cause).',
-    disposition: 'fixed',
-    note: 'TODO16 s15: unique-probe delta assertion.',
-  },
-  {
     file: 'tests/nar/todo29a-model-matrix.test.ts',
     name: 'model-matrix',
     mechanism:

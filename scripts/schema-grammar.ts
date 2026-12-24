@@ -55,10 +55,6 @@ const DECLARED: readonly { readonly file: string; readonly reason: string }[] = 
     reason: 'genome format schemas',
   },
   {
-    file: 'packages/schemas/src/genome/defs.ts',
-    reason: 'genome primitive definitions for code generation',
-  },
-  {
     file: 'packages/schemas/src/genome/primitives.ts',
     reason: 'genome primitive generators for code generation',
   },

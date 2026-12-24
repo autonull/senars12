@@ -1,8 +1,5 @@
 /**
  * Genome Enum Definitions — All const arrays (values only, types derived).
- *
- * Single source of truth for enum values used across the system.
- * Types are derived via `typeof Defs.enums.ENUM_NAME`.
  */
 
 import { ENGINE_ORIGINS } from '@senars/util/origins';
@@ -16,7 +13,6 @@ import {
 } from '@senars/schemas/task';
 
 export const enums = {
-  // Enums (values only, types derived)
   SOURCE_QUALITY: [
     'PRIMARY',
     'SECONDARY',
@@ -212,7 +208,8 @@ export const enums = {
   INDEPENDENCE: ['independent', 'dependent', 'unknown'] as const,
 } as const;
 
-// Re-export task enums for convenience
+export type Enums = typeof enums;
+
 export {
   TASK_BAG_KINDS,
   TASK_PUNCTUATION,
@@ -220,6 +217,41 @@ export {
   TASK_TYPES,
   TOLERANT_PUNCTUATIONS,
   taskTypeForPunctuation,
-} from '@senars/schemas/task';
+};
 
-export type Enums = typeof enums;
+/** Generate the enum section of the schema module. */
+export function generateEnums(): string[] {
+  const lines: string[] = [];
+  lines.push('// ============================================================================');
+  lines.push('// ENUMS');
+  lines.push('// ============================================================================');
+  lines.push('');
+
+  // ENGINE_ORIGINS is imported from @senars/util/origins (canonical location)
+  lines.push("import { ENGINE_ORIGINS, type EngineOrigin } from '@senars/util/origins';");
+  // Task vocabulary imported from @senars/schemas/task (canonical location)
+  lines.push(
+    "import { TASK_TYPES, TASK_BAG_KINDS, TASK_PUNCTUATIONS, TOLERANT_PUNCTUATIONS, TASK_PUNCTUATION, taskTypeForPunctuation, TaskTypeSchema, TaskBagKindSchema, TaskPunctuationSchema, TolerantPunctuationSchema, type TaskType, type TaskBagKind, type TaskPunctuation, type TolerantPunctuation } from '@senars/schemas/task';"
+  );
+  lines.push('');
+
+  for (const [name, values] of Object.entries(enums)) {
+    if (name === 'ENGINE_ORIGINS') continue; // Imported from canonical location
+    const typeName = name.replace(/S$/, '').replace(/_/g, '_');
+    // Special case: AMBIGUITY_SEVERITIES -> AMBIGUITY_SEVERITY (not AMBIGUITY_SEVERITIE)
+    const finalTypeName = name === 'AMBIGUITY_SEVERITIES' ? 'AMBIGUITY_SEVERITY' : typeName;
+    lines.push(`export const ${name} = ${JSON.stringify(values, null, 2)} as const;`);
+    lines.push(`export type ${finalTypeName} = (typeof ${name})[number];`);
+    lines.push('');
+  }
+
+  // Re-export ENGINE_ORIGINS type for compatibility
+  lines.push('export type ENGINE_ORIGIN = EngineOrigin;');
+  // Re-export task vocabulary types for compatibility
+  lines.push('export type TASK_TYPE = TaskType;');
+  lines.push('export type TASK_BAG_KIND = TaskBagKind;');
+  lines.push('export type TOLERANT_PUNCTUATION = TolerantPunctuation;');
+  lines.push('');
+
+  return lines;
+}

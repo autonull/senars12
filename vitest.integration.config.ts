@@ -19,6 +19,7 @@ export default defineConfig({
       '**/tests/demo/**/*.test.ts',
       '**/tests/e2e/**/*.test.ts',
       '**/tests/faculties/**/*.test.ts',
+      '**/tests/gates/gates-boundary.test.ts',
       '**/tests/generated/**/*.test.ts',
       '**/tests/io/**/*.test.ts',
       '**/tests/kernel/**/*.test.ts',

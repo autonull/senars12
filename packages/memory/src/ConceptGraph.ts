@@ -19,6 +19,8 @@ interface ConceptNode {
 }
 
 export interface CoActivationEdge {
+  /** Source term when the edge is stored in a flattened graph view. */
+  sourceTerm?: Term;
   targetTerm: Term;
   weight: number;
   evidenceCount: number;

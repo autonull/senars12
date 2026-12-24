@@ -52,7 +52,7 @@ const numSeeds = parseInt(options.seeds, 10);
 const episodesPerSeed = parseInt(options.episodes, 10);
 const stepsPerEpisode = parseInt(options.steps, 10);
 const outputDir = options.output;
-const envs = options.envs.split(',').map((e: string) => e.trim()) as Array<'bandit' | 'gridworld' | 'nonstationary'>;
+const envs = options.envs.split(',').map((e: string) => e.trim()) as Array<'bandit' | 'gridworld' | 'catch' | 'snake' | 'nonstationary'>;
 const baselines = options.baselines.split(',').map((b: string) => b.trim()) as Array<'epsilon-greedy' | 'ucb' | 'qlearning' | 'sarsa' | 'dqn' | 'ppo'>;
 const modes = options.modes.split(',').map((m: string) => m.trim()) as Array<'native' | 'adapter' | 'direct'>;
 
@@ -186,7 +186,7 @@ async function runDirectBaselineRecorded(
         actionIdx = baseline.selectAction(state);
         const qValues = baseline.getQValues(state);
         const maxQ = Math.max(...qValues);
-        const bestActions = qValues.map((q, i) => q === maxQ ? i : -1).filter(i => i >= 0);
+        const bestActions = qValues.map((q: number, i: number) => (q === maxQ ? i : -1)).filter((i: number) => i >= 0);
         const epsilon = (baseline as any).epsilon ?? 0.1;
         if (bestActions.includes(actionIdx)) {
           predicted = 1 - epsilon;
@@ -199,7 +199,7 @@ async function runDirectBaselineRecorded(
         actionIdx = baseline.selectAction(state);
         const qValues = baseline.getQValues(state);
         const maxQ = Math.max(...qValues);
-        const bestActions = qValues.map((q, i) => q === maxQ ? i : -1).filter(i => i >= 0);
+        const bestActions = qValues.map((q: number, i: number) => (q === maxQ ? i : -1)).filter((i: number) => i >= 0);
         const epsilon = (baseline as any).epsilon ?? 0.1;
         if (bestActions.includes(actionIdx)) {
           predicted = 1 - epsilon;
@@ -208,11 +208,11 @@ async function runDirectBaselineRecorded(
         }
       } else if (envType === 'snake') {
         const state = env.state();
-        stateId = sanitizeStateId(state.snake.map(s => s.r + ',' + s.c).join(';') + '#' + state.dir);
+        stateId = sanitizeStateId(state.snake.map((s: { r: number; c: number }) => s.r + ',' + s.c).join(';') + '#' + state.dir);
         actionIdx = baseline.selectAction(state);
         const qValues = baseline.getQValues(state);
         const maxQ = Math.max(...qValues);
-        const bestActions = qValues.map((q, i) => q === maxQ ? i : -1).filter(i => i >= 0);
+        const bestActions = qValues.map((q: number, i: number) => (q === maxQ ? i : -1)).filter((i: number) => i >= 0);
         const epsilon = (baseline as any).epsilon ?? 0.1;
         if (bestActions.includes(actionIdx)) {
           predicted = 1 - epsilon;
@@ -359,7 +359,7 @@ async function runAdapterRecorded(
         actionName = actionNames[actionIdx] ?? `unknown_${actionIdx}`;
         const qValues = baseline.getQValues(state);
         const maxQ = Math.max(...qValues);
-        const bestActions = qValues.map((q, i) => q === maxQ ? i : -1).filter(i => i >= 0);
+        const bestActions = qValues.map((q: number, i: number) => (q === maxQ ? i : -1)).filter((i: number) => i >= 0);
         const epsilon = (baseline as any).epsilon ?? 0.1;
         if (bestActions.includes(actionIdx)) {
           predicted = 1 - epsilon;
@@ -374,7 +374,7 @@ async function runAdapterRecorded(
         actionName = actionNames[actionIdx] ?? `unknown_${actionIdx}`;
         const qValues = baseline.getQValues(state);
         const maxQ = Math.max(...qValues);
-        const bestActions = qValues.map((q, i) => q === maxQ ? i : -1).filter(i => i >= 0);
+        const bestActions = qValues.map((q: number, i: number) => (q === maxQ ? i : -1)).filter((i: number) => i >= 0);
         const epsilon = (baseline as any).epsilon ?? 0.1;
         if (bestActions.includes(actionIdx)) {
           predicted = 1 - epsilon;
@@ -383,13 +383,13 @@ async function runAdapterRecorded(
         }
       } else if (envType === 'snake') {
         const state = env.state();
-        stateId = sanitizeStateId(state.snake.map(s => s.r + ',' + s.c).join(';') + '#' + state.dir);
+        stateId = sanitizeStateId(state.snake.map((s: { r: number; c: number }) => s.r + ',' + s.c).join(';') + '#' + state.dir);
         actionIdx = baseline.selectAction(state);
         const actionNames = ['snake_up', 'snake_right', 'snake_down', 'snake_left'];
         actionName = actionNames[actionIdx] ?? `unknown_${actionIdx}`;
         const qValues = baseline.getQValues(state);
         const maxQ = Math.max(...qValues);
-        const bestActions = qValues.map((q, i) => q === maxQ ? i : -1).filter(i => i >= 0);
+        const bestActions = qValues.map((q: number, i: number) => (q === maxQ ? i : -1)).filter((i: number) => i >= 0);
         const epsilon = (baseline as any).epsilon ?? 0.1;
         if (bestActions.includes(actionIdx)) {
           predicted = 1 - epsilon;
@@ -647,11 +647,11 @@ async function createRecordingNativeAgent(
       rewardForTruth = (raw: number) => raw;
       getInitialStateId = (env: any) => {
         const state = env.state();
-        return sanitizeStateId(state.snake.map(s => s.r + ',' + s.c).join(';') + '#' + state.dir);
+        return sanitizeStateId(state.snake.map((s: { r: number; c: number }) => s.r + ',' + s.c).join(';') + '#' + state.dir);
       };
       getStateId = (env: any) => {
         const state = env.state();
-        return sanitizeStateId(state.snake.map(s => s.r + ',' + s.c).join(';') + '#' + state.dir);
+        return sanitizeStateId(state.snake.map((s: { r: number; c: number }) => s.r + ',' + s.c).join(';') + '#' + state.dir);
       };
       getActionName = (action: number) => actionNames[action]! || `action_${action}`;
       getAvailableActions = () => actionNames.map(name => operationTerm(name));

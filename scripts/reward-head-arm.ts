@@ -7,10 +7,10 @@
 
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
-import { loadHeadArtifacts } from '@senars/lm/system-one/head-artifacts.js';
-import type { Game } from '@senars/game/Game.js';
-import type { ActionProposal, Reflex } from '@senars/reflex/Reflex.js';
-import type { Perception } from '@senars/game/Game.js';
+import { loadHeadArtifacts } from '@senars/lm/system-one/head-artifacts';
+import type { Game } from '@senars/game/Game';
+import type { ActionProposal, LearningEvent, Reflex } from '@senars/reflex/Reflex';
+import type { Perception } from '@senars/game/Game';
 
 export interface RewardHeadArmOptions {
   artifactDir?: string;
@@ -97,7 +97,7 @@ export class RewardHeadArm implements Reflex<Perception, string> {
     }];
   }
 
-  learn(event: { perception?: Perception; actionProposed: string; actionExecuted?: string; reward: number }): void {
+  learn(_event: LearningEvent): void {
     // No learning - this is a fixed head
   }
 

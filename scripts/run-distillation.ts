@@ -11,7 +11,7 @@ import { ensureDir } from '@senars/util/fs';
 import { createArcadeRegistry } from '@senars/game';
 import { NAR } from '@senars/nar';
 import { EpsilonGreedyReflex } from '@senars/reflex/EpsilonGreedyReflex';
-import type { Reflex } from '@senars/reflex/Reflex';
+import type { LearningEvent, Reflex } from '@senars/reflex/Reflex';
 import type { ActionProposal } from '@senars/reflex/Reflex';
 import type { Perception } from '@senars/game/Game';
 import { createEmbeddingCache } from '@senars/lm/system-one/embedding-cache';
@@ -66,7 +66,7 @@ class RecordingLMReflex implements Reflex<Perception, string> {
     }];
   }
 
-  learn(event: { perception?: Perception; actionProposed: string; actionExecuted?: string; reward: number }): void {
+  learn(event: LearningEvent): void {
     // Record to dataset
     if (this.dataset) {
       const stateDigest = event.perception?.stateId ?? `state-${this.episode}-${this.step}`;
@@ -154,6 +154,7 @@ async function runDistillation(config: DistillationConfig): Promise<void> {
           maxMemoryOps: 1000,
           maxLMCalls: 10,
           wallclockDeadlineMs: 5000,
+          consumed: { cycles: 0, depth: 0, memoryOps: 0, llmCalls: 0 },
         };
 
         lmReflex.setEpisode(ep);
@@ -178,24 +179,30 @@ async function runDistillation(config: DistillationConfig): Promise<void> {
           const { reward, terminal } = game.step(actionIdx);
 
           // Learn
-          lmReflex.learn({ 
-            perception: { stateId } as Perception, 
-            actionProposed: action, 
-            actionExecuted: action, 
-            reward 
+          lmReflex.learn({
+            perception: { stateId } as Perception,
+            previousPerception: null,
+            actionProposed: action,
+            actionExecuted: action,
+            reward,
+            terminal,
+            overriddenBy: null,
           });
-          
-          manifoldReflex.learn({ 
-            perception: { stateId } as Perception, 
-            actionProposed: manifoldProposal[0]?.action ?? action, 
-            actionExecuted: action, 
-            reward 
+
+          manifoldReflex.learn({
+            perception: { stateId } as Perception,
+            previousPerception: null,
+            actionProposed: manifoldProposal[0]?.action ?? action,
+            actionExecuted: action,
+            reward,
+            terminal,
+            overriddenBy: null,
           });
 
           if (terminal) break;
         }
 
-        await nar.shutdown?.();
+        await nar.dispose();
       }
     }
 

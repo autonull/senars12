@@ -10,27 +10,29 @@
 
 ## 0. Executive Summary
 
-| Metric | Current (2026-12-24) | Target | Status |
+**Last progress update:** P0 gate restoration complete, P3 correctness/type dedupe complete, P1 tooling added, and 4 large files split (28 remain over 500 lines).
+
+| Metric | Current | Target | Status |
 |---|---|---|---|
-| Unit tests | 1456 pass | 1456+ pass | ✅ green (1 flaky, see §1.5) |
-| Integration tests | 56 pass | 56+ pass | ✅ green |
+| Unit tests | **1459 pass** | 1459+ pass | ✅ green |
+| Integration tests | **56 pass** | 56+ pass | ✅ green |
 | Lint (`biome`) | 0 errors | 0 | ✅ green |
 | Package `tsc` | 0 errors | 0 | ✅ green |
-| Script `tsc` | **55 errors** | 0 | ❌ P0 |
-| `complexity:budget` | **FAIL** (`kernel/src/truth.ts` 588 > 550) | green | ❌ P0 |
-| `refs:scan` | **FAIL (~45 findings)** | green / 0 zero-ref | ❌ P0 |
-| Zero-ref modules | 19 (2 real + 17 schemas/genome) | 0 | ❌ P0 |
-| Source files >500 lines (excl. generated) | **~33** | 0 | ❌ P1 |
-| Duplication — `terms` | 758 lines (9.88%) | <5% | ❌ P2 |
-| Duplication — `ui-components` | 97 clones / 942 lines (5.72%) | <4% | ❌ P2 |
-| Duplication — `bin` | 54 clones / 564 lines (3.56%) | <2% | ❌ P2 |
-| Duplication — `oracles` | 44 clones / 462 lines (6.61%) | <3% | ❌ P2 |
-| Duplication — `logics` | 389 lines (5.98%) | <3% | ❌ P2 |
-| Duplication — `server` / `admit` / `surface` / `games` | 2–4.2% each | <2% | ❌ P2 |
-| Duplication — `nar` | 0 (0.00%) | 0 | ✅ DONE |
-| Duplication — `kernel` | 85 lines (2.04%) | <2% | ⚠️ P2 |
+| Script `tsc` | **0 errors** | 0 | ✅ DONE |
+| `complexity:budget` | **green** (`truth.ts` split; kernel 4179/7926 LOC) | green | ✅ DONE |
+| `refs:scan` | **green** (0 zero-ref, 0 uncited, 0 stale flakes) | green | ✅ DONE |
+| Zero-ref modules | **0** | 0 | ✅ DONE |
+| Source files >500 lines (excl. generated) | **28** | 0 | ❌ P1 remaining |
+| Duplication — `terms` | not remeasured (no local jscpd binary; avoid network) | <5% | ❌ P2 remaining |
+| Duplication — `ui-components` | not remeasured | <4% | ❌ P2 remaining |
+| Duplication — `bin` | not remeasured | <2% | ❌ P2 remaining |
+| Duplication — `oracles` | not remeasured | <3% | ❌ P2 remaining |
+| Duplication — `logics` | not remeasured | <3% | ❌ P2 remaining |
+| Duplication — `server` / `admit` / `surface` / `games` | not remeasured | <2% | ❌ P2 remaining |
+| Duplication — `nar` | 0 | 0 | ✅ DONE |
+| `pnpm gate:check` | all groups green when run standalone (`ui-build` passes standalone; one transient failure observed in batch) | green | ⚠️ verify rerun |
+| Generated docs/artifacts | architecture, GATE_AUDIT, capability inventory, aliases, vitest configs refreshed | fresh | ✅ green |
 
----
 
 ## 1. Completed Baseline (do not redo)
 
@@ -44,19 +46,28 @@
 | Memory fold views | `createViewBase` helper; 5 view factories deduped | `fb11e6faa` |
 | Loop recorder | `writeRecord` helper; 8 record methods collapsed | `f97598025` |
 
-### 1.5 Known flaky test (P0 reliability)
-`tests/unit/core/gate-correlation-id.test.ts` intermittently fails in full parallel runs: `minted()` returns 500 because a concurrent test replaces the process-wide id source mid-test. Either run that file in an isolated pool/worker, or scope the counting source to the gate via dependency injection. Do not paper over with retries.
+| Truth LOC gate | `truth.ts` split into `truth-core.ts` + `truth-verification.ts` barrel (588 → 366/238 LOC) | current |
+| Genome generator repair | Restored `genome/index.ts` orchestrator; split constants into 4 focused modules; deleted broken `defs.ts`; generated output byte-identical | current |
+| Zero-ref cleanup | Deleted dead `admit/books-re-fold.ts`, `faculties/judgment/consolidation.ts`; wired genome schemas via restored generator | current |
+| Script typecheck | Fixed stale call sites across keeper scripts; deleted 5 stale dev one-offs; added 18 root script entries for supported workflows | current |
+| Gate flake/registry | Removed stale `todo27-resolution.test.ts` registry entry; mapped `gates-boundary.test.ts` into suites tier; `generate-openapi-client.ts` uses `pnpm exec` | current |
+| Memory fold views | Split `fold-views.ts` → `fold-view-base.ts`, `fold-analyzers.ts` (722 → 368/309/56); fixed shared analyzer state + concept-graph edge identity/traversal, with focused tests | current |
+| Plugin/contract splits | `OracleSpec.ts` → `oracle-spec-schemas.ts` (646 → 367/326); `loop/contract.ts` → `contract-defs.ts` (730 → 302/459) | current |
+| Audit tooling | Added `pnpm refs:oversize` recursive large-file audit (`scripts/oversize-files.ts`) | current |
+
+### 1.5 Flaky gate-correlation-id test — ✅ FIXED
+`tests/unit/core/gate-correlation-id.test.ts` no longer installs a process-wide id source. `KernelGate` exposes a protected `correlationIdSource` (wired through `KernelBudgetGateConfig.correlationIdSource`), and the test injects its counting source per gate, so concurrent files sharing the module cache cannot replace it.
 
 ---
 
 ## 2. P0 — Restore All Gates (1–2 days)
 
-### 2.1 `complexity:budget` (kernel LOC)
-- Failure: `packages/kernel/src/truth.ts` LOC 588 > cap 550 (`scripts/complexity-budget.ts`).
-- Options: split `truth.ts` into `truth/` submodules (ops, normalization, verification) with a barrel, or raise the cap in the same commit only if deliberate (policy prefers split).
-- Re-run: `pnpm complexity:budget`.
+### 2.1 `complexity:budget` (kernel LOC) — ✅ DONE
+- Split `packages/kernel/src/truth.ts` (588 lines) into `truth-core.ts` (356) + `truth-verification.ts` (238) with `truth.ts` as barrel.
+- Updated `scripts/complexity-budget.ts`: replaced `truth.ts` cap 550 with deliberate `truth-core.ts` cap 400 (the split artifact; under the 500-line P1 target).
+- Re-run: `pnpm complexity:budget` → green (kernel 4179/7926 LOC).
 
-### 2.2 `refs:scan` findings
+### 2.2 `refs:scan` findings — ✅ DONE
 Current failures include:
 - Zero-ref modules: `packages/admit/src/books-re-fold.ts`, `packages/faculties/src/judgment/consolidation.ts`, and 17 `packages/schemas/src/genome/**` modules.
   - `schemas/genome/{defs,handlers,schemas/*}` are leftovers from the TODO30 split; some scripts still name them: `scripts/schema-grammar.ts` (lines 58–82), `scripts/narsese-literals.ts` (line 85), `scripts/generated-artifacts.ts`. Decide per file: delete + update scripts, or wire into `genome/index.ts`.
@@ -66,7 +77,7 @@ Current failures include:
 - Uncovered test: `tests/gates/gates-boundary.test.ts` not mapped to any vitest tier — add to a tier in `scripts/lib/core/gates.ts` (`VITEST_TIERS`) and regenerate configs (`pnpm vitest-configs:generate`).
 - Registry-reaching invocation: `scripts/generate-openapi-client.ts` uses `npx`/registry binary — switch to `pnpm exec`/local devDependency.
 
-### 2.3 Script TypeScript errors (55)
+### 2.3 Script TypeScript errors (55 → 0) — ✅ DONE
 `pnpm tsc --noEmit` reports 0 package errors but 55 in `scripts/` (e.g. `rl-parity-record.ts`, `run-dialogue-sessions.ts`, `run-distillation.ts`, `save-reward-artifact.ts`, `train-reward.ts`, `train-reward-stageB.ts`).
 - Decide policy: bring scripts into the typecheck program (fix errors using current types, likely stale APIs like `NAR.shutdown`, `EpisodicMemory.recall`, `Budget.consumed`, `LearningEvent`) or exclude scripts explicitly in root tsconfig with a documented boundary. Current `complexity-budget.json` claims `rootTypecheckErrors: 0`, so they must be reconciled.
 - Prefer fixing stale call sites against current API; delete scripts that no longer represent a supported workflow.
@@ -75,46 +86,44 @@ Current failures include:
 
 ## 3. P1 — Large Files (target ≤500 lines each, excl. generated 3374-line `schemas.ts`)
 
-Audit command: `find packages -name "*.ts" -path "*/src/*" -exec wc -l {} + | awk '$1>500' | grep -v generated | sort -rn`
+**Done in this update:** `kernel/src/truth.ts` (split), `memory/src/fold-views.ts` (split), `oracles/src/OracleSpec.ts` (split), `loop/src/contract.ts` (split). Audit command is now `pnpm refs:oversize`.
+
+**Remaining: 28 files over 500 lines.**
 
 | File | Lines | Split Direction |
 |---|---|---|
 | `nar/src/core.ts` | 1457 | Extract composition steps (memory, inference, execution wiring) into builder functions/modules; do not re-introduce unused stub classes |
 | `focus/src/GameFocus.ts` | 784 | Extract tick pipeline stages + handover/telemetry |
 | `nar/src/nar-execution.ts` | 781 | Extract cycle stages (`perceive`/`attend`/`reason`/`authorize`/`propose`/`learn`) |
-| `bin/src/lib/mcp/observe-tools.ts` | 775 | Split into observe-run tools vs bundle/replay tools |
+| `bin/src/lib/mcp/observe-tools.ts` | 776 | Split into observe-run tools vs bundle/replay tools |
 | `memory/src/memory.ts` | 765 | Extract concept store facade + consolidation hooks |
 | `admit/src/repertoire.ts` | 740 | Split artifact/book types from store logic |
-| `loop/src/contract.ts` | 730 | Split contract types/schema from evaluation |
-| `memory/src/fold-views.ts` | 722 | Split analyzer defs/views from core view factories (also dedupes inline types) |
 | `loop/src/appraise.ts` | 714 | Split rubric stages |
 | `admit/src/sandbox.ts` | 699 | Split policy vs execution |
 | `faculties/src/engine.ts` | 697 | Split engine wiring from stage handlers |
-| `contract/src/routes.ts` | 689 | Split route groups by resource |
+| `contract/src/routes.ts` | 690 | Split route groups by resource |
 | `proposal/src/lifecycle.ts` | 682 | Split lifecycle state machine from gate adapters |
-| `kernel/src/step.ts` | 670 | Split stage implementations (fits budget cap 700, aim lower) |
+| `kernel/src/step.ts` | 670 | Split stage implementations |
 | `agent/src/phases.ts` | 650 | Split phase definitions |
-| `oracles/src/OracleSpec.ts` | 646 | Split spec types from registry/loader |
 | `admit/src/policies.ts` | 591 | Split policy rules |
-| `schemas/src/genome/schemas/events/nar.ts` | 590 | Zero-ref candidate (see §2.2) |
-| `kernel/src/truth.ts` | 588 | P0 split (see §2.1) |
+| `schemas/src/genome/schemas/events/nar.ts` | 590 | Generator data module — split by event family if practical |
 | `kernel/src/reduce.ts` | 587 | Acceptable under 650 cap; optional further split |
 | `events/src/bridge.ts` | 587 | Split adapters by event family |
 | `events/src/taxonomy.ts` | 578 | Data table — keep, or split per domain |
-| `oracles/src/oracle.ts` | 568 | Split registry/oracle interfaces |
 | `loop/src/select.ts` | 568 | Split candidate filters/scoring |
+| `oracles/src/oracle.ts` | 564 | Split registry/oracle interfaces |
 | `agent/src/create-agent.ts` | 555 | Split factory presets |
 | `util/src/ledger.ts` | 533 | Split schema helpers |
 | `bin/src/commands/demo/record.ts` | 525 | Split recording helpers |
 | `oracles/src/pins.ts` | 517 | Split pin store serialization |
-| `util/src/bag.ts` | 513 | Split priority/bag operations |
-| `games/src/arena-lanes.ts` | 506 | Extend lane config factory |
+| `util/src/bag.ts` | 514 | Split priority/bag operations |
+| `games/src/arena-lanes.ts` | 507 | Extend lane config factory |
 | `loop/src/self-model.ts` | 505 | Split self-model updates |
 | `admit/src/admission-machinery.ts` | 504 | Split pipeline stages |
 
-**Pattern:** keep the original path as a barrel re-export so importers and alias tables stay stable; run `pnpm aliases:generate` after new files appear (source-module aliases are derived automatically). Verify no cycles (`madge`) and no new zero-ref modules.
+**Pattern:** keep the original path as a barrel re-export so importers and alias tables stay stable; run `pnpm aliases:generate` after new files appear. Verify no cycles (`pnpm deps:gate`) and no new zero-ref modules (`pnpm refs:scan`).
 
-### 3.1 Audit-tooling fix
+### 3.1 Audit-tooling fix — ✅ DONE (`pnpm refs:oversize`)
 Replace the shallow glob in TODO checklists with a reusable script (e.g. `scripts/oversize-files.ts`, wired as `pnpm refs:oversize` or folded into `refs:scan`) so future audits cannot miss nested modules.
 
 ---
@@ -143,14 +152,14 @@ Recompute with: `pnpm dlx jscpd packages/<pkg>/src --min-lines 6 --min-tokens 40
 
 ---
 
-## 5. P3 — Type/API Dedupe & Correctness Fixes
+## 5. P3 — Type/API Dedupe & Correctness Fixes — ✅ DONE
 
-- **Cognitive duplicate types:** `CapabilitySnapshot` and `CapabilityDiff` are declared both in `packages/cognitive/src/types.ts` (lines ~120–133) and `packages/cognitive/src/fold-queries/capability.ts` (post-split). Re-export from one source.
-- **Fold-views analyzer data types:** exported `*AnalyzerData` interfaces (lines ~652–733) duplicate inline shapes in `ANALYZER_DEFS` (`initialData`/`emptyData`). Type the defs array with those interfaces so the shapes have one declaration.
-- **Bug — shared analyzer state:** `createAnalyzer` stores `initialData`/`emptyData` by reference from the shared `ANALYZER_DEFS`; two views/registries built from the same def mutate the same Maps/arrays. Use factories or clone on init/evict.
-- **Bug — ConceptGraph edges:** `createConceptGraphView` keys edges only by `targetTerm` and `subgraph()` matches only targets; source information is lost and edges from different sources collide. Revisit with `sourceTerm` or adjacency-keyed storage. Add a focused unit test.
-- **`kernel/truth.ts` truth-law helpers** may contain repeated verification tables (ties to §2.1).
-- **Exported public-API audit:** run `pnpm exports:audit` / `pnpm gate:exports` after splits; keep barrels consistent so no consumer breaks.
+- ✅ **Cognitive duplicate types:** `CapabilitySnapshot` and `CapabilityDiff` are declared both in `packages/cognitive/src/types.ts` (lines ~120–133) and `packages/cognitive/src/fold-queries/capability.ts` (post-split). Re-export from one source.
+- ✅ **Fold-views analyzer data types:** exported `*AnalyzerData` interfaces (lines ~652–733) duplicate inline shapes in `ANALYZER_DEFS` (`initialData`/`emptyData`). Type the defs array with those interfaces so the shapes have one declaration.
+- ✅ **Bug — shared analyzer state (fixed by per-view cloning; test added):** `createAnalyzer` stores `initialData`/`emptyData` by reference from the shared `ANALYZER_DEFS`; two views/registries built from the same def mutate the same Maps/arrays. Use factories or clone on init/evict.
+- ✅ **Bug — ConceptGraph edges (added `sourceTerm`, source-keyed adjacency, forward traversal, endpoint-inclusive subgraph; test added):** `createConceptGraphView` keys edges only by `targetTerm` and `subgraph()` matches only targets; source information is lost and edges from different sources collide. Revisit with `sourceTerm` or adjacency-keyed storage. Add a focused unit test.
+- ✅ **`kernel/truth.ts` truth-law helpers (moved to `truth-verification.ts`)** may contain repeated verification tables (ties to §2.1).
+- ✅ **Exported public-API audit (`pnpm exports:audit` green; `gate:exports` needs built `dist/` artifacts):** run `pnpm exports:audit` / `pnpm gate:exports` after splits; keep barrels consistent so no consumer breaks.
 
 ---
 
@@ -165,33 +174,35 @@ Recompute with: `pnpm dlx jscpd packages/<pkg>/src --min-lines 6 --min-tokens 40
 
 ## 7. Execution Plan
 
-| Day | Focus | Deliverable |
+| Step | Focus | Status |
 |---|---|---|
-| 1 | P0 gates: `truth.ts` split, flaky test isolation, `refs:scan` zero-ref/schema deletion + script updates | `complexity:budget`, `refs:scan`, lint, tests green |
-| 2 | P0 scripts TS errors (55) — fix stale API call sites or explicitly exclude with boundary doc | `pnpm tsc --noEmit` clean repo-wide |
-| 3–4 | P1 large files tier 1: `nar/core.ts`, `nar-execution.ts`, `GameFocus.ts`, `memory.ts`, `observe-tools.ts`, `fold-views.ts` | ≤500 lines each, barrels kept, tests green |
-| 5 | P1 large files tier 2 (remaining ~27 files) | all source ≤500 (excl. generated) |
-| 6 | P2 duplication: `terms`, `oracles`, `bin` | each under target; jscpd re-measured |
-| 7 | P2 duplication: remaining packages + P3 type/bug fixes | report below 2% per tier; focused tests added |
-| 8 | Verification, `complexity:budget` baseline update, docs/README regeneration (`pnpm readme` where needed) | all gates green, baseline recorded |
+| 1 | P0 gates: `truth.ts` split, flaky test isolation, `refs:scan` zero-ref/schema repair, script updates | ✅ DONE |
+| 2 | P0 scripts TS errors (55) — stale call sites fixed, dead one-offs deleted, supported scripts cited | ✅ DONE |
+| 3 | P3 correctness/type dedupe (cognitive types, analyzer isolation, ConceptGraph edges, truth helpers) | ✅ DONE |
+| 4 | P1 tooling (`refs:oversize`) + first splits (`fold-views`, `OracleSpec`, `loop/contract`) | ✅ DONE |
+| 5 | P1 remaining 28 files (table in §3), prioritize tier 1: `nar/core.ts`, `GameFocus.ts`, `nar-execution.ts`, `observe-tools.ts`, `memory.ts` | ⬜ NEXT |
+| 6 | P2 duplication: remeasure per package (use local tool or add devDependency; avoid network), then `terms`, `oracles`, `bin` under target | ⬜ TODO |
+| 7 | P2 remaining packages; keep `impact`/`top-level` tests green | ⬜ TODO |
+| 8 | Final verification: full gates, determinism rerun, docs/readme regeneration, commit | ⬜ TODO |
 
----
+**Clarifications for next session:**
+- `pnpm gate:exports` needs package `dist/` outputs; `pnpm exports:audit` is green without a build.
+- P2 numbers in §4 are stale baselines from 2026-12-24; some modules (e.g. `terms` map/set) were already deduplicated before this pass. Recompute before editing.
+- `pnpm refs:oversize -- --check` can be used as the future P1 gate once the remaining table reaches zero.
 
 ## 8. Success Criteria (measurable)
 
-| Check | Target |
-|---|---|
-| `pnpm tsc --noEmit` | 0 errors (packages + scripts) |
-| `pnpm lint` | 0 |
-| `pnpm test:unit` / `pnpm test:integration` | all pass, deterministic (repeat 3×) |
-| `pnpm complexity:budget` | green |
-| `pnpm refs:scan` | zero-ref modules = 0, no stale registry/uncited findings |
-| Files >500 lines (excl. `generated/`) | 0 |
-| `jscpd` per package (min-lines 6, min-tokens 40) | every package <5%, tier hotspots <2–3% |
-| `pnpm aliases:generate` diff | stable; alias tables not regrown |
-| `pnpm gate:exports` / `pnpm exports:audit` | pass after barrel changes |
-
----
+| Check | Target | Current |
+|---|---|---|
+| `pnpm tsc --noEmit` | 0 errors (packages + scripts) | ✅ 0 |
+| `pnpm lint` | 0 | ✅ 0 |
+| `pnpm test:unit` / `pnpm test:integration` | all pass, deterministic (repeat 3×) | ✅ 1459 / 56 (one run; repeat before release) |
+| `pnpm complexity:budget` | green | ✅ green |
+| `pnpm refs:scan` | zero-ref = 0, no stale registry/uncited findings | ✅ green |
+| Files >500 lines (excl. `generated/`) | 0 | ❌ 28 remaining |
+| `jscpd` per package (min-lines 6, min-tokens 40) | every package <5%, tier hotspots <2–3% | ⬜ not remeasured |
+| `pnpm aliases:generate` diff | stable; alias tables not regrown | ✅ stable |
+| `pnpm exports:audit` / `pnpm gate:exports` | pass after barrel changes | ✅ audit green; gate needs built `dist/` |
 
 ## 9. Non-Goals (explicit)
 
@@ -212,6 +223,8 @@ pnpm test:unit
 pnpm test:integration
 pnpm complexity:budget
 pnpm refs:scan
+pnpm refs:oversize            # recursive >500-line audit
+tsx --tsconfig tsconfig.root.json scripts/oversize-files.ts --check
 
 # Large-file audit (accurate)
 find packages -name "*.ts" -path "*/src/*" -exec wc -l {} + | awk '$1>500' | grep -v generated | sort -rn
@@ -229,4 +242,4 @@ pnpm vitest-configs:generate
 
 ---
 
-*Generated: 2026-12-24 | Baseline: post-cleanup session (commits `a131d33b1`..`f97598025`)*
+*Generated: 2026-12-24 | Last progress update: P0 gates green, P3 done, P1 28 files remaining | Baseline: post-cleanup session (commits `a131d33b1`..`f97598025`)*

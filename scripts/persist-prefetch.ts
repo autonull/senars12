@@ -120,6 +120,7 @@ async function runPrefetchCollection(config: PrefetchConfig): Promise<void> {
         maxMemoryOps: 1000,
         maxLMCalls: 10,
         wallclockDeadlineMs: 5000,
+        consumed: { cycles: 0, depth: 0, memoryOps: 0, llmCalls: 0 },
       };
 
       for (let ep = 0; ep < config.episodesPerSeed; ep++) {

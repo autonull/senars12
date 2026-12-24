@@ -1,5 +1,4 @@
 import { createDefaultReasoningBudget, KernelBudgetGate } from '@senars/governance/gates/KernelBudgetGate';
-import { installIdSource } from '@senars/util/id';
 import { describe, expect, it } from 'vitest';
 
 /**
@@ -12,27 +11,26 @@ import { describe, expect, it } from 'vitest';
  * The id is now minted by a memoized thunk the decision asks for, which is the
  * same answer whenever the decision actually needs one.
  *
- * Counted through an installed id source rather than a spy: `installIdSource` is the
- * seam the id ledger already has, and a counting source observes the real `makeId`.
+ * Counted through the gate's correlation-id source seam so concurrent test files
+ * sharing the process module cache cannot replace it.
  */
-const withCountedIds = (fn: (minted: () => number) => void): void => {
+const withCountedIds = (
+  fn: (minted: () => number, correlationIdSource: () => string) => void
+): void => {
   let calls = 0;
-  const restore = installIdSource(() => {
+  const correlationIdSource = (): string => {
     calls++;
     return `minted-${calls}`;
-  });
-  try {
-    fn(() => calls);
-  } finally {
-    restore();
-  }
+  };
+  fn(() => calls, correlationIdSource);
 };
 
 describe('gate correlation ids are minted where they are used', () => {
   it('mints nothing for a grant, however many it grants', () => {
-    withCountedIds((minted) => {
+    withCountedIds((minted, correlationIdSource) => {
       const gate = new KernelBudgetGate({
         defaultBudget: { ...createDefaultReasoningBudget(), maxLMCalls: 1000 },
+        correlationIdSource,
       });
       const before = minted();
       for (let i = 0; i < 500; i++) {
@@ -44,9 +42,10 @@ describe('gate correlation ids are minted where they are used', () => {
   });
 
   it('mints exactly one for a refusal, and the event carries it', () => {
-    withCountedIds((minted) => {
+    withCountedIds((minted, correlationIdSource) => {
       const gate = new KernelBudgetGate({
         defaultBudget: { ...createDefaultReasoningBudget(), maxLMCalls: 1 },
+        correlationIdSource,
       });
       gate.check({ operation: 'lm-call', estimatedCost: 1 });
       const before = minted();
@@ -62,8 +61,8 @@ describe('gate correlation ids are minted where they are used', () => {
   });
 
   it("uses a caller's correlation id rather than minting one", () => {
-    withCountedIds((minted) => {
-      const gate = new KernelBudgetGate();
+    withCountedIds((minted, correlationIdSource) => {
+      const gate = new KernelBudgetGate({ correlationIdSource });
       const before = minted();
 
       expect(
