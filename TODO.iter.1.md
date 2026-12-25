@@ -1,6 +1,6 @@
 # TODO.iter.1.md — SeNARS Adaptive Agent & UI Plan (Final)
 
-**Status:** Implementation in progress — **P0 (G1–G3) and P1 core complete**; P1 polish then P2 next. Supersedes iterative drafts of this file. `TODO.iter.md` remains the upstream behavior reference (`patham9/iter@e1bdd30`); this document is authoritative for architecture, UI, scope, contracts, and delivery.
+**Status:** Implementation in progress — **P0, P1, and P2 core complete**; P2 polish then P3 next. Supersedes iterative drafts of this file. `TODO.iter.md` remains the upstream behavior reference (`patham9/iter@e1bdd30`); this document is authoritative for architecture, UI, scope, contracts, and delivery.
 
 **Goal:** Give SeNARS approximate or better functional parity with Iter-class self-programming agents — delivered as native SeNARS capabilities in a coherent, demonstrable, configurable web UI.
 
@@ -12,7 +12,7 @@
 | --- | --- | --- | --- |
 | **P0** | Done | ADR 0014; `AgentBackend` port + `AgentCapabilities` optional flags + `BackendRegistry` + NAR/Adaptive adapters + capability-guarded `agent.*` frames (`ui/tests/server/backend-registry.test.ts`); `runBoundedCode` vm-in-worker executor (`tests/unit/capability/executor.test.ts`); LM watchdog/refusal/backup + scripted tool-call double (`tests/unit/lm/watchdog.test.ts`); `adaptive` config skeleton + generated config artifacts; composer textarea/status fixes | Gate G4 value review with Stage A demo |
 | **P1** | Done (core + polish) | Workspaces `Work · Knowledge · Operate` (`ui/src/client/core/workspaces.ts`, `workspace-switcher.ts`, mounted on both shells) + palette commands + Alt+1/2/3; shared focus URL hash + deep links (`store.ts`); Why? and Show in graph on agent answers (`chat-history-panel.ts`); overlay host wiring extracted for all shells (`overlay-wiring.ts`); status/provider chip + pending composer steer; Work status badge/runs/approvals/activity (`work-status.ts`); labeled offline demo + exit (`demo.ts`); container queries on `s-app-shell`; golden F1 test; ADR 0013 config twins cleaned; `overlay:shortcuts` visual cell; pre-existing UI gate debt cleared (`pnpm ui:verify`, `pnpm gate:check` green) | Publish `adaptive` fields in `config-catalog.ts` with server config sync; full approvals/steering with backend runs (P2/P4) |
-| **P2** | Planned | — | Component scan/validate/compile/snapshot, `register_tool` gap, capability bridge handlers + approval checks, Components panel, `examples/adaptive-agent.ts` |
+| **P2** | Core done | `ComponentWorkspace` scan/validate/compile/snapshot/diff/rollback/disable/test (`packages/agent/src/capabilities/workspace.ts`); shared validation in `@senars/capability/component.ts`; `createWorkspaceBridge` path containment; `register_tool` compiles and registers a bounded tool with approval gate; `components.*` capability-gated protocol frames + Operate Components panel; `examples/adaptive-agent.ts`; ADR 0015 (`esbuild` transpiler); `pnpm check`, `pnpm gate:check`, `pnpm ui:verify`, `pnpm examples:check` green | High-risk `exec` approval wiring, connections/channels status, config/presets surfacing in `config-catalog.ts`, full UI flows 4/9 |
 | **P3** | Planned | — | Memory docs, bounded experience, context inspector, review queue/claim inspector |
 | **P4–P7** | Planned | — | Adaptive loop/waits/channels, provider resilience integration, curation actions/selector/bootstrap, learning/multi-agent/cognition |
 
@@ -22,6 +22,7 @@
 - `createWasiSandbox` remains a timeout-only host closure; new agent code uses `runBoundedCode` in `@senars/capability`.
 - Pre-existing UI gate debt cleared in P1: `fast-check` named import, `shortcuts.ts` anchor, `config-editor.ts` v4 user content parts, `overlay:shortcuts` visual cell, `TSX_TSCONFIG_PATH` sanitized in `scripts/gates-consolidated.ts`, stale `'mock'`/`'webllm'` provider defaults cleaned (ADR 0013).
 - Latent UI bugs exposed by shared focus and fixed in P1: `graph3d.ts` unguarded `pluginManager.getPlugin`, `overlay.provider` missing from the intent catalog, `s-app-shell` missing `hydrateFromUrl()` / overlay host / overlay registrations.
+- P2: `typescript@7.1.2` has no JS compiler API; `esbuild@0.28.2` added to `@senars/capability` (ADR 0015). Stale `@senars/worlds` workspace references fixed to `@senars/games` so `pnpm install` resolves.
 
 ---
 

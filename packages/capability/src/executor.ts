@@ -15,6 +15,8 @@ export type BoundedExecutorOptions = {
   readonly memoryMiB?: number;
   readonly maxOutputChars?: number;
   readonly bridge?: CapabilityBridge;
+  /** `metadata` evaluates declarations without requiring a `run` export. */
+  readonly mode?: 'run' | 'metadata';
 };
 
 export type ExecutionResult = {
@@ -67,7 +69,7 @@ let reply = () => {};
 parentPort.on('message', (msg) => {
   if (msg.kind === 'bridge-result') { reply(msg); return; }
   if (msg.kind !== 'run') return;
-  const { code, input, bridgeMethods, timeoutMs } = msg;
+  const { code, input, bridgeMethods, timeoutMs, mode } = msg;
   const callBridge = async (method, args) => {
     const id = Math.random().toString(36).slice(2);
     const response = new Promise((resolve) => { reply = resolve; });
@@ -77,10 +79,14 @@ parentPort.on('message', (msg) => {
     if (!res.ok) throw new Error(res.error);
     return res.value;
   };
+  const __module = { exports: {} };
   const sandbox = Object.freeze({
     __input: input,
     __callBridge: callBridge,
     __allowed: new Set(bridgeMethods),
+    __module,
+    module: __module,
+    exports: __module.exports,
     console: Object.freeze({ log() {}, warn() {}, error() {} }),
     TextEncoder, TextDecoder,
   });
@@ -95,12 +101,19 @@ parentPort.on('message', (msg) => {
     '    : () => { throw new Error("CAPABILITY_DENIED:" + __name); };',
     '}',
   ].join('\\n');
-  const script = '(async () => {\\n' + prelude + '\\n' + code +
-    '\\nconst __fn = typeof component !== "undefined" ? component.run : typeof run !== "undefined" ? run : undefined;' +
-    '\\nif (typeof __fn !== "function") throw new Error("No run/component.run export");' +
-    '\\nreturn await __fn(__input, __ctx);\\n})()';
+  const tail = mode === 'metadata'
+    ? '\\nreturn __module.exports;'
+    : '\\nconst __fn = __module.exports?.component?.run ?? __module.exports?.run ??' +
+      ' (typeof component !== "undefined" ? component.run : typeof run !== "undefined" ? run : undefined);' +
+      '\\nif (typeof __fn !== "function") throw new Error("No run/component.run export");' +
+      '\\nreturn await __fn(__input, __ctx);';
+  const script = '(async () => {\\n' + prelude + '\\n' + code + tail + '\\n})()';
+  const cloneable = (value) => {
+    try { return JSON.parse(JSON.stringify(value === undefined ? null : value)); }
+    catch { return String(value); }
+  };
   new vm.Script(script, { filename: 'component.js' }).runInContext(ctx)
-    .then((value) => parentPort.postMessage({ kind: 'done', value }))
+    .then((value) => parentPort.postMessage({ kind: 'done', value: cloneable(value) }))
     .catch((error) => parentPort.postMessage({ kind: 'error', message: String(error && error.message || error) }));
 });
 `;
@@ -208,6 +221,6 @@ export function runBoundedCode(
       finish(() => reject(new ExecutionError(`Worker exited with code ${exitCode}`, 'OPERATION_ERROR', { exitCode })));
     });
 
-    worker.postMessage({ kind: 'run', code, input, bridgeMethods, timeoutMs });
+    worker.postMessage({ kind: 'run', code, input, bridgeMethods, timeoutMs, mode: options.mode ?? 'run' });
   });
 }

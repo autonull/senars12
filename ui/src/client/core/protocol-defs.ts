@@ -10,6 +10,17 @@
  */
 
 import {
+  ComponentsContentMsg,
+  ComponentsDiffMsg,
+  ComponentsListedMsg,
+  ComponentsListMsg,
+  ComponentsReadMsg,
+  ComponentsRollbackMsg,
+  ComponentsSetEnabledMsg,
+  ComponentsTestMsg,
+  ComponentsTestResultMsg,
+} from '@senars/protocol/index';
+import {
   AgentActivityMsg,
   AgentPendingMsg,
   AgentRunsMsg,
@@ -91,6 +102,15 @@ const toClient = (type: string, label: string, schema: ZodType): ProtocolSpec =>
 
 /** Every wire message, keyed by its `type`. */
 export const PROTOCOL_SPECS: Readonly<Record<string, ProtocolSpec>> = {
+  'components.list': toServer('components.list', 'List Components', ComponentsListMsg),
+  'components.read': toServer('components.read', 'Read Component', ComponentsReadMsg),
+  'components.setEnabled': toServer('components.setEnabled', 'Set Component Enabled', ComponentsSetEnabledMsg),
+  'components.diff': toServer('components.diff', 'Component Diff', ComponentsDiffMsg),
+  'components.rollback': toServer('components.rollback', 'Rollback Component', ComponentsRollbackMsg),
+  'components.test': toServer('components.test', 'Test Component', ComponentsTestMsg),
+  'components.listed': toClient('components.listed', 'Components Listed', ComponentsListedMsg),
+  'components.content': toClient('components.content', 'Component Content', ComponentsContentMsg),
+  'components.testResult': toClient('components.testResult', 'Component Test Result', ComponentsTestResultMsg),
   'agent.select': toServer('agent.select', 'Agent Select', AgentSelectMsg),
   'agent.status': toClient('agent.status', 'Agent Status', AgentStatusMsg),
   'agent.activity': toClient('agent.activity', 'Agent Activity', AgentActivityMsg),

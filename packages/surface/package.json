@@ -27,7 +27,7 @@
     "@senars/mining": "workspace:*",
     "@senars/profiles": "workspace:*",
     "@senars/util": "workspace:*",
-    "@senars/worlds": "workspace:*",
+    "@senars/games": "workspace:*",
     "zod": "^4.6.7"
   }
 }

@@ -1,4 +1,17 @@
 export {
+  ALLOWED_CAPABILITIES,
+  type ComponentDescriptor,
+  type ComponentRole,
+  type ComponentValidation,
+  COMPONENT_LIMITS,
+  COMPONENT_ROLES,
+  compileComponent,
+  inspectComponent,
+  isComponentName,
+  isToolSchema,
+  validateComponent,
+} from './component';
+export {
   type BoundedExecutorOptions,
   type CapabilityBridge,
   DEFAULT_EXECUTION_MEMORY_MIB,

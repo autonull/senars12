@@ -149,10 +149,8 @@ export interface ShadowChange<T = void> {
    */
   readonly approval?: string;
   /**
-   * Land the change once validated. Off by default, and off for the two tools
-   * whose change is validated but deliberately *not* landed — a tool's code is
-   * never compiled into the registry, and a rule is never compiled into the
-   * processor. Their report says so; landing it anyway would contradict it.
+   * Land the change once validated. Off by default; self tools that register
+   * compiled artifacts do so explicitly through their own activation path.
    */
   readonly merge?: boolean;
 }

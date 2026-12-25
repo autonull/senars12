@@ -354,7 +354,7 @@
     "@senars/ui-webllm": "workspace:*",
     "@senars/util": "workspace:*",
     "@senars/verification": "workspace:*",
-    "@senars/worlds": "workspace:*",
+    "@senars/games": "workspace:*",
     "ai": "^7.1.14",
     "cbor-x": "^1.6.9",
     "clingo-wasm": "^0.6.0",

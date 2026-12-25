@@ -2,6 +2,7 @@ import { css, html, type TemplateResult } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import { BaseComponent } from '../core/base-component';
 import { dispatchCommand } from '../core/commands';
+import './components-panel';
 import { exitOfflineDemo, startOfflineDemo } from '../core/demo';
 import { eventBus } from '../core/events';
 import { $lmProvider } from '../core/lm-provider';
@@ -42,6 +43,14 @@ export class WorkStatus extends BaseComponent {
     eventBus.emit('overlay:open', { id });
   }
 
+  private toggleComponents(event: Event): void {
+    const panel = this.shadowRoot?.querySelector('s-components-panel') as
+      | { toggle(): void }
+      | undefined;
+    panel?.toggle();
+    event.stopPropagation();
+  }
+
   protected override render(): TemplateResult {
     const demo = $demoMode.get();
     const provider = $lmProvider.get();
@@ -74,6 +83,10 @@ export class WorkStatus extends BaseComponent {
       <span class="badge">
         <button data-action="activity" @click=${() => this.open('events')}>Activity (${activity.length})</button>
       </span>
+      <span class="badge">
+        <button data-action="components" @click=${this.toggleComponents}>Components</button>
+      </span>
+      <s-components-panel></s-components-panel>
     `;
   }
 }

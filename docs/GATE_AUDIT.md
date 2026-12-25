@@ -7,7 +7,7 @@
 
 - **4 gate implementations** in `src/governance/gates/` (L2 registrations behind kernel stage ports).
 - **5 kernel ports** declared in `packages/kernel/src/`.
-- **118 log-writer files** (260 mint/emit/record call sites) — the event surface the audit enumerates below.
+- **119 log-writer files** (261 mint/emit/record call sites) — the event surface the audit enumerates below.
 - Admission is fail-closed at the proposal judge (§1.2 stages 0–7); gates record decisions, the log is the audit truth.
 
 ## 1. Gate implementations
@@ -127,6 +127,7 @@
 | `packages/protocol/src/backend.ts` | 1 | .record( 1 |
 | `packages/protocol/src/capabilities.ts` | 1 | .record( 1 |
 | `packages/protocol/src/chat.ts` | 1 | .record( 1 |
+| `packages/protocol/src/components.ts` | 1 | .record( 1 |
 | `packages/protocol/src/config.ts` | 1 | .record( 1 |
 | `packages/protocol/src/error.ts` | 1 | .record( 1 |
 | `packages/protocol/src/ui-command.ts` | 1 | .record( 1 |

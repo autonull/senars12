@@ -16,6 +16,12 @@ export class BackendUnavailableError extends Error {
 }
 
 const FRAME_CAPABILITIES: Partial<Record<string, AgentBackendCapability>> = {
+  'components.list': 'components',
+  'components.read': 'components',
+  'components.setEnabled': 'components',
+  'components.diff': 'components',
+  'components.rollback': 'components',
+  'components.test': 'components',
   'agent.activity': 'adaptiveStatus',
   'agent.pending': 'adaptiveStatus',
   'agent.runs': 'runs',

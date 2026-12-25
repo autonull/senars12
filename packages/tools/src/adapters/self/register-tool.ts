@@ -1,4 +1,7 @@
 import { tool, type Tool } from 'ai';
+import { runBoundedCode, validateComponent } from '@senars/capability';
+import { toolError, toolOk } from '@senars/types/engine';
+import type { ToolSchema } from '@senars/types/tools';
 import { z } from 'zod';
 import { type SelfToolsContext, unavailable, writeAndValidate } from './context';
 
@@ -6,7 +9,7 @@ export const registerToolTool = (ctx: SelfToolsContext): Tool => {
   const { deps } = ctx;
   return tool({
     description:
-      'Register a new tool in the ToolManager. Tool implementation is validated in shadow worktree. Supports worktree reuse.',
+      'Register a new tool in the ToolManager. Tool implementation is validated in shadow worktree, compiled, and executed in a bounded sandbox.',
     inputSchema: z.strictObject({
       toolName: z.string().describe('Name of the tool to register'),
       toolCode: z.string().describe('Tool implementation as TypeScript code'),
@@ -23,12 +26,38 @@ export const registerToolTool = (ctx: SelfToolsContext): Tool => {
       });
       if (!outcome.success) return outcome;
 
-      // D6 honesty: shadow-validated code is not compiled or registered
-      // with the ToolManager — report validation, not registration.
+      if (deps.approval) {
+        const verdict = await deps.approval.requestApproval({
+          action: 'register_tool',
+          payload: JSON.stringify({ toolName, description }),
+          risk: 'high',
+        });
+        if (!verdict.approved) {
+          return { success: false, error: verdict.feedback ?? 'Approval denied', toolName };
+        }
+      }
+
+      const validation = await validateComponent('tools', toolName, toolCode);
+      if (validation.error) {
+        return { success: false, error: validation.error, toolName, diff: outcome.diff, worktreeId: outcome.worktreeId };
+      }
+      const params = (validation.descriptor.parameters ?? schema) as ToolSchema;
+      deps.toolManager.register({
+        name: toolName,
+        description,
+        parameters: params,
+        execute: async (args) => {
+          try {
+            const result = await runBoundedCode(validation.js, args, { bridge: {} });
+            return toolOk(result.value);
+          } catch (error) {
+            return toolError(error);
+          }
+        },
+      });
       return {
-        success: false,
-        error:
-          'not-supported: shadow-validated tool code was not registered (compilation step not implemented)',
+        success: true,
+        registered: true,
         toolName,
         diff: outcome.diff,
         worktreeId: outcome.worktreeId,

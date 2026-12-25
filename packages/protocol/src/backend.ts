@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { ComponentRecordFrame } from './components';
 import { AgentCapabilities, type AgentCapabilities as AgentCapabilitiesType } from './capabilities';
 
 export type AgentBackendCapability = keyof AgentCapabilitiesType['supports'];
@@ -36,6 +37,15 @@ export const AgentRunSchema = z.object({
 });
 export type AgentRun = z.infer<typeof AgentRunSchema>;
 
+export interface AgentComponentOps {
+  list(): Promise<{ components: ComponentRecordFrame[]; errors: { id: string; error: string }[] }>;
+  read(id: string): Promise<{ id: string; source: string; js: string; previous?: string; history: { version: number; hash: string; at: number }[] } | undefined>;
+  setEnabled(id: string, enabled: boolean): Promise<void>;
+  diff(id: string): Promise<{ previous?: string; current: string }>;
+  rollback(id: string, version: number): Promise<void>;
+  test(id: string, input: Record<string, unknown>): Promise<{ ok: boolean; value: unknown; error?: string; truncated?: boolean }>;
+}
+
 /** One agent runtime behind a capability-gated port (NAR or Adaptive). */
 export interface AgentBackend {
   readonly id: string;
@@ -46,5 +56,6 @@ export interface AgentBackend {
   pendingInput(): string[];
   chat?(input: string, emit: (chunk: string) => void, signal?: AbortSignal): Promise<string>;
   runs?(): AgentRun[];
+  components?(): AgentComponentOps | undefined;
   dispose?(): void;
 }

@@ -2,6 +2,7 @@ graph TD
   _["."]
   admit["admit"]
   agent["agent"]
+  agent_capabilities["agent/capabilities"]
   agent_plugins["agent/plugins"]
   autonomy["autonomy"]
   bag["bag"]
@@ -272,6 +273,9 @@ graph TD
   agent --> types
   agent --> util
   agent --> verification
+  agent_capabilities --> capability
+  agent_capabilities --> motor
+  agent_capabilities --> types
   agent_plugins --> engine
   agent_plugins --> errors
   agent_plugins --> motor
@@ -387,6 +391,7 @@ graph TD
   capability --> agent
   capability --> errors
   capability --> motor
+  capability --> types
   capability --> util
   cli --> agent
   cli --> bin_commands
@@ -1107,6 +1112,7 @@ graph TD
   tools_adapters --> types
   tools_adapters --> util
   tools_adapters_self --> agent
+  tools_adapters_self --> capability
   tools_adapters_self --> cognitive_impls
   tools_adapters_self --> config
   tools_adapters_self --> kernel
@@ -1115,6 +1121,7 @@ graph TD
   tools_adapters_self --> rules
   tools_adapters_self --> rules_impls
   tools_adapters_self --> terms
+  tools_adapters_self --> types
   tools_adapters_self --> util
   tools_impls --> errors
   tools_impls --> events

@@ -37,9 +37,8 @@ the full Stage A/B plan proceeds as designed.
    isolation, not an OS security boundary.
 3. **Transpiler and module home.** Agent capabilities live under
    `packages/agent/src/capabilities/` with substrate additions in existing
-   workspaces. TS→JS compilation uses the existing `typescript` API at runtime
-   (already a dev dependency, no new runtime package); `esbuild` is only a
-   fallback if the compiler API proves unavailable in the packaged runtime.
+   workspaces. TS→JS compilation uses `esbuild` as one explicit runtime
+   dependency (see ADR 0015: TypeScript 7.1.2 exposes no JS compiler API).
 4. **Provider policy (G3).** `packages/lm/src/service/watchdog.ts` provides
    independent first-token, stall, and total watchdogs over one `AbortSignal`,
    refusal/filter/empty classification, and one backup attempt with primary

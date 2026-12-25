@@ -1,23 +1,27 @@
-import { generateId } from '@senars/util/id';
+import { ComponentWorkspace } from '@senars/agent/capabilities';
 import type {
   AgentActivityEntry,
   AgentBackend,
   AgentCapabilities,
+  AgentComponentOps,
   AgentRun,
   AgentStatus,
 } from '@senars/protocol/index';
+import { generateId } from '@senars/util/id';
 
 export type AdaptiveBackendOptions = {
   readonly id?: string;
   readonly name?: string;
   readonly chat?: (input: string, emit: (chunk: string) => void, signal?: AbortSignal) => Promise<string>;
   readonly now?: () => number;
+  readonly workspaceRoot?: string;
 };
 
 export function createAdaptiveBackend(options: AdaptiveBackendOptions = {}): AgentBackend {
   const id = options.id ?? 'adaptive';
   const name = options.name ?? 'Adaptive (skeleton)';
   const now = options.now ?? (() => Date.now());
+  const workspace = options.workspaceRoot ? new ComponentWorkspace(options.workspaceRoot) : undefined;
   const capabilities: AgentCapabilities = {
     engine: 'adaptive',
     supports: {
@@ -35,7 +39,7 @@ export function createAdaptiveBackend(options: AdaptiveBackendOptions = {}): Age
       approvals: true,
       adaptiveStatus: true,
       sessions: false,
-      components: false,
+      components: !!workspace,
       memory: false,
       context: false,
       knowledge: false,
@@ -68,6 +72,43 @@ export function createAdaptiveBackend(options: AdaptiveBackendOptions = {}): Age
     },
     runs(): AgentRun[] {
       return [...runs].reverse();
+    },
+    components(): AgentComponentOps | undefined {
+      if (!workspace) return undefined;
+      return {
+        list: async () => {
+          const snapshot = await workspace.scan();
+          return {
+            components: snapshot.components.map((c) => ({
+              id: c.id, role: c.role, name: c.name, hash: c.hash, version: c.version,
+              enabled: c.enabled, description: c.description,
+              declaredCapabilities: [...c.declaredCapabilities], error: c.error,
+            })),
+            errors: [...snapshot.errors],
+          };
+        },
+        read: async (id) => {
+          const history = await workspace.diff(id);
+          const snapshot = await workspace.scan();
+          const record = snapshot.components.find((c) => c.id === id);
+          return record
+            ? { id, source: history.current, js: record.js, previous: history.previous, history: record.history.map((v) => ({ version: v.version, hash: v.hash, at: v.at })) }
+            : undefined;
+        },
+        setEnabled: (id, enabled) => workspace.setEnabled(id, enabled),
+        diff: (id) => workspace.diff(id),
+        rollback: async (id, version) => {
+          await workspace.rollback(id, version);
+        },
+        test: async (id, input) => {
+          try {
+            const { value, truncated } = await workspace.test(id, input);
+            return { ok: true, value, truncated };
+          } catch (error) {
+            return { ok: false, value: null, error: error instanceof Error ? error.message : String(error) };
+          }
+        },
+      };
     },
     async chat(input, emit, signal): Promise<string> {
       const at = now();

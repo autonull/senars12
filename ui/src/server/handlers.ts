@@ -116,6 +116,14 @@ export function handleAgentSelect(
     if (backend.capabilities.supports.runs && backend.runs) {
       (ctx.ws as WebSocket).send(JSON.stringify({ type: 'agent.runs', runs: backend.runs() }));
     }
+    const componentOps = backend.capabilities.supports.components ? backend.components?.() : undefined;
+    if (componentOps) {
+      void componentOps.list().then((listed) => {
+        if (isOpen(ctx.ws as WebSocket)) {
+          (ctx.ws as WebSocket).send(JSON.stringify({ type: 'components.listed', ...listed }));
+        }
+      });
+    }
   } catch (error) {
     if (isOpen(ctx.ws as WebSocket)) {
       (ctx.ws as WebSocket).send(

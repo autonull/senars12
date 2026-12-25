@@ -21,6 +21,19 @@ export type {
   ToolSpec as Tool,
 } from '@senars/types/tools';
 export { objectSpec } from '@senars/types/tools';
+export type { ComponentRecordFrame } from './components';
+export {
+  ComponentRecordSchema,
+  ComponentsContentMsg,
+  ComponentsDiffMsg,
+  ComponentsListedMsg,
+  ComponentsListMsg,
+  ComponentsReadMsg,
+  ComponentsRollbackMsg,
+  ComponentsSetEnabledMsg,
+  ComponentsTestResultMsg,
+  ComponentsTestMsg,
+} from './components';
 export {
   AgentActivityMsg,
   AgentPendingMsg,
@@ -32,6 +45,7 @@ export {
   type AgentActivityEntry,
   type AgentBackend,
   type AgentBackendCapability,
+  type AgentComponentOps,
   type AgentRun,
   AgentActivityEntrySchema,
   AgentRunSchema,
