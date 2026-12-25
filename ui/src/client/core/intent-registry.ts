@@ -31,6 +31,8 @@ import { recordCommandUse } from './command-history';
 import { validateCommandArgs } from './command-schemas';
 import { availableComposerModes, type ComposerMode } from './composer-modes';
 import { eventBus } from './events';
+import { $workspace } from './store';
+import { WORKSPACES, workspaceHref } from './workspaces';
 import { narsBackend } from './nars-backend';
 import { PANEL_KINDS, panelDef } from './panel-defs';
 import { foldableSections, sectionTree } from './sections';
@@ -740,6 +742,23 @@ const staticIntents: Record<string, IntentDescriptor> = {
   [demoList.id]: demoList,
 };
 
+const workspaceCommands = (): IntentDescriptor[] =>
+  WORKSPACES.map((workspace) =>
+    command(
+      `workspace.${workspace.id}`,
+      `Workspace: ${workspace.label}`,
+      'Navigate',
+      () => {
+        $workspace.set(workspace.id);
+        eventBus.emit('workspace:change', { workspace: workspace.id });
+        const href = workspaceHref(workspace.id);
+        const target = new URL(href, globalThis.location?.origin || 'http://localhost');
+        if (globalThis.location?.pathname !== target.pathname) globalThis.location.assign(href);
+      },
+      { keywords: `workspace switch ${workspace.label}` }
+    )
+  );
+
 // The catalog merges the static/derived intents with the framework's runtime
 // registry (`registerIntent`/`upsertIntent`), cached by registry version so a
 // newly registered command appears without an explicit rebuild.
@@ -753,6 +772,7 @@ function buildCatalog(): IntentCatalog<string, IntentDescriptor> {
     ...Object.fromEntries(overlayCommands().map((i) => [i.id, i])),
     ...Object.fromEntries(panelCommands.map((i) => [i.id, i])),
     ...Object.fromEntries(composerModeCommands().map((i) => [i.id, i])),
+    ...Object.fromEntries(workspaceCommands().map((i) => [i.id, i])),
     ...Object.fromEntries(getIntents().map((i) => [i.id, i])),
   };
   return defineIntentCatalog(allIntents);

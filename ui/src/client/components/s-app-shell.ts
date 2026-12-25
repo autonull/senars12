@@ -34,6 +34,15 @@ export class AppShell extends BaseComponent {
       height: 100vh;
       background: var(--colors-semantic-bg-base);
       color: var(--colors-semantic-text-primary);
+      container-type: inline-size;
+      container-name: app;
+    }
+    @container app (max-width: 760px) {
+      .panels { position: fixed; }
+      .panel-dock.left, .panel-dock.right {
+        max-width: 100vw;
+        bottom: 0;
+      }
     }
     .viewport {
       width: 100%;
