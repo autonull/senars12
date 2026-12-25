@@ -4,7 +4,7 @@
 import { z } from 'zod';
 
 export const AgentCapabilities = z.object({
-  engine: z.enum(['nar']),
+  engine: z.enum(['nar', 'adaptive']),
   supports: z.object({
     chat: z.boolean(),
     beliefs: z.boolean(),
@@ -14,6 +14,17 @@ export const AgentCapabilities = z.object({
     rlfp: z.boolean(),
     selfReasoning: z.boolean(),
     autonomyLoop: z.boolean(),
+    projection: z.boolean().optional(),
+    control: z.boolean().optional(),
+    runs: z.boolean().optional(),
+    approvals: z.boolean().optional(),
+    adaptiveStatus: z.boolean().optional(),
+    sessions: z.boolean().optional(),
+    components: z.boolean().optional(),
+    memory: z.boolean().optional(),
+    context: z.boolean().optional(),
+    knowledge: z.boolean().optional(),
+    channels: z.boolean().optional(),
   }),
   configSchema: z.record(z.string(), z.any()).optional(),
 });

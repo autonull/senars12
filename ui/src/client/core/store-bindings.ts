@@ -17,6 +17,10 @@ import { applyLmStatus } from './lm-provider';
 import type { CognitiveMetricsData } from './store';
 import {
   $activeLens,
+  $agentActivity,
+  $agentPending,
+  $agentRuns,
+  $agentStatus,
   $chatMessages,
   $cognitiveEvents,
   $cognitiveMetrics,
@@ -104,6 +108,22 @@ export function addAgentMessage(content: string, mode?: string): void {
 /** Applies an incoming server message to the client state and optionally updates the graph. */
 export function applyServerMessage(msg: IncomingFromServer, cy?: Core): void {
   switch (msg.type) {
+    case 'agent.status':
+      $agentStatus.set(msg.status);
+      break;
+
+    case 'agent.activity':
+      $agentActivity.set(msg.entries);
+      break;
+
+    case 'agent.runs':
+      $agentRuns.set(msg.runs);
+      break;
+
+    case 'agent.pending':
+      $agentPending.set(msg.pending);
+      break;
+
     case 'chat.agent.stream':
       $streamingDelta.set($streamingDelta.get() + msg.delta);
       break;

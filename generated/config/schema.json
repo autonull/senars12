@@ -1,4 +1,134 @@
 {
+  "adaptive": {
+    "type": "object",
+    "properties": {
+      "enabled": {
+        "type": "boolean"
+      },
+      "preset": {
+        "type": "object"
+      },
+      "workspaceRoot": {
+        "type": "string"
+      },
+      "components": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "dirs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "maxTools": {
+            "type": "number"
+          },
+          "maxDescriptionChars": {
+            "type": "number"
+          },
+          "maxTransformations": {
+            "type": "number"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "memory": {
+        "type": "object",
+        "properties": {
+          "dir": {
+            "type": "string"
+          },
+          "maxChars": {
+            "type": "number"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "experience": {
+        "type": "object",
+        "properties": {
+          "maxChars": {
+            "type": "number"
+          },
+          "maxSize": {
+            "type": "number"
+          },
+          "retainSize": {
+            "type": "number"
+          },
+          "maxFastSteps": {
+            "type": "number"
+          },
+          "keepReasoning": {
+            "type": "boolean"
+          },
+          "returnValuePreserve": {
+            "type": "number"
+          },
+          "returnValuePreserveMessages": {
+            "type": "number"
+          },
+          "imagePreserveMessages": {
+            "type": "number"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "execution": {
+        "type": "object",
+        "properties": {
+          "timeoutMs": {
+            "type": "number"
+          },
+          "memoryMiB": {
+            "type": "number"
+          },
+          "maxOutputChars": {
+            "type": "number"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "channels": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "slowStepDelayMs": {
+            "type": "number"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "timing": {
+        "type": "object",
+        "properties": {
+          "initWaitMs": {
+            "type": "number"
+          },
+          "defaultDelayMs": {
+            "type": "number"
+          },
+          "errorRecoveryMs": {
+            "type": "number"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
   "app": {
     "type": "object"
   },

@@ -17,6 +17,7 @@ import * as handlers from './handlers';
 type ServerHandler = (ctx: ServerHandlerContext, msg: unknown) => void | Promise<void>;
 
 const SERVER_HANDLERS: Readonly<Record<string, ServerHandler>> = {
+  'agent.select': handlers.handleAgentSelect as ServerHandler,
   'chat.user': handlers.handleChatUser as ServerHandler,
   'config.set': handlers.handleConfigSet as ServerHandler,
   'sync.request': handlers.handleSyncRequest as ServerHandler,

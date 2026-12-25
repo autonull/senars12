@@ -25,7 +25,6 @@ import {
   $lmProvider,
   $reasoningRunning,
   $runTerminations,
-  $streamingDelta,
   $webllmActive,
   $webllmAvailable,
   $workspaceGraph,
@@ -432,7 +431,6 @@ export class SenarsComposer extends BaseComponent {
 
   override connectedCallback() {
     super.connectedCallback();
-    this.watch($streamingDelta);
     this.watch($graphNodes);
     this.watch($workspaceGraph);
     if (this.docked) {
@@ -556,9 +554,8 @@ export class SenarsComposer extends BaseComponent {
   override render() {
     if (!this.docked && !this.isOpen) return html``;
 
-    const streamingDelta = $streamingDelta.get();
     const tokens = estimateTokens(this.textareaValue);
-    const hasContent = !!(streamingDelta || this.textareaValue.trim());
+    const hasContent = !!this.textareaValue.trim();
     const canHistoryUp = inputHistory.length > 0;
     const graph = $workspaceGraph.get();
     const contexts = this.contextRefs.map((id) => ({ id, block: graph.blocks.get(id) }));
@@ -601,7 +598,7 @@ export class SenarsComposer extends BaseComponent {
         <textarea
           class="chat-input"
           placeholder=${COMPOSER_MODE_CATALOG[this.mode]?.hint}
-          .value=${streamingDelta || this.textareaValue}
+          .value=${this.textareaValue}
           @keydown=${this.onKeyDown}
           @focus=${() => (this.composing = true)}
           @blur=${() => {
@@ -679,6 +676,7 @@ export class SenarsComposer extends BaseComponent {
     const reasoningRunning = $reasoningRunning.get();
     const terminations = $runTerminations.get();
     const provider = $lmProvider.get();
+    const modelConfigured = provider.available && provider.id !== 'unknown';
     const isWebLLM = provider.id === 'webllm';
     const showRunLocally = this.webllmAvailable && !$webllmActive.get() && !isWebLLM;
     const runLocallyBtn = showRunLocally
@@ -705,9 +703,9 @@ export class SenarsComposer extends BaseComponent {
               <span>${connectionState}</span>
             </div>
             <div class="status-item">
-              <span class="status-dot ${provider.available ? 'connected' : 'disconnected'}"></span>
-              <button class="provider-chip" data-action="provider" @click=${() => dispatchCommand('overlay.provider')}>
-                LM: ${providerLabel(provider.id)}
+              <span class="status-dot ${modelConfigured ? 'connected' : 'standalone'}"></span>
+              <button class="provider-chip" data-action="provider" title="Choose a provider or model" @click=${() => dispatchCommand('overlay.provider')}>
+                ${modelConfigured ? `LM: ${providerLabel(provider.id)}` : 'No model configured — choose provider'}
               </button>
               <span>${provider.model ?? ''}</span>
               ${provider.stale ? html`<s-icon name="warning" size="10"></s-icon>` : ''}

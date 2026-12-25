@@ -21,6 +21,23 @@ export type {
   ToolSpec as Tool,
 } from '@senars/types/tools';
 export { objectSpec } from '@senars/types/tools';
+export {
+  AgentActivityMsg,
+  AgentPendingMsg,
+  AgentRunsMsg,
+  AgentSelectMsg,
+  AgentStatusMsg,
+} from './agent';
+export {
+  type AgentActivityEntry,
+  type AgentBackend,
+  type AgentBackendCapability,
+  type AgentRun,
+  AgentActivityEntrySchema,
+  AgentRunSchema,
+  AgentStatusSchema,
+  type AgentStatus,
+} from './backend';
 export { AgentCapabilities } from './capabilities';
 export {
   ChatAgentComplete,

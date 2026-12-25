@@ -42,6 +42,7 @@ async function loadSchemas(): Promise<Record<string, SchemaLike>> {
   const dialogueModule = await import('@senars/config/dialogue');
 
   return {
+    adaptive: configModule.adaptiveSchema,
     app: configModule.appConfigSchema,
     bot: configModule.botConfigSchema,
     profile: configModule.botProfileSchema,

@@ -8,6 +8,10 @@ import { derived, setEqual } from '../framework/derived';
 // Import kernel atoms and types from kernel/state.ts
 import {
   $activeRenderer,
+  $agentActivity,
+  $agentPending,
+  $agentRuns,
+  $agentStatus,
   $aspect,
   $capabilityFilter,
   $chatMessages,
@@ -117,6 +121,10 @@ export type { UiConfig };
 // Re-export kernel atoms and types
 export {
   $activeRenderer,
+  $agentActivity,
+  $agentPending,
+  $agentRuns,
+  $agentStatus,
   $aspect,
   $capabilityFilter,
   $chatMessages,

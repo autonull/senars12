@@ -1,6 +1,7 @@
 import { AUTONOMY_MODES, AUTONOMY_POLICIES } from '@senars/autonomy';
 import { LM_TASKS } from '@senars/types/llm';
 import { z } from 'zod';
+import { adaptiveDefaults, adaptiveSchema } from './adaptive';
 import { LM_PROVIDER_NAMES } from '@senars/lm/providers/constants';
 import {
   narCoreBounds,
@@ -295,6 +296,7 @@ const appConfigBase = z.object({
   memory: memorySchema.default({}),
   inference: inferenceSchema.default({}),
   backends: backendsSchema,
+  adaptive: adaptiveSchema.default(adaptiveDefaults),
   irc: ircSchema.optional(),
   routing: routingSchema.default({ objectives: {} }),
   agent: agentSectionSchema,
@@ -320,6 +322,7 @@ export const appConfigSchema = appConfigStrict.transform((config) => {
 });
 
 export type AppConfig = z.infer<typeof appConfigSchema>;
+export type { AdaptiveConfig } from './adaptive';
 export type BotConfig = z.infer<typeof botConfigSchema>;
 export type BotProfile = z.infer<typeof botProfileSchema>;
 export type NarCoreConfig = z.infer<typeof narCoreSchema>;

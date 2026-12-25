@@ -3,6 +3,13 @@
  */
 import { z } from 'zod';
 import {
+  AgentActivityMsg,
+  AgentPendingMsg,
+  AgentRunsMsg,
+  AgentSelectMsg,
+  AgentStatusMsg,
+} from './agent';
+import {
   ChatAgentComplete,
   ChatAgentStream,
   ChatUserMsg,
@@ -45,6 +52,7 @@ import {
 import { UiCommandMsg } from './ui-command';
 
 export const IncomingFromClient = z.discriminatedUnion('type', [
+  AgentSelectMsg,
   ChatUserMsg,
   ConfigSetMsg,
   SyncRequest,
@@ -71,6 +79,10 @@ export const IncomingFromClient = z.discriminatedUnion('type', [
   CycleRewindMsg,
 ]);
 export const IncomingFromServer = z.discriminatedUnion('type', [
+  AgentActivityMsg,
+  AgentPendingMsg,
+  AgentRunsMsg,
+  AgentStatusMsg,
   ChatAgentStream,
   ChatAgentComplete,
   CognitiveDelta,

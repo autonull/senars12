@@ -57,6 +57,7 @@ export {
 export { type LMSettingsShape, lmSettingsSchema, lmSettingsShape } from './lm-schema';
 export { loadConfig, loadConfigFromEnv } from './loader';
 export type { ParameterImprovement, ParameterRecord } from './parameter-ledger';
+export { adaptiveDefaults, adaptiveSchema } from './adaptive';
 export { DEFAULT_LEDGER_PATH, OutcomeLinker, ParameterLedger } from './parameter-ledger';
 export {
   type ParameterScope,
@@ -66,7 +67,7 @@ export {
 } from './parameter-table';
 export { CACHE_DIR, cachePath, cacheRoot } from './paths';
 export { PRESSURE } from './pressure';
-export type { AppConfig, BotConfig, BotProfile, LmConfig, NarCoreConfig } from './schema';
+export type { AdaptiveConfig, AppConfig, BotConfig, BotProfile, LmConfig, NarCoreConfig } from './schema';
 export {
   agentSectionSchema,
   appConfigSchema,

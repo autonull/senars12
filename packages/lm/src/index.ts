@@ -121,6 +121,7 @@ export {
   setRouting,
 } from './providers';
 export { probeEmbeddedLlama } from './providers/embedded-llamacpp';
+export { type MockModelOptions, type MockToolCall, createMockModel } from './providers/mock-model';
 export {
   DEFAULT_LOCAL_MODEL,
   fetchLocalModel,
@@ -138,6 +139,21 @@ export {
   runWithGrammar,
 } from './providers/llamacpp';
 export { endpointPath, fetchBounded, probeJson, probeModelsEndpoint } from './providers/probe';
+export {
+  BackupError,
+  classifyRefusal,
+  createStreamWatchdog,
+  DEFAULT_LM_TIMEOUTS,
+  type BackupResult,
+  type RefusableResult,
+  type RefusalReason,
+  type StreamWatchdog,
+  type WatchdogPhase,
+  type WatchdogTimeouts,
+  LMWatchdogError,
+  runWithBackup,
+  withStreamWatchdog,
+} from './service/watchdog';
 export { RepairJudge } from './repair-judge';
 export { isGpuBackend } from './runtime/llama-runtime';
 export type { RepairJudgeOutput } from './schemas/repair-judge';

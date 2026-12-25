@@ -1,4 +1,17 @@
 export {
+  type BoundedExecutorOptions,
+  type CapabilityBridge,
+  DEFAULT_EXECUTION_MEMORY_MIB,
+  DEFAULT_EXECUTION_TIMEOUT_MS,
+  DEFAULT_MAX_OUTPUT_CHARS,
+  ExecutionCapabilityError,
+  ExecutionError,
+  ExecutionMemoryError,
+  ExecutionTimeoutError,
+  type ExecutionResult,
+  runBoundedCode,
+} from './executor';
+export {
   CapabilityOntology,
   type AdaptationIdResolver,
   type CapabilityOntologyEntry,

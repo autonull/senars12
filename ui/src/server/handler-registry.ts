@@ -8,12 +8,14 @@
 import type { Agent, IncomingFromClient } from '@senars/core';
 import { WebSocket } from 'ws';
 import type { ServerHandlerContext } from '../client/framework/protocol';
+import type { BackendRegistry } from './backends/registry';
 import { getServerProtocolCatalog } from './protocol-server';
 import { errorFrame, type NarLike } from './server-utils';
 import type { UnifiedGraphProjection } from './UnifiedGraphProjection';
 
 export interface HandlerContext {
   agent: Agent | undefined;
+  backends?: BackendRegistry;
   projection: UnifiedGraphProjection | undefined;
   ws: WebSocket;
   nar: () => NarLike | undefined;
@@ -47,6 +49,11 @@ export function handleClientMessage(ctx: HandlerContext, msg: IncomingFromClient
     if (ws.readyState === WebSocket.OPEN) {
       ws.send(JSON.stringify(errorFrame('invalid_message', validation.error ?? 'Invalid message')));
     }
+    return;
+  }
+  const guard = ctx.backends?.guardFrame(msg.type);
+  if (guard) {
+    if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(guard));
     return;
   }
   const entry = catalog.get(validation.type as keyof typeof catalog.definition);

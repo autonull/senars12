@@ -5,8 +5,11 @@
  */
 
 import type { Agent, LensSpec } from '@senars/core';
+import type { AgentBackend, AgentStatus } from '@senars/protocol/index';
+import { makeId } from '@senars/util/id';
 import { WebSocket } from 'ws';
 import type { ServerHandlerContext } from '../client/framework/protocol';
+import type { BackendRegistry } from './backends/registry';
 import {
   aggregateChatResponse,
   applyConfigField,
@@ -48,10 +51,39 @@ function getActiveRun(ctx: ServerHandlerContext): { current: AbortController | u
   return ctx.activeRun as { current: AbortController | undefined };
 }
 
+function getBackends(ctx: ServerHandlerContext): BackendRegistry | undefined {
+  return (ctx as ServerHandlerContext & { backends?: BackendRegistry }).backends;
+}
+
+function sendStatus(ctx: ServerHandlerContext, backend: AgentBackend): void {
+  if (!isOpen(ctx.ws as WebSocket)) return;
+  const status: AgentStatus = backend.status();
+  (ctx.ws as WebSocket).send(JSON.stringify({ type: 'agent.status', status }));
+  if (backend.capabilities.supports.adaptiveStatus) {
+    (ctx.ws as WebSocket).send(JSON.stringify({ type: 'agent.activity', entries: backend.activity() }));
+    (ctx.ws as WebSocket).send(JSON.stringify({ type: 'agent.pending', pending: backend.pendingInput() }));
+  }
+}
+
 export async function handleChatUser(
   ctx: ServerHandlerContext,
   msg: { type: 'chat.user'; content: string; mode?: string; contexts?: string[] }
 ): Promise<void> {
+  const backend = getBackends(ctx)?.active();
+  if (backend?.chat && (backend.capabilities.engine === 'adaptive' || !ctx.agent)) {
+    const response = await backend.chat(msg.content, (delta) => {
+      if (isOpen(ctx.ws as WebSocket) && delta) {
+        (ctx.ws as WebSocket).send(JSON.stringify({ type: 'chat.agent.stream', delta }));
+      }
+    });
+    sendStatus(ctx, backend);
+    if (isOpen(ctx.ws as WebSocket)) {
+      (ctx.ws as WebSocket).send(
+        JSON.stringify({ type: 'chat.agent.complete', messageId: makeId(), content: response })
+      );
+    }
+    return;
+  }
   if (!ctx.agent) return;
   const response = await aggregateChatResponse(
     ctx.agent as Agent,
@@ -59,10 +91,41 @@ export async function handleChatUser(
     ctx.ws as WebSocket
   );
   if (isOpen(ctx.ws as WebSocket)) {
-    const { makeId } = await import('@senars/util');
     (ctx.ws as WebSocket).send(
       JSON.stringify({ type: 'chat.agent.complete', messageId: makeId(), content: response })
     );
+  }
+}
+
+export function handleAgentSelect(
+  ctx: ServerHandlerContext,
+  msg: { type: 'agent.select'; id: string }
+): void {
+  const registry = getBackends(ctx);
+  if (!registry) {
+    if (isOpen(ctx.ws as WebSocket)) {
+      (ctx.ws as WebSocket).send(
+        JSON.stringify(errorFrame('not_available', 'Backend registry is unavailable'))
+      );
+    }
+    return;
+  }
+  try {
+    const backend = registry.select(msg.id);
+    sendStatus(ctx, backend);
+    if (backend.capabilities.supports.runs && backend.runs) {
+      (ctx.ws as WebSocket).send(JSON.stringify({ type: 'agent.runs', runs: backend.runs() }));
+    }
+  } catch (error) {
+    if (isOpen(ctx.ws as WebSocket)) {
+      (ctx.ws as WebSocket).send(
+        JSON.stringify(
+          errorFrame('not_available', error instanceof Error ? error.message : String(error), {
+            backend: msg.id,
+          })
+        )
+      );
+    }
   }
 }
 

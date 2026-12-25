@@ -13,6 +13,7 @@ import type {
 } from '@senars/core';
 import { IncomingFromClient as IncomingFromClientSchema } from '@senars/core';
 import { LM_PROVIDER_NAMES } from '@senars/lm';
+import type { AgentBackend } from '@senars/protocol/index';
 import { handleMetricsRequest } from '@senars/metrics';
 import { termParser } from '@senars/terms';
 import { DEFAULT_CONFIG } from '@senars/types';
@@ -21,6 +22,8 @@ import { envBool, envPositive } from '@senars/config/env';
 import { makeId } from '@senars/util/id';
 import { splitLines } from '@senars/util/text';
 import { type RawData, WebSocket, WebSocketServer } from 'ws';
+import { createNarBackend } from './backends/nar';
+import { BackendRegistry } from './backends/registry';
 import { applyConfigField, buildConfigSchema } from './config-schema';
 import { dispatchGraphEvent, type ReducerContext } from './event-reducers';
 import {
@@ -602,17 +605,23 @@ async function handleTestEndpoints(
 
 function createServerWithProjection(
   agent?: Agent,
-  devMiddleware?: RequestMiddleware
+  devMiddleware?: RequestMiddleware,
+  backendOptions?: { backends?: AgentBackend[]; activeBackendId?: string }
 ): {
   server: ReturnType<typeof createServer>;
   projection?: UnifiedGraphProjection;
   wss: WebSocketServer;
   cognitiveWss: WebSocketServer;
   cognitiveClients: Set<WebSocket>;
+  backends: BackendRegistry;
 } {
   const projection = agent ? new UnifiedGraphProjection() : undefined;
   const currentNarConfig = { ...DEFAULT_CONFIG };
   const nar = () => narOf(agent);
+  const backends = new BackendRegistry(
+    backendOptions?.backends ?? (agent ? [createNarBackend(agent, nar)] : []),
+    backendOptions?.activeBackendId
+  );
   let activeScenario: Scenario | undefined = agent ? BOOTSTRAP_SCENARIO : undefined;
   let derivationsWindow = 0;
   const lastTelemetryAt = { t: Date.now() };
@@ -908,6 +917,7 @@ function createServerWithProjection(
   // Initialize the handler registry with the server's context
   const handlerCtx: HandlerContext = {
     agent,
+    backends,
     projection,
     ws: null as unknown as WebSocket, // Will be set per-message
     nar,
@@ -931,12 +941,14 @@ function createServerWithProjection(
   wss.on('connection', (ws: WebSocket) => {
     ws.send(JSON.stringify({ type: 'config.schema', data: buildConfigSchema(currentNarConfig) }));
 
-    if (projection) {
+    if (projection || backends.active()) {
       const sender = (msg: IncomingFromServer) => {
         if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg));
       };
-      projection.mount(sender);
-      projection.sendInitialState();
+      if (projection) {
+        projection.mount(sender);
+        projection.sendInitialState();
+      }
 
       ws.on('pong', () => {
         const sent = pingSentAt.get(ws);
@@ -978,7 +990,7 @@ function createServerWithProjection(
         handleClientMessage(handlerCtx, json as IncomingFromClient);
       });
       ws.on('close', () => {
-        projection.unmount(sender);
+        projection?.unmount(sender);
         pingSentAt.delete(ws);
         latency.delete(ws);
       });
@@ -1088,13 +1100,15 @@ function createServerWithProjection(
     clearInterval(telemetryTimer);
   });
 
-  return { server: httpServer, projection, wss, cognitiveWss, cognitiveClients };
+  return { server: httpServer, projection, wss, cognitiveWss, cognitiveClients, backends };
 }
 
 export interface StartUIOptions {
   port?: number;
   host?: string;
   bootstrap?: boolean;
+  backends?: AgentBackend[];
+  activeBackendId?: string;
 }
 
 export interface TestServer {
@@ -1107,9 +1121,11 @@ export async function startUI(agent?: Agent, opts: StartUIOptions = {}): Promise
   const port = opts.port ?? DEFAULT_PORT;
   const dev = await createDevClient();
   return new Promise((resolve) => {
-    const { server, projection, wss, cognitiveWss, cognitiveClients } = createServerWithProjection(
+    const { server, projection, wss, cognitiveWss, cognitiveClients, backends } =
+      createServerWithProjection(
       agent,
-      dev?.middleware
+      dev?.middleware,
+      { backends: opts.backends, activeBackendId: opts.activeBackendId }
     );
     const host = opts.host ?? (envBool('CI') ? '0.0.0.0' : 'localhost');
     server.listen({ port, host, reusePort: true }, () => {
@@ -1122,6 +1138,7 @@ export async function startUI(agent?: Agent, opts: StartUIOptions = {}): Promise
           if (projection) {
             projection.unmount();
           }
+          backends.dispose();
           for (const client of wss.clients) client.terminate();
           wss.close();
           for (const client of cognitiveClients) client.terminate();

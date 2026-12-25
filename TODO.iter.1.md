@@ -1,10 +1,26 @@
 # TODO.iter.1.md — SeNARS Adaptive Agent & UI Plan (Final)
 
-**Status:** Final, self-contained implementation plan. Supersedes iterative drafts of this file. `TODO.iter.md` remains the upstream behavior reference (`patham9/iter@e1bdd30`); this document is authoritative for architecture, UI, scope, contracts, and delivery.
+**Status:** Implementation in progress — **P0 (G1–G3) complete**; Stage A (P1–P3) next. Supersedes iterative drafts of this file. `TODO.iter.md` remains the upstream behavior reference (`patham9/iter@e1bdd30`); this document is authoritative for architecture, UI, scope, contracts, and delivery.
 
 **Goal:** Give SeNARS approximate or better functional parity with Iter-class self-programming agents — delivered as native SeNARS capabilities in a coherent, demonstrable, configurable web UI.
 
 **Value hypothesis:** From a clean checkout and without credentials, a user can open SeNARS, run a labeled offline demo, ask a question and see *why* it follows, orchestrate multi-step work with approvals and steering, extend the agent with a bounded tool, curate memory/knowledge, and inspect provenance — through one coherent UI. Autonomy and self-bootstrapping are advanced extensions gated on this working.
+
+## 0. Progress log
+
+| Phase | Status | Delivered / verified | Next |
+| --- | --- | --- | --- |
+| **P0** | Done | ADR 0014; `AgentBackend` port + `AgentCapabilities` optional flags + `BackendRegistry` + NAR/Adaptive adapters + capability-guarded `agent.*` frames (`ui/tests/server/backend-registry.test.ts`); `runBoundedCode` vm-in-worker executor (`tests/unit/capability/executor.test.ts`); LM watchdog/refusal/backup + scripted tool-call double (`tests/unit/lm/watchdog.test.ts`); `adaptive` config skeleton + generated config artifacts; composer textarea/status fixes | Gate G4 value review with Stage A demo |
+| **P1** | Next | — | Workspace switcher/shared focus, status/model picker, pending/steer/abort, Why?, runs/approvals, responsive/a11y, offline demo; clean stale `'mock'` provider enum and `'webllm'` default in `ui/src/client/core/config-catalog.ts` (ADR 0013) |
+| **P2** | Planned | — | Component scan/validate/compile/snapshot, `register_tool` gap, capability bridge handlers + approval checks, Components panel, `examples/adaptive-agent.ts` |
+| **P3** | Planned | — | Memory docs, bounded experience, context inspector, review queue/claim inspector |
+| **P4–P7** | Planned | — | Adaptive loop/waits/channels, provider resilience integration, curation actions/selector/bootstrap, learning/multi-agent/cognition |
+
+**Implementation notes (P0 findings):**
+- No-agent WS echo branch (`ui/src/server/index.ts`) bypassed `handleClientMessage`; G1 routes frames through the catalog whenever any backend is active, leaving `startTestServer` echo intact.
+- AI SDK v7 executes tools declared with `execute` even under `stopWhen: stepCountIs(1)`; §5.7 policy of declaring tools without `execute` is required for unexecuted single-step calls.
+- `createWasiSandbox` remains a timeout-only host closure; new agent code uses `runBoundedCode` in `@senars/capability`.
+- Pre-existing UI gate debt to clear in P1: `ui` typecheck errors in `shortcuts.ts`/`config-editor.ts`, 10 failing `ui` unit tests (`fast-check` `assert` undefined; visual coverage missing `overlay:shortcuts` cell), and `pnpm gate:check`'s `ui-build` step failing when `TSX_TSCONFIG_PATH` from the outer `tsx --tsconfig` leaks into `ui/scripts/build-tokens.ts` (standalone `pnpm --dir ui build` passes).
 
 ---
 

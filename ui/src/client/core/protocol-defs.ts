@@ -10,6 +10,11 @@
  */
 
 import {
+  AgentActivityMsg,
+  AgentPendingMsg,
+  AgentRunsMsg,
+  AgentSelectMsg,
+  AgentStatusMsg,
   ChatAgentComplete,
   ChatAgentStream,
   ChatUserMsg,
@@ -86,6 +91,11 @@ const toClient = (type: string, label: string, schema: ZodType): ProtocolSpec =>
 
 /** Every wire message, keyed by its `type`. */
 export const PROTOCOL_SPECS: Readonly<Record<string, ProtocolSpec>> = {
+  'agent.select': toServer('agent.select', 'Agent Select', AgentSelectMsg),
+  'agent.status': toClient('agent.status', 'Agent Status', AgentStatusMsg),
+  'agent.activity': toClient('agent.activity', 'Agent Activity', AgentActivityMsg),
+  'agent.runs': toClient('agent.runs', 'Agent Runs', AgentRunsMsg),
+  'agent.pending': toClient('agent.pending', 'Agent Pending', AgentPendingMsg),
   'chat.user': toServer('chat.user', 'Chat User', ChatUserMsg),
   'config.set': toServer('config.set', 'Config Set', ConfigSetMsg),
   'sync.request': toServer('sync.request', 'Sync Request', SyncRequest),
