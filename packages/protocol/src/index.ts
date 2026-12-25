@@ -46,6 +46,9 @@ export {
   type AgentBackend,
   type AgentBackendCapability,
   type AgentComponentOps,
+  type AgentContextOps,
+  type AgentKnowledgeOps,
+  type AgentMemoryOps,
   type AgentRun,
   AgentActivityEntrySchema,
   AgentRunSchema,
@@ -91,6 +94,30 @@ export {
   lensSpecToJsonSchema,
   type ModulationSpec,
 } from './lens-schema';
+export {
+  type KnowledgeClaimFrame,
+  type KnowledgeContradictionFrame,
+  KnowledgeClaimDetailMsg,
+  KnowledgeClaimMsg,
+  KnowledgeClaimSchema,
+  KnowledgeContradictionsListedMsg,
+  KnowledgeContradictionsMsg,
+  KnowledgeContradictionSchema,
+} from './knowledge';
+export {
+  type ContextSectionFrame,
+  ContextPreviewedMsg,
+  ContextPreviewMsg,
+  MemoryContentMsg,
+  MemoryFileSchema,
+  type MemoryFileFrame,
+  MemoryListedMsg,
+  MemoryListMsg,
+  MemoryReadMsg,
+  MemorySectionSchema,
+  MemoryWrittenMsg,
+  MemoryWriteMsg,
+} from './memory';
 export { ObjectSetMsg } from './object-patch';
 export {
   type ReasoningAbort,

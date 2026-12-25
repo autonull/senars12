@@ -1,0 +1,168 @@
+import { css, html, type TemplateResult } from 'lit';
+import { customElement, state } from 'lit/decorators.js';
+import { BaseComponent } from '../core/base-component';
+import { send } from '../core/index';
+import { focus } from '../framework/coordinates';
+import {
+  $contextSections,
+  $contextTruncations,
+  $focusStack,
+  $knowledgeClaim,
+  $knowledgeContradictions,
+  $memoryBudget,
+  $memoryContent,
+  $memoryFiles,
+} from '../core/store';
+
+type Tab = 'review' | 'memory' | 'context';
+
+@customElement('s-knowledge-panel')
+export class KnowledgePanel extends BaseComponent {
+  static override styles = css`
+    :host { display: block; color: var(--colors-semantic-text-primary); font-size: 12px; }
+    .panel {
+      margin: 8px 16px; padding: 12px; max-width: 720px;
+      border: 1px solid var(--colors-semantic-border-subtle);
+      border-radius: 6px; background: var(--colors-semantic-bg-panel-solid);
+    }
+    .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    h2, h3 { margin: 0 0 8px; font-size: 14px; }
+    h3 { font-size: 12px; margin-top: 12px; }
+    button {
+      background: var(--colors-semantic-bg-base); color: inherit; cursor: pointer;
+      border: 1px solid var(--colors-semantic-border-subtle); border-radius: 4px;
+      padding: 2px 6px; font: inherit;
+    }
+    button[aria-selected='true'] { border-color: var(--colors-semantic-accent-cyan, #5ad4e6); }
+    .row {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+      padding: 6px 8px; border-bottom: 1px solid var(--colors-semantic-border-subtle);
+    }
+    .id, .mono { font-family: var(--typography-fontFamilies-data, monospace); }
+    .muted { color: var(--colors-semantic-text-muted); }
+    .warn { color: var(--colors-semantic-accent-amber, #d8a657); }
+    pre, textarea {
+      margin: 8px 0; padding: 8px; width: 100%; box-sizing: border-box;
+      min-height: 80px; max-height: 220px; overflow: auto;
+      background: var(--colors-semantic-bg-base); color: inherit;
+      border: 1px solid var(--colors-semantic-border-subtle); border-radius: 4px;
+      font: inherit; font-family: var(--typography-fontFamilies-data, monospace);
+    }
+  `;
+
+  @state() private open = false;
+  @state() private tab: Tab = 'review';
+  @state() private draft = '';
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    this.watch($knowledgeContradictions);
+    this.watch($knowledgeClaim);
+    this.watch($memoryFiles);
+    this.watch($memoryContent);
+    this.watch($memoryBudget);
+    this.watch($contextSections);
+    this.watch($contextTruncations);
+  }
+
+  toggle(): void {
+    this.open = !this.open;
+    if (this.open) this.refresh();
+  }
+
+  private refresh(): void {
+    send({ type: 'knowledge.contradictions' });
+    send({ type: 'memory.list' });
+    send({ type: 'context.preview' });
+  }
+
+  private selectTab(tab: Tab): void {
+    this.tab = tab;
+    if (tab === 'review') send({ type: 'knowledge.contradictions' });
+    if (tab === 'memory') send({ type: 'memory.list' });
+    if (tab === 'context') send({ type: 'context.preview' });
+  }
+
+  protected override render(): TemplateResult {
+    if (!this.open) return html``;
+    const contradictions = $knowledgeContradictions.get();
+    const claim = $knowledgeClaim.get();
+    const files = $memoryFiles.get();
+    const content = $memoryContent.get();
+    const budget = $memoryBudget.get();
+    const sections = $contextSections.get();
+    const truncations = $contextTruncations.get();
+    return html`
+      <div class="panel" data-action="knowledge-panel">
+        <div class="toolbar">
+          <h2>Knowledge</h2>
+          <button role="tab" data-action="tab-review" aria-selected=${this.tab === 'review'} @click=${() => this.selectTab('review')}>Review (${contradictions.length})</button>
+          <button role="tab" data-action="tab-memory" aria-selected=${this.tab === 'memory'} @click=${() => this.selectTab('memory')}>Memory (${files.length})</button>
+          <button role="tab" data-action="tab-context" aria-selected=${this.tab === 'context'} @click=${() => this.selectTab('context')}>Context</button>
+          <button data-action="knowledge-refresh" @click=${() => this.refresh()}>Refresh</button>
+          <button data-action="knowledge-close" @click=${() => this.toggle()}>Close</button>
+        </div>
+        ${this.tab === 'review' ? html`
+          <h3>Contradictions</h3>
+          ${contradictions.length === 0 ? html`<p class="muted">No contradiction candidates.</p>` : ''}
+          ${contradictions.map(
+            (c) => html`<div class="row" data-contradiction=${c.term}>
+              <button data-action="inspect-claim" @click=${() => {
+                $focusStack.set(focus.concept(c.term));
+                send({ type: 'knowledge.claim', term: c.term });
+              }}>${c.term}</button>
+              <span class="muted">${c.reason}</span>
+            </div>`
+          )}
+          ${claim ? html`
+            <h3>Claim inspector</h3>
+            <div data-action="claim-detail">
+              <div class="id">${claim.term}</div>
+              <div class="mono">${claim.truth ? `f=${claim.truth.f.toFixed(2)} c=${claim.truth.c.toFixed(2)}` : 'no truth'} · ${claim.evidenceCount} evidence</div>
+              <div class="muted">Sources: ${claim.sources.join(', ') || 'none'}</div>
+              <div class="muted">Derivations: ${claim.derivations.join(', ') || 'none'}</div>
+              <div class="muted">Related: ${claim.related.join(', ') || 'none'}</div>
+              ${claim.contradictions.length ? html`<div class="warn">Contradicts: ${claim.contradictions.join(', ')}</div>` : ''}
+            </div>
+          ` : ''}
+        ` : ''}
+        ${this.tab === 'memory' ? html`
+          <h3>Memory documents ${budget.maxChars ? `(${budget.usedChars ?? 0}/${budget.maxChars} chars)` : ''}</h3>
+          ${budget.overflow ? html`<p class="warn" data-action="memory-overflow">Budget exceeded — projection includes paths only.</p>` : ''}
+          ${files.length === 0 ? html`<p class="muted">No memory documents.</p>` : ''}
+          ${files.map(
+            (f) => html`<div class="row" data-memory=${f.path}>
+              <button data-action="read-memory" @click=${() => send({ type: 'memory.read', path: f.path })}>${f.path}</button>
+              <span class="muted">${f.chars} chars</span>
+            </div>`
+          )}
+          ${content ? html`
+            <textarea data-action="memory-editor" .value=${this.draft || content.content}
+              @input=${(e: Event) => { this.draft = (e.target as HTMLTextAreaElement).value; }}></textarea>
+            <button data-action="save-memory" @click=${() => {
+              send({ type: 'memory.write', path: content.path, content: this.draft || content.content });
+              this.draft = '';
+            }}>Save ${content.path}</button>
+          ` : html`<p class="muted">Select a document to edit.</p>`}
+        ` : ''}
+        ${this.tab === 'context' ? html`
+          <h3>What is in the prompt</h3>
+          ${truncations.length ? html`<p class="warn" data-action="context-truncations">Truncated: ${truncations.join(', ')}</p>` : ''}
+          ${sections.length === 0 ? html`<p class="muted">No context preview available.</p>` : ''}
+          ${sections.map(
+            (s) => html`<div data-section=${s.kind}>
+              <div class="row"><strong>${s.label}</strong><span class="muted">${s.chars} chars${s.truncated ? ` · ${s.reason ?? 'truncated'}` : ''}</span></div>
+              <pre>${s.content}</pre>
+            </div>`
+          )}
+        ` : ''}
+      </div>
+    `;
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    's-knowledge-panel': KnowledgePanel;
+  }
+}

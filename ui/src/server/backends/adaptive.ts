@@ -1,10 +1,21 @@
 import { ApprovalService } from '@senars/agent/ApprovalService';
-import { ComponentWorkspace, createWorkspaceExec } from '@senars/agent/capabilities';
+import {
+  buildContextPreview,
+  cleanupExperience,
+  ComponentWorkspace,
+  createWorkspaceExec,
+  experienceOptionsFromConfig,
+  MemoryDocs,
+  type ExperienceMessage,
+} from '@senars/agent/capabilities';
 import type {
   AgentActivityEntry,
   AgentBackend,
   AgentCapabilities,
   AgentComponentOps,
+  AgentContextOps,
+  AgentKnowledgeOps,
+  AgentMemoryOps,
   AgentRun,
   AgentStatus,
 } from '@senars/protocol/index';
@@ -18,12 +29,16 @@ export type AdaptiveBackendOptions = {
   readonly workspaceRoot?: string;
   readonly approval?: ApprovalService;
   readonly exec?: (command: string, args: string[]) => Promise<unknown>;
+  readonly memory?: MemoryDocs;
+  readonly context?: AgentContextOps;
+  readonly knowledge?: AgentKnowledgeOps;
 };
 
 export function createAdaptiveBackend(options: AdaptiveBackendOptions = {}): AgentBackend {
   const id = options.id ?? 'adaptive';
   const name = options.name ?? 'Adaptive (skeleton)';
   const now = options.now ?? (() => Date.now());
+  const memory = options.memory ?? (options.workspaceRoot ? new MemoryDocs(options.workspaceRoot) : undefined);
   const workspace = options.workspaceRoot
     ? new ComponentWorkspace(options.workspaceRoot, {
         bridge: {
@@ -51,9 +66,9 @@ export function createAdaptiveBackend(options: AdaptiveBackendOptions = {}): Age
       adaptiveStatus: true,
       sessions: false,
       components: !!workspace,
-      memory: false,
-      context: false,
-      knowledge: false,
+      memory: !!memory,
+      context: !!memory || !!options.context,
+      knowledge: !!options.knowledge,
       channels: false,
     },
   };
@@ -137,6 +152,54 @@ export function createAdaptiveBackend(options: AdaptiveBackendOptions = {}): Age
           return result;
         },
       };
+    },
+    memory(): AgentMemoryOps | undefined {
+      const docs = memory;
+      if (!docs) return undefined;
+      return {
+        list: async () => {
+          const [files, projection] = await Promise.all([docs.list(), docs.project()]);
+          return {
+            files,
+            overflow: projection.overflow,
+            maxChars: projection.maxChars,
+            usedChars: projection.usedChars,
+          };
+        },
+        read: (path) => docs.read(path),
+        write: async (path, content) => {
+          const file = await docs.write(path, content);
+          record('tool', `Updated memory ${path}`);
+          return file;
+        },
+      };
+    },
+    context(): AgentContextOps | undefined {
+      if (options.context) return options.context;
+      const docs = memory;
+      if (!docs) return undefined;
+      return {
+        preview: async () => {
+          const memory = await docs.project();
+          const experience: ExperienceMessage[] = runs
+            .slice(-10)
+            .map((r) => ({ role: 'user', content: r.title }));
+          const bounded = cleanupExperience(experience, experienceOptionsFromConfig());
+          const preview = await buildContextPreview({
+            memory,
+            experience: bounded.messages,
+          });
+          return {
+            sections: [...preview.sections],
+            totalChars: preview.totalChars,
+            budget: Number.isFinite(preview.budget) ? preview.budget : undefined,
+            truncations: [...preview.truncations, ...bounded.truncations],
+          };
+        },
+      };
+    },
+    knowledge(): AgentKnowledgeOps | undefined {
+      return options.knowledge;
     },
     async chat(input, emit, signal): Promise<string> {
       const at = now();

@@ -14,6 +14,7 @@ import {
 } from '../client/framework/protocol';
 import * as componentHandlers from './component-handlers';
 import * as connectionHandlers from './connection-handlers';
+import * as knowledgeHandlers from './knowledge-handlers';
 import * as handlers from './handlers';
 
 type ServerHandler = (ctx: ServerHandlerContext, msg: unknown) => void | Promise<void>;
@@ -27,6 +28,12 @@ const SERVER_HANDLERS: Readonly<Record<string, ServerHandler>> = {
   'components.test': componentHandlers.handleComponentsTest as ServerHandler,
   'connections.list': connectionHandlers.handleConnectionsList as ServerHandler,
   'connections.configure': connectionHandlers.handleConnectionsConfigure as ServerHandler,
+  'memory.list': knowledgeHandlers.handleMemoryList as ServerHandler,
+  'memory.read': knowledgeHandlers.handleMemoryRead as ServerHandler,
+  'memory.write': knowledgeHandlers.handleMemoryWrite as ServerHandler,
+  'context.preview': knowledgeHandlers.handleContextPreview as ServerHandler,
+  'knowledge.contradictions': knowledgeHandlers.handleKnowledgeContradictions as ServerHandler,
+  'knowledge.claim': knowledgeHandlers.handleKnowledgeClaim as ServerHandler,
   'agent.select': handlers.handleAgentSelect as ServerHandler,
   'chat.user': handlers.handleChatUser as ServerHandler,
   'config.set': handlers.handleConfigSet as ServerHandler,

@@ -1,0 +1,101 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import '../../src/client/components/knowledge-panel';
+import {
+  $contextSections,
+  $contextTruncations,
+  $focusStack,
+  $knowledgeClaim,
+  $knowledgeContradictions,
+  $memoryBudget,
+  $memoryContent,
+  $memoryFiles,
+} from '../../src/client/core/store';
+import { frames, startFakeWs, stopFakeWs } from '../framework/utils/fake-ws';
+
+describe('Knowledge panel (P3 review, memory, context)', () => {
+  beforeEach(() => {
+    startFakeWs();
+    $focusStack.reset();
+    $knowledgeContradictions.set([
+      { term: '(robin --> bird)', claims: ['(robin --> bird)', '(--,(robin --> bird))'], reason: 'Negated claim present' },
+    ]);
+    $knowledgeClaim.set({
+      term: '(robin --> bird)',
+      truth: { f: 0.9, c: 0.8 },
+      evidenceCount: 2,
+      sources: ['input-1'],
+      derivations: ['derivation:der-1'],
+      related: ['(bird --> animal)'],
+      contradictions: ['(--,(robin --> bird))'],
+    });
+    $memoryFiles.set([{ path: 'notes/goal.md', chars: 12, content: 'Explore' }]);
+    $memoryBudget.set({ maxChars: 100, usedChars: 12, overflow: false });
+    $memoryContent.set({ path: 'notes/goal.md', content: 'Explore' });
+    $contextSections.set([
+      { kind: 'memory', label: 'Memory', content: '[MEMORY]', chars: 8 },
+      { kind: 'experience', label: 'Experience', content: '{"role":"user"}', chars: 15, truncated: true, reason: 'MAX_EXPERIENCE_CHARS' },
+    ]);
+    $contextTruncations.set(['context-budget:experience']);
+  });
+
+  afterEach(() => stopFakeWs());
+
+  it('shows review queue, claim details and syncs shared focus', async () => {
+    const el = document.createElement('s-knowledge-panel') as HTMLElement & { toggle(): void };
+    document.body.appendChild(el);
+    await el.updateComplete;
+    el.toggle();
+    await el.updateComplete;
+    const root = el.shadowRoot!;
+    expect(root.querySelector('[data-contradiction="(robin --> bird)"]')).toBeTruthy();
+    expect(root.querySelector('[data-action="claim-detail"]')?.textContent).toContain('f=0.90 c=0.80');
+    expect(root.querySelector('[data-action="claim-detail"]')?.textContent).toContain('input-1');
+    (root.querySelector('[data-action="inspect-claim"]') as HTMLButtonElement).click();
+    expect(frames).toContainEqual({ type: 'knowledge.claim', term: '(robin --> bird)' });
+    expect($focusStack.current()).toMatchObject({ kind: 'concept', term: '(robin --> bird)' });
+    el.remove();
+  });
+
+  it('edits memory documents and warns on budget overflow', async () => {
+    const el = document.createElement('s-knowledge-panel') as HTMLElement & { toggle(): void };
+    document.body.appendChild(el);
+    await el.updateComplete;
+    el.toggle();
+    await el.updateComplete;
+    (el.shadowRoot!.querySelector('[data-action="tab-memory"]') as HTMLButtonElement).click();
+    await el.updateComplete;
+    const root = el.shadowRoot!;
+    expect(root.querySelector('[data-memory="notes/goal.md"]')?.textContent).toContain('12 chars');
+    (root.querySelector('[data-action="read-memory"]') as HTMLButtonElement).click();
+    expect(frames).toContainEqual({ type: 'memory.read', path: 'notes/goal.md' });
+    const editor = root.querySelector('[data-action="memory-editor"]') as HTMLTextAreaElement;
+    editor.value = 'Updated';
+    editor.dispatchEvent(new Event('input'));
+    await el.updateComplete;
+    (root.querySelector('[data-action="save-memory"]') as HTMLButtonElement).click();
+    expect(frames).toContainEqual({ type: 'memory.write', path: 'notes/goal.md', content: 'Updated' });
+
+    $memoryBudget.set({ maxChars: 10, usedChars: 12, overflow: true });
+    await el.updateComplete;
+    expect(root.querySelector('[data-action="memory-overflow"]')?.textContent).toContain('Budget exceeded');
+    el.remove();
+  });
+
+  it('renders context sections in prompt order with truncation reasons', async () => {
+    const el = document.createElement('s-knowledge-panel') as HTMLElement & { toggle(): void };
+    document.body.appendChild(el);
+    await el.updateComplete;
+    el.toggle();
+    await el.updateComplete;
+    (el.shadowRoot!.querySelector('[data-action="tab-context"]') as HTMLButtonElement).click();
+    await el.updateComplete;
+    const root = el.shadowRoot!;
+    expect([...root.querySelectorAll('[data-section]')].map((s) => s.getAttribute('data-section'))).toEqual([
+      'memory',
+      'experience',
+    ]);
+    expect(root.querySelector('[data-action="context-truncations"]')?.textContent).toContain('context-budget:experience');
+    expect(root.querySelector('[data-section="experience"]')?.textContent).toContain('MAX_EXPERIENCE_CHARS');
+    el.remove();
+  });
+});

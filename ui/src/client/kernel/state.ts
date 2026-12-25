@@ -5,6 +5,10 @@ import type {
   AgentStatus,
   ComponentRecordFrame,
   ConnectionStatusFrame,
+  ContextSectionFrame,
+  KnowledgeClaimFrame,
+  KnowledgeContradictionFrame,
+  MemoryFileFrame,
 } from '@senars/protocol/index';
 import type { WorkspaceId } from '../core/workspaces';
 
@@ -129,6 +133,13 @@ export const $demoMode = atom<boolean>(false);
 export const $agentComponents = atom<ComponentRecordFrame[]>([]);
 export const $connections = atom<ConnectionStatusFrame[]>([]);
 export const $channels = atom<ComponentRecordFrame[]>([]);
+export const $memoryFiles = atom<MemoryFileFrame[]>([]);
+export const $memoryContent = atom<{ path: string; content: string } | null>(null);
+export const $memoryBudget = atom<{ maxChars?: number; usedChars?: number; overflow: boolean }>({ overflow: false });
+export const $contextSections = atom<ContextSectionFrame[]>([]);
+export const $contextTruncations = atom<string[]>([]);
+export const $knowledgeContradictions = atom<KnowledgeContradictionFrame[]>([]);
+export const $knowledgeClaim = atom<KnowledgeClaimFrame | null>(null);
 export const $agentComponentSource = atom<{ id: string; source: string; previous?: string } | null>(null);
 export const $agentComponentTest = atom<{ id: string; ok: boolean; value: unknown; error?: string } | null>(null);
 export const $agentStatus = atom<AgentStatus | null>(null);

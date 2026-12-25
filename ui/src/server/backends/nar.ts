@@ -3,9 +3,83 @@ import type {
   AgentActivityEntry,
   AgentBackend,
   AgentCapabilities,
+  AgentKnowledgeOps,
   AgentStatus,
+  KnowledgeClaimFrame,
+  KnowledgeContradictionFrame,
 } from '@senars/protocol/index';
-import type { NarLike } from '../server-utils';
+import type { NarLike, RevisionEntry } from '../server-utils';
+
+const negate = (term: string): string =>
+  term.startsWith('(--,') && term.endsWith(')') ? term.slice(4, -1) : `(--,${term})`;
+
+/** Deterministic read-only claim/contradiction projection over NAR beliefs. */
+export function createNarKnowledgeOps(nar: () => NarLike | undefined): AgentKnowledgeOps {
+  const beliefs = (): { term: string; f: number; c: number }[] =>
+    (nar()?.getBeliefs?.() ?? []).map((b) => ({
+      term: b.term.toString(),
+      f: b.truth.f,
+      c: b.truth.c,
+    })).sort((a, b) => a.term.localeCompare(b.term));
+
+  const contradictions = async (): Promise<KnowledgeContradictionFrame[]> => {
+    const list = beliefs();
+    const byTerm = new Map<string, typeof list>();
+    for (const belief of list) {
+      const group = byTerm.get(belief.term) ?? [];
+      group.push(belief);
+      byTerm.set(belief.term, group);
+    }
+    const found: KnowledgeContradictionFrame[] = [];
+    const seen = new Set<string>();
+    for (const [term, group] of byTerm) {
+      const low = group.some((b) => b.f < 0.5);
+      const high = group.some((b) => b.f > 0.5);
+      if (low && high) {
+        seen.add(term);
+        found.push({ term, claims: [term], reason: 'Conflicting truth values' });
+      }
+      const opposite = negate(term);
+      if (byTerm.has(opposite) && !seen.has(term) && !seen.has(opposite)) {
+        seen.add(term);
+        seen.add(opposite);
+        found.push({ term, claims: [term, opposite], reason: 'Negated claim present' });
+      }
+    }
+    return found.sort((a, b) => a.term.localeCompare(b.term));
+  };
+
+  return {
+    contradictions,
+    claim: async (term: string): Promise<KnowledgeClaimFrame | undefined> => {
+      const list = beliefs();
+      const match = list.find((b) => b.term === term);
+      if (!match) return undefined;
+      const history: RevisionEntry[] = nar()?.getRevisionHistory?.(term) ?? [];
+      const sources = history.filter((h) => h.source === 'input').map((h) => h.stampId);
+      const derivations = history
+        .filter((h) => h.source !== 'input')
+        .map((h) => `${h.source}:${h.stampId}`);
+      const parts = term.split(/-->/);
+      const related = list
+        .filter((b) => b.term !== term && parts.some((part) => part.trim() && b.term.includes(part.trim())))
+        .slice(0, 10)
+        .map((b) => b.term);
+      const conflicts = await contradictions();
+      return {
+        term,
+        truth: { f: match.f, c: match.c },
+        evidenceCount: history.length || 1,
+        sources,
+        derivations,
+        related,
+        contradictions: conflicts
+          .filter((c) => c.claims.includes(term))
+          .flatMap((c) => c.claims.filter((other) => other !== term)),
+      };
+    },
+  };
+}
 
 export function createNarBackend(
   agent: Agent,
@@ -25,7 +99,7 @@ export function createNarBackend(
       components: false,
       memory: false,
       context: false,
-      knowledge: false,
+      knowledge: true,
       channels: false,
     },
   };
@@ -62,6 +136,9 @@ export function createNarBackend(
     },
     pendingInput(): string[] {
       return [];
+    },
+    knowledge(): AgentKnowledgeOps {
+      return createNarKnowledgeOps(nar);
     },
     dispose(): void {
       unsubscribe();

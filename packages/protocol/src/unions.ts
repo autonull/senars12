@@ -34,6 +34,22 @@ import { ServerError } from './error';
 import { CognitiveDelta } from './graph-ops';
 import { NodeHistoryMsg, NodeHistoryRequestMsg } from './history';
 import { LensDefinedMsg, LensDefineMsg, LensFieldsMsg, LensListMsg } from './lens-msgs';
+import {
+  KnowledgeClaimDetailMsg,
+  KnowledgeClaimMsg,
+  KnowledgeContradictionsListedMsg,
+  KnowledgeContradictionsMsg,
+} from './knowledge';
+import {
+  ContextPreviewedMsg,
+  ContextPreviewMsg,
+  MemoryContentMsg,
+  MemoryListedMsg,
+  MemoryListMsg,
+  MemoryReadMsg,
+  MemoryWrittenMsg,
+  MemoryWriteMsg,
+} from './memory';
 import { ObjectSetMsg } from './object-patch';
 import {
   ReasoningAbortMsg,
@@ -72,6 +88,12 @@ export const IncomingFromClient = z.discriminatedUnion('type', [
   ComponentsTestMsg,
   ConnectionsListMsg,
   ConnectionsConfigureMsg,
+  MemoryListMsg,
+  MemoryReadMsg,
+  MemoryWriteMsg,
+  ContextPreviewMsg,
+  KnowledgeContradictionsMsg,
+  KnowledgeClaimMsg,
   AgentSelectMsg,
   ChatUserMsg,
   ConfigSetMsg,
@@ -103,6 +125,12 @@ export const IncomingFromServer = z.discriminatedUnion('type', [
   ComponentsListedMsg,
   ComponentsTestResultMsg,
   ConnectionsListedMsg,
+  MemoryListedMsg,
+  MemoryContentMsg,
+  MemoryWrittenMsg,
+  ContextPreviewedMsg,
+  KnowledgeContradictionsListedMsg,
+  KnowledgeClaimDetailMsg,
   AgentActivityMsg,
   AgentPendingMsg,
   AgentRunsMsg,

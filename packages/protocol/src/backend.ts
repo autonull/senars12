@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import type { ComponentRecordFrame } from './components';
+import type { ContextSectionFrame, MemoryFileFrame } from './memory';
+import type { KnowledgeClaimFrame, KnowledgeContradictionFrame } from './knowledge';
 import { AgentCapabilities, type AgentCapabilities as AgentCapabilitiesType } from './capabilities';
 
 export type AgentBackendCapability = keyof AgentCapabilitiesType['supports'];
@@ -46,6 +48,26 @@ export interface AgentComponentOps {
   test(id: string, input: Record<string, unknown>): Promise<{ ok: boolean; value: unknown; error?: string; truncated?: boolean }>;
 }
 
+export interface AgentMemoryOps {
+  list(): Promise<{ files: MemoryFileFrame[]; overflow: boolean; maxChars?: number; usedChars?: number }>;
+  read(path: string): Promise<string | undefined>;
+  write(path: string, content: string): Promise<MemoryFileFrame>;
+}
+
+export interface AgentContextOps {
+  preview(): Promise<{
+    sections: ContextSectionFrame[];
+    totalChars: number;
+    budget?: number;
+    truncations: string[];
+  }>;
+}
+
+export interface AgentKnowledgeOps {
+  contradictions(): Promise<KnowledgeContradictionFrame[]>;
+  claim(term: string): Promise<KnowledgeClaimFrame | undefined>;
+}
+
 /** One agent runtime behind a capability-gated port (NAR or Adaptive). */
 export interface AgentBackend {
   readonly id: string;
@@ -57,5 +79,8 @@ export interface AgentBackend {
   chat?(input: string, emit: (chunk: string) => void, signal?: AbortSignal): Promise<string>;
   runs?(): AgentRun[];
   components?(): AgentComponentOps | undefined;
+  memory?(): AgentMemoryOps | undefined;
+  context?(): AgentContextOps | undefined;
+  knowledge?(): AgentKnowledgeOps | undefined;
   dispose?(): void;
 }

@@ -11,10 +11,12 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { BaseComponent } from '../../core/base-component';
 import { dispatchCommand } from '../../core/commands';
 import { $lmProvider, providerLabel } from '../../core/lm-provider';
+import { workspaceForApp } from '../../core/workspaces';
 import { type Composition, compositionFor, getCompositions } from '../../framework/composition';
 import { $connectionState } from '../../kernel/index';
 import '../../components/workspace-switcher';
 import '../../components/work-status';
+import '../../components/knowledge-panel';
 
 type ConnectionState = 'connected' | 'disconnected' | 'connecting' | 'reconnecting' | 'standalone';
 
@@ -176,11 +178,24 @@ export class AppChrome extends BaseComponent {
               : nothing
           }
           <slot name="controls"></slot>
+          ${
+            workspaceForApp(this.appId) === 'knowledge'
+              ? html`<button class="provider-chip" data-action="knowledge"
+                  @click=${(e: Event) => {
+                    const panel = this.renderRoot.querySelector('s-knowledge-panel') as
+                      | { toggle(): void }
+                      | null;
+                    panel?.toggle();
+                    e.stopPropagation();
+                  }}>Knowledge</button>`
+              : nothing
+          }
           <span class="status">
             <span class="dot ${this.connectionState}"></span>${this.connectionState}
           </span>
         </div>
       </header>
+      ${workspaceForApp(this.appId) === 'knowledge' ? html`<s-knowledge-panel></s-knowledge-panel>` : nothing}
     `;
   }
 }

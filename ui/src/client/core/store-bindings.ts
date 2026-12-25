@@ -30,6 +30,13 @@ import {
   $config,
   $connections,
   $channels,
+  $contextSections,
+  $contextTruncations,
+  $knowledgeClaim,
+  $knowledgeContradictions,
+  $memoryBudget,
+  $memoryContent,
+  $memoryFiles,
   $cycleCount,
   $cycleState,
   $graphEdges,
@@ -145,6 +152,36 @@ export function applyServerMessage(msg: IncomingFromServer, cy?: Core): void {
     case 'connections.listed':
       $connections.set(msg.connections);
       $channels.set(msg.channels);
+      break;
+
+    case 'memory.listed':
+      $memoryFiles.set(msg.files);
+      $memoryBudget.set({
+        maxChars: msg.maxChars,
+        usedChars: msg.usedChars,
+        overflow: msg.overflow,
+      });
+      break;
+
+    case 'memory.content':
+      $memoryContent.set({ path: msg.path, content: msg.content });
+      break;
+
+    case 'memory.written':
+      $memoryContent.set(null);
+      break;
+
+    case 'context.previewed':
+      $contextSections.set(msg.sections);
+      $contextTruncations.set(msg.truncations);
+      break;
+
+    case 'knowledge.contradictionsListed':
+      $knowledgeContradictions.set(msg.contradictions);
+      break;
+
+    case 'knowledge.claimDetail':
+      $knowledgeClaim.set(msg.claim);
       break;
 
     case 'agent.status':
