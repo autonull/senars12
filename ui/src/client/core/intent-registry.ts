@@ -347,6 +347,16 @@ const overlayPalette = command(
   }
 );
 
+const overlayProvider = command(
+  'overlay.provider',
+  'Provider settings',
+  'Open',
+  () => eventBus.emit('overlay:open', { id: 'provider' }),
+  {
+    keywords: 'provider model lm setup credentials',
+  }
+);
+
 const controlModeToggle = command(
   'control.mode.toggle',
   'Toggle control mode',
@@ -710,6 +720,7 @@ const staticIntents: Record<string, IntentDescriptor> = {
   [viewMinimap.id]: viewMinimap,
   [overlayPinToggleCmd.id]: overlayPinToggleCmd,
   [overlayPalette.id]: overlayPalette,
+  [overlayProvider.id]: overlayProvider,
   [viewFoldAll.id]: viewFoldAll,
   [overlayCascadeCmd.id]: overlayCascadeCmd,
   [overlayTileCmd.id]: overlayTileCmd,

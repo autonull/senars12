@@ -9,6 +9,10 @@ import { css, html, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { applyGlobals, compositionFromUrl, compositionToSearch } from '../apps/shared/config-sync';
 import { BaseComponent } from '../core/base-component';
+import { hydrateFromUrl } from '../core/store';
+import { mountOverlayWiring } from '../core/overlay-wiring';
+import '../components/workspace-switcher';
+import './overlays/index';
 import { APP_SHELL_TAG, type AppDescriptor, appFor, type ConnectionConfig } from '../framework/app';
 import type { Composition } from '../framework/composition';
 import { surfaceTag } from '../framework/surface';
@@ -34,6 +38,8 @@ export class AppShell extends BaseComponent {
     .viewport {
       width: 100%;
       height: 100%;
+      flex: 1 1 auto;
+      min-height: 0;
       position: relative;
     }
     .composition-app {
@@ -116,6 +122,7 @@ export class AppShell extends BaseComponent {
   @state() private mounted = false;
   @state() private app: AppDescriptor | undefined;
   @state() private composition: Composition | undefined;
+  #wiring?: ReturnType<typeof mountOverlayWiring>;
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -123,12 +130,16 @@ export class AppShell extends BaseComponent {
       workspaceProjectionMounted = true;
       mountWorkspaceProjection();
     }
+    hydrateFromUrl();
+    this.#wiring ??= mountOverlayWiring();
     globalThis.addEventListener?.('popstate', this.resolveComposition);
     this.resolveAppWithRetry();
   }
 
   override disconnectedCallback(): void {
     globalThis.removeEventListener?.('popstate', this.resolveComposition);
+    this.#wiring?.dispose();
+    this.#wiring = undefined;
     this.disconnectApp();
     super.disconnectedCallback();
   }
@@ -220,7 +231,7 @@ export class AppShell extends BaseComponent {
         composition
           ? html`
             <div class="composition-app">
-              <app-chrome .appTitle=${this.app?.name ?? ''} .tagline=${this.app?.description ?? ''}>
+              <app-chrome .appId=${this.appId} .appTitle=${this.app?.name ?? ''} .tagline=${this.app?.description ?? ''}>
                 <composer-controls
                   slot="controls"
                   .composition=${composition}
@@ -230,7 +241,10 @@ export class AppShell extends BaseComponent {
               <composition-view .composition=${composition}></composition-view>
             </div>
           `
-          : html`<div class="viewport"><slot name="viewport"></slot></div>`
+          : html`
+            <app-chrome .appId=${this.appId} .appTitle=${this.app?.name ?? ''} .tagline=${this.app?.description ?? ''}></app-chrome>
+            <div class="viewport"><slot name="viewport"></slot></div>
+          `
       }
       <div class="panels">
         <slot name="panel"></slot>

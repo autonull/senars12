@@ -2,6 +2,7 @@ import { css, html } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import { BaseComponent } from '../core/base-component';
 import { dispatchCommand, dispatch } from '../core/commands';
+import { startOfflineDemo } from '../core/demo';
 import {
   $activeLens,
   $activeRenderer,
@@ -14,15 +15,15 @@ import {
   $selectedNodeId,
   $workspaceGraph,
   eventBus,
-  mountTestApi,
+  mountOverlayWiring,
   navigationForKey,
-  OverlayHost,
-  overlays,
   setAspect,
   setWorkspaceFocus,
 } from '../core/index';
 import { ASPECT_ICONS, ASPECT_LABELS, ASPECTS, type Aspect } from '../framework/coordinates';
 import './overlays/index';
+import './workspace-switcher';
+import './work-status';
 
 const isEditableTarget = (event: KeyboardEvent): boolean =>
   event
@@ -61,6 +62,10 @@ export class AppLayout extends BaseComponent {
     }
 
     .top-area { grid-area: top; display: flex; flex-direction: column; }
+    .workspace-bar {
+      flex: 0 0 auto; display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+      padding: var(--spacing-scale-2, 6px) var(--spacing-scale-3, 12px);
+    }
     .toolbar-area { flex: 0 0 auto; }
     .banner-area { flex: 0 0 auto; }
 
@@ -101,8 +106,7 @@ export class AppLayout extends BaseComponent {
     }
   `;
 
-  #overlays?: OverlayHost;
-  #overlaySubs: Array<() => void> = [];
+  #wiring?: ReturnType<typeof mountOverlayWiring>;
   #onGlobalKey = (event: KeyboardEvent): void => {
     if (event.metaKey || event.ctrlKey) {
       if (event.key.toLowerCase() === 'k') {
@@ -111,7 +115,7 @@ export class AppLayout extends BaseComponent {
       }
       return;
     }
-    const overlays = this.#overlays?.manager;
+    const overlays = this.#wiring?.host.manager;
     if (event.altKey || overlays?.hasModal() || overlays?.containsFocus()) return;
     if (isEditableTarget(event)) return;
 
@@ -203,50 +207,20 @@ export class AppLayout extends BaseComponent {
   override disconnectedCallback() {
     window.removeEventListener('keydown', this.#onGlobalKey);
     window.removeEventListener('keydown', this.#onStudioKey);
-    for (const unsubscribe of this.#overlaySubs) unsubscribe();
-    this.#overlaySubs = [];
-    this.#overlays?.dispose();
-    this.#overlays = undefined;
+    this.#wiring?.dispose();
+    this.#wiring = undefined;
     super.disconnectedCallback();
   }
 
   private mountOverlays() {
-    this.#overlays ??= new OverlayHost();
-    this.#overlaySubs = [
-      eventBus.on('overlay:open', ({ id, ref, anchor }) =>
-        this.#overlays?.open(id, { ref, anchor })
-      ),
-      eventBus.on('overlay:close', ({ id }) => this.#overlays?.close(id)),
-      eventBus.on('overlay:pin', ({ id, pinned }) => this.#overlays?.manager.setPinned(id, pinned)),
-      eventBus.on('overlay:pin-toggle', () => {
-        const manager = this.#overlays?.manager;
-        const top = manager?.stack().at(-1);
-        if (manager && top) manager.setPinned(top, !manager.pinned().includes(top));
-      }),
-      eventBus.on('overlay:minimize', ({ id, minimize }) =>
-        minimize ? this.#overlays?.minimize(id) : this.#overlays?.restore(id)
-      ),
-      eventBus.on('overlay:maximize', ({ id, maximize }) =>
-        maximize ? this.#overlays?.maximize(id) : this.#overlays?.unmaximize(id)
-      ),
-      eventBus.on('overlay:cascade', ({ offset }) => this.#overlays?.cascade(offset)),
-      eventBus.on('overlay:tile', () => this.#overlays?.tile()),
-    ];
-    mountTestApi('overlays', {
-      open: (id: string, ref?: string) => this.#overlays?.open(id, { ref }),
-      close: (id?: string) => this.#overlays?.close(id),
-      isOpen: (id: string) => this.#overlays?.isOpen(id),
-      stack: () => this.#overlays?.stack(),
-      pinned: () => this.#overlays?.manager.pinned(),
-      descriptors: () => overlays(),
-    });
+    this.#wiring ??= mountOverlayWiring();
   }
 
   /** The inspector popover follows the live selection: open while a node/edge is chosen. */
   private syncInspector() {
     const active = $selectedNodeId.get() !== null || $selectedEdgeId.get() !== null;
-    if (active) this.#overlays?.open('inspector');
-    else this.#overlays?.close('inspector');
+    if (active) this.#wiring?.host.open('inspector');
+    else this.#wiring?.host.close('inspector');
   }
 
   override render() {
@@ -259,6 +233,10 @@ export class AppLayout extends BaseComponent {
 
     return html`
       <div class="top-area">
+        <div class="workspace-bar">
+          <s-workspace-switcher></s-workspace-switcher>
+          <s-work-status></s-work-status>
+        </div>
         <div class="toolbar-area">
           ${notebook ? '' : html`<graph-toolbar></graph-toolbar>`}
         </div>
@@ -283,13 +261,14 @@ ${
             <div class="empty-overlay">
               <s-empty-state
                 icon="brain"
-                heading="SeNARS Cognitive HUD"
-                description="Send a message to start populating the knowledge graph"
+                heading="SeNARS Work"
+                description="No model configured — ask a Narsese question, or run the labeled offline demo to see an answer with Why?"
                 size="lg"
               >
-                <s-button variant="primary" slot="action" @click=${this.focusInput}>
-                  Send a message
-                </s-button>
+                <div slot="action" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+                  <s-button variant="primary" @click=${startOfflineDemo}>Try offline demo</s-button>
+                  <s-button @click=${() => dispatchCommand('overlay.provider')}>Choose a model</s-button>
+                </div>
               </s-empty-state>
             </div>
           `

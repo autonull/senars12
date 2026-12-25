@@ -9,8 +9,12 @@
 import { css, html, nothing, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { BaseComponent } from '../../core/base-component';
+import { dispatchCommand } from '../../core/commands';
+import { $lmProvider, providerLabel } from '../../core/lm-provider';
 import { type Composition, compositionFor, getCompositions } from '../../framework/composition';
 import { $connectionState } from '../../kernel/index';
+import '../../components/workspace-switcher';
+import '../../components/work-status';
 
 type ConnectionState = 'connected' | 'disconnected' | 'connecting' | 'reconnecting' | 'standalone';
 
@@ -72,6 +76,15 @@ export class AppChrome extends BaseComponent {
       outline: none;
       border-color: var(--colors-semantic-accent-cyan, #4cc9f0);
     }
+    .provider-chip {
+      padding: 2px var(--spacing-scale-2, 8px);
+      border-radius: 999px;
+      font-size: var(--typography-scale-xxxs, 10px);
+      color: var(--colors-semantic-text-secondary);
+      background: var(--colors-semantic-bg-base);
+      border: 1px solid var(--colors-semantic-border-subtle);
+      cursor: pointer;
+    }
     .status {
       display: inline-flex;
       align-items: center;
@@ -97,16 +110,19 @@ export class AppChrome extends BaseComponent {
     }
   `;
 
+  @property({ type: String }) appId = '';
   @property({ type: String }) appTitle = '';
   @property({ type: String }) tagline = '';
   @property({ type: Boolean }) showPresetSwitcher = false;
 
   @state() private connectionState: ConnectionState = 'disconnected';
+  @state() private provider = $lmProvider.get();
   @state() private compositions: readonly { id: string; name: string }[] = [];
 
   override connectedCallback(): void {
     super.connectedCallback();
     this.watchWith($connectionState, (state) => (this.connectionState = state));
+    this.watchWith($lmProvider, (provider) => (this.provider = provider));
     if (this.showPresetSwitcher) {
       this.refreshCompositions();
     }
@@ -137,6 +153,14 @@ export class AppChrome extends BaseComponent {
         <span class="wordmark">SeNARS${this.appTitle ? html` <span>${this.appTitle}</span>` : ''}</span>
         ${this.tagline ? html`<span class="tagline">${this.tagline}</span>` : ''}
         <div class="controls">
+          <s-workspace-switcher app-id=${this.appId}></s-workspace-switcher>
+          <s-work-status></s-work-status>
+          <button class="provider-chip" data-action="provider" title="Choose a provider or model"
+            @click=${() => dispatchCommand('overlay.provider')}>
+            ${this.provider.available && this.provider.id !== 'unknown'
+              ? `${providerLabel(this.provider.id)}${this.provider.model ? ` · ${this.provider.model}` : ''}`
+              : 'No model configured — choose provider'}
+          </button>
           ${
             this.showPresetSwitcher && this.compositions.length > 0
               ? html`

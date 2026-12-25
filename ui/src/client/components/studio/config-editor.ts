@@ -96,7 +96,7 @@ export class SConfigEditor extends SurfaceComponent {
             content:
               'You convert a natural-language description of observed events into a JSON array of induction episodes. Reply with JSON only — an array of objects with "term" (Narsese string), "truth" ({f,c}), and optional "ts" (epoch ms). No prose.',
           },
-          { role: 'user', content: description },
+          { role: 'user', content: [{ type: 'text', text: description }] },
         ],
         temperature: 0.2,
         maxOutputTokens: 512,

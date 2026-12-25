@@ -73,9 +73,9 @@ describe('app-layout inspector wiring (0.4)', () => {
     const overlay = el.shadowRoot?.querySelector('.empty-overlay');
     expect(overlay).not.toBeNull();
     const emptyState = overlay?.querySelector('s-empty-state');
-    expect(emptyState?.getAttribute('heading')).toBe('SeNARS Cognitive HUD');
-    expect(emptyState?.getAttribute('description')).toContain('Send a message');
-    expect(overlay?.querySelector('s-button')?.textContent).toContain('Send a message');
+    expect(emptyState?.getAttribute('heading')).toBe('SeNARS Work');
+    expect(emptyState?.getAttribute('description')).toContain('offline demo');
+    expect(overlay?.querySelector('s-button')?.textContent).toContain('Try offline demo');
   });
 
   it('pressing / focuses the docked composer (N11)', async () => {

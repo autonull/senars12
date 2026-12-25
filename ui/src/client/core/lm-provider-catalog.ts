@@ -149,14 +149,6 @@ const BUILTIN_LM_PROVIDERS: LMProviderDescriptor[] = [
     requiredEnv: ['OPENAI_COMPATIBLE_BASE_URL'],
     facets: {},
   },
-  {
-    id: 'mock',
-    label: 'Mock (no model)',
-    kind: 'engine',
-    streaming: false,
-    structuredOutput: false,
-    facets: {},
-  },
 ];
 
 // Register built-in providers

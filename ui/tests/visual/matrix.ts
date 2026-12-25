@@ -1154,6 +1154,14 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     prepare: openOverlay('palette'),
   },
   {
+    id: 'overlay-shortcuts',
+    group: 'Overlays',
+    title: 'Keyboard shortcuts',
+    surface: 'overlay:shortcuts',
+    hash: '#panels=none&renderer=graph-2d',
+    prepare: openOverlay('shortcuts'),
+  },
+  {
     id: 'overlay-display',
     group: 'Overlays',
     title: 'Display popover',

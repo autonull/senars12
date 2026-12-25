@@ -5,7 +5,19 @@ import { customElement, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { marked } from 'marked';
-import { $chatMessages, $focusTerm, $streamingDelta, BaseComponent, send } from '../core/index';
+import {
+  $chatMessages,
+  $focus,
+  $focusTerm,
+  $streamingDelta,
+  $workspaceGraph,
+  BaseComponent,
+  eventBus,
+  send,
+} from '../core/index';
+import { workspaceHref } from '../core/workspaces';
+import { focus, focusRefId } from '../framework/coordinates';
+import { $focusStack, setWorkspaceFocus } from '../kernel/state';
 
 @customElement('chat-history-panel')
 export class ChatHistoryPanel extends BaseComponent {
@@ -277,6 +289,25 @@ export class ChatHistoryPanel extends BaseComponent {
     send({ type: 'chat.user', content: msg.content });
   }
 
+  private answerRef(msg: ChatMessage): string | undefined {
+    return msg.term ?? $workspaceGraph.get().focus ?? focusRefId($focus.get());
+  }
+
+  private why(msg: ChatMessage): void {
+    eventBus.emit('overlay:open', { id: 'explain', ref: this.answerRef(msg) });
+  }
+
+  private showInGraph(msg: ChatMessage): void {
+    const ref = this.answerRef(msg);
+    if (!ref) return;
+    setWorkspaceFocus(ref);
+    $focusStack.set(focus.concept(ref));
+    const href = workspaceHref('knowledge');
+    if (globalThis.location?.pathname !== new URL(href, globalThis.location?.origin || 'http://localhost').pathname) {
+      globalThis.location.assign(href);
+    }
+  }
+
   private renderMessage(msg: ChatMessage): unknown {
     const isAgent = msg.role === 'agent';
     const content = isAgent ? this.renderMarkdown(msg.content) : msg.content;
@@ -301,7 +332,14 @@ export class ChatHistoryPanel extends BaseComponent {
         </div>
         <div class="msg-actions">
           <button @click=${() => this.copyMessage(msg)} title="Copy">Copy</button>
-          ${isAgent ? html`<button @click=${() => this.regenerate(msg)} title="Regenerate">Regenerate</button>` : ''}
+          ${
+            isAgent
+              ? html`
+            <button data-action="why" @click=${() => this.why(msg)} title="Explain this answer">Why?</button>
+            <button data-action="show-in-graph" @click=${() => this.showInGraph(msg)} title="Show in Knowledge graph">Show in graph</button>
+            <button @click=${() => this.regenerate(msg)} title="Regenerate">Regenerate</button>`
+              : ''
+          }
         </div>
       </div>`;
   }

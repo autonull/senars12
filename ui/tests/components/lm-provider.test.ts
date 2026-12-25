@@ -35,7 +35,7 @@ describe('LmProvider façade (§0.6)', () => {
       model: 'mock-model',
       available: true,
       providers: [
-        { id: 'mock', label: 'Mock (no model)', kind: 'engine' },
+        { id: 'mock', label: 'Mock', kind: 'engine' },
         { id: 'webllm', label: 'WebLLM (in browser)', kind: 'browser' },
       ],
     });

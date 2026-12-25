@@ -35,6 +35,13 @@ export const GENERATED_VISUAL_CELLS: VisualCell[] = [
     hash: '#panels=none&renderer=graph-2d',
   },
   {
+    id: 'overlay-shortcuts',
+    group: 'Overlays',
+    title: 'Keyboard shortcuts',
+    surface: 'overlay:shortcuts',
+    hash: '#panels=none&renderer=graph-2d',
+  },
+  {
     id: 'overlay-telemetry',
     group: 'Overlays',
     title: 'Telemetry',

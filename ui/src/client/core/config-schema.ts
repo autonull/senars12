@@ -30,7 +30,7 @@ export type NarsConfig = z.infer<typeof NarsConfigSchema>;
 
 /** LLM Provider configuration. */
 export const ProviderConfigSchema = z.object({
-  name: z.string().default('webllm'),
+  name: z.string().default('llamacpp-embedded'),
   model: z.string().default(''),
   temperature: z.number().min(0).max(2).default(0.7),
   maxTokens: z.number().int().min(1).max(8192).default(2048),
@@ -80,7 +80,7 @@ export const UiConfigSchema = z.object({
 
   // Provider
   provider: ProviderConfigSchema.default(() => ({
-    name: 'webllm',
+    name: 'llamacpp-embedded',
     model: '',
     temperature: 0.7,
     maxTokens: 2048,

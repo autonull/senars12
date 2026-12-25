@@ -33,6 +33,9 @@ function runScript(script: string): { success: boolean; output: string; ms: numb
     cwd: ROOT,
     stdio: 'pipe',
     shell: process.platform === 'win32',
+    // A relative TSX_TSCONFIG_PATH from the outer `tsx --tsconfig` breaks
+    // nested scripts that run from another cwd (e.g. ui's prebuild).
+    env: { ...process.env, TSX_TSCONFIG_PATH: undefined },
     // Default 1MB maxBuffer truncates noisy gate output and masks the real
     // failure (TODO17 flake census: s14 config:model-matrix empty-output).
     maxBuffer: 16 * 1024 * 1024,

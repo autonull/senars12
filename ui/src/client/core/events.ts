@@ -10,6 +10,7 @@
  * error rather than a dead control.
  */
 import { EventBus } from '@senars/events/event-bus';
+import type { WorkspaceId } from './workspaces';
 import type { TracePayload } from './trace-graph';
 
 /**
@@ -19,6 +20,7 @@ import type { TracePayload } from './trace-graph';
  * satisfies — an interface would need a hand-written index signature.
  */
 export type UiSignals = {
+  'workspace:change': { workspace: WorkspaceId };
   'graph:search': string;
   'graph:layout': string;
   'graph:pan-to': { x: number; y: number };

@@ -23,6 +23,7 @@ import {
   $controlMode,
   $graphNodes,
   $lmProvider,
+  $pendingInput,
   $reasoningRunning,
   $runTerminations,
   $webllmActive,
@@ -318,6 +319,17 @@ export class SenarsComposer extends BaseComponent {
     .status-dot.connecting { background: var(--colors-semantic-status-connecting); }
     .status-dot.reconnecting { background: var(--colors-semantic-status-reconnecting); }
     .status-dot.standalone { background: var(--colors-semantic-status-connecting); }
+    .pending-input {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 2px var(--spacing-scale-2); border-radius: 999px;
+      font-size: var(--typography-scale-xxxs);
+      color: var(--colors-semantic-text-primary);
+      background: var(--colors-semantic-accent-amber-dim, rgba(216, 166, 87, 0.16));
+      border: 1px solid var(--colors-semantic-accent-amber, #d8a657);
+    }
+    .pending-input button {
+      background: none; border: none; color: inherit; cursor: pointer; padding: 0 2px;
+    }
     .provider-chip {
       padding: 1px var(--spacing-scale-2); border-radius: 999px;
       font-size: var(--typography-scale-xxxs); color: var(--colors-semantic-text-muted);
@@ -436,7 +448,10 @@ export class SenarsComposer extends BaseComponent {
     if (this.docked) {
       this.watch($connectionState);
       this.watch($controlMode);
-      this.watch($reasoningRunning);
+      this.watchWith($reasoningRunning, (running) => {
+        if (!running) this.flushPendingInput();
+      });
+      this.watch($pendingInput);
       this.watch($runTerminations);
       this.watch($lmProvider);
       this.watch($webllmAvailable);
@@ -674,6 +689,7 @@ export class SenarsComposer extends BaseComponent {
     const connectionState = $connectionState.get();
     const controlMode = $controlMode.get();
     const reasoningRunning = $reasoningRunning.get();
+    const pendingInput = $pendingInput.get();
     const terminations = $runTerminations.get();
     const provider = $lmProvider.get();
     const modelConfigured = provider.available && provider.id !== 'unknown';
@@ -776,6 +792,14 @@ export class SenarsComposer extends BaseComponent {
             <contradiction-badge class="contradiction-badge-host"></contradiction-badge>
             <s-icon name="lens" size="14"></s-icon>
           </div>
+          ${
+            pendingInput
+              ? html`<span class="pending-input" data-action="pending">
+                Pending: ${pendingInput.slice(0, 60)}
+                <button title="Clear pending input" @click=${() => $pendingInput.set(null)}>×</button>
+              </span>`
+              : ''
+          }
           <div class="status-cluster">
             <button class="palette-btn" @click=${() => dispatchCommand('overlay.palette')} title="Command palette (⌘K)">
               <s-icon name="palette" size="14"></s-icon>
@@ -884,9 +908,22 @@ export class SenarsComposer extends BaseComponent {
     this.decomposition = decomposeForMode(this.textareaValue, mode);
   }
 
+  private flushPendingInput(): void {
+    const pending = $pendingInput.get();
+    if (!pending) return;
+    $pendingInput.set(null);
+    send({ type: 'chat.user', content: pending });
+  }
+
   private async sendMessage() {
     const content = this.textareaValue.trim();
     if (!content) return;
+    if ($reasoningRunning.get()) {
+      $pendingInput.set(content);
+      this.textareaValue = '';
+      this.decomposition = [];
+      return;
+    }
     inputHistory.push(content);
     if (inputHistory.length > MAX_HISTORY) inputHistory.shift();
     historyIndex = inputHistory.length;

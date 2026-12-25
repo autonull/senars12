@@ -15,7 +15,6 @@ import { css, html } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { blockDescriptor } from '../../core/block-descriptors';
 import { blockLabel } from '../../core/block-labels';
-import type { Capability } from '../../core/capabilities';
 import { collectSources } from '../../core/citations';
 import { eventBus } from '../../core/events';
 import {
@@ -357,7 +356,6 @@ const EXPLAIN_SURFACE = {
 defineSurface(
   {
     ...EXPLAIN_SURFACE,
-    capability: 'reasoning' as Capability,
     presentation: {
       hiddenInPalette: true,
       window: {

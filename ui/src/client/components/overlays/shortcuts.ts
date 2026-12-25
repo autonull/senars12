@@ -118,7 +118,7 @@ defineSurface(
         resizable: true,
         minimize: true,
         persist: false,
-        defaultBounds: { anchor: 'center', width: 420, height: 420 },
+        defaultBounds: { anchor: 'top-right', y: 48, width: 420, height: 420 },
       },
     },
   },

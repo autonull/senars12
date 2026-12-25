@@ -240,6 +240,7 @@ export {
 export { type Neighbor, type Neighborhood, neighborhood } from './neighborhood';
 export { defineOverlay, type OverlayClass } from './overlay';
 export { type OpenOverlayOptions, OverlayHost } from './overlay-host';
+export { mountOverlayWiring } from './overlay-wiring';
 export {
   getOverlayManager,
   type OverlayEntry,
@@ -333,6 +334,7 @@ export {
   $controlMode,
   $conversationLayout,
   $depth,
+  $demoMode,
   $focus,
   // UI.17 focus model
   $focusStack,
@@ -353,6 +355,7 @@ export {
   $lensViewport,
   $nodeHistory,
   $panels,
+  $pendingInput,
   $reasoningRunning,
   $runTerminations,
   $selectedEdgeId,

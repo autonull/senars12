@@ -34,6 +34,7 @@ const SURFACES: SurfaceDescriptor[] = [
   { id: 'notebook', title: 'Notebook', group: 'workspace' },
   { id: 'overlay-settings', title: 'Configuration', group: 'overlay' },
   { id: 'overlay-palette', title: 'Command palette', group: 'overlay' },
+  { id: 'overlay-shortcuts', title: 'Keyboard shortcuts', group: 'overlay' },
   { id: 'overlay-telemetry', title: 'Telemetry', group: 'overlay' },
   { id: 'overlay-timeline', title: 'Timeline', group: 'overlay' },
   { id: 'overlay-toc', title: 'Table of contents', group: 'overlay' },
@@ -71,6 +72,7 @@ const SURFACE_OVERRIDES: Partial<Record<string, Partial<VisualCell>>> = {
   // Overlays (IDs match hand-curated cells: overlay-<surface-id>)
   'overlay-settings': { surface: 'overlay:settings', hash: '#panels=none&renderer=graph-2d' },
   'overlay-palette': { surface: 'overlay:palette', hash: '#panels=none&renderer=graph-2d' },
+  'overlay-shortcuts': { surface: 'overlay:shortcuts', hash: '#panels=none&renderer=graph-2d' },
   'overlay-telemetry': { surface: 'overlay:telemetry', hash: '#panels=none&renderer=graph-2d' },
   'overlay-timeline': { surface: 'overlay:timeline', hash: '#panels=none&renderer=graph-2d' },
   'overlay-toc': { surface: 'overlay:toc', hash: '#panels=none&renderer=graph-2d' },

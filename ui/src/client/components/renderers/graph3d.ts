@@ -141,7 +141,7 @@ class Graph3DRenderer implements WorkspaceRenderer {
     const focusId = focusRefId($focus.get());
     if (focusId) {
       // Set focused node in FractalZoomPlugin for semantic zoom
-      const fractalZoom = sg.pluginManager.getPlugin('fractal-zoom') as any;
+      const fractalZoom = sg.pluginManager?.getPlugin?.('fractal-zoom') as any;
       if (fractalZoom) {
         fractalZoom.focusedNodeId = focusId;
       }
@@ -156,8 +156,9 @@ class Graph3DRenderer implements WorkspaceRenderer {
 
     const depth = $depth.get();
     // Map depth (0-3) to fractal zoom level (0-4)
-    const fractalZoom = sg.pluginManager.getPlugin('fractal-zoom') as any;
-    const lodPlugin = sg.pluginManager.getPlugin('lod') as any;
+    const getPlugin = sg.pluginManager?.getPlugin?.bind(sg.pluginManager);
+    const fractalZoom = getPlugin?.('fractal-zoom') as any;
+    const lodPlugin = getPlugin?.('lod') as any;
 
     if (fractalZoom) {
       const targetLevel = Math.min(depth, fractalZoom.config.levels.length - 1);

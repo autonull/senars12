@@ -2,7 +2,7 @@ import type { Lens, LensFieldDescriptor } from '@senars/core';
 import { debounce } from '@senars/util/async';
 import type { LensSpec } from '../../shared/lens-schema';
 import { type BuiltinLens, isBuiltinLens } from '../../shared/lens-schema';
-import type { Aspect, TimeRef } from '../framework/coordinates';
+import { focus, focusRefId, type Aspect, type TimeRef } from '../framework/coordinates';
 // Import derived from framework
 import { derived, setEqual } from '../framework/derived';
 // Import kernel atoms and types from kernel/state.ts
@@ -27,6 +27,7 @@ import {
   // UI.18 cycle control
   $cycleState,
   $depth,
+  $demoMode,
   $focus,
   // UI.17 focus model
   $focusStack,
@@ -35,6 +36,7 @@ import {
   $graphNodes,
   $lastSeqId,
   $neighborhoodDepth,
+  $pendingInput,
   $reasoningRunning,
   $runTerminations,
   $serverErrors,
@@ -44,6 +46,7 @@ import {
   $webllmActive,
   $webllmAvailable,
   $webllmModel,
+  $workspace,
   $workspaceGraph,
   atom,
   // UI.17 attention runtime
@@ -140,6 +143,7 @@ export {
   // UI.18 cycle control
   $cycleState,
   $depth,
+  $demoMode,
   $focus,
   // UI.17 focus model
   $focusStack,
@@ -148,6 +152,7 @@ export {
   $graphNodes,
   $lastSeqId,
   $neighborhoodDepth,
+  $pendingInput,
   $reasoningRunning,
   $runTerminations,
   $serverErrors,
@@ -157,6 +162,7 @@ export {
   $webllmActive,
   $webllmAvailable,
   $webllmModel,
+  $workspace,
   $workspaceGraph,
   type Aspect,
   atom,
@@ -516,6 +522,7 @@ export interface UrlState {
   scope?: LayoutScope;
   focus?: string;
   page?: string;
+  demo?: boolean;
   depth?: number;
   folded?: string[];
   viewport?: { x: number; y: number; zoom: number };
@@ -558,6 +565,7 @@ function parseHash(): Partial<UrlState> {
   if (focus) state.focus = focus;
   const page = params.get('page');
   if (page) state.page = page;
+  state.demo = params.get('demo') === '1';
   const depth = params.get('depth');
   if (depth && Number.isFinite(Number(depth))) state.depth = Number(depth);
   const vp = params.get('viewport');
@@ -606,6 +614,7 @@ function serializeHash(state: UrlState): string {
   if (state.scope && state.scope !== 'concept') params.set('scope', state.scope);
   if (state.focus) params.set('focus', state.focus);
   if (state.page) params.set('page', state.page);
+  if (state.demo) params.set('demo', '1');
   if (state.depth) params.set('depth', String(state.depth));
   if (state.viewport)
     params.set('viewport', `${state.viewport.x},${state.viewport.y},${state.viewport.zoom}`);
@@ -652,7 +661,12 @@ export function hydrateFromUrl() {
     if (scope === 'conversation') $conversationLayout.set(parsed.layout);
     else $lensLayout.set({ ...$lensLayout.get(), [$activeLens.get()]: parsed.layout });
   }
-  if (parsed.focus ?? parsed.page) setWorkspaceFocus(parsed.focus ?? parsed.page);
+  $demoMode.set(!!parsed.demo);
+  const focusRef = parsed.focus ?? parsed.page;
+  if (focusRef) {
+    setWorkspaceFocus(focusRef);
+    if (!$workspaceGraph.get().blocks.has(focusRef)) $focusStack.set(focus.concept(focusRef));
+  }
   if (parsed.folded) $collapsedBlocks.set(new Set(parsed.folded));
   if (parsed.depth !== undefined) setNeighborhoodDepth(parsed.depth);
   if (parsed.panels) {
@@ -703,6 +717,11 @@ function mirrorAtom<K extends keyof UrlState, T>(
 mirrorAtom($activeRenderer, 'renderer', (renderer) => renderer);
 mirrorAtom($activeLens, 'lens', (lens) => lens);
 mirrorAtom($workspaceGraph, 'focus', (graph) => graph.focus);
+mirrorAtom($demoMode, 'demo', (demo) => (demo ? true : undefined));
+$focus.subscribe((ref) => {
+  const id = focusRefId(ref);
+  if (id) setUrlState('focus', id);
+});
 mirrorAtom($workspaceGraph, 'page', (graph) => {
   const page = pageOf(sectionTree(graph), graph.focus);
   return page === graph.focus ? undefined : page;

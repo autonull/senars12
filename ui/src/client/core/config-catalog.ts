@@ -7,6 +7,7 @@
  *   - with one config catalog, the settings UI, the change log, the docs and the gallery derive from one source
  */
 
+import { LM_PROVIDER_NAMES } from '@senars/lm/providers/constants';
 import type { Contribution } from '../framework/contribution';
 
 /** Config field descriptor — extends Contribution with type info. */
@@ -231,18 +232,9 @@ const BUILTIN_CONFIG_FIELDS: ConfigFieldDescriptor[] = [
     id: 'provider.name',
     label: 'LM Provider',
     type: 'enum',
-    default: 'webllm',
+    default: 'llamacpp-embedded',
     description: 'Language model provider',
-    enumValues: [
-      'transformers',
-      'llamacpp',
-      'llamacpp-embedded',
-      'anthropic',
-      'openai',
-      'openai-compatible',
-      'webllm',
-      'mock',
-    ],
+    enumValues: [...LM_PROVIDER_NAMES],
     category: 'provider',
     facets: {},
   },
