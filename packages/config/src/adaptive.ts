@@ -88,3 +88,29 @@ export const adaptiveSchema = z
   .default(adaptiveDefaults);
 
 export type AdaptiveConfig = z.infer<typeof adaptiveSchema>;
+export type AdaptivePreset = AdaptiveConfig['preset'];
+
+/** Preset capability flags and budgets; applied under `adaptiveSchema` defaults. */
+export const adaptivePresets: Record<AdaptivePreset, Partial<AdaptiveConfig>> = {
+  conservative: {
+    components: { ...adaptiveDefaults.components, enabled: false },
+    channels: { ...adaptiveDefaults.channels, enabled: false },
+    memory: { ...adaptiveDefaults.memory, maxChars: 1500 },
+    experience: { ...adaptiveDefaults.experience, maxFastSteps: 5 },
+    execution: { ...adaptiveDefaults.execution, timeoutMs: 60_000 },
+  },
+  default: {},
+  autonomous: {
+    components: { ...adaptiveDefaults.components, enabled: true },
+    channels: { ...adaptiveDefaults.channels, enabled: true },
+    memory: { ...adaptiveDefaults.memory, maxChars: 3000 },
+    experience: { ...adaptiveDefaults.experience, maxFastSteps: 30 },
+    execution: { ...adaptiveDefaults.execution, timeoutMs: 180_000 },
+  },
+};
+
+/** Resolve a preset with explicit overrides through the single validated schema. */
+export const resolveAdaptivePreset = (
+  preset: AdaptivePreset,
+  overrides: Partial<AdaptiveConfig> = {}
+): AdaptiveConfig => adaptiveSchema.parse({ ...adaptivePresets[preset], ...overrides, preset });

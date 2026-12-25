@@ -5,4 +5,9 @@ export {
   ComponentWorkspace,
   type WorkspaceOptions,
 } from './workspace';
-export { createWorkspaceBridge, type WorkspaceBridgeOptions } from './bridge';
+export {
+  createWorkspaceBridge,
+  createWorkspaceExec,
+  type WorkspaceBridgeOptions,
+  type WorkspaceExecOptions,
+} from './bridge';

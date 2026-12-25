@@ -31,6 +31,7 @@ type ConfigSection =
   | 'provider'
   | 'budgets'
   | 'nars'
+  | 'adaptive'
   | 'advanced';
 
 const SECTION_LABELS: Record<ConfigSection, string> = {
@@ -40,6 +41,7 @@ const SECTION_LABELS: Record<ConfigSection, string> = {
   provider: 'Provider',
   budgets: 'Budgets',
   nars: 'Reasoning',
+  adaptive: 'Adaptive',
   advanced: 'Advanced',
 };
 
@@ -50,6 +52,7 @@ const SECTION_ORDER: ConfigSection[] = [
   'provider',
   'budgets',
   'nars',
+  'adaptive',
   'advanced',
 ];
 
@@ -68,6 +71,7 @@ const CATEGORY_TO_SECTION: Record<string, ConfigSection> = {
   provider: 'provider',
   budgets: 'budgets',
   reasoning: 'nars',
+  adaptive: 'adaptive',
   advanced: 'advanced',
 };
 

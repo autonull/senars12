@@ -1,4 +1,5 @@
-import { ComponentWorkspace } from '@senars/agent/capabilities';
+import { ApprovalService } from '@senars/agent/ApprovalService';
+import { ComponentWorkspace, createWorkspaceExec } from '@senars/agent/capabilities';
 import type {
   AgentActivityEntry,
   AgentBackend,
@@ -15,13 +16,23 @@ export type AdaptiveBackendOptions = {
   readonly chat?: (input: string, emit: (chunk: string) => void, signal?: AbortSignal) => Promise<string>;
   readonly now?: () => number;
   readonly workspaceRoot?: string;
+  readonly approval?: ApprovalService;
+  readonly exec?: (command: string, args: string[]) => Promise<unknown>;
 };
 
 export function createAdaptiveBackend(options: AdaptiveBackendOptions = {}): AgentBackend {
   const id = options.id ?? 'adaptive';
   const name = options.name ?? 'Adaptive (skeleton)';
   const now = options.now ?? (() => Date.now());
-  const workspace = options.workspaceRoot ? new ComponentWorkspace(options.workspaceRoot) : undefined;
+  const workspace = options.workspaceRoot
+    ? new ComponentWorkspace(options.workspaceRoot, {
+        bridge: {
+          workspaceRoot: options.workspaceRoot,
+          approval: options.approval,
+          exec: options.exec ?? createWorkspaceExec({ workspaceRoot: options.workspaceRoot }),
+        },
+      })
+    : undefined;
   const capabilities: AgentCapabilities = {
     engine: 'adaptive',
     supports: {
@@ -75,7 +86,7 @@ export function createAdaptiveBackend(options: AdaptiveBackendOptions = {}): Age
     },
     components(): AgentComponentOps | undefined {
       if (!workspace) return undefined;
-      return {
+      const ops: AgentComponentOps = {
         list: async () => {
           const snapshot = await workspace.scan();
           return {
@@ -107,6 +118,23 @@ export function createAdaptiveBackend(options: AdaptiveBackendOptions = {}): Age
           } catch (error) {
             return { ok: false, value: null, error: error instanceof Error ? error.message : String(error) };
           }
+        },
+      };
+      const kindOf = (id: string): 'channel' | 'tool' => (id.startsWith('channels/') ? 'channel' : 'tool');
+      return {
+        ...ops,
+        setEnabled: async (id, enabled) => {
+          await ops.setEnabled(id, enabled);
+          record(kindOf(id), `${enabled ? 'Enabled' : 'Disabled'} ${id}`);
+        },
+        rollback: async (id, version) => {
+          await ops.rollback(id, version);
+          record(kindOf(id), `Rolled back ${id} to v${version}`);
+        },
+        test: async (id, input) => {
+          const result = await ops.test(id, input);
+          record(kindOf(id), `Tested ${id}: ${result.ok ? 'ok' : result.error ?? 'failed'}`);
+          return result;
         },
       };
     },

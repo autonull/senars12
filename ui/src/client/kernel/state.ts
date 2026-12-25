@@ -4,6 +4,7 @@ import type {
   AgentRun,
   AgentStatus,
   ComponentRecordFrame,
+  ConnectionStatusFrame,
 } from '@senars/protocol/index';
 import type { WorkspaceId } from '../core/workspaces';
 
@@ -126,6 +127,8 @@ export const $workspace = atom<WorkspaceId>('work');
 export const $pendingInput = atom<string | null>(null);
 export const $demoMode = atom<boolean>(false);
 export const $agentComponents = atom<ComponentRecordFrame[]>([]);
+export const $connections = atom<ConnectionStatusFrame[]>([]);
+export const $channels = atom<ComponentRecordFrame[]>([]);
 export const $agentComponentSource = atom<{ id: string; source: string; previous?: string } | null>(null);
 export const $agentComponentTest = atom<{ id: string; ok: boolean; value: unknown; error?: string } | null>(null);
 export const $agentStatus = atom<AgentStatus | null>(null);

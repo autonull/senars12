@@ -1,6 +1,8 @@
 import { narCoreBounds } from '@senars/config';
+import { adaptiveDefaults, adaptiveSchema, type AdaptiveConfig } from '@senars/config/adaptive';
 import type { ConfigFieldType } from '@senars/core';
 import { DEFAULT_CONFIG } from '@senars/types';
+import { ADAPTIVE_CONFIG_FIELDS } from '../client/core/config-catalog';
 
 type ConfigSchema = Record<string, ConfigFieldType>;
 
@@ -28,9 +30,18 @@ const SLIDER = (
 
 const B = narCoreBounds;
 
-export function buildConfigSchema(overrides?: Partial<typeof DEFAULTS>): ConfigSchema {
+const nestedValue = (obj: unknown, path: readonly string[]): unknown =>
+  path.reduce<unknown>((acc, key) => (acc as Record<string, unknown> | undefined)?.[key], obj);
+
+const adaptiveFieldType = (type: 'string' | 'number' | 'boolean' | 'enum'): ConfigFieldType['type'] =>
+  type === 'boolean' ? 'toggle' : type === 'enum' ? 'dropdown' : type === 'number' ? 'slider' : 'text';
+
+export function buildConfigSchema(
+  overrides?: Partial<typeof DEFAULTS> & { adaptive?: AdaptiveConfig }
+): ConfigSchema {
   const v = { ...DEFAULTS, ...overrides };
-  return {
+  const adaptive = adaptiveSchema.parse(overrides?.adaptive ?? adaptiveDefaults);
+  const schema: ConfigSchema = {
     'nars.maxConcepts': SLIDER(
       'nars.maxConcepts',
       'Max Concepts',
@@ -86,6 +97,24 @@ export function buildConfigSchema(overrides?: Partial<typeof DEFAULTS>): ConfigS
       'Maximum derivations allowed per inference step'
     ),
   };
+  for (const field of ADAPTIVE_CONFIG_FIELDS) {
+    const path = field.id.slice('adaptive.'.length).split('.');
+    schema[field.id] = {
+      type: adaptiveFieldType(field.type),
+      label: field.label,
+      value: nestedValue(adaptive, path) ?? field.default,
+      description: field.description,
+      options: field.enumValues ? [...field.enumValues] : undefined,
+      min: field.min,
+      max: field.max,
+      step: field.step,
+      category: 'adaptive',
+      validation: field.min !== undefined || field.max !== undefined
+        ? { min: field.min, max: field.max }
+        : undefined,
+    };
+  }
+  return schema;
 }
 
 const KEY_TO_NAR_FIELD: Record<string, keyof typeof DEFAULTS> = {
@@ -97,12 +126,40 @@ const KEY_TO_NAR_FIELD: Record<string, keyof typeof DEFAULTS> = {
   'nars.maxDerivationsPerStep': 'maxDerivationsPerStep',
 };
 
-export function applyConfigField(key: string, value: unknown): Partial<typeof DEFAULTS> | null {
-  const field = KEY_TO_NAR_FIELD[key];
+export interface ConfigFieldUpdate extends Record<string, unknown> {
+  readonly nar?: Partial<typeof DEFAULTS>;
+  readonly adaptive?: Record<string, unknown>;
+}
+
+export function applyConfigField(
+  key: string,
+  value: unknown,
+  current?: AdaptiveConfig
+): ConfigFieldUpdate | null {
+  const narField = KEY_TO_NAR_FIELD[key];
+  if (narField) {
+    const num = typeof value === 'number' ? value : Number(value);
+    if (Number.isNaN(num)) return null;
+    return { nar: { [narField]: num } };
+  }
+  const field = ADAPTIVE_CONFIG_FIELDS.find((f) => f.id === key);
   if (!field) return null;
-  const num = typeof value === 'number' ? value : Number(value);
-  if (Number.isNaN(num)) return null;
-  return { [field]: num };
+  const path = key.slice('adaptive.'.length).split('.');
+  const adaptive: Record<string, unknown> = {};
+  let target = adaptive;
+  for (let i = 0; i < path.length - 1; i++) {
+    const segment = path[i];
+    if (segment === undefined) return null;
+    target[segment] = {};
+    target = target[segment] as Record<string, unknown>;
+  }
+  const last = path.at(-1);
+  if (!last) return null;
+  target[last] = value;
+  const candidate = { ...(current ?? adaptiveDefaults), ...adaptive };
+  const parsed = adaptiveSchema.safeParse(candidate);
+  if (!parsed.success) return null;
+  return { adaptive };
 }
 
 export type ConfigCategory = NonNullable<ConfigFieldType['category']>;

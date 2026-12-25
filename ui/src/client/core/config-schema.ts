@@ -3,6 +3,7 @@
  * Single Zod schema driving Settings, URL, localStorage persistence, and Profiles.
  */
 
+import { adaptiveDefaults, adaptiveSchema } from '@senars/config/adaptive';
 import { z } from 'zod';
 
 /** Theme modes. */
@@ -126,6 +127,9 @@ export const UiConfigSchema = z.object({
       reclaimThreshold: 0.05,
       tierCost: { glyph: 1, label: 2, card: 4, full: 8 },
     }),
+
+  // Adaptive agent (single schema with @senars/config/adaptive)
+  adaptive: adaptiveSchema.default({ ...adaptiveDefaults }),
 
   // Advanced
   showTelemetry: z.boolean().default(false),

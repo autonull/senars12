@@ -4,11 +4,12 @@
  * config schema (the shared nars.* fields), and every field must reach the
  * settings UI — a new field needs no edit outside the catalog.
  */
+import { adaptiveDefaults, resolveAdaptivePreset } from '@senars/config/adaptive';
 import { describe, expect, it } from 'vitest';
 import { fieldsForSection } from '../../src/client/components/config-hud';
 import { configFieldFor, getConfigFields } from '../../src/client/core/config-catalog';
 import { DEFAULT_UI_CONFIG } from '../../src/client/core/config-schema';
-import { buildConfigSchema as buildServerConfigSchema } from '../../src/server/config-schema';
+import { applyConfigField, buildConfigSchema as buildServerConfigSchema } from '../../src/server/config-schema';
 
 const valueAt = (path: string): unknown =>
   path
@@ -49,6 +50,30 @@ describe('config catalog agreement', () => {
     }
   });
 
+  it('publishes adaptive fields with server config sync', () => {
+    const server = buildServerConfigSchema();
+    const adaptive = getConfigFields().filter((f) => f.category === 'adaptive');
+    expect(adaptive.length).toBeGreaterThan(10);
+    for (const field of adaptive) {
+      expect(server[field.id], field.id).toBeDefined();
+      expect(server[field.id]?.label).toBe(field.label);
+      expect(server[field.id]?.value).toBe(valueAt(field.id));
+    }
+    const update = applyConfigField('adaptive.memory.maxChars', 512);
+    expect(update).toEqual({ adaptive: { memory: { maxChars: 512 } } });
+    expect(applyConfigField('adaptive.memory.maxChars', -1)).toBeNull();
+    expect(applyConfigField('adaptive.preset', 'invalid')).toBeNull();
+  });
+
+  it('resolves adaptive presets through the validated schema', () => {
+    expect(resolveAdaptivePreset('default')).toEqual(adaptiveDefaults);
+    expect(resolveAdaptivePreset('conservative').components.enabled).toBe(false);
+    expect(resolveAdaptivePreset('conservative').channels.enabled).toBe(false);
+    expect(resolveAdaptivePreset('autonomous').experience.maxFastSteps).toBeGreaterThan(
+      adaptiveDefaults.experience.maxFastSteps
+    );
+  });
+
   it('assigns every catalog field to exactly one settings section', () => {
     const sections = [
       'appearance',
@@ -57,6 +82,7 @@ describe('config catalog agreement', () => {
       'provider',
       'budgets',
       'nars',
+      'adaptive',
       'advanced',
     ] as const;
     const shown = new Set(sections.flatMap((section) => fieldsForSection(section)));

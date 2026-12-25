@@ -19,6 +19,9 @@ import {
   ComponentsSetEnabledMsg,
   ComponentsTestMsg,
   ComponentsTestResultMsg,
+  ConnectionsConfigureMsg,
+  ConnectionsListedMsg,
+  ConnectionsListMsg,
 } from '@senars/protocol/index';
 import {
   AgentActivityMsg,
@@ -111,6 +114,9 @@ export const PROTOCOL_SPECS: Readonly<Record<string, ProtocolSpec>> = {
   'components.listed': toClient('components.listed', 'Components Listed', ComponentsListedMsg),
   'components.content': toClient('components.content', 'Component Content', ComponentsContentMsg),
   'components.testResult': toClient('components.testResult', 'Component Test Result', ComponentsTestResultMsg),
+  'connections.list': toServer('connections.list', 'List Connections', ConnectionsListMsg),
+  'connections.configure': toServer('connections.configure', 'Configure Connection', ConnectionsConfigureMsg),
+  'connections.listed': toClient('connections.listed', 'Connections Listed', ConnectionsListedMsg),
   'agent.select': toServer('agent.select', 'Agent Select', AgentSelectMsg),
   'agent.status': toClient('agent.status', 'Agent Status', AgentStatusMsg),
   'agent.activity': toClient('agent.activity', 'Agent Activity', AgentActivityMsg),

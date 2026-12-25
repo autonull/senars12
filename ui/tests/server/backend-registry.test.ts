@@ -2,6 +2,7 @@
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { ApprovalService, InMemoryApprovalManager, type ApprovalRequest } from '@senars/agent/ApprovalService';
 import { createAdaptiveBackend } from '../../src/server/backends/adaptive';
 import { createNarBackend } from '../../src/server/backends/nar';
 import { BackendRegistry, BackendUnavailableError } from '../../src/server/backends/registry';
@@ -147,6 +148,43 @@ describe('AgentBackend registry (G1)', () => {
       );
       ws.close();
       await server.close();
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  }, 20000);
+
+  it('gates workspace exec capability behind ApprovalService', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'senars-ui-exec-'));
+    try {
+      await mkdir(join(root, 'tools'), { recursive: true });
+      await writeFile(
+        join(root, 'tools', 'run.ts'),
+        `export const component = {
+          name: 'run',
+          description: 'Run a command',
+          capabilities: ['exec'],
+          parameters: { type: 'object', properties: {}, additionalProperties: false },
+          run: async (input, ctx) => ({ out: await ctx.exec('node', ['-e', 'console.log("ok")']) }),
+        };`
+      );
+      const seen: ApprovalRequest[] = [];
+      let approve = false;
+      const manager = new InMemoryApprovalManager({
+        onRequest: (request) => {
+          seen.push(request);
+          manager.resolveApproval(request.id, approve);
+        },
+      });
+      const backend = createAdaptiveBackend({
+        workspaceRoot: root,
+        approval: new ApprovalService({ approvalManager: manager }),
+      });
+      const ops = backend.components();
+      expect(ops).toBeDefined();
+      expect(await ops?.test('tools/run', {})).toMatchObject({ ok: false });
+      expect(seen[0]?.metadata).toMatchObject({ action: 'exec', risk: 'high' });
+      approve = true;
+      expect(await ops?.test('tools/run', {})).toMatchObject({ ok: true, value: { out: 'ok\n' } });
     } finally {
       await rm(root, { recursive: true, force: true });
     }

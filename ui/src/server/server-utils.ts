@@ -247,10 +247,22 @@ export function applyConfigUpdates(
   currentNarConfig: Record<string, unknown>,
   broadcastConfigSchemaFn: () => void
 ): void {
+  const { adaptive, ...narUpdates } = updates;
   const engine = nar();
-  if (!engine?.setConfig) return;
-  engine.setConfig(updates);
-  Object.assign(currentNarConfig, updates);
+  if (Object.keys(narUpdates).length > 0) {
+    engine?.setConfig?.(narUpdates);
+    Object.assign(currentNarConfig, narUpdates);
+  }
+  if (adaptive && typeof adaptive === 'object') {
+    const current = (currentNarConfig.adaptive as Record<string, unknown> | undefined) ?? {};
+    const merged = { ...current, ...(adaptive as Record<string, unknown>) };
+    for (const [key, value] of Object.entries(adaptive as Record<string, unknown>)) {
+      if (value && typeof value === 'object' && !Array.isArray(value)) {
+        merged[key] = { ...(current[key] as Record<string, unknown> | undefined), ...(value as Record<string, unknown>) };
+      }
+    }
+    currentNarConfig.adaptive = merged;
+  }
   broadcastConfigSchemaFn();
 }
 

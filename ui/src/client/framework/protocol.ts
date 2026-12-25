@@ -56,6 +56,7 @@ export interface ServerHandlerContext {
   readonly activeRun: { current: unknown };
   readonly wss: { clients: Set<unknown> };
   readonly currentNarConfig: Record<string, unknown>;
+  readonly connections?: unknown;
   readonly DEFAULT_RUN_CYCLES: number;
   readonly ASK_RUN_CYCLES: number;
 }

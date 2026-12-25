@@ -6,6 +6,8 @@ import {
   $agentComponentSource,
   $agentComponentTest,
   $agentComponents,
+  $channels,
+  $connections,
 } from '../core/store';
 
 @customElement('s-components-panel')
@@ -30,6 +32,7 @@ export class ComponentsPanel extends BaseComponent {
       background: var(--colors-semantic-bg-base); border-radius: 4px;
     }
     .toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .state { font-family: var(--typography-fontFamilies-data, monospace); }
   `;
 
   @state() private open = false;
@@ -39,12 +42,18 @@ export class ComponentsPanel extends BaseComponent {
     this.watch($agentComponents);
     this.watch($agentComponentSource);
     this.watch($agentComponentTest);
+    this.watch($connections);
+    this.watch($channels);
     send({ type: 'components.list' });
+    send({ type: 'connections.list' });
   }
 
   toggle(): void {
     this.open = !this.open;
-    if (this.open) send({ type: 'components.list' });
+    if (this.open) {
+      send({ type: 'components.list' });
+      send({ type: 'connections.list' });
+    }
   }
 
   protected override render(): TemplateResult {
@@ -52,10 +61,19 @@ export class ComponentsPanel extends BaseComponent {
     const components = $agentComponents.get();
     const source = $agentComponentSource.get();
     const test = $agentComponentTest.get();
+    const connections = $connections.get();
+    const channels = $channels.get();
+    const toggleConnection = (id: string, enabled: boolean) =>
+      id.startsWith('channels/')
+        ? send({ type: 'components.setEnabled', id, enabled })
+        : send({ type: 'connections.configure', id, enabled });
     return html`
       <div class="toolbar">
         <h2>Components (${components.length})</h2>
-        <button data-action="components-refresh" @click=${() => send({ type: 'components.list' })}>Refresh</button>
+        <button data-action="components-refresh" @click=${() => {
+          send({ type: 'components.list' });
+          send({ type: 'connections.list' });
+        }}>Refresh</button>
         <button data-action="components-close" @click=${() => this.toggle()}>Close</button>
       </div>
       ${components.length === 0 ? html`<p>No workspace components enabled.</p>` : ''}
@@ -77,6 +95,28 @@ export class ComponentsPanel extends BaseComponent {
       )}
       ${source ? html`<pre data-action="source">${source.previous ? `- ${source.previous}\n+ ` : ''}${source.source}</pre>` : ''}
       ${test ? html`<pre data-action="test-result">${test.ok ? 'OK ' : `ERROR ${test.error ?? ''} `}${JSON.stringify(test.value)}</pre>` : ''}
+      <h2>Connections &amp; Channels (${connections.length + channels.length})</h2>
+      ${connections.length + channels.length === 0 ? html`<p>No connections or channels configured.</p>` : ''}
+      ${connections.map(
+        (c) => html`<div class="row" data-connection=${c.id}>
+          <span class="id">${c.id}</span>
+          <span class="state">${c.state}</span>
+          <span class="caps">${c.type} · ${c.messageCount} msgs · ${c.errorCount} errors${c.error ? ` · ${c.error}` : ''}</span>
+          <button data-action="connection-toggle" @click=${() => toggleConnection(c.id, !c.enabled)}>
+            ${c.enabled ? 'Disable' : 'Enable'}
+          </button>
+        </div>`
+      )}
+      ${channels.map(
+        (c) => html`<div class="row" data-channel=${c.id}>
+          <span class="id">${c.id}</span>
+          <span class="state">${c.enabled ? 'enabled' : 'disabled'}</span>
+          ${c.error ? html`<span class="error">${c.error}</span>` : ''}
+          <button data-action="channel-toggle" @click=${() => toggleConnection(c.id, !c.enabled)}>
+            ${c.enabled ? 'Disable' : 'Enable'}
+          </button>
+        </div>`
+      )}
     `;
   }
 }

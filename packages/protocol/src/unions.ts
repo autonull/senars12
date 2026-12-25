@@ -29,6 +29,7 @@ import {
   LMSwitchMsg,
 } from './chat';
 import { type ConfigField, ConfigSchemaMsg, ConfigSetMsg } from './config';
+import { ConnectionsConfigureMsg, ConnectionsListedMsg, ConnectionsListMsg } from './connections';
 import { ServerError } from './error';
 import { CognitiveDelta } from './graph-ops';
 import { NodeHistoryMsg, NodeHistoryRequestMsg } from './history';
@@ -69,6 +70,8 @@ export const IncomingFromClient = z.discriminatedUnion('type', [
   ComponentsDiffMsg,
   ComponentsRollbackMsg,
   ComponentsTestMsg,
+  ConnectionsListMsg,
+  ConnectionsConfigureMsg,
   AgentSelectMsg,
   ChatUserMsg,
   ConfigSetMsg,
@@ -99,6 +102,7 @@ export const IncomingFromServer = z.discriminatedUnion('type', [
   ComponentsContentMsg,
   ComponentsListedMsg,
   ComponentsTestResultMsg,
+  ConnectionsListedMsg,
   AgentActivityMsg,
   AgentPendingMsg,
   AgentRunsMsg,

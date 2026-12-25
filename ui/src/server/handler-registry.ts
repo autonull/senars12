@@ -22,6 +22,7 @@ export interface HandlerContext {
   activeRun: { current: AbortController | undefined };
   wss: { clients: Set<WebSocket> };
   currentNarConfig: Record<string, unknown>;
+  connections?: unknown;
   DEFAULT_RUN_CYCLES: number;
   ASK_RUN_CYCLES: number;
 }

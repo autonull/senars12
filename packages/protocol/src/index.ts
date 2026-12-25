@@ -63,6 +63,13 @@ export {
   LMSwitchMsg,
 } from './chat';
 export { ConfigField, ConfigSchemaMsg, ConfigSetMsg } from './config';
+export {
+  type ConnectionStatusFrame,
+  ConnectionStatusSchema,
+  ConnectionsConfigureMsg,
+  ConnectionsListedMsg,
+  ConnectionsListMsg,
+} from './connections';
 export { ServerError, type ServerErrorCode } from './error';
 export {
   GraphNodeDataStrict,

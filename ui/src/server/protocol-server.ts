@@ -13,6 +13,7 @@ import {
   type ServerHandlerContext,
 } from '../client/framework/protocol';
 import * as componentHandlers from './component-handlers';
+import * as connectionHandlers from './connection-handlers';
 import * as handlers from './handlers';
 
 type ServerHandler = (ctx: ServerHandlerContext, msg: unknown) => void | Promise<void>;
@@ -24,6 +25,8 @@ const SERVER_HANDLERS: Readonly<Record<string, ServerHandler>> = {
   'components.diff': componentHandlers.handleComponentsDiff as ServerHandler,
   'components.rollback': componentHandlers.handleComponentsRollback as ServerHandler,
   'components.test': componentHandlers.handleComponentsTest as ServerHandler,
+  'connections.list': connectionHandlers.handleConnectionsList as ServerHandler,
+  'connections.configure': connectionHandlers.handleConnectionsConfigure as ServerHandler,
   'agent.select': handlers.handleAgentSelect as ServerHandler,
   'chat.user': handlers.handleChatUser as ServerHandler,
   'config.set': handlers.handleConfigSet as ServerHandler,

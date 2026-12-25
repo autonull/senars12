@@ -1,5 +1,6 @@
 import { tool, type Tool } from 'ai';
-import { runBoundedCode, validateComponent } from '@senars/capability';
+import { createWorkspaceBridge, createWorkspaceExec } from '@senars/agent/capabilities';
+import { ALLOWED_CAPABILITIES, runBoundedCode, validateComponent, type CapabilityBridge } from '@senars/capability';
 import { toolError, toolOk } from '@senars/types/engine';
 import type { ToolSchema } from '@senars/types/tools';
 import { z } from 'zod';
@@ -42,13 +43,30 @@ export const registerToolTool = (ctx: SelfToolsContext): Tool => {
         return { success: false, error: validation.error, toolName, diff: outcome.diff, worktreeId: outcome.worktreeId };
       }
       const params = (validation.descriptor.parameters ?? schema) as ToolSchema;
+      const declared = Array.isArray(validation.descriptor.capabilities)
+        ? validation.descriptor.capabilities.filter(
+            (c): c is string => typeof c === 'string' && ALLOWED_CAPABILITIES.has(c)
+          )
+        : [];
+      const fullBridge = deps.workspaceRoot && declared.length
+        ? createWorkspaceBridge({
+            workspaceRoot: deps.workspaceRoot,
+            approval: deps.approval,
+            exec: createWorkspaceExec({ workspaceRoot: deps.workspaceRoot }),
+          })
+        : undefined;
+      const bridge: CapabilityBridge = fullBridge
+        ? (Object.fromEntries(
+            Object.entries(fullBridge).filter(([key, value]) => declared.includes(key) && typeof value === 'function')
+          ) as CapabilityBridge)
+        : {};
       deps.toolManager.register({
         name: toolName,
         description,
         parameters: params,
         execute: async (args) => {
           try {
-            const result = await runBoundedCode(validation.js, args, { bridge: {} });
+            const result = await runBoundedCode(validation.js, args, { bridge });
             return toolOk(result.value);
           } catch (error) {
             return toolError(error);

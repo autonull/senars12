@@ -18,6 +18,7 @@ import { handleMetricsRequest } from '@senars/metrics';
 import { termParser } from '@senars/terms';
 import { DEFAULT_CONFIG } from '@senars/types';
 import { asBeliefTruth } from '@senars/terms/truth';
+import { adaptiveDefaults } from '@senars/config/adaptive';
 import { envBool, envPositive } from '@senars/config/env';
 import { makeId } from '@senars/util/id';
 import { splitLines } from '@senars/util/text';
@@ -606,7 +607,7 @@ async function handleTestEndpoints(
 function createServerWithProjection(
   agent?: Agent,
   devMiddleware?: RequestMiddleware,
-  backendOptions?: { backends?: AgentBackend[]; activeBackendId?: string }
+  backendOptions?: { backends?: AgentBackend[]; activeBackendId?: string; connections?: unknown }
 ): {
   server: ReturnType<typeof createServer>;
   projection?: UnifiedGraphProjection;
@@ -616,7 +617,7 @@ function createServerWithProjection(
   backends: BackendRegistry;
 } {
   const projection = agent ? new UnifiedGraphProjection() : undefined;
-  const currentNarConfig = { ...DEFAULT_CONFIG };
+  const currentNarConfig: Record<string, unknown> = { ...DEFAULT_CONFIG, adaptive: { ...adaptiveDefaults } };
   const nar = () => narOf(agent);
   const backends = new BackendRegistry(
     backendOptions?.backends ?? (agent ? [createNarBackend(agent, nar)] : []),
@@ -924,6 +925,7 @@ function createServerWithProjection(
     activeRun,
     wss,
     currentNarConfig,
+    connections: backendOptions?.connections,
     DEFAULT_RUN_CYCLES,
     ASK_RUN_CYCLES,
   };
@@ -1109,6 +1111,7 @@ export interface StartUIOptions {
   bootstrap?: boolean;
   backends?: AgentBackend[];
   activeBackendId?: string;
+  connections?: unknown;
 }
 
 export interface TestServer {
@@ -1125,7 +1128,7 @@ export async function startUI(agent?: Agent, opts: StartUIOptions = {}): Promise
       createServerWithProjection(
       agent,
       dev?.middleware,
-      { backends: opts.backends, activeBackendId: opts.activeBackendId }
+      { backends: opts.backends, activeBackendId: opts.activeBackendId, connections: opts.connections }
     );
     const host = opts.host ?? (envBool('CI') ? '0.0.0.0' : 'localhost');
     server.listen({ port, host, reusePort: true }, () => {

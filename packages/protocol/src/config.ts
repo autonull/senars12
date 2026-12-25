@@ -13,7 +13,7 @@ export const ConfigField = z.object({
   max: z.number().optional(),
   step: z.number().optional(),
   description: z.string().optional(),
-  category: z.enum(['llm', 'nars', 'system', 'advanced']).optional(),
+  category: z.enum(['llm', 'nars', 'system', 'adaptive', 'advanced']).optional(),
   validation: z
     .object({
       pattern: z.string().optional(),

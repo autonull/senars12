@@ -2,7 +2,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { ApprovalService } from '@senars/agent/ApprovalService';
+import { ApprovalService, InMemoryApprovalManager, type ApprovalRequest } from '@senars/agent/ApprovalService';
 import { ToolManager } from '@senars/tools/impls/tool-registry';
 import { ShadowWorktreeManager, type TestRunResult } from '@senars/tools/adapters/shadow-worktree';
 import { registerToolTool } from '@senars/tools/adapters/self/register-tool';
@@ -77,6 +77,43 @@ describe('register_tool compiles and activates (P2)', () => {
     );
     expect(outcome).toMatchObject({ success: false });
     expect(toolManager.get('bad')).toBeUndefined();
+  });
+
+  it('requires high-risk approval for a declared exec capability', async () => {
+    const toolManager = new ToolManager();
+    const seen: ApprovalRequest[] = [];
+    let approveExec = false;
+    const manager = new InMemoryApprovalManager({
+      onRequest: (request) => {
+        seen.push(request);
+        manager.resolveApproval(request.id, request.metadata.action !== 'exec' || approveExec);
+      },
+    });
+    const approval = new ApprovalService({ approvalManager: manager });
+    const EXEC_CODE = `export const component = {
+      name: 'run',
+      description: 'Run a workspace command',
+      capabilities: ['exec'],
+      parameters: { type: 'object', properties: {}, additionalProperties: false },
+      run: async (input, ctx) => ({ out: await ctx.exec('node', ['-e', 'console.log("ok")']) }),
+    };`;
+    const registered = registerToolTool({
+      deps: { nar: { getExecution: () => undefined }, toolManager, approval, workspaceRoot: root },
+      shadowManager: new LocalShadowWorktreeManager(root),
+      worktreeId: 'session',
+    });
+    const outcome = await registered.execute!(
+      { toolName: 'run', toolCode: EXEC_CODE, schema: {}, description: 'Run a workspace command' },
+      { toolCallId: 'call-exec', messages: [] } as never
+    );
+    expect(outcome, JSON.stringify(outcome)).toMatchObject({ success: true, registered: true });
+    expect(await toolManager.execute('run', {})).toMatchObject({ success: false });
+    expect(seen.some((r) => r.metadata.action === 'exec' && r.metadata.risk === 'high')).toBe(true);
+    approveExec = true;
+    expect(await toolManager.execute('run', {})).toMatchObject({
+      success: true,
+      content: { out: 'ok\n' },
+    });
   });
 
   it('requires approval when an ApprovalService is wired', async () => {

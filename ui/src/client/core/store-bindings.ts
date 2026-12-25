@@ -28,6 +28,8 @@ import {
   $cognitiveEvents,
   $cognitiveMetrics,
   $config,
+  $connections,
+  $channels,
   $cycleCount,
   $cycleState,
   $graphEdges,
@@ -63,6 +65,23 @@ function convertLegacyConfig(legacyConfig: Record<string, any>): UiConfig {
         const providerKey = key.replace('llm.', '');
         if (!result.provider) result.provider = {} as UiConfig['provider'];
         (result.provider as Record<string, unknown>)[providerKey] = value;
+      } else if (key.startsWith('adaptive.')) {
+        const path = key.slice('adaptive.'.length).split('.');
+        let target = result.adaptive as Record<string, unknown> | undefined;
+        if (!target) {
+          target = {} as UiConfig['adaptive'];
+          result.adaptive = target as UiConfig['adaptive'];
+        }
+        for (let i = 0; i < path.length - 1; i++) {
+          const segment = path[i];
+          if (segment === undefined) continue;
+          if (typeof target[segment] !== 'object' || target[segment] === null) {
+            target[segment] = {};
+          }
+          target = target[segment] as Record<string, unknown>;
+        }
+        const last = path.at(-1);
+        if (last) target[last] = value;
       }
     }
   }
@@ -121,6 +140,11 @@ export function applyServerMessage(msg: IncomingFromServer, cy?: Core): void {
 
     case 'components.testResult':
       $agentComponentTest.set({ id: msg.id, ok: msg.ok, value: msg.value, error: msg.error });
+      break;
+
+    case 'connections.listed':
+      $connections.set(msg.connections);
+      $channels.set(msg.channels);
       break;
 
     case 'agent.status':

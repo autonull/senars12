@@ -2,7 +2,12 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { ComponentWorkspace, createWorkspaceBridge } from '@senars/agent/capabilities';
+import { ApprovalService, InMemoryApprovalManager, type ApprovalRequest } from '@senars/agent/ApprovalService';
+import {
+  ComponentWorkspace,
+  createWorkspaceBridge,
+  createWorkspaceExec,
+} from '@senars/agent/capabilities';
 
 const ECHO_V1 = `export const component = {
   name: 'echo',
@@ -93,5 +98,51 @@ describe('ComponentWorkspace (P2)', () => {
     await bridge.writeFile?.('memory/note.md', 'remember');
     expect(await bridge.readFile?.('memory/note.md')).toBe('remember');
     await expect(bridge.readFile?.('../outside.txt')).rejects.toThrow(/not granted|path-escape/);
+  });
+
+  it('gates high-risk exec behind approval and denies when absent', async () => {
+    let calls = 0;
+    const exec = async () => { calls++; return 'ran'; };
+    const closed = createWorkspaceBridge({ workspaceRoot: root, exec });
+    await expect(closed.exec?.('node', ['-v'])).rejects.toThrow(/Capability 'exec' is not granted/);
+    expect(calls).toBe(0);
+
+    const seen: ApprovalRequest[] = [];
+    let approve = false;
+    const manager = new InMemoryApprovalManager({
+      onRequest: (request) => {
+        seen.push(request);
+        manager.resolveApproval(request.id, approve, approve ? undefined : 'denied');
+      },
+    });
+    const approval = new ApprovalService({ approvalManager: manager });
+    const gated = createWorkspaceBridge({ workspaceRoot: root, exec, approval });
+    await expect(gated.exec?.('node', ['-v'])).rejects.toThrow(/Capability 'exec' is not granted/);
+    expect(calls).toBe(0);
+    expect(seen[0]?.metadata).toMatchObject({ action: 'exec', risk: 'high' });
+    expect(seen[0]?.request).toContain('node');
+
+    approve = true;
+    expect(await gated.exec?.('node', ['-v'])).toBe('ran');
+    expect(calls).toBe(1);
+  });
+
+  it('executes workspace-scoped commands only after approval', async () => {
+    const seen: ApprovalRequest[] = [];
+    const manager = new InMemoryApprovalManager({
+      onRequest: (request) => {
+        seen.push(request);
+        manager.resolveApproval(request.id, true);
+      },
+    });
+    const bridge = createWorkspaceBridge({
+      workspaceRoot: root,
+      approval: new ApprovalService({ approvalManager: manager }),
+      exec: createWorkspaceExec({ workspaceRoot: root }),
+    });
+    const output = await bridge.exec?.('node', ['-e', 'process.stdout.write("ok")']);
+    expect(output).toBe('ok');
+    expect(seen).toHaveLength(1);
+    await expect(bridge.exec?.('/bin/sh', ['-c', 'echo bad'])).rejects.toThrow(/Capability 'exec' is not granted/);
   });
 });

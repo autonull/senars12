@@ -4,6 +4,7 @@
  * Each handler takes the context and message directly (not curried).
  */
 
+import type { AdaptiveConfig } from '@senars/config/adaptive';
 import type { Agent, LensSpec } from '@senars/core';
 import type { AgentBackend, AgentStatus } from '@senars/protocol/index';
 import { makeId } from '@senars/util/id';
@@ -141,19 +142,29 @@ export function handleConfigSet(
   ctx: ServerHandlerContext,
   msg: { type: 'config.set'; key: string; value: unknown }
 ): void {
-  const updates = applyConfigField(msg.key, msg.value);
-  if (updates) {
-    applyConfigUpdates(
-      updates,
-      () => getNar(ctx),
-      ctx.currentNarConfig,
-      () => {
-        import('./server-utils').then(({ broadcastConfigSchema }) =>
-          broadcastConfigSchema(getWss(ctx), ctx.currentNarConfig)
-        );
-      }
-    );
+  const updates = applyConfigField(
+    msg.key,
+    msg.value,
+    ctx.currentNarConfig.adaptive as AdaptiveConfig | undefined
+  );
+  if (!updates) {
+    if (msg.key.startsWith('adaptive.') && isOpen(ctx.ws as WebSocket)) {
+      (ctx.ws as WebSocket).send(
+        JSON.stringify(errorFrame('invalid_message', `Invalid adaptive config value for ${msg.key}`, { key: msg.key }))
+      );
+    }
+    return;
   }
+  applyConfigUpdates(
+    updates,
+    () => getNar(ctx),
+    ctx.currentNarConfig,
+    () => {
+      import('./server-utils').then(({ broadcastConfigSchema }) =>
+        broadcastConfigSchema(getWss(ctx), ctx.currentNarConfig)
+      );
+    }
+  );
 }
 
 export function handleSyncRequest(ctx: ServerHandlerContext, _msg: { type: 'sync.request' }): void {

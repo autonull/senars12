@@ -7,6 +7,7 @@
  *   - with one config catalog, the settings UI, the change log, the docs and the gallery derive from one source
  */
 
+import { adaptiveDefaults } from '@senars/config/adaptive';
 import { LM_PROVIDER_NAMES } from '@senars/lm/providers/constants';
 import type { Contribution } from '../framework/contribution';
 
@@ -144,6 +145,49 @@ const NARS_BOUNDS = {
   maxDerivationDepth: { min: 1, max: 50, step: 1 },
   maxDerivationsPerStep: { min: 10, max: 5000, step: 10 },
 } as const;
+
+const adaptiveField = (
+  id: string,
+  label: string,
+  type: ConfigFieldDescriptor['type'],
+  defaultValue: unknown,
+  description: string,
+  extra: Partial<ConfigFieldDescriptor> = {}
+): ConfigFieldDescriptor => ({
+  id: `adaptive.${id}`,
+  label,
+  type,
+  default: defaultValue,
+  description,
+  category: 'adaptive',
+  facets: {},
+  ...extra,
+});
+
+export const ADAPTIVE_CONFIG_FIELDS: ConfigFieldDescriptor[] = [
+  adaptiveField('enabled', 'Adaptive Enabled', 'boolean', adaptiveDefaults.enabled, 'Enable the adaptive agent backend'),
+  adaptiveField('preset', 'Adaptive Preset', 'enum', adaptiveDefaults.preset, 'Capability and budget preset', {
+    enumValues: ['default', 'conservative', 'autonomous'],
+  }),
+  adaptiveField('components.enabled', 'Components Enabled', 'boolean', adaptiveDefaults.components.enabled, 'Scan and activate workspace components'),
+  adaptiveField('components.maxTools', 'Max Tools', 'number', adaptiveDefaults.components.maxTools, 'Maximum active tools', { min: 1, step: 1 }),
+  adaptiveField('components.maxDescriptionChars', 'Max Tool Description Chars', 'number', adaptiveDefaults.components.maxDescriptionChars, 'Maximum tool description length', { min: 1, step: 1 }),
+  adaptiveField('components.maxTransformations', 'Max Transformations', 'number', adaptiveDefaults.components.maxTransformations, 'Maximum context transformations', { min: 1, step: 1 }),
+  adaptiveField('memory.maxChars', 'Memory Max Chars', 'number', adaptiveDefaults.memory.maxChars, 'Character budget for memory projection', { min: 1, step: 100 }),
+  adaptiveField('experience.maxChars', 'Experience Max Chars', 'number', adaptiveDefaults.experience.maxChars, 'Character budget for bounded experience', { min: 1, step: 1000 }),
+  adaptiveField('experience.maxSize', 'Experience Max Size', 'number', adaptiveDefaults.experience.maxSize, 'Maximum experience messages', { min: 1, step: 1 }),
+  adaptiveField('experience.retainSize', 'Experience Retain Size', 'number', adaptiveDefaults.experience.retainSize, 'Messages retained after cleanup', { min: 1, step: 1 }),
+  adaptiveField('experience.maxFastSteps', 'Max Fast Steps', 'number', adaptiveDefaults.experience.maxFastSteps, 'Fast steps before durable slow wait', { min: 1, step: 1 }),
+  adaptiveField('experience.keepReasoning', 'Keep Reasoning', 'boolean', adaptiveDefaults.experience.keepReasoning, 'Store reasoning keys on experience entries'),
+  adaptiveField('execution.timeoutMs', 'Execution Timeout (ms)', 'number', adaptiveDefaults.execution.timeoutMs, 'Bounded executor timeout', { min: 1, step: 1000 }),
+  adaptiveField('execution.memoryMiB', 'Execution Memory (MiB)', 'number', adaptiveDefaults.execution.memoryMiB, 'Bounded executor memory limit', { min: 1, step: 16 }),
+  adaptiveField('execution.maxOutputChars', 'Execution Max Output Chars', 'number', adaptiveDefaults.execution.maxOutputChars, 'Tool output truncation limit', { min: 1, step: 1000 }),
+  adaptiveField('channels.enabled', 'Channels Enabled', 'boolean', adaptiveDefaults.channels.enabled, 'Enable channel receive/send components'),
+  adaptiveField('channels.slowStepDelayMs', 'Slow Step Delay (ms)', 'number', adaptiveDefaults.channels.slowStepDelayMs, 'Poll interval during slow wait', { min: 1, step: 100 }),
+  adaptiveField('timing.initWaitMs', 'Init Wait (ms)', 'number', adaptiveDefaults.timing.initWaitMs, 'Startup wait before first autonomous step', { min: 1, step: 100 }),
+  adaptiveField('timing.defaultDelayMs', 'Default Delay (ms)', 'number', adaptiveDefaults.timing.defaultDelayMs, 'Delay before each request', { min: 0, step: 100 }),
+  adaptiveField('timing.errorRecoveryMs', 'Error Recovery (ms)', 'number', adaptiveDefaults.timing.errorRecoveryMs, 'Wait after an error before retry', { min: 1, step: 100 }),
+];
 
 // Register built-in config fields (unified from server and client schemas)
 const BUILTIN_CONFIG_FIELDS: ConfigFieldDescriptor[] = [
@@ -397,6 +441,8 @@ const BUILTIN_CONFIG_FIELDS: ConfigFieldDescriptor[] = [
     category: 'renderer',
     facets: {},
   },
+
+  ...ADAPTIVE_CONFIG_FIELDS,
 
   // Advanced
   {
