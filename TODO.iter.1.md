@@ -1,159 +1,488 @@
-# TODO.iter.1.md — Iter as a SeNARS Application: Feasibility & Implementation Plan
+# TODO.iter.1.md — SeNARS Adaptive Agent & UI Plan (Final)
 
-**Status:** Draft for decision
-**Context:** `TODO.iter.md` (1918 lines, two conflicting architectures), `patham9/iter@e1bdd30fad9fb90a48ff4919e22768fad727b6c8`
-**Decision proposed:** Adopt the SeNARS-application architecture (`TODO.iter.md:1709-1918`). Retire the standalone `iter-roam` Pi Roam plugin (`TODO.iter.md:1-1705`) as the primary target; keep it as a behavioral reference.
+**Status:** Final, self-contained implementation plan. Supersedes iterative drafts of this file. `TODO.iter.md` remains the upstream behavior reference (`patham9/iter@e1bdd30`); this document is authoritative for architecture, UI, scope, contracts, and delivery.
 
----
+**Goal:** Give SeNARS approximate or better functional parity with Iter-class self-programming agents — delivered as native SeNARS capabilities in a coherent, demonstrable, configurable web UI.
 
-## 0. Executive assessment
-
-**Implementability: viable, medium-to-high effort, with one unresolved platform decision (P0).**
-
-Verified facts:
-
-- Upstream `e1bdd30` is real (2026-12-20), MIT, 19 files: `iter.py` 24.5 KB, `utils.py` 8.0 KB, `tui.py` 69.4 KB, plus 5 tools, 2 channels, 3 transformations, `prompt.txt`, `reprogramming.txt`. The core to port is ~60 KB of Python, not a large system. Omega extensions are a separate branch and stay out of scope.
-- `@earendil-works/pi-*` packages are real (1.11.0 on npm; 1.8.0 already installed in the `ui/spacegraphjs7` submodule's private `app/pi-durable` consumer). Pi Durable 1.11.0 README confirms the hooks `TODO.iter.md` relies on: `beforeRequest`, `beforeProviderRequest`, `afterResponse`, `onYield`, `afterTools`, `afterRun`, `onRunEnd`, `toolExecution: "serial"`, named extensions, `defineSignal`, `sleepUntil`, `CodemodeSandbox`. Pi Durable is marked **Experimental — API changes without notice**.
-- SeNARS core does **not** currently provide the Iter substrate. It has no four-field loop state, no bounded experience cleanup, no durable sleeping tasks/signals, no atomic named tool replacement, no isolated dynamic TypeScript execution, no `tool_choice: required`, no first-token/stall timeouts, and no refusal-triggered backup provider.
-- The SeNARS UI is extensible enough to host Iter, but has no agent selector and binds one `Agent` per `/ws` server.
-
-**Functional benefit to the SeNARS UI: real but additive.**
-
-Iter contributes a distinctly different control loop: experience-driven self-reprogramming with live-authored tools, channels, transformations, bounded experience, editable `memory/` documents, and a pinned panel. It does not improve NAL reasoning, and it must not share NAR's autonomous scheduler. The main UI gains are a second agent mode, a live component/activity surface, and an agent-editable pinned panel. The main cost is hosting two control loops without breaking the existing UI protocol and gates.
-
-**Licensing:** `TODO.iter.md:1269-1284` treats SeNARS MeTTa as an external AGPL adoption blocker. Inside this repository that concern is moot: the root `LICENSE` is already AGPL-3.0 and `@senars/metta` is a native TypeScript interpreter (`packages/metta/src/engine/MettaEngine.ts`). Iter is MIT; including its vendored source or ported constants in an AGPL distribution requires retaining MIT attribution, which is compatible. No new third-party license decision is needed for the recommended architecture.
+**Value hypothesis:** From a clean checkout and without credentials, a user can open SeNARS, run a labeled offline demo, ask a question and see *why* it follows, orchestrate multi-step work with approvals and steering, extend the agent with a bounded tool, curate memory/knowledge, and inspect provenance — through one coherent UI. Autonomy and self-bootstrapping are advanced extensions gated on this working.
 
 ---
 
-## 1. Substrate gap matrix
+## 1. Decisions, scope, and success
 
-| Iter requirement | Current SeNARS state | Viable source |
+### 1.1 Decisions
+
+| Decision | Choice |
+| --- | --- |
+| Host | SeNARS monorepo, one build/toolchain/gate suite. No second host, UI framework, scheduler, registry, database, or provider SDK. |
+| Agent runtime | **Two peer backends behind one port**: existing NAR agent (unchanged) and Adaptive backend owning Iter-style loop semantics. Same runtime/services/UI; not a mode inside NAR's macro-cycle. |
+| Capability home | `packages/agent/src/capabilities/`; small reusable substrate additions in existing `lm`, `capability`, `io`, `tools`/`motor`, `loop`/`autonomy`/`state`. No dedicated Iter package unless it outgrows its home. |
+| UI | One shell/navigation with three workspaces (**Work · Knowledge · Operate**), shared focus, and one consolidated Agent workspace drawer. Existing apps become presets/views. |
+| Components | Workspace files (`tools/`, `channels/`, `transformations/`, `memory/`), schema-validated, compiled, isolated, activated by immutable snapshot using existing tool/plugin paths. Reuse self-tool/approval/shadow tooling for high-risk changes. |
+| Persistence | Per-session workspace files (`loop_state.json`, `experience.json`, `panel.md`, component dirs). Full transcript remains audit history; request context comes from one bounded view. |
+| Execution isolation | Bounded executor with explicit capability bridge (vm-in-worker or permission subprocess; choice in ADR). Capability-scoped trust, not an OS security boundary; OS sandbox for hostile code. |
+| Provider | Existing AI SDK + `LMService` multi-provider registry; add only Iter watchdog, refusal/backup policy, and backup config. Scripted provider is an injected test/demo double only (ADR 0013). |
+| Parity bar | Approximate functional parity via capability/flow checklist; not byte-exact messages, variable names, or Python oracle. Upstream strings/defaults summarized in §5.9. |
+| Delivery | Stage-gated: prove assumptions (P0) → shippable UX/self-extension/context (Stage A) → autonomy/parity (Stage B) → optional cognition/improvement (Stage C). |
+| Licensing | SeNARS is AGPL-3.0; Iter is MIT. Retain MIT attribution when copying upstream strings/assets. No new third-party license decision. |
+
+### 1.2 Scope and non-goals
+
+- **Stage A (P1–P3):** UI/navigation/UX fixes, Work controls, labeled offline demo, components + bounded executor + Operate review, memory/bounded experience/context inspector, config/presets.
+- **Stage B (P4–P6):** Adaptive loop/durability/channels, background runs/approvals, provider resilience, knowledge curation actions, selection/self-bootstrap, complete flows/tours/docs.
+- **Stage C (P7):** Learning/improvement surfaces, multi-agent delegation, optional MeTTa/NAL/governance/budget instrumentation.
+- **Non-goals:** ground-up rewrite; porting Iter's Python TUI or loop verbatim; a separate `iter` app; Pi/Python runtime; byte-exact upstream oracle; fourth workspace or new app per use case.
+
+### 1.3 Success signals
+
+1. Clean checkout → offline demo completes unattended; scripted/demo mode is labeled with an exit to live setup.
+2. Essential flows (§3.3) pass in UI tests with scripted provider/clock; three signature moments work from the default entry.
+3. A new tool written by the agent is usable next turn, reviewed before/after activation, and can be disabled/rolled back.
+4. Context inspector matches the actual prompt; memory/bounded experience respect budgets.
+5. Existing NAR UI flows and gate suite remain green; no new runtime dependency beyond an optional single transpiler.
+6. All deliberate divergences from upstream are recorded in one substitution register (§5.9).
+
+---
+
+## 2. SeNARS alignment and extension seams
+
+| SeNARS principle | Design rule |
+| --- | --- |
+| System 1 proposes; System 2 derives; gates admit and record | Agent-authored tools/channels/transformations/observations are System 1 artifacts and operational data: validated, sandboxed, budgeted, recorded. Tool outputs never become beliefs directly; NAL/MeTTa promotion uses normal admission paths. |
+| Event-sourced provenance | Adaptive transitions, waits/wakes, component activation, sends, model attempts, tool calls emit existing domain events and budget accounting; Activity renders that provenance. |
+| Bounded cognition (AIKR) | All loops, experience, memory projection, output, execution and waits use configurable bounds (§5.9); existing budget scopes apply. |
+| Epistemic firewall / governance | Dynamic components are untrusted; high-risk activation can require `ApprovalService`; source-level self-modification stays on `ShadowWorktreeManager` + shadow CI + approval. Memory is operational, not beliefs. |
+| One runtime, one UI, two backends | NAR and Adaptive share config, providers, tools, events, protocol, and UI. NAR cycles are untouched. |
+| Default-safe | Adaptive/self-modifying behavior opt-in via config/profile; scripted providers only as injected doubles; no network by default in the bot path. |
+| Repo conventions | `packages/config` zod schema/defaults/env/parameter ledger; `packages/profiles` artifacts; `packages/protocol` + `PROTOCOL_SPECS`/`SERVER_HANDLERS`; registered surfaces/compositions; `docs/readme/*` generation; visual/design/craft gates; `senars demo` tours; `AGENTS.md` test rules. |
+
+**Extension seams (how future work plugs in without rework):**
+- **New backend/agent:** implement `AgentBackend` + register; UI selector and capability-gated panels adapt; no server fork.
+- **New capability/use case:** add to one of the three workspaces as a surface/preset or Agent drawer tab; register surface, add config fields and protocol frames as needed.
+- **New run type/tool/channel/transform:** workspace component contract (§5.5); appears in Components/Activity automatically.
+- **New settings:** one schema field + catalog registration; Config HUD renders it.
+- **High-risk automation:** approval service + shadow validation path; no bespoke safety path.
+- **Knowledge analysis:** optional components/transformations calling NAR/MeTTa; never coupled to adaptive control loop.
+
+---
+
+## 3. UI/UX: information architecture, use cases, flows
+
+### 3.1 Information architecture: three workspaces and a shared focus
+
+- **Persistent chrome:** workspace switcher (**Work · Knowledge · Operate**), session/agent/mode selector, model/provider/status chip, search/command palette, connection/health/approval badge, notifications.
+- **Shared focus:** selected claim/goal/run/tool/artifact is URL-addressable, survives navigation, and highlights in every workspace (answer → graph node → events/trace → back restores Work).
+- **Existing shells/apps:** root uses legacy `<app-layout>` (`ui/src/client/index.html`, `entry.ts`); app pages use `<s-app-shell>` (`ui/src/client/apps/*/index.html`) — eight apps with no switcher. **Target shell: extend `<s-app-shell>`/composition as the primary shell** (new chrome, workspaces, shared focus, presets); migrate `app-layout`-only controls into shared components; root route hosts Work; legacy `/apps/*` URLs remain as redirects/presets until migration completes. Map views:
+  - **Work** ← `ask`, `hud` + chat/run surfaces.
+  - **Knowledge** ← `explore`, `goals`, `notebook` + graph/inspector/explain.
+  - **Operate** ← `console`, `studio`, `lab` + events/settings/provider/telemetry/instrument/checkpoint/trace.
+  Keep legacy routes until migrated; retire/merge overlap rather than adding apps.
+- **Work:** conversation/results canvas with Why? on answers; composer with existing mode chips (Ask/Reply/Question/Command/Explain/Demonstrate/Transform/Believe/Goal), pending/steer/pause/abort; **runs board** (draft/running/waiting/needs-approval/complete/failed, agent/model/budget/step info, steer/abort/resume/retry); **approvals inbox** (reuse `s-tool-approval`, risk/capability context, allow/deny/remember); artifacts/outputs; channels/connectors; demo badge + exit; agent delegation (Stage B/C).
+- **Knowledge:** graph/lenses (legible default, semantic zoom); claim/goal inspector (truth f/c, evidence count/lineage, sources, derivations, related; actions ask/revise/retract/promote); **review queues** (contradictions/goals/memory candidates) with audit/undo; **memory editor** + **context inspector** ("what is in the prompt", budgets, truncation reasons); MeTTa spaces browse/eval; notebook + import/export/share.
+- **Operate:** **Activity** stream (filters/search/pause/detail/jump to trace); **Components** (role, enabled, source, version/diff, declared capabilities, sandbox test results, enable/disable/rollback, approval); Agent workspace drawer quick-access tabs (Activity · Components · Memory · Panel); model/provider health/latency/spend/breakers/timeouts; settings/config log/safe mode; approvals + self-mod proposals/shadow results; replay/checkpoints/diff; experiments/learning (Stage B/C); connections/diagnostics.
+- **Progressive disclosure:** default is calm Work + answer + Why?; Knowledge/Operate reveal depth via switch/selection/drawer/palette. Advanced instrumentation never competes with the default task.
+- **Keyboard/accessibility:** workspace switching, focus palette/search, approvals, run pause/abort, drawer tabs, palette actions scoped to workspace/selection; landmarks, focus management, live-region status announcements, reduced motion; container queries and mobile sheets.
+
+### 3.2 Use cases
+
+| Use case | Value | Home | Minimum design support | Stage |
+| --- | --- | --- | --- | --- |
+| General agentic tasks & orchestration | Multi-step goals, tools, approvals, follow-ups | Work | Composer/pending, run status, approvals, artifacts, Why? | A |
+| Background/autonomous missions | Continue unattended, resume after restart | Work + Operate | Runs board, steer/pause/abort/resume, wait/wake, recovery | B |
+| Multi-agent delegation | Divide work, hand off, cooperate | Work (+Operate) | Roles in runs, delegation cards/tree, shared state | B/C |
+| Self-extension / tool crafting | Add/fix capabilities without redeploy | Operate + Work | Source/diff, schema/capabilities, sandbox test, enable/rollback | A basic, B full |
+| Explain & teach | Legible, verifiable uncertain reasoning | Work + Knowledge | Why? with truth/evidence/trace, copy/export, glossary | A |
+| Knowledge curation / truth maintenance | Resolve conflicts, revise/retract with audit | Knowledge | Review queues, claim inspector, actions, audit/undo | A review, B actions |
+| Research/decision notebook | Claims + evidence + traces → shareable brief | Knowledge + Work | Notebook cards, source links, export/share | A basic, B full |
+| Memory & context management | Control what the agent remembers/sees | Knowledge (+drawer) | Memory editor, budget, context inspector | A |
+| Model/provider & budget control | Pick/test/recover models; control spend | Chrome + Operate | Model picker, health, fallback/timeout config, spend | A |
+| Observability, debug, replay | What happened/why; reproduce incidents | Operate | Activity filters, trace jump, checkpoints, replay, diff | A basic, B full |
+| Learning / self-improvement | Preference/datasets; propose-test-approve changes | Operate | Preference capture, experiment/proposal queue, shadow CI, approval | B/C |
+| Experiments, simulation, benchmarks | Compare strategies; demonstrate value | Operate (+Knowledge) | Scenario presets/run compare/metrics; studio/lab/arcade reuse | B/C |
+| Interop, import/export, sharing | Knowledge in/out; MCP/transports; share artifacts | Knowledge + Operate | Narsese/MeTTa/notebook import/export, transport config, copy/share | A basic, B full |
+| Safety, approvals, audit | Human-gated risky actions, recorded | Operate | Approvals queue, risk/capability context, audit/config log | A |
+| Onboarding | Discover value/terms quickly | All | Offline demo, tours, glossary/tooltips, shortcuts, palette | A |
+
+### 3.3 Essential flows (simulated)
+
+1. **First run, no credentials.** Open → calm Work entry, status "No model configured" + primary actions → "Try offline demo" (explicit badge) → scripted answer + Why? → exit to setup/model picker. *Support:* demo badge/exit, actionable status, `senars setup` guidance, no dead ends.
+2. **Ask → Why? → provenance.** Question streams in conversation (composer untouched) → answer with Why? opens truth/evidence/sources/trace → "Show in graph" focuses Knowledge node → back restores Work focus. *Support:* shared focus, Why? on answers/claims/results, explain/inspector/trace reuse, deep links.
+3. **Multi-step task with consent/steering.** Multi-step job shows progress/tool calls; risky call requests approval (risk/capability/args; allow/deny/remember) → continues; correction queued while running shows pending → applied at next safe point; pause/abort. *Support:* run status, approval card/queue, pending indicator, steer/abort, tool rendering.
+4. **Self-extension.** Ask for a tool → proposal shows source/diff/schema/capabilities/sandbox test results → approve/enable → works next step → disable/rollback with history. *Support:* component version/diff, capability list, test results, enable/disable/rollback, approval, Activity entries.
+5. **Knowledge curation.** Knowledge review queue → select contradiction → compare claims/truth/evidence → revise/retract or ask agent → confirmed action audited; graph/detail updates; undo. *Support:* queue, claim inspector, protocol wrappers over existing NAR actions, audit/undo, selection sync.
+6. **Memory & context.** Context inspector shows included memory/experience/tool context with budgets/truncation → edit memory → usage updates → reflected next turn. *Support:* context preview, memory editor, budget warnings, settings links.
+7. **Provider & budgets.** Status chip → provider/model picker + health/test, backup model, spend/latency/timeouts → save → fallback events in Activity. *Support:* picker/test, fallback/timeout config, health/spend, backup indicator.
+8. **Background mission (B).** Start mission in Work → runs/waits/wakes; runs board shows state/approvals; reopen/restart restores; completion yields artifact. *Support:* runs board, persisted runs, approvals, wait/wake, artifacts.
+9. **Monitor, debug, replay.** Bad answer → Activity filters to run → trace/explanation from answer → gates/budget → checkpoint rewind/replay → state diff → return to Work. *Support:* Activity jump/filters, trace/gate/checkpoint reuse, replay/time-travel.
+10. **Share/export/teach.** Claim/trace → notebook/brief → include Why? cards → export Markdown/Mermaid/Narsese or copy link; link restores view. *Support:* artifact actions, export endpoints, shareable URL state.
+11. **Learning/improvement (C).** Feedback + note on answer → datasets/metrics → evaluation or self-mod proposal → diff + shadow CI results → approve/reject (audited). *Support:* preference capture, experiment/proposal views, ApprovalService + shadow worktree, audit.
+12. **Multi-agent orchestration (B/C).** Choose agents/roles → delegation tree/cards with status/budgets/approvals → handoff/aggregate into Work/Knowledge. *Support:* roles in runs, delegation view, shared artifacts.
+
+### 3.4 Audit fixes and signature moments
+
+Screens audited: `ui/screenshots/{batch21-s120-default,batch20-s119-default,batch20-s119-explain,batch21-s120-focus,p16-app-console,p18-catalogs-overlays,p19-hud-graph,p19-notebook-workspace}.png`; baselines `ui/tests/visual/baselines/chromium/{chat-streaming,chat-tool-approval}-linux.png`.
+
+| Finding (evidence) | Required change |
+| --- | --- |
+| Graph-first default unreadable; cyan-on-cyan selection (`batch20/21`) | Calm Work/chat-first entry; fit relevant selection; semantic zoom/LOD; legible label floor; fix contrast tokens. |
+| Composer mirrors streamed output (`composer.ts:604`); provider looks like error (`LM: None`, red dot, `composer.ts:710`) | Textarea holds user input only; streaming in conversation; pending marked; status chip provider+model actionable. |
+| Overlay chrome inconsistent ("INSPECTOR Inspector", "HELP Prompt user"; collisions) | One overlay header pattern; consistent type/spacing tokens; no duplicate titles. |
+| Dead-end states ("No view adapter for this shape" repeated; bare console) | Graceful fallback summary; one primary next action per empty/error state. |
+| Responsive/a11y gaps (chips overflow; only `app-layout.ts:88-101` responsive; light-theme wash-out) | Wrapping/overflow chips; container queries on shell; contrast/focus per craft/design gates; mobile sheets. |
+| Capability data scattered | One Agent workspace drawer reusing inspector tabs; deep-links into workspaces. |
+
+**Keep:** dark instrument identity, graph+chat workspace, inspector tabs, mode chips, token counter, connection state, palette, design/craft/gallery gates.
+
+**Signature moments:** (1) **Answer with Why?** attached evidence/provenance; (2) **Agent at work** — live status/run/approval/activity; (3) **Self-extension in one demo** offline. **Budgets:** default node/label budget, semantic zoom, interaction responsiveness.
+
+---
+
+## 4. Capability model and reuse
+
+### 4.1 Capability targets
+
+| Capability | Current/reuse | Target | UI/consumer | Stage |
+| --- | --- | --- | --- | --- |
+| Adaptive loop/pacing/durability | `AutonomyHeartbeat`, `CognitiveLoop` are periodic/in-memory; `events.Signal` in-process | Adaptive backend runs Iter-style loop: user task vs observation, burst/slow wait, persisted state, restart/wake | Status, mode selector, Activity, runs board | B |
+| Component capability | `ToolRegistry` register/unregister; `PluginLoader`/`PluginContext` (unwired); `register_tool` shadow-validates then `not-supported` (`tools/src/adapters/self/register-tool.ts:26-35`) | Workspace scan/validate/compile; snapshot activation via tool/plugin path; isolation; version/diff/rollback | Components panel, Activity, config | A basic/B full |
+| Bounded execution | `wasi-sandbox.ts:61-71` timeout-only; `tools/adapters/code-exec.ts` allowlist | Executor with memory/time limits and capability bridge; approval for high risk | Components tests, Activity; reusable | A |
+| Channels | `@senars/io` connections (`packages/io/src/connections/*`) | Receive/send component contract + adapters; send-only delivery invariant | Activity, channel status | A/B |
+| Memory documents | Cognitive memory exists; no editable prompt-projected docs | Deterministic `memory/` projection, underscore exclusion, 3,000-char budget | Memory editor, context inspector | A |
+| Bounded experience + context inspector | Generic truncation (`packages/agent/src/compaction.ts`) | Preservation/cleanup view over transcript; "what is in prompt" preview | Context inspector, usage meters | A |
+| Provider resilience | AI SDK `7.1.14` has `toolChoice`, single-step default `stopWhen`, `timeout`, abort; multi-provider registry (`model-factory.ts:67-80`); `LMService` accounting/selection | Watchdog (first/stall/total), refusal/empty/error backup once, backup config, tool-call policy | Status backup indicator, Activity/health | A/B |
+| Runs/tasks + approvals | Per-chat stream/cycle control; `s-tool-approval`, `ApprovalService`, `cycle-controls` | Run model/status/budget/agent; runs board; approvals inbox; background runs | Work/Operate; audit | A basic/B |
+| Knowledge curation | Graph/lenses, `s-inspector`, `s-explain`, contradiction badge, `node-detail-drawer`, NAR beliefs/derivations | Claim/goal inspector, review queues, actions with audit/undo, MeTTa browse | Knowledge; NAR-first differentiator | A review/B actions |
+| Self-bootstrap | No runtime equivalent; source-level self-tools/shadow workflow | Optional bootstrap tools until seed components validate; scripted regression | Components/tour | B |
+| Observability | Events, telemetry, `s-events`, LogStore, studio/instrument components | Generic Activity over existing events/budget; trace/replay/checkpoint integration | Operate | A basic/B full |
+| Backend/agent control | One NAR agent per UI server; `NarLike` (`ui/src/server/server-utils.ts:36-73`) | `AgentBackend` port, registry, selector, optional capabilities, deep links | Chrome + all workspaces | A/B |
+| UI controls/IA | App shell/composition/surfaces; legacy + app shells | Three workspaces, shared focus, chrome controls, drawer, presets, responsive/a11y | All | A |
+| Learning/experiments/multi-agent | RLFP, System One, self-tools/shadow, cooperation packages | Preference capture, proposal/eval views, delegation roles | Operate/Work | B/C |
+| Optional cognition | NAR, native TS MeTTa, governance, budget | MeTTa tool bounded; NAL evidence transformation; governance/budget visibility | Optional config | C |
+
+### 4.2 Reuse ledger (extend, not duplicate)
+
+| Need | Existing component(s) | Action |
 | --- | --- | --- |
-| Four-field durable loop state | Absent; `CognitiveLoop` has in-memory `iteration` (`packages/loop/src/loop.ts:29-123`), `AutonomyHeartbeat` in-memory counters (`packages/autonomy/src/heartbeat.ts:19-180`) | Pi Durable typed docs / `conversation.commit`, or small durable state store |
-| Bounded experience cleanup | Generic truncation only (`packages/agent/src/compaction.ts`, `ModelRunner.ts:79-81`); no Iter preservation windows or Python code-point counting | Pure TypeScript reducer over `iter.experience` |
-| Durable sleep / signal wake | `periodic`/interval only (`heartbeat.ts:163`, `loop/contract.ts:232`); `packages/events/src/signal.ts` is in-process | Pi Durable `sleepUntil` + `defineSignal`, or SeNARS durable task extension |
-| Atomic named tool replacement | `packages/tools/src/impls/Registry.ts:19-31` throws on duplicates; `ToolManager.unregister` not atomic; `register-tool.ts:26-35` returns `not-supported` | Pi Durable `registry.install()` in-place replacement; else new atomic registry |
-| Isolated dynamic TS execution | `createWasiSandbox` is timeout-only (`packages/capability/src/wasi-sandbox.ts:61-71`); Node VM sandbox explicitly not a security boundary | Pi CodeMode `CodemodeSandbox` + `esbuild`, or OS-level worker sandbox |
-| `tool_choice: required` / auto | `ModelRunner.ts:172-184` omits `toolChoice`; `LMService.ts:202,320` is text-only; local middleware strips it (`providers/model-factory.ts:33-35`) | Pi AI provider request hook, or `@senars/lm` extension |
-| Streaming timeout trio (500 / 30 / 10 s) | Caller `abortSignal` only (`LMService.ts:205,276,323`); Pi Durable has one `stream.timeoutMs` | Iter-specific stream watchdog |
-| Primary → backup on refusal/empty/error | Failover is pre-request routing/circuit breaking (`providers/chains.ts:23-68`, `service/accounting.ts:145-221`); `tryGenerateText` retries same model hotter | Iter-specific provider adapter |
-| No-tool / token-limit retry | `ModelRunner.ts:310-322` returns text and finishes | Pi Durable `onYield`, or Iter generation adapter |
-
-**P0 decision:** Prefer consuming `@earendil-works/pi-durable`, `pi-ai`, `pi-codemode`, `pi-schema` + `esbuild` as libraries from a SeNARS-hosted Iter application. The `ui/spacegraphjs7/app/pi-durable` submodule already demonstrates this stack in-process with a faux provider. If root-workspace adoption is blocked by pnpm/gate constraints, fall back to targeted SeNARS-native implementations and record the added maintenance cost in an ADR. Do **not** assume `packages/lm` + `packages/agent` alone can deliver Iter parity.
-
----
-
-## 2. UI integration assessment
-
-Existing extension points make the UI work **moderate**:
-
-- `defineApp` / `defineBundle` / `registerComposition` (`ui/src/client/framework/app.ts:53-159`, `bundle.ts:114-260`, `ui-contract/src/framework/composition.ts:33-91`) allow a new `ui/src/client/apps/iter/` app without touching the router (there is none; static HTML entries in `ui/vite.config.ts:64-76`).
-- `defineSurface` + `Placement = 'viewport' | 'panel' | 'overlay' | 'inline'` (`packages/ui-components/src/framework/surface.ts:13-108`, `ui/src/client/core/surface.ts:38-110`) covers status, conversation, activity, and pinned panel.
-- `<app-chrome>` has a `controls` slot (`ui/src/client/apps/shared/app-chrome.ts:100-160`); `<s-settings>` / `<config-hud>` / `registerConfigField` (`overlays/settings.ts`, `config-catalog.ts:33-48`) cover settings; `<senars-composer>` already submits while `$reasoningRunning` (`components/composer.ts:889-932`) but hardcodes `chat.user`/`reasoning.submit`.
-- Wire protocol is extensible via `packages/protocol/src/`, `PROTOCOL_SPECS` (`ui/src/client/core/protocol-defs.ts:88-178`), `SERVER_HANDLERS` (`ui/src/server/protocol-server.ts:19-44`), `handlers.ts`, and `store-bindings.ts:105-307`.
-
-Hard parts:
-
-- **Agent multiplexing:** `createServerWithProjection(agent?)` (`ui/src/server/index.ts:603-631`, `1106-1143`) binds one `Agent` per `/ws`; `AppDescriptor.connection` (`framework/app.ts:44-50,151-159`) is declared but unwired in `connectApp()`. A shared agent selector is therefore deferred: ship Iter behind `senars iter` with a dedicated server/app entry first, then add a backend `AgentRegistry` + `agent.select` protocol frames if a unified selector is required.
-- **Visual coverage gate:** any new registered surface/overlay/panel needs a screenshot cell in `ui/tests/visual/matrix.ts` or `ui/tests/components/visual-coverage.test.ts:15-46` fails.
-- **Mobile:** `<s-app-shell>` and `<composition-view>` have no responsive rules; only legacy `<app-layout>` has `@container app (max-width: 640px)` (`app-layout.ts:88-101`).
-- **Complexity gates:** `complexity-budget.json` fixes `workspaceCount: 18` and caps `productionLOC`, `exportSubpaths`, `circularChains` (`mustNotIncrease`). Prefer modules under existing packages; any new workspace or LOC increase requires an explicit, justified baseline update in the same commit (`scripts/lib/analysis/complexity-budget.ts:7-13`).
+| Shell/composition/presets | `defineApp`/`defineBundle` (`ui/src/client/framework/app.ts:53-159`), `registerComposition` (`ui-contract/src/framework/composition.ts:33-91`), `composition-view.ts:24-104`, `config-sync.ts` | Extend for workspace navigation/shared focus |
+| Status/controls | `app-chrome.ts:100-160` controls slot | Add status/provider/agent/mode selector |
+| Chat/composer/overlays | `<s-chat>`, `composer.ts`, overlays barrel (`overlays/index.ts`): `s-inspector`, `s-explain`, `s-events`, `s-settings`, `s-provider`, `s-tool-approval`, `s-timeline`, `s-telemetry`, `s-config-log`, `s-artifact`, `s-palette`, `s-shortcuts` | Reuse; add Why?, runs, approvals, drawer tabs |
+| Graph/curation | `graph-viewport`, `node-detail-drawer`, `lens-designer`, `contradiction-badge`, notebook/views/studio components (`trace-viewer`, `cycle-controls`, `gate-inspector`, `checkpoint-browser`) | Extend for focus sync, review queues, replay |
+| Protocol/server | `protocol-defs.ts:88-178`, `packages/protocol/src/*`, `protocol-server.ts:19-44`, `handlers.ts`, `store-bindings.ts`, `server/index.ts:590-631,1106-1143` | Add `AgentBackend` port/registry + capability guards + new frames |
+| Config/profiles | `packages/config/src/{schema,defaults,env,parameter-ledger}.ts`, `config-catalog.ts:33-48`, `ui/src/server/config-schema.ts`, `packages/profiles/src/index.ts` | Add `adaptive` section, `lm` backup/timeouts, presets |
+| Tools/plugins/self-mod | `ToolRegistry` (`packages/motor/src/ToolRegistry.ts`), `PluginLoader`/`PluginContext`, `createSelfTools`, `ShadowWorktreeManager`, `ApprovalService` | Complete compile/register gap; reuse approval/shadow for high risk |
+| LM/providers | AI SDK `streamText` (`ai@7.1.14` `toolChoice`/`stopWhen`/`timeout`), `createSeNARSRegistry`, `LMService`, `createMockModel` (ADR 0013) | Minimal watchdog/backup policy; extend mock for scripted tool calls |
+| Events/log/state | `@senars/events`, `@senars/log` LogStore, `packages/state`, `SessionManager` | Emit/consume existing provenance and snapshots |
+| Demo/gallery/docs/tests | `packages/bin/src/commands/demo/tours.ts`, `scripts/generate-demo-gallery.ts`, `ui/tests/visual/matrix.ts`, `visual-coverage.test.ts:15-46`, `scripts/examples-check.ts`, `docs/readme/*` | Extend tours/cells/docs; no parallel systems |
 
 ---
 
-## 3. Scope: keep vs. drop from `TODO.iter.md`
+## 5. Architecture and contracts
 
-**Keep**
-- Upstream pin `e1bdd30`, MIT core only, no Omega branch.
-- Iter kernel semantics: four-field state, user-task vs. observation, autonomous task selection/continuation, fast/slow pacing, `nop`, bounded experience cleanup, memory budget (3,000 chars), undelivered-text retry, tool-call limits/serial order.
-- Dynamic tool/channel/transformation contracts, `send`/`nop`/`shell` seed, self-regeneration quine test, durable recovery, provider timeouts and backup routing.
-- Substitution register for every deliberate divergence (`TODO.iter.md:1149-1165`), with frozen independently captured oracle traces.
+### 5.1 Composition
 
-**Drop or defer (with reason)**
-- Standalone `iter-roam` Pi Roam plugin as primary architecture: a separate host and UI does not build on SeNARS.
-- `@lezer/python` extractor, generated manifest, and `npm run generate && git diff --exit-code` CI gate as P0: 19 upstream files do not justify a parser-based code generator. Start with source-anchored constants and parity tests; add extraction only if upstream drift becomes real.
-- Quine test on every PR: release-candidate gate with a scripted model, not a green-build dependency for each change.
-- External SeNARS MeTTa licensing review: repo is already AGPL-3.0; `@senars/metta` is in-repo.
-- `Node 26.15.1+` requirement from `TODO.iter.md:31`: current runtime is `v26.15.0`; verify minimum engine against the actually pinned Pi packages instead.
+```
+UI shell + workspaces: Work · Knowledge · Operate (+ Agent drawer)
+  chrome: workspace switcher · agent/mode · model/provider status · palette
+        │ generic frames: chat.* · agent.* · runs · approvals.* · components.* · memory.* · context.* · knowledge.* · artifacts.* · panel.*
+   AgentBackend port (packages/protocol) + backend registry
+        ├── NAR backend adapter (existing Agent; projection/beliefs/control optional)
+        └── Adaptive backend (Iter-style loop; optional projection omitted)
+        │
+   shared services: @senars/lm · tools/motor · io · config/profiles · events/log/budget/state · approvals
+        │
+   capabilities (packages/agent/src/capabilities/)
+     components · executor · memory-docs · bounded-experience · adaptive-loop · channels · prompt
+   substrate additions: lm watchdog/backup · capability executor · loop/autonomy wake · tools/plugins live activation
+```
+
+### 5.2 Backend port and server
+
+- Add `AgentBackend` (in `packages/protocol`) with identity, capabilities, `chat` stream, status, config, events/activity, pending input, and optional capabilities: `projection/graph`, `beliefs/derivations`, `control` (run/pause/step/rewind/cycle), `runs`, `approvals`, `adaptive status`, `sessions`.
+- Add backend registry in `ui/src/server`. Replace literal `NarLike` coupling with capability checks; NAR adapter wraps existing `Agent`/`narOf`; Adaptive adapter provides chat/status/activity/runs/approvals; optional graph may be absent and UI must degrade gracefully.
+- Current server coupling to verify in P0: `narOf(agent)` (`server/index.ts:78-79`), `createServerWithProjection` (`:590-631`), `startUI/startAgentUI` (`:1106-1143`), `NarLike` (`server-utils.ts:36-73`), handler/test endpoints. NAR behavior unchanged.
+- G1 gate proves: Adaptive chat/status/activity works without NAR projection; existing NAR UI/server tests remain green.
+
+### 5.3 Protocol frames
+
+- **Reuse:** `chat.user`, `chat.agent.stream`, `chat.agent.complete`, `sync.request`, `state.snapshot`, `config.schema`, `config.set`, `lm.status`, `lm.switch`, `reasoning.*`, `cycle.*`, `object.set`, `panel.*` patterns.
+- **Add (capability-gated):**
+  - `agent.status`, `agent.activity`, `agent.pending`, `agent.select`, `agent.runs`, `agent.run.control` (pause/steer/abort/resume), `agent.runs.subscribe` (or via snapshot/events)
+  - `approvals.list`, `approvals.resolve`
+  - `components.list`, `components.read`, `components.setEnabled`, `components.diff`, `components.rollback`, `components.test`
+  - `memory.list`, `memory.read`, `memory.write`, `context.preview`
+  - `knowledge.contradictions`, `knowledge.claim`, `knowledge.act` (ask/revise/retract/promote), `knowledge.metta.query`
+  - `artifacts.list`, `artifacts.read`, `artifacts.export`, `share.create`
+  - `connections.list`, `connections.configure`
+- Conventions: every frame validated by a schema in `packages/protocol/src/`, registered in `PROTOCOL_SPECS`, `SERVER_HANDLERS`, `handlers.ts`, `store-bindings.ts`; errors use existing `server.error`; capability-unsupported requests return typed unavailable errors, not crashes.
+
+### 5.4 Data, state, workspace
+
+**Per-session workspace** (under configurable `adaptive.workspaceRoot` or SeNARS data/cache path):
+
+```
+session/
+  memory/                 # editable documents (files, nested dirs; names starting "_" ignored)
+  tools/ channels/ transformations/   # component source (.ts)
+  experience.json         # bounded request context entries
+  loop_state.json         # adaptive loop state
+  panel.md                # agent-editable pinned panel
+  runs/<runId>.json       # persisted run metadata (Stage B)
+  artifacts/              # generated outputs
+```
+
+**Adaptive loop state** (`loop_state.json`):
+
+```ts
+{ post_task_mode: boolean; autonomous_steps: number; new_burst: boolean;
+  pending_event_append: { messages: ChatMessage[]; user_task: boolean } }
+```
+
+Initial: `{ false, 0, true, { messages: [], user_task: false } }`. It is the only loop state; writes are atomic (temp+rename) and occur with durable artifacts before the next request.
+
+**Event/message semantics:**
+- Channel `receive()` returns `null | string | userMessage | { message, user_task? }`; plain message and missing `user_task` mean `true`.
+- User task resets `autonomous_steps=0`, `new_burst=false`, `post_task_mode=false`.
+- Observation appends and wakes; does not reset those fields. Channel errors become temporary context only.
+- Before a request: append pending events in order; if `new_burst` set `post_task_mode=true,new_burst=false` and insert task-selection instruction; else if `post_task_mode` insert continuation instruction; else insert current-user-task continuation. Control messages are temporary.
+- After tool batch: `autonomous_steps = userTask ? 0 : autonomous_steps+1`; `nop` sets `new_burst=true, autonomous_steps=0`; at `MAX_FAST_STEPS` reset to 0; enter durable slow wait. Slow wait persists deadline/pending state, polls enabled channels in deterministic name order, wakes on channel input or signal.
+- Startup `INIT_WAIT`, per-request `DEFAULT_DELAY`, recovery `ERROR_RECOVERY_TIME`; all waits resume from state after restart.
+
+**Run model:** `{ id, title, agent/profile, mode, model/provider, status: 'draft'|'running'|'waiting'|'needs_approval'|'complete'|'failed'|'aborted', createdAt/updatedAt, steps/budget usage, pendingInput[], approvals[], artifacts[], parentId?, children? }`. Runs board is a view of this persisted state; background runs (Stage B) re-enter wait on restart. Side-effecting interrupted calls are classified uncertain and never silently replayed.
+
+**Experience and memory:**
+- One canonical request context from bounded experience; full transcript remains audit history and is never also fed to the model.
+- Cleanup (exact upstream behavior): track cleanup bucket (`MAX_EXPERIENCE_SIZE - RETAIN_EXPERIENCE_SIZE`); for messages older than `RETURN_VALUE_PRESERVE_MESSAGES`, truncate tool content over `RETURN_VALUE_PRESERVE` with `" [TRUNCATED]"` and drop `reasoning`/`reasoning_details`/`reasoning_content`; for user messages older than `IMAGE_PRESERVE_MESSAGES`, replace `image_url` parts with `{type:'text',text:'[IMAGE TRUNCATED]'}`. If count ≥ `MAX_EXPERIENCE_SIZE`, keep last `RETAIN_EXPERIENCE_SIZE`. Compute serialized sizes equivalent to `json.dumps(..., ensure_ascii=False)`; drop oldest until ≤ `MAX_EXPERIENCE_CHARS` while keeping newest; drop leading `role: tool` messages.
+- `KEEP_REASONING_IN_EPISODE` controls whether reasoning keys are stored on new entries.
+- Unicode/character counts use code points (`Array.from(value).length`), never `string.length`.
+- Memory: recursively enumerate files sorted; exclude any path segment starting `_`; trim UTF-8 (replacement errors); sum code points; if ≤ budget include contents with remaining-char header, else include paths only; report overflow.
+
+**Prompt order:** upstream system prompt (`prompt.txt` equivalents in one constants module), channel descriptions, transformation descriptions, memory projection, bounded experience, temporary control/retry/error messages; then transformations run in `(order,name)` order; transformation failures become temporary context and later transformations continue. Host system prompts are not silently injected.
+
+### 5.5 Components and activation
+
+**Contracts (TypeScript, workspace files):**
+
+```ts
+// tools/<name>.ts
+export const component = {
+  name: 'example', description: '…',
+  parameters: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'], additionalProperties: false },
+  run: async (input, ctx) => ({ result: input.query }),
+};
+// channels/<name>.ts
+export async function receive(ctx) { return null; }        // null | string | message | { message, user_task? }
+export async function send(message, ctx) { return { ok: true }; }
+// transformations/<name>.ts
+export async function transform(messages, tools, ctx) { return { messages, tools }; }
+// memory/: plain text documents
+```
+
+- Discovery: deterministic workspace scan before each step; underscore-prefixed names disabled; limits `MAX_TOOLS` 30, `MAX_TOOL_DESCRIPTION_CHARS` 500, `MAX_CONTEXT_TRANSFORMATIONS` 30. Validate role/schema via `@senars/schemas`; broken components reported individually and excluded.
+- Compile TS to JS via existing `typescript` API (or one explicit transpiler dependency if unavailable at runtime; P0 decision), content-hash cache.
+- Activation: build immutable tool snapshot per request using existing AI SDK/motor adapters. Running generation keeps its snapshot; next generation uses the new one (in-flight revision safety). Complete live registration through `ToolRegistry`/`PluginLoader`; implement the missing compile/register step behind `register_tool` rather than leaving `not-supported`. Version/diff/rollback persisted as file history + metadata.
+- Execution: serial in response order; truncate tool calls to `MAX_TOOL_CALLS` 10 **before** execution; validate name/args; serialize result upstream-compatibly; truncate oversized output to `MAX_TOOL_OUTPUT_CHARS` 100,000; unknown tool/invalid args/errors become tool-result errors, never kernel exceptions.
+
+### 5.6 Bounded execution and trust
+
+- Executor in `@senars/capability`: either a worker running compiled JS inside a curated `node:vm` context (no Node globals exposed) or a subprocess launched with Node permission flags; choose in P0 G2. Enforce memory limit (start 128 MiB), `DYNAMIC_TIMEOUT` 180 s, output cap.
+- Capability bridge (explicit, allowlisted): `readFile`, `writeFile`, `exec` (approved tool path/workspace scoped), `send` (enabled channel), `now`, `callTool` (through `ToolRegistry`/motor so gates/permissions apply). No raw host objects/credentials/unrestricted fs.
+- Comply with `ApprovalService` for high-risk actions (e.g., shell/network/capability escalation) with risk metadata and remember/deny policy. `ShadowWorktreeManager` + shadow CI remain for SeNARS source changes, not per-turn tools.
+- Trust statement in docs: capability-scoped isolation, not an OS security boundary; deployments running hostile code require an OS sandbox.
+
+### 5.7 Provider policy
+
+- Use AI SDK single-step capability: tools declared without `execute`; rely on `toolChoice`, default single-step `stopWhen`, `timeout`, `abortSignal`, retries. Validate in P0 G3.
+- `@senars/lm` additions only: stream watchdog using `AbortSignal` (first token 30 s, stall 10 s, overall 500 s; long streaming responses not cut by first-token limit); refusal detection (missing message, explicit refusal, content filter, empty/unusable content/tool calls); one backup attempt on refusal/filter/empty/provider error with independent backup provider/model; on double failure rethrow primary with backup diagnostics; expose backup use metadata.
+- Primary request policy: `TOOL_CHOICE` default `required` (also `auto`); preserved local-provider stripping where required (`model-factory.ts:33-35`); `MAX_TOKENS` 20,000.
+- Communication invariant: assistant text without a tool call is never delivered; append undelivered notice and retry with token-limit or no-tool instruction (constants §5.9). Only `send` delivers to channels.
+- Backup/provider settings come from existing `lm` configuration as far as possible; add backup pair + timeout fields. Keys stay in env/config, never in workspace/components.
+- Scripted test double: reuse `createMockModel` (ADR 0013) and extend the AI SDK test model for scripted tool-call chunks; injected only in tests/demos, never a runtime provider.
+
+### 5.8 Config, profiles, presets
+
+- Single zod schema/default table in `packages/config`, env bindings, parameter ledger. Layered precedence: schema defaults → `senars.config.json` → env → CLI → UI `config.set`.
+- New section (indicative names; final names follow `packages/config` conventions):
+
+```ts
+adaptive: {
+  enabled: false, preset: 'default' | 'conservative' | 'autonomous',
+  workspaceRoot?: string,
+  components: { enabled: true, dirs: ['tools','channels','transformations'], maxTools: 30, maxDescriptionChars: 500, maxTransformations: 30 },
+  memory: { dir: 'memory', maxChars: 3000 },
+  experience: { maxChars: 1000000, maxSize: 100, retainSize: 30, maxFastSteps: 20, keepReasoning: true,
+                returnValuePreserve: 100100, returnValuePreserveMessages: 10, imagePreserveMessages: 10 },
+  execution: { timeoutMs: 180000, memoryMiB: 128, maxOutputChars: 100000 },
+  channels: { enabled: true, slowStepDelayMs: 1000 },
+  timing: { initWaitMs: 10000, defaultDelayMs: 0, errorRecoveryMs: 1000 },
+}
+// lm additions: backupProvider?, backupModel?, timeouts: { firstTokenMs: 30000, stallMs: 10000, totalMs: 500000 }, toolChoice: 'required'|'auto'
+```
+
+- Settings auto-render via `registerConfigField`/`config-catalog` + server config schema; invalid values reject with actionable messages.
+- Presets `conservative | default | autonomous` express capability flags/budgets/policy; ship as config/preset artifacts first. Adding a builtin `PROFILE_KINDS` entry is optional and requires updating `tests/unit/cells/profile-cells.test.ts` and regenerating the MCP enum (`packages/surface/src/mcp/generated-server.ts:174`).
+- UI composition presets and URL config sync place surfaces per workspace; capability switches are independent.
+
+### 5.9 Defaults, limits, and message constants
+
+Behavioral limits default to the upstream values; endpoint/key/provider model selection uses SeNARS LM configuration rather than duplicating Iter env vars.
+
+| Setting | Default | Setting | Default |
+| --- | --- | --- | --- |
+| `MAX_MEMORY_CHARS` | 3000 | `MAX_TOOLS` | 30 |
+| `KEEP_REASONING_IN_EPISODE` | true | `MAX_CONTEXT_TRANSFORMATIONS` | 30 |
+| `PRINT_CALLS` | false | `MAX_TOOL_DESCRIPTION_CHARS` | 500 |
+| `MAX_TOOL_CALLS` | 10 | `DYNAMIC_TIMEOUT` | 180 s |
+| `MAX_TOOL_OUTPUT_CHARS` | 100000 | `LLM_TIMEOUT` | 500 s |
+| `MAX_EXPERIENCE_CHARS` | 1000000 | `LLM_FIRST_TOKEN_TIMEOUT` | 30 s |
+| `MAX_EXPERIENCE_SIZE` | 100 | `LLM_STALL_TIMEOUT` | 10 s |
+| `RETAIN_EXPERIENCE_SIZE` | 30 | `MAX_TOKENS` | 20000 |
+| `MAX_FAST_STEPS` | 20 | `TOOL_CHOICE` | required |
+| `SLOW_STEP_DELAY` | 1 s | `DEFAULT_DELAY` | 0 |
+| `ERROR_RECOVERY_TIME` | 1 s | `INIT_WAIT` | 10 s |
+| `RETURN_VALUE_PRESERVE` | 100100 | `RETURN_VALUE_PRESERVE_MESSAGES` | 10 |
+| `IMAGE_PRESERVE_MESSAGES` | 10 | | |
+
+**Upstream provider defaults** (reference; map endpoint/model/key to SeNARS `lm` config): `BASE_URL=https://openrouter.ai/api/v1`, `AI_API_KEY=dummy`, `MODEL=qwen/qwen4-35b-a3b`, `BACKUP_MODEL=''`, `PROVIDER=auto`, `BACKUP_PROVIDER=auto`.
+
+**Exact upstream strings** live in one constants module with source anchors (messages prefixed by `Step <time>: `): task-completed task-selection (`[TASK COMPLETED. DO NOT RE-SEND THE COMPLETED RESPONSE BUT SEND IN CASE YOU FORGOT. NOW QUERY FOR AND PICK A TASK BASED ON YOUR GOALS, PREFERABLY MEMORY CONSOLIDATION: FINDING EPISODES WHICH SUPPORT / CONTRADICT LTM ITEMS, LINKING EPISODES, PROMOTING USEFUL MEMORIES]`); autonomous continuation (`[NO NEW USER INPUT. CONTINUE AUTONOMOUS WORK. DO NOT REPEAT THE PREVIOUS RESPONSE. ONLY USE send FOR GENUINELY NEW INFORMATION OR WHEN USER INPUT IS NEEDED.]`); current-task continuation (`[NO ADDITIONAL USER INPUT. CONTINUE THE CURRENT USER TASK.]`); token-limit retry (`[OUTPUT TOKEN LIMIT REACHED. CALL THE REQUIRED TOOL CONCISELY.]`); no-tool retry (`[YOUR PREVIOUS RESPONSE CONTAINED NO TOOL CALL AND WAS NOT DELIVERED. CALL AT LEAST ONE TOOL NOW. IF YOU INTENDED THIS CONTENT AS COMMUNICATION, USE send: <content>]`); undelivered suffix (`\n[NOT DELIVERED TO ANY CHANNEL. IF THIS WAS INTENDED AS COMMUNICATION, USE send.]`).
+
+A single substitution register in `docs/iter/substitutions.md` (with tests asserting each registered entry maps to scenario coverage) records deliberate divergences — endpoint/provider config, UI, executor, plugin/approval integration, optional cognition — with upstream behavior, SeNARS behavior, reason, and verified scenarios.
 
 ---
 
-## 4. Implementation phases
+## 6. Workstreams
 
-### P0 — Platform decision and contract proof
+**W1 — Backend seam & protocol.** `AgentBackend` port + NAR adapter + Adaptive adapter skeleton; backend registry; capability guards in handlers; new frames (§5.3); tests proving NAR unchanged and Adaptive chat/status/activity without projection.
 
-- Vendor Iter at the pinned commit under `vendor/iter/`; record full hash and file hashes.
-- In a throwaway branch, validate Pi Durable 1.11.0 / Pi CodeMode as workspace dependencies from root:
-  1. Truncate response tool calls **before** `ToolTask` creation (or in provider adapter).
-  2. `onYield` continues with an injected user message.
-  3. `toolExecution: "serial"` preserves response order.
-  4. Sleeping task wakes on deadline and on signal, survives restart.
-  5. Named extension replacement is atomic and in-flight calls keep the old implementation.
-  6. CodeMode worker can call injected host tools through the platform permission path.
-- Decide: Pi libraries in SeNARS app vs. SeNARS-native implementations. Write `docs/adr/iter-substrate.md`.
-- **Exit:** contract tests pass for the chosen substrate; no custom loop scheduler added without an explicit ADR exception.
+**W2 — UI shell, navigation, Work.** One shell; workspace switcher + shared focus + URL deep links; chrome status/model/agent/selector; composer input-only fix, pending/steer/abort; Why? attachment; runs board + approvals inbox; artifacts; palette/shortcuts; a11y/design tokens; responsive; visual cells and Journey.
 
-### P1 — Iter kernel and experience (headless, deterministic)
+**W3 — Knowledge & curation.** Claim/goal inspector, review queues, graph/lens default legibility/focus sync; memory editor; context inspector; notebook/export/share; MeTTa browse (Stage B); curation actions with audit/undo (Stage B).
 
-- Four-field `LoopState`, event admission (`user_task` true/false), task selection and continuation, fast/slow pacing, `nop`, startup/recovery delays.
-- Exact bounded-experience cleanup as a pure function: preservation windows, image truncation, orphan tool-result removal, Unicode code-point counting (`Array.from(value).length`, not `string.length`), pinned `json.dumps(..., ensure_ascii=False)`-equivalent serialization.
-- Prompt assembly order (`prompt.txt`, channels, transformations, memory, experience, temporary controls), undelivered-message suffix, no-tool and token-limit retry strings, `memory/` projection with underscore exclusion and 3,000-char budget.
-- Unit + property tests against frozen upstream-derived fixtures (`tests/unit/iter/` or `tests/iter/` registered via `pnpm vitest-configs:generate`).
-- **Exit:** kernel, prompt, experience, memory, and pacing tests pass with no model and no UI.
+**W4 — Operate & component lifecycle.** Activity filters/jump; Components panel (version/diff/capabilities/sandbox tests/enable/rollback/approval) linked to Activity; provider/budget health; settings/config log; approvals/self-mod queue; diagnostics/replay/checkpoints; connections status.
 
-### P2 — Dynamic components and execution
+**W5 — Agent capabilities & executor.** Component scan/validate/compile/snapshot activation via tool/plugin path (complete `register_tool` gap); bounded executor + bridge; memory documents; bounded experience; adaptive loop/waits/channels/prompt; runs/approvals backend; optional bootstrap.
 
-- One `iter.component` representation with role data (`tool | channel | transform | memory`), deterministic discovery, underscore disable, max tools 30 / max description 500 / max transformations 30.
-- Component contracts and `esbuild` transpilation; isolated execution with injected, permission-checked host capabilities; per-invocation timeout 180 s, output cap 100,000 chars.
-- Atomic live extension replacement, in-flight revision pinning, broken-component isolation.
-- Seed components: `send`, `nop`, `shell` (backed by platform-approved execution tool).
-- **Exit:** component lifecycle, hot-reload, isolation, and seed tests pass.
+**W6 — Provider resilience.** `@senars/lm` stream watchdog, refusal classification, backup routing/config, tool-call policy hooks; UI backup indicator/health; scripted stream/tool-call tests via extended mock double.
 
-### P3 — Provider adapter
+**W7 — Config, presets, demo harness.** Config schema/env/catalog; presets; composition presets; offline scripted mode; `examples/adaptive-agent.ts` (`pnpm examples:check`); one-command walkthrough + `senars demo` tours.
 
-- Streaming content and fragmented tool-call assembly, reasoning fields, usage, finish reasons, refusal detection.
-- Independent `LLM_TIMEOUT` (500 s), `LLM_FIRST_TOKEN_TIMEOUT` (30 s), `LLM_STALL_TIMEOUT` (10 s) via abort signals/stream watchdog.
-- `TOOL_CHOICE` required/auto; primary → backup once on refusal, content filter, empty or provider error, preserving the original primary error if backup also fails.
-- **Exit:** provider acceptance tests pass with scripted streams.
+**W8 — Demonstrability, docs, release.** Recorded flow tours/assertions; gallery Journey + cells; `docs/readme/*`, `.env.example`, getting started (`pnpm readme`, docs drift); capability manifest/inventory refresh; clean-install verification.
 
-### P4 — CLI and SeNARS UI
-
-- `senars iter [--model ...] [--profile ...]` via `packages/bin/src/commands/manifest.ts:33`, delegating to the Iter application from P1–P3.
-- New `ui/src/client/apps/iter/` app: `defineBundle` + `defineApp` + `Composition` of `iter-status`, `iter-conversation`, `iter-composer`, `iter-activity`; pinnable `iter-panel` overlay (agent-editable, display-only, never injected into prompt or memory).
-- New `iter.*` WS protocol frames for status, activity, pending input, settings, and panel updates; explicit pending-message queue for submits during active generation.
-- Model/provider selection and `TOOL_CHOICE` toggle via `config-catalog` + `<s-provider>` extended with a model picker.
-- Visual screenshot cells in `ui/tests/visual/matrix.ts`; container queries for mobile if required by the release definition.
-- Defer shared agent selector until backend agent multiplexing exists.
-- **Exit:** `pnpm ui:verify` and `pnpm gate:check` green; functional UI acceptance passes.
-
-### P5 — Parity, recovery, and quine
-
-- Frozen oracle corpus captured independently from upstream Python (never generated by the TypeScript implementation), normalized only through the substitution register.
-- Durable restart, sleeping-task wake, pending-input preservation, unsafe side-effect non-retry.
-- Migration of existing Iter `experience.json`, `loop_state.json`, and `memory/` into the chosen durable storage.
-- Quine test: delete agent-authored components, regenerate from bootstrap instructions with a scripted model, execute `send`/`shell`/memory through test gateways, pass core parity scenarios. Release-candidate gate only.
-- **Exit:** core parity, recovery, and quine tests pass.
-
-### P6 — Optional MeTTa tool
-
-- Expose `@senars/metta` as one ordinary bounded tool: separate space per invocation, evaluation/rewrite/depth/output limits, timeout, structured budget-exhaustion errors, no Node interop.
-- Failure never terminates Iter. No NAL, RL, or SeNARS agent-framework integration.
+**W9 — Optional exceedance.** Learning/improvement surfaces (preference capture, datasets/eval, proposal queue with shadow CI/approval); multi-agent delegation view; bounded MeTTa tool; optional NAL evidence transformation; governance/budget instrumentation.
 
 ---
 
-## 5. Validation gates for every PR
+## 7. Delivery plan, gates, fallbacks
 
-`pnpm check`, `pnpm gate:check`, `pnpm refs:scan`, `pnpm ui:verify`, `pnpm complexity:budget` (or documented baseline update), `pnpm test:unit`, `pnpm test:integration`, `pnpm exports:audit`, `pnpm docs:drift`, plus new `tests/iter/` tier registered in generated vitest configs.
+### 7.1 P0 gate spikes (timeboxed; stop or narrow on failure)
+
+| Gate | Question | Pass | Fallback |
+| --- | --- | --- | --- |
+| **G1** | Can the UI server host Adaptive chat/status/activity without the NAR engine, keeping NAR UI/tests green? | Port + registry works; optional caps degrade cleanly | Dedicated Adaptive server/app entry; defer shared selector; keep port seam |
+| **G2** | Can agent TS execute with bounded resources and explicit capabilities, unable to reach raw host globals/fs? | Sandbox test calls injected tools and is blocked from host access | Restrict self-extension to declarative/tool plugins and approval-gated shell; no arbitrary JS |
+| **G3** | Can one request return unexecuted tool calls and route a refusal/error to backup? | Streaming tool calls, truncation, timeout, backup pass with scripted double | Provider-level hooks/middleware; otherwise defer backup policy |
+| **G4** | Does Adaptive loop add value beyond SeNARS autonomy? | Stage A demo shows extension/provenance value; NAR autonomy still preferred for reasoning | Drop/narrow P4 autonomy; keep Iter as design input |
+
+### 7.2 Stages, effort, and phases
+
+| Stage | Phases | Effort (1 dev) | Scope | Exit |
+| --- | --- | --- | --- | --- |
+| **0 Prove** | P0 | 3–5 days | Gates G1–G4, ADR, schema skeleton, port shape, scripted tool-call double, trivial UX fixes | Gates recorded; no deps/cycle regression |
+| **A Useful** | P1–P3 | 4–6 weeks | Navigation/shared focus, UX fixes, core controls + runs/approvals basics, labeled offline demo; components/sandbox/review; memory/bounded experience/context inspector; config/presets | Flows 1–7, 9–10 basic; usable self-extending assistant; Stage A value review |
+| **B Parity** | P4–P6 | 4–7 weeks | Adaptive loop/durability/channels, background runs; provider resilience; curation actions/MeTTa browse; selector/self-bootstrap; complete tours/gallery/docs | Iter-class + flow checklist; release candidate |
+| **C Exceed** | P7 | 1–2 weeks | Learning/improvement, multi-agent, optional MeTTa/NAL/governance/budget | Independently disableable; baseline green |
+
+| Phase | Focus | Deliverables | Exit |
+| --- | --- | --- | --- |
+| **P0** | Verify/decide | G1–G4; ADR (port/optional caps, executor, transpiler, module home); config skeleton; run/approval frame plan; extend mock for scripted tool calls; trivial composer/status text fixes | Gates recorded; tests for contract shapes |
+| **P1** | Shell/IA/Work/demo | Workspace switcher/shared focus; status/model picker; composer/pending; basic runs/approvals; Why? attachment; activity; settings; responsive/a11y/tokens; visual cells; labeled offline demo | `pnpm ui:verify`; flows 1–3 basic pass |
+| **P2** | Components/sandbox/Operate review | Scan/validate/compile/snapshot/plugin activation; bounded executor; Components panel (diff/capabilities/test/rollback); connections/channels status; config/presets; `examples/adaptive-agent.ts` | New tool works next step; review/rollback; example passes |
+| **P3** | Knowledge/context | Memory docs/budget; bounded experience; memory editor; context inspector; Knowledge review queue/claim inspector (read); Panel; property tests | Context matches prompt; memory live/budgeted; review queue reads |
+| **P4** | Adaptive/durable runs/channels | Adaptive loop/state/pacing; waits/wake/restart; background runs board + controls; channel capability/adapters; send-only; pending persistence; Activity entries | Restart/wake/pending/steer tests; runs board state; walkthrough |
+| **P5** | Provider resilience | Watchdog, refusal/backup, config, backup indicator/health, tool policy; scripted tests | Timeout/fallback/stream/tool/retry tests pass |
+| **P6** | Curation actions, selector, bootstrap, complete demo | Claim actions/audit/undo; MeTTa browse; notebook/export/share; replay/checkpoints; agent selector; self-bootstrap regression; flow tours; gallery journey; docs; capability manifest; clean install | Flow + regeneration + journey green; docs fresh |
+| **P7** | Exceed | Learning/improvement surfaces; multi-agent delegation; MeTTa tool; NAL transformation; governance/budget visibility | Optional/configurable; baseline green |
+
+**Parallelism:** W6 (`@senars/lm`) and W5 executor can run after P0. W2/W4 UI scaffolding can start after frame shapes are agreed in P0. Oracle/reference fixtures are optional and not a gate. **Cut line:** Stage A is shippable value; Stage B only after G4/value review; Stage C optional.
+
+**PR slices:** (1) port+registry, (2) capability guards/handlers, (3) config schema/env/catalog, (4) workspace switcher/shared focus/deep links, (5) overlay chrome/composer fix, (6) status/model picker, (7) pending composer, (8) default entry/graph legibility/contrast, (9) responsive/palette/a11y/empty states, (10) activity feed, (11) Why? + basic runs/approvals, (12) component scan/snapshot/plugin activation, (13) bounded executor, (14) Components review/rollback, (15) example + mock tool-call double, (16) memory + Memory tab, (17) bounded experience, (18) context inspector + review queue/claim inspector, (19) config presets, (20) adaptive loop/state/waits + background runs, (21) channels/adapters, (22) lm watchdog/backup, (23) selector + curation actions + MeTTa browse, (24) notebook/export/share + replay, (25) self-bootstrap + flow tours/journey/docs, (26) optional learning/multi-agent/cognition.
 
 ---
 
-## 6. Risk register
+## 8. Testing, gates, and test agility
+
+- **Behavior first:** deterministic tests with scripted provider/clock objects; no mocks of internal modules. New tests registered in generated vitest tiers (`scripts/lib/core/gates.ts:270-324` → `pnpm vitest-configs:generate`). Unit for pure functions (cleanup, memory, schema, component validation); integration for executor, waits/restart, channels, config precedence; UI/e2e under `ui/tests/` with scripted provider.
+- **UI flow tests:** implement §3.3 flows as semantic assertions (presence/state/keyboard/contrast), not pixel- or copy-exact checks unless a visual cell exists. Add visual cells for new surfaces (`ui/tests/visual/matrix.ts`), Journey cell for adaptive flow, design/craft/a11y gates (`pnpm ui:verify`).
+- **Test agility policy:** brittle pixel snapshots, exact copy, animation timing, or glyph tests may be updated/relaxed when they block intentional UI change; prefer semantic assertions. Quarantine/disable flaky or redundant brittle tests with a reason and coverage reference in the same PR; restore/replace promptly. Keep real contracts: visual-coverage gate (`ui/tests/components/visual-coverage.test.ts:15-46`), design/contrast/focus/a11y, capability/inventory gates. If golden/visual suites materially slow iteration, split them into a label-triggered/non-blocking lane required before release. Document relaxations.
+- **Repo gates:** `pnpm check`, `pnpm gate:check`, `pnpm deps:gate`, `pnpm exports:audit`, `pnpm refs:scan`, `complexity-budget.json` ratchet (`productionLOC`/`exportSubpaths`/`circularChains` mustNotIncrease; `workspaceCount` fixed; `scripts/lib/analysis/complexity-budget.ts:207-264`) with explicit baseline updates in the same commit; `capability:gate`/`capability:inventory:check`; `pnpm examples:check`; `pnpm readme`/docs drift.
+- **Module home:** `packages/agent/src/capabilities/`; substrate in existing `lm`/`capability`/`io`/`loop`/`autonomy`/`state`/`tools`/`motor`. No dedicated workspace; split generically only if justified, updating `scripts/lib/codegen/source-scan.ts` and budget.
+- **Dependencies:** only candidate new runtime dependency is a TypeScript transpiler (`esbuild`) if the existing compiler API is unavailable at runtime; no Pi, Python, or second provider SDK.
+- **Docs:** ADR for backend port/optional capabilities, executor trust model, transpiler, module home; update `docs/security.md`; refresh generated docs and capability artifacts.
+
+---
+
+## 9. Acceptance checklist
+
+**Value and UX**
+- [ ] Clean-checkout offline demo runs unattended; scripted/demo labeled with exit; no credential dead ends.
+- [ ] Composer never shows streamed model text; pending input visible; status shows provider+model with actionable next step.
+- [ ] One overlay chrome pattern; no duplicate titles/dead-end messages; calm default entry.
+- [ ] Graph legible at default zoom; contrast in both themes; mobile/container layout passes; one shell with workspace switcher and shared focus.
+- [ ] Keyboard/palette reaches workspace, drawer, approvals, run controls; design/craft/a11y gates pass.
+- [ ] Existing apps map to presets/views; overlap reviewed/merged; no fourth workspace or new app.
+
+**Essential flows (§3.3)**
+- [ ] F1 first run/offline demo; F2 ask→Why?→focus sync; F3 multi-step task with approvals/pending/steer/abort.
+- [ ] F4 self-extension diff/capabilities/test/enable/rollback/Activity; F5 review queue→evidence→revise/retract/audit/undo.
+- [ ] F6 context inspector matches prompt/budget/truncation; memory edits apply; F7 provider picker/health/backup/timeouts/spend.
+- [ ] F8 background mission restore/waits/approvals (Stage B); F9 Activity jump/trace/checkpoint/replay/diff.
+- [ ] F10 notebook/export/share restores view; F11 learning/proposal/shadow/approval (Stage C); F12 delegation (Stage B/C).
+
+**Autonomy and durability (Stage B)**
+- [ ] User task/observation/waiting distinct and visible.
+- [ ] Continuation selects work without repeating previous response; `nop`/fast-step cap enters durable slow wait.
+- [ ] Observation wakes without user-task reset; user input resets task mode.
+- [ ] Restart restores mode, pending input, memory projection, enabled components; uncertain side effects not replayed.
+
+**Self-extension and context**
+- [ ] Agent-created tool/channel/transformation activates next step without restart; broken components isolated/reported.
+- [ ] Args schema-validated; excess calls truncated before execution; errors become tool results.
+- [ ] Execution bounded/isolated with explicit host capabilities; sandbox test results surfaced; enable/disable persists; in-flight keeps revision.
+- [ ] `register_tool`/plugin path completes compile+register (or a scoped replacement explains why).
+- [ ] `memory/` live/deterministic/budgeted/warned; bounded experience keeps one request context; undelivered text retries correctly.
+
+**Provider and bootstrap**
+- [ ] Streaming content/fragmented tool calls reconstructed; reasoning/usage preserved as configured.
+- [ ] Required/auto tool choice; first-token, stall, total timeouts independent.
+- [ ] Refusal/empty/error triggers one backup request with identical logical content; double failure keeps primary error.
+- [ ] Scripted bootstrap regenerates `send`/`nop`/`shell` and executes them (Stage B).
+
+**Demonstrability and configurability**
+- [ ] Offline tour/walkthrough and `examples/adaptive-agent.ts` pass; gallery Journey/cells pass `ui:verify`; docs generated/fresh.
+- [ ] Capabilities off by default; profile/config/env/CLI/UI enabling agree (precedence tested); invalid config has actionable error.
+- [ ] Without LM/credentials, `senars setup` gives remedy and scripted demo runs.
+- [ ] New surfaces place via presets; every capability independently configurable/disableable.
+
+**Regression and exceedance**
+- [ ] Existing NAR UI/server tests stay green with Adaptive backend absent/present and without NAR projection.
+- [ ] Stage C items (MeTTa tool, NAL transformation, governance/budget, learning/multi-agent) are bounded, optional, non-fatal, and independently disableable.
+
+---
+
+## 10. Risks and definition of done
 
 | Risk | Mitigation |
 | --- | --- |
-| Pi Durable API churn (experimental) | Pin exact 1.x version; contract tests in P0; single adapter boundary |
-| Two autonomous loops interfere | Iter owns its loop; SeNARS NAR scheduler never drives Iter sessions; no shared control policy |
-| `iter.*` protocol frames bloat the shared `/ws` contract | Keep frames minimal; derive status from existing `cycle.state`/`telemetry` where possible |
-| Visual coverage / complexity / exports gates fail | Register screenshot cells; prefer in-package modules; update `complexity-budget.json` explicitly in the same commit |
-| Oracle corpus provenance | Capture traces from upstream Python independently; TypeScript harness never writes reference outputs |
-| Over-engineering parity tooling | Defer extractor/manifest generator until 19 upstream files actually need automated drift detection |
+| Adaptive backend does not fit UI/server without NAR | G1; optional capability port; dedicated server fallback |
+| Executor isolation weaker than expected | G2; vm-in-worker or permission subprocess; restrict to declarative/tool-plugin/shell if unacceptable; document trust |
+| NAR/UI regressions | Capability-gated backend; capability guards; existing tiers + opt-in tests |
+| Use-case sprawl / fourth workspace | Three workspaces + presets only; flows prioritized; acceptance rejects new apps/workspaces |
+| Shared focus/state complexity | URL-addressable selection, single store, cross-workspace sync/back/deep-link tests |
+| UI overload / inconsistent surfaces | One drawer + chrome; reuse existing surfaces; registration economy |
+| Brittle visual tests slow iteration | Test-agility policy; semantic assertions; quarantine with reason; separate non-blocking lane when needed |
+| Scope/sunk cost in Stage B | Stage A value review; G4 before autonomy; Stage A shippable alone |
+| Config/default drift | One schema/default table/env/catalog; precedence tests; generated docs |
+| Complexity/dependency gates | Thin modules, reuse substrate, explicit baseline updates, no new workspace by default |
+| Optional cognition coupling | P7 components/transformations only; adaptive mode independent |
+
+**Definition of done.** A user on a clean checkout can run the documented offline demo and use SeNARS through one coherent, accessible, responsive web UI with **Work · Knowledge · Operate** and shared focus: agentic interaction/orchestration (composer/pending/steer, runs board, approvals inbox, artifacts, Why? on answers) and knowledge/state curation (truth/evidence, review queues, audited claim actions, memory editor, context inspector, MeTTa browse, notebook/export), plus Operate controls (activity, component version/diff/test/rollback, provider/budget health, settings/config log, approvals/self-mod, replay/time-travel, connections). All essential flows work end to end, including the three signature moments and labeled offline demo. The adaptive backend (when enabled) selects work, waits, wakes, resumes, extends itself with bounded tools, edits memory, sends through channels, and handles provider stalls/refusals with backup. The example, recorded flow tours, gallery journey, and generated docs prove it without credentials; every behavior is opt-in, configured through layered validated settings and placement-agnostic surfaces, optionally governed and extended with MeTTa/NAL/budgets; brittle tests follow the agility policy; and the SeNARS gate suite stays green with no separate runtime, database, provider stack, or UI framework.
