@@ -16,6 +16,7 @@ import * as componentHandlers from './component-handlers';
 import * as connectionHandlers from './connection-handlers';
 import * as knowledgeHandlers from './knowledge-handlers';
 import * as handlers from './handlers';
+import * as runsHandlers from './runs-handlers';
 
 type ServerHandler = (ctx: ServerHandlerContext, msg: unknown) => void | Promise<void>;
 
@@ -35,6 +36,9 @@ const SERVER_HANDLERS: Readonly<Record<string, ServerHandler>> = {
   'knowledge.contradictions': knowledgeHandlers.handleKnowledgeContradictions as ServerHandler,
   'knowledge.claim': knowledgeHandlers.handleKnowledgeClaim as ServerHandler,
   'agent.select': handlers.handleAgentSelect as ServerHandler,
+  'agent.run.control': runsHandlers.handleAgentRunControl as ServerHandler,
+  'approvals.list': runsHandlers.handleApprovalsList as ServerHandler,
+  'approvals.resolve': runsHandlers.handleApprovalsResolve as ServerHandler,
   'chat.user': handlers.handleChatUser as ServerHandler,
   'config.set': handlers.handleConfigSet as ServerHandler,
   'sync.request': handlers.handleSyncRequest as ServerHandler,

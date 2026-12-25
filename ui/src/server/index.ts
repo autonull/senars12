@@ -25,6 +25,7 @@ import { splitLines } from '@senars/util/text';
 import { type RawData, WebSocket, WebSocketServer } from 'ws';
 import { createNarBackend } from './backends/nar';
 import { BackendRegistry } from './backends/registry';
+import { broadcastAgentSnapshot, sendAgentSnapshot } from './runs-handlers';
 import { applyConfigField, buildConfigSchema } from './config-schema';
 import { dispatchGraphEvent, type ReducerContext } from './event-reducers';
 import {
@@ -940,6 +941,31 @@ function createServerWithProjection(
     ASK_RUN_CYCLES
   );
 
+  let subscribedBackend: AgentBackend | undefined;
+  let unsubscribeBackend: (() => void) | undefined;
+  let unsubscribeEmit: (() => void) | undefined;
+  const syncBackendSubscription = (): void => {
+    const backend = backends.active();
+    if (backend === subscribedBackend) return;
+    unsubscribeBackend?.();
+    unsubscribeEmit?.();
+    subscribedBackend = backend;
+    unsubscribeBackend = backend?.onUpdate?.(() => {
+      if (backends.active() === backend) broadcastAgentSnapshot(wss, backend);
+    });
+    unsubscribeEmit = backend?.onEmit?.((delta) => {
+      for (const client of wss.clients) {
+        if (client.readyState === WebSocket.OPEN) {
+          client.send(JSON.stringify({ type: 'chat.agent.stream', delta }));
+        }
+      }
+    });
+  };
+  httpServer.on('close', () => {
+    unsubscribeBackend?.();
+    unsubscribeEmit?.();
+  });
+
   wss.on('connection', (ws: WebSocket) => {
     ws.send(JSON.stringify({ type: 'config.schema', data: buildConfigSchema(currentNarConfig) }));
 
@@ -950,6 +976,9 @@ function createServerWithProjection(
       if (projection) {
         projection.mount(sender);
         projection.sendInitialState();
+      }
+      if (backends.active()?.capabilities.supports.adaptiveStatus) {
+        sendAgentSnapshot(ws, backends.active()!);
       }
 
       ws.on('pong', () => {
@@ -990,6 +1019,7 @@ function createServerWithProjection(
         }
         handlerCtx.ws = ws;
         handleClientMessage(handlerCtx, json as IncomingFromClient);
+        syncBackendSubscription();
       });
       ws.on('close', () => {
         projection?.unmount(sender);

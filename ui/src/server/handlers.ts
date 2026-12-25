@@ -6,7 +6,7 @@
 
 import type { AdaptiveConfig } from '@senars/config/adaptive';
 import type { Agent, LensSpec } from '@senars/core';
-import type { AgentBackend, AgentStatus } from '@senars/protocol/index';
+import type { AgentBackend } from '@senars/protocol/index';
 import { makeId } from '@senars/util/id';
 import { WebSocket } from 'ws';
 import type { ServerHandlerContext } from '../client/framework/protocol';
@@ -29,6 +29,7 @@ import {
   sendStateSnapshot,
   spendTerminations,
 } from './server-utils';
+import { sendAgentSnapshot } from './runs-handlers';
 import type { UnifiedGraphProjection } from './UnifiedGraphProjection';
 
 /** Type guard for WebSocket ready state. */
@@ -58,12 +59,7 @@ function getBackends(ctx: ServerHandlerContext): BackendRegistry | undefined {
 
 function sendStatus(ctx: ServerHandlerContext, backend: AgentBackend): void {
   if (!isOpen(ctx.ws as WebSocket)) return;
-  const status: AgentStatus = backend.status();
-  (ctx.ws as WebSocket).send(JSON.stringify({ type: 'agent.status', status }));
-  if (backend.capabilities.supports.adaptiveStatus) {
-    (ctx.ws as WebSocket).send(JSON.stringify({ type: 'agent.activity', entries: backend.activity() }));
-    (ctx.ws as WebSocket).send(JSON.stringify({ type: 'agent.pending', pending: backend.pendingInput() }));
-  }
+  sendAgentSnapshot(ctx.ws as WebSocket, backend);
 }
 
 export async function handleChatUser(
@@ -114,9 +110,6 @@ export function handleAgentSelect(
   try {
     const backend = registry.select(msg.id);
     sendStatus(ctx, backend);
-    if (backend.capabilities.supports.runs && backend.runs) {
-      (ctx.ws as WebSocket).send(JSON.stringify({ type: 'agent.runs', runs: backend.runs() }));
-    }
     const componentOps = backend.capabilities.supports.components ? backend.components?.() : undefined;
     if (componentOps) {
       void componentOps.list().then((listed) => {

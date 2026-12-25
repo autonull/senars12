@@ -1,6 +1,7 @@
 import type { ChatMessage, CognitiveEvent, GraphNodeData } from '@senars/core';
 import type {
   AgentActivityEntry,
+  AgentApproval,
   AgentRun,
   AgentStatus,
   ComponentRecordFrame,
@@ -146,6 +147,7 @@ export const $agentStatus = atom<AgentStatus | null>(null);
 export const $agentActivity = atom<AgentActivityEntry[]>([]);
 export const $agentRuns = atom<AgentRun[]>([]);
 export const $agentPending = atom<string[]>([]);
+export const $agentApprovals = atom<AgentApproval[]>([]);
 export const $chatMessages = atom<ChatMessage[]>([]);
 export const $streamingDelta = atom<string>('');
 export const $graphNodes = atom<Map<string, GraphNodeData>>(new Map());

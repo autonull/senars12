@@ -18,6 +18,7 @@ export interface ComponentDescriptor {
   readonly description?: unknown;
   readonly parameters?: unknown;
   readonly capabilities?: unknown;
+  readonly order?: unknown;
 }
 
 export const ALLOWED_CAPABILITIES = new Set([
@@ -85,14 +86,16 @@ export async function validateComponent(
   } catch (error) {
     return { js, descriptor: {}, error: `Metadata error: ${(error as Error).message}` };
   }
-  if (typeof descriptor.description !== 'string' || !descriptor.description.trim()) {
-    return { js, descriptor, error: 'component.description must be a non-empty string' };
-  }
-  if (Array.from(descriptor.description).length > maxDescriptionChars) {
-    return { js, descriptor, error: `description exceeds ${maxDescriptionChars} characters` };
-  }
-  if (role === 'tools' && !isToolSchema(descriptor.parameters)) {
-    return { js, descriptor, error: 'tool parameters must be a strict object JSON Schema' };
+  if (role === 'tools') {
+    if (typeof descriptor.description !== 'string' || !descriptor.description.trim()) {
+      return { js, descriptor, error: 'component.description must be a non-empty string' };
+    }
+    if (Array.from(descriptor.description).length > maxDescriptionChars) {
+      return { js, descriptor, error: `description exceeds ${maxDescriptionChars} characters` };
+    }
+    if (!isToolSchema(descriptor.parameters)) {
+      return { js, descriptor, error: 'tool parameters must be a strict object JSON Schema' };
+    }
   }
   if (descriptor.capabilities !== undefined) {
     if (!Array.isArray(descriptor.capabilities) || descriptor.capabilities.some((c) => !ALLOWED_CAPABILITIES.has(String(c)))) {

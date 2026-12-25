@@ -1,7 +1,7 @@
 {
   "generatedBy": "scripts/capability-inventory.ts — DO NOT EDIT (regenerate: pnpm capability:inventory --out docs/capability-inventory.json)",
-  "sourceFiles": 1408,
-  "exportedSymbols": 6563,
+  "sourceFiles": 1409,
+  "exportedSymbols": 6590,
   "faculties": [
     "grounding",
     "inference",
@@ -250,7 +250,7 @@
   "singletonExports": [
     "packages/agent/src/phase-narration.ts:32 export const CONTENT_DISCOURSE_TOKENS = new Set([",
     "packages/bin/src/lib/cli.ts:25 export const commandRegistry = new Map<string, CommandModule>();",
-    "packages/capability/src/component.ts:23 export const ALLOWED_CAPABILITIES = new Set([",
+    "packages/capability/src/component.ts:24 export const ALLOWED_CAPABILITIES = new Set([",
     "packages/generated/src/schemas.ts:3267 export const DURABLE_EVENT_TYPES = new Set(durableEventTypes);",
     "packages/generated/src/schemas.ts:3275 export const RECALLED_EVENT_TYPES = new Set(recalledEventTypesArr);",
     "packages/lm/src/context/trace-abstractor.ts:67 export const traceAbstractor = new TraceAbstractor();",

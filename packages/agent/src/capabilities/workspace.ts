@@ -37,6 +37,7 @@ export interface ComponentRecord {
   readonly description: string;
   readonly parameters?: ToolSchema;
   readonly declaredCapabilities: readonly string[];
+  readonly order?: number;
   readonly error?: string;
   readonly history: readonly ComponentVersion[];
 }
@@ -132,11 +133,12 @@ export class ComponentWorkspace {
         components.push({
           id, role, name, source, js, hash, version,
           enabled: state[id] ?? true,
-          description: typeof descriptor.description === 'string' ? descriptor.description : '',
+          description: typeof descriptor.description === 'string' ? descriptor.description : `${role}/${name}`,
           parameters: isToolSchema(descriptor.parameters) ? descriptor.parameters : undefined,
           declaredCapabilities: Array.isArray(descriptor.capabilities)
             ? descriptor.capabilities.map(String)
             : [],
+          order: typeof descriptor.order === 'number' ? descriptor.order : undefined,
           error,
           history,
         });
@@ -210,6 +212,60 @@ export class ComponentWorkspace {
     if (!entry) throw new Error(`Unknown version ${version} for '${id}'`);
     const [role, name] = id.split('/') as [ComponentRole, string];
     return this.write(role, name, entry.source);
+  }
+
+  /** Enabled channels in deterministic name order (§5.4 slow-wait polling). */
+  async channels(): Promise<readonly ComponentRecord[]> {
+    const snapshot = await this.scan();
+    return snapshot.components
+      .filter((c) => c.role === 'channels' && c.enabled && !c.error && c.js)
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  async callChannel(
+    id: string,
+    method: 'receive' | 'send',
+    input: unknown
+  ): Promise<unknown> {
+    const snapshot = await this.scan();
+    const component = snapshot.components.find((c) => c.id === id);
+    if (!component || component.role !== 'channels') throw new Error(`Unknown channel '${id}'`);
+    if (component.error) throw new Error(component.error);
+    const bridge = this.#options.bridge ?? { workspaceRoot: this.root };
+    return runBoundedCode(component.js, input, {
+      ...this.#options.executor,
+      exportName: method,
+      bridge: component.declaredCapabilities.length
+        ? this.selectBridge(createWorkspaceBridge(bridge), component.declaredCapabilities)
+        : undefined,
+    }).then((result) => result.value);
+  }
+
+  /** Enabled transformations ordered by `(order, name)` (§5.4 prompt order). */
+  async transformations(): Promise<readonly ComponentRecord[]> {
+    const snapshot = await this.scan();
+    return snapshot.components
+      .filter((c) => c.role === 'transformations' && c.enabled && !c.error && c.js)
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.name.localeCompare(b.name));
+  }
+
+  async runTransform(
+    id: string,
+    messages: readonly unknown[],
+    tools: readonly unknown[],
+    ctx: Record<string, unknown> = {}
+  ): Promise<{ messages: readonly unknown[]; tools?: readonly unknown[] }> {
+    const snapshot = await this.scan();
+    const component = snapshot.components.find((c) => c.id === id);
+    if (!component || component.role !== 'transformations') {
+      throw new Error(`Unknown transformation '${id}'`);
+    }
+    if (component.error) throw new Error(component.error);
+    return runBoundedCode(component.js, {}, {
+      ...this.#options.executor,
+      exportName: 'transform',
+      args: [messages, tools, ctx],
+    }).then((result) => result.value as { messages: readonly unknown[]; tools?: readonly unknown[] });
   }
 
   async test(id: string, input: Record<string, unknown> = {}): Promise<ExecutionResult> {

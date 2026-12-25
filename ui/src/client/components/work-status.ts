@@ -4,9 +4,9 @@ import { BaseComponent } from '../core/base-component';
 import { dispatchCommand } from '../core/commands';
 import './components-panel';
 import { exitOfflineDemo, startOfflineDemo } from '../core/demo';
-import { eventBus } from '../core/events';
 import { $lmProvider } from '../core/lm-provider';
-import { $agentActivity, $agentRuns, $demoMode } from '../core/store';
+import { $agentActivity, $agentApprovals, $agentPending, $agentRuns, $agentStatus, $demoMode } from '../core/store';
+import './runs-panel';
 
 @customElement('s-work-status')
 export class WorkStatus extends BaseComponent {
@@ -37,10 +37,17 @@ export class WorkStatus extends BaseComponent {
     this.watch($lmProvider);
     this.watch($agentRuns);
     this.watch($agentActivity);
+    this.watch($agentApprovals);
+    this.watch($agentPending);
+    this.watch($agentStatus);
   }
 
-  private open(id: string): void {
-    eventBus.emit('overlay:open', { id });
+  private toggleRuns(tab: 'runs' | 'approvals' | 'activity', event: Event): void {
+    const panel = this.shadowRoot?.querySelector('s-runs-panel') as
+      | { toggle(tab: 'runs' | 'approvals' | 'activity'): void }
+      | undefined;
+    panel?.toggle(tab);
+    event.stopPropagation();
   }
 
   private toggleComponents(event: Event): void {
@@ -57,8 +64,9 @@ export class WorkStatus extends BaseComponent {
     const configured = provider.available && provider.id !== 'unknown';
     const runs = $agentRuns.get();
     const activity = $agentActivity.get();
-    const approvals = runs.filter((r) => r.status === 'needs_approval').length +
-      activity.filter((e) => e.kind === 'approval').length;
+    const approvals = $agentApprovals.get().length;
+    const pending = $agentPending.get().length;
+    const agentState = $agentStatus.get()?.state;
     return html`
       ${
         demo
@@ -74,18 +82,21 @@ export class WorkStatus extends BaseComponent {
               </span>`
             : ''
       }
+      ${agentState && agentState !== 'idle' ? html`<span class="badge" data-action="agent-state">${agentState}</span>` : ''}
       <span class="badge">
-        <button data-action="runs" @click=${() => this.open('timeline')}>Runs (${runs.length})</button>
+        <button data-action="runs" @click=${(e: Event) => this.toggleRuns('runs', e)}>Runs (${runs.length})</button>
+      </span>
+      ${pending ? html`<span class="badge demo" data-action="pending">Pending (${pending})</span>` : ''}
+      <span class="badge">
+        <button data-action="approvals" @click=${(e: Event) => this.toggleRuns('approvals', e)}>Approvals (${approvals})</button>
       </span>
       <span class="badge">
-        <button data-action="approvals" @click=${() => this.open('tool-approval')}>Approvals (${approvals})</button>
-      </span>
-      <span class="badge">
-        <button data-action="activity" @click=${() => this.open('events')}>Activity (${activity.length})</button>
+        <button data-action="activity" @click=${(e: Event) => this.toggleRuns('activity', e)}>Activity (${activity.length})</button>
       </span>
       <span class="badge">
         <button data-action="components" @click=${this.toggleComponents}>Components</button>
       </span>
+      <s-runs-panel></s-runs-panel>
       <s-components-panel></s-components-panel>
     `;
   }

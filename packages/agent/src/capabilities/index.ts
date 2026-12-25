@@ -38,3 +38,21 @@ export {
   type ContextSectionKind,
   type ContextTransform,
 } from './context';
+export {
+  ADAPTIVE_MESSAGES,
+  ADAPTIVE_TOOL_NAMES,
+  MAX_TOOL_CALLS,
+  appendChannelEvent,
+  applyToolBatch,
+  createInitialLoopState,
+  nextWait,
+  parseChannelEvent,
+  parseLoopState,
+  prepareRequest,
+  type ChannelEvent,
+  type LoopMode,
+  type LoopState,
+  type LoopWait,
+  type PreparedRequest,
+  type ToolBatchResult,
+} from './loop';

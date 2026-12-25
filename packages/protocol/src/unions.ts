@@ -16,9 +16,14 @@ import {
 import {
   AgentActivityMsg,
   AgentPendingMsg,
+  AgentRunControlMsg,
   AgentRunsMsg,
   AgentSelectMsg,
   AgentStatusMsg,
+  ApprovalsListedMsg,
+  ApprovalsListMsg,
+  ApprovalsResolvedMsg,
+  ApprovalsResolveMsg,
 } from './agent';
 import {
   ChatAgentComplete,
@@ -95,6 +100,9 @@ export const IncomingFromClient = z.discriminatedUnion('type', [
   KnowledgeContradictionsMsg,
   KnowledgeClaimMsg,
   AgentSelectMsg,
+  AgentRunControlMsg,
+  ApprovalsListMsg,
+  ApprovalsResolveMsg,
   ChatUserMsg,
   ConfigSetMsg,
   SyncRequest,
@@ -135,6 +143,8 @@ export const IncomingFromServer = z.discriminatedUnion('type', [
   AgentPendingMsg,
   AgentRunsMsg,
   AgentStatusMsg,
+  ApprovalsListedMsg,
+  ApprovalsResolvedMsg,
   ChatAgentStream,
   ChatAgentComplete,
   CognitiveDelta,

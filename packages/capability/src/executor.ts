@@ -17,6 +17,10 @@ export type BoundedExecutorOptions = {
   readonly bridge?: CapabilityBridge;
   /** `metadata` evaluates declarations without requiring a `run` export. */
   readonly mode?: 'run' | 'metadata';
+  /** Export to invoke in `run` mode (e.g. `receive` or `send` for channel components). */
+  readonly exportName?: string;
+  /** Explicit argument list; defaults to `[input, ctx]`. */
+  readonly args?: readonly unknown[];
 };
 
 export type ExecutionResult = {
@@ -69,7 +73,7 @@ let reply = () => {};
 parentPort.on('message', (msg) => {
   if (msg.kind === 'bridge-result') { reply(msg); return; }
   if (msg.kind !== 'run') return;
-  const { code, input, bridgeMethods, timeoutMs, mode } = msg;
+  const { code, input, args: __args, bridgeMethods, timeoutMs, mode, exportName } = msg;
   const callBridge = async (method, args) => {
     const id = Math.random().toString(36).slice(2);
     const response = new Promise((resolve) => { reply = resolve; });
@@ -82,6 +86,7 @@ parentPort.on('message', (msg) => {
   const __module = { exports: {} };
   const sandbox = Object.freeze({
     __input: input,
+    __args,
     __callBridge: callBridge,
     __allowed: new Set(bridgeMethods),
     __module,
@@ -103,10 +108,11 @@ parentPort.on('message', (msg) => {
   ].join('\\n');
   const tail = mode === 'metadata'
     ? '\\nreturn __module.exports;'
-    : '\\nconst __fn = __module.exports?.component?.run ?? __module.exports?.run ??' +
-      ' (typeof component !== "undefined" ? component.run : typeof run !== "undefined" ? run : undefined);' +
-      '\\nif (typeof __fn !== "function") throw new Error("No run/component.run export");' +
-      '\\nreturn await __fn(__input, __ctx);';
+    : '\\nconst __name = ' + JSON.stringify(exportName || 'run') + ';' +
+      '\\nconst __fn = __module.exports?.component?.[__name] ?? __module.exports?.[__name] ??' +
+      ' (typeof component !== "undefined" ? component[__name] : undefined);' +
+      '\\nif (typeof __fn !== "function") throw new Error("No " + __name + "/component." + __name + " export");' +
+      '\\nreturn await __fn(...(Array.isArray(__args) ? __args : [__input, __ctx]));';
   const script = '(async () => {\\n' + prelude + '\\n' + code + tail + '\\n})()';
   const cloneable = (value) => {
     try { return JSON.parse(JSON.stringify(value === undefined ? null : value)); }
@@ -221,6 +227,6 @@ export function runBoundedCode(
       finish(() => reject(new ExecutionError(`Worker exited with code ${exitCode}`, 'OPERATION_ERROR', { exitCode })));
     });
 
-    worker.postMessage({ kind: 'run', code, input, bridgeMethods, timeoutMs, mode: options.mode ?? 'run' });
+    worker.postMessage({ kind: 'run', code, input, args: options.args, bridgeMethods, timeoutMs, mode: options.mode ?? 'run', exportName: options.exportName });
   });
 }

@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest';
+import { applyServerMessage } from '../../src/client/core/store-bindings';
+import {
+  $agentActivity,
+  $agentApprovals,
+  $agentPending,
+  $agentRuns,
+  $agentStatus,
+} from '../../src/client/core/store';
+import { PROTOCOL_SPECS } from '../../src/client/core/protocol-defs';
+import '../../src/client/components/runs-panel';
+import '../../src/client/components/work-status';
+import { createServerProtocolCatalog } from '../../src/server/protocol-server';
+
+describe('P4 adaptive runs surface', () => {
+  it('registers control and approval frames with matching directions and handlers', () => {
+    const catalog = createServerProtocolCatalog();
+    for (const [type, direction] of [
+      ['agent.run.control', 'toServer'],
+      ['approvals.list', 'toServer'],
+      ['approvals.resolve', 'toServer'],
+      ['approvals.listed', 'toClient'],
+      ['approvals.resolved', 'toClient'],
+    ] as const) {
+      expect(PROTOCOL_SPECS[type]?.direction).toBe(direction);
+      expect(catalog.get(type as never)).toBeDefined();
+    }
+    expect(catalog.get('agent.run.control' as never)?.handleServer).toBeTypeOf('function');
+    expect(catalog.get('approvals.resolve' as never)?.handleServer).toBeTypeOf('function');
+  });
+
+  it('updates client atoms from agent and approval frames', () => {
+    applyServerMessage({ type: 'agent.status', status: {
+      id: 'adaptive', name: 'Adaptive', engine: 'adaptive',
+      capabilities: { engine: 'adaptive', supports: { chat: true, beliefs: false, drives: false, skills: false, ltm: false, rlfp: false, selfReasoning: false, autonomyLoop: true } },
+      state: 'waiting', pendingInput: ['steer'],
+    } });
+    applyServerMessage({ type: 'agent.runs', runs: [{
+      id: 'run-1', title: 'Mission', status: 'waiting', createdAt: 1, updatedAt: 2,
+      steps: 3, pendingInput: ['steer'], uncertain: true,
+    }] });
+    applyServerMessage({ type: 'agent.pending', pending: ['steer'] });
+    applyServerMessage({ type: 'agent.activity', entries: [{ id: 'act-1', at: 1, kind: 'channel', message: 'Woke on tick' }] });
+    applyServerMessage({ type: 'approvals.listed', approvals: [{ id: 'ap-1', action: 'exec', payload: 'node -e', risk: 'high', createdAt: 1 }] });
+
+    expect($agentStatus.get()?.state).toBe('waiting');
+    expect($agentRuns.get()[0]).toMatchObject({ status: 'waiting', uncertain: true });
+    expect($agentPending.get()).toEqual(['steer']);
+    expect($agentActivity.get()[0]?.message).toBe('Woke on tick');
+    expect($agentApprovals.get()).toHaveLength(1);
+
+    applyServerMessage({ type: 'approvals.resolved', id: 'ap-1', approved: true });
+    expect($agentApprovals.get()).toHaveLength(0);
+  });
+
+  it('renders runs, pending input, approvals and controls in the runs panel', async () => {
+    $agentRuns.set([{
+      id: 'run-1', title: 'Mission', status: 'waiting', createdAt: 1, updatedAt: 2,
+      steps: 3, pendingInput: ['steer'], uncertain: true,
+    }]);
+    $agentApprovals.set([{ id: 'ap-1', action: 'exec', payload: 'node -e', risk: 'high', createdAt: 1 }]);
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const status = document.createElement('s-work-status');
+    host.appendChild(status);
+    await (status as unknown as { updateComplete: Promise<boolean> }).updateComplete;
+    const panel = status.shadowRoot?.querySelector('s-runs-panel') as
+      | { show(tab: 'runs' | 'approvals' | 'activity'): void; updateComplete: Promise<boolean> }
+      | null;
+    expect(panel).toBeTruthy();
+    panel!.show('runs');
+    await panel!.updateComplete;
+    const shadow = panel as unknown as HTMLElement;
+    const text = shadow.shadowRoot?.textContent ?? '';
+    expect(text).toContain('Mission');
+    expect(text).toContain('pending: steer');
+    expect(text).toContain('uncertain side effects');
+    expect(shadow.shadowRoot?.querySelector('[data-action="run-steer"]')).toBeTruthy();
+    expect(shadow.shadowRoot?.querySelector('[data-action="run-abort"]')).toBeTruthy();
+
+    panel!.show('approvals');
+    await panel!.updateComplete;
+    expect(shadow.shadowRoot?.textContent).toContain('exec');
+    expect(shadow.shadowRoot?.querySelector('[data-action="approval-allow"]')).toBeTruthy();
+    host.remove();
+  });
+});

@@ -9,6 +9,7 @@ import { derived, setEqual } from '../framework/derived';
 import {
   $activeRenderer,
   $agentActivity,
+  $agentApprovals,
   $agentComponentSource,
   $agentComponentTest,
   $agentComponents,
@@ -137,6 +138,7 @@ export type { UiConfig };
 export {
   $activeRenderer,
   $agentActivity,
+  $agentApprovals,
   $agentComponentSource,
   $agentComponentTest,
   $agentComponents,

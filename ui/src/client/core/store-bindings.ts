@@ -22,6 +22,7 @@ import {
   $agentComponents,
   $agentActivity,
   $agentPending,
+  $agentApprovals,
   $agentRuns,
   $agentStatus,
   $chatMessages,
@@ -198,6 +199,14 @@ export function applyServerMessage(msg: IncomingFromServer, cy?: Core): void {
 
     case 'agent.pending':
       $agentPending.set(msg.pending);
+      break;
+
+    case 'approvals.listed':
+      $agentApprovals.set(msg.approvals);
+      break;
+
+    case 'approvals.resolved':
+      $agentApprovals.set($agentApprovals.get().filter((item) => item.id !== msg.id));
       break;
 
     case 'chat.agent.stream':

@@ -1,6 +1,6 @@
 # TODO.iter.1.md — SeNARS Adaptive Agent & UI Plan (Final)
 
-**Status:** Implementation in progress — **P0–P3 complete** (F9 replay/checkpoint and claim actions deferred to P6); P4 next. Supersedes iterative drafts of this file. `TODO.iter.md` remains the upstream behavior reference (`patham9/iter@e1bdd30`); this document is authoritative for architecture, UI, scope, contracts, and delivery.
+**Status:** Implementation in progress — **P0–P4 complete** (F9 replay/checkpoint, claim actions and flow tours deferred to P6); P5 next. Supersedes iterative drafts of this file. `TODO.iter.md` remains the upstream behavior reference (`patham9/iter@e1bdd30`); this document is authoritative for architecture, UI, scope, contracts, and delivery.
 
 **Goal:** Give SeNARS approximate or better functional parity with Iter-class self-programming agents — delivered as native SeNARS capabilities in a coherent, demonstrable, configurable web UI.
 
@@ -14,7 +14,8 @@
 | **P1** | Done (core + polish) | Workspaces `Work · Knowledge · Operate` (`ui/src/client/core/workspaces.ts`, `workspace-switcher.ts`, mounted on both shells) + palette commands + Alt+1/2/3; shared focus URL hash + deep links (`store.ts`); Why? and Show in graph on agent answers (`chat-history-panel.ts`); overlay host wiring extracted for all shells (`overlay-wiring.ts`); status/provider chip + pending composer steer; Work status badge/runs/approvals/activity (`work-status.ts`); labeled offline demo + exit (`demo.ts`); container queries on `s-app-shell`; golden F1 test; ADR 0013 config twins cleaned; `overlay:shortcuts` visual cell; pre-existing UI gate debt cleared (`pnpm ui:verify`, `pnpm gate:check` green); `adaptive` fields published in `config-catalog.ts` with server config sync | Full approvals/steering with backend runs (P4) |
 | **P2** | Done (F9 replay in P6) | `ComponentWorkspace` scan/validate/compile/snapshot/diff/rollback/disable/test (`packages/agent/src/capabilities/workspace.ts`); shared validation in `@senars/capability/component.ts`; `createWorkspaceBridge` path containment + high-risk `exec` gated by `ApprovalService` (`createWorkspaceExec`, `register_tool` declared-capability bridge); `register_tool` compiles and registers a bounded tool with approval gate; `components.*` and `connections.*` capability-gated protocol frames + Operate Components/Connections panel + component Activity provenance; adaptive config/presets surfaced via `config-catalog.ts`, `config-hud.ts`, `config.schema` and validated `config.set`; `examples/adaptive-agent.ts`; ADR 0015 (`esbuild` transpiler); F4 UI surface test; `pnpm check`, `pnpm gate:check`, `pnpm ui:verify`, `pnpm examples:check` green | P3 memory/context/curation; full F9 replay/checkpoint and F4 approval inbox with backend runs (P4/P6) |
 | **P3** | Done (core) | `MemoryDocs` deterministic UTF-8/code-point projection with `_` exclusion and overflow paths-only; `cleanupExperience`/`appendExperience` (upstream cleanup semantics + fast-check property tests) and `buildContextPreview` prompt ordering/transform failure isolation; `memory.*`, `context.preview`, `knowledge.contradictions`, `knowledge.claim` capability-gated frames + handlers; NAR belief claim/contradiction projection; `s-knowledge-panel` (Review · Memory · Context) mounted in Knowledge workspace; unit/property/WS/UI tests; `pnpm check`, `pnpm gate:check`, `pnpm ui:verify`, `pnpm examples:check` green | P4 adaptive loop/state/waits, background runs/approvals; claim actions/audit/undo and MeTTa browse in P6 |
-| **P4–P7** | Planned | — | Adaptive loop/waits/channels, provider resilience integration, curation actions/selector/bootstrap, learning/multi-agent/cognition |
+| **P4** | Done (core) | Pure upstream loop state machine + constant strings (`packages/agent/src/capabilities/loop.ts`, `tests/unit/capability/loop.test.ts`); `AdaptiveRuntime` with atomic `loop_state.json`/`experience.json`/`activity.json`/`runs/<id>.json`, durable slow waits, deterministic channel polling and wake, restart restoration with uncertain side effects never replayed, workspace tools/channels/transformations activated per step, `MAX_TOOL_CALLS` truncation, strict args validation, `send`/`nop` built-ins, undelivered-text retry; `agent.run.control` + `approvals.list`/`approvals.resolve` frames, capability guards, `onUpdate`/`onEmit` snapshots and streaming; `s-runs-panel` with runs/approvals/activity tabs and steer/pause/abort/resume/allow/deny; executor `exportName`/`args` for channel/transformation components; ADR 0016; unit/WS/UI tests (`ui/tests/server/adaptive-loop.test.ts`, `ui/tests/components/adaptive-runs-surface.test.ts`); `pnpm check`, `pnpm gate:check`, `pnpm ui:verify`, `pnpm examples:check` green | P5 provider resilience integration; P6 curation actions, selector/bootstrap, F3/F8 golden flows, docs/tours |
+| **P5–P7** | Planned | — | Provider resilience integration (`@senars/lm` watchdog exists from P0; wire into Adaptive runtime + UI health/backup indicator), curation actions/selector/bootstrap, learning/multi-agent/cognition |
 
 **Implementation notes (P0 findings):**
 - No-agent WS echo branch (`ui/src/server/index.ts`) bypassed `handleClientMessage`; G1 routes frames through the catalog whenever any backend is active, leaving `startTestServer` echo intact.
@@ -25,6 +26,7 @@
 - P2: `typescript@7.1.2` has no JS compiler API; `esbuild@0.28.2` added to `@senars/capability` (ADR 0015). Stale `@senars/worlds` workspace references fixed to `@senars/games` so `pnpm install` resolves.
 - P2 polish: `exec` in `createWorkspaceBridge` is closed unless an `ApprovalService` grants a `high` risk verdict; `createWorkspaceExec` uses `execFile` with `shell: false`, workspace cwd, timeout and output cap. `adaptivePresets`/`resolveAdaptivePreset` keep preset capability flags in `@senars/config/adaptive`; client `UiConfigSchema.adaptive`, `config-catalog.ts`, `config-hud.ts` and server `config.schema`/`config.set` share the same validated schema so config updates work with no NAR engine.
 - P3: `MemoryDocs` uses non-fatal UTF-8 decode + `.trim()` and code-point counts; `cleanupExperience` drops leading `role: tool` messages after char-budget truncation so the invariant holds; `createAdaptiveBackend` provisions `MemoryDocs` automatically when `workspaceRoot` is set. `s-knowledge-panel` mounts in `app-chrome` for Knowledge workspace apps only.
+- P4: `AdaptiveRuntime` owns loop state, experience and run persistence; `createAdaptiveBackend` is a synchronous factory over it and preserves the labeled skeleton response when no `generate` double is injected. `nop`/fast-step cap end the foreground `chat` call at a durable slow wait and resume in the background via `onEmit` streams; the executor generalizes `exportName`/`args` so workspace channels and transformations run in the same bounded worker without new dependencies. Approval requests are in-memory; a pre-restart pending approval is not restored (ADR 0016).
 
 ---
 
@@ -452,21 +454,21 @@ A single substitution register in `docs/iter/substitutions.md` (with tests asser
 - [ ] Existing apps map to presets/views; overlap reviewed/merged; no fourth workspace or new app.
 
 **Essential flows (§3.3)**
-- [ ] F1 first run/offline demo; F2 ask→Why?→focus sync; F3 multi-step task with approvals/pending/steer/abort.
+- [ ] F1 first run/offline demo; F2 ask→Why?→focus sync; F3 multi-step task with approvals/pending/steer/abort (backend + `s-runs-panel` delivered; golden flow test in P6).
 - [ ] F4 self-extension diff/capabilities/test/enable/rollback/Activity; F5 review queue→evidence→revise/retract/audit/undo.
 - [ ] F6 context inspector matches prompt/budget/truncation; memory edits apply; F7 provider picker/health/backup/timeouts/spend.
-- [ ] F8 background mission restore/waits/approvals (Stage B); F9 Activity jump/trace/checkpoint/replay/diff.
+- [ ] F8 background mission restore/waits/approvals (Stage B; runtime delivered, artifact completion + tour in P6); F9 Activity jump/trace/checkpoint/replay/diff.
 - [ ] F10 notebook/export/share restores view; F11 learning/proposal/shadow/approval (Stage C); F12 delegation (Stage B/C).
 
 **Autonomy and durability (Stage B)**
-- [ ] User task/observation/waiting distinct and visible.
-- [ ] Continuation selects work without repeating previous response; `nop`/fast-step cap enters durable slow wait.
-- [ ] Observation wakes without user-task reset; user input resets task mode.
-- [ ] Restart restores mode, pending input, memory projection, enabled components; uncertain side effects not replayed.
+- [x] User task/observation/waiting distinct and visible.
+- [x] Continuation selects work without repeating previous response; `nop`/fast-step cap enters durable slow wait.
+- [x] Observation wakes without user-task reset; user input resets task mode.
+- [x] Restart restores mode, pending input, memory projection, enabled components; uncertain side effects not replayed.
 
 **Self-extension and context**
-- [ ] Agent-created tool/channel/transformation activates next step without restart; broken components isolated/reported.
-- [ ] Args schema-validated; excess calls truncated before execution; errors become tool results.
+- [x] Agent-created tool/channel/transformation activates next step without restart; broken components isolated/reported.
+- [x] Args schema-validated; excess calls truncated before execution; errors become tool results.
 - [ ] Execution bounded/isolated with explicit host capabilities; sandbox test results surfaced; enable/disable persists; in-flight keeps revision.
 - [ ] `register_tool`/plugin path completes compile+register (or a scoped replacement explains why).
 - [ ] `memory/` live/deterministic/budgeted/warned; bounded experience keeps one request context; undelivered text retries correctly.

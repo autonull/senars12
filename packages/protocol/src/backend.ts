@@ -36,8 +36,23 @@ export const AgentRunSchema = z.object({
   createdAt: z.number(),
   updatedAt: z.number(),
   steps: z.number().optional(),
+  mode: z.enum(['task', 'autonomous', 'selection', 'mission']).optional(),
+  paused: z.boolean().optional(),
+  uncertain: z.boolean().optional(),
+  pendingInput: z.array(z.string()).optional(),
+  waitUntil: z.number().optional(),
 });
 export type AgentRun = z.infer<typeof AgentRunSchema>;
+
+export const AgentApprovalSchema = z.object({
+  id: z.string(),
+  runId: z.string().optional(),
+  action: z.string(),
+  payload: z.string(),
+  risk: z.string().optional(),
+  createdAt: z.number(),
+});
+export type AgentApproval = z.infer<typeof AgentApprovalSchema>;
 
 export interface AgentComponentOps {
   list(): Promise<{ components: ComponentRecordFrame[]; errors: { id: string; error: string }[] }>;
@@ -68,6 +83,13 @@ export interface AgentKnowledgeOps {
   claim(term: string): Promise<KnowledgeClaimFrame | undefined>;
 }
 
+export interface AgentApprovalOps {
+  list(): Promise<AgentApproval[]>;
+  resolve(id: string, approved: boolean, reason?: string): Promise<boolean>;
+}
+
+export type AgentRunControlAction = 'pause' | 'steer' | 'abort' | 'resume';
+
 /** One agent runtime behind a capability-gated port (NAR or Adaptive). */
 export interface AgentBackend {
   readonly id: string;
@@ -78,6 +100,10 @@ export interface AgentBackend {
   pendingInput(): string[];
   chat?(input: string, emit: (chunk: string) => void, signal?: AbortSignal): Promise<string>;
   runs?(): AgentRun[];
+  runControl?(id: string | undefined, action: AgentRunControlAction, input?: string): Promise<void>;
+  approvals?(): AgentApprovalOps | undefined;
+  onUpdate?(listener: () => void): () => void;
+  onEmit?(listener: (chunk: string) => void): () => void;
   components?(): AgentComponentOps | undefined;
   memory?(): AgentMemoryOps | undefined;
   context?(): AgentContextOps | undefined;
