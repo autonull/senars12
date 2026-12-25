@@ -55,8 +55,6 @@ const ALLOWLIST: readonly AllowlistEntry[] = [
   { file: 'packages/lm/src/system-one/training-seam.ts', includes: 'class StubTrainingBackend', reason: 'flagged honest stub: refuses loudly, never fakes training' },
   { file: 'packages/lm/src/system-one/training-seam.ts', includes: 'TODO: training backend not implemented', reason: 'loud refusal message of the stub backend' },
   { file: 'packages/lm/src/system-one/training-seam.ts', includes: 'TODO: real TypeScript generative training', reason: 'loud refusal: generative sft/dpo deferred behind exit-to-Python gate; TF reward backend is the real path' },
-  { file: 'packages/bin/src/lib/benchmarks.ts', includes: 'The earlier placeholder returned', reason: 'historical prose describing the deleted stub' },
-  { file: 'packages/bin/src/lib/benchmarks.ts', includes: 'never simulated', reason: 'honesty prose negating simulation' },
   { file: 'packages/bin/src/lib/tune-runner.ts', includes: 'SIMULATED', reason: 'explicit self-label on synthetic metrics output, never disguised as measurement' },
   { file: 'ui/src/client/apps/ask/ask-app.ts', includes: 'drops the placeholder', reason: 'pending chat message replaced when the answer lands' },
   { file: 'ui/src/client/apps/ask/ask-app-v2.ts', includes: 'drops the placeholder', reason: 'pending chat message replaced when the answer lands' },

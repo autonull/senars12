@@ -43,6 +43,26 @@ export type {
 } from './arena-lane-config';
 export { createDefaultLaneConfigs } from './arena-lane-config';
 
+/** Build a cost/quality observation point for a lane episode. */
+function createLanePoint(
+  laneConfig: LaneConfig,
+  reward: number,
+  steps: number,
+  metadata: Record<string, unknown>
+): CostQualityPoint {
+  return {
+    lane: laneConfig.id,
+    tier: laneConfig.tier,
+    meanReward: reward,
+    stdReward: 0,
+    meanSteps: steps,
+    totalLmCalls: 0,
+    totalOracleCalls: 0,
+    wallTimeMs: 0,
+    metadata,
+  };
+}
+
 /** Arena runner for a single lane. */
 export class LaneArenaRunner {
   private laneConfigs: LaneConfig[];
@@ -167,17 +187,9 @@ export class LaneArenaRunner {
           const reward = episodeResults[0]?.totalReward ?? 0;
           const steps = episodeResults[0]?.steps ?? 0;
 
-          points.push({
-            lane: laneConfig.id,
-            tier: laneConfig.tier,
-            meanReward: reward,
-            stdReward: 0,
-            meanSteps: steps,
-            totalLmCalls: 0,
-            totalOracleCalls: 0,
-            wallTimeMs: 0,
-            metadata: { seed, episode: ep, isBaseline: false },
-          });
+          points.push(
+            createLanePoint(laneConfig, reward, steps, { seed, episode: ep, isBaseline: false })
+          );
         }
       }
     }
@@ -378,17 +390,7 @@ export async function runNalAbAsLane(
       const episodeResults = await runner.runEpisodes(agent, seededGame, laneConfig, agentActFn, 1);
       const reward = episodeResults[0]?.totalReward ?? 0;
       const steps = episodeResults[0]?.steps ?? 0;
-      results.push({
-        lane: laneConfig.id,
-        tier: laneConfig.tier,
-        meanReward: reward,
-        stdReward: 0,
-        meanSteps: steps,
-        totalLmCalls: 0,
-        totalOracleCalls: 0,
-        wallTimeMs: 0,
-        metadata: { isNalAb: true, seed: 42 + i },
-      });
+      results.push(createLanePoint(laneConfig, reward, steps, { isNalAb: true, seed: 42 + i }));
     }
   }
 

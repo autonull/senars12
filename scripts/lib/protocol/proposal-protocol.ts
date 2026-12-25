@@ -63,6 +63,7 @@ export const scanProtocol = (): ProtocolSubject => {
   const read = (path: string): string => readFileSync(join(ROOT, path), 'utf8');
   const proposal = read('packages/generated/src/schemas.ts');
   const lifecycle = read('packages/proposal/src/lifecycle.ts');
+  const limitsSource = read('packages/proposal/src/proposal-types.ts');
   return {
     doc: read(PROTOCOL_DOC),
     reasons: [
@@ -74,8 +75,8 @@ export const scanProtocol = (): ProtocolSubject => {
       .filter((reason): reason is string => reason !== undefined),
     schemaVersion: Number(/PROPOSAL_SCHEMA_VERSION = (\d+)/.exec(proposal)?.[1] ?? NaN),
     limits: {
-      maxPendingContent: Number(/maxPendingContent: (\d+)/.exec(lifecycle)?.[1] ?? NaN),
-      maxPendingRules: Number(/maxPendingRules: (\d+)/.exec(lifecycle)?.[1] ?? NaN),
+      maxPendingContent: Number(/maxPendingContent: (\d+)/.exec(limitsSource)?.[1] ?? NaN),
+      maxPendingRules: Number(/maxPendingRules: (\d+)/.exec(limitsSource)?.[1] ?? NaN),
     },
     kinds: [
       ...(between(proposal, 'PROPOSAL_KINDS = [', '] as const').matchAll(/["']([^"']+)["']/g) ??

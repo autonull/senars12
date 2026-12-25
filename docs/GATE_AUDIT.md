@@ -7,7 +7,7 @@
 
 - **4 gate implementations** in `src/governance/gates/` (L2 registrations behind kernel stage ports).
 - **5 kernel ports** declared in `packages/kernel/src/`.
-- **116 log-writer files** (256 mint/emit/record call sites) — the event surface the audit enumerates below.
+- **117 log-writer files** (259 mint/emit/record call sites) — the event surface the audit enumerates below.
 - Admission is fail-closed at the proposal judge (§1.2 stages 0–7); gates record decisions, the log is the audit truth.
 
 ## 1. Gate implementations
@@ -54,6 +54,7 @@
 | `packages/server/src/routes/federation.ts` | 4 | .record( 4 |
 | `packages/server/src/routes/replay.ts` | 4 | .record( 4 |
 | `packages/contract/src/routes-initialize.ts` | 3 | .record( 3 |
+| `packages/focus/src/game-focus-stages.ts` | 3 | .record( 3 |
 | `packages/log/src/topics.ts` | 3 | .append( 3 |
 | `packages/proposal/src/lifecycle.ts` | 3 | .record( 3 |
 | `packages/protocol/src/sync.ts` | 3 | .record( 3 |
@@ -99,7 +100,7 @@
 | `packages/faculties/src/judgment/calibration-manager.ts` | 1 | .record( 1 |
 | `packages/faculties/src/judgment/stages.ts` | 1 | .record( 1 |
 | `packages/feedback/src/ToolFeedbackObserver.ts` | 1 | .record( 1 |
-| `packages/focus/src/GameFocus.ts` | 1 | .append( 1 |
+| `packages/focus/src/game-focus-trace.ts` | 1 | .append( 1 |
 | `packages/governance/src/gates/KernelActionGate.ts` | 1 | mintCognitiveEvent( 1 |
 | `packages/kernel/src/source-reputation.ts` | 1 | .append( 1 |
 | `packages/lm/src/admit.ts` | 1 | mintCognitiveEvent( 1 |
@@ -118,7 +119,8 @@
 | `packages/loop/src/contracts/repair-schemas.ts` | 1 | .record( 1 |
 | `packages/loop/src/contracts/selection-schemas.ts` | 1 | .record( 1 |
 | `packages/loop/src/log-adapter.ts` | 1 | .append( 1 |
-| `packages/nar/src/core.ts` | 1 | .record( 1 |
+| `packages/memory/src/memory.ts` | 1 | .record( 1 |
+| `packages/nar/src/nar-proposal-setup.ts` | 1 | .record( 1 |
 | `packages/nl/src/understanding.ts` | 1 | .record( 1 |
 | `packages/oracles/src/distillation.ts` | 1 | .record( 1 |
 | `packages/otel/src/index.ts` | 1 | emitEvent( 1 |
@@ -130,8 +132,7 @@
 | `packages/rules/src/impls/model-rules.ts` | 1 | .record( 1 |
 | `packages/schemas/src/genome/schemas/gates.ts` | 1 | .record( 1 |
 | `packages/schemas/src/genome/schemas/governance.ts` | 1 | .record( 1 |
-| `packages/server/src/mcp/index.ts` | 1 | .record( 1 |
-| `packages/server/src/mcp/stdio.ts` | 1 | .record( 1 |
+| `packages/server/src/mcp/shared.ts` | 1 | .record( 1 |
 | `packages/server/src/routes/game.ts` | 1 | .record( 1 |
 | `packages/server/src/routes/learning.ts` | 1 | .record( 1 |
 | `packages/server/src/routes/persistence.ts` | 1 | .record( 1 |

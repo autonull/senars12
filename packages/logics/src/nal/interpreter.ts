@@ -23,14 +23,14 @@ import type { NALPremise, NALStepResult, NALTerm } from './rules-ast';
 import { NAL_RULES_AST } from './rules-ast';
 
 /** Evaluation context for the interpreter. */
-interface EvalContext {
+export interface EvalContext {
   premises: readonly NALPremise[];
   stamp: Stamp;
   ruleId: string;
 }
 
 /** Evaluate a condition AST against premises. */
-function evalCondition(cond: ConditionAST, ctx: EvalContext): boolean {
+export function evalCondition(cond: ConditionAST, ctx: EvalContext): boolean {
   switch (cond.op) {
     case 'true':
       return true;
@@ -45,7 +45,7 @@ function evalCondition(cond: ConditionAST, ctx: EvalContext): boolean {
     case 'eq': {
       const left = evalTermRef(cond.left, ctx);
       const right = evalTermRef(cond.right, ctx);
-      return left === right;
+      return left.toString() === right.toString();
     }
     case 'is_inheritance': {
       const term = evalTermRef(cond.term, ctx);
@@ -75,7 +75,7 @@ function evalCondition(cond: ConditionAST, ctx: EvalContext): boolean {
 }
 
 /** Evaluate a term reference to a concrete term. */
-function evalTermRef(ref: TermRef, ctx: EvalContext): Term {
+export function evalTermRef(ref: TermRef, ctx: EvalContext): Term {
   switch (ref.op) {
     case 'premise': {
       const premise = ctx.premises[ref.index];

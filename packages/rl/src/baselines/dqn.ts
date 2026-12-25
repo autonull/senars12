@@ -6,6 +6,7 @@
  */
 
 import type { GridAction, GridWorldState } from '@senars/game/impls/GridWorldGame';
+import { baselineMetrics, runBaselineEpisode } from './base';
 import { SeededRNG } from '@senars/util/random';
 import type { EpisodeGame } from '../types';
 import { Mlp, addGradsInto, gridWorldFeatures, type MlpTrainState } from './mlp';
@@ -129,11 +130,7 @@ export class DQN {
   }
 
   getMetrics(): DQNMetrics {
-    return {
-      avgReward: this.totalSteps > 0 ? this.totalReward / this.totalSteps : 0,
-      totalSteps: this.totalSteps,
-      totalReward: this.totalReward,
-    };
+    return baselineMetrics(this.totalSteps, this.totalReward);
   }
 
   getState(): DQNState {
@@ -158,21 +155,7 @@ export class DQN {
     this.rng.setState(state.rngState);
   }
 
-  runEpisode(env: EpisodeGame<GridWorldState, GridAction>, maxSteps: number = 100): number {
-    let episodeReward = 0;
-    env.reset();
-    let state = env.state();
-    let action = this.selectAction(state);
-    for (let i = 0; i < maxSteps; i++) {
-      const { reward, terminal } = env.step(action);
-      const nextState = env.state();
-      const nextAction = terminal ? undefined : this.selectAction(nextState);
-      this.update(state, action, reward, nextState, nextAction, terminal);
-      episodeReward += reward;
-      state = nextState;
-      action = nextAction!;
-      if (terminal) break;
-    }
-    return episodeReward;
+  runEpisode(env: EpisodeGame<GridWorldState, GridAction>, maxSteps = 100): number {
+    return runBaselineEpisode(this, env, maxSteps);
   }
 }

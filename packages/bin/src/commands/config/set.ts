@@ -7,10 +7,10 @@ import { getNested } from '@senars/util/object';
 import type { CommandModule } from '../../lib/cli';
 import type { CommonFlags } from '../../lib/cli-utils';
 import { runCommandModule } from '../../lib/cli-utils';
-import { createCommandModule, flagHelpers, handleErrors } from '../../lib/command-base';
+import { createJsonCommand, flagHelpers } from '../../lib/command-base';
 import { coerce } from '../args';
 
-export const sections = createCommandModule(
+export const sections = createJsonCommand(
   {
     name: 'config set',
     description: 'Set configuration value',
@@ -36,53 +36,46 @@ export const sections = createCommandModule(
       'senars config set backends.nar.maxConcepts 200',
     ],
   },
-  async (flags: CommonFlags, positional: string[], rawFlags): Promise<void> => {
-    await handleErrors(
-      async () => {
-        const jsonOutput = flagHelpers.jsonMode(rawFlags);
-        const configPath = flagHelpers.str(rawFlags, '--config', 'senars.config.json');
-        const key = positional[0];
-        const rawValue = positional[1];
+  async (flags: CommonFlags, positional: string[], rawFlags, jsonOutput): Promise<void> => {
+    const configPath = flagHelpers.str(rawFlags, '--config', 'senars.config.json');
+    const key = positional[0];
+    const rawValue = positional[1];
 
-        if (!key || rawValue === undefined) {
-          console.error('Error: <key> and <value> arguments required');
-          process.exit(1);
-        }
+    if (!key || rawValue === undefined) {
+      console.error('Error: <key> and <value> arguments required');
+      process.exit(1);
+    }
 
-        const value = coerce(rawValue);
+    const value = coerce(rawValue);
 
-        const { readFileSync } = await import('node:fs');
-        const rawConfig = JSON.parse(readFileSync(configPath, 'utf-8'));
+    const { readFileSync } = await import('node:fs');
+    const rawConfig = JSON.parse(readFileSync(configPath, 'utf-8'));
 
-        // Check if the path exists (parent path)
-        const parts = key.split('.');
-        const parentPath = parts.slice(0, -1).join('.');
-        const parent = parentPath ? getNested(rawConfig, parentPath) : rawConfig;
+    // Check if the path exists (parent path)
+    const parts = key.split('.');
+    const parentPath = parts.slice(0, -1).join('.');
+    const parent = parentPath ? getNested(rawConfig, parentPath) : rawConfig;
 
-        const leaf = parts.at(-1);
-        if (!parent || typeof parent !== 'object' || leaf === undefined || !(leaf in parent)) {
-          const result = { error: `Cannot set key: ${key} (path does not exist in raw config)` };
-          if (jsonOutput) console.log(JSON.stringify(result, null, 2));
-          else console.error(result.error);
-          process.exit(1);
-        }
+    const leaf = parts.at(-1);
+    if (!parent || typeof parent !== 'object' || leaf === undefined || !(leaf in parent)) {
+      const result = { error: `Cannot set key: ${key} (path does not exist in raw config)` };
+      if (jsonOutput) console.log(JSON.stringify(result, null, 2));
+      else console.error(result.error);
+      process.exit(1);
+    }
 
-        // Set the value using setNested (parent path exists, so this won't create intermediates)
-        const { setNested } = await import('@senars/util/object');
-        setNested(rawConfig, key, value);
+    // Set the value using setNested (parent path exists, so this won't create intermediates)
+    const { setNested } = await import('@senars/util/object');
+    setNested(rawConfig, key, value);
 
-        writeJsonFile(configPath, rawConfig);
+    writeJsonFile(configPath, rawConfig);
 
-        if (jsonOutput) {
-          console.log(JSON.stringify({ key, value, configPath, success: true }, null, 2));
-        } else {
-          console.log(`Set ${key} = ${JSON.stringify(value)}`);
-          console.log(`Saved to ${configPath}`);
-        }
-      },
-      flags,
-      'config set'
-    );
+    if (jsonOutput) {
+      console.log(JSON.stringify({ key, value, configPath, success: true }, null, 2));
+    } else {
+      console.log(`Set ${key} = ${JSON.stringify(value)}`);
+      console.log(`Saved to ${configPath}`);
+    }
   }
 );
 

@@ -6,9 +6,9 @@ import { loadConfig } from '@senars/config/index';
 import type { CommandModule } from '../../lib/cli';
 import type { CommonFlags } from '../../lib/cli-utils';
 import { runCommandModule } from '../../lib/cli-utils';
-import { createCommandModule, flagHelpers, handleErrors } from '../../lib/command-base';
+import { createJsonCommand, flagHelpers } from '../../lib/command-base';
 
-export const sections = createCommandModule(
+export const sections = createJsonCommand(
   {
     name: 'config validate',
     description: 'Validate configuration file',
@@ -28,36 +28,29 @@ export const sections = createCommandModule(
       'senars config validate --json',
     ],
   },
-  async (flags: CommonFlags, positional: string[], rawFlags): Promise<void> => {
-    await handleErrors(
-      async () => {
-        const jsonOutput = flagHelpers.jsonMode(rawFlags);
-        const configPath = flagHelpers.str(rawFlags, '--config', 'senars.config.json');
+  async (flags: CommonFlags, positional: string[], rawFlags, jsonOutput): Promise<void> => {
+    const configPath = flagHelpers.str(rawFlags, '--config', 'senars.config.json');
 
-        const config = await loadConfig(configPath);
-        const result = {
-          valid: true,
-          config: {
-            profile: config.profile.name,
-            lm: config.lm?.provider,
-            backends: config.backends,
-            systemOne: config.systemOne ? { enabled: config.systemOne.enabled } : undefined,
-          },
-        };
-
-        if (jsonOutput) {
-          console.log(JSON.stringify(result, null, 2));
-        } else {
-          console.log('✓ Configuration is valid');
-          console.log(`  Profile: ${config.profile.name}`);
-          console.log(`  LM Provider: ${config.lm?.provider ?? 'not configured'}`);
-          console.log(`  NAR Backend: ${config.backends?.nar?.enabled ? 'enabled' : 'disabled'}`);
-          console.log(`  System One: ${config.systemOne?.enabled ? 'enabled' : 'disabled'}`);
-        }
+    const config = await loadConfig(configPath);
+    const result = {
+      valid: true,
+      config: {
+        profile: config.profile.name,
+        lm: config.lm?.provider,
+        backends: config.backends,
+        systemOne: config.systemOne ? { enabled: config.systemOne.enabled } : undefined,
       },
-      flags,
-      'config validate'
-    );
+    };
+
+    if (jsonOutput) {
+      console.log(JSON.stringify(result, null, 2));
+    } else {
+      console.log('✓ Configuration is valid');
+      console.log(`  Profile: ${config.profile.name}`);
+      console.log(`  LM Provider: ${config.lm?.provider ?? 'not configured'}`);
+      console.log(`  NAR Backend: ${config.backends?.nar?.enabled ? 'enabled' : 'disabled'}`);
+      console.log(`  System One: ${config.systemOne?.enabled ? 'enabled' : 'disabled'}`);
+    }
   }
 );
 

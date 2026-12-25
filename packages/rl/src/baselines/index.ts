@@ -59,15 +59,6 @@ export class EpsilonGreedy extends BanditBase<EpsilonGreedyConfig, EpsilonGreedy
     const bestArms = this.qValues.map((q, i) => (q === maxQ ? i : -1)).filter((i) => i >= 0);
     return this.rng.choice(bestArms);
   }
-
-  update(action: number, reward: number): void {
-    this.counts[action] = (this.counts[action] ?? 0) + 1;
-    const n = this.counts[action] ?? 1;
-    const q = this.qValues[action] ?? 0;
-    this.qValues[action] = q + (reward - q) / n;
-    this.totalSteps++;
-    this.totalReward += reward;
-  }
 }
 
 export interface UCB1Config extends BanditConfig {
@@ -100,15 +91,6 @@ export class UCB1 extends BanditBase<UCB1Config, UCB1State> {
     }
     return bestAction;
   }
-
-  update(action: number, reward: number): void {
-    this.counts[action] = (this.counts[action] ?? 0) + 1;
-    const n = this.counts[action] ?? 1;
-    const q = this.qValues[action] ?? 0;
-    this.qValues[action] = q + (reward - q) / n;
-    this.totalSteps++;
-    this.totalReward += reward;
-  }
 }
 
 /** ========== GRIDWORLD BASELINES ========== */
@@ -117,13 +99,14 @@ export interface QLearningConfig extends VFConfig {}
 
 export interface QLearningState extends VFState {}
 
-export class QLearning extends ValueFunctionBase<
-  QLearningConfig,
-  QLearningState,
+/** Shared GridWorld value-function baseline behavior. */
+abstract class GridWorldVFBase<Config extends VFConfig, State extends VFState> extends ValueFunctionBase<
+  Config,
+  State,
   GridWorldState,
   GridAction
 > {
-  constructor(config: QLearningConfig) {
+  constructor(config: Config) {
     super(config);
   }
 
@@ -135,6 +118,23 @@ export class QLearning extends ValueFunctionBase<
     return 4;
   }
 
+  protected tdUpdate(
+    state: GridWorldState,
+    action: GridAction,
+    reward: number,
+    nextQ: number
+  ): void {
+    const qValues = this.getQValues(state);
+    const tdTarget = reward + this.config.gamma * nextQ;
+    const tdError = tdTarget - (qValues[action] ?? 0);
+    qValues[action] = (qValues[action] ?? 0) + this.config.alpha * tdError;
+    this.totalSteps++;
+    this.totalReward += reward;
+  }
+}
+
+/** Q-Learning baseline. */
+export class QLearning extends GridWorldVFBase<QLearningConfig, QLearningState> {
   update(
     state: GridWorldState,
     action: GridAction,
@@ -143,14 +143,8 @@ export class QLearning extends ValueFunctionBase<
     _nextAction: GridAction | undefined,
     done: boolean
   ): void {
-    const qValues = this.getQValues(state);
-    const nextQValues = this.getQValues(nextState);
-    const maxNextQ = done ? 0 : Math.max(...nextQValues);
-    const tdTarget = reward + this.config.gamma * maxNextQ;
-    const tdError = tdTarget - (qValues[action] ?? 0);
-    qValues[action] = (qValues[action] ?? 0) + this.config.alpha * tdError;
-    this.totalSteps++;
-    this.totalReward += reward;
+    const nextQ = done ? 0 : Math.max(...this.getQValues(nextState));
+    this.tdUpdate(state, action, reward, nextQ);
   }
 }
 
@@ -158,19 +152,8 @@ export interface SARSAConfig extends VFConfig {}
 
 export interface SARSAState extends VFState {}
 
-export class SARSA extends ValueFunctionBase<SARSAConfig, SARSAState, GridWorldState, GridAction> {
-  constructor(config: SARSAConfig) {
-    super(config);
-  }
-
-  protected getStateKey(state: GridWorldState): string {
-    return `${state.row},${state.col}`;
-  }
-
-  protected getNumActions(_state: GridWorldState): number {
-    return 4;
-  }
-
+/** SARSA baseline. */
+export class SARSA extends GridWorldVFBase<SARSAConfig, SARSAState> {
   update(
     state: GridWorldState,
     action: GridAction,
@@ -179,14 +162,12 @@ export class SARSA extends ValueFunctionBase<SARSAConfig, SARSAState, GridWorldS
     nextAction: GridAction | undefined,
     done: boolean
   ): void {
-    const qValues = this.getQValues(state);
-    const nextQValues = this.getQValues(nextState);
-    const nextQ = done ? 0 : nextAction !== undefined ? (nextQValues[nextAction] ?? 0) : 0;
-    const tdTarget = reward + this.config.gamma * nextQ;
-    const tdError = tdTarget - (qValues[action] ?? 0);
-    qValues[action] = (qValues[action] ?? 0) + this.config.alpha * tdError;
-    this.totalSteps++;
-    this.totalReward += reward;
+    const nextQ = done
+      ? 0
+      : nextAction !== undefined
+        ? (this.getQValues(nextState)[nextAction] ?? 0)
+        : 0;
+    this.tdUpdate(state, action, reward, nextQ);
   }
 }
 

@@ -2,6 +2,7 @@
  * MiniSat WASM Oracle — SAT solving through the oracle seam using logic-solver-plus (MiniSat WASM).
  */
 
+import type { SolverOutput } from './binary-runner';
 import type { BudgetResource } from '@senars/budget/budget';
 import { SenarsError } from '@senars/errors/senars-error';
 import type { OracleConfig, OracleInput } from '../oracle';
@@ -22,21 +23,13 @@ export interface MiniSatWasmOptions {
 }
 
 /** MiniSat execution result. */
-export interface MiniSatWasmResult {
+export interface MiniSatWasmResult extends SolverOutput {
   /** Solver result: 'SAT', 'UNSAT', 'UNKNOWN'. */
   result: 'SAT' | 'UNSAT' | 'UNKNOWN';
   /** Model (if SAT) - variable assignments. */
   model?: Map<number, boolean>;
   /** Model as array (for JSON serialization). */
   modelArray?: number[];
-  /** Raw stdout. */
-  stdout: string;
-  /** Raw stderr. */
-  stderr: string;
-  /** Exit code. */
-  exitCode: number;
-  /** Duration in ms. */
-  durationMs: number;
 }
 
 /** MiniSat WASM Oracle configuration. */
@@ -48,17 +41,12 @@ export interface MiniSatWasmOracleConfig extends OracleConfig {
 
 /** MiniSat WASM Oracle implementation. */
 export class MiniSatWasmOracle extends PinnedOracle<MiniSatWasmInput, MiniSatWasmResult> {
-  public readonly operation: 'engine.minisat' = 'engine.minisat';
-  public readonly provider: string = 'minisat-wasm';
-  public readonly version?: string;
-  public readonly budgetResource?: BudgetResource;
+  public override readonly operation: 'engine.minisat' = 'engine.minisat';
 
   private defaultTimeoutMs: number;
 
   constructor(config: MiniSatWasmOracleConfig) {
-    super();
-    this.version = config.version;
-    this.budgetResource = config.budgetResource;
+    super({ ...config, provider: 'minisat-wasm' });
     this.defaultBudgetSlice = config.budgetSlice;
     this.defaultTimeoutMs = config.defaultTimeoutMs ?? 30000;
   }

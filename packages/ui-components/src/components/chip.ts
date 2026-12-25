@@ -1,10 +1,5 @@
 import { z } from 'zod';
-import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
-import { AnimatingCapability } from '../capabilities/animating.js';
-import { DataDrivenCapability } from '../capabilities/data-driven.js';
-import { InteractiveCapability } from '../capabilities/interactive.js';
-import { SchemaCapability } from '../capabilities/schema.js';
-import { ThemingCapability } from '../capabilities/theming.js';
+import { AIEnablingCapability, AnimatingCapability, DataDrivenCapability, InteractiveCapability, SchemaCapability, ThemingCapability } from '../capabilities/index.js';
 import { composeComponent, defineSpec } from '../core/component.js';
 import type { Component, Spec } from '../core/types.js';
 import { html, nothing } from '../core/types.js';

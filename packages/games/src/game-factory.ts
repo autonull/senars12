@@ -5,8 +5,8 @@
  * and game-packs.ts (createArithmeticGame, createBanditGame, etc.).
  */
 
-import type { GameConfig, GameId, EntityState } from '@senars/common/habitat';
 import { enhanceGameConfig } from '@senars/common/game-transitions';
+import type { EntityState, GameConfig, GameId } from '@senars/common/habitat';
 
 /** Base agent state template shared across games. */
 const BASE_AGENT_STATE = {
@@ -15,20 +15,37 @@ const BASE_AGENT_STATE = {
   internal: new Map<string, unknown>(),
 };
 
-/** Create base initial state for a game. */
-function createBaseInitialState(
-  agentOverrides: Partial<GameConfig['initialState']['agent']> = {},
-  env: Map<string, unknown>,
-  seed: number
-): GameConfig['initialState'] {
-  return {
-    step: 0,
-    episode: 0,
-    entities: new Map() as Map<string, EntityState>,
-    agent: { ...BASE_AGENT_STATE, ...agentOverrides },
-    env,
-    rngState: seed.toString(),
-  };
+type NameOnly = { name?: string };
+
+type GameSpec = Omit<GameConfig, 'id' | 'name' | 'seed' | 'maxSteps' | 'initialState'> & {
+  agentOverrides?: Partial<GameConfig['initialState']['agent']>;
+  env?: Record<string, unknown>;
+};
+
+/** Build a game config from its shared identity/env and game-specific spec. */
+function buildGame(
+  id: GameId,
+  seed: number,
+  maxSteps: number,
+  name: string | undefined,
+  spec: GameSpec
+): GameConfig {
+  const { agentOverrides, env, ...rest } = spec;
+  return enhanceGameConfig({
+    ...rest,
+    id,
+    name: name ?? id,
+    seed,
+    maxSteps,
+    initialState: {
+      step: 0,
+      episode: 0,
+      entities: new Map() as Map<string, EntityState>,
+      agent: { ...BASE_AGENT_STATE, ...agentOverrides },
+      env: new Map<string, unknown>(Object.entries(env ?? {})),
+      rngState: seed.toString(),
+    },
+  });
 }
 
 /** Bandit game config. */
@@ -36,29 +53,16 @@ export function createBanditGame(
   id: GameId,
   seed: number,
   maxSteps: number,
-  overrides: {
-    numArms?: number;
-    armMeans?: number[];
-    drift?: boolean;
-    name?: string;
-  } = {}
+  overrides: { numArms?: number; armMeans?: number[]; drift?: boolean; name?: string } = {}
 ): GameConfig {
   const { numArms = 3, armMeans = [0.2, 0.5, 0.8], drift = false, name } = overrides;
-  return enhanceGameConfig({
-    id,
-    name: name ?? id,
+  return buildGame(id, seed, maxSteps, name, {
     kind: 'bandit',
-    seed,
-    maxSteps,
-    initialState: createBaseInitialState({}, new Map<string, unknown>([
-      ['arms', numArms],
-      ['armMeans', armMeans],
-      ['drift', drift],
-    ]), seed),
     transition: 'bandit',
     reward: 'regret',
     termination: { maxSteps: true },
     metadata: { game: 'bandit' },
+    env: { arms: numArms, armMeans, drift },
   });
 }
 
@@ -75,20 +79,14 @@ export function createGridWorldGame(
   } = {}
 ): GameConfig {
   const { grid = ['S...', '.#..', '..#.', '...G'], size = 4, startPos = { x: 0, y: 0 }, name } = overrides;
-  return enhanceGameConfig({
-    id,
-    name: name ?? id,
+  return buildGame(id, seed, maxSteps, name, {
     kind: 'gridworld',
-    seed,
-    maxSteps,
-    initialState: createBaseInitialState(
-      { position: startPos },
-      new Map<string, unknown>([['size', size], ['grid', grid]]), seed
-    ),
     transition: 'gridworld',
     reward: 'sparse',
     termination: { maxSteps: true, goalAchieved: true },
     metadata: { game: 'gridworld' },
+    agentOverrides: { position: startPos },
+    env: { size, grid },
   });
 }
 
@@ -97,27 +95,16 @@ export function createArithmeticGame(
   id: GameId,
   seed: number,
   maxSteps: number,
-  overrides: {
-    difficulty?: number;
-    operations?: string[];
-    name?: string;
-  } = {}
+  overrides: { difficulty?: number; operations?: string[]; name?: string } = {}
 ): GameConfig {
   const { difficulty = 1, operations = ['+', '-', '*', '/'], name } = overrides;
-  return enhanceGameConfig({
-    id,
-    name: name ?? id,
+  return buildGame(id, seed, maxSteps, name, {
     kind: 'logic',
-    seed,
-    maxSteps,
-    initialState: createBaseInitialState({}, new Map<string, unknown>([
-      ['difficulty', difficulty],
-      ['operations', operations],
-    ]), seed),
     transition: 'arithmetic',
     reward: 'accuracy',
     termination: { maxSteps: true, goalAchieved: true },
     metadata: { game: 'arithmetic' },
+    env: { difficulty, operations },
   });
 }
 
@@ -134,20 +121,14 @@ export function createCatchGame(
   } = {}
 ): GameConfig {
   const { width = 10, startPos = { x: 5, y: 0 }, name, fallSpeed = 1 } = overrides;
-  return enhanceGameConfig({
-    id,
-    name: name ?? id,
+  return buildGame(id, seed, maxSteps, name, {
     kind: 'gridworld',
-    seed,
-    maxSteps,
-    initialState: createBaseInitialState(
-      { position: startPos },
-      new Map<string, unknown>([['width', width], ['fallSpeed', fallSpeed]]), seed
-    ),
     transition: 'catch',
     reward: 'caught',
     termination: { maxSteps: true, energyDepleted: true },
     metadata: { game: 'catch' },
+    agentOverrides: { position: startPos },
+    env: { width, fallSpeed },
   });
 }
 
@@ -156,26 +137,17 @@ export function createSnakeGame(
   id: GameId,
   seed: number,
   maxSteps: number,
-  overrides: {
-    size?: number;
-    name?: string;
-  } = {}
+  overrides: { size?: number; name?: string } = {}
 ): GameConfig {
   const { size = 10, name } = overrides;
-  return enhanceGameConfig({
-    id,
-    name: name ?? id,
+  return buildGame(id, seed, maxSteps, name, {
     kind: 'gridworld',
-    seed,
-    maxSteps,
-    initialState: createBaseInitialState(
-      { position: { x: Math.floor(size / 2), y: Math.floor(size / 2) } },
-      new Map<string, unknown>([['size', size]]), seed
-    ),
     transition: 'snake',
     reward: 'length',
     termination: { maxSteps: true },
     metadata: { game: 'snake' },
+    agentOverrides: { position: { x: Math.floor(size / 2), y: Math.floor(size / 2) } },
+    env: { size },
   });
 }
 
@@ -184,23 +156,16 @@ export function createTetrisGame(
   id: GameId,
   seed: number,
   maxSteps: number,
-  overrides: {
-    width?: number;
-    name?: string;
-  } = {}
+  overrides: { width?: number; name?: string } = {}
 ): GameConfig {
   const { width = 10, name } = overrides;
-  return enhanceGameConfig({
-    id,
-    name: name ?? id,
+  return buildGame(id, seed, maxSteps, name, {
     kind: 'gridworld',
-    seed,
-    maxSteps,
-    initialState: createBaseInitialState({}, new Map<string, unknown>([['width', width]]), seed),
     transition: 'tetris',
     reward: 'lines',
     termination: { maxSteps: true },
     metadata: { game: 'tetris' },
+    env: { width },
   });
 }
 
@@ -209,23 +174,16 @@ export function createGame2048Game(
   id: GameId,
   seed: number,
   maxSteps: number,
-  overrides: {
-    size?: number;
-    name?: string;
-  } = {}
+  overrides: { size?: number; name?: string } = {}
 ): GameConfig {
   const { size = 4, name } = overrides;
-  return enhanceGameConfig({
-    id,
-    name: name ?? id,
+  return buildGame(id, seed, maxSteps, name, {
     kind: 'logic',
-    seed,
-    maxSteps,
-    initialState: createBaseInitialState({}, new Map<string, unknown>([['size', size]]), seed),
     transition: '2048',
     reward: 'score',
     termination: { maxSteps: true },
     metadata: { game: '2048' },
+    env: { size },
   });
 }
 
@@ -234,18 +192,10 @@ export function createRPSGame(
   id: GameId,
   seed: number,
   maxSteps: number,
-  overrides: {
-    name?: string;
-  } = {}
+  overrides: NameOnly = {}
 ): GameConfig {
-  const { name } = overrides;
-  return enhanceGameConfig({
-    id,
-    name: name ?? id,
+  return buildGame(id, seed, maxSteps, overrides.name, {
     kind: 'logic',
-    seed,
-    maxSteps,
-    initialState: createBaseInitialState({}, new Map<string, unknown>(), seed),
     transition: 'rps',
     reward: 'winrate',
     termination: { maxSteps: true },
@@ -258,18 +208,10 @@ export function createTicTacToeGame(
   id: GameId,
   seed: number,
   maxSteps: number,
-  overrides: {
-    name?: string;
-  } = {}
+  overrides: NameOnly = {}
 ): GameConfig {
-  const { name } = overrides;
-  return enhanceGameConfig({
-    id,
-    name: name ?? id,
+  return buildGame(id, seed, maxSteps, overrides.name, {
     kind: 'logic',
-    seed,
-    maxSteps,
-    initialState: createBaseInitialState({}, new Map<string, unknown>(), seed),
     transition: 'tictactoe',
     reward: 'win',
     termination: { maxSteps: true, goalAchieved: true },
@@ -282,18 +224,10 @@ export function createConversationGame(
   id: GameId,
   seed: number,
   maxSteps: number,
-  overrides: {
-    name?: string;
-  } = {}
+  overrides: NameOnly = {}
 ): GameConfig {
-  const { name } = overrides;
-  return enhanceGameConfig({
-    id,
-    name: name ?? id,
+  return buildGame(id, seed, maxSteps, overrides.name, {
     kind: 'dialogue',
-    seed,
-    maxSteps,
-    initialState: createBaseInitialState({}, new Map<string, unknown>(), seed),
     transition: 'conversation',
     reward: 'coherence',
     termination: { maxSteps: true },
@@ -315,24 +249,21 @@ export function createFocusGame(
     variant?: string;
   } = {}
 ): GameConfig {
-  const { baseGame = 'reasoning', observesFocuses = ['reasoning', 'planning'], name, treeType, budget, variant } = overrides;
-  return enhanceGameConfig({
-    id,
-    name: name ?? id,
+  const {
+    baseGame = 'reasoning',
+    observesFocuses = ['reasoning', 'planning'],
+    name,
+    treeType,
+    budget,
+    variant,
+  } = overrides;
+  return buildGame(id, seed, maxSteps, name, {
     kind: 'focus',
-    seed,
-    maxSteps,
-    initialState: createBaseInitialState({}, new Map<string, unknown>([
-      ['baseGame', baseGame],
-      ['observesFocuses', observesFocuses],
-      ['treeType', treeType],
-      ['budget', budget],
-      ['variant', variant],
-    ]), seed),
     transition: 'focus',
     reward: 'attention-efficiency',
     termination: { maxSteps: true, goalAchieved: true },
     metadata: { game: 'focus', variant, treeType, budget },
+    env: { baseGame, observesFocuses, treeType, budget, variant },
   });
 }
 
@@ -341,25 +272,15 @@ export function createMetaGame(
   id: GameId,
   seed: number,
   maxSteps: number,
-  overrides: {
-    name?: string;
-  } = {}
+  overrides: NameOnly = {}
 ): GameConfig {
-  const { name } = overrides;
-  return enhanceGameConfig({
-    id,
-    name: name ?? id,
+  return buildGame(id, seed, maxSteps, overrides.name, {
     kind: 'composite',
-    seed,
-    maxSteps,
-    initialState: createBaseInitialState({}, new Map<string, unknown>([
-      ['baseGame', 'reasoning'],
-      ['observesFocuses', ['reasoning', 'planning']],
-    ]), seed),
     transition: 'metagame',
     reward: 'parameter_quality',
     termination: { maxSteps: true },
     metadata: { game: 'metagame' },
+    env: { baseGame: 'reasoning', observesFocuses: ['reasoning', 'planning'] },
   });
 }
 
@@ -368,24 +289,15 @@ export function createSelfMetaGame(
   id: GameId,
   seed: number,
   maxSteps: number,
-  overrides: {
-    name?: string;
-  } = {}
+  overrides: NameOnly = {}
 ): GameConfig {
-  const { name } = overrides;
-  return enhanceGameConfig({
-    id,
-    name: name ?? id,
+  return buildGame(id, seed, maxSteps, overrides.name, {
     kind: 'composite',
-    seed,
-    maxSteps,
-    initialState: createBaseInitialState({}, new Map<string, unknown>([
-      ['focuses', ['reasoning', 'planning', 'memory']],
-    ]), seed),
     transition: 'selfmeta',
     reward: 'coherence',
     termination: { maxSteps: true },
     metadata: { game: 'selfmetagame' },
+    env: { focuses: ['reasoning', 'planning', 'memory'] },
   });
 }
 
@@ -411,23 +323,13 @@ export function createReasoningGame(
     name,
     complexity = 'low',
   } = overrides;
-  return enhanceGameConfig({
-    id,
-    name: name ?? id,
+  return buildGame(id, seed, maxSteps, name, {
     kind: 'logic',
-    seed,
-    maxSteps,
-    initialState: createBaseInitialState({}, new Map<string, unknown>([
-      ['tier', tier],
-      ['rewardWeights', rewardWeights],
-      ['tasksPerEpisode', tasksPerEpisode],
-      ['askLMTokenCost', askLMTokenCost],
-      ['complexity', complexity],
-    ]), seed),
     transition: 'reasoning',
     reward: 'validity',
     termination: { maxSteps: true },
     metadata: { game: 'reasoning', complexity },
+    env: { tier, rewardWeights, tasksPerEpisode, askLMTokenCost, complexity },
   });
 }
 
@@ -436,25 +338,15 @@ export function createReasoningMetaGame(
   id: GameId,
   seed: number,
   maxSteps: number,
-  overrides: {
-    name?: string;
-  } = {}
+  overrides: NameOnly = {}
 ): GameConfig {
-  const { name } = overrides;
-  return enhanceGameConfig({
-    id,
-    name: name ?? id,
+  return buildGame(id, seed, maxSteps, overrides.name, {
     kind: 'composite',
-    seed,
-    maxSteps,
-    initialState: createBaseInitialState({}, new Map<string, unknown>([
-      ['baseGame', 'reasoning'],
-      ['observesFocuses', ['reasoning', 'planning']],
-    ]), seed),
     transition: 'reasoningmeta',
     reward: 'parameter_quality',
     termination: { maxSteps: true },
     metadata: { game: 'reasoningmetagame' },
+    env: { baseGame: 'reasoning', observesFocuses: ['reasoning', 'planning'] },
   });
 }
 
@@ -471,28 +363,16 @@ export function createBaselineGame(
   const baseConfig = arm.config.config;
 
   if (gameType === 'bandit') {
-    return createBanditGame(
-      `baseline-${arm.algorithm}-${seed}` as GameId,
-      seed,
-      maxSteps,
-      {
-        numArms: (baseConfig as any).numArms ?? 3,
-        armMeans: [0.2, 0.5, 0.8],
-        name: `Baseline ${arm.config.name}`,
-      }
-    );
-  } else {
-    // gridworld
-    return createGridWorldGame(
-      `baseline-${arm.algorithm}-${seed}` as GameId,
-      seed,
-      maxSteps,
-      {
-        grid: ['S...', '.#..', '..#.', '...G'],
-        size: 4,
-        startPos: { x: 0, y: 0 },
-        name: `Baseline ${arm.config.name}`,
-      }
-    );
+    return createBanditGame(`baseline-${arm.algorithm}-${seed}` as GameId, seed, maxSteps, {
+      numArms: (baseConfig as any).numArms ?? 3,
+      armMeans: [0.2, 0.5, 0.8],
+      name: `Baseline ${arm.config.name}`,
+    });
   }
+  return createGridWorldGame(`baseline-${arm.algorithm}-${seed}` as GameId, seed, maxSteps, {
+    grid: ['S...', '.#..', '..#.', '...G'],
+    size: 4,
+    startPos: { x: 0, y: 0 },
+    name: `Baseline ${arm.config.name}`,
+  });
 }

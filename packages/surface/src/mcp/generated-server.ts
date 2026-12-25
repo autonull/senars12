@@ -32,7 +32,7 @@ import type {
   ReadResourceParams,
   ReadResourceResult,
 } from './types';
-import { createTaskHandle } from './tasks';
+import { createTaskHandle, getTaskHandle, updateTaskHandle } from './tasks';
 import { zodToJSONSchema, zodTypeToJSONSchemaProperty } from './zod-json-schema';
 import { registerCoreTools } from './core-tools';
 
@@ -376,7 +376,7 @@ export class GeneratedMCPServer {
 
   /** Get task. */
   getTask(id: string): MCPTask | undefined {
-    return this.server.tasks.get(id);
+    return getTaskHandle(this.server, id);
   }
 
   /** Update task. */
@@ -384,11 +384,7 @@ export class GeneratedMCPServer {
     id: string,
     updates: Partial<Pick<MCPTask, 'status' | 'result' | 'error'>>
   ): MCPTask | undefined {
-    const task = this.server.tasks.get(id);
-    if (!task) return undefined;
-    const updated = { ...task, ...updates, updatedAt: Date.now() };
-    this.server.tasks.set(id, updated);
-    return updated;
+    return updateTaskHandle(this.server, id, updates);
   }
 
   /** Store log reference. */

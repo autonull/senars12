@@ -8,7 +8,7 @@ import { SenarsError } from '@senars/errors/senars-error';
 import { type LoadedHeadBundle, loadHeadBundle } from '@senars/lm/system-one/wasi-head-bundle';
 import { type HeadRuntimeConfig } from '@senars/lm/system-one/wasi-runtime';
 import type {OracleConfig, OracleInput, OracleRegistry} from './oracle';
-import { PinnedOracle } from './pinned';
+import { PinnedOracle, registerPinnedOracles } from './pinned';
 import type { OraclePinStore } from './pins';
 
 /** Input for loading a head bundle. */
@@ -55,20 +55,13 @@ export type LearnedHeadOutput =
 
 /** Learned Head Oracle implementation. */
 export class LearnedHeadOracle extends PinnedOracle<LearnedHeadInput, LearnedHeadOutput> {
-  public readonly operation: LearnedHeadOracleConfig['operation'];
-  public readonly provider: string;
-  public readonly version?: string;
-  public readonly budgetResource?: BudgetResource;
+  declare public readonly operation: LearnedHeadOracleConfig['operation'];
 
   private loadedHead: LoadedHeadBundle | null = null;
   private currentConfig: HeadRuntimeConfig | null = null;
 
   constructor(config: LearnedHeadOracleConfig) {
-    super();
-    this.operation = config.operation;
-    this.provider = config.provider;
-    this.version = config.version;
-    this.budgetResource = config.budgetResource;
+    super(config);
     this.defaultBudgetSlice = config.budgetSlice;
     this.currentConfig = config.defaultConfig ?? null;
   }
@@ -174,14 +167,5 @@ export function registerLearnedHeadOracles(registry: OracleRegistry, pinStore?: 
     createLearnedHeadHealthOracle(),
   ];
 
-  if (pinStore) {
-    for (const oracle of oracles) {
-      oracle.setPinStore(pinStore);
-    }
-  }
-  for (const oracle of oracles) {
-    registry.register(oracle);
-  }
-
-  return oracles;
+  return registerPinnedOracles(registry, oracles, pinStore);
 }

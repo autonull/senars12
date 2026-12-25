@@ -6,6 +6,7 @@
  */
 
 import type { Stamp } from '@senars/kernel/stamp';
+import { checkRuleTable } from './rules/verify';
 import { type Term, TermOp } from '@senars/terms/kernel-terms/intern';
 import type { TruthValue } from '@senars/kernel/types';
 import type { ConclusionAST, ConditionAST, Premise, RuleAST, StepResult, TermRef } from '../port';
@@ -408,39 +409,11 @@ export function getAllRuleASTIds(): string[] {
   return NAL_RULES_AST.map((r) => r.id);
 }
 
-/** Verify rule table completeness. */
+/** Verify AST rule table completeness. */
 export function verifyRuleTableAST(): {
   complete: boolean;
   missing: string[];
   duplicates: string[];
 } {
-  const expectedIds = [
-    'deduction',
-    'induction',
-    'abduction',
-    'revision',
-    'comparison',
-    'analogy',
-    'resemblance',
-    'negation',
-    'conversion_inheritance',
-    'conversion_similarity',
-    'structural_deduction',
-    'prediction',
-    'postdiction',
-    'higher_order_deduction',
-    'variable_introduction',
-    'introspection',
-  ];
-
-  const missing = expectedIds.filter((id) => !RULE_TABLE_AST.has(id));
-  const seen = new Set<string>();
-  const duplicates: string[] = [];
-  for (const rule of NAL_RULES_AST) {
-    if (seen.has(rule.id)) duplicates.push(rule.id);
-    seen.add(rule.id);
-  }
-
-  return { complete: missing.length === 0 && duplicates.length === 0, missing, duplicates };
+  return checkRuleTable(RULE_TABLE_AST, NAL_RULES_AST);
 }
-

@@ -15,7 +15,7 @@ import {
 } from '@senars/tools/adapters/scenario-gen';
 import { createLogger } from '@senars/util/logger';
 import type {OracleConfig, OracleInput, OracleRegistry} from './oracle';
-import { PinnedOracle } from './pinned';
+import { PinnedOracle, registerPinnedOracles } from './pinned';
 import type { OraclePinStore } from './pins';
 
 const logger = createLogger({ scope: 'oracles:imagination' });
@@ -70,10 +70,7 @@ export type ImaginationOutput =
 
 /** Imagination Oracle implementation. */
 export class ImaginationOracle extends PinnedOracle<ImaginationInput, ImaginationOutput> {
-  public readonly operation: ImaginationOracleConfig['operation'];
-  public readonly provider: string;
-  public readonly version?: string;
-  public readonly budgetResource?: BudgetResource;
+  declare public readonly operation: ImaginationOracleConfig['operation'];
 
   private nar?: any;
   private episodicMemory?: EpisodicMemory;
@@ -82,11 +79,7 @@ export class ImaginationOracle extends PinnedOracle<ImaginationInput, Imaginatio
   private scenarioTools: ToolSet | null = null;
 
   constructor(config: ImaginationOracleConfig) {
-    super();
-    this.operation = config.operation;
-    this.provider = config.provider;
-    this.version = config.version;
-    this.budgetResource = config.budgetResource;
+    super(config);
     this.defaultBudgetSlice = config.budgetSlice;
     this.nar = config.nar;
     this.episodicMemory = config.episodicMemory;
@@ -267,14 +260,5 @@ export function registerImaginationOracles(registry: OracleRegistry,
     createImaginationProfilesOracle(),
   ];
 
-  if (pinStore) {
-    for (const oracle of oracles) {
-      oracle.setPinStore(pinStore);
-    }
-  }
-  for (const oracle of oracles) {
-    registry.register(oracle);
-  }
-
-  return oracles;
+  return registerPinnedOracles(registry, oracles, pinStore);
 }

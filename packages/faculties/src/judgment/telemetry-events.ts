@@ -2,7 +2,6 @@
  * Judgment Telemetry — structured logging for the judgment cascade.
  */
 
-import { promises as fs } from 'fs';
 import { join } from 'path';
 import { createDefaultIDGenerator, createWallClock, type Clock, type IDGenerator } from '@senars/kernel/env';
 import { createLogger } from '@senars/util/logger';

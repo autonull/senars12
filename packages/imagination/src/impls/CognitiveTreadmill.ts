@@ -17,6 +17,7 @@ import type {
   TreadmillConfig,
 } from '../types';
 import { ScenarioGenerator } from './ScenarioGenerator';
+import { findOverloadKnee } from './overload-knee';
 
 export class CognitiveTreadmill {
   private readonly nar: NAR;
@@ -230,17 +231,7 @@ export class CognitiveTreadmill {
   }
 
   private findKnee(points: DegradationPoint[]): DegradationPoint | null {
-    for (let i = 1; i < points.length; i++) {
-      const prev = points[i - 1];
-      const curr = points[i];
-      if (!prev || !curr) continue;
-      const qualityDrop = prev.quality - curr.quality;
-      const multiplierIncrease = curr.multiplier - prev.multiplier;
-      if (multiplierIncrease > 0 && qualityDrop / multiplierIncrease > 0.15 && curr.quality < 0.8) {
-        return curr;
-      }
-    }
-    return null;
+    return findOverloadKnee(points);
   }
 
   private generateBurstTask(): Task {

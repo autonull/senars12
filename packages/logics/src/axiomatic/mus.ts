@@ -9,6 +9,7 @@ import type { Clock } from '@senars/kernel/env';
 import { createDefaultClock } from '@senars/kernel/env';
 import { TermOp } from '@senars/terms/kernel-terms/intern';
 import type { Clause, CNFFormula, Literal, MUS } from './ast';
+import { dpllSolve } from './dpll';
 
 /** MUS extraction configuration. */
 export interface MUSConfig {
@@ -156,84 +157,9 @@ class SATChecker {
     }
 
     const assignment = new Map<string, boolean>();
-    return this.dpll(clauses, Array.from(variables), assignment);
-  }
-
-  /** DPLL algorithm. */
-  private dpll(
-    clauses: readonly Clause[],
-    variables: string[],
-    assignment: Map<string, boolean>
-  ): boolean {
-    // Unit propagation
-    let changed = true;
-    while (changed) {
-      changed = false;
-      for (const clause of clauses) {
-        let unassignedCount = 0;
-        let lastUnassigned: string | null = null;
-        let clauseSatisfied = false;
-
-        for (const lit of clause.literals) {
-          const key = this.literalKey(lit);
-          const value = assignment.get(key);
-
-          if (value === undefined) {
-            unassignedCount++;
-            lastUnassigned = key;
-          } else if ((value && lit.sign) || (!value && !lit.sign)) {
-            clauseSatisfied = true;
-            break;
-          }
-        }
-
-        if (!clauseSatisfied) {
-          if (unassignedCount === 0) return false;
-          if (unassignedCount === 1 && lastUnassigned) {
-            const lit = clause.literals.find((l) => this.literalKey(l) === lastUnassigned)!;
-            assignment.set(lastUnassigned, lit.sign);
-            changed = true;
-          }
-        }
-      }
-    }
-
-    // Check satisfaction
-    let allSatisfied = true;
-    for (const clause of clauses) {
-      let satisfied = false;
-      for (const lit of clause.literals) {
-        const key = this.literalKey(lit);
-        const value = assignment.get(key);
-        if (value !== undefined && ((value && lit.sign) || (!value && !lit.sign))) {
-          satisfied = true;
-          break;
-        }
-      }
-      if (!satisfied) {
-        allSatisfied = false;
-        break;
-      }
-    }
-
-    if (allSatisfied) {
-      const unassigned = variables.find((v) => !assignment.has(v));
-      if (!unassigned) return true;
-    }
-
-    // Branching
-    const branchVar = variables.find((v) => !assignment.has(v));
-    if (!branchVar) return true;
-
-    assignment.set(branchVar, true);
-    if (this.dpll(clauses, variables, assignment)) return true;
-    assignment.delete(branchVar);
-
-    assignment.set(branchVar, false);
-    if (this.dpll(clauses, variables, assignment)) return true;
-    assignment.delete(branchVar);
-
-    return false;
+    return dpllSolve(clauses, Array.from(variables), assignment, {
+      literalKey: (lit) => this.literalKey(lit),
+    });
   }
 
   private literalKey(lit: Literal): string {

@@ -1,11 +1,10 @@
 {
   "packages/admit/src/governance.ts:clock": 3,
-  "packages/faculties/src/judgment/calibration.ts:clock": 1,
-  "packages/faculties/src/judgment/telemetry.ts:fs": 1,
-  "packages/logics/src/nal/codecs.ts:clock": 4,
+  "packages/faculties/src/judgment/telemetry-sinks.ts:fs": 1,
+  "packages/logics/src/nal/codecs/stamp.ts:clock": 1,
   "packages/logics/src/nal/interpreter.ts:clock": 2,
   "packages/loop/src/contracts/consumers.ts:clock": 4,
-  "packages/loop/src/contracts/producers.ts:clock": 1,
+  "packages/loop/src/contracts/helpers.ts:clock": 1,
   "packages/loop/src/record.ts:fs": 1,
   "packages/mining/src/schema-mining.ts:clock": 7
 }

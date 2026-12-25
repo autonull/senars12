@@ -75,10 +75,7 @@ export interface RetrievalBackend {
 
 /** Retrieval Oracle implementation. */
 export class RetrievalOracle extends PinnedOracle<RetrievalInput, RetrievalResult> {
-  public readonly operation: 'retrieval.query' = 'retrieval.query';
-  public readonly provider: string;
-  public readonly version?: string;
-  public readonly budgetResource?: BudgetResource;
+  public override readonly operation: 'retrieval.query' = 'retrieval.query';
 
   private backend: RetrievalBackend;
   private defaultTopK: number;
@@ -86,9 +83,7 @@ export class RetrievalOracle extends PinnedOracle<RetrievalInput, RetrievalResul
   private defaultMode: 'vector' | 'keyword' | 'hybrid';
 
   constructor(config: RetrievalOracleConfig, backend: RetrievalBackend) {
-    super();
-    this.provider = config.provider;
-    this.version = config.version;
+    super(config);
     this.backend = backend;
     this.defaultTopK = config.defaultTopK ?? 10;
     this.defaultThreshold = config.defaultThreshold ?? 0.7;
@@ -161,41 +156,7 @@ export class InMemoryRetrievalBackend implements RetrievalBackend {
   }
 
   async search(query: string, options: RetrievalOptions): Promise<RetrievalResult> {
-    const startTs = Date.now();
-    const topK = options.topK ?? 10;
-    const threshold = options.threshold ?? 0.7;
-
-    // Simple keyword search for in-memory backend
-    const queryLower = query.toLowerCase();
-    const results = this.documents
-      .map((doc) => {
-        const contentLower = doc.content.toLowerCase();
-        let score = 0;
-        const queryWords = queryLower.split(/\s+/).filter((w) => w.length > 0);
-        for (const word of queryWords) {
-          if (contentLower.includes(word)) {
-            score += 1 / queryWords.length;
-          }
-        }
-        return { ...doc, score };
-      })
-      .filter((doc) => doc.score >= threshold)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, topK)
-      .map((doc) => ({
-        id: doc.id,
-        content: doc.content,
-        score: doc.score,
-        metadata: doc.metadata,
-        embedding: options.includeEmbeddings ? doc.embedding : undefined,
-      }));
-
-    return {
-      query,
-      results,
-      total: results.length,
-      durationMs: Date.now() - startTs,
-    };
+    return rankResults(query, this.documents, (doc) => keywordScore(query, doc.content), options);
   }
 
   async getStats(): Promise<Record<string, unknown>> {
@@ -248,34 +209,13 @@ export class VectorRetrievalBackend implements RetrievalBackend {
   }
 
   async search(query: string, options: RetrievalOptions): Promise<RetrievalResult> {
-    const startTs = Date.now();
-    const topK = options.topK ?? 10;
-    const threshold = options.threshold ?? 0.7;
-
     const queryEmbedding = await this.embedFn(query);
-
-    const results = this.documents
-      .map((doc) => {
-        const score = cosineSimilarity(queryEmbedding, doc.embedding);
-        return { ...doc, score };
-      })
-      .filter((doc) => doc.score >= threshold)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, topK)
-      .map((doc) => ({
-        id: doc.id,
-        content: doc.content,
-        score: doc.score,
-        metadata: doc.metadata,
-        embedding: options.includeEmbeddings ? doc.embedding : undefined,
-      }));
-
-    return {
+    return rankResults(
       query,
-      results,
-      total: results.length,
-      durationMs: Date.now() - startTs,
-    };
+      this.documents,
+      (doc) => cosineSimilarity(queryEmbedding, doc.embedding),
+      options
+    );
   }
 
   async getStats(): Promise<Record<string, unknown>> {
@@ -288,6 +228,53 @@ export class VectorRetrievalBackend implements RetrievalBackend {
   async isAvailable(): Promise<boolean> {
     return true;
   }
+}
+
+interface IndexedDocument {
+  id: string;
+  content: string;
+  embedding?: number[];
+  metadata?: Record<string, unknown>;
+}
+
+/** Score, filter, and rank documents for a retrieval query. */
+function rankResults<D extends IndexedDocument>(
+  query: string,
+  documents: readonly D[],
+  score: (doc: D) => number,
+  options: RetrievalOptions
+): RetrievalResult {
+  const startTs = Date.now();
+  const topK = options.topK ?? 10;
+  const threshold = options.threshold ?? 0.7;
+  const results = documents
+    .map((doc) => ({ ...doc, score: score(doc) }))
+    .filter((doc) => doc.score >= threshold)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, topK)
+    .map((doc): RetrievalResultItem => ({
+      id: doc.id,
+      content: doc.content,
+      score: doc.score,
+      metadata: doc.metadata,
+      embedding: options.includeEmbeddings ? doc.embedding : undefined,
+    }));
+  return { query, results, total: results.length, durationMs: Date.now() - startTs };
+}
+
+/** Keyword overlap score for the in-memory backend. */
+function keywordScore(query: string, content: string): number {
+  const queryWords = query
+    .toLowerCase()
+    .split(/\s+/)
+    .filter((w) => w.length > 0);
+  if (queryWords.length === 0) return 0;
+  const contentLower = content.toLowerCase();
+  let score = 0;
+  for (const word of queryWords) {
+    if (contentLower.includes(word)) score += 1 / queryWords.length;
+  }
+  return score;
 }
 
 /** Cosine similarity between two vectors. */

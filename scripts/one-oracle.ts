@@ -35,6 +35,7 @@ const EXEMPT = new Set([
   'packages/oracles/src/engines/z3.ts',
   'packages/oracles/src/engines/clingo.ts',
   'packages/oracles/src/engines/minisat.ts',
+  'packages/oracles/src/engines/binary-runner.ts',
   'packages/oracles/src/lm.ts',
   'packages/oracles/src/retrieval.ts',
   'packages/oracles/src/pins.ts',

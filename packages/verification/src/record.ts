@@ -14,6 +14,13 @@ import type { Term } from '@senars/terms/kernel-terms/intern';
 import type { TruthValue } from '@senars/kernel/truth';
 import { generateId } from '@senars/util/id';
 
+/** A premise captured in a derivation step (term, truth, and stamp). */
+export interface DerivationPremise {
+  term: Term;
+  truth: TruthValue;
+  stamp: Stamp;
+}
+
 /** A single derivation step record. */
 export interface DerivationStepRecord {
   /** Unique step ID. */
@@ -29,7 +36,7 @@ export interface DerivationStepRecord {
   /** Premise term IDs. */
   premiseIds: string[];
   /** Premise terms (for standalone verification). */
-  premises: Array<{ term: Term; truth: TruthValue; stamp: Stamp }>;
+  premises: DerivationPremise[];
   /** Conclusion term. */
   conclusion: Term;
   /** Conclusion truth. */
@@ -133,7 +140,7 @@ export function recordStep(
   step: {
     ruleId: RuleId;
     ruleCategory: RuleCategory;
-    premises: Array<{ term: Term; truth: TruthValue; stamp: Stamp }>;
+    premises: DerivationPremise[];
     conclusion: Term;
     truth: TruthValue;
     stamp: Stamp;
@@ -204,7 +211,7 @@ export function createDerivationRecord(
 /** Verify a single derivation step by re-computing truth. */
 export function verifyStep(
   step: DerivationStepRecord,
-  truthFn: (premises: Array<{ term: Term; truth: TruthValue; stamp: Stamp }>) => TruthValue | null
+  truthFn: (premises: DerivationPremise[]) => TruthValue | null
 ): StepVerificationResult {
   const actualTruth = truthFn(step.premises);
   if (!actualTruth) {
@@ -236,7 +243,7 @@ export function verifyStep(
 /** Verify a complete derivation record. */
 export function verifyDerivation(
   record: DerivationRecord,
-  truthFn: (premises: Array<{ term: Term; truth: TruthValue; stamp: Stamp }>) => TruthValue | null
+  truthFn: (premises: DerivationPremise[]) => TruthValue | null
 ): DerivationVerificationResult {
   const stepResults = record.steps.map((step) => verifyStep(step, truthFn));
   const passed = stepResults.every((r) => r.passed);
@@ -379,7 +386,7 @@ export function createProofCertificate(
 /** Verify proof certificate. */
 export function verifyProofCertificate(
   certificate: ProofCertificate,
-  truthFn: (premises: Array<{ term: Term; truth: TruthValue; stamp: Stamp }>) => TruthValue | null,
+  truthFn: (premises: DerivationPremise[]) => TruthValue | null,
   stampStore: Map<string, Stamp>,
   termStore: Map<string, Term>
 ): DerivationVerificationResult {

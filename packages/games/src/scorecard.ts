@@ -6,7 +6,7 @@
  */
 
 import type { GameConfig, GameId } from './habitat';
-import type { EpisodeResult, Scorecard, ScorecardMetrics } from './pack';
+import { createScorecard, type EpisodeResult, type Scorecard, type ScorecardMetrics } from './pack';
 
 /** Fold identifier. */
 export type FoldId = string & { readonly __brand: unique symbol };
@@ -99,7 +99,7 @@ export async function runEvaluationFold(
     const config = { id: targetId as GameId } as GameConfig;
 
     const episodes = await runEpisode(config, seed);
-    const scorecard = createScorecardFromEpisodes(targetId, targetKind, episodes, seed);
+    const scorecard = createScorecard(targetId, targetKind, episodes, seed);
     scorecards.push(scorecard);
   }
 
@@ -114,45 +114,6 @@ export async function runEvaluationFold(
     aggregates,
     certificate,
     timestamp: Date.now(),
-  };
-}
-
-/** Create scorecard from episodes (helper). */
-function createScorecardFromEpisodes(
-  targetId: string,
-  targetKind: 'game' | 'pack',
-  episodes: EpisodeResult[],
-  seed: number
-): Scorecard {
-  const rewards = episodes.map((e) => e.totalReward);
-  const steps = episodes.map((e) => e.steps);
-  const successes = episodes.filter((e) => e.termination === 'goalAchieved').length;
-
-  const meanReward = rewards.reduce((a, b) => a + b, 0) / rewards.length;
-  const stdReward = Math.sqrt(
-    rewards.reduce((a, b) => a + (b - meanReward) ** 2, 0) / rewards.length
-  );
-  const meanSteps = steps.reduce((a, b) => a + b, 0) / steps.length;
-
-  const laneDist: Record<string, number> = {};
-  for (const ep of episodes) {
-    laneDist[ep.lane] = (laneDist[ep.lane] ?? 0) + 1;
-  }
-
-  return {
-    targetId,
-    targetKind,
-    episodes,
-    metrics: {
-      meanReward,
-      stdReward,
-      meanSteps,
-      successRate: successes / episodes.length,
-      fairnessViolations: 0,
-      laneDistribution: laneDist as Record<any, number>,
-    },
-    timestamp: Date.now(),
-    seed,
   };
 }
 

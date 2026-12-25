@@ -1,3 +1,4 @@
+import { findOverloadKnee } from './overload-knee';
 import { mulberry32 } from '@senars/util/random';
 import { isTruthEqual, Truth } from '@senars/kernel/truth';
 import type { TermTruth } from '@senars/terms/truth';
@@ -58,17 +59,7 @@ export class HiddenModelOracle {
   computeOverloadKnee(
     degradationPoints: Array<{ multiplier: number; quality: number }>
   ): number | null {
-    for (let i = 1; i < degradationPoints.length; i++) {
-      const prev = degradationPoints[i - 1];
-      const curr = degradationPoints[i];
-      if (!prev || !curr) continue;
-      const qualityDrop = prev.quality - curr.quality;
-      const multiplierIncrease = curr.multiplier - prev.multiplier;
-      if (multiplierIncrease > 0 && qualityDrop / multiplierIncrease > 0.15 && curr.quality < 0.8) {
-        return curr.multiplier;
-      }
-    }
-    return null;
+    return findOverloadKnee(degradationPoints)?.multiplier ?? null;
   }
 
   private computeInductionExpectations(): OracleExpectation[] {

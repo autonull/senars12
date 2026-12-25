@@ -47,38 +47,29 @@ export class AdmissionMachinery {
     return this.shadowManager;
   }
 
-  /** Create a code proposal. */
-  async createCodeProposal(
+  private allocateProposal(): { proposalId: string; worktreeId: string } {
+    const proposalId = `prop-${this.clock.now()}-${this.rng.next().toString(36).slice(2, 8)}`;
+    return { proposalId, worktreeId: `wt-${proposalId}` };
+  }
+
+  private async openWorktree(worktreeId: string): Promise<string> {
+    return this.shadowManager.createWorktree(worktreeId);
+  }
+
+  private async completeProposal(
+    proposalId: string,
+    kind: AdmissionProposal['kind'],
     title: string,
     description: string,
-    changes: Array<{ file: string; contents: string }>,
-    metadata: Record<string, unknown> = {}
+    worktreeId: string,
+    worktreePath: string,
+    metadata: Record<string, unknown>
   ): Promise<AdmissionProposal> {
-    const proposalId = `prop-${this.clock.now()}-${this.rng.next().toString(36).slice(2, 8)}`;
-    const worktreeId = `wt-${proposalId}`;
-
-    // Create shadow worktree
-    const worktreePath = await this.shadowManager.createWorktree(worktreeId);
-
-    // Apply changes
-    for (const change of changes) {
-      const { resolve } = await import('node:path');
-      const { writeFile } = await import('node:fs/promises');
-      const { ensureParentDir } = await import('@senars/util/fs');
-      const target = resolve(worktreePath, change.file);
-      await ensureParentDir(target);
-      await writeFile(target, change.contents, 'utf-8');
-    }
-
-    // Run tests
     const testResult = await this.shadowManager.runTestsInWorktree(worktreePath);
-
-    // Get diff
     const diff = await this.shadowManager.getDiff(worktreePath);
-
     const proposal: AdmissionProposal = {
       id: proposalId,
-      kind: 'code',
+      kind,
       title,
       description,
       worktreeId,
@@ -88,9 +79,38 @@ export class AdmissionMachinery {
       createdAt: this.clock.now(),
       metadata,
     };
-
     this.proposals.set(proposalId, proposal);
     return proposal;
+  }
+
+  /** Create a code proposal. */
+  async createCodeProposal(
+    title: string,
+    description: string,
+    changes: Array<{ file: string; contents: string }>,
+    metadata: Record<string, unknown> = {}
+  ): Promise<AdmissionProposal> {
+    const { proposalId, worktreeId } = this.allocateProposal();
+    const worktreePath = await this.openWorktree(worktreeId);
+
+    for (const change of changes) {
+      const { resolve } = await import('node:path');
+      const { writeFile } = await import('node:fs/promises');
+      const { ensureParentDir } = await import('@senars/util/fs');
+      const target = resolve(worktreePath, change.file);
+      await ensureParentDir(target);
+      await writeFile(target, change.contents, 'utf-8');
+    }
+
+    return this.completeProposal(
+      proposalId,
+      'code',
+      title,
+      description,
+      worktreeId,
+      worktreePath,
+      metadata
+    );
   }
 
   /** Create a codemod proposal. */
@@ -103,40 +123,20 @@ export class AdmissionMachinery {
     lang = 'typescript',
     metadata: Record<string, unknown> = {}
   ): Promise<AdmissionProposal> {
-    const proposalId = `prop-${this.clock.now()}-${this.rng.next().toString(36).slice(2, 8)}`;
-    const worktreeId = `wt-${proposalId}`;
-
-    // Create shadow worktree
-    const worktreePath = await this.shadowManager.createWorktree(worktreeId);
-
-    // Apply codemod
+    const { proposalId, worktreeId } = this.allocateProposal();
+    const worktreePath = await this.openWorktree(worktreeId);
     const codemodResult = await runCodemod(
       worktreePath,
       { pattern, replacement, scope, lang },
       false
     );
 
-    // Run tests
-    const testResult = await this.shadowManager.runTestsInWorktree(worktreePath);
-
-    // Get diff
-    const diff = await this.shadowManager.getDiff(worktreePath);
-
-    const proposal: AdmissionProposal = {
-      id: proposalId,
-      kind: 'code',
-      title,
-      description,
-      worktreeId,
-      diff,
-      testResult,
-      status: 'pending',
-      createdAt: this.clock.now(),
-      metadata: { ...metadata, codemodResult, pattern, replacement },
-    };
-
-    this.proposals.set(proposalId, proposal);
-    return proposal;
+    return this.completeProposal(proposalId, 'code', title, description, worktreeId, worktreePath, {
+      ...metadata,
+      codemodResult,
+      pattern,
+      replacement,
+    });
   }
 
   /** Create a rule proposal. */
@@ -146,12 +146,9 @@ export class AdmissionMachinery {
     ruleCode: string,
     metadata: Record<string, unknown> = {}
   ): Promise<AdmissionProposal> {
-    const proposalId = `prop-${this.clock.now()}-${this.rng.next().toString(36).slice(2, 8)}`;
-    const worktreeId = `wt-${proposalId}`;
+    const { proposalId, worktreeId } = this.allocateProposal();
+    const worktreePath = await this.openWorktree(worktreeId);
 
-    const worktreePath = await this.shadowManager.createWorktree(worktreeId);
-
-    // Write rule file
     const { resolve } = await import('node:path');
     const { writeFile } = await import('node:fs/promises');
     const { ensureParentDir } = await import('@senars/util/fs');
@@ -159,24 +156,15 @@ export class AdmissionMachinery {
     await ensureParentDir(target);
     await writeFile(target, ruleCode, 'utf-8');
 
-    const testResult = await this.shadowManager.runTestsInWorktree(worktreePath);
-    const diff = await this.shadowManager.getDiff(worktreePath);
-
-    const proposal: AdmissionProposal = {
-      id: proposalId,
-      kind: 'rule',
+    return this.completeProposal(
+      proposalId,
+      'rule',
       title,
       description,
       worktreeId,
-      diff,
-      testResult,
-      status: 'pending',
-      createdAt: this.clock.now(),
-      metadata,
-    };
-
-    this.proposals.set(proposalId, proposal);
-    return proposal;
+      worktreePath,
+      metadata
+    );
   }
 
   /** Submit proposal for external validation. */

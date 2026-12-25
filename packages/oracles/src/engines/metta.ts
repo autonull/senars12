@@ -58,19 +58,14 @@ export interface MettaOracleConfig extends OracleConfig {
 
 /** MeTTa Oracle implementation. */
 export class MettaOracle extends PinnedOracle<MettaInput, MettaResult> {
-  public readonly operation: 'engine.metta' = 'engine.metta';
-  public readonly provider: string = 'metta';
-  public readonly version?: string;
-  public readonly budgetResource?: BudgetResource;
+  public override readonly operation: 'engine.metta' = 'engine.metta';
 
   private runtime: MeTTaRuntime;
   private defaultTimeoutMs: number;
   private defaultMaxSteps: number;
 
   constructor(config: MettaOracleConfig) {
-    super();
-    this.version = config.version;
-    this.budgetResource = config.budgetResource;
+    super({ ...config, provider: 'metta' });
     this.defaultBudgetSlice = config.budgetSlice;
     this.defaultTimeoutMs = config.defaultTimeoutMs ?? 30000;
     this.defaultMaxSteps = config.defaultMaxSteps ?? 1000;

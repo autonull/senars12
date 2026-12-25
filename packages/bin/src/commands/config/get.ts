@@ -7,9 +7,9 @@ import { loadConfig } from '@senars/config/index';
 import type { CommandModule } from '../../lib/cli';
 import type { CommonFlags } from '../../lib/cli-utils';
 import { runCommandModule } from '../../lib/cli-utils';
-import { createCommandModule, flagHelpers, handleErrors } from '../../lib/command-base';
+import { createJsonCommand, flagHelpers } from '../../lib/command-base';
 
-export const sections = createCommandModule(
+export const sections = createJsonCommand(
   {
     name: 'config get',
     description: 'Get configuration value',
@@ -29,37 +29,30 @@ export const sections = createCommandModule(
       'senars config get systemOne.enabled --json',
     ],
   },
-  async (flags: CommonFlags, positional: string[], rawFlags): Promise<void> => {
-    await handleErrors(
-      async () => {
-        const jsonOutput = flagHelpers.jsonMode(rawFlags);
-        const configPath = flagHelpers.str(rawFlags, '--config', 'senars.config.json');
-        const key = positional[0];
+  async (flags: CommonFlags, positional: string[], rawFlags, jsonOutput): Promise<void> => {
+    const configPath = flagHelpers.str(rawFlags, '--config', 'senars.config.json');
+    const key = positional[0];
 
-        if (!key) {
-          console.error('Error: <key> argument required');
-          process.exit(1);
-        }
+    if (!key) {
+      console.error('Error: <key> argument required');
+      process.exit(1);
+    }
 
-        const config = await loadConfig(configPath);
-        const value = getNested(config, key);
+    const config = await loadConfig(configPath);
+    const value = getNested(config, key);
 
-        if (value === undefined) {
-          const result = { error: `Key not found: ${key}` };
-          if (jsonOutput) console.log(JSON.stringify(result, null, 2));
-          else console.error(result.error);
-          process.exit(1);
-        }
+    if (value === undefined) {
+      const result = { error: `Key not found: ${key}` };
+      if (jsonOutput) console.log(JSON.stringify(result, null, 2));
+      else console.error(result.error);
+      process.exit(1);
+    }
 
-        if (jsonOutput) {
-          console.log(JSON.stringify({ key, value }, null, 2));
-        } else {
-          console.log(JSON.stringify(value));
-        }
-      },
-      flags,
-      'config get'
-    );
+    if (jsonOutput) {
+      console.log(JSON.stringify({ key, value }, null, 2));
+    } else {
+      console.log(JSON.stringify(value));
+    }
   }
 );
 

@@ -11,7 +11,7 @@ import type { ZodSchema } from 'zod';
 import type { BudgetResource } from '@senars/budget/budget';
 import { SenarsError } from '@senars/errors/senars-error';
 import type {OracleConfig, OracleInput, OracleMeta, OracleRegistry} from './oracle';
-import { PinnedOracle } from './pinned';
+import { PinnedOracle, registerPinnedOracles } from './pinned';
 import type { OraclePinStore } from './pins';
 
 /** Input for LM generateText. */
@@ -67,10 +67,7 @@ export type LMOutput = string | object | AsyncIterable<string>;
 
 /** LM Oracle implementation. */
 export class LMOracle extends PinnedOracle<LMInput, LMOutput> {
-  public readonly operation: 'lm.generateText' | 'lm.generateObject' | 'lm.stream';
-  public readonly provider: string;
-  public readonly version?: string;
-  public readonly budgetResource?: BudgetResource;
+  declare public readonly operation: 'lm.generateText' | 'lm.generateObject' | 'lm.stream';
 
   private lmService: LMOracleService;
   private defaultTask: LMTask;
@@ -78,12 +75,8 @@ export class LMOracle extends PinnedOracle<LMInput, LMOutput> {
   private temperature?: number;
 
   constructor(config: LMOracleConfig) {
-    super();
+    super(config);
     this.stats.totalTokens = 0;
-    this.operation = config.operation;
-    this.provider = config.provider;
-    this.version = config.version;
-    this.budgetResource = config.budgetResource;
     this.defaultBudgetSlice = config.budgetSlice;
     this.lmService = config.lmService;
     this.defaultTask = config.defaultTask ?? 'fast';
@@ -242,16 +235,5 @@ export function registerLMOracles(registry: OracleRegistry,
     createLMStreamOracle(lmService),
   ];
 
-  if (pinStore) {
-    for (const oracle of oracles) {
-      oracle.setPinStore(pinStore);
-    }
-  }
-
-  // Register with global registry
-  for (const oracle of oracles) {
-    registry.register(oracle);
-  }
-
-  return oracles;
+  return registerPinnedOracles(registry, oracles, pinStore);
 }

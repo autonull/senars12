@@ -8,6 +8,7 @@
  */
 
 import type { GridAction, GridWorldState } from '@senars/game/impls/GridWorldGame';
+import { baselineMetrics, runBaselineEpisode } from './base';
 import { SeededRNG, shuffleInPlace } from '@senars/util/random';
 import type { EpisodeGame } from '../types';
 import { Mlp, addGradsInto, gridWorldFeatures, type MlpTrainState } from './mlp';
@@ -211,11 +212,7 @@ export class PPO {
   }
 
   getMetrics(): PPOMetrics {
-    return {
-      avgReward: this.totalSteps > 0 ? this.totalReward / this.totalSteps : 0,
-      totalSteps: this.totalSteps,
-      totalReward: this.totalReward,
-    };
+    return baselineMetrics(this.totalSteps, this.totalReward);
   }
 
   getState(): PPOState {
@@ -238,19 +235,15 @@ export class PPO {
     this.rng.setState(state.rngState);
   }
 
-  runEpisode(env: EpisodeGame<GridWorldState, GridAction>, maxSteps: number = 100): number {
-    let episodeReward = 0;
-    env.reset();
-    let state = env.state();
-    for (let i = 0; i < maxSteps; i++) {
-      const action = this.selectAction(state);
-      const { reward, terminal } = env.step(action);
-      const nextState = env.state();
-      this.update(state, action, reward, nextState, terminal);
-      episodeReward += reward;
-      state = nextState;
-      if (terminal) break;
-    }
-    return episodeReward;
+  runEpisode(env: EpisodeGame<GridWorldState, GridAction>, maxSteps = 100): number {
+    return runBaselineEpisode(
+      {
+        selectAction: (state) => this.selectAction(state),
+        update: (state, action, reward, nextState, _nextAction, terminal) =>
+          this.update(state, action, reward, nextState, terminal),
+      },
+      env,
+      maxSteps
+    );
   }
 }

@@ -2,6 +2,7 @@
  * Z3 WASM Oracle — SMT solving through the oracle seam using z3-solver (WASM).
  */
 
+import type { SolverOutput } from './binary-runner';
 import type { BudgetResource } from '@senars/budget/budget';
 import { SenarsError } from '@senars/errors/senars-error';
 import type { OracleConfig, OracleInput } from '../oracle';
@@ -24,7 +25,7 @@ export interface Z3WasmOptions {
 }
 
 /** Z3 execution result. */
-export interface Z3WasmResult {
+export interface Z3WasmResult extends SolverOutput {
   /** Solver result: 'sat', 'unsat', 'unknown'. */
   result: 'sat' | 'unsat' | 'unknown';
   /** Model (if sat). */
@@ -33,14 +34,6 @@ export interface Z3WasmResult {
   proof?: string;
   /** Statistics. */
   stats?: Record<string, unknown>;
-  /** Raw stdout. */
-  stdout: string;
-  /** Raw stderr. */
-  stderr: string;
-  /** Exit code. */
-  exitCode: number;
-  /** Duration in ms. */
-  durationMs: number;
 }
 
 /** Z3 WASM Oracle configuration. */
@@ -54,18 +47,13 @@ export interface Z3WasmOracleConfig extends OracleConfig {
 
 /** Z3 WASM Oracle implementation. */
 export class Z3WasmOracle extends PinnedOracle<Z3WasmInput, Z3WasmResult> {
-  public readonly operation: 'engine.z3' = 'engine.z3';
-  public readonly provider: string = 'z3-wasm';
-  public readonly version?: string;
-  public readonly budgetResource?: BudgetResource;
+  public override readonly operation: 'engine.z3' = 'engine.z3';
 
   private defaultTimeoutMs: number;
   private defaultFormat: 'smtlib2' | 'smtlib1';
 
   constructor(config: Z3WasmOracleConfig) {
-    super();
-    this.version = config.version;
-    this.budgetResource = config.budgetResource;
+    super({ ...config, provider: 'z3-wasm' });
     this.defaultBudgetSlice = config.budgetSlice;
     this.defaultTimeoutMs = config.defaultTimeoutMs ?? 30000;
     this.defaultFormat = config.defaultFormat ?? 'smtlib2';

@@ -28,6 +28,24 @@ export function createTaskHandle(
   return task;
 }
 
+/** Get a registered task by ID. */
+export function getTaskHandle(server: MCPServer, id: string): MCPTask | undefined {
+  return server.tasks.get(id);
+}
+
+/** Update a registered task's status/result/error. */
+export function updateTaskHandle(
+  server: MCPServer,
+  id: string,
+  updates: Partial<Pick<MCPTask, 'status' | 'result' | 'error'>>
+): MCPTask | undefined {
+  const task = server.tasks.get(id);
+  if (!task) return undefined;
+  const updated = { ...task, ...updates, updatedAt: Date.now() };
+  server.tasks.set(id, updated);
+  return updated;
+}
+
 /** Task manager for MCP server. */
 export class MCPTaskManager {
   private server: MCPServer;
@@ -59,7 +77,7 @@ export class MCPTaskManager {
 
   /** Get task by ID. */
   getTask(id: string): MCPTask | undefined {
-    return this.server.tasks.get(id);
+    return getTaskHandle(this.server, id);
   }
 
   /** Update task status. */
@@ -67,12 +85,7 @@ export class MCPTaskManager {
     id: string,
     updates: Partial<Pick<MCPTask, 'status' | 'result' | 'error'>>
   ): MCPTask | undefined {
-    const task = this.server.tasks.get(id);
-    if (!task) return undefined;
-
-    const updated = { ...task, ...updates, updatedAt: Date.now() };
-    this.server.tasks.set(id, updated);
-    return updated;
+    return updateTaskHandle(this.server, id, updates);
   }
 
   /** Mark task as running. */

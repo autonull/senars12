@@ -171,6 +171,32 @@ function substituteVariables(
 }
 
 /** Recursive CNF generation with Tseitin variables. */
+/** Introduce Tseitin variables and literals for a binary connective. */
+function binaryOperands(
+  formula: Formula,
+  tseitinVar: VariableTerm,
+  prefix: string,
+  state: CNFState
+) {
+  const { left, right } = formula as typeof formula & { left: Formula; right: Formula };
+  const leftVar = state.generator.fresh(`${prefix}_l`);
+  const rightVar = state.generator.fresh(`${prefix}_r`);
+  state.definitions.set(leftVar, left);
+  state.definitions.set(rightVar, right);
+  cnfRec(leftVar, left, state);
+  cnfRec(rightVar, right, state);
+
+  const lit = (name: string, positive: boolean) => literal(atom(name, [], false), positive);
+  return {
+    tLit: lit(tseitinVar.name, true),
+    negTLit: lit(tseitinVar.name, false),
+    lLit: lit(leftVar.name, true),
+    rLit: lit(rightVar.name, true),
+    negLLit: lit(leftVar.name, false),
+    negRLit: lit(rightVar.name, false),
+  };
+}
+
 function cnfRec(tseitinVar: VariableTerm, formula: Formula, state: CNFState): void {
   if (isAtom(formula)) {
     // Atomic formula: tseitinVar <=> atom
@@ -222,103 +248,54 @@ function cnfRec(tseitinVar: VariableTerm, formula: Formula, state: CNFState): vo
 
     case Connective.AND: {
       // t <=> (a & b)  =>  (t | ~a | ~b) & (~t | a) & (~t | b)
-      const left = formula.left!;
-      const right = formula.right!;
-      const leftVar = state.generator.fresh('and_l');
-      const rightVar = state.generator.fresh('and_r');
-      state.definitions.set(leftVar, left);
-      state.definitions.set(rightVar, right);
-      cnfRec(leftVar, left, state);
-      cnfRec(rightVar, right, state);
-
-      const tLit = literal(atom(tseitinVar.name, [], false), true);
-      const negTLit = literal(atom(tseitinVar.name, [], false), false);
-      const lLit = literal(atom(leftVar.name, [], false), true);
-      const rLit = literal(atom(rightVar.name, [], false), true);
-      const negLLit = literal(atom(leftVar.name, [], false), false);
-      const negRLit = literal(atom(rightVar.name, [], false), false);
-
-      // (t | ~l | ~r)
+      const { tLit, negTLit, lLit, rLit, negLLit, negRLit } = binaryOperands(
+        formula,
+        tseitinVar,
+        'and',
+        state
+      );
       state.clauses.push(clause(tLit, negLLit, negRLit));
-      // (~t | l)
       state.clauses.push(clause(negTLit, lLit));
-      // (~t | r)
       state.clauses.push(clause(negTLit, rLit));
       break;
     }
 
     case Connective.OR: {
       // t <=> (a | b)  =>  (~t | a | b) & (t | ~a) & (t | ~b)
-      const left = formula.left!;
-      const right = formula.right!;
-      const leftVar = state.generator.fresh('or_l');
-      const rightVar = state.generator.fresh('or_r');
-      state.definitions.set(leftVar, left);
-      state.definitions.set(rightVar, right);
-      cnfRec(leftVar, left, state);
-      cnfRec(rightVar, right, state);
-
-      const tLit = literal(atom(tseitinVar.name, [], false), true);
-      const negTLit = literal(atom(tseitinVar.name, [], false), false);
-      const lLit = literal(atom(leftVar.name, [], false), true);
-      const rLit = literal(atom(rightVar.name, [], false), true);
-      const negLLit = literal(atom(leftVar.name, [], false), false);
-      const negRLit = literal(atom(rightVar.name, [], false), false);
-
-      // (~t | l | r)
+      const { tLit, negTLit, lLit, rLit, negLLit, negRLit } = binaryOperands(
+        formula,
+        tseitinVar,
+        'or',
+        state
+      );
       state.clauses.push(clause(negTLit, lLit, rLit));
-      // (t | ~l)
       state.clauses.push(clause(tLit, negLLit));
-      // (t | ~r)
       state.clauses.push(clause(tLit, negRLit));
       break;
     }
 
     case Connective.IMPLIES: {
       // t <=> (a ==> b)  =>  t <=> (~a | b)
-      const left = formula.left!;
-      const right = formula.right!;
-      const leftVar = state.generator.fresh('imp_l');
-      const rightVar = state.generator.fresh('imp_r');
-      state.definitions.set(leftVar, left);
-      state.definitions.set(rightVar, right);
-      cnfRec(leftVar, left, state);
-      cnfRec(rightVar, right, state);
-
-      const tLit = literal(atom(tseitinVar.name, [], false), true);
-      const negTLit = literal(atom(tseitinVar.name, [], false), false);
-      const lLit = literal(atom(leftVar.name, [], false), true);
-      const rLit = literal(atom(rightVar.name, [], false), true);
-      const negLLit = literal(atom(leftVar.name, [], false), false);
-
-      // (~t | ~l | r)
+      const { tLit, negTLit, lLit, rLit, negLLit, negRLit } = binaryOperands(
+        formula,
+        tseitinVar,
+        'imp',
+        state
+      );
       state.clauses.push(clause(negTLit, negLLit, rLit));
-      // (t | l)
       state.clauses.push(clause(tLit, lLit));
-      // (t | ~r)
-      state.clauses.push(clause(tLit, literal(atom(rightVar.name, [], false), false)));
+      state.clauses.push(clause(tLit, negRLit));
       break;
     }
 
     case Connective.IFF: {
       // t <=> (a <=> b)  =>  t <=> (a & b) | (~a & ~b)
-      const left = formula.left!;
-      const right = formula.right!;
-      const leftVar = state.generator.fresh('iff_l');
-      const rightVar = state.generator.fresh('iff_r');
-      state.definitions.set(leftVar, left);
-      state.definitions.set(rightVar, right);
-      cnfRec(leftVar, left, state);
-      cnfRec(rightVar, right, state);
-
-      const tLit = literal(atom(tseitinVar.name, [], false), true);
-      const negTLit = literal(atom(tseitinVar.name, [], false), false);
-      const lLit = literal(atom(leftVar.name, [], false), true);
-      const rLit = literal(atom(rightVar.name, [], false), true);
-      const negLLit = literal(atom(leftVar.name, [], false), false);
-      const negRLit = literal(atom(rightVar.name, [], false), false);
-
-      // (t | l | ~r) & (t | ~l | r) & (~t | l | r) & (~t | ~l | ~r)
+      const { tLit, negTLit, lLit, rLit, negLLit, negRLit } = binaryOperands(
+        formula,
+        tseitinVar,
+        'iff',
+        state
+      );
       state.clauses.push(clause(tLit, lLit, negRLit));
       state.clauses.push(clause(tLit, negLLit, rLit));
       state.clauses.push(clause(negTLit, lLit, rLit));

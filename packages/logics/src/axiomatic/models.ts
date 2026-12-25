@@ -6,6 +6,7 @@
  */
 
 import type { Clock } from '@senars/kernel/env';
+import { dpllSolve } from './dpll';
 import { createDefaultClock } from '@senars/kernel/env';
 import {
   type ConstantTerm,
@@ -168,7 +169,14 @@ export class ModelFinder {
 
     // Simple DPLL-style search
     const assignment = new Map<string, boolean>();
-    this.dpll(cnf, variables, assignment, domain, models, startTime, clock);
+    dpllSolve(cnf.clauses, variables, assignment, {
+      literalKey: (lit) => this.atomKey(lit.atom),
+      shouldStop: () =>
+        clock.now() - startTime > this.config.timeoutMs || models.length >= this.config.maxModels,
+      onModel: () => {
+        models.push(this.assignmentToModel(assignment, domain));
+      },
+    });
 
     return models;
   }
@@ -194,103 +202,6 @@ export class ModelFinder {
       })
       .join(',');
     return `${atom.predicate}(${args})`;
-  }
-
-  /** DPLL search for satisfying assignment. */
-  private dpll(
-    cnf: CNFFormula,
-    variables: string[],
-    assignment: Map<string, boolean>,
-    domain: ConstantTerm[],
-    models: Model[],
-    startTime: number,
-    clock: Clock
-  ): boolean {
-    if (clock.now() - startTime > this.config.timeoutMs) return false;
-    if (models.length >= this.config.maxModels) return false;
-
-    // Unit propagation
-    let changed = true;
-    while (changed) {
-      changed = false;
-      for (const clause of cnf.clauses) {
-        let unassignedCount = 0;
-        let lastUnassigned: string | null = null;
-        let clauseSatisfied = false;
-
-        for (const lit of clause.literals) {
-          const key = this.atomKey(lit.atom);
-          const value = assignment.get(key);
-
-          if (value === undefined) {
-            unassignedCount++;
-            lastUnassigned = key;
-          } else if ((value && lit.sign) || (!value && !lit.sign)) {
-            clauseSatisfied = true;
-            break;
-          }
-        }
-
-        if (!clauseSatisfied) {
-          if (unassignedCount === 0) return false; // Conflict
-          if (unassignedCount === 1 && lastUnassigned) {
-            // Unit clause
-            const lit = clause.literals.find((l) => this.atomKey(l.atom) === lastUnassigned)!;
-            assignment.set(lastUnassigned, lit.sign);
-            changed = true;
-          }
-        }
-      }
-    }
-
-    // Check if all clauses satisfied
-    let allSatisfied = true;
-    for (const clause of cnf.clauses) {
-      let satisfied = false;
-      for (const lit of clause.literals) {
-        const key = this.atomKey(lit.atom);
-        const value = assignment.get(key);
-        if (value !== undefined && ((value && lit.sign) || (!value && !lit.sign))) {
-          satisfied = true;
-          break;
-        }
-      }
-      if (!satisfied) {
-        allSatisfied = false;
-        break;
-      }
-    }
-
-    if (allSatisfied) {
-      // Check if all variables assigned
-      const unassigned = variables.find((v) => !assignment.has(v));
-      if (!unassigned) {
-        // Found a model
-        const model = this.assignmentToModel(assignment, domain);
-        models.push(model);
-        return models.length < this.config.maxModels;
-      }
-    }
-
-    // Choose branching variable
-    const branchVar = variables.find((v) => !assignment.has(v));
-    if (!branchVar) return true;
-
-    // Try true
-    assignment.set(branchVar, true);
-    if (this.dpll(cnf, variables, assignment, domain, models, startTime, clock)) {
-      if (models.length >= this.config.maxModels) return false;
-    }
-    assignment.delete(branchVar);
-
-    // Try false
-    assignment.set(branchVar, false);
-    if (this.dpll(cnf, variables, assignment, domain, models, startTime, clock)) {
-      if (models.length >= this.config.maxModels) return false;
-    }
-    assignment.delete(branchVar);
-
-    return true;
   }
 
   /** Convert assignment to model. */

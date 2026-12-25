@@ -2,7 +2,6 @@
  * MiniSat Oracle — SAT solving through the oracle seam.
  */
 
-import { spawn } from 'child_process';
 import { randomUUID } from 'crypto';
 import { promises as fs } from 'fs';
 import { join } from 'path';
@@ -10,6 +9,7 @@ import type { BudgetResource } from '@senars/budget/budget';
 import { SenarsError } from '@senars/errors/senars-error';
 import type { OracleConfig, OracleInput } from '../oracle';
 import { PinnedOracle } from '../pinned';
+import { isBinaryAvailable, runBinary, type SolverOutput } from './binary-runner';
 
 /** Input for MiniSat SAT solving. */
 export interface MiniSatInput extends OracleInput {
@@ -26,21 +26,13 @@ export interface MiniSatOptions {
 }
 
 /** MiniSat execution result. */
-export interface MiniSatResult {
+export interface MiniSatResult extends SolverOutput {
   /** Solver result: 'SAT', 'UNSAT', 'UNKNOWN'. */
   result: 'SAT' | 'UNSAT' | 'UNKNOWN';
   /** Model (if SAT) - variable assignments. */
   model?: Map<number, boolean>;
   /** Model as array (for JSON serialization). */
   modelArray?: number[];
-  /** Raw stdout. */
-  stdout: string;
-  /** Raw stderr. */
-  stderr: string;
-  /** Exit code. */
-  exitCode: number;
-  /** Duration in ms. */
-  durationMs: number;
 }
 
 /** MiniSat Oracle configuration. */
@@ -54,17 +46,13 @@ export interface MiniSatOracleConfig extends OracleConfig {
 
 /** MiniSat Oracle implementation. */
 export class MiniSatOracle extends PinnedOracle<MiniSatInput, MiniSatResult> {
-  public readonly operation: 'engine.minisat' = 'engine.minisat';
-  public readonly provider: string = 'minisat';
-  public readonly version?: string;
-  public readonly budgetResource?: BudgetResource;
+  public override readonly operation: 'engine.minisat' = 'engine.minisat';
 
   private minisatPath: string;
   private defaultTimeoutMs: number;
 
   constructor(config: MiniSatOracleConfig) {
-    super();
-    this.version = config.version;
+    super({ ...config, provider: 'minisat' });
     this.minisatPath = config.minisatPath ?? 'minisat';
     this.defaultTimeoutMs = config.defaultTimeoutMs ?? 30000;
   }
@@ -84,49 +72,19 @@ export class MiniSatOracle extends PinnedOracle<MiniSatInput, MiniSatResult> {
       await fs.writeFile(cnfFile, cnf);
 
       const args = [cnfFile, outFile, ...extraArgs];
-
-      const startTs = Date.now();
-      return await new Promise((resolve, reject) => {
-        const child = spawn(this.minisatPath, args, { timeout: timeoutMs });
-        let stdout = '';
-        let stderr = '';
-
-        child.stdout.on('data', (data) => {
-          stdout += data.toString();
-        });
-        child.stderr.on('data', (data) => {
-          stderr += data.toString();
-        });
-
-        child.on('error', (err) => {
-          reject(new SenarsError(`MiniSat spawn error: ${err.message}`, 'OPERATION_ERROR'));
-        });
-
-        child.on('close', async (code) => {
-          const durationMs = Date.now() - startTs;
-          try {
-            const result = await this.parseOutput(
-              cnfFile,
-              outFile,
-              stdout,
-              stderr,
-              code ?? -1,
-              durationMs
-            );
-            resolve(result);
-          } catch (e) {
-            reject(e);
-          } finally {
-            // Cleanup temp files
-            try {
-              await fs.unlink(cnfFile);
-              await fs.unlink(outFile);
-            } catch {
-              // Ignore cleanup errors
-            }
-          }
-        });
-      });
+      const run = await runBinary(this.minisatPath, args, undefined, timeoutMs, 'MiniSat');
+      try {
+        return await this.parseOutput(
+          cnfFile,
+          outFile,
+          run.stdout,
+          run.stderr,
+          run.exitCode,
+          run.durationMs
+        );
+      } finally {
+        await Promise.allSettled([fs.unlink(cnfFile), fs.unlink(outFile)]);
+      }
     } catch (e) {
       // Cleanup on error
       try {
@@ -190,16 +148,9 @@ export class MiniSatOracle extends PinnedOracle<MiniSatInput, MiniSatResult> {
     return model;
   }
 
-  override async isAvailable(): Promise<boolean> {
-    try {
-      const child = spawn(this.minisatPath, [], { timeout: 5000 });
-      return new Promise((resolve) => {
-        child.on('close', (code) => resolve(code === 0 || code === 1)); // MiniSat returns 1 on no args
-        child.on('error', () => resolve(false));
-      });
-    } catch {
-      return false;
-    }
+  override isAvailable(): Promise<boolean> {
+    // MiniSat returns 1 on no args.
+    return isBinaryAvailable(this.minisatPath, [], (code) => code === 0 || code === 1);
   }
 }
 

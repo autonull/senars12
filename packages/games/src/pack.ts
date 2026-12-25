@@ -266,54 +266,38 @@ export function compareScorecards(
   return { regressed, details };
 }
 
+/** Gridworld config for predefined curricula. */
+function gridworldPackConfig(id: string, name: string, seed: number, maxSteps: number, size: number): GameConfig {
+  return {
+    id: id as GameId,
+    name,
+    kind: 'gridworld',
+    seed,
+    maxSteps,
+    initialState: {
+      step: 0,
+      episode: 0,
+      entities: new Map<string, EntityState>(),
+      agent: { position: { x: 0, y: 0 }, inventory: [], energy: 100, internal: new Map() },
+      env: new Map<string, unknown>([
+        ['size', size],
+        ['goal', { x: size - 1, y: size - 1 }],
+      ]),
+      rngState: seed.toString(),
+    },
+    transition: 'gridworld',
+    reward: 'sparse',
+    termination: { maxSteps: true, goalAchieved: true },
+    metadata: {},
+  };
+}
+
 /** Predefined game packs for common curricula. */
 export const PREDEFINED_PACKS: Record<string, () => GamePack> = {
   /** Basic gridworld progression. */
   gridworldBasic: () =>
     createGamePack('gridworld-basic', [
-      {
-        id: 'gridworld-3x3' as GameId,
-        name: '3x3 Gridworld',
-        kind: 'gridworld',
-        seed: 42,
-        maxSteps: 100,
-        initialState: {
-          step: 0,
-          episode: 0,
-          entities: new Map<string, EntityState>(),
-          agent: { position: { x: 0, y: 0 }, inventory: [], energy: 100, internal: new Map() },
-          env: new Map<string, unknown>([
-            ['size', 3],
-            ['goal', { x: 2, y: 2 }],
-          ]),
-          rngState: '42',
-        },
-        transition: 'gridworld',
-        reward: 'sparse',
-        termination: { maxSteps: true, goalAchieved: true },
-        metadata: {},
-      },
-      {
-        id: 'gridworld-5x5' as GameId,
-        name: '5x5 Gridworld',
-        kind: 'gridworld',
-        seed: 123,
-        maxSteps: 200,
-        initialState: {
-          step: 0,
-          episode: 0,
-          entities: new Map<string, EntityState>(),
-          agent: { position: { x: 0, y: 0 }, inventory: [], energy: 100, internal: new Map() },
-          env: new Map<string, unknown>([
-            ['size', 5],
-            ['goal', { x: 4, y: 4 }],
-          ]),
-          rngState: '123',
-        },
-        transition: 'gridworld',
-        reward: 'sparse',
-        termination: { maxSteps: true, goalAchieved: true },
-        metadata: {},
-      },
+      gridworldPackConfig('gridworld-3x3', '3x3 Gridworld', 42, 100, 3),
+      gridworldPackConfig('gridworld-5x5', '5x5 Gridworld', 123, 200, 5),
     ]),
 };

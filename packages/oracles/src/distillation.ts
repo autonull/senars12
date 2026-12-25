@@ -24,7 +24,7 @@ import type {
 } from '@senars/lm/system-one/distill';
 import { runBakeOff, validateHeadCandidate } from '@senars/lm/system-one/distill';
 import type {OracleConfig, OracleInput, OracleRegistry} from './oracle';
-import { PinnedOracle } from './pinned';
+import { PinnedOracle, registerPinnedOracles } from './pinned';
 import type { OraclePinStore } from './pins';
 
 /** Input for recording distillation labels. */
@@ -114,20 +114,13 @@ export type DistillationOutput =
 
 /** Distillation Oracle implementation. */
 export class DistillationOracle extends PinnedOracle<DistillationInput, DistillationOutput> {
-  public readonly operation: DistillationOracleConfig['operation'];
-  public readonly provider: string;
-  public readonly version?: string;
-  public readonly budgetResource?: BudgetResource;
+  declare public readonly operation: DistillationOracleConfig['operation'];
 
   private dataset: JudgmentDataset;
   private calibrators?: Map<string, IsotonicCalibrator>;
 
   constructor(config: DistillationOracleConfig) {
-    super();
-    this.operation = config.operation;
-    this.provider = config.provider;
-    this.version = config.version;
-    this.budgetResource = config.budgetResource;
+    super(config);
     this.defaultBudgetSlice = config.budgetSlice;
     this.dataset = config.dataset;
     this.calibrators = config.calibrators;
@@ -323,14 +316,5 @@ export function registerDistillationOracles(registry: OracleRegistry,
     oracles.push(createDistillationApplyLockOracle(dataset, calibrators));
   }
 
-  if (pinStore) {
-    for (const oracle of oracles) {
-      oracle.setPinStore(pinStore);
-    }
-  }
-  for (const oracle of oracles) {
-    registry.register(oracle);
-  }
-
-  return oracles;
+  return registerPinnedOracles(registry, oracles, pinStore);
 }

@@ -77,23 +77,31 @@ export function createInitialState(config: Partial<SchedulerConfig> = {}): Econo
   };
 }
 
+/** Apply a membership change to one task-kind bag, returning a new bag map. */
+function updateBag(
+  bags: EconomyState['bags'],
+  kind: EconomyTask['kind'],
+  mutate: (bag: Set<string>) => void
+): EconomyState['bags'] {
+  const newBags = new Map(bags);
+  const bag = newBags.get(kind);
+  if (bag) {
+    const newBag = new Set(bag);
+    mutate(newBag);
+    newBags.set(kind, newBag);
+  }
+  return newBags;
+}
+
 /** Add a task to the economy state. */
 export function addTask(state: EconomyState, task: EconomyTask): EconomyState {
   const newTasks = new Map(state.tasks);
   newTasks.set(task.id, task);
 
-  const newBags = new Map(state.bags);
-  const bag = newBags.get(task.kind);
-  if (bag) {
-    const newBag = new Set(bag);
-    newBag.add(task.id);
-    newBags.set(task.kind, newBag);
-  }
-
   return {
     ...state,
     tasks: newTasks,
-    bags: newBags,
+    bags: updateBag(state.bags, task.kind, (bag) => bag.add(task.id)),
   };
 }
 
@@ -105,18 +113,10 @@ export function removeTask(state: EconomyState, taskId: string): EconomyState {
   const newTasks = new Map(state.tasks);
   newTasks.delete(taskId);
 
-  const newBags = new Map(state.bags);
-  const bag = newBags.get(task.kind);
-  if (bag) {
-    const newBag = new Set(bag);
-    newBag.delete(taskId);
-    newBags.set(task.kind, newBag);
-  }
-
   return {
     ...state,
     tasks: newTasks,
-    bags: newBags,
+    bags: updateBag(state.bags, task.kind, (bag) => bag.delete(taskId)),
   };
 }
 

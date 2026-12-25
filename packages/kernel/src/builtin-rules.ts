@@ -15,24 +15,8 @@ export function registerBuiltinRules(executor: StepExecutor): void {
     truthOp: 'deduction',
     priority: 100,
     builtin: true,
-    condition: (premises) => {
-      const m = premises[0]!;
-      const n = premises[1]!;
-      // Check if predicate of first matches subject of second
-      return (
-        isInheritance(m.term) &&
-        isInheritance(n.term) &&
-        termsEqual(getPredicate(m.term), getSubject(n.term))
-      );
-    },
-    buildConclusion: (premises) => {
-      const m = premises[0]!;
-      const n = premises[1]!;
-      return createInheritance(
-        getSubject(m.term as CompoundTerm),
-        getPredicate(n.term as CompoundTerm)
-      );
-    },
+    condition: pairMatches(getPredicate, getSubject),
+    buildConclusion: pairConclusion(createInheritance, getSubject, getPredicate),
   });
 
   // Induction: S1-->P, S2-->P => S1-->S2
@@ -45,23 +29,8 @@ export function registerBuiltinRules(executor: StepExecutor): void {
     truthOp: 'induction',
     priority: 90,
     builtin: true,
-    condition: (premises) => {
-      const m = premises[0]!;
-      const n = premises[1]!;
-      return (
-        isInheritance(m.term) &&
-        isInheritance(n.term) &&
-        termsEqual(getPredicate(m.term), getPredicate(n.term))
-      );
-    },
-    buildConclusion: (premises) => {
-      const m = premises[0]!;
-      const n = premises[1]!;
-      return createInheritance(
-        getSubject(m.term as CompoundTerm),
-        getSubject(n.term as CompoundTerm)
-      );
-    },
+    condition: pairMatches(getPredicate, getPredicate),
+    buildConclusion: pairConclusion(createInheritance, getSubject, getSubject),
   });
 
   // Abduction: S-->P1, S-->P2 => P1-->P2
@@ -74,23 +43,8 @@ export function registerBuiltinRules(executor: StepExecutor): void {
     truthOp: 'abduction',
     priority: 80,
     builtin: true,
-    condition: (premises) => {
-      const m = premises[0]!;
-      const n = premises[1]!;
-      return (
-        isInheritance(m.term) &&
-        isInheritance(n.term) &&
-        termsEqual(getSubject(m.term), getSubject(n.term))
-      );
-    },
-    buildConclusion: (premises) => {
-      const m = premises[0]!;
-      const n = premises[1]!;
-      return createInheritance(
-        getPredicate(m.term as CompoundTerm),
-        getPredicate(n.term as CompoundTerm)
-      );
-    },
+    condition: pairMatches(getSubject, getSubject),
+    buildConclusion: pairConclusion(createInheritance, getPredicate, getPredicate),
   });
 
   // Revision: same term, different evidence
@@ -162,23 +116,8 @@ export function registerBuiltinRules(executor: StepExecutor): void {
     truthOp: 'resemblance',
     priority: 75,
     builtin: true,
-    condition: (premises) => {
-      const m = premises[0]!;
-      const n = premises[1]!;
-      return (
-        isInheritance(m.term) &&
-        isInheritance(n.term) &&
-        termsEqual(getPredicate(m.term), getPredicate(n.term))
-      );
-    },
-    buildConclusion: (premises) => {
-      const m = premises[0]!;
-      const n = premises[1]!;
-      return createSimilarity(
-        getSubject(m.term as CompoundTerm),
-        getSubject(n.term as CompoundTerm)
-      );
-    },
+    condition: pairMatches(getPredicate, getPredicate),
+    buildConclusion: pairConclusion(createSimilarity, getSubject, getSubject),
   });
 
   // Negation: ~A
@@ -217,6 +156,35 @@ export function registerBuiltinRules(executor: StepExecutor): void {
       return null;
     },
   });
+}
+
+/** Condition: both premises are inheritance whose selected ends are equal. */
+function pairMatches(
+  left: (term: CompoundTerm) => Term,
+  right: (term: CompoundTerm) => Term
+): (premises: Premise[]) => boolean {
+  return (premises) => {
+    const m = premises[0]!.term;
+    const n = premises[1]!.term;
+    return (
+      isInheritance(m) &&
+      isInheritance(n) &&
+      termsEqual(left(m), right(n))
+    );
+  };
+}
+
+/** Conclusion from the selected end of each inheritance premise. */
+function pairConclusion(
+  create: (first: Term, second: Term) => Term,
+  firstOf: (term: CompoundTerm) => Term,
+  secondOf: (term: CompoundTerm) => Term
+): (premises: Premise[]) => Term {
+  return (premises) =>
+    create(
+      firstOf(premises[0]!.term as CompoundTerm),
+      secondOf(premises[1]!.term as CompoundTerm)
+    );
 }
 
 /** Term helpers for rule conditions. */

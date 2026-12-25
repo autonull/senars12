@@ -10,7 +10,7 @@ import { createLogger } from '@senars/util/logger';
 import type { CommandModule } from '../../lib/cli';
 import { type CommonFlags, profileHelpSection, runCommandModule } from '../../lib/cli-utils';
 import { getProfile } from '@senars/profiles/index';
-import { createCommandModule, flagHelpers, handleErrors } from '../../lib/command-base';
+import { createJsonCommand, flagHelpers } from '../../lib/command-base';
 import { createAgentFromEnv, runAgent } from '../../lib/lifecycle';
 import { startEdgeWebUI } from '../../lib/edge-web-ui';
 
@@ -107,7 +107,7 @@ export async function runEdgeWorker(config: EdgeWorkerConfig = {}): Promise<void
   });
 }
 
-export const sections = createCommandModule(
+export const sections = createJsonCommand(
   {
     name: 'edge run',
     description: 'Run edge worker (zero-LM, WASM-only)',
@@ -136,25 +136,19 @@ export const sections = createCommandModule(
       'npx senars edge run --profile coprocessor',
     ],
   },
-  async (flags: CommonFlags, positional: string[], rawFlags): Promise<void> => {
-    await handleErrors(
-      async () => {
-        const config: EdgeWorkerConfig = {
-          profile:
-            (flagHelpers.str(
-              rawFlags,
-              '--profile',
-              flags.profile as string
-            ) as EdgeWorkerConfig['profile']) ?? 'device',
-          enableWebUI: flags.webUI,
-          webUIPort: flags.webUIPort,
-        };
+  async (flags: CommonFlags, positional: string[], rawFlags, jsonOutput): Promise<void> => {
+    const config: EdgeWorkerConfig = {
+      profile:
+        (flagHelpers.str(
+          rawFlags,
+          '--profile',
+          flags.profile as string
+        ) as EdgeWorkerConfig['profile']) ?? 'device',
+      enableWebUI: flags.webUI,
+      webUIPort: flags.webUIPort,
+    };
 
-        await runEdgeWorker(config);
-      },
-      flags,
-      'edge run'
-    );
+    await runEdgeWorker(config);
   }
 );
 

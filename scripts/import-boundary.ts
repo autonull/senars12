@@ -38,6 +38,8 @@ const EXEMPT = new Set([
   'packages/kernel/src/env.ts',
   'packages/faculties/src/engine.ts',
   'packages/faculties/src/judgment/judge.ts',
+  'packages/faculties/src/judgment/logistic-judge.ts',
+  'packages/faculties/src/judgment/temperature-scaler.ts',
   'packages/economy/src/scheduler.ts',
 ]);
 

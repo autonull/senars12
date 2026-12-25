@@ -6,9 +6,9 @@ import { loadConfig } from '@senars/config/index';
 import type { CommandModule } from '../../lib/cli';
 import type { CommonFlags } from '../../lib/cli-utils';
 import { runCommandModule } from '../../lib/cli-utils';
-import { createCommandModule, flagHelpers, handleErrors } from '../../lib/command-base';
+import { createJsonCommand, flagHelpers } from '../../lib/command-base';
 
-export const sections = createCommandModule(
+export const sections = createJsonCommand(
   {
     name: 'config list',
     description: 'List effective configuration',
@@ -28,43 +28,36 @@ export const sections = createCommandModule(
       'senars config list --section lm',
     ],
   },
-  async (flags: CommonFlags, positional: string[], rawFlags): Promise<void> => {
-    await handleErrors(
-      async () => {
-        const jsonOutput = flagHelpers.jsonMode(rawFlags);
-        const configPath = flagHelpers.str(rawFlags, '--config', 'senars.config.json');
-        const section = flagHelpers.str(rawFlags, '--section', '');
+  async (flags: CommonFlags, positional: string[], rawFlags, jsonOutput): Promise<void> => {
+    const configPath = flagHelpers.str(rawFlags, '--config', 'senars.config.json');
+    const section = flagHelpers.str(rawFlags, '--section', '');
 
-        const config = await loadConfig(configPath);
+    const config = await loadConfig(configPath);
 
-        let output: Record<string, unknown> = {
-          profile: config.profile,
-          lm: config.lm,
-          routing: config.routing,
-          systemOne: config.systemOne,
-          backends: config.backends,
-          bot: config.bot,
-          dialogue: config.dialogue,
-        };
+    let output: Record<string, unknown> = {
+      profile: config.profile,
+      lm: config.lm,
+      routing: config.routing,
+      systemOne: config.systemOne,
+      backends: config.backends,
+      bot: config.bot,
+      dialogue: config.dialogue,
+    };
 
-        if (section) {
-          output = { [section]: output[section] };
-        }
+    if (section) {
+      output = { [section]: output[section] };
+    }
 
-        if (jsonOutput) {
-          console.log(JSON.stringify(output, null, 2));
-        } else {
-          console.log('=== Effective Configuration ===\n');
-          printSection('Profile', output.profile);
-          printSection('LM', output.lm);
-          printSection('Routing', output.routing);
-          printSection('System One', output.systemOne);
-          printSection('Backends', output.backends);
-        }
-      },
-      flags,
-      'config list'
-    );
+    if (jsonOutput) {
+      console.log(JSON.stringify(output, null, 2));
+    } else {
+      console.log('=== Effective Configuration ===\n');
+      printSection('Profile', output.profile);
+      printSection('LM', output.lm);
+      printSection('Routing', output.routing);
+      printSection('System One', output.systemOne);
+      printSection('Backends', output.backends);
+    }
   }
 );
 

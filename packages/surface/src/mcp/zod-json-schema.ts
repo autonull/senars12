@@ -8,23 +8,9 @@ export function zodToJSONSchema(zodType: any): {
   properties: Record<string, any>;
   required: string[];
 } {
-  const typeName = zodType._def?.typeName ?? 'unknown';
-  if (typeName !== 'ZodObject') {
-    return { type: 'object', properties: {}, required: [] };
-  }
-
-  const shape = zodType.shape as Record<string, any>;
-  const properties: Record<string, any> = {};
-  for (const [key, value] of Object.entries(shape)) {
-    properties[key] = zodTypeToJSONSchemaProperty(value);
-  }
-  return {
-    type: 'object',
-    properties,
-    required: Object.entries(shape)
-      .filter(([, v]) => v._def?.typeName !== 'ZodOptional')
-      .map(([k]) => k),
-  };
+  return zodType._def?.typeName === 'ZodObject'
+    ? zodTypeToJSONSchemaProperty(zodType)
+    : { type: 'object', properties: {}, required: [] };
 }
 
 /** Convert Zod type to JSON Schema property. */

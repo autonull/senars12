@@ -71,6 +71,25 @@ export function createCommandModule(
   };
 }
 
+/** Create a command module with standard error handling and JSON-mode detection. */
+export function createJsonCommand(
+  options: CommandOptions,
+  handler: (
+    flags: CommonFlags,
+    positional: string[],
+    rawFlags: Flags,
+    jsonOutput: boolean
+  ) => Promise<void>
+): CommandModule {
+  return createCommandModule(options, (flags, positional, rawFlags) =>
+    handleErrors(
+      () => handler(flags, positional, rawFlags, flagHelpers.jsonMode(rawFlags)),
+      flags,
+      options.name
+    )
+  );
+}
+
 /** Standard flag helpers for common patterns. */
 export const flagHelpers = {
   /** Get string flag with fallback. */

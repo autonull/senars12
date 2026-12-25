@@ -198,8 +198,15 @@ const BENCH_BELIEFS = [
 ] as const;
 const BENCH_QUESTION = '<a-->f>?';
 
+export interface BenchmarkOptions {
+  /** Inference cycles to run the workload for. Default 24. */
+  cycles?: number;
+  /** Rows to return, costliest first. Default 10. */
+  limit?: number;
+}
+
 export async function runDerivationBenchmarks(
-  options: { cycles?: number; limit?: number } = {}
+  options: BenchmarkOptions = {}
 ): Promise<DerivationCost[]> {
   const { nar, dispose } = await createDiagnosticNAR({ maxConcepts: 100 });
   const costs = new Map<string, DerivationCost>();

@@ -2,11 +2,11 @@
  * Clingo Oracle — ASP solving through the oracle seam.
  */
 
-import { spawn } from 'child_process';
 import type { BudgetResource } from '@senars/budget/budget';
 import { SenarsError } from '@senars/errors/senars-error';
 import type { OracleConfig, OracleInput } from '../oracle';
 import { PinnedOracle } from '../pinned';
+import { isBinaryAvailable, runBinary } from './binary-runner';
 
 /** Input for Clingo ASP solving. */
 export interface ClingoInput extends OracleInput {
@@ -71,10 +71,7 @@ export interface ClingoOracleConfig extends OracleConfig {
 
 /** Clingo Oracle implementation. */
 export class ClingoOracle extends PinnedOracle<ClingoInput, ClingoResult> {
-  public readonly operation: 'engine.clingo' = 'engine.clingo';
-  public readonly provider: string = 'clingo';
-  public readonly version?: string;
-  public readonly budgetResource?: BudgetResource;
+  public override readonly operation: 'engine.clingo' = 'engine.clingo';
 
   private clingoPath: string;
   private defaultTimeoutMs: number;
@@ -82,8 +79,7 @@ export class ClingoOracle extends PinnedOracle<ClingoInput, ClingoResult> {
   private defaultFormat: 'json' | 'text';
 
   constructor(config: ClingoOracleConfig) {
-    super();
-    this.version = config.version;
+    super({ ...config, provider: 'clingo' });
     this.clingoPath = config.clingoPath ?? 'clingo';
     this.defaultTimeoutMs = config.defaultTimeoutMs ?? 30000;
     this.defaultModels = config.defaultModels ?? 0;
@@ -98,37 +94,8 @@ export class ClingoOracle extends PinnedOracle<ClingoInput, ClingoResult> {
     const extraArgs = options?.args ?? [];
 
     const args = ['--outf=' + format, models > 0 ? `-n ${models}` : '-n 0', ...extraArgs];
-
-    const startTs = Date.now();
-    return new Promise((resolve, reject) => {
-      const child = spawn(this.clingoPath, args, { timeout: timeoutMs });
-      let stdout = '';
-      let stderr = '';
-
-      child.stdout.on('data', (data) => {
-        stdout += data.toString();
-      });
-      child.stderr.on('data', (data) => {
-        stderr += data.toString();
-      });
-
-      child.on('error', (err) => {
-        reject(new SenarsError(`Clingo spawn error: ${err.message}`, 'OPERATION_ERROR'));
-      });
-
-      child.on('close', (code) => {
-        const durationMs = Date.now() - startTs;
-        const result = this.parseOutput(stdout, stderr, code ?? -1, durationMs, format);
-        resolve(result);
-      });
-
-      // As in z3 (S73 audit): a solver exiting before consuming the program
-      // fails the stdin flush EPIPE — unhandled, that crashes the host
-      // instead of settling on close with the real exit code.
-      child.stdin.on('error', () => undefined);
-      child.stdin.write(program);
-      child.stdin.end();
-    });
+    const run = await runBinary(this.clingoPath, args, program, timeoutMs, 'Clingo');
+    return this.parseOutput(run.stdout, run.stderr, run.exitCode, run.durationMs, format);
   }
 
   private parseOutput(
@@ -233,16 +200,8 @@ export class ClingoOracle extends PinnedOracle<ClingoInput, ClingoResult> {
     return result;
   }
 
-  override async isAvailable(): Promise<boolean> {
-    try {
-      const child = spawn(this.clingoPath, ['--version'], { timeout: 5000 });
-      return new Promise((resolve) => {
-        child.on('close', (code) => resolve(code === 0));
-        child.on('error', () => resolve(false));
-      });
-    } catch {
-      return false;
-    }
+  override isAvailable(): Promise<boolean> {
+    return isBinaryAvailable(this.clingoPath, ['--version']);
   }
 }
 

@@ -8,7 +8,7 @@ import { SenarsError } from '@senars/errors/senars-error';
 import { actionGrammar } from '@senars/lm/system-one/action-grammar';
 import type { LMOracleService } from './lm';
 import type {OracleConfig, OracleInput, OracleRegistry} from './oracle';
-import { PinnedOracle } from './pinned';
+import { PinnedOracle, registerPinnedOracles } from './pinned';
 import type { OraclePinStore } from './pins';
 
 /** Input for generating GBNF grammar. */
@@ -51,20 +51,13 @@ export type GbnfOutput = string | { text: string; grammar: string } | readonly s
 
 /** GBNF Oracle implementation. */
 export class GbnfOracle extends PinnedOracle<GbnfInput, GbnfOutput> {
-  public readonly operation: GbnfOracleConfig['operation'];
-  public readonly provider: string;
-  public readonly version?: string;
-  public readonly budgetResource?: BudgetResource;
+  declare public readonly operation: GbnfOracleConfig['operation'];
 
   private lmService?: LMOracleService;
   private actionProvider?: GbnfOracleConfig['actionProvider'];
 
   constructor(config: GbnfOracleConfig) {
-    super();
-    this.operation = config.operation;
-    this.provider = config.provider;
-    this.version = config.version;
-    this.budgetResource = config.budgetResource;
+    super(config);
     this.defaultBudgetSlice = config.budgetSlice;
     this.lmService = config.lmService;
     this.actionProvider = config.actionProvider;
@@ -204,14 +197,5 @@ export function registerGbnfOracles(registry: OracleRegistry,
     oracles.push(createGbnfActionsOracle(actionProvider));
   }
 
-  if (pinStore) {
-    for (const oracle of oracles) {
-      oracle.setPinStore(pinStore);
-    }
-  }
-  for (const oracle of oracles) {
-    registry.register(oracle);
-  }
-
-  return oracles;
+  return registerPinnedOracles(registry, oracles, pinStore);
 }

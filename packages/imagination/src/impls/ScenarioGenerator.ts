@@ -78,11 +78,17 @@ export class ScenarioGenerator {
     return 'goal';
   }
 
-  private generateBeliefEvent(hiddenRules: HiddenRule[]): Task | null {
+  private pickRule(hiddenRules: HiddenRule[]): HiddenRule | null {
     if (hiddenRules.length === 0) return null;
+    return hiddenRules[nextInt(this.rng, hiddenRules.length)] ?? null;
+  }
 
-    const ruleIndex = nextInt(this.rng, hiddenRules.length);
-    const rule = hiddenRules[ruleIndex];
+  private stripTruthSuffix(term: string): string {
+    return term.replace(/%.+$/, '').trim();
+  }
+
+  private generateBeliefEvent(hiddenRules: HiddenRule[]): Task | null {
+    const rule = this.pickRule(hiddenRules);
     if (!rule) return null;
     const noise = this.rng() < this.config.noiseLevel;
 
@@ -105,12 +111,9 @@ export class ScenarioGenerator {
   }
 
   private generateQuestionEvent(hiddenRules: HiddenRule[]): Task | null {
-    if (hiddenRules.length === 0) return null;
-
-    const ruleIndex = nextInt(this.rng, hiddenRules.length);
-    const rule = hiddenRules[ruleIndex];
+    const rule = this.pickRule(hiddenRules);
     if (!rule) return null;
-    const termStr = rule.term.replace(/%.+$/, '').trim();
+    const termStr = this.stripTruthSuffix(rule.term);
     const questionTermStr = termStr.replace(/^(\(.+\))$/, '($1)?');
 
     const term = this.parseTerm(questionTermStr);
@@ -118,12 +121,9 @@ export class ScenarioGenerator {
   }
 
   private generateGoalEvent(hiddenRules: HiddenRule[]): Task | null {
-    if (hiddenRules.length === 0) return null;
-
-    const ruleIndex = nextInt(this.rng, hiddenRules.length);
-    const rule = hiddenRules[ruleIndex];
+    const rule = this.pickRule(hiddenRules);
     if (!rule) return null;
-    const termStr = rule.term.replace(/%.+$/, '').trim();
+    const termStr = this.stripTruthSuffix(rule.term);
     const priority = 0.5 + this.rng() * 0.4;
 
     const term = this.parseTerm(termStr);

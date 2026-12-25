@@ -43,6 +43,20 @@ export interface CoreToolServer {
 }
 
 /** Register the standard MCP protocol tools on the server. */
+/** Format a paginated MCP collection as a text content result. */
+function paginatedResult<T>(
+  items: readonly T[],
+  cursor: number,
+  pageSize: number,
+  key: string
+): { content: Array<{ type: 'text'; text: string }> } {
+  const result = {
+    [key]: items.slice(cursor, cursor + pageSize),
+    nextCursor: cursor + pageSize < items.length ? String(cursor + pageSize) : undefined,
+  };
+  return { content: [{ type: 'text', text: JSON.stringify(result) }] };
+}
+
 export function registerCoreTools(server: CoreToolServer): void {
     server.registerTool({
       name: 'initialize',
@@ -79,13 +93,7 @@ export function registerCoreTools(server: CoreToolServer): void {
         const params = args as ListToolsParams;
         const tools = Array.from(server.server.tools.values());
         const cursor = params.cursor ? parseInt(params.cursor, 10) : 0;
-        const pageSize = 50;
-        const pageTools = tools.slice(cursor, cursor + pageSize);
-        const result: ListToolsResult = {
-          tools: pageTools,
-          nextCursor: cursor + pageSize < tools.length ? String(cursor + pageSize) : undefined,
-        };
-        return { content: [{ type: 'text', text: JSON.stringify(result) }] };
+        return paginatedResult(tools, cursor, 50, 'tools');
       },
     });
 
@@ -147,13 +155,7 @@ export function registerCoreTools(server: CoreToolServer): void {
         const params = args as ListResourcesParams;
         const resources = Array.from(server.server.resources.values());
         const cursor = params.cursor ? parseInt(params.cursor, 10) : 0;
-        const pageSize = 50;
-        const pageResources = resources.slice(cursor, cursor + pageSize);
-        const result: ListResourcesResult = {
-          resources: pageResources,
-          nextCursor: cursor + pageSize < resources.length ? String(cursor + pageSize) : undefined,
-        };
-        return { content: [{ type: 'text', text: JSON.stringify(result) }] };
+        return paginatedResult(resources, cursor, 50, 'resources');
       },
     });
 
@@ -195,13 +197,7 @@ export function registerCoreTools(server: CoreToolServer): void {
         const params = args as unknown as ListPromptsParams;
         const prompts = Array.from(server.server.prompts.values());
         const cursor = params.cursor ? parseInt(params.cursor, 10) : 0;
-        const pageSize = 50;
-        const pagePrompts = prompts.slice(cursor, cursor + pageSize);
-        const result: ListPromptsResult = {
-          prompts: pagePrompts,
-          nextCursor: cursor + pageSize < prompts.length ? String(cursor + pageSize) : undefined,
-        };
-        return { content: [{ type: 'text', text: JSON.stringify(result) }] };
+        return paginatedResult(prompts, cursor, 50, 'prompts');
       },
     });
 

@@ -19,7 +19,7 @@ import type {
   ReasoningBudget,
 } from '@senars/lm/system-one/types';
 import type {OracleConfig, OracleInput, OracleRegistry} from './oracle';
-import { PinnedOracle } from './pinned';
+import { PinnedOracle, registerPinnedOracles } from './pinned';
 import type { OraclePinStore } from './pins';
 
 /** Input for computing MC returns. */
@@ -95,10 +95,7 @@ export class CreditAssignmentOracle extends PinnedOracle<
   CreditAssignmentInput,
   CreditAssignmentOutput
 > {
-  public readonly operation: CreditAssignmentOracleConfig['operation'];
-  public readonly provider: string;
-  public readonly version?: string;
-  public readonly budgetResource?: BudgetResource;
+  declare public readonly operation: CreditAssignmentOracleConfig['operation'];
 
   private cache: EmbeddingCache;
   private manifold: JudgmentManifold;
@@ -108,11 +105,7 @@ export class CreditAssignmentOracle extends PinnedOracle<
   private agentOptions?: Partial<ManifoldRLAgentOptions>;
 
   constructor(config: CreditAssignmentOracleConfig) {
-    super();
-    this.operation = config.operation;
-    this.provider = config.provider;
-    this.version = config.version;
-    this.budgetResource = config.budgetResource;
+    super(config);
     this.defaultBudgetSlice = config.budgetSlice;
     this.cache = config.cache;
     this.manifold = config.manifold;
@@ -277,14 +270,5 @@ export function registerCreditAssignmentOracles(registry: OracleRegistry,
   );
   oracles.push(agentOracle);
 
-  if (pinStore) {
-    for (const oracle of oracles) {
-      oracle.setPinStore(pinStore);
-    }
-  }
-  for (const oracle of oracles) {
-    registry.register(oracle);
-  }
-
-  return oracles;
+  return registerPinnedOracles(registry, oracles, pinStore);
 }

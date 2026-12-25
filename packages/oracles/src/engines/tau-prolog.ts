@@ -56,18 +56,13 @@ export interface TauPrologOracleConfig extends OracleConfig {
 
 /** Tau Prolog Oracle implementation. */
 export class TauPrologOracle extends PinnedOracle<TauPrologInput, TauPrologResult> {
-  public readonly operation: 'engine.tau-prolog' = 'engine.tau-prolog';
-  public readonly provider: string = 'tau-prolog';
-  public readonly version?: string;
-  public readonly budgetResource?: BudgetResource;
+  public override readonly operation: 'engine.tau-prolog' = 'engine.tau-prolog';
 
   private defaultTimeoutMs: number;
   private defaultMaxSolutions: number;
 
   constructor(config: TauPrologOracleConfig) {
-    super();
-    this.version = config.version;
-    this.budgetResource = config.budgetResource;
+    super({ ...config, provider: 'tau-prolog' });
     this.defaultBudgetSlice = config.budgetSlice;
     this.defaultTimeoutMs = config.defaultTimeoutMs ?? 30000;
     this.defaultMaxSolutions = config.defaultMaxSolutions ?? 100;

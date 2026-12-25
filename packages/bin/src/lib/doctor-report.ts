@@ -37,12 +37,18 @@ import { runHealthChecks } from './health';
 
 const logger = createLogger({ scope: 'doctor' });
 
-const flags = parseFlags();
-const jsonOutput = jsonMode();
-const showDegradation = flags.has('--degradation');
-const showRoutingLog = flags.has('--routing-log');
-const showBenchmarks = flags.has('--benchmarks');
-const deep = flags.has('--deep');
+export interface DoctorReportOptions {
+  title?: string;
+}
+
+/** Build and print the onboarding diagnostic report. */
+export const runDoctor = async (options: DoctorReportOptions = {}): Promise<void> => {
+  const flags = parseFlags();
+  const jsonOutput = jsonMode(flags.argv);
+  const showDegradation = flags.has('--degradation');
+  const showRoutingLog = flags.has('--routing-log');
+  const showBenchmarks = flags.has('--benchmarks');
+  const deep = flags.has('--deep');
 
 interface DoctorOutput {
   lm: {
@@ -63,6 +69,7 @@ interface DoctorOutput {
     valid: boolean;
     profile?: { name: string; personality: string };
     backends?: { nar: boolean };
+    provenance?: string;
     error?: string;
   };
   routingMatrix: Record<string, string[]>;
@@ -89,8 +96,7 @@ interface DoctorOutput {
   persisted: { statePath: string; cycleCount: number; pendingTasks: number } | null;
 }
 
-const main = async (): Promise<void> => {
-  if (!jsonOutput) console.log('=== SeNARS doctor ===\n');
+  if (!jsonOutput) console.log(`=== ${options.title ?? 'SeNARS doctor'} ===\n`);
 
   // Effective LM resolution
   const settings = resolveLMSettings();
@@ -121,11 +127,12 @@ const main = async (): Promise<void> => {
 
   // Load config
   try {
-    const { config, systemOneConfig, provenance, statePath } = await loadDiagnosticConfig();
+    const { config, provenance, statePath } = await loadDiagnosticConfig();
     output.config = {
       valid: true,
       profile: { name: config.profile.name, personality: config.profile.personality },
       backends: { nar: config.backends.nar.enabled },
+      provenance,
     };
     if (config.routing) setRouting(config.routing as never);
 
@@ -217,6 +224,11 @@ const main = async (): Promise<void> => {
       `Embedded llama.cpp: ${output.embeddedLlama.available ? '✓ ' + output.embeddedLlama.detail : '✗ ' + output.embeddedLlama.detail}`
     );
     console.log(`Ollama daemon (local OpenAI-compatible): ${output.ollama}`);
+    if (!output.lm.available) {
+      console.log(
+        'No reachable LM. Guided fixes: `senars setup` (add --fetch to download the default local model).'
+      );
+    }
     console.log(`CPUs: ${output.cpus}`);
     console.log(
       `Config: ${output.config.valid ? 'valid' : 'invalid'}${output.config.error ? ` (${output.config.error})` : ''}`
@@ -276,10 +288,8 @@ const main = async (): Promise<void> => {
   }
 };
 
-export const runDoctor = main;
-
 if (process.argv[1]?.endsWith('doctor-report.ts')) {
-  main().catch((err) => {
+  runDoctor().catch((err) => {
     createLogger({ scope: 'doctor' }).error('doctor failed', err as Error);
     process.exit(1);
   });

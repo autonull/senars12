@@ -14,29 +14,13 @@ import { createHash, randomUUID } from 'crypto';
 import { SenarsError } from '@senars/errors/senars-error';
 import type { Clock } from './env';
 import { createDefaultClock } from './env';
-import type { EvidenceRef, TimestampMs, UUID } from './types';
+import type { EvidenceRef, Stamp, TimestampMs, UUID } from './types';
 import type { Stamp as PublicStamp } from '@senars/terms';
 
-export type { EvidenceRef, TimestampMs } from './types';
+export type { EvidenceRef, Stamp, TimestampMs } from './types';
 
 /** Get current timestamp from clock or default. */
 export const nowOf = (clock?: Clock): TimestampMs => (clock ?? createDefaultClock()).now();
-
-/** Stamp for a term/belief. */
-export interface Stamp {
-  /** Content-addressed identifier (hash of parents/derivation/evidenceRefs/height). */
-  readonly id: UUID;
-  /** Creation timestamp (milliseconds since epoch; informational, not hashed). */
-  readonly ts: TimestampMs;
-  /** Parent stamp IDs (causal parents). */
-  readonly parents: readonly UUID[];
-  /** Rule IDs used in derivation. */
-  readonly derivation: readonly string[];
-  /** Lamport height: 0 for roots, else 1 + max(parent heights). */
-  readonly height: number;
-  /** Typed evidence lineage inherited from ancestors (deduplicated). */
-  readonly evidenceRefs: readonly EvidenceRef[];
-}
 
 const refKey = (r: EvidenceRef): string => `${r.kind}|${r.originId}|${r.via ?? ''}`;
 
@@ -83,6 +67,25 @@ export function createRootStamp(
   };
 }
 
+/** Assemble a stamp from already-resolved parts. */
+function assembleStamp(
+  parentIds: readonly UUID[],
+  ruleId: string,
+  height: number,
+  evidenceRefs: readonly EvidenceRef[],
+  options: { ts?: TimestampMs; additionalRules?: readonly string[]; clock?: Clock }
+): Stamp {
+  const derivation = [ruleId, ...(options.additionalRules ?? [])];
+  return {
+    id: stampHash(parentIds, derivation, evidenceRefs, height),
+    ts: options.ts ?? nowOf(options.clock),
+    parents: parentIds,
+    derivation,
+    height,
+    evidenceRefs,
+  };
+}
+
 /** Create a derived stamp from parent stamps (height + evidence lineage compose). */
 export function createDerivedStamp(
   parents: readonly Stamp[],
@@ -96,20 +99,11 @@ export function createDerivedStamp(
 ): Stamp {
   const parentIds = parents.map((p) => p.id);
   const height = parents.length === 0 ? 0 : Math.max(...parents.map((p) => p.height)) + 1;
-  const derivation = [ruleId, ...(options.additionalRules ?? [])];
   const evidenceRefs = unionEvidenceRefs([
     ...parents.map((p) => p.evidenceRefs),
     options.evidenceRefs ?? [],
   ]);
-
-  return {
-    id: stampHash(parentIds, derivation, evidenceRefs, height),
-    ts: options.ts ?? nowOf(options.clock),
-    parents: parentIds,
-    derivation,
-    height,
-    evidenceRefs,
-  };
+  return assembleStamp(parentIds, ruleId, height, evidenceRefs, options);
 }
 
 /** Create a stamp from parent IDs (for replay/reconstruction). */
@@ -124,17 +118,8 @@ export function createStampFromIds(
     evidenceRefs?: readonly EvidenceRef[];
   } = {}
 ): Stamp {
-  const derivation = [ruleId, ...(options.additionalRules ?? [])];
   const evidenceRefs = unionEvidenceRefs([options.evidenceRefs ?? []]);
-
-  return {
-    id: stampHash(parentIds, derivation, evidenceRefs, height),
-    ts: options.ts ?? nowOf(options.clock),
-    parents: parentIds,
-    derivation,
-    height,
-    evidenceRefs,
-  };
+  return assembleStamp(parentIds, ruleId, height, evidenceRefs, options);
 }
 
 /** Merge multiple stamps (for revision/confluence). */

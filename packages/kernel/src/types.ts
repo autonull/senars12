@@ -60,13 +60,19 @@ export interface EvidenceRef {
   readonly via?: string;
 }
 
-/** Stamp for temporal/causal tracking (structural twin of `kernel/stamp.ts`). */
+/** Stamp for temporal/causal tracking. */
 export interface Stamp {
+  /** Content-addressed identifier (hash of parents/derivation/evidenceRefs/height). */
   readonly id: UUID;
+  /** Creation timestamp (milliseconds since epoch; informational, not hashed). */
   readonly ts: TimestampMs;
+  /** Parent stamp IDs (causal parents). */
   readonly parents: readonly UUID[];
+  /** Rule IDs used in derivation. */
   readonly derivation: readonly string[];
+  /** Lamport height: 0 for roots, else 1 + max(parent heights). */
   readonly height: number;
+  /** Typed evidence lineage inherited from ancestors (deduplicated). */
   readonly evidenceRefs: readonly EvidenceRef[];
 }
 

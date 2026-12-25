@@ -7,7 +7,7 @@ import { clamp, finiteOr, perSecond } from '@senars/util/numeric';
 import type { CommandModule } from '../../lib/cli';
 import type { CommonFlags } from '../../lib/cli-utils';
 import { runCommandModule } from '../../lib/cli-utils';
-import { createCommandModule, flagHelpers, handleErrors } from '../../lib/command-base';
+import { createJsonCommand, flagHelpers } from '../../lib/command-base';
 import { createDiagnosticNAR, runDerivationBenchmarks } from '../../lib/diagnostics';
 
 interface BenchResult {
@@ -22,7 +22,7 @@ interface BenchResult {
   }>;
 }
 
-export const sections = createCommandModule(
+export const sections = createJsonCommand(
   {
     name: 'doctor bench',
     description: 'Run micro-benchmarks',
@@ -46,79 +46,72 @@ export const sections = createCommandModule(
       'senars doctor bench --output bench-results.json',
     ],
   },
-  async (flags: CommonFlags, positional: string[], rawFlags): Promise<void> => {
-    await handleErrors(
-      async () => {
-        const jsonOutput = flagHelpers.jsonMode(rawFlags);
-        const outputPath = flagHelpers.str(rawFlags, '--output', '');
-        const cycles = clamp(finiteOr(flagHelpers.str(rawFlags, '--cycles', '24'), 24), 1, 200);
-        const runDerivations =
-          flagHelpers.has(rawFlags, '--derivations') || flagHelpers.has(rawFlags, '--all');
-        const runInference =
-          flagHelpers.has(rawFlags, '--inference') ||
-          flagHelpers.has(rawFlags, '--all') ||
-          !runDerivations;
+  async (flags: CommonFlags, positional: string[], rawFlags, jsonOutput): Promise<void> => {
+    const outputPath = flagHelpers.str(rawFlags, '--output', '');
+    const cycles = clamp(finiteOr(flagHelpers.str(rawFlags, '--cycles', '24'), 24), 1, 200);
+    const runDerivations =
+      flagHelpers.has(rawFlags, '--derivations') || flagHelpers.has(rawFlags, '--all');
+    const runInference =
+      flagHelpers.has(rawFlags, '--inference') ||
+      flagHelpers.has(rawFlags, '--all') ||
+      !runDerivations;
 
-        const result: BenchResult = { timestamp: new Date().toISOString() };
+    const result: BenchResult = { timestamp: new Date().toISOString() };
 
-        if (!jsonOutput) console.log('=== SeNARS Benchmarks ===\n');
+    if (!jsonOutput) console.log('=== SeNARS Benchmarks ===\n');
 
-        // Inference benchmark
-        if (runInference) {
-          if (!jsonOutput) console.log(`Running ${cycles} NAR inference cycles...`);
-          const { nar, dispose } = await createDiagnosticNAR({ maxConcepts: 100 });
-          const elapsed = stopwatch();
-          const derived = await nar.run(cycles);
-          const ms = elapsed();
-          const cycPerSec = perSecond(cycles, ms);
+    // Inference benchmark
+    if (runInference) {
+      if (!jsonOutput) console.log(`Running ${cycles} NAR inference cycles...`);
+      const { nar, dispose } = await createDiagnosticNAR({ maxConcepts: 100 });
+      const elapsed = stopwatch();
+      const derived = await nar.run(cycles);
+      const ms = elapsed();
+      const cycPerSec = perSecond(cycles, ms);
 
-          result.inference = { cycles, ms, cycPerSec, derivations: derived };
+      result.inference = { cycles, ms, cycPerSec, derivations: derived };
 
-          if (!jsonOutput) {
+      if (!jsonOutput) {
+        console.log(
+          `  ${cycles} cycles in ${ms}ms (${cycPerSec.toFixed(0)} cyc/s), derivations=${derived}`
+        );
+      }
+      await dispose();
+    }
+
+    // Derivation benchmarks
+    if (runDerivations) {
+      if (!jsonOutput) console.log('\nRunning derivation cost benchmarks...');
+      const derivations = await runDerivationBenchmarks();
+      result.derivations = derivations;
+
+      if (!jsonOutput) {
+        console.log('  Top costly derivations:');
+        if (!derivations.length) {
+          console.log('    (no rule fires produced by the benchmark workload)');
+        } else {
+          for (const d of derivations) {
             console.log(
-              `  ${cycles} cycles in ${ms}ms (${cycPerSec.toFixed(0)} cyc/s), derivations=${derived}`
+              `    ${d.rule.padEnd(20)} ${d.conclusion}  calls=${d.calls} cpuMs=${d.cpuMs.toFixed(2)} durationMs=${d.durationMs.toFixed(2)}`
             );
           }
-          await dispose();
         }
+      }
+    }
 
-        // Derivation benchmarks
-        if (runDerivations) {
-          if (!jsonOutput) console.log('\nRunning derivation cost benchmarks...');
-          const derivations = await runDerivationBenchmarks();
-          result.derivations = derivations;
+    if (!jsonOutput && !runDerivations) {
+      console.log('\nFull suites: pnpm bench');
+    }
 
-          if (!jsonOutput) {
-            console.log('  Top costly derivations:');
-            if (!derivations.length) {
-              console.log('    (no rule fires produced by the benchmark workload)');
-            } else {
-              for (const d of derivations) {
-                console.log(
-                  `    ${d.rule.padEnd(20)} ${d.conclusion}  calls=${d.calls} cpuMs=${d.cpuMs.toFixed(2)} durationMs=${d.durationMs.toFixed(2)}`
-                );
-              }
-            }
-          }
-        }
-
-        if (!jsonOutput && !runDerivations) {
-          console.log('\nFull suites: pnpm bench');
-        }
-
-        if (jsonOutput) {
-          const json = JSON.stringify(result, null, 2);
-          if (outputPath) {
-            const { writeFileSync } = await import('node:fs');
-            writeFileSync(outputPath, json);
-          } else {
-            console.log(json);
-          }
-        }
-      },
-      flags,
-      'doctor bench'
-    );
+    if (jsonOutput) {
+      const json = JSON.stringify(result, null, 2);
+      if (outputPath) {
+        const { writeFileSync } = await import('node:fs');
+        writeFileSync(outputPath, json);
+      } else {
+        console.log(json);
+      }
+    }
   }
 );
 

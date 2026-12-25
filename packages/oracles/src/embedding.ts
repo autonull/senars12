@@ -14,7 +14,7 @@ import {
 import type { EmbeddingCache } from '@senars/lm/system-one/types';
 import type { EmbeddingGenerator } from '@senars/memory/embedding';
 import type { OracleConfig, OracleInput, OracleRegistry } from './oracle';
-import { PinnedOracle } from './pinned';
+import { PinnedOracle, registerPinnedOracles } from './pinned';
 import type { OraclePinStore } from './pins';
 
 /** Input for embedding generation. */
@@ -77,10 +77,7 @@ export type EmbeddingOutput =
 
 /** Embedding Oracle implementation. */
 export class EmbeddingOracle extends PinnedOracle<EmbeddingInput, EmbeddingOutput> {
-  public readonly operation: EmbeddingOracleConfig['operation'];
-  public readonly provider: string;
-  public readonly version?: string;
-  public readonly budgetResource?: BudgetResource;
+  declare public readonly operation: EmbeddingOracleConfig['operation'];
 
   private embeddingGenerator: EmbeddingGenerator;
   private embeddingCache?: EmbeddingCache;
@@ -89,11 +86,7 @@ export class EmbeddingOracle extends PinnedOracle<EmbeddingInput, EmbeddingOutpu
   private episodicMemory?: EmbeddingOracleConfig['episodicMemory'];
 
   constructor(config: EmbeddingOracleConfig) {
-    super();
-    this.operation = config.operation;
-    this.provider = config.provider;
-    this.version = config.version;
-    this.budgetResource = config.budgetResource;
+    super(config);
     this.defaultBudgetSlice = config.budgetSlice;
     this.embeddingGenerator = config.embeddingGenerator;
     this.embeddingCache = config.embeddingCache;
@@ -300,14 +293,5 @@ export function registerEmbeddingOracles(
     oracles.push(createHardNegativeMineOracle(embeddingGenerator, beliefSource, episodicMemory));
   }
 
-  if (pinStore) {
-    for (const oracle of oracles) {
-      oracle.setPinStore(pinStore);
-    }
-  }
-  for (const oracle of oracles) {
-    registry.register(oracle);
-  }
-
-  return oracles;
+  return registerPinnedOracles(registry, oracles, pinStore);
 }

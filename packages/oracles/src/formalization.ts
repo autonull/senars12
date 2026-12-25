@@ -38,19 +38,13 @@ export class FormalizationOracle extends PinnedOracle<
   NLToFormalInput | FormalToNlInput,
   PerceivedInterpretation | GenerationOutput
 > {
-  public readonly operation: 'formalization.nlToFormal' | 'formalization.formalToNl';
-  public readonly provider: string;
-  public readonly version?: string;
+  declare public readonly operation: 'formalization.nlToFormal' | 'formalization.formalToNl';
   /** No budget resource is charged for formalization calls. */
-  public readonly budgetResource: undefined = undefined;
 
   private readonly formalizer: Formalizer;
 
   constructor(config: FormalizationOracleConfig) {
-    super();
-    this.operation = config.operation;
-    this.provider = config.provider;
-    this.version = config.version;
+    super(config);
     this.formalizer = createFormalizer(config.lmService);
   }
 

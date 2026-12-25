@@ -223,17 +223,20 @@ export function computeUtilityGradient(
   gradient: GradientView,
   epsilon = 0.01
 ): number {
+  const utilityWith = (view: GradientView) =>
+    calculateTaskUtility(task, [], 0, {
+      budgetPerIteration: 100,
+      fairnessWindow: 1000,
+      minWeight: 0.001,
+      explorationRate: 0.05,
+      aging: { decayRate: 0.995, minActivation: 0.01, accessBoost: 0.1, maxAge: 10000 },
+      overlays: [gradientToOverlay(view)],
+      metareasoningEnabled: false,
+      marginThreshold: 0.15,
+    });
+
   // Finite difference approximation of utility w.r.t. drive weights
-  const baseUtility = calculateTaskUtility(task, [], 0, {
-    budgetPerIteration: 100,
-    fairnessWindow: 1000,
-    minWeight: 0.001,
-    explorationRate: 0.05,
-    aging: { decayRate: 0.995, minActivation: 0.01, accessBoost: 0.1, maxAge: 10000 },
-    overlays: [gradientToOverlay(gradient)],
-    metareasoningEnabled: false,
-    marginThreshold: 0.15,
-  });
+  const baseUtility = utilityWith(gradient);
 
   // Perturb each drive weight slightly and measure change
   let gradientSum = 0;
@@ -241,17 +244,7 @@ export function computeUtilityGradient(
     const perturbedDrives = DEFAULT_DRIVES.map((d) =>
       d.type === driveType ? { ...d, weight: d.weight + epsilon } : d
     );
-    const perturbedGradient = computeGradientView(perturbedDrives);
-    const perturbedUtility = calculateTaskUtility(task, [], 0, {
-      budgetPerIteration: 100,
-      fairnessWindow: 1000,
-      minWeight: 0.001,
-      explorationRate: 0.05,
-      aging: { decayRate: 0.995, minActivation: 0.01, accessBoost: 0.1, maxAge: 10000 },
-      overlays: [gradientToOverlay(perturbedGradient)],
-      metareasoningEnabled: false,
-      marginThreshold: 0.15,
-    });
+    const perturbedUtility = utilityWith(computeGradientView(perturbedDrives));
     gradientSum += (perturbedUtility.total - baseUtility.total) / epsilon;
   }
 

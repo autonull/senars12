@@ -68,19 +68,14 @@ export interface ClingoWasmOracleConfig extends OracleConfig {
 
 /** Clingo WASM Oracle implementation. */
 export class ClingoWasmOracle extends PinnedOracle<ClingoWasmInput, ClingoWasmResult> {
-  public readonly operation: 'engine.clingo' = 'engine.clingo';
-  public readonly provider: string = 'clingo-wasm';
-  public readonly version?: string;
-  public readonly budgetResource?: BudgetResource;
+  public override readonly operation: 'engine.clingo' = 'engine.clingo';
 
   private defaultTimeoutMs: number;
   private defaultModels: number;
   private defaultFormat: 'json' | 'text';
 
   constructor(config: ClingoWasmOracleConfig) {
-    super();
-    this.version = config.version;
-    this.budgetResource = config.budgetResource;
+    super({ ...config, provider: 'clingo-wasm' });
     this.defaultBudgetSlice = config.budgetSlice;
     this.defaultTimeoutMs = config.defaultTimeoutMs ?? 30000;
     this.defaultModels = config.defaultModels ?? 0;

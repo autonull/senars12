@@ -52,7 +52,7 @@ export const PROVIDER_SEAMS: readonly ProviderSeam[] = [
   {
     id: 'lm-rule-apply',
     call: 'LMRule.apply',
-    callSites: [{ file: 'packages/lm/src/rule/LMRule.ts', contains: 'await withTimeout(' }],
+    callSites: [{ file: 'packages/lm/src/rule/execution.ts', contains: 'await withTimeout(' }],
     onCyclePath: false,
     bounded: true,
     bound: 'LMRule.callTimeoutMs — the deadline on one provider call, default 8s',

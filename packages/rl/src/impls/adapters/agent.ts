@@ -201,23 +201,22 @@ function armTools(numArms: number): { name: string; execute: () => Promise<any> 
   }));
 }
 
-/**
- * Bandit-specific native agent
- */
-export class BanditNativeAgent extends NativeSenarsAgent {
-  private readonly numArms: number;
+/** Shared bandit-native agent behavior. */
+abstract class BanditNativeAgentBase extends NativeSenarsAgent {
   private readonly actionTerms: Term[];
 
-  constructor(nar: NAR, numArms: number = 3, maxDerivationsPerStep: number = 3) {
-    const selector = new BanditSelector({ numArms, explorationRate: 0.2, rng: nar.rng });
+  protected constructor(
+    nar: NAR,
+    numArms: number,
+    maxDerivationsPerStep: number,
+    selector: NativeActionSelector
+  ) {
     super(nar, { selector, maxDerivationsPerStep, useTDLearning: true, gamma: 0.99 });
-    this.numArms = numArms;
     this.actionTerms = Array.from({ length: numArms }, (_, i) => operationTerm(`pull_arm_${i}`));
-
     this.registerTools(armTools(numArms));
   }
 
-  override getAvailableActions(env: any): Term[] {
+  override getAvailableActions(_env: any): Term[] {
     return this.actionTerms;
   }
 
@@ -225,12 +224,26 @@ export class BanditNativeAgent extends NativeSenarsAgent {
     return `pull_arm_${action}`;
   }
 
-  protected override getInitialStateId(env: any): string {
+  protected override getInitialStateId(_env: any): string {
     return 'bandit_state';
   }
 
-  override getStateId(env: any): string {
+  override getStateId(_env: any): string {
     return 'bandit_state';
+  }
+}
+
+/**
+ * Bandit-specific native agent
+ */
+export class BanditNativeAgent extends BanditNativeAgentBase {
+  constructor(nar: NAR, numArms: number = 3, maxDerivationsPerStep: number = 3) {
+    super(
+      nar,
+      numArms,
+      maxDerivationsPerStep,
+      new BanditSelector({ numArms, explorationRate: 0.2, rng: nar.rng })
+    );
   }
 }
 
@@ -291,37 +304,18 @@ export class GridWorldNativeAgent extends NativeSenarsAgent {
 /**
  * Non-stationary bandit native agent
  */
-export class NonStationaryNativeAgent extends NativeSenarsAgent {
-  private readonly numArms: number;
-  private readonly actionTerms: Term[];
-
+export class NonStationaryNativeAgent extends BanditNativeAgentBase {
   constructor(nar: NAR, numArms: number = 2, maxDerivationsPerStep: number = 3) {
-    const selector = new NonStationarySelector({
+    super(
+      nar,
       numArms,
-      changeDetectionThreshold: 0.3,
-      explorationRate: 0.2,
-      rng: nar.rng,
-    });
-    super(nar, { selector, maxDerivationsPerStep, useTDLearning: true, gamma: 0.99 });
-    this.numArms = numArms;
-    this.actionTerms = Array.from({ length: numArms }, (_, i) => operationTerm(`pull_arm_${i}`));
-
-    this.registerTools(armTools(numArms));
-  }
-
-  override getAvailableActions(env: any): Term[] {
-    return this.actionTerms;
-  }
-
-  override getActionName(action: number): string {
-    return `pull_arm_${action}`;
-  }
-
-  protected override getInitialStateId(env: any): string {
-    return 'bandit_state';
-  }
-
-  override getStateId(env: any): string {
-    return 'bandit_state';
+      maxDerivationsPerStep,
+      new NonStationarySelector({
+        numArms,
+        changeDetectionThreshold: 0.3,
+        explorationRate: 0.2,
+        rng: nar.rng,
+      })
+    );
   }
 }

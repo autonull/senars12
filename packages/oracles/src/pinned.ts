@@ -7,24 +7,46 @@
 
 import { type BudgetResource, type BudgetSlice, consume } from '@senars/budget/budget';
 import { SenarsError } from '@senars/errors/senars-error';
+import type { OracleRegistry } from './oracle';
 import type {
   Oracle,
+  OracleConfig,
   OracleInput,
   OracleMeta,
-  OracleOperation,
   OracleOutput,
   OracleStats,
-} from './oracle';
+} from './oracle-types';
 import type { OraclePinStore } from './pins';
+
+/** Attach a pin store (when present) and register every oracle. */
+export function registerPinnedOracles<T extends PinnedOracle<any, any>>(
+  registry: OracleRegistry,
+  oracles: T[],
+  pinStore?: OraclePinStore
+): T[] {
+  for (const oracle of oracles) {
+    if (pinStore) oracle.setPinStore(pinStore);
+    registry.register(oracle);
+  }
+  return oracles;
+}
 
 /** Oracle template over the pin/replay/budget/stats protocol. */
 export abstract class PinnedOracle<I extends OracleInput, R> implements Oracle<I, R> {
-  abstract readonly operation: OracleOperation;
-  abstract readonly provider: string;
-  abstract readonly version?: string;
-  abstract readonly budgetResource?: BudgetResource;
+  public readonly operation: OracleConfig['operation'];
+  public readonly provider: string;
+  public readonly version?: string;
+  public readonly budgetResource?: BudgetResource;
 
   protected defaultBudgetSlice?: BudgetSlice;
+
+  constructor(config: OracleConfig) {
+    this.operation = config.operation;
+    this.provider = config.provider;
+    this.version = config.version;
+    this.budgetResource = config.budgetResource;
+    this.defaultBudgetSlice = config.budgetSlice;
+  }
   protected readonly stats: OracleStats = {
     totalCalls: 0,
     successfulCalls: 0,

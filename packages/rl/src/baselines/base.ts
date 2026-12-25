@@ -35,6 +35,48 @@ export interface BanditMetrics {
  * Abstract base class for bandit algorithms.
  * Subclasses implement `selectAction` and `update`.
  */
+/** Common aggregate metrics for baseline algorithms. */
+export function baselineMetrics(totalSteps: number, totalReward: number) {
+  return {
+    avgReward: totalSteps > 0 ? totalReward / totalSteps : 0,
+    totalSteps,
+    totalReward,
+  };
+}
+
+/** Run one episode with a state/action-selecting/updating baseline agent. */
+export function runBaselineEpisode<S, A>(
+  agent: {
+    selectAction(state: S, previousAction?: A): A;
+    update(
+      state: S,
+      action: A,
+      reward: number,
+      nextState: S,
+      nextAction: A | undefined,
+      terminal: boolean
+    ): void;
+  },
+  env: EpisodeGame<S, A>,
+  maxSteps = 100
+): number {
+  let episodeReward = 0;
+  env.reset();
+  let state = env.state();
+  let action = agent.selectAction(state);
+  for (let i = 0; i < maxSteps; i++) {
+    const { reward, terminal } = env.step(action);
+    const nextState = env.state();
+    const nextAction = terminal ? undefined : agent.selectAction(nextState, action);
+    agent.update(state, action, reward, nextState, nextAction, terminal);
+    episodeReward += reward;
+    state = nextState;
+    action = nextAction!;
+    if (terminal) break;
+  }
+  return episodeReward;
+}
+
 export abstract class BanditBase<Config extends BanditConfig, State extends BanditState> {
   protected rng: SeededRNG;
   protected config: Config;
@@ -54,8 +96,15 @@ export abstract class BanditBase<Config extends BanditConfig, State extends Band
   /** Select an action (arm) — implemented by subclass. */
   abstract selectAction(): number;
 
-  /** Update internal state after receiving reward — implemented by subclass. */
-  abstract update(action: number, reward: number): void;
+  /** Update internal state after receiving reward. */
+  update(action: number, reward: number): void {
+    this.counts[action] = (this.counts[action] ?? 0) + 1;
+    const n = this.counts[action] ?? 1;
+    const q = this.qValues[action] ?? 0;
+    this.qValues[action] = q + (reward - q) / n;
+    this.totalSteps++;
+    this.totalReward += reward;
+  }
 
   /** Get current Q-value estimates. */
   getQValues(): number[] {
@@ -69,11 +118,7 @@ export abstract class BanditBase<Config extends BanditConfig, State extends Band
 
   /** Get aggregate metrics. */
   getMetrics(): BanditMetrics {
-    return {
-      avgReward: this.totalSteps > 0 ? this.totalReward / this.totalSteps : 0,
-      totalSteps: this.totalSteps,
-      totalReward: this.totalReward,
-    };
+    return baselineMetrics(this.totalSteps, this.totalReward);
   }
 
   /** Get serializable state for checkpointing. */
@@ -193,11 +238,7 @@ export abstract class ValueFunctionBase<Config extends VFConfig, State extends V
 
   /** Get aggregate metrics. */
   getMetrics(): VFMetrics {
-    return {
-      avgReward: this.totalSteps > 0 ? this.totalReward / this.totalSteps : 0,
-      totalSteps: this.totalSteps,
-      totalReward: this.totalReward,
-    };
+    return baselineMetrics(this.totalSteps, this.totalReward);
   }
 
   /** Get serializable state for checkpointing. */
@@ -219,22 +260,8 @@ export abstract class ValueFunctionBase<Config extends VFConfig, State extends V
   }
 
   /** Run a single episode against an episodic game environment. */
-  runEpisode(env: EpisodeGame<S, A>, maxSteps: number = 100): number {
-    let episodeReward = 0;
-    env.reset();
-    let state = env.state();
-    let action = this.selectAction(state);
-    for (let i = 0; i < maxSteps; i++) {
-      const { reward, terminal } = env.step(action);
-      const nextState = env.state();
-      const nextAction = terminal ? undefined : this.selectAction(nextState);
-      this.update(state, action, reward, nextState, nextAction, terminal);
-      episodeReward += reward;
-      state = nextState;
-      action = nextAction!;
-      if (terminal) break;
-    }
-    return episodeReward;
+  runEpisode(env: EpisodeGame<S, A>, maxSteps = 100): number {
+    return runBaselineEpisode(this, env, maxSteps);
   }
 }
 

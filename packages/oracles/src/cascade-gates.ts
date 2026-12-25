@@ -18,7 +18,7 @@ import { createTraceGrader, type TraceGradeResult } from '@senars/lm/system-one/
 import type { EmbeddingCache, JudgmentManifold, ReasoningBudget } from '@senars/lm/system-one/types';
 import { createWakeGate, type WakeVerdict } from '@senars/lm/system-one/wake-gate';
 import type {OracleConfig, OracleInput, OracleRegistry} from './oracle';
-import { PinnedOracle } from './pinned';
+import { PinnedOracle, registerPinnedOracles } from './pinned';
 import type { OraclePinStore } from './pins';
 
 /** Input for groundedness check. */
@@ -78,10 +78,7 @@ export type CascadeGatesInput =
 
 /** Cascade Gates Oracle implementation. */
 export class CascadeGatesOracle extends PinnedOracle<CascadeGatesInput, CascadeGatesResult> {
-  public readonly operation: CascadeGatesOracleConfig['operation'];
-  public readonly provider: string;
-  public readonly version?: string;
-  public readonly budgetResource?: BudgetResource;
+  declare public readonly operation: CascadeGatesOracleConfig['operation'];
 
   private manifold: JudgmentManifold;
   private embeddingCache: EmbeddingCache;
@@ -97,11 +94,7 @@ export class CascadeGatesOracle extends PinnedOracle<CascadeGatesInput, CascadeG
   private wakeGate: ReturnType<typeof createWakeGate> | null = null;
 
   constructor(config: CascadeGatesOracleConfig) {
-    super();
-    this.operation = config.operation;
-    this.provider = config.provider;
-    this.version = config.version;
-    this.budgetResource = config.budgetResource;
+    super(config);
     this.defaultBudgetSlice = config.budgetSlice;
     this.manifold = config.manifold;
     this.embeddingCache = config.embeddingCache;
@@ -284,14 +277,5 @@ export function registerCascadeGatesOracles(registry: OracleRegistry,
     oracles.push(createResourceChargeOracle(manifold, embeddingCache, budgetGate));
   }
 
-  if (pinStore) {
-    for (const oracle of oracles) {
-      oracle.setPinStore(pinStore);
-    }
-  }
-  for (const oracle of oracles) {
-    registry.register(oracle);
-  }
-
-  return oracles;
+  return registerPinnedOracles(registry, oracles, pinStore);
 }
