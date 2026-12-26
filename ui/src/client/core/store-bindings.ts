@@ -35,6 +35,7 @@ import {
   $agentDelegations,
   $agentLearning,
   $agentRuns,
+  $agentSelfMod,
   $agentStatus,
   $chatMessages,
   $cognitiveEvents,
@@ -324,6 +325,17 @@ export function applyServerMessage(msg: IncomingFromServer, cy?: Core): void {
 
     case 'governance.decisionsListed':
       $agentBudget.set({ ...($agentBudget.get() ?? { runId: '', budget: { maxSteps: 0, maxTokens: 0, usedSteps: 0, usedTokens: 0, pressure: 0 } }), decisions: msg.decisions });
+      break;
+
+    case 'selfmod.proposed':
+      $agentLearning.set({
+        proposals: [msg.proposal, ...$agentLearning.get().proposals.filter((p) => p.id !== msg.proposal.id)],
+        stats: $agentLearning.get().stats,
+      });
+      break;
+
+    case 'selfmod.statusListed':
+      $agentSelfMod.set({ enabled: msg.enabled, allowedPaths: msg.allowedPaths });
       break;
 
     case 'chat.agent.stream':

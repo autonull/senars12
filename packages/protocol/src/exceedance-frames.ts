@@ -10,6 +10,7 @@ import {
   LearningStatsSchema,
   NalTransformResultSchema,
   RunBudgetSchema,
+  SourcePatchSchema,
 } from './exceedance';
 
 const strict = <K extends string, S extends z.ZodRawShape>(type: K, shape: S) =>
@@ -60,6 +61,15 @@ export type GovernanceBudgetMsg = z.infer<typeof GovernanceBudgetMsg>;
 
 export const GovernanceDecisionsMsg = strict('governance.decisions', {});
 export type GovernanceDecisionsMsg = z.infer<typeof GovernanceDecisionsMsg>;
+
+export const SelfModProposeMsg = strict('selfmod.propose', {
+  patch: SourcePatchSchema,
+  rationale: z.string().max(500).optional(),
+});
+export type SelfModProposeMsg = z.infer<typeof SelfModProposeMsg>;
+
+export const SelfModStatusMsg = strict('selfmod.status', {});
+export type SelfModStatusMsg = z.infer<typeof SelfModStatusMsg>;
 
 export const LearningFeedbackRecordedMsg = strict('learning.feedbackRecorded', {
   feedback: LearningFeedbackSchema,
@@ -117,3 +127,14 @@ export const GovernanceDecisionsListedMsg = strict('governance.decisionsListed',
   decisions: z.array(BudgetDecisionSchema),
 });
 export type GovernanceDecisionsListedMsg = z.infer<typeof GovernanceDecisionsListedMsg>;
+
+export const SelfModProposedMsg = strict('selfmod.proposed', {
+  proposal: ImprovementProposalSchema,
+});
+export type SelfModProposedMsg = z.infer<typeof SelfModProposedMsg>;
+
+export const SelfModStatusListedMsg = strict('selfmod.statusListed', {
+  enabled: z.boolean(),
+  allowedPaths: z.array(z.string()),
+});
+export type SelfModStatusListedMsg = z.infer<typeof SelfModStatusListedMsg>;

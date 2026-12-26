@@ -64,12 +64,14 @@ import type {
   AgentMemoryOps,
   AgentRun,
   AgentRunControlAction,
+  AgentSpend,
   AgentStatus,
   ToolSchema,
   ToolSpec,
 } from '@senars/protocol/index';
 import { unique } from '@senars/util';
 import { generateId } from '@senars/util/id';
+import type { ShadowCiRunner } from './shadow-self-mod';
 
 export interface AdaptiveModelRequest {
   readonly messages: readonly ExperienceMessage[];
@@ -106,6 +108,8 @@ export interface AdaptiveResilienceOptions {
 export interface AdaptiveRuntimeOptions {
   readonly id?: string;
   readonly name?: string;
+  readonly provider?: string;
+  readonly model?: string;
   readonly root?: string;
   readonly now?: () => number;
   readonly sleep?: (ms: number, signal?: AbortSignal) => Promise<void>;
@@ -123,6 +127,7 @@ export interface AdaptiveRuntimeOptions {
   readonly knowledge?: AgentKnowledgeOps;
   readonly artifacts?: AgentArtifactOps;
   readonly share?: AgentShareOps;
+  readonly shadowCi?: ShadowCiRunner;
   readonly maxLoopIterations?: number;
 }
 
@@ -228,6 +233,9 @@ export class AdaptiveRuntime implements AgentBackend {
   readonly #approvalManager: ApprovalManager;
   readonly #approval: ApprovalService;
   readonly #injectedChannels: readonly AdaptiveChannel[];
+  readonly #shadowCi?: ShadowCiRunner;
+  readonly #provider: string;
+  readonly #model: string;
   readonly #maxLoopIterations: number;
   readonly ready: Promise<void>;
   readonly #listeners = new Set<() => void>();
@@ -243,6 +251,10 @@ export class AdaptiveRuntime implements AgentBackend {
   #experience: ExperienceMessage[] = [];
   #statusState: AgentStatus['state'] = 'idle';
   #lastBackup?: { usedBackup: boolean; reason: string; at: number };
+  #spend: AgentSpend = {
+    calls: 0, tokens: 0, inputTokens: 0, outputTokens: 0,
+    latencyMs: 0, backupCalls: 0, failures: 0,
+  };
   #disposed = false;
 
   constructor(options: AdaptiveRuntimeOptions = {}) {
@@ -252,6 +264,9 @@ export class AdaptiveRuntime implements AgentBackend {
     this.#now = options.now ?? (() => Date.now());
     this.#sleep = options.sleep ?? defaultSleep;
     this.#generate = options.generate;
+    this.#shadowCi = options.shadowCi;
+    this.#provider = options.provider ?? 'primary';
+    this.#model = options.model ?? 'primary';
     this.#resilience = {
       backup: options.resilience?.backup,
       toolChoice: options.resilience?.toolChoice ?? lmResilienceDefaults.toolChoice,
@@ -330,6 +345,7 @@ export class AdaptiveRuntime implements AgentBackend {
         delegation: this.#config.delegation.enabled,
         cognition: this.#config.cognition.enabled,
         governance: this.#config.governance.enabled,
+        selfMod: this.#config.learning.enabled && !!this.#shadowCi,
       },
     };
     this.#state = createInitialLoopState();
@@ -406,6 +422,7 @@ export class AdaptiveRuntime implements AgentBackend {
         toolChoice: this.#resilience.toolChoice,
         timeouts: { ...this.#resilience.timeouts },
       },
+      spend: { ...this.#spend },
     };
   }
 
@@ -686,7 +703,7 @@ export class AdaptiveRuntime implements AgentBackend {
   }
 
   exceedance(): AgentExceedanceOps {
-    const require = (flag: 'learning' | 'delegation' | 'cognition' | 'governance'): void => {
+    const require = (flag: 'learning' | 'delegation' | 'cognition' | 'governance' | 'selfMod'): void => {
       if (!this.capabilities.supports[flag]) {
         throw new Error(`Adaptive capability '${flag}' is disabled`);
       }
@@ -713,6 +730,16 @@ export class AdaptiveRuntime implements AgentBackend {
           const proposal = this.#learning.proposals().find((p) => p.id === id);
           if (!proposal || proposal.status !== 'proposed') return proposal;
           if (decision === 'apply') {
+            if (proposal.patch && this.#shadowCi) {
+              const result = await this.#shadowCi.land(proposal.patch);
+              const updated = this.#learning.attachShadow(id, result) ?? proposal;
+              this.#record('status', `Shadow CI ${result.ok ? 'landed' : 'rejected'} proposal ${id}: ${result.error ?? 'ok'}`, undefined, {
+                proposalId: id,
+                shadow: result,
+              });
+              this.#notify();
+              return result.ok ? this.#learning.decide(id, 'apply') : updated;
+            }
             const verdict = await this.#approval.requestApproval({
               action: 'learning.apply',
               payload: proposal.title,
@@ -777,6 +804,31 @@ export class AdaptiveRuntime implements AgentBackend {
           require('governance');
           return this.#governance.decisions();
         },
+      },
+      selfMod: {
+        propose: async (input) => {
+          require('selfMod');
+          const patch = { file: input.file, contents: input.contents };
+          const shadow = await this.#shadowCi!.validate(patch);
+          const proposal = this.#learning.addProposal({
+            kind: 'component',
+            title: `Source patch: ${patch.file}`,
+            rationale: input.rationale ?? 'Bounded source-level self-modification',
+            confidence: shadow.ok ? 0.9 : 0.3,
+            patch,
+            shadow,
+          });
+          this.#record('status', `Self-mod proposal ${proposal.id}: shadow CI ${shadow.ok ? 'passed' : 'failed'}`, undefined, {
+            proposalId: proposal.id,
+            shadow,
+          });
+          this.#notify();
+          return proposal;
+        },
+        status: () => ({
+          enabled: !!this.capabilities.supports.selfMod,
+          allowedPaths: this.#shadowCi?.allowedPaths ?? [],
+        }),
       },
     };
   }
@@ -1084,7 +1136,18 @@ export class AdaptiveRuntime implements AgentBackend {
   ): Promise<AdaptiveModelTurn> {
     const timeouts = this.#resilience.timeouts;
     const watchdogOptions = { ...timeouts, signal: request.signal };
-    const primary = () => callModelWithWatchdog(this.#generate!, request, watchdogOptions);
+    const call = (generate: AdaptiveGenerate, usedBackup: boolean) => async () => {
+      const started = this.#now();
+      try {
+        const turn = await callModelWithWatchdog(generate, request, watchdogOptions);
+        this.#recordSpend(turn, started, usedBackup);
+        return turn;
+      } catch (error) {
+        this.#recordSpend(undefined, started, usedBackup);
+        throw error;
+      }
+    };
+    const primary = call(this.#generate!, false);
     const backup = this.#resilience.backup;
     if (!backup) {
       const value = await primary();
@@ -1092,10 +1155,29 @@ export class AdaptiveRuntime implements AgentBackend {
       if (reason) this.#recordBackup(runId, false, reason);
       return value;
     }
-    const routed = () => callModelWithWatchdog(backup, request, watchdogOptions);
-    const result = await runWithBackup(primary, routed, (value) => classifyRefusal(value));
+    const result = await runWithBackup(primary, call(backup, true), (value) => classifyRefusal(value));
     this.#recordBackup(runId, result.usedBackup, result.reason ?? 'error');
     return result.value;
+  }
+
+  #recordSpend(turn: AdaptiveModelTurn | undefined, started: number, usedBackup: boolean): void {
+    const usage = turn?.usage;
+    const inputTokens = usage?.inputTokens ?? 0;
+    const outputTokens = usage?.outputTokens ?? 0;
+    const latency = Math.max(0, this.#now() - started);
+    this.#spend = {
+      calls: this.#spend.calls + 1,
+      tokens: this.#spend.tokens + (usage?.totalTokens ?? inputTokens + outputTokens),
+      inputTokens: this.#spend.inputTokens + inputTokens,
+      outputTokens: this.#spend.outputTokens + outputTokens,
+      latencyMs: this.#spend.latencyMs + latency,
+      lastLatencyMs: latency,
+      backupCalls: this.#spend.backupCalls + (usedBackup ? 1 : 0),
+      failures: this.#spend.failures + (turn ? 0 : 1),
+      provider: usedBackup ? this.#resilience.backupProvider || 'backup' : this.#provider,
+      model: usedBackup ? this.#resilience.backupModel || 'backup' : this.#model,
+      lastAt: this.#now(),
+    };
   }
 
   #recordBackup(runId: string, usedBackup: boolean, reason: string): void {

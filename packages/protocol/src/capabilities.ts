@@ -30,6 +30,7 @@ export const AgentCapabilities = z.object({
     delegation: z.boolean().optional(),
     cognition: z.boolean().optional(),
     governance: z.boolean().optional(),
+    selfMod: z.boolean().optional(),
   }),
   configSchema: z.record(z.string(), z.any()).optional(),
 });

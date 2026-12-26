@@ -12,6 +12,24 @@ export const LearningFeedbackSchema = z.object({
 });
 export type LearningFeedback = z.infer<typeof LearningFeedbackSchema>;
 
+export const SourcePatchSchema = z.object({
+  file: z.string(),
+  contents: z.string(),
+});
+export type SourcePatch = z.infer<typeof SourcePatchSchema>;
+
+export const ShadowCiResultSchema = z.object({
+  ok: z.boolean(),
+  diff: z.string().optional(),
+  passed: z.number().optional(),
+  failed: z.number().optional(),
+  total: z.number().optional(),
+  typecheckPassed: z.boolean().optional(),
+  lintPassed: z.boolean().optional(),
+  error: z.string().optional(),
+});
+export type ShadowCiResult = z.infer<typeof ShadowCiResultSchema>;
+
 export const ImprovementProposalSchema = z.object({
   id: z.string(),
   at: z.number(),
@@ -21,6 +39,8 @@ export const ImprovementProposalSchema = z.object({
   confidence: z.number(),
   status: z.enum(['proposed', 'applied', 'rejected']),
   evidence: z.array(z.string()),
+  patch: SourcePatchSchema.optional(),
+  shadow: ShadowCiResultSchema.optional(),
 });
 export type ImprovementProposal = z.infer<typeof ImprovementProposalSchema>;
 
@@ -96,5 +116,9 @@ export interface AgentExceedanceOps {
   governance: {
     budget(runId?: string): Promise<{ runId: string; budget: RunBudget; decisions: readonly BudgetDecision[] }>;
     decisions(): Promise<readonly BudgetDecision[]>;
+  };
+  selfMod: {
+    propose(input: { file: string; contents: string; rationale?: string }): Promise<ImprovementProposal>;
+    status(): { enabled: boolean; allowedPaths: readonly string[] };
   };
 }

@@ -79,9 +79,11 @@ export {
   type AgentReplayResult,
   type AgentRunControlAction,
   type AgentShareOps,
+  type AgentSpend,
   AgentActivityEntrySchema,
   AgentApprovalSchema,
   AgentRunSchema,
+  AgentSpendSchema,
   AgentStatusSchema,
   type AgentStatus,
 } from './backend';

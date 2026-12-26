@@ -13,6 +13,21 @@ import { AgentCapabilities, type AgentCapabilities as AgentCapabilitiesType } fr
 
 export type AgentBackendCapability = keyof AgentCapabilitiesType['supports'];
 
+export const AgentSpendSchema = z.object({
+  calls: z.number(),
+  tokens: z.number(),
+  inputTokens: z.number(),
+  outputTokens: z.number(),
+  latencyMs: z.number(),
+  lastLatencyMs: z.number().optional(),
+  backupCalls: z.number(),
+  failures: z.number(),
+  provider: z.string().optional(),
+  model: z.string().optional(),
+  lastAt: z.number().optional(),
+});
+export type AgentSpend = z.infer<typeof AgentSpendSchema>;
+
 export const AgentStatusSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -34,6 +49,7 @@ export const AgentStatusSchema = z.object({
         .optional(),
     })
     .optional(),
+  spend: AgentSpendSchema.optional(),
 });
 export type AgentStatus = z.infer<typeof AgentStatusSchema>;
 

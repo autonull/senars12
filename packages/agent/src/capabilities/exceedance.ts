@@ -1,5 +1,21 @@
 import { adaptiveDefaults, type AdaptiveConfig } from '@senars/config/adaptive';
 
+export interface SourcePatch {
+  readonly file: string;
+  readonly contents: string;
+}
+
+export interface ShadowCiResult {
+  readonly ok: boolean;
+  readonly diff?: string;
+  readonly passed?: number;
+  readonly failed?: number;
+  readonly total?: number;
+  readonly typecheckPassed?: boolean;
+  readonly lintPassed?: boolean;
+  readonly error?: string;
+}
+
 export class ExceedanceLimitError extends Error {
   constructor(
     readonly code: 'ROLE' | 'LIMIT' | 'TASK' | 'DISABLED',
@@ -29,6 +45,8 @@ export interface ImprovementProposal {
   readonly confidence: number;
   readonly status: 'proposed' | 'applied' | 'rejected';
   readonly evidence: string[];
+  readonly patch?: SourcePatch;
+  readonly shadow?: ShadowCiResult;
 }
 
 export interface LearningStats {
@@ -93,6 +111,39 @@ export function createLearningQueue(options: LearningQueueOptions = {}) {
         if (proposals.length > cfg.maxProposals) proposals.shift();
       }
       return { feedback: entry, proposal };
+    },
+    addProposal(input: {
+      kind: ImprovementProposal['kind'];
+      title: string;
+      rationale: string;
+      confidence?: number;
+      evidence?: readonly string[];
+      patch?: SourcePatch;
+      shadow?: ShadowCiResult;
+    }): ImprovementProposal {
+      const at = options.now?.() ?? Date.now();
+      const proposal: ImprovementProposal = {
+        id: `prop-${newId()}`,
+        at,
+        kind: input.kind,
+        title: input.title.slice(0, 200),
+        rationale: input.rationale.slice(0, 500),
+        confidence: Math.round((input.confidence ?? 0.9) * 100) / 100,
+        status: 'proposed',
+        evidence: [...(input.evidence ?? [])],
+        ...(input.patch ? { patch: input.patch } : {}),
+        ...(input.shadow ? { shadow: input.shadow } : {}),
+      };
+      proposals.push(proposal);
+      if (proposals.length > cfg.maxProposals) proposals.shift();
+      return proposal;
+    },
+    attachShadow(id: string, result: ShadowCiResult): ImprovementProposal | undefined {
+      const proposal = proposals.find((p) => p.id === id);
+      if (!proposal) return undefined;
+      const updated = { ...proposal, shadow: result };
+      proposals[proposals.indexOf(proposal)] = updated;
+      return updated;
     },
     proposals(): readonly ImprovementProposal[] {
       return [...proposals];

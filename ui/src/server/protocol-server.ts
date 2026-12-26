@@ -65,6 +65,8 @@ const SERVER_HANDLERS: Readonly<Record<string, ServerHandler>> = {
   'cognition.nal.transform': exceedanceHandlers.handleCognitionNalTransform as ServerHandler,
   'governance.budget': exceedanceHandlers.handleGovernanceBudget as ServerHandler,
   'governance.decisions': exceedanceHandlers.handleGovernanceDecisions as ServerHandler,
+  'selfmod.propose': exceedanceHandlers.handleSelfModPropose as ServerHandler,
+  'selfmod.status': exceedanceHandlers.handleSelfModStatus as ServerHandler,
   'chat.user': handlers.handleChatUser as ServerHandler,
   'config.set': handlers.handleConfigSet as ServerHandler,
   'sync.request': handlers.handleSyncRequest as ServerHandler,

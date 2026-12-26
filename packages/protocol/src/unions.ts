@@ -33,6 +33,10 @@ import {
   LearningFeedbackRecordedMsg,
   LearningProposalsListedMsg,
   LearningProposalsMsg,
+  SelfModProposedMsg,
+  SelfModProposeMsg,
+  SelfModStatusListedMsg,
+  SelfModStatusMsg,
 } from './exceedance-frames';
 import {
   AgentBootstrapMsg,
@@ -175,6 +179,8 @@ export const IncomingFromClient = z.discriminatedUnion('type', [
   CognitionNalTransformMsg,
   GovernanceBudgetMsg,
   GovernanceDecisionsMsg,
+  SelfModProposeMsg,
+  SelfModStatusMsg,
   ApprovalsListMsg,
   ApprovalsResolveMsg,
   ChatUserMsg,
@@ -241,6 +247,8 @@ export const IncomingFromServer = z.discriminatedUnion('type', [
   CognitionNalTransformedMsg,
   GovernanceBudgetedMsg,
   GovernanceDecisionsListedMsg,
+  SelfModProposedMsg,
+  SelfModStatusListedMsg,
   ApprovalsListedMsg,
   ApprovalsResolvedMsg,
   ChatAgentStream,

@@ -12,6 +12,7 @@ import {
   $agentLearning,
   $agentReplay,
   $agentRuns,
+  $agentSelfMod,
 } from '../core/store';
 
 type Tab = 'runs' | 'approvals' | 'activity' | 'replay' | 'exceed';
@@ -44,6 +45,9 @@ export class RunsPanel extends BaseComponent {
   @state() private delegationRole = 'researcher';
   @state() private delegationTask = '';
   @state() private cognitionQuery = '';
+  @state() private selfModFile = '';
+  @state() private selfModContents = '';
+  @state() private selfModRationale = '';
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -56,6 +60,7 @@ export class RunsPanel extends BaseComponent {
     this.watch($agentDelegations);
     this.watch($agentBudget);
     this.watch($agentCognition);
+    this.watch($agentSelfMod);
   }
 
   show(tab: Tab): void {
@@ -67,6 +72,7 @@ export class RunsPanel extends BaseComponent {
       send({ type: 'learning.proposals' });
       send({ type: 'delegation.list' });
       send({ type: 'governance.budget' });
+      send({ type: 'selfmod.status' });
     }
   }
 
@@ -196,6 +202,7 @@ export class RunsPanel extends BaseComponent {
     const delegations = $agentDelegations.get();
     const budget = $agentBudget.get();
     const cognition = $agentCognition.get();
+    const selfMod = $agentSelfMod.get();
     return html`
       <h3>Learning & improvement</h3>
       <div class="row">
@@ -214,12 +221,42 @@ export class RunsPanel extends BaseComponent {
               <span class="status">${p.status}</span>
               <span>${p.title} — ${p.rationale}</span>
               <span class="muted">${p.confidence}</span>
+              ${p.patch ? html`<span class="status" data-action="proposal-patch">${p.patch.file}</span>` : ''}
+              ${p.shadow
+                ? html`<span class="${p.shadow.ok ? 'muted' : 'warn'}" data-action="proposal-shadow">
+                    shadow CI ${p.shadow.ok ? 'passed' : 'failed'}${p.shadow.passed !== undefined ? ` (${p.shadow.passed}/${p.shadow.total})` : ''}${p.shadow.error ? `: ${p.shadow.error}` : ''}
+                  </span>`
+                : ''}
               ${p.status === 'proposed'
                 ? html`
                   <button data-action="proposal-apply" @click=${() => send({ type: 'learning.decide', id: p.id, decision: 'apply' })}>Apply</button>
                   <button data-action="proposal-reject" @click=${() => send({ type: 'learning.decide', id: p.id, decision: 'reject' })}>Reject</button>
                 ` : ''}
             </div>`)}
+      ${selfMod.enabled
+        ? html`
+          <h3>Source-level self-modification (shadow CI)</h3>
+          <div class="row"><span class="muted">Allowed: ${selfMod.allowedPaths.join(', ')}</span></div>
+          <div class="row">
+            <input aria-label="Patch file" placeholder="packages/…/file.ts" .value=${this.selfModFile}
+              @input=${(e: Event) => (this.selfModFile = (e.target as HTMLInputElement).value)} />
+            <input aria-label="Patch rationale" placeholder="Rationale…" .value=${this.selfModRationale}
+              @input=${(e: Event) => (this.selfModRationale = (e.target as HTMLInputElement).value)} />
+          </div>
+          <div class="row">
+            <textarea aria-label="Patch source" rows="3" placeholder="TypeScript source…" .value=${this.selfModContents}
+              @input=${(e: Event) => (this.selfModContents = (e.target as HTMLTextAreaElement).value)}></textarea>
+            <button data-action="selfmod-propose" @click=${() => {
+              const file = this.selfModFile.trim();
+              if (!file) return;
+              send({ type: 'selfmod.propose', patch: { file, contents: this.selfModContents }, ...(this.selfModRationale.trim() ? { rationale: this.selfModRationale.trim() } : {}) });
+              this.selfModFile = '';
+              this.selfModContents = '';
+              this.selfModRationale = '';
+            }}>Validate in shadow CI</button>
+          </div>
+        `
+        : ''}
       <h3>Delegation</h3>
       <div class="row">
         <select aria-label="Delegation role" .value=${this.delegationRole}

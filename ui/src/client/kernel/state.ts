@@ -182,6 +182,7 @@ export const $agentCognition = atom<{
   metta?: { query: string; result?: string; error?: string };
   nal?: NalTransformResult;
 }>({});
+export const $agentSelfMod = atom<{ enabled: boolean; allowedPaths: string[] }>({ enabled: false, allowedPaths: [] });
 export const $chatMessages = atom<ChatMessage[]>([]);
 export const $streamingDelta = atom<string>('');
 export const $graphNodes = atom<Map<string, GraphNodeData>>(new Map());

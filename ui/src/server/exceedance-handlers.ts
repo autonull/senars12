@@ -8,14 +8,14 @@ const reply = (ctx: ServerHandlerContext, frame: unknown): void => {
   if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(frame));
 };
 
-const ops = (ctx: ServerHandlerContext, capability: 'learning' | 'delegation' | 'cognition' | 'governance') => {
+const ops = (ctx: ServerHandlerContext, capability: 'learning' | 'delegation' | 'cognition' | 'governance' | 'selfMod') => {
   const backend = getBackend(ctx);
   return backend?.capabilities.supports[capability] ? backend.exceedance?.() : undefined;
 };
 
 const guard = async (
   ctx: ServerHandlerContext,
-  capability: 'learning' | 'delegation' | 'cognition' | 'governance',
+  capability: 'learning' | 'delegation' | 'cognition' | 'governance' | 'selfMod',
   action: (exceedance: NonNullable<ReturnType<typeof ops>>) => Promise<void>
 ): Promise<void> => {
   const exceedance = ops(ctx, capability);
@@ -111,5 +111,26 @@ export async function handleGovernanceBudget(
 export async function handleGovernanceDecisions(ctx: ServerHandlerContext): Promise<void> {
   await guard(ctx, 'governance', async (exceedance) => {
     reply(ctx, { type: 'governance.decisionsListed', decisions: await exceedance.governance.decisions() });
+  });
+}
+
+export async function handleSelfModPropose(
+  ctx: ServerHandlerContext,
+  msg: { patch: { file: string; contents: string }; rationale?: string }
+): Promise<void> {
+  await guard(ctx, 'selfMod', async (exceedance) => {
+    const proposal = await exceedance.selfMod.propose({
+      ...msg.patch,
+      ...(msg.rationale ? { rationale: msg.rationale } : {}),
+    });
+    reply(ctx, { type: 'selfmod.proposed', proposal });
+    const backend = getBackend(ctx);
+    if (backend) sendAgentSnapshot(ctx.ws as WebSocket, backend);
+  });
+}
+
+export async function handleSelfModStatus(ctx: ServerHandlerContext): Promise<void> {
+  await guard(ctx, 'selfMod', async (exceedance) => {
+    reply(ctx, { type: 'selfmod.statusListed', ...exceedance.selfMod.status() });
   });
 }

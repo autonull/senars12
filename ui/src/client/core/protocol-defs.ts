@@ -74,6 +74,10 @@ import {
   LearningFeedbackRecordedMsg,
   LearningProposalsListedMsg,
   LearningProposalsMsg,
+  SelfModProposedMsg,
+  SelfModProposeMsg,
+  SelfModStatusListedMsg,
+  SelfModStatusMsg,
 } from '@senars/protocol/index';
 import {
   AgentActivityMsg,
@@ -250,6 +254,10 @@ export const PROTOCOL_SPECS: Readonly<Record<string, ProtocolSpec>> = {
   'governance.budgeted': toClient('governance.budgeted', 'Budget Snapshot', GovernanceBudgetedMsg),
   'governance.decisions': toServer('governance.decisions', 'List Budget Decisions', GovernanceDecisionsMsg),
   'governance.decisionsListed': toClient('governance.decisionsListed', 'Budget Decisions Listed', GovernanceDecisionsListedMsg),
+  'selfmod.propose': toServer('selfmod.propose', 'Propose Source Patch', SelfModProposeMsg),
+  'selfmod.proposed': toClient('selfmod.proposed', 'Source Patch Proposed', SelfModProposedMsg),
+  'selfmod.status': toServer('selfmod.status', 'Read Self-Mod Status', SelfModStatusMsg),
+  'selfmod.statusListed': toClient('selfmod.statusListed', 'Self-Mod Status Listed', SelfModStatusListedMsg),
   'chat.user': toServer('chat.user', 'Chat User', ChatUserMsg),
   'config.set': toServer('config.set', 'Config Set', ConfigSetMsg),
   'sync.request': toServer('sync.request', 'Sync Request', SyncRequest),

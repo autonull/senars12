@@ -23,6 +23,7 @@ import {
 } from '../core/index';
 import { type FieldValue, renderField } from '../utils/render-field';
 import './config-profiles';
+import './provider-spend';
 
 type ConfigSection =
   | 'appearance'
@@ -393,6 +394,7 @@ export class ConfigHUD extends BaseComponent {
                 </div>
                 <div class="section-fields ${collapsed ? 'collapsed' : ''}">
                   ${fields.map((path) => this.renderField(path))}
+                  ${section === 'provider' ? html`<s-provider-spend></s-provider-spend>` : ''}
                 </div>
               </div>`;
           })}

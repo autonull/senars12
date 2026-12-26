@@ -14,10 +14,14 @@ import {
   type AdaptiveGenerate,
   type AdaptiveResilienceOptions,
 } from './adaptive-runtime';
+import type { ShadowCiRunner } from './shadow-self-mod';
 
 export type AdaptiveBackendOptions = {
   readonly id?: string;
   readonly name?: string;
+  readonly provider?: string;
+  readonly model?: string;
+  readonly shadowCi?: ShadowCiRunner;
   readonly chat?: (input: string, emit: (chunk: string) => void, signal?: AbortSignal) => Promise<string>;
   readonly generate?: AdaptiveGenerate;
   readonly resilience?: AdaptiveResilienceOptions;

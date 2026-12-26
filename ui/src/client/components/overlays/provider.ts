@@ -16,6 +16,7 @@ import { refreshLmStatus, switchLmProvider } from '../../core/lm-transport';
 import { overlayManager } from '../../core/overlay-manager';
 import { $webllmActive, $webllmAvailable } from '../../core/store';
 import { defineSurface, SurfaceComponent } from '../../core/surface';
+import '../provider-spend';
 
 @customElement('s-provider')
 export class ProviderView extends SurfaceComponent {
@@ -247,6 +248,7 @@ export class ProviderView extends SurfaceComponent {
               })}
             </ul>`
         }
+        <s-provider-spend></s-provider-spend>
       </div>
     `;
   }

@@ -22,7 +22,9 @@ Without credentials, open the UI and choose **Try offline demo** (labeled `Offli
 - **Delegation:** role-based child runs (`researcher | critic | executor`) with depth/child/step limits (`delegation.dispatch`, `delegation.list`), parent `children` links and budget usage on run rows.
 - **Cognition:** optional bounded MeTTa evaluation (`cognition.metta.eval`) and deterministic NAL evidence deduction/revision (`cognition.nal.transform`), with separate `mettaTool` and `nalTransformation` switches.
 - **Governance:** per-run step/token budgets and audited `budget.allow`/`budget.warn`/`budget.deny` decisions (`governance.budget`, `governance.decisions`); pressure stops the loop non-fatally.
+- **Provider spend:** cumulative calls, tokens, latency and backup/failure counts appear in `AgentStatus.spend` and in the provider overlay and settings Provider section.
+- **Bounded self-modification (opt-in):** when `adaptive.learning.enabled` and a `ShadowCiRunner` is injected, `selfmod.status`/`selfmod.propose` validate a `.ts` patch inside configured source roots through a shadow worktree + CI (`vitest`, typecheck, lint) and attach diff/verdict to the proposal; `learning.decide` lands it only after a `high`-risk approval and passing CI.
 
 ### Architecture decisions
 
-ADRs 0014–0021 cover the backend port, transpiler, loop/runs, provider resilience, curation/selector, P6 knowledge/replay/bootstrap, stream reconstruction/config precedence, and P7 optional exceedance. See `docs/iter/substitutions.md` for the upstream divergence register and scenario coverage.
+ADRs 0014–0022 cover the backend port, transpiler, loop/runs, provider resilience, curation/selector, P6 knowledge/replay/bootstrap, stream reconstruction/config precedence, P7 optional exceedance, and provider spend/shadow-CI self-modification. See `docs/iter/substitutions.md` for the upstream divergence register and scenario coverage.
