@@ -127,6 +127,20 @@ describe('Knowledge panel (P3 review, memory, context)', () => {
     el.remove();
   });
 
+  it('offers redo from the audit log for undone actions', async () => {
+    $knowledgeAudit.set([
+      { id: 'cur-2', at: 1, term: '(robin --> bird)', action: 'retract', ok: true, undoable: true, undone: true },
+    ]);
+    const el = document.createElement('s-knowledge-panel') as HTMLElement & { toggle(): void };
+    document.body.appendChild(el);
+    await el.updateComplete;
+    el.toggle();
+    await el.updateComplete;
+    (el.shadowRoot!.querySelector('[data-action="audit-redo"]') as HTMLButtonElement).click();
+    expect(frames).toContainEqual({ type: 'knowledge.redo', id: 'cur-2' });
+    el.remove();
+  });
+
   it('browses MeTTa space and evaluates expressions', async () => {
     const el = document.createElement('s-knowledge-panel') as HTMLElement & { toggle(): void };
     document.body.appendChild(el);

@@ -18,8 +18,10 @@ import {
   mountOverlayWiring,
   navigationForKey,
   setAspect,
+  send,
   setWorkspaceFocus,
 } from '../core/index';
+import { $knowledgeAudit } from '../core/store';
 import { type DrawerSection, type DrawerTab } from '../core/events';
 import { ASPECT_ICONS, ASPECT_LABELS, ASPECTS, type Aspect } from '../framework/coordinates';
 import { $focusStack } from '../kernel/state';
@@ -141,9 +143,19 @@ export class AppLayout extends BaseComponent {
   };
   #onGlobalKey = (event: KeyboardEvent): void => {
     if (event.metaKey || event.ctrlKey) {
-      if (event.key.toLowerCase() === 'k') {
+      const key = event.key.toLowerCase();
+      if (key === 'k') {
         event.preventDefault();
         dispatchCommand('overlay.palette');
+      } else if ((key === 'z' || key === 'y') && !isEditableTarget(event)) {
+        const redo = key === 'y' || event.shiftKey;
+        const entry = [...$knowledgeAudit.get()]
+          .reverse()
+          .find((e) => e.undoable && (redo ? e.undone : !e.undone));
+        if (entry) {
+          event.preventDefault();
+          send(redo ? { type: 'knowledge.redo', id: entry.id } : { type: 'knowledge.undo', id: entry.id });
+        }
       }
       return;
     }

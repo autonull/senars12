@@ -49,6 +49,7 @@ export type UiSignals = {
   /** Resolved theme applied to CSS and canvas consumers (P8.2 parity). */
   'theme:change': ThemeName;
   'graph:minimap-toggle': void;
+  'graph:telemetry-toggle': void;
   'graph:legend-toggle': void;
   /** Open/close a registered overlay through the shell's one overlay host. */
   'overlay:open': { id: string; ref?: string; anchor?: HTMLElement };

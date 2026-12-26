@@ -158,3 +158,18 @@ export async function handleKnowledgeUndo(
   send(context, { type: 'knowledge.audited', entries });
   if (entry) await refreshClaim(context, ops, entry.term);
 }
+
+export async function handleKnowledgeRedo(
+  ctx: ServerHandlerContext,
+  msg: { type: 'knowledge.redo'; id: string }
+): Promise<void> {
+  const context = ctx as Context;
+  const ops = knowledgeOps(context);
+  if (!ops?.redo || !ops.audit) return fail(context, 'knowledge');
+  const result = await ops.redo(msg.id);
+  const entries = await ops.audit();
+  const entry = entries.find((e) => e.id === msg.id);
+  send(context, { type: 'knowledge.redone', id: msg.id, ok: result.ok, detail: result.detail });
+  send(context, { type: 'knowledge.audited', entries });
+  if (entry) await refreshClaim(context, ops, entry.term);
+}

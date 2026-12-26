@@ -2,12 +2,20 @@
 
 SeNARS can run an Iter-class adaptive agent as a native, capability-gated backend beside the NAR engine. The web UI is one unified system: a full-bleed SpaceGraphJS 3D canvas, one docked composer, one top status rail, and one tool drawer (Chat · Knowledge · Agent · Operate) with URL-addressable shared focus; no second runtime, database or provider SDK is required.
 
+### Unified UI craft (P8)
+
+- **Clarity:** symmetric canvas framing and focus-dimming stops with a legible floor; `$focusStack` breadcrumbs, Back/Backspace and a Copy link permalink that restores focus, layout, camera center/zoom and drawer section on reload.
+- **Discoverability:** the drawer's searchable capability index (`Index`) and `⌘K` share one intent catalog; resizable drawer and mobile sheet.
+- **Zero-LM onboarding:** one primary demo action, a contextual 3-step tour (ask → Why? → drawer), and a `senars setup` remedy from provider dead ends.
+- **Craft and accessibility:** theme facade ↔ 3D canvas repaint parity, explicit reduced-motion parity, keyboard mirror of canvas nodes/edges, aria-live announcements for runs/approvals/errors, always-visible answer actions and ≥28px targets.
+- **Power:** audited curation undo/redo (`⌘Z` / `⌘⇧Z`), bounded audit/activity lists, instanced glyphs above 1000 nodes with a 1000-node frame budget, and an opt-in live telemetry overlay (off by default).
+
 ### Offline demo and flows
 
 Without credentials, open the UI and choose **Try offline demo** (labeled `Offline demo · scripted`, with **Exit**). It attaches Why? provenance to a scripted answer and links the shared focus into Knowledge. `pnpm demo` serves the agent UI; `pnpm ui:verify` runs the golden flows and gallery.
 
 - **Work:** composer with pending/steer, Why? on answers, runs board, approvals inbox, activity and backend selector (`agent.select`).
-- **Knowledge:** review queue (contradictions and claims), claim inspector with audited `ask`/`revise`/`retract`/`promote` and undo, memory editor, context inspector, MeTTa space browse/eval, notebook brief export (Markdown/Mermaid/Narsese) and shareable focus links.
+- **Knowledge:** review queue (contradictions and claims), claim inspector with audited `ask`/`revise`/`retract`/`promote`, undo and redo, memory editor, context inspector, MeTTa space browse/eval, notebook brief export (Markdown/Mermaid/Narsese) and shareable focus links.
 - **Operate:** components (source/diff/capabilities/sandbox test/enable/rollback, `agent.bootstrap` for `send`/`nop`/`shell`), provider resilience (watchdogs, backup, tool choice), checkpoints/replay/state diff, and connections.
 
 ### Capability model and configuration

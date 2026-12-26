@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import '../../src/client/components/overlays/telemetry';
 import { eventBus } from '../../src/client/core/events';
 import { overlayDescriptor } from '../../src/client/core/overlay-registry';
+import { telemetryOverlay } from '../../src/client/spacegraph/adapter-3d';
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -43,5 +44,33 @@ describe('telemetry overlay (0.4)', () => {
     unsubscribe();
 
     expect(closed).toEqual(['telemetry']);
+  });
+});
+
+describe('optional telemetry overlay (P8.3)', () => {
+  it('builds ChartNode/MeterNode/ProcessNode with FlowEdge only when enabled', () => {
+    const overlay = telemetryOverlay({
+      derivationRate: 2.5,
+      budgetPressure: 0.7,
+      attentionFlow: 1.2,
+      runActive: true,
+    });
+    expect(overlay.nodes.map((node) => node.type)).toEqual([
+      'ChartNode',
+      'MeterNode',
+      'ProcessNode',
+    ]);
+    expect(overlay.nodes[2]?.label).toContain('active');
+    expect(overlay.edges.every((edge) => edge.type === 'FlowEdge')).toBe(true);
+    expect(overlay.unsupported).toEqual(['flow.enable']);
+  });
+
+  it('reports unsupported channels non-fatally for renderers without flow support', () => {
+    const overlay = telemetryOverlay(
+      { derivationRate: 0, budgetPressure: 0, attentionFlow: 0, runActive: false },
+      'notebook'
+    );
+    expect(overlay.nodes.length).toBe(3);
+    expect(overlay.unsupported).toContain('flow.enable');
   });
 });

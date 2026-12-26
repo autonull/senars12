@@ -164,6 +164,8 @@ export {
   KnowledgeContradictionSchema,
   KnowledgeUndoneMsg,
   KnowledgeUndoMsg,
+  KnowledgeRedoMsg,
+  KnowledgeRedoneMsg,
 } from './knowledge';
 export {
   type ContextSectionFrame,

@@ -775,6 +775,7 @@ export const resolveAliases = [
 { find: '@senars/ui/client/utils/render-block', replacement: resolve(root, '../ui/src/client/utils/render-block.ts') },
 { find: '@senars/ui/client/utils/render-field', replacement: resolve(root, '../ui/src/client/utils/render-field.ts') },
 { find: '@senars/ui/client/utils/view-presets', replacement: resolve(root, '../ui/src/client/utils/view-presets.ts') },
+{ find: '@senars/ui/client/utils/virtual-list', replacement: resolve(root, '../ui/src/client/utils/virtual-list.ts') },
 { find: '@senars/ui/server/component-handlers', replacement: resolve(root, '../ui/src/server/component-handlers.ts') },
 { find: '@senars/ui/server/knowledge-curation', replacement: resolve(root, '../ui/src/server/knowledge-curation.ts') },
 { find: '@senars/ui/server/knowledge-handlers', replacement: resolve(root, '../ui/src/server/knowledge-handlers.ts') },

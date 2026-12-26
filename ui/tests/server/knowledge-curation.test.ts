@@ -64,6 +64,11 @@ describe('P6 knowledge curation actions, audit and undo', () => {
     expect(promote).toMatchObject({ ok: true, undoable: true });
     expect(nar.beliefs.get('(bird --> animal)')).toEqual({ f: 1, c: 0.9 });
     expect(await curation.undo(ask.id)).toMatchObject({ ok: false });
+
+    expect(await curation.redo(retract.id)).toEqual({ ok: true });
+    expect(nar.beliefs.has('(bird --> animal)')).toBe(false);
+    expect((await curation.audit()).find((e) => e.id === retract.id)?.undone).toBe(false);
+    expect(await curation.redo(retract.id)).toMatchObject({ ok: false });
   });
 
   it('serves knowledge.act/audit/undo and guards missing knowledge capability over WS', async () => {
@@ -76,6 +81,7 @@ describe('P6 knowledge curation actions, audit and undo', () => {
         act: (term, action, params) => curation.act(term, action, params),
         audit: () => curation.audit(),
         undo: (id) => curation.undo(id),
+        redo: (id) => curation.redo(id),
       },
     });
     const server = await startUI(undefined, { port: 0, backends: [backend], activeBackendId: 'adaptive' });
@@ -91,6 +97,10 @@ describe('P6 knowledge curation actions, audit and undo', () => {
       ws.send(JSON.stringify({ type: 'knowledge.undo', id: acted.entry.id }));
       await waitFor(() => frames.some((f) => f.type === 'knowledge.undone' && f.ok === true));
       expect(nar.beliefs.get('(bird --> animal)')).toEqual({ f: 0.7, c: 0.8 });
+
+      ws.send(JSON.stringify({ type: 'knowledge.redo', id: acted.entry.id }));
+      await waitFor(() => frames.some((f) => f.type === 'knowledge.redone' && f.ok === true));
+      expect(nar.beliefs.has('(bird --> animal)')).toBe(false);
       ws.close();
     } finally {
       await server.close();
@@ -106,7 +116,8 @@ describe('P6 knowledge curation actions, audit and undo', () => {
       ws.send(JSON.stringify({ type: 'knowledge.act', term: '(a --> b)', action: 'retract' }));
       ws.send(JSON.stringify({ type: 'knowledge.audit' }));
       ws.send(JSON.stringify({ type: 'knowledge.undo', id: 'cur-1' }));
-      await waitFor(() => frames.filter((f) => f.type === 'server.error').length >= 3);
+      ws.send(JSON.stringify({ type: 'knowledge.redo', id: 'cur-1' }));
+      await waitFor(() => frames.filter((f) => f.type === 'server.error').length >= 4);
       expect(frames.filter((f) => f.type === 'server.error').every((f) => f.code === 'not_available')).toBe(true);
       ws.close();
     } finally {

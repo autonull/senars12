@@ -65,6 +65,12 @@ export const KnowledgeUndoneMsg = msg('knowledge.undone', {
   ok: z.boolean(),
   detail: z.string().optional(),
 });
+export const KnowledgeRedoMsg = msg('knowledge.redo', { id: z.string() });
+export const KnowledgeRedoneMsg = msg('knowledge.redone', {
+  id: z.string(),
+  ok: z.boolean(),
+  detail: z.string().optional(),
+});
 export const KnowledgeMettaQueryMsg = msg('knowledge.metta.query', {
   query: z.string().default(''),
 });

@@ -99,6 +99,7 @@ export function createNarKnowledgeOps(
     act: (term, action, params) => curation.act(term, action, params),
     audit: () => curation.audit(),
     undo: (id) => curation.undo(id),
+    redo: (id) => curation.redo(id),
     metta: createMettaBrowse(nar),
   };
 }

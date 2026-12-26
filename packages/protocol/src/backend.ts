@@ -143,6 +143,7 @@ export interface AgentKnowledgeOps {
   ): Promise<KnowledgeAuditEntry>;
   audit?(): Promise<KnowledgeAuditEntry[]>;
   undo?(id: string): Promise<{ ok: boolean; detail?: string }>;
+  redo?(id: string): Promise<{ ok: boolean; detail?: string }>;
   metta?(query: string): Promise<AgentMettaResult>;
 }
 

@@ -83,6 +83,7 @@ export class SpaceHud extends BaseComponent {
   `;
 
   @state() private minimap = false;
+  @state() private telemetry = false;
   @state() private layout = layoutRegistry.getForScope('concept');
   @state() private trail: FocusRef[] = [];
 
@@ -147,6 +148,12 @@ export class SpaceHud extends BaseComponent {
         <button title="Fit graph to viewport" @click=${() => eventBus.emit('graph:fit')}>Fit</button>
         <button class="desktop-only" title="Toggle minimap" aria-pressed=${String(this.minimap)}
           @click=${() => eventBus.emit('graph:minimap-toggle')}>Minimap</button>
+        <button class="desktop-only" data-action="telemetry-toggle" title="Optional live telemetry overlay"
+          aria-pressed=${String(this.telemetry)}
+          @click=${() => {
+            this.telemetry = !this.telemetry;
+            eventBus.emit('graph:telemetry-toggle');
+          }}>Telemetry</button>
         <span class="sep" aria-hidden="true"></span>
         <button title="Open tools panel" @click=${() => eventBus.emit('drawer:open', { section: 'chat' })}>Panels</button>
         <button class="desktop-only" title="Command palette (⌘K)" @click=${() => dispatchCommand('overlay.palette')}>⌘K</button>

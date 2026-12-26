@@ -51,6 +51,7 @@ import { GraphRenderer } from '../core/graph-renderer';
 import {
   $activeLens,
   $capabilityFilter,
+  $cognitiveMetrics,
   $focus,
   $graphEdges,
   $graphFilter,
@@ -61,6 +62,7 @@ import {
   $selectedEdgeId,
   $selectedNodeId,
   $selectedNodeIds,
+  $telemetry,
   $viewport,
   $workspaceGraph,
   applyWorkspaceOps,
@@ -74,6 +76,7 @@ import {
   workspaceGridAnchor,
   workspaceGridPositions,
 } from '../core/index';
+import { $agentBudget, $agentRuns } from '../core/store';
 import {
   buildTraceGraph,
   dimTraceGraph,
@@ -91,8 +94,10 @@ import {
   checkUnsupportedChannels,
   clearNodeStyles,
   focusNeighborhood,
+  glyphNodeType,
   grayEdgeData,
   spaceGraphTheme,
+  telemetryOverlay,
   workspaceCardStyle,
   workspaceNodeSpec,
 } from './adapter-3d';
@@ -153,6 +158,7 @@ export class SpaceGraphViewport extends BaseComponent {
    * default paint ended up clipped at the left edge on an untouched camera.
    */
   private userOrbited = false;
+  private telemetry = false;
   private a11y: AccessibilityLayer | null = null;
   private minimapPlugin: {
     settings: { enabled: boolean };
@@ -162,6 +168,35 @@ export class SpaceGraphViewport extends BaseComponent {
     const plugin = this.minimapPlugin;
     if (plugin) plugin.setEnabled(!plugin.settings.enabled);
   };
+  private readonly toggleTelemetry = (): void => {
+    this.telemetry = !this.telemetry;
+    if (!this.telemetry) this.clearTelemetry();
+    else this.syncTelemetry();
+  };
+  private clearTelemetry(): void {
+    if (!this.sg) return;
+    for (const id of [...this.sg.graph.nodes.keys()]) {
+      if (id.startsWith('telemetry:')) this.sg.removeNode(id);
+    }
+    for (const id of [...this.sg.graph.edges.keys()]) {
+      if (id.startsWith('telemetry:')) this.sg.removeEdge(id);
+    }
+  }
+  private syncTelemetry(): void {
+    if (!this.telemetry || !this.sg) return;
+    this.clearTelemetry();
+    const metrics = $cognitiveMetrics.get();
+    const budget = $agentBudget.get();
+    const overlay = telemetryOverlay({
+      derivationRate: metrics?.derivationsPerSec ?? 0,
+      budgetPressure: budget?.budget.pressure ?? 0,
+      attentionFlow: $telemetry.get().reasoning_hz.at(-1) ?? 0,
+      runActive: $agentRuns.get().some((run) => run.status === 'running'),
+    });
+    for (const node of overlay.nodes) this.sg.addNode(node);
+    for (const edge of overlay.edges) this.sg.addEdge(edge);
+    this.showUnsupportedWarning(overlay.unsupported);
+  }
   /** A burst of store notifications is one sync per frame, not one per message. */
   private readonly syncFrame = coalesce(() => this.applyGraphSync());
   @state() private unsupportedChannelsWarning: string | null = null;
@@ -211,6 +246,7 @@ export class SpaceGraphViewport extends BaseComponent {
     eventBus.on('graph:zoom-in', this.zoomIn);
     eventBus.on('graph:zoom-out', this.zoomOut);
     eventBus.on('graph:minimap-toggle', this.toggleMinimap);
+    eventBus.on('graph:telemetry-toggle', this.toggleTelemetry);
     eventBus.on('derivation:trace', this.traceDerivation);
     mountTestApi('spacegraph', {
       getNodeCount: () => this.sg?.nodeCount ?? 0,
@@ -266,6 +302,7 @@ export class SpaceGraphViewport extends BaseComponent {
     eventBus.off('graph:zoom-in', this.zoomIn);
     eventBus.off('graph:zoom-out', this.zoomOut);
     eventBus.off('graph:minimap-toggle', this.toggleMinimap);
+    eventBus.off('graph:telemetry-toggle', this.toggleTelemetry);
     eventBus.off('derivation:trace', this.traceDerivation);
     this.a11y?.dispose();
     this.a11y = null;
@@ -696,6 +733,7 @@ export class SpaceGraphViewport extends BaseComponent {
     }
 
     // Add or update nodes
+    const glyphType = glyphNodeType(nodes.size);
     for (const [nodeId, nd] of nodes) {
       if (this.sg.getNode(nodeId)) {
         // Update existing
@@ -704,7 +742,7 @@ export class SpaceGraphViewport extends BaseComponent {
         });
       } else {
         // Add new
-        const nodeType = 'ShapeNode';
+        const nodeType = glyphType;
         const position: [number, number, number] = nd.layout
           ? [nd.layout.x ?? 0, nd.layout.y ?? 0, 0]
           : [0, 0, 0];
@@ -717,6 +755,7 @@ export class SpaceGraphViewport extends BaseComponent {
           label: nd.label,
           html: nd.html,
           shape: 'sphere',
+          geometryFamily: 'sphere',
           // Larger glyphs (Batch 21): the label sprite scales with node size,
           // so 56 keeps term labels readable at focus zoom.
           size: 56,
@@ -840,6 +879,7 @@ export class SpaceGraphViewport extends BaseComponent {
       this.sg.select(id);
     }
     this.syncAccessibility();
+    this.syncTelemetry();
   }
 
   private syncAccessibility(): void {

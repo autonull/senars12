@@ -99,6 +99,8 @@ import {
   KnowledgeContradictionsMsg,
   KnowledgeUndoneMsg,
   KnowledgeUndoMsg,
+  KnowledgeRedoMsg,
+  KnowledgeRedoneMsg,
 } from './knowledge';
 import {
   ContextPreviewedMsg,
@@ -163,6 +165,7 @@ export const IncomingFromClient = z.discriminatedUnion('type', [
   KnowledgeActMsg,
   KnowledgeAuditMsg,
   KnowledgeUndoMsg,
+  KnowledgeRedoMsg,
   KnowledgeMettaQueryMsg,
   AgentSelectMsg,
   AgentCheckpointRestoreMsg,
@@ -228,6 +231,7 @@ export const IncomingFromServer = z.discriminatedUnion('type', [
   KnowledgeActedMsg,
   KnowledgeAuditedMsg,
   KnowledgeUndoneMsg,
+  KnowledgeRedoneMsg,
   KnowledgeMettaResultMsg,
   AgentActivityMsg,
   AgentBackendsMsg,

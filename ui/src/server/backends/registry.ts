@@ -45,6 +45,7 @@ const FRAME_CAPABILITIES: Partial<Record<string, AgentBackendCapability>> = {
   'knowledge.act': 'knowledge',
   'knowledge.audit': 'knowledge',
   'knowledge.undo': 'knowledge',
+  'knowledge.redo': 'knowledge',
   'knowledge.claims': 'knowledge',
   'knowledge.metta.query': 'knowledge',
   'artifacts.list': 'knowledge',

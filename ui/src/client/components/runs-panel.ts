@@ -2,6 +2,7 @@ import { css, html, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { BaseComponent } from '../core/base-component';
 import { send } from '../core/index';
+import { DEFAULT_VISIBLE_ROWS, visibleRows } from '../utils/virtual-list';
 import {
   $agentActivity,
   $agentApprovals,
@@ -58,6 +59,7 @@ export class RunsPanel extends BaseComponent {
   @state() private selfModFile = '';
   @state() private selfModContents = '';
   @state() private selfModRationale = '';
+  @state() private shownActivity = DEFAULT_VISIBLE_ROWS;
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -323,14 +325,17 @@ export class RunsPanel extends BaseComponent {
 
   #renderActivity(activity: ReturnType<typeof $agentActivity.get>): TemplateResult {
     if (!activity.length) return html`<p class="muted">No agent activity yet.</p>`;
-    return html`${activity.map(
+    const slice = visibleRows(activity, this.shownActivity);
+    return html`${slice.items.map(
       (entry) => html`
         <div class="row" data-action="activity-row">
           <span class="status">${entry.kind}</span>
           <span>${entry.message}</span>
         </div>
       `
-    )}`;
+    )}${slice.hidden > 0
+      ? html`<button data-action="activity-more" @click=${() => (this.shownActivity = slice.next)}>Show ${slice.hidden} more</button>`
+      : ''}`;
   }
 }
 

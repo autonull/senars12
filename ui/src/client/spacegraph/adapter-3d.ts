@@ -238,6 +238,94 @@ export function applyDelta(
   }
 }
 
+/** Optional live telemetry overlay (P8.3): off by default, non-fatal on unsupported channels. */
+export interface TelemetrySample {
+  readonly derivationRate: number;
+  readonly budgetPressure: number;
+  readonly attentionFlow: number;
+  readonly runActive: boolean;
+}
+
+export interface TelemetryOverlay {
+  readonly nodes: {
+    id: string;
+    type: 'ChartNode' | 'MeterNode' | 'ProcessNode';
+    label: string;
+    position: [number, number, number];
+    data: Record<string, unknown>;
+  }[];
+  readonly edges: {
+    id: string;
+    source: string;
+    target: string;
+    type: 'FlowEdge';
+    data: Record<string, unknown>;
+  }[];
+  readonly unsupported: Channel[];
+}
+
+export function telemetryOverlay(
+  sample: TelemetrySample,
+  renderer = 'graph-3d'
+): TelemetryOverlay {
+  const caps = getRendererCapability(renderer);
+  const supported = caps?.edge.has('flow.enable') ?? false;
+  const base = {
+    color: theme.colors.textSecondary,
+    size: 56,
+    geometryFamily: 'sphere',
+    telemetry: true,
+  };
+  const nodes: TelemetryOverlay['nodes'] = [
+    {
+      id: 'telemetry:rate',
+      type: 'ChartNode',
+      label: `Derivations/s ${sample.derivationRate.toFixed(1)}`,
+      position: [-340, 0, 0],
+      data: { ...base, value: sample.derivationRate },
+    },
+    {
+      id: 'telemetry:budget',
+      type: 'MeterNode',
+      label: `Budget ${Math.round(sample.budgetPressure * 100)}%`,
+      position: [-340, 0, 160],
+      data: { ...base, value: sample.budgetPressure },
+    },
+    {
+      id: 'telemetry:attention',
+      type: 'ProcessNode',
+      label: sample.runActive
+        ? `Attention ${sample.attentionFlow.toFixed(1)} · active`
+        : `Attention ${sample.attentionFlow.toFixed(1)}`,
+      position: [-340, 0, 320],
+      data: { ...base, value: sample.attentionFlow },
+    },
+  ];
+  const edges: TelemetryOverlay['edges'] = [
+    {
+      id: 'telemetry:rate->budget',
+      source: 'telemetry:rate',
+      target: 'telemetry:budget',
+      type: 'FlowEdge',
+      data: grayEdgeData({ label: 'pressure', telemetry: true, 'flow.enable': true }),
+    },
+    {
+      id: 'telemetry:budget->attention',
+      source: 'telemetry:budget',
+      target: 'telemetry:attention',
+      type: 'FlowEdge',
+      data: grayEdgeData({ label: 'attention', telemetry: true, 'flow.enable': true }),
+    },
+  ];
+  return { nodes, edges, unsupported: supported ? [] : ['flow.enable'] };
+}
+
+/** Above this node count, glyphs switch to shared instanced meshes (P8.3 scale). */
+export const INSTANCING_THRESHOLD = 1000;
+
+export const glyphNodeType = (nodeCount: number): 'InstancedNode' | 'ShapeNode' =>
+  nodeCount > INSTANCING_THRESHOLD ? 'InstancedNode' : 'ShapeNode';
+
 /** Opacity stops for focus dimming: legible floor on off-focus nodes, full focus on the trail. */
 export const FOCUS_OPACITY_STOPS = {
   focus: 1,

@@ -3,6 +3,7 @@ import { customElement, state } from 'lit/decorators.js';
 import { BaseComponent } from '../core/base-component';
 import { send } from '../core/index';
 import { focus } from '../framework/coordinates';
+import { DEFAULT_VISIBLE_ROWS, visibleRows } from '../utils/virtual-list';
 import {
   $contextSections,
   $contextTruncations,
@@ -75,6 +76,7 @@ export class KnowledgePanel extends BaseComponent {
   @state() private tab: Tab = 'review';
   @state() private draft = '';
   @state() private mettaDraft = '';
+  @state() private shownAudit = DEFAULT_VISIBLE_ROWS;
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -192,14 +194,26 @@ export class KnowledgePanel extends BaseComponent {
           ` : ''}
           <h3>Audit</h3>
           ${audit.length === 0 ? html`<p class="muted">No curation actions recorded.</p>` : ''}
-          ${[...audit].reverse().map(
+          ${(() => {
+            const slice = visibleRows([...audit].reverse(), this.shownAudit);
+            return html`${slice.items.map(
             (entry) => html`<div class="row" data-action="audit-row" data-audit-id=${entry.id}>
               <span class="status">${entry.action}</span>
               <span class="id">${entry.term}</span>
               ${entry.detail ? html`<span class="warn">${entry.detail}</span>` : ''}
-              ${entry.undone ? html`<span class="muted">undone</span>` : entry.undoable ? html`<button data-action="audit-undo" @click=${() => send({ type: 'knowledge.undo', id: entry.id })}>Undo</button>` : ''}
+              ${entry.undone
+                ? entry.undoable
+                  ? html`<span class="muted">undone</span><button data-action="audit-redo" @click=${() => send({ type: 'knowledge.redo', id: entry.id })}>Redo</button>`
+                  : html`<span class="muted">undone</span>`
+                : entry.undoable
+                  ? html`<button data-action="audit-undo" @click=${() => send({ type: 'knowledge.undo', id: entry.id })}>Undo</button>`
+                  : ''}
             </div>`
           )}
+          ${slice.hidden > 0
+            ? html`<button data-action="audit-more" @click=${() => (this.shownAudit = slice.next)}>Show ${slice.hidden} more</button>`
+            : ''}`;
+          })()}
         ` : ''}
         ${this.tab === 'memory' ? html`
           <h3>Memory documents ${budget.maxChars ? `(${budget.usedChars ?? 0}/${budget.maxChars} chars)` : ''}</h3>

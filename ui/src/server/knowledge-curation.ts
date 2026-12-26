@@ -10,6 +10,7 @@ export interface KnowledgeCurationOps {
   ): Promise<KnowledgeAuditEntry>;
   audit(): Promise<KnowledgeAuditEntry[]>;
   undo(id: string): Promise<{ ok: boolean; detail?: string }>;
+  redo(id: string): Promise<{ ok: boolean; detail?: string }>;
 }
 
 type Truth = { f: number; c: number };
@@ -17,7 +18,8 @@ type Truth = { f: number; c: number };
 /** Audited claim actions over the existing NAR belief/retract/revise surface (§5.3, F5). */
 export function createKnowledgeCuration(nar: () => NarLike | undefined): KnowledgeCurationOps {
   const entries: KnowledgeAuditEntry[] = [];
-  const snapshots = new Map<string, Truth | undefined>();
+  const beforeSnapshots = new Map<string, Truth | undefined>();
+  const afterSnapshots = new Map<string, Truth | undefined>();
 
   const currentTruth = (term: string): Truth | undefined =>
     nar()?.getBeliefs?.().find((b) => b.term.toString() === term)?.truth;
@@ -40,7 +42,10 @@ export function createKnowledgeCuration(nar: () => NarLike | undefined): Knowled
       undone: false,
       detail,
     };
-    if (undoable) snapshots.set(entry.id, snapshot);
+    if (undoable) {
+      beforeSnapshots.set(entry.id, snapshot);
+      afterSnapshots.set(entry.id, currentTruth(term));
+    }
     entries.push(entry);
     if (entries.length > 200) entries.shift();
     return entry;
@@ -90,19 +95,42 @@ export function createKnowledgeCuration(nar: () => NarLike | undefined): Knowled
       if (!entry.undoable) return { ok: false, detail: 'Action is not undoable' };
       const engine = nar();
       if (!engine) return { ok: false, detail: 'No NAR engine available' };
-      const before = snapshots.get(id);
+      const before = beforeSnapshots.get(id);
       try {
-        if (before) {
-          if (engine.revise) await engine.revise(entry.term, before);
-          else await engine.believe?.(entry.term, before);
-        } else {
-          engine.retract?.(entry.term);
-        }
+        await applyTruth(engine, entry.term, before);
         entry.undone = true;
         return { ok: true };
       } catch (error) {
         return { ok: false, detail: error instanceof Error ? error.message : String(error) };
       }
     },
+    async redo(id) {
+      const entry = entries.find((e) => e.id === id);
+      if (!entry) return { ok: false, detail: `Unknown audit entry '${id}'` };
+      if (!entry.undone) return { ok: false, detail: 'Action is not undone' };
+      if (!entry.undoable) return { ok: false, detail: 'Action is not undoable' };
+      const engine = nar();
+      if (!engine) return { ok: false, detail: 'No NAR engine available' };
+      try {
+        await applyTruth(engine, entry.term, afterSnapshots.get(id));
+        entry.undone = false;
+        return { ok: true };
+      } catch (error) {
+        return { ok: false, detail: error instanceof Error ? error.message : String(error) };
+      }
+    },
   };
+}
+
+async function applyTruth(
+  engine: NarLike,
+  term: string,
+  truth: Truth | undefined
+): Promise<void> {
+  if (truth) {
+    if (engine.revise) await engine.revise(term, truth);
+    else await engine.believe?.(term, truth);
+  } else {
+    engine.retract?.(term);
+  }
 }
