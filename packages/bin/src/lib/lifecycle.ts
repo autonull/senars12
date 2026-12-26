@@ -31,6 +31,8 @@ import { attachMettaEngine, mettaPort } from './metta';
 
 export interface AgentFromEnvOptions {
   narConfig?: Partial<NARConfig>;
+  /** Config file path from `--config`; takes precedence over `SENARS_CONFIG`/default file. */
+  configPath?: string;
   /** Optional progress callback for transformers.js model downloads (0-1). */
   onModelDownloadProgress?: (progress: number) => void;
   /**
@@ -80,10 +82,20 @@ const narCoreOverrides = (appConfig: AppConfig): Partial<NARConfig> => {
   return overrides;
 };
 
+/** Schema defaults → file → env → CLI `narConfig` overrides. */
+export const resolveNarOverrides = (
+  appConfig: AppConfig,
+  cliNarConfig?: Partial<NARConfig>
+): Partial<NARConfig> => ({
+  ...narCoreOverrides(appConfig),
+  ...(appConfig.systemOne ? { systemOne: appConfig.systemOne } : {}),
+  ...cliNarConfig,
+});
+
 export async function createAgentFromEnv(
   options?: AgentFromEnvOptions
 ): Promise<AgentFromEnvResult> {
-  const appConfig = await loadConfig();
+  const appConfig = await loadConfig(options?.configPath);
 
   // `production` block: alternate LM settings activated via LM_PROFILE=production.
   if (appConfig.production && envStr('LM_PROFILE') === 'production') {
@@ -135,9 +147,7 @@ export async function createAgentFromEnv(
       providerRegistry: registry,
       gateRegistry: instance.gates,
       cycleTrace: instance.cycleTrace,
-      ...narCoreOverrides(appConfig),
-      ...options?.narConfig,
-      ...(appConfig.systemOne ? { systemOne: appConfig.systemOne } : {}),
+      ...resolveNarOverrides(appConfig, options?.narConfig),
     })
     .withMemory(episodicMemory)
     .withSessionManager(sessionManager)

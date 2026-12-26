@@ -315,6 +315,7 @@ export const aliases = [
 { find: '@senars/ui/client/core/define-contribution', replacement: path.resolve(import.meta.dirname, './ui/src/client/core/define-contribution.ts') },
 { find: '@senars/ui/client/core/input-decomposition', replacement: path.resolve(import.meta.dirname, './ui/src/client/core/input-decomposition.ts') },
 { find: '@senars/ui/client/core/lm-provider-catalog', replacement: path.resolve(import.meta.dirname, './ui/src/client/core/lm-provider-catalog.ts') },
+{ find: '@senars/ui/server/backends/adaptive-stream', replacement: path.resolve(import.meta.dirname, './ui/src/server/backends/adaptive-stream.ts') },
 { find: '@senars/verification/laws/gate-fail-closed', replacement: path.resolve(import.meta.dirname, './packages/verification/src/laws/gate-fail-closed.ts') },
 { find: 'spacegraphjs/core/SpaceGraphAppInteraction', replacement: path.resolve(import.meta.dirname, './ui/spacegraphjs7/src/core/SpaceGraphAppInteraction.ts') },
 { find: 'spacegraphjs/plugins/layouts/ClusterLayout', replacement: path.resolve(import.meta.dirname, './ui/spacegraphjs7/src/plugins/layouts/ClusterLayout.ts') },

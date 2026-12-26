@@ -17,6 +17,7 @@ export const sections: HelpSection[] = [
     title: 'Options',
     lines: [
       '-p, --profile <kind>    Profile: logic | coprocessor | agent | device | auditor (default: agent)',
+      '--config <path>         Config file (default: senars.config.json or SENARS_CONFIG)',
       '--web-ui                Enable Web UI',
       '--port <number>         Web UI port (default: 8765)',
       '--auto                  Enable autonomous mode (continuous NAR cycles with safety boundary)',
@@ -99,7 +100,7 @@ export async function main(flags: CommonFlags): Promise<void> {
     narConfig.autonomy = { enabled: false };
   }
 
-  const { agent } = await createAgentFromEnv({ narConfig });
+  const { agent } = await createAgentFromEnv({ narConfig, configPath: flags.configPath });
   await runAgent(agent);
   await maybeStartWebUI(agent, flags.webUI, flags.webUIPort, createLogger({ scope: 'senars' }));
 }

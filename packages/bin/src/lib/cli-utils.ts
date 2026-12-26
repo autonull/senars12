@@ -33,6 +33,8 @@ export interface CommonFlags {
   json: boolean;
   version: boolean;
   profile?: string;
+  /** Explicit config file path (`--config <path>`), overriding `SENARS_CONFIG` and the default file. */
+  configPath?: string;
   webUI: boolean;
   webUIPort?: number;
   verbose: boolean;
@@ -52,6 +54,7 @@ export function parseCommonFlags(flags: Flags): CommonFlags {
     json: flags.has('--json'),
     version: flags.has('--version', '-v'),
     profile: flags.str('--profile', flags.str('-p', '')) || undefined,
+    configPath: flags.str('--config') || undefined,
     webUI: flags.has('--web-ui', '--webui'),
     webUIPort: flags.num('--port', flags.num('-P', 0)) || undefined,
     verbose: flags.has('--verbose'),

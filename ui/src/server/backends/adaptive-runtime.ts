@@ -32,9 +32,14 @@ import { createShareLinks, createWorkspaceArtifacts } from '../knowledge-artifac
 import {
   classifyRefusal,
   runWithBackup,
-  withWatchdog,
   type WatchdogTimeouts,
 } from '@senars/lm';
+import {
+  callModelWithWatchdog,
+  type AdaptiveGenerate as AdaptiveStreamGenerate,
+  type AdaptiveModelTurn,
+  type AdaptiveToolCall,
+} from './adaptive-stream';
 import type {
   AgentArtifactOps,
   AgentShareOps,
@@ -66,19 +71,14 @@ export interface AdaptiveModelRequest {
   readonly signal: AbortSignal;
 }
 
-export interface AdaptiveToolCall {
-  readonly name: string;
-  readonly args: Record<string, unknown>;
-  readonly id?: string;
-}
+export type {
+  AdaptiveModelTurn,
+  AdaptiveStreamChunk,
+  AdaptiveToolCall,
+  AdaptiveUsage,
+} from './adaptive-stream';
 
-export interface AdaptiveModelTurn {
-  readonly text?: string;
-  readonly toolCalls?: readonly AdaptiveToolCall[];
-  readonly finishReason?: string;
-}
-
-export type AdaptiveGenerate = (request: AdaptiveModelRequest) => Promise<AdaptiveModelTurn>;
+export type AdaptiveGenerate = AdaptiveStreamGenerate<AdaptiveModelRequest>;
 
 export interface AdaptiveChannel {
   readonly name: string;
@@ -786,7 +786,18 @@ export class AdaptiveRuntime implements AgentBackend {
       const exp = opts;
       if (turn.text) {
         const content = toolNames.length ? turn.text : `${turn.text}${ADAPTIVE_MESSAGES.undeliveredSuffix}`;
-        this.#experience = appendExperience(this.#experience, { role: 'assistant', content }, exp);
+        this.#experience = appendExperience(
+          this.#experience,
+          {
+            role: 'assistant',
+            content,
+            ...(turn.reasoning ? { reasoning: turn.reasoning } : {}),
+            ...(turn.usage ? { usage: turn.usage } : {}),
+          },
+          exp
+        );
+      } else if (turn.usage) {
+        this.#record('status', `Model usage: ${JSON.stringify(turn.usage)}`, run.id);
       }
       await this.#persistExperience();
       const batch = applyToolBatch({
@@ -820,8 +831,7 @@ export class AdaptiveRuntime implements AgentBackend {
   ): Promise<AdaptiveModelTurn> {
     const timeouts = this.#resilience.timeouts;
     const watchdogOptions = { ...timeouts, signal: request.signal };
-    const primary = () =>
-      withWatchdog((signal) => this.#generate!({ ...request, signal }), watchdogOptions);
+    const primary = () => callModelWithWatchdog(this.#generate!, request, watchdogOptions);
     const backup = this.#resilience.backup;
     if (!backup) {
       const value = await primary();
@@ -829,8 +839,7 @@ export class AdaptiveRuntime implements AgentBackend {
       if (reason) this.#recordBackup(runId, false, reason);
       return value;
     }
-    const routed = () =>
-      withWatchdog((signal) => backup({ ...request, signal }), watchdogOptions);
+    const routed = () => callModelWithWatchdog(backup, request, watchdogOptions);
     const result = await runWithBackup(primary, routed, (value) => classifyRefusal(value));
     this.#recordBackup(runId, result.usedBackup, result.reason ?? 'error');
     return result.value;

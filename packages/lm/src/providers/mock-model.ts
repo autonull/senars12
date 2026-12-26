@@ -25,6 +25,10 @@ export interface MockModelOptions {
   transformText?: (text: string, options: LanguageModelV3CallOptions) => string;
   /** Scripted unexecuted tool calls emitted as `tool-call` chunks. */
   toolCalls?: MockToolCall[];
+  /** Emit tool calls as fragmented `tool-input-start`/`delta`/`end` + `tool-call` chunks. */
+  fragmentToolCalls?: boolean;
+  /** Optional reasoning text emitted as `reasoning-*` stream chunks. */
+  reasoning?: string;
   /** Simulate a refusal/content-filter response. */
   refusal?: string;
   /** Delay before emitting the first chunk (watchdog test double). */
@@ -35,9 +39,13 @@ export interface MockModelOptions {
 
 const NO_CACHE_TOKENS = { total: 0, noCache: 0, cacheRead: 0, cacheWrite: 0 } as const;
 
-const textUsage = (text: string) => ({
+const textUsage = (text: string, reasoning = '') => ({
   inputTokens: NO_CACHE_TOKENS,
-  outputTokens: { total: text.length, text: text.length, reasoning: 0 },
+  outputTokens: {
+    total: text.length + reasoning.length,
+    text: text.length,
+    reasoning: reasoning.length,
+  },
 });
 
 const STOP = { unified: 'stop', raw: 'stop' } as const;
@@ -53,6 +61,8 @@ export function createMockModel({
   defaultText = (key) => `Mock response: ${key.slice(0, 50)}`,
   transformText,
   toolCalls = [],
+  fragmentToolCalls = false,
+  reasoning = '',
   refusal,
   delayMs = 0,
   fail,
@@ -90,9 +100,32 @@ export function createMockModel({
     return result;
   };
 
+  const fragmentParts = (): LanguageModelV3StreamPart[] =>
+    toolCalls.flatMap((call, index) => {
+      const id = call.toolCallId ?? `call-${index}`;
+      const input = JSON.stringify(call.input);
+      const step = Math.max(1, Math.ceil(input.length / 3));
+      return [
+        { type: 'tool-input-start' as const, id, toolName: call.toolName },
+        ...Array.from({ length: Math.ceil(input.length / step) }, (_, i) => ({
+          type: 'tool-input-delta' as const,
+          id,
+          delta: input.slice(i * step, (i + 1) * step),
+        })),
+        { type: 'tool-input-end' as const, id },
+      ];
+    });
+
   const doStream: LanguageModelV3['doStream'] = async (options) => {
     const text = await respond(options);
     const chunks: LanguageModelV3StreamPart[] = [
+      ...(reasoning
+        ? [
+            { type: 'reasoning-start' as const, id: 'r' },
+            { type: 'reasoning-delta' as const, id: 'r', delta: reasoning },
+            { type: 'reasoning-end' as const, id: 'r' },
+          ]
+        : []),
       ...(text
         ? [
             { type: 'text-start' as const, id: '0' },
@@ -100,11 +133,12 @@ export function createMockModel({
             { type: 'text-end' as const, id: '0' },
           ]
         : []),
+      ...(fragmentToolCalls ? fragmentParts() : []),
       ...callParts(),
       {
         type: 'finish',
         finishReason: refusal !== undefined ? FILTER_FINISH : toolCalls.length ? TOOL_FINISH : STOP,
-        usage: textUsage(text),
+        usage: textUsage(text, reasoning),
       },
     ];
     const result: LanguageModelV3StreamResult = { stream: simulateReadableStream({ chunks }) };

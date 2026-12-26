@@ -321,6 +321,7 @@ export const resolveAliases = [
 { find: '@senars/ui/client/core/define-contribution', replacement: resolve(root, '../ui/src/client/core/define-contribution.ts') },
 { find: '@senars/ui/client/core/input-decomposition', replacement: resolve(root, '../ui/src/client/core/input-decomposition.ts') },
 { find: '@senars/ui/client/core/lm-provider-catalog', replacement: resolve(root, '../ui/src/client/core/lm-provider-catalog.ts') },
+{ find: '@senars/ui/server/backends/adaptive-stream', replacement: resolve(root, '../ui/src/server/backends/adaptive-stream.ts') },
 { find: '@senars/verification/laws/gate-fail-closed', replacement: resolve(root, '../packages/verification/src/laws/gate-fail-closed.ts') },
 { find: 'spacegraphjs/core/SpaceGraphAppInteraction', replacement: resolve(root, '../ui/spacegraphjs7/src/core/SpaceGraphAppInteraction.ts') },
 { find: 'spacegraphjs/plugins/layouts/ClusterLayout', replacement: resolve(root, '../ui/spacegraphjs7/src/plugins/layouts/ClusterLayout.ts') },
