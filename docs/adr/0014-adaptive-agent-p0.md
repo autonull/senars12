@@ -55,7 +55,16 @@ the full Stage A/B plan proceeds as designed.
 | G1 | Pass | `ui/tests/server/backend-registry.test.ts`: Adaptive chat/status/activity/runs over WS with `projection === undefined`; capability guard rejects `cycle.step`; NAR adapter capabilities unchanged. |
 | G2 | Pass | `tests/unit/capability/executor.test.ts`: injected tool succeeds; `process`/`require`/`fetch`/dynamic codegen blocked; ungranted capability denied; hanging worker terminated; output truncated. |
 | G3 | Pass | `tests/unit/lm/watchdog.test.ts`: streamed unexecuted tool calls; independent watchdog phases; stalled stream cancellation; refusal classification; one backup attempt and double-failure primary preservation. |
-| G4 | Deferred | Value review is gated on the Stage A labeled offline demo (§7.2). |
+| G4 | Pass (post Stage A) | Value review below: labeled offline demo F1/F3 and golden flows prove extension/provenance/orchestration value without credentials; NAR remains the default reasoning backend. |
+
+## G4 Value Review (Stage A/B/C outcome)
+The gate question was whether the Adaptive loop adds value beyond SeNARS autonomy. Evidence from the delivered stages:
+
+- **Labeled offline demo (F1):** `adaptive-workspaces.spec.ts` runs unattended without credentials, attaches Why? provenance and shares focus across Work/Knowledge; `senars setup` gives a remedy, and `examples/adaptive-agent.ts` passes (`pnpm examples:check`).
+- **Extension and provenance (F3/F4/F5):** `ComponentWorkspace` compiles, tests, enables and rolls back agent-created tools/channels in a bounded worker; `knowledge.claims` + `s-runs-panel` expose audited evidence, approvals, activity and replay. The NAR backend stays the default and has no Adaptive projection.
+- **Durability and orchestration (F8/F9/F11/F12):** `AdaptiveRuntime` persists loop state, waits/wakes, checkpoints and child runs; `adaptive-loop.test.ts`, `adaptive-replay.test.ts`, `p7-exceedance.test.ts` and the F3 golden flow pass under `pnpm ui:verify`.
+
+**Decision:** Keep P4 autonomy and the Stage B/C opt-in surfaces. NAR remains preferred for reasoning (`adaptive.enabled` defaults to `false`, all Stage C flags off); Adaptive is selected only when the operator wants bounded self-extension, durable background runs and orchestration. The added backend/config surface is justified by capability guards that leave the NAR baseline green.
 
 ## Consequences
 ### Positive
