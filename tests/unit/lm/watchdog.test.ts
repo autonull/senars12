@@ -9,6 +9,7 @@ import {
   LMWatchdogError,
   runWithBackup,
   withStreamWatchdog,
+  withWatchdog,
 } from '@senars/lm';
 
 describe('provider watchdog & backup (G3)', () => {
@@ -67,6 +68,21 @@ describe('provider watchdog & backup (G3)', () => {
     );
     const reader = stream.getReader();
     await expect(reader.read()).rejects.toBeInstanceOf(LMWatchdogError);
+  });
+
+  it('bounds a promise-based generation and propagates the watchdog phase', async () => {
+    await expect(
+      withWatchdog(
+        () => new Promise<string>(() => {}),
+        { firstTokenMs: 20, stallMs: 100, totalMs: 500 }
+      )
+    ).rejects.toMatchObject({ name: 'LMWatchdogError', phase: 'first-token' });
+    await expect(
+      withWatchdog(
+        async () => 'ok',
+        { firstTokenMs: 100, stallMs: 100, totalMs: 500 }
+      )
+    ).resolves.toBe('ok');
   });
 
   it('classifies refusals, content filters, and empty responses', () => {

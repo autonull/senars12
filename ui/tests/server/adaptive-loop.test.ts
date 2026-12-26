@@ -68,16 +68,20 @@ describe('P4 adaptive loop, waits, runs and approvals', () => {
       expect(runtime.status().state).toBe('waiting');
       expect(runtime.runs()[0]?.status).toBe('waiting');
       expect(prompts[0]?.at(-1)).toBe(ADAPTIVE_MESSAGES.currentTaskContinuation);
+      const initialLoopState = JSON.parse(await readFile(join(root, 'loop_state.json'), 'utf8')) as {
+        post_task_mode: boolean;
+        autonomous_steps: number;
+        new_burst: boolean;
+      };
+      expect(initialLoopState).toMatchObject({ post_task_mode: true, autonomous_steps: 0, new_burst: true });
 
       await waitFor(() => sent.includes('Woke on tick'));
       expect(prompts[2]?.at(-1)).toBe(ADAPTIVE_MESSAGES.taskCompletedSelection);
       expect(emitted).toEqual(['Hello', 'Woke on tick']);
       const loopState = JSON.parse(await readFile(join(root, 'loop_state.json'), 'utf8')) as {
         post_task_mode: boolean;
-        autonomous_steps: number;
-        new_burst: boolean;
       };
-      expect(loopState).toMatchObject({ post_task_mode: true, autonomous_steps: 0, new_burst: true });
+      expect(loopState.post_task_mode).toBe(true);
       const deadline = Date.now() + 5000;
       let hasTick = false;
       while (!hasTick && Date.now() < deadline) {

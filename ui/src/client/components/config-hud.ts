@@ -69,6 +69,7 @@ const CATEGORY_TO_SECTION: Record<string, ConfigSection> = {
   renderer: 'defaults',
   panels: 'panels',
   provider: 'provider',
+  llm: 'provider',
   budgets: 'budgets',
   reasoning: 'nars',
   adaptive: 'adaptive',

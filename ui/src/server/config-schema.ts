@@ -1,8 +1,13 @@
-import { narCoreBounds } from '@senars/config';
+import { lmResilienceDefaults, lmResilienceSchema, narCoreBounds } from '@senars/config';
 import { adaptiveDefaults, adaptiveSchema, type AdaptiveConfig } from '@senars/config/adaptive';
 import type { ConfigFieldType } from '@senars/core';
 import { DEFAULT_CONFIG } from '@senars/types';
-import { ADAPTIVE_CONFIG_FIELDS } from '../client/core/config-catalog';
+import type { z } from 'zod';
+import {
+  ADAPTIVE_CONFIG_FIELDS,
+  LM_RESILIENCE_CONFIG_FIELDS,
+  type ConfigFieldDescriptor,
+} from '../client/core/config-catalog';
 
 type ConfigSchema = Record<string, ConfigFieldType>;
 
@@ -97,23 +102,37 @@ export function buildConfigSchema(
       'Maximum derivations allowed per inference step'
     ),
   };
-  for (const field of ADAPTIVE_CONFIG_FIELDS) {
-    const path = field.id.slice('adaptive.'.length).split('.');
-    schema[field.id] = {
-      type: adaptiveFieldType(field.type),
-      label: field.label,
-      value: nestedValue(adaptive, path) ?? field.default,
-      description: field.description,
-      options: field.enumValues ? [...field.enumValues] : undefined,
-      min: field.min,
-      max: field.max,
-      step: field.step,
-      category: 'adaptive',
-      validation: field.min !== undefined || field.max !== undefined
-        ? { min: field.min, max: field.max }
-        : undefined,
-    };
-  }
+  const publish = (
+    fields: readonly ConfigFieldDescriptor[],
+    prefix: string,
+    values: unknown,
+    category: 'adaptive' | 'llm'
+  ): void => {
+    for (const field of fields) {
+      const path = field.id.slice(prefix.length + 1).split('.');
+      schema[field.id] = {
+        type: adaptiveFieldType(field.type),
+        label: field.label,
+        value: nestedValue(values, path) ?? field.default,
+        description: field.description,
+        options: field.enumValues ? [...field.enumValues] : undefined,
+        min: field.min,
+        max: field.max,
+        step: field.step,
+        category,
+        validation: field.min !== undefined || field.max !== undefined
+          ? { min: field.min, max: field.max }
+          : undefined,
+      };
+    }
+  };
+  publish(ADAPTIVE_CONFIG_FIELDS, 'adaptive', adaptive, 'adaptive');
+  publish(
+    LM_RESILIENCE_CONFIG_FIELDS,
+    'lm',
+    lmResilienceSchema.parse({ ...lmResilienceDefaults, ...((v as Record<string, unknown>).lm as Record<string, unknown> | undefined) }),
+    'llm'
+  );
   return schema;
 }
 
@@ -129,24 +148,19 @@ const KEY_TO_NAR_FIELD: Record<string, keyof typeof DEFAULTS> = {
 export interface ConfigFieldUpdate extends Record<string, unknown> {
   readonly nar?: Partial<typeof DEFAULTS>;
   readonly adaptive?: Record<string, unknown>;
+  readonly lm?: Record<string, unknown>;
 }
 
-export function applyConfigField(
+const nestedFieldUpdate = (
   key: string,
+  prefix: string,
   value: unknown,
-  current?: AdaptiveConfig
-): ConfigFieldUpdate | null {
-  const narField = KEY_TO_NAR_FIELD[key];
-  if (narField) {
-    const num = typeof value === 'number' ? value : Number(value);
-    if (Number.isNaN(num)) return null;
-    return { nar: { [narField]: num } };
-  }
-  const field = ADAPTIVE_CONFIG_FIELDS.find((f) => f.id === key);
-  if (!field) return null;
-  const path = key.slice('adaptive.'.length).split('.');
-  const adaptive: Record<string, unknown> = {};
-  let target = adaptive;
+  current: Record<string, unknown>,
+  schema: z.ZodType
+): Record<string, unknown> | null => {
+  const path = key.slice(prefix.length + 1).split('.');
+  const patch: Record<string, unknown> = {};
+  let target = patch;
   for (let i = 0; i < path.length - 1; i++) {
     const segment = path[i];
     if (segment === undefined) return null;
@@ -156,10 +170,42 @@ export function applyConfigField(
   const last = path.at(-1);
   if (!last) return null;
   target[last] = value;
-  const candidate = { ...(current ?? adaptiveDefaults), ...adaptive };
-  const parsed = adaptiveSchema.safeParse(candidate);
-  if (!parsed.success) return null;
-  return { adaptive };
+  const candidate = { ...current, ...patch };
+  for (const [k, v] of Object.entries(patch)) {
+    if (v && typeof v === 'object' && !Array.isArray(v)) {
+      candidate[k] = { ...(current[k] as Record<string, unknown> | undefined), ...(v as Record<string, unknown>) };
+    }
+  }
+  return schema.safeParse(candidate).success ? patch : null;
+};
+
+export function applyConfigField(
+  key: string,
+  value: unknown,
+  current?: AdaptiveConfig,
+  currentLm?: Record<string, unknown>
+): ConfigFieldUpdate | null {
+  const narField = KEY_TO_NAR_FIELD[key];
+  if (narField) {
+    const num = typeof value === 'number' ? value : Number(value);
+    if (Number.isNaN(num)) return null;
+    return { nar: { [narField]: num } };
+  }
+  if (ADAPTIVE_CONFIG_FIELDS.some((f) => f.id === key)) {
+    const patch = nestedFieldUpdate(
+      key, 'adaptive', value, { ...(current ?? adaptiveDefaults) }, adaptiveSchema
+    );
+    return patch ? { adaptive: patch } : null;
+  }
+  if (LM_RESILIENCE_CONFIG_FIELDS.some((f) => f.id === key)) {
+    const patch = nestedFieldUpdate(
+      key, 'lm', value,
+      lmResilienceSchema.parse({ ...lmResilienceDefaults, ...(currentLm ?? {}) }),
+      lmResilienceSchema
+    );
+    return patch ? { lm: patch } : null;
+  }
+  return null;
 }
 
 export type ConfigCategory = NonNullable<ConfigFieldType['category']>;

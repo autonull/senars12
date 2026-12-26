@@ -75,6 +75,14 @@ export interface AppConfig {
         successThreshold?: number;
       }
     >;
+    backupProvider?: string;
+    backupModel?: string;
+    toolChoice?: unknown;
+    timeouts?: {
+      firstTokenMs?: number;
+      stallMs?: number;
+      totalMs?: number;
+    };
     enabled?: boolean;
   };
   production?: {
@@ -122,6 +130,14 @@ export interface AppConfig {
           successThreshold?: number;
         }
       >;
+      backupProvider?: string;
+      backupModel?: string;
+      toolChoice?: unknown;
+      timeouts?: {
+        firstTokenMs?: number;
+        stallMs?: number;
+        totalMs?: number;
+      };
       enabled?: boolean;
     };
     senars?: {
@@ -433,6 +449,14 @@ export interface LmConfig {
       successThreshold?: number;
     }
   >;
+  backupProvider?: string;
+  backupModel?: string;
+  toolChoice?: unknown;
+  timeouts?: {
+    firstTokenMs?: number;
+    stallMs?: number;
+    totalMs?: number;
+  };
   enabled?: boolean;
 }
 

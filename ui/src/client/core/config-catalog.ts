@@ -7,6 +7,7 @@
  *   - with one config catalog, the settings UI, the change log, the docs and the gallery derive from one source
  */
 
+import { lmResilienceDefaults } from '@senars/config';
 import { adaptiveDefaults } from '@senars/config/adaptive';
 import { LM_PROVIDER_NAMES } from '@senars/lm/providers/constants';
 import type { Contribution } from '../framework/contribution';
@@ -187,6 +188,35 @@ export const ADAPTIVE_CONFIG_FIELDS: ConfigFieldDescriptor[] = [
   adaptiveField('timing.initWaitMs', 'Init Wait (ms)', 'number', adaptiveDefaults.timing.initWaitMs, 'Startup wait before first autonomous step', { min: 1, step: 100 }),
   adaptiveField('timing.defaultDelayMs', 'Default Delay (ms)', 'number', adaptiveDefaults.timing.defaultDelayMs, 'Delay before each request', { min: 0, step: 100 }),
   adaptiveField('timing.errorRecoveryMs', 'Error Recovery (ms)', 'number', adaptiveDefaults.timing.errorRecoveryMs, 'Wait after an error before retry', { min: 1, step: 100 }),
+];
+
+const lmField = (
+  id: string,
+  label: string,
+  type: ConfigFieldDescriptor['type'],
+  defaultValue: unknown,
+  description: string,
+  extra: Partial<ConfigFieldDescriptor> = {}
+): ConfigFieldDescriptor => ({
+  id: `lm.${id}`,
+  label,
+  type,
+  default: defaultValue,
+  description,
+  category: 'llm',
+  facets: {},
+  ...extra,
+});
+
+export const LM_RESILIENCE_CONFIG_FIELDS: ConfigFieldDescriptor[] = [
+  lmField('backupProvider', 'Backup Provider', 'string', lmResilienceDefaults.backupProvider, 'Fallback provider on timeout, refusal or error'),
+  lmField('backupModel', 'Backup Model', 'string', lmResilienceDefaults.backupModel, 'Fallback model identifier'),
+  lmField('toolChoice', 'Tool Choice', 'enum', lmResilienceDefaults.toolChoice, 'Provider tool-call policy', {
+    enumValues: ['required', 'auto'],
+  }),
+  lmField('timeouts.firstTokenMs', 'First Token Timeout (ms)', 'number', lmResilienceDefaults.timeouts.firstTokenMs, 'Watchdog limit for the first streamed token', { min: 1, step: 1000 }),
+  lmField('timeouts.stallMs', 'Stall Timeout (ms)', 'number', lmResilienceDefaults.timeouts.stallMs, 'Watchdog limit between streamed chunks', { min: 1, step: 1000 }),
+  lmField('timeouts.totalMs', 'Total Timeout (ms)', 'number', lmResilienceDefaults.timeouts.totalMs, 'Watchdog limit for the whole request', { min: 1, step: 10000 }),
 ];
 
 // Register built-in config fields (unified from server and client schemas)
@@ -443,6 +473,7 @@ const BUILTIN_CONFIG_FIELDS: ConfigFieldDescriptor[] = [
   },
 
   ...ADAPTIVE_CONFIG_FIELDS,
+  ...LM_RESILIENCE_CONFIG_FIELDS,
 
   // Advanced
   {

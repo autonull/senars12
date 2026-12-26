@@ -72,6 +72,22 @@ export function createStreamWatchdog(
   };
 }
 
+/** Bound a promise-based generation with independent first-token, stall and total watchdogs. */
+export async function withWatchdog<T>(
+  operation: (signal: AbortSignal) => Promise<T>,
+  options: WatchdogTimeouts & { signal?: AbortSignal } = {}
+): Promise<T> {
+  const watchdog = createStreamWatchdog(options);
+  const aborted = new Promise<never>((_, reject) => {
+    watchdog.signal.addEventListener('abort', () => reject(watchdog.signal.reason), { once: true });
+  });
+  try {
+    return await Promise.race([operation(watchdog.signal), aborted]);
+  } finally {
+    watchdog.close();
+  }
+}
+
 /** Abort and cancel a stream when any watchdog phase trips. */
 export function withStreamWatchdog<T>(
   stream: ReadableStream<T>,

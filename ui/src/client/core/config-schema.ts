@@ -3,6 +3,7 @@
  * Single Zod schema driving Settings, URL, localStorage persistence, and Profiles.
  */
 
+import { lmResilienceDefaults, lmResilienceSchema } from '@senars/config';
 import { adaptiveDefaults, adaptiveSchema } from '@senars/config/adaptive';
 import { z } from 'zod';
 
@@ -130,6 +131,7 @@ export const UiConfigSchema = z.object({
 
   // Adaptive agent (single schema with @senars/config/adaptive)
   adaptive: adaptiveSchema.default({ ...adaptiveDefaults }),
+  lm: lmResilienceSchema.default({ ...lmResilienceDefaults, timeouts: { ...lmResilienceDefaults.timeouts } }),
 
   // Advanced
   showTelemetry: z.boolean().default(false),

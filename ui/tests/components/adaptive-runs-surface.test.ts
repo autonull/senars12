@@ -84,4 +84,24 @@ describe('P4 adaptive runs surface', () => {
     expect(shadow.shadowRoot?.querySelector('[data-action="approval-allow"]')).toBeTruthy();
     host.remove();
   });
+
+  it('shows backup status from agent status and registers lm resilience fields', async () => {
+    const { LM_RESILIENCE_CONFIG_FIELDS } = await import('../../src/client/core/config-catalog');
+    expect(LM_RESILIENCE_CONFIG_FIELDS.map((f) => f.id)).toEqual([
+      'lm.backupProvider', 'lm.backupModel', 'lm.toolChoice',
+      'lm.timeouts.firstTokenMs', 'lm.timeouts.stallMs', 'lm.timeouts.totalMs',
+    ]);
+    $agentStatus.set({
+      id: 'adaptive', name: 'Adaptive', engine: 'adaptive', state: 'idle', pendingInput: [],
+      capabilities: { engine: 'adaptive', supports: { chat: true, beliefs: false, drives: false, skills: false, ltm: false, rlfp: false, selfReasoning: false, autonomyLoop: true } },
+      resilience: { backupConfigured: true, usedBackup: true, lastBackupReason: 'refusal' },
+    });
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const el = document.createElement('s-work-status');
+    host.appendChild(el);
+    await (el as unknown as { updateComplete: Promise<boolean> }).updateComplete;
+    expect(el.shadowRoot?.querySelector('[data-action="backup-used"]')?.textContent).toContain('Backup used: refusal');
+    host.remove();
+  });
 });

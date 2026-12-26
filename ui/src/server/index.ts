@@ -18,6 +18,7 @@ import { handleMetricsRequest } from '@senars/metrics';
 import { termParser } from '@senars/terms';
 import { DEFAULT_CONFIG } from '@senars/types';
 import { asBeliefTruth } from '@senars/terms/truth';
+import { lmResilienceDefaults } from '@senars/config';
 import { adaptiveDefaults } from '@senars/config/adaptive';
 import { envBool, envPositive } from '@senars/config/env';
 import { makeId } from '@senars/util/id';
@@ -618,7 +619,11 @@ function createServerWithProjection(
   backends: BackendRegistry;
 } {
   const projection = agent ? new UnifiedGraphProjection() : undefined;
-  const currentNarConfig: Record<string, unknown> = { ...DEFAULT_CONFIG, adaptive: { ...adaptiveDefaults } };
+  const currentNarConfig: Record<string, unknown> = {
+    ...DEFAULT_CONFIG,
+    adaptive: { ...adaptiveDefaults },
+    lm: { ...lmResilienceDefaults, timeouts: { ...lmResilienceDefaults.timeouts } },
+  };
   const nar = () => narOf(agent);
   const backends = new BackendRegistry(
     backendOptions?.backends ?? (agent ? [createNarBackend(agent, nar)] : []),

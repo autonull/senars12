@@ -11,6 +11,12 @@ export const SENARS_ENV_MAP: Readonly<Record<string, string>> = {
   SENARS_LM_ENABLED: 'capabilities.lm.enabled',
   SENARS_LM_PROVIDER: 'capabilities.lm.provider',
   SENARS_LM_MODEL: 'capabilities.lm.model',
+  SENARS_LM_BACKUP_PROVIDER: 'lm.backupProvider',
+  SENARS_LM_BACKUP_MODEL: 'lm.backupModel',
+  SENARS_LM_TOOL_CHOICE: 'lm.toolChoice',
+  SENARS_LM_FIRST_TOKEN_TIMEOUT_MS: 'lm.timeouts.firstTokenMs',
+  SENARS_LM_STALL_TIMEOUT_MS: 'lm.timeouts.stallMs',
+  SENARS_LM_TOTAL_TIMEOUT_MS: 'lm.timeouts.totalMs',
   SENARS_SENARS_ENABLED: 'capabilities.senars.enabled',
 } as const;
 

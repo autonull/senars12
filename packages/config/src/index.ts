@@ -54,7 +54,13 @@ export {
   readEnvOverrides,
   SENARS_ENV_MAP,
 } from './env';
-export { type LMSettingsShape, lmSettingsSchema, lmSettingsShape } from './lm-schema';
+export {
+  type LMSettingsShape,
+  lmResilienceDefaults,
+  lmResilienceSchema,
+  lmSettingsSchema,
+  lmSettingsShape,
+} from './lm-schema';
 export { loadConfig, loadConfigFromEnv } from './loader';
 export type { ParameterImprovement, ParameterRecord } from './parameter-ledger';
 export { adaptiveDefaults, adaptiveSchema } from './adaptive';

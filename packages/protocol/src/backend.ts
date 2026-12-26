@@ -16,6 +16,17 @@ export const AgentStatusSchema = z.object({
     .object({ provider: z.string().optional(), model: z.string().optional() })
     .optional(),
   pendingInput: z.array(z.string()).default([]),
+  resilience: z
+    .object({
+      backupConfigured: z.boolean().optional(),
+      usedBackup: z.boolean().optional(),
+      lastBackupReason: z.string().optional(),
+      toolChoice: z.enum(['required', 'auto']).optional(),
+      timeouts: z
+        .object({ firstTokenMs: z.number(), stallMs: z.number(), totalMs: z.number() })
+        .optional(),
+    })
+    .optional(),
 });
 export type AgentStatus = z.infer<typeof AgentStatusSchema>;
 

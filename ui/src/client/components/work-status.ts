@@ -66,7 +66,9 @@ export class WorkStatus extends BaseComponent {
     const activity = $agentActivity.get();
     const approvals = $agentApprovals.get().length;
     const pending = $agentPending.get().length;
-    const agentState = $agentStatus.get()?.state;
+    const agent = $agentStatus.get();
+    const agentState = agent?.state;
+    const resilience = agent?.resilience;
     return html`
       ${
         demo
@@ -83,6 +85,7 @@ export class WorkStatus extends BaseComponent {
             : ''
       }
       ${agentState && agentState !== 'idle' ? html`<span class="badge" data-action="agent-state">${agentState}</span>` : ''}
+      ${resilience?.usedBackup ? html`<span class="badge demo" data-action="backup-used">Backup used: ${resilience.lastBackupReason ?? 'fallback'}</span>` : resilience?.backupConfigured ? html`<span class="badge" data-action="backup-ready">Backup ready</span>` : ''}
       <span class="badge">
         <button data-action="runs" @click=${(e: Event) => this.toggleRuns('runs', e)}>Runs (${runs.length})</button>
       </span>

@@ -5,6 +5,7 @@ import {
   AdaptiveRuntime,
   type AdaptiveChannel,
   type AdaptiveGenerate,
+  type AdaptiveResilienceOptions,
 } from './adaptive-runtime';
 
 export type AdaptiveBackendOptions = {
@@ -12,6 +13,7 @@ export type AdaptiveBackendOptions = {
   readonly name?: string;
   readonly chat?: (input: string, emit: (chunk: string) => void, signal?: AbortSignal) => Promise<string>;
   readonly generate?: AdaptiveGenerate;
+  readonly resilience?: AdaptiveResilienceOptions;
   readonly channels?: readonly AdaptiveChannel[];
   readonly now?: () => number;
   readonly sleep?: (ms: number, signal?: AbortSignal) => Promise<void>;

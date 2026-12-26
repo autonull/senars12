@@ -153,6 +153,7 @@ export {
   LMWatchdogError,
   runWithBackup,
   withStreamWatchdog,
+  withWatchdog,
 } from './service/watchdog';
 export { RepairJudge } from './repair-judge';
 export { isGpuBackend } from './runtime/llama-runtime';

@@ -138,12 +138,13 @@ export function handleConfigSet(
   const updates = applyConfigField(
     msg.key,
     msg.value,
-    ctx.currentNarConfig.adaptive as AdaptiveConfig | undefined
+    ctx.currentNarConfig.adaptive as AdaptiveConfig | undefined,
+    ctx.currentNarConfig.lm as Record<string, unknown> | undefined
   );
   if (!updates) {
-    if (msg.key.startsWith('adaptive.') && isOpen(ctx.ws as WebSocket)) {
+    if ((msg.key.startsWith('adaptive.') || msg.key.startsWith('lm.')) && isOpen(ctx.ws as WebSocket)) {
       (ctx.ws as WebSocket).send(
-        JSON.stringify(errorFrame('invalid_message', `Invalid adaptive config value for ${msg.key}`, { key: msg.key }))
+        JSON.stringify(errorFrame('invalid_message', `Invalid config value for ${msg.key}`, { key: msg.key }))
       );
     }
     return;

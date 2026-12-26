@@ -49,10 +49,44 @@ export const lmSettingsShape = {
       })
     )
     .optional(),
+  /** Independent backup provider/model for refusal, timeout and error fallback (§5.7). */
+  backupProvider: z.string().optional(),
+  backupModel: z.string().optional(),
+  /** Tool-call policy for single-step provider requests. */
+  toolChoice: z.enum(['required', 'auto']).optional(),
+  /** Independent first-token, stall and total watchdogs. */
+  timeouts: z
+    .object({
+      firstTokenMs: positiveInt.optional(),
+      stallMs: positiveInt.optional(),
+      totalMs: positiveInt.optional(),
+    })
+    .optional(),
 } as const;
 
 /** Canonical LM settings schema (composed from the raw shape). */
 export const lmSettingsSchema = z.object(lmSettingsShape);
+
+/** Upstream-aligned provider resilience defaults (TODO.iter.1.md §5.8–§5.9). */
+export const lmResilienceDefaults = {
+  backupProvider: '',
+  backupModel: '',
+  toolChoice: 'required' as const,
+  timeouts: { firstTokenMs: 30_000, stallMs: 10_000, totalMs: 500_000 },
+};
+
+export const lmResilienceSchema = z.object({
+  backupProvider: z.string().default(lmResilienceDefaults.backupProvider),
+  backupModel: z.string().default(lmResilienceDefaults.backupModel),
+  toolChoice: z.enum(['required', 'auto']).default(lmResilienceDefaults.toolChoice),
+  timeouts: z
+    .object({
+      firstTokenMs: positiveInt.default(lmResilienceDefaults.timeouts.firstTokenMs),
+      stallMs: positiveInt.default(lmResilienceDefaults.timeouts.stallMs),
+      totalMs: positiveInt.default(lmResilienceDefaults.timeouts.totalMs),
+    })
+    .default({ ...lmResilienceDefaults.timeouts }),
+});
 
 export type LMSettingsShape = {
   [K in keyof typeof lmSettingsShape]: z.infer<(typeof lmSettingsShape)[K]>;
