@@ -18,4 +18,4 @@ Flow 7 asks for provider pick/health/fallback/timeout/spend in one settings surf
 
 ### Negative
 - Spend is per-process runtime telemetry, not a persistent billing ledger; it resets on restart.
-- Shadow CI is not wired into the default UI server; deployments must inject a runner and approval service to enable source patches.
+- Shadow CI is not wired into the default UI server; deployments must inject a runner and approval service to enable source patches. The Playwright agent server injects a scripted `ShadowWorktreeManager` (real `createShadowCiRunner` + approval gate, stubbed worktree/CI) so F3 demonstrates the flow offline.

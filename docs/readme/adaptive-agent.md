@@ -23,7 +23,7 @@ Without credentials, open the UI and choose **Try offline demo** (labeled `Offli
 - **Cognition:** optional bounded MeTTa evaluation (`cognition.metta.eval`) and deterministic NAL evidence deduction/revision (`cognition.nal.transform`), with separate `mettaTool` and `nalTransformation` switches.
 - **Governance:** per-run step/token budgets and audited `budget.allow`/`budget.warn`/`budget.deny` decisions (`governance.budget`, `governance.decisions`); pressure stops the loop non-fatally.
 - **Provider spend:** cumulative calls, tokens, latency and backup/failure counts appear in `AgentStatus.spend` and in the provider overlay and settings Provider section.
-- **Bounded self-modification (opt-in):** when `adaptive.learning.enabled` and a `ShadowCiRunner` is injected, `selfmod.status`/`selfmod.propose` validate a `.ts` patch inside configured source roots through a shadow worktree + CI (`vitest`, typecheck, lint) and attach diff/verdict to the proposal; `learning.decide` lands it only after a `high`-risk approval and passing CI.
+- **Bounded self-modification (opt-in):** when `adaptive.learning.enabled` and a `ShadowCiRunner` is injected, `selfmod.status`/`selfmod.propose` validate a `.ts` patch inside configured source roots through a shadow worktree + CI (`vitest`, typecheck, lint) and attach diff/verdict to the proposal; `learning.decide` lands it only after a `high`-risk approval and passing CI. The offline golden F3 flow uses a scripted shadow CI runner with the real approval gate.
 
 ### Architecture decisions
 

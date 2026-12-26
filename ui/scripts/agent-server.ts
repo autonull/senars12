@@ -9,17 +9,19 @@
  * `SENARS_SEED=off` to fall back to ambient `crypto`/`Math.random`/`Date`.
  */
 import { spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ADAPTIVE_TOOL_NAMES } from '@senars/agent/capabilities';
 import { Agent, InMemoryEventLog } from '@senars/core';
 import { DEFAULT_CONFIG, NAR } from '@senars/nar';
 import { NAREngine } from '@senars/engine/NAREngine';
+import { ShadowWorktreeManager, type TestRunResult } from '@senars/tools/adapters/shadow-worktree';
 import { loadScenario, SCENARIOS } from '@senars/ui/scenarios';
 import { startAgentUI } from '@senars/ui/server';
-import { createAdaptiveBackend } from '../src/server/backends/adaptive';
+import { AdaptiveRuntime } from '../src/server/backends/adaptive-runtime';
 import { createNarBackend } from '../src/server/backends/nar';
+import { createShadowCiRunner } from '../src/server/backends/shadow-self-mod';
 import { fixedClock } from '@senars/util/clock';
 import { SeededRNG } from '@senars/util/random';
 import { sequentialIdSource } from '@senars/util/id';
@@ -37,7 +39,37 @@ function narConfig() {
   };
 }
 
-/** Deterministic scripted Adaptive backend for F3/F11/F12 golden flows (no LM). */
+/** Shadow CI without git worktrees or a full test run for offline golden flows. */
+class ScriptedShadowManager extends ShadowWorktreeManager {
+  readonly #paths = new Map<string, string>();
+  override async createWorktree(id: string): Promise<string> {
+    const path = mkdtempSync(join(tmpdir(), `senars-golden-shadow-${id}`));
+    this.#paths.set(id, path);
+    return path;
+  }
+  override getWorktreePath(id: string): string | undefined {
+    return this.#paths.get(id);
+  }
+  override async runTestsInWorktree(): Promise<TestRunResult> {
+    return {
+      success: true, testPassed: true, typecheckPassed: true, lintPassed: true,
+      passed: 3, failed: 0, total: 3,
+    };
+  }
+  override async getDiff(): Promise<string> {
+    return '+export const scripted = true;';
+  }
+  override async mergeWorktree(id: string): Promise<boolean> {
+    return this.#paths.has(id);
+  }
+  override async cleanupWorktree(id: string): Promise<void> {
+    const path = this.#paths.get(id);
+    if (path) rmSync(path, { recursive: true, force: true });
+    this.#paths.delete(id);
+  }
+}
+
+/** Deterministic scripted Adaptive backend for F3/F7/F11/F12 golden flows (no LM). */
 function createGoldenAdaptiveBackend() {
   const root = mkdtempSync(join(tmpdir(), 'senars-golden-adaptive-'));
   mkdirSync(join(root, 'tools'), { recursive: true });
@@ -49,10 +81,12 @@ function createGoldenAdaptiveBackend() {
       run: async (_input, ctx) => ({ out: await ctx.exec('node', ['-e', 'console.log("ok")']) }),
     };\n`
   );
-  return createAdaptiveBackend({
+  const runtime = new AdaptiveRuntime({
     id: 'adaptive',
     name: 'Adaptive (scripted)',
-    workspaceRoot: root,
+    provider: 'scripted',
+    model: 'scripted-model',
+    root,
     config: {
       learning: { enabled: true },
       delegation: { enabled: true, maxStepsPerChild: 2 },
@@ -61,28 +95,37 @@ function createGoldenAdaptiveBackend() {
     },
     evaluateMetta: async (query) => (query === '(+ 2 3)' ? '5' : 'unknown'),
     generate: async (request) => {
+      const usage = { inputTokens: 10, outputTokens: 5, totalTokens: 15 };
       if (request.messages.some((m) => String(m.content).includes('[RESEARCHER DELEGATION]'))) {
         return {
+          usage,
           toolCalls: [{ name: ADAPTIVE_TOOL_NAMES.send, args: { message: 'F3 child result' } }],
           text: 'child',
         };
       }
       const toolResults = request.messages.filter((m) => m.role === 'tool').length;
       if (toolResults === 0) {
-        return { toolCalls: [{ name: 'exec_check', args: {} }], text: 'F3 approval step' };
+        return { usage, toolCalls: [{ name: 'exec_check', args: {} }], text: 'F3 approval step' };
       }
       if (toolResults === 1) {
-        return { toolCalls: [{ name: ADAPTIVE_TOOL_NAMES.send, args: { message: 'F3 delivered' } }], text: 'F3 send step' };
+        return { usage, toolCalls: [{ name: ADAPTIVE_TOOL_NAMES.send, args: { message: 'F3 delivered' } }], text: 'F3 send step' };
       }
       if (toolResults === 2) {
         return {
+          usage,
           toolCalls: [{ name: 'delegate', args: { role: 'researcher', task: 'collect evidence' } }],
           text: 'F3 delegation step',
         };
       }
-      return { toolCalls: [{ name: ADAPTIVE_TOOL_NAMES.nop, args: {} }] };
+      return { usage, toolCalls: [{ name: ADAPTIVE_TOOL_NAMES.nop, args: {} }] };
     },
   });
+  runtime.attachShadowCi(createShadowCiRunner({
+    workspaceRoot: tmpdir(),
+    approval: runtime.approvalService(),
+    manager: new ScriptedShadowManager(tmpdir()),
+  }));
+  return runtime;
 }
 
 async function main(): Promise<void> {

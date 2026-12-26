@@ -26,12 +26,28 @@ test('F3 — adaptive approvals, steering, learning and delegation @golden', asy
     await panel.locator('[data-action="activity-tab"]').click();
     await expect(panel).toContainText('Delivered via send: F3 delivered', { timeout: 20_000 });
 
+    await page.locator('s-work-status [data-action="choose-model"]').click();
+    await expect(page.locator('s-provider s-provider-spend')).toContainText('tokens');
+    await page.locator('s-provider overlay-header button[aria-label="Close"]').click();
+
     await panel.locator('[data-action="exceed-tab"]').click();
     await panel.locator('input[aria-label="Feedback note"]').fill('timeout config is too short');
     await panel.locator('[data-action="learning-feedback"]').click();
     await expect(panel.locator('[data-action="proposal-row"]').first()).toContainText('Improve config');
     await panel.locator('[data-action="proposal-reject"]').first().click();
     await expect(panel.locator('[data-action="proposal-row"]').first()).toContainText('rejected');
+
+    await panel.locator('input[aria-label="Patch file"]').fill('packages/agent/src/capabilities/golden_patch.ts');
+    await panel.locator('textarea[aria-label="Patch source"]').fill('export const golden = true;\n');
+    await panel.locator('[data-action="selfmod-propose"]').click();
+    const patchRow = panel.locator('[data-action="proposal-row"]').filter({ hasText: 'golden_patch.ts' });
+    await expect(patchRow.locator('[data-action="proposal-shadow"]')).toContainText('shadow CI passed (3/3)');
+    await patchRow.locator('[data-action="proposal-apply"]').click();
+    await panel.locator('[data-action="approvals-tab"]').click();
+    await expect(panel.locator('[data-action="approval-row"]').first()).toContainText('selfmod.apply');
+    await panel.locator('[data-action="approval-allow"]').first().click();
+    await panel.locator('[data-action="exceed-tab"]').click();
+    await expect(panel.locator('[data-action="proposal-row"]').filter({ hasText: 'golden_patch.ts' })).toContainText('applied');
 
     await panel.locator('input[aria-label="Cognition input"]').fill('(+ 2 3)');
     await panel.locator('[data-action="cognition-metta"]').click();

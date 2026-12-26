@@ -233,7 +233,7 @@ export class AdaptiveRuntime implements AgentBackend {
   readonly #approvalManager: ApprovalManager;
   readonly #approval: ApprovalService;
   readonly #injectedChannels: readonly AdaptiveChannel[];
-  readonly #shadowCi?: ShadowCiRunner;
+  #shadowCi?: ShadowCiRunner;
   readonly #provider: string;
   readonly #model: string;
   readonly #maxLoopIterations: number;
@@ -394,6 +394,18 @@ export class AdaptiveRuntime implements AgentBackend {
     this.#statusState = this.#deriveStatus();
     this.#record('status', 'Adaptive state restored');
     await this.#captureCheckpoint('initial state');
+    this.#notify();
+  }
+
+  /** Approval service backing this runtime, shared by optional shadow-CI landings. */
+  approvalService(): ApprovalService {
+    return this.#approval;
+  }
+
+  /** Attach a bounded shadow-CI runner after construction (opt-in deployments/demos). */
+  attachShadowCi(runner: ShadowCiRunner): void {
+    this.#shadowCi = runner;
+    this.capabilities.supports.selfMod = this.#config.learning.enabled;
     this.#notify();
   }
 
