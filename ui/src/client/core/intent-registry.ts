@@ -39,10 +39,12 @@ import {
   $conversationLayout,
   $panels,
   $selectedNodeIds,
+  applyShellPreset,
   atom,
   setCollapsed,
   setConversationLayout,
 } from './store';
+import { SHELL_PRESETS } from './ui-shell';
 import { workspaceRenderers } from './workspace-renderer';
 
 // ===== Signal Intents (fire-and-forget, no palette entry) =====
@@ -772,6 +774,18 @@ const drawerCommands = (): IntentDescriptor[] =>
     )
   );
 
+/** One palette command per registered shell preset (experimentation affordance). */
+const shellCommands = (): IntentDescriptor[] =>
+  SHELL_PRESETS.map((preset) =>
+    command(
+      `view.shell.${preset.id}`,
+      `Shell: ${preset.label}`,
+      'View',
+      () => applyShellPreset(preset.id),
+      { keywords: `interface layout chrome ${preset.id}` }
+    )
+  );
+
 // The catalog merges the static/derived intents with the framework's runtime
 // registry (`registerIntent`/`upsertIntent`), cached by registry version so a
 // newly registered command appears without an explicit rebuild.
@@ -786,6 +800,7 @@ function buildCatalog(): IntentCatalog<string, IntentDescriptor> {
     ...Object.fromEntries(panelCommands.map((i) => [i.id, i])),
     ...Object.fromEntries(composerModeCommands().map((i) => [i.id, i])),
     ...Object.fromEntries(drawerCommands().map((i) => [i.id, i])),
+    ...Object.fromEntries(shellCommands().map((i) => [i.id, i])),
     ...Object.fromEntries(getIntents().map((i) => [i.id, i])),
   };
   return defineIntentCatalog(allIntents);

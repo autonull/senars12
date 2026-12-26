@@ -46,10 +46,15 @@ export class UnifiedDrawer extends BaseComponent {
       position: relative;
     }
     :host([hidden]) { display: none; }
+    :host([data-side='left']) {
+      border-left: none;
+      border-right: 1px solid var(--colors-semantic-border-subtle);
+    }
     .resize-handle {
       position: absolute; top: 0; bottom: 0; left: 0; width: 6px;
       cursor: col-resize; z-index: 2; touch-action: none;
     }
+    :host([data-side='left']) .resize-handle { left: auto; right: 0; }
     .resize-handle:hover, .resize-handle:focus-visible {
       background: var(--colors-semantic-accent-primary-subtle);
       outline: none;
@@ -271,8 +276,10 @@ export class UnifiedDrawer extends BaseComponent {
     event.preventDefault();
     const startX = event.clientX;
     const startWidth = this.getBoundingClientRect().width;
+    const left = this.getAttribute('data-side') === 'left';
     const onMove = (move: PointerEvent) => {
-      const width = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, startWidth + startX - move.clientX));
+      const delta = left ? move.clientX - startX : startX - move.clientX;
+      const width = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, startWidth + delta));
       this.style.setProperty('--drawer-width', `${width}px`);
     };
     const onEnd = () => {
@@ -338,7 +345,8 @@ export class UnifiedDrawer extends BaseComponent {
         @keydown=${(e: KeyboardEvent) => {
           if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
             e.preventDefault();
-            const delta = e.key === 'ArrowLeft' ? 24 : -24;
+            const sign = this.getAttribute('data-side') === 'left' ? -1 : 1;
+            const delta = (e.key === 'ArrowLeft' ? 24 : -24) * sign;
             const width = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, this.getBoundingClientRect().width - delta));
             this.style.setProperty('--drawer-width', `${width}px`);
           }

@@ -11,6 +11,7 @@ import { classMap } from 'lit/directives/class-map.js';
 import type { z } from 'zod';
 import { configFieldFor, getConfigFields } from '../core/config-catalog';
 import { getNestedValue, setNestedValue } from '../core/config-schema';
+import { isShellPreset, shellFieldsFor } from '../core/ui-shell';
 import {
   $config,
   BaseComponent,
@@ -27,6 +28,7 @@ import './provider-spend';
 
 type ConfigSection =
   | 'appearance'
+  | 'layout'
   | 'defaults'
   | 'panels'
   | 'provider'
@@ -37,6 +39,7 @@ type ConfigSection =
 
 const SECTION_LABELS: Record<ConfigSection, string> = {
   appearance: 'Appearance',
+  layout: 'Interface',
   defaults: 'Defaults',
   panels: 'Panels',
   provider: 'Provider',
@@ -48,6 +51,7 @@ const SECTION_LABELS: Record<ConfigSection, string> = {
 
 const SECTION_ORDER: ConfigSection[] = [
   'appearance',
+  'layout',
   'defaults',
   'panels',
   'provider',
@@ -67,6 +71,7 @@ type FieldMeta = {
 /** Map catalog categories onto the settings sections. */
 const CATEGORY_TO_SECTION: Record<string, ConfigSection> = {
   appearance: 'appearance',
+  layout: 'layout',
   renderer: 'defaults',
   panels: 'panels',
   provider: 'provider',
@@ -102,7 +107,11 @@ export const fieldsForSection = (section: ConfigSection): string[] =>
 function updateConfig(path: string, value: unknown) {
   const cfg = $config.get();
   const updated = { ...cfg };
-  setNestedValue(updated, path, value);
+  if (path === 'shellPreset' && isShellPreset(value)) {
+    Object.assign(updated, shellFieldsFor(value));
+  } else {
+    setNestedValue(updated, path, value);
+  }
   $config.set(updated);
   send({ type: 'config.set', key: path, value });
 }

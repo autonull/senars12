@@ -109,9 +109,40 @@ function convertLegacyConfig(legacyConfig: Record<string, any>): UiConfig {
       }
     }
   }
-  // Fill in defaults for missing fields
-  return UiConfigSchema.parse({ ...DEFAULT_UI_CONFIG, ...result });
+  // Fill in defaults for missing fields; server schemas never carry client UI
+  // preferences (theme, shell layout, …), so keep the local choices on top.
+  const parsed = UiConfigSchema.parse({ ...DEFAULT_UI_CONFIG, ...result });
+  const current = $config.get();
+  const merged: Record<string, unknown> = { ...parsed };
+  for (const key of LOCAL_UI_PREFERENCE_KEYS) merged[key] = current[key];
+  return UiConfigSchema.parse(merged);
 }
+
+const LOCAL_UI_PREFERENCE_KEYS = [
+  'theme',
+  'density',
+  'motion',
+  'shellPreset',
+  'shellTopbar',
+  'shellWorkspaceTabs',
+  'shellToolbar',
+  'shellHud',
+  'shellMinimap',
+  'shellDrawerSide',
+  'shellDrawerOpen',
+  'shellPanels',
+  'shellComposer',
+  'shellTour',
+  'shellEmptyState',
+  'defaultRenderer',
+  'defaultLens',
+  'defaultLayout',
+  'panels',
+  'showTelemetry',
+  'showMinimap',
+  'autoConnect',
+  'debugMode',
+] as const;
 
 /** Adds a user chat message to the store and triggers graph update. */
 export function addUserMessage(content: string, mode?: string, contexts?: string[]): void {

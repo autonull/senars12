@@ -10,6 +10,20 @@ SeNARS can run an Iter-class adaptive agent as a native, capability-gated backen
 - **Craft and accessibility:** theme facade ↔ 3D canvas repaint parity, explicit reduced-motion parity, keyboard mirror of canvas nodes/edges, aria-live announcements for runs/approvals/errors, always-visible answer actions and ≥28px targets.
 - **Power:** audited curation undo/redo (`⌘Z` / `⌘⇧Z`), bounded audit/activity lists, instanced glyphs above 1000 nodes with a 1000-node frame budget, and an opt-in live telemetry overlay (off by default).
 
+### Configurable interface shell (P8.6)
+
+The unified layout is composed of light-DOM region components (`s-shell-topbar`, `s-shell-toolbar`, `s-shell-panels`, `s-shell-canvas`, `s-shell-drawer`, `s-shell-composer`) driven by validated `shell*` config fields. Named presets keep the current unified layout as the default and make the earlier workspace/toolbar UX available for comparison:
+
+| Preset | Layout |
+| --- | --- |
+| `unified` (default) | Full wordmark/status bar, floating HUD, manual minimap, right-hand tool drawer and docked composer |
+| `classic` | Original-style toolbar-first chrome with Work · Knowledge · Agent · Operate tabs, side panel dock, no HUD and no tour |
+| `focus` | Compact status bar, no toolbar/minimap/panels, HUD and floating overlay composer |
+| `chat` | Conversation-first: tool drawer open on the left at start, compact top bar |
+| `canvas` | Full-bleed canvas with hidden top bar, HUD and overlay composer |
+
+Switch live from `⌘K` (`Shell: …`), **Settings → Interface**, or a permalink `#shell=classic`; every field (`shellTopbar`, `shellToolbar`, `shellHud`, `shellMinimap`, `shellDrawerSide`, `shellDrawerOpen`, `shellPanels`, `shellComposer`, `shellTour`, `shellEmptyState`, `shellWorkspaceTabs`) is individually editable and durable across reloads.
+
 ### Offline demo and flows
 
 Without credentials, open the UI and choose **Try offline demo** (labeled `Offline demo · scripted`, with **Exit**). It attaches Why? provenance to a scripted answer and links the shared focus into Knowledge. `pnpm demo` serves the agent UI; `pnpm ui:verify` runs the golden flows and gallery.

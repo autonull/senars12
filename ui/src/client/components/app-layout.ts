@@ -2,7 +2,6 @@ import { css, html } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import { BaseComponent } from '../core/base-component';
 import { dispatchCommand, dispatch } from '../core/commands';
-import { startOfflineDemo } from '../core/demo';
 import {
   $activeLens,
   $activeRenderer,
@@ -13,6 +12,7 @@ import {
   $panels,
   $selectedEdgeId,
   $selectedNodeId,
+  $shell,
   $workspaceGraph,
   eventBus,
   mountOverlayWiring,
@@ -27,6 +27,7 @@ import { ASPECT_ICONS, ASPECT_LABELS, ASPECTS, type Aspect } from '../framework/
 import { $focusStack } from '../kernel/state';
 import { mountLiveAnnouncer } from '../core/live-announcer';
 import './overlays/index';
+import './shell';
 import './unified-drawer';
 import './work-status';
 
@@ -60,6 +61,7 @@ export class AppLayout extends BaseComponent {
   static override styles = css`
     :host {
       display: grid; height: 100vh;
+      position: relative;
       grid-template-rows: auto 1fr auto;
       grid-template-areas:
         "top"
@@ -67,6 +69,34 @@ export class AppLayout extends BaseComponent {
         "bottom";
       container-type: inline-size;
       container-name: app;
+    }
+
+    /* Region components render light-DOM so the shell owns layout and selectors. */
+    s-shell-topbar, s-shell-toolbar, s-shell-panels, s-shell-canvas,
+    s-shell-drawer, s-shell-composer { display: contents; }
+
+    .shell-tabs {
+      display: inline-flex; flex-wrap: wrap; gap: var(--spacing-scale-1);
+      padding: 2px; border-radius: 999px;
+      background: var(--colors-semantic-bg-panel);
+      border: 1px solid var(--colors-semantic-border-subtle);
+    }
+    .shell-tab {
+      display: inline-flex; align-items: center; min-height: 28px;
+      padding: 0 var(--spacing-scale-3); border-radius: 999px;
+      border: 1px solid transparent; background: transparent;
+      color: var(--colors-semantic-text-secondary); cursor: pointer;
+      font: inherit; font-size: var(--typography-scale-xs); white-space: nowrap;
+      transition: var(--transitions-fast);
+    }
+    .shell-tab:hover { color: var(--colors-semantic-text-primary); }
+    .shell-tab[aria-selected='true'] {
+      color: var(--colors-semantic-accent-primary);
+      border-color: var(--colors-semantic-accent-primary);
+      background: var(--colors-semantic-accent-primary-subtle);
+    }
+    .shell-tab:focus-visible {
+      outline: 2px solid var(--colors-semantic-accent-primary); outline-offset: 2px;
     }
 
     .top-area { grid-area: top; display: flex; flex-direction: column; min-width: 0; }
@@ -85,6 +115,7 @@ export class AppLayout extends BaseComponent {
       color: var(--colors-semantic-text-primary);
     }
     s-work-status { margin-left: auto; flex: 1 1 auto; min-width: 0; justify-content: flex-end; }
+    .workspace-bar[data-topbar='compact'] s-work-status { margin-left: 0; justify-content: flex-start; }
     .toolbar-area { flex: 0 0 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
     .toolbar-area::-webkit-scrollbar { display: none; }
     .banner-area { flex: 0 0 auto; min-width: 0; }
@@ -102,6 +133,13 @@ export class AppLayout extends BaseComponent {
     .panel-right { flex-shrink: 0; overflow: hidden; border-left: 1px solid var(--colors-semantic-border-subtle); }
 
     .bottom-area { grid-area: bottom; display: flex; flex-direction: column; min-width: 0; }
+    .bottom-area[data-composer='overlay'] {
+      position: absolute; left: 50%; bottom: var(--spacing-scale-4);
+      transform: translateX(-50%);
+      width: min(760px, calc(100% - 2 * var(--spacing-scale-4)));
+      z-index: 6; pointer-events: none;
+    }
+    .bottom-area[data-composer='overlay'] senars-composer { pointer-events: auto; }
 
     .empty-overlay {
       position: absolute; inset: 0; display: flex;
@@ -256,6 +294,7 @@ export class AppLayout extends BaseComponent {
     window.addEventListener('keydown', this.#onGlobalKey);
     window.addEventListener('keydown', this.#onStudioKey);
     this.watch($panels);
+    this.watch($shell);
     this.watch($graphNodes);
     this.watch($workspaceGraph);
     this.watch($activeRenderer);
@@ -287,73 +326,25 @@ export class AppLayout extends BaseComponent {
   }
 
   override render() {
-    const panels = $panels.get();
-    const hasNodes = $graphNodes.get().size > 0 || $workspaceGraph.get().blocks.size > 0;
-    const renderer = $activeRenderer.get();
-    const notebook = renderer === 'notebook';
-    const is3D = renderer === 'graph-3d';
-    const anyPanelOpen = ['search', 'chat', 'lens-designer', 'split'].some(
-      (id) => panels.get(id)?.open
-    );
-
+    const shell = $shell.get();
+    const drawer = html`<s-shell-drawer></s-shell-drawer>`;
     return html`
       <div class="top-area">
-        <div class="workspace-bar">
-          <span class="wordmark">SeNARS</span>
-          <s-work-status></s-work-status>
-        </div>
-        <div class="toolbar-area">
-          ${notebook || is3D ? '' : html`<graph-toolbar></graph-toolbar>`}
-        </div>
+        <s-shell-topbar></s-shell-topbar>
+        <s-shell-toolbar></s-shell-toolbar>
         <div class="banner-area"><connection-banner></connection-banner></div>
       </div>
 
       <div class="body-area">
-        ${
-          anyPanelOpen
-            ? html`
-          <div class="panel-right" style="width:360px">
-            <panel-dock></panel-dock>
-          </div>
-        `
-            : ''
-        }
-
-        <div class="graph-area">
-          ${!notebook && is3D ? html`<s-space-hud></s-space-hud><graph-minimap></graph-minimap>` : ''}
-${
-  !notebook && !hasNodes
-    ? html`
-            <div class="empty-overlay">
-              <s-empty-state
-                icon="brain"
-                heading="Start with SeNARS"
-                description="Explore the graph or run the labeled offline demo to see an answer with Why? — no credentials needed."
-                size="lg"
-              >
-                <div slot="action" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-                  <s-button variant="primary" @click=${startOfflineDemo}>Try offline demo</s-button>
-                  <s-button @click=${() => dispatchCommand('overlay.provider')}>Choose a model</s-button>
-                </div>
-              </s-empty-state>
-            </div>
-          `
-    : ''
-}
-          <workspace-host></workspace-host>
-          <s-first-run-tour></s-first-run-tour>
-        </div>
-
-        <s-unified-drawer hidden></s-unified-drawer>
+        ${shell.drawerSide === 'left' ? drawer : ''}
+        <s-shell-panels></s-shell-panels>
+        <s-shell-canvas></s-shell-canvas>
+        ${shell.drawerSide === 'left' ? '' : drawer}
       </div>
 
-      <div class="bottom-area">
-        <senars-composer placement="docked"></senars-composer>
+      <div class="bottom-area" data-composer=${shell.composer}>
+        <s-shell-composer></s-shell-composer>
       </div>
-
-      <!-- Floating composer: opens on composer:open (agent-driven positioning);
-           composer:focus/prefill land on the docked instance above. -->
-      <senars-composer placement="floating"></senars-composer>
 
       <error-boundary></error-boundary>
     `;

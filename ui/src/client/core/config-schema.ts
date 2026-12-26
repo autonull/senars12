@@ -6,6 +6,7 @@
 import { lmResilienceDefaults, lmResilienceSchema } from '@senars/config';
 import { adaptiveDefaults, adaptiveSchema } from '@senars/config/adaptive';
 import { z } from 'zod';
+import { ShellFieldsSchema } from './ui-shell';
 
 /** Theme modes. */
 export const ThemeSchema = z.enum(['dark', 'light', 'auto']);
@@ -67,6 +68,9 @@ export type LayoutConfig = z.infer<typeof LayoutConfigSchema>;
 
 /** Full UI Config Schema. */
 export const UiConfigSchema = z.object({
+  // Interface shell (P8.6): flat fields so presets and config diffs stay simple
+  ...ShellFieldsSchema.shape,
+
   // UI Appearance
   theme: ThemeSchema.default('dark'),
   density: DensitySchema.default('comfortable'),

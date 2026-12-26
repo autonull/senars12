@@ -77,6 +77,7 @@ describe('config catalog agreement', () => {
   it('assigns every catalog field to exactly one settings section', () => {
     const sections = [
       'appearance',
+      'layout',
       'defaults',
       'panels',
       'provider',

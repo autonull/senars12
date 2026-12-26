@@ -1,6 +1,6 @@
 import { css, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import { $graphEdges, $graphNodes, $selectedNodeId, $viewport, BaseComponent, eventBus } from '../core/index';
+import { $graphEdges, $graphNodes, $selectedNodeId, $shell, $viewport, BaseComponent, eventBus } from '../core/index';
 import {
   buildMinimapLayout,
   minimapNodeAt,
@@ -75,6 +75,7 @@ export class GraphMinimap extends BaseComponent {
   private layout: MinimapLayout | null = null;
   private dragging = false;
   private dragNodeId: string | null = null;
+  #lastMinimapMode: string | undefined;
 
   private readonly toggleVisible = (): void => {
     this.visible = !this.visible;
@@ -92,6 +93,12 @@ export class GraphMinimap extends BaseComponent {
     this.watchWith($graphEdges, () => this.scheduleDraw());
     this.watchWith($viewport, () => this.scheduleDraw());
     this.watchWith($selectedNodeId, () => this.scheduleDraw());
+    this.watchWith($shell, (shell) => {
+      if (this.#lastMinimapMode === shell.minimap) return;
+      this.#lastMinimapMode = shell.minimap;
+      this.visible = shell.minimap === 'open';
+      this.scheduleDraw();
+    });
     eventBus.on('graph:minimap-toggle', this.toggleVisible);
     eventBus.on('graph:minimap-snapshot', this.onSnapshot);
   }

@@ -361,6 +361,7 @@ export {
   $selectedEdgeId,
   $selectedNodeId,
   $selectedNodeIds,
+  $shell,
   $streamingDelta,
   $telemetry,
   $time,
@@ -375,6 +376,7 @@ export {
   $workingMemory,
   $workspaceGraph,
   // UI.17 attention runtime
+  applyShellPreset,
   attendFocus,
   type CognitiveMeta,
   type CognitiveMetricsData,

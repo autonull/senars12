@@ -147,6 +147,13 @@ import {
 } from './events';
 import { GRAPH_LAYERS, type GraphLayer } from './graph-layer';
 import { isRegisteredLayoutId, type LayoutScope } from './layout-ids';
+import {
+  isShellPreset,
+  ShellFieldsSchema,
+  shellConfigFromFields,
+  shellFieldsFor,
+  type ShellPresetId,
+} from './ui-shell';
 import { PANEL_DEFS, PANEL_KINDS, type PanelKind, panelDef } from './panel-defs';
 import { pageOf, sectionTree } from './sections';
 import { getSurfaces } from './surface-registry';
@@ -598,9 +605,19 @@ export interface UrlState {
   motion?: Motion;
   defaultRenderer?: string;
   defaultLens?: Lens;
+  shell?: ShellPresetId;
 }
 
 export const $urlState = atom<UrlState>({ lens: 'belief' });
+
+/** Normalized interface shell config derived from `$config`. */
+export const $shell = derived($config, (config) =>
+  shellConfigFromFields(ShellFieldsSchema.parse(config))
+);
+
+export function applyShellPreset(id: ShellPresetId): void {
+  $config.set({ ...$config.get(), ...shellFieldsFor(id) });
+}
 // Hydrate before URL mirrors subscribe: otherwise a debounced sync from the
 // default panel state can wipe `#panels=...` before boot-time hydration runs.
 if (typeof window !== 'undefined') hydrateFromUrl();
@@ -674,6 +691,8 @@ function parseHash(): Partial<UrlState> {
   const defaultLens = params.get('defaultLens') as Lens | null;
   if (defaultLens && ['belief', 'goal', 'contradiction'].includes(defaultLens))
     state.defaultLens = defaultLens;
+  const shell = params.get('shell');
+  if (isShellPreset(shell)) state.shell = shell;
   return state;
 }
 
@@ -700,6 +719,7 @@ function serializeHash(state: UrlState): string {
   if (state.motion) params.set('motion', state.motion);
   if (state.defaultRenderer) params.set('defaultRenderer', state.defaultRenderer);
   if (state.defaultLens) params.set('defaultLens', state.defaultLens);
+  if (state.shell && state.shell !== 'unified') params.set('shell', state.shell);
   return params.toString();
 }
 
@@ -751,6 +771,7 @@ export function hydrateFromUrl() {
     }
     $panels.set(panels);
   }
+  if (parsed.shell) applyShellPreset(parsed.shell);
   if (parsed.theme) $config.set({ ...$config.get(), theme: parsed.theme });
   if (parsed.density) $config.set({ ...$config.get(), density: parsed.density });
   if (parsed.motion) $config.set({ ...$config.get(), motion: parsed.motion });
@@ -828,6 +849,7 @@ $conversationLayout.subscribe(mirrorLayout);
 $layoutScope.subscribe(mirrorLayout);
 $activeLens.subscribe(mirrorLayout);
 
+mirrorAtom($config, 'shell', (c) => (isShellPreset(c.shellPreset) ? c.shellPreset : undefined));
 mirrorAtom($config, 'theme', (c) => c.theme);
 mirrorAtom($config, 'density', (c) => c.density);
 mirrorAtom($config, 'motion', (c) => c.motion);
