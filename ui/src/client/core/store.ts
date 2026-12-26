@@ -75,7 +75,6 @@ import {
   $webllmActive,
   $webllmAvailable,
   $webllmModel,
-  $workspace,
   $workspaceGraph,
   atom,
   // UI.17 attention runtime
@@ -139,6 +138,13 @@ import {
   type UiConfig,
 } from './config-schema';
 import { CONVERSATION_LAYOUT_IDS } from './conversation-layout';
+import {
+  DRAWER_SECTIONS,
+  DRAWER_TABS,
+  eventBus,
+  type DrawerSection,
+  type DrawerTab,
+} from './events';
 import { GRAPH_LAYERS, type GraphLayer } from './graph-layer';
 import { isRegisteredLayoutId, type LayoutScope } from './layout-ids';
 import { PANEL_DEFS, PANEL_KINDS, type PanelKind, panelDef } from './panel-defs';
@@ -220,7 +226,6 @@ export {
   $webllmActive,
   $webllmAvailable,
   $webllmModel,
-  $workspace,
   $workspaceGraph,
   type Aspect,
   atom,
@@ -586,6 +591,8 @@ export interface UrlState {
   viewport?: { x: number; y: number; zoom: number };
   search?: string;
   panels?: string[];
+  drawer?: DrawerSection;
+  drawerTab?: DrawerTab;
   theme?: Theme;
   density?: Density;
   motion?: Motion;
@@ -650,6 +657,10 @@ function parseHash(): Partial<UrlState> {
   if (search) state.search = search;
   const panels = params.get('panels');
   if (panels) state.panels = panels.split(',');
+  const drawer = params.get('drawer') as DrawerSection | null;
+  if (drawer && DRAWER_SECTIONS.includes(drawer)) state.drawer = drawer;
+  const drawerTab = params.get('drawerTab') as DrawerTab | null;
+  if (drawerTab && DRAWER_TABS.includes(drawerTab)) state.drawerTab = drawerTab;
   const folded = params.get('folded');
   if (folded) state.folded = folded.split(',').filter(Boolean);
   const theme = params.get('theme');
@@ -681,6 +692,8 @@ function serializeHash(state: UrlState): string {
     params.set('viewport', `${state.viewport.x},${state.viewport.y},${state.viewport.zoom}`);
   if (state.search) params.set('search', state.search);
   if (state.panels?.length) params.set('panels', state.panels.join(','));
+  if (state.drawer) params.set('drawer', state.drawer);
+  if (state.drawerTab) params.set('drawerTab', state.drawerTab);
   if (state.folded?.length) params.set('folded', state.folded.join(','));
   if (state.theme) params.set('theme', state.theme);
   if (state.density) params.set('density', state.density);
@@ -728,6 +741,7 @@ export function hydrateFromUrl() {
     setWorkspaceFocus(focusRef);
     if (!$workspaceGraph.get().blocks.has(focusRef)) $focusStack.set(focus.concept(focusRef));
   }
+  if (parsed.viewport) $viewport.set(parsed.viewport);
   if (parsed.folded) $collapsedBlocks.set(new Set(parsed.folded));
   if (parsed.depth !== undefined) setNeighborhoodDepth(parsed.depth);
   if (parsed.panels) {
@@ -819,6 +833,30 @@ mirrorAtom($config, 'density', (c) => c.density);
 mirrorAtom($config, 'motion', (c) => c.motion);
 mirrorAtom($config, 'defaultRenderer', (c) => c.defaultRenderer);
 mirrorAtom($config, 'defaultLens', (c) => c.defaultLens);
+
+eventBus.on('drawer:state', ({ section, tab }) => {
+  setUrlState('drawer', section);
+  setUrlState('drawerTab', tab);
+});
+
+/** Full-state permalink: focus, layout, camera center/zoom and drawer section. */
+export function currentPermalink(): string {
+  if (typeof window === 'undefined') return '';
+  const hash = serializeHash({ ...$urlState.get(), viewport: $viewport.get() });
+  return `${window.location.origin}${window.location.pathname}${window.location.search}#${hash}`;
+}
+
+export async function copyPermalink(): Promise<boolean> {
+  const url = currentPermalink();
+  if (!url) return false;
+  try {
+    await navigator.clipboard.writeText(url);
+    return true;
+  } catch (error) {
+    console.warn('[permalink] clipboard unavailable', error);
+    return false;
+  }
+}
 
 $urlState.subscribe(syncUrl);
 

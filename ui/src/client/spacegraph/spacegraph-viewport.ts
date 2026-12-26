@@ -10,6 +10,8 @@ import { SpaceGraph } from 'spacegraphjs/SpaceGraph';
 
 let MinimapPlugin: any = null;
 let LODPlugin: any = null;
+let ZoomBandsPlugin: any = null;
+let ZoomUIPlugin: any = null;
 async function loadMinimapPlugin() {
   if (!MinimapPlugin) {
     const mod = await import('spacegraphjs/plugins/MinimapPlugin');
@@ -24,12 +26,27 @@ async function loadLODPlugin() {
   }
   return LODPlugin;
 }
+async function loadZoomBandsPlugin() {
+  if (!ZoomBandsPlugin) {
+    const mod = await import('spacegraphjs/plugins/ZoomBandsPlugin');
+    ZoomBandsPlugin = mod.ZoomBandsPlugin;
+  }
+  return ZoomBandsPlugin;
+}
+async function loadZoomUIPlugin() {
+  if (!ZoomUIPlugin) {
+    const mod = await import('spacegraphjs/plugins/ZoomUIPlugin');
+    ZoomUIPlugin = mod.ZoomUIPlugin;
+  }
+  return ZoomUIPlugin;
+}
 
 import { BaseComponent } from '../core/base-component';
 import { GraphRenderer } from '../core/graph-renderer';
 import {
   $activeLens,
   $capabilityFilter,
+  $focus,
   $graphEdges,
   $graphFilter,
   $graphMeta,
@@ -58,19 +75,24 @@ import {
   type TraceGraph,
   type TracePayload,
 } from '../core/trace-graph';
+import { focusRefId } from '../framework/coordinates';
 import { layoutRegistry } from '../utils/layout-registry';
 import { theme } from '../utils/theme';
 import { createViewportSync, persistViewport } from '../utils/viewport-utils';
 import {
   applyDelta,
+  applyFocusOverlay,
   checkUnsupportedChannels,
   clearNodeStyles,
+  focusNeighborhood,
   grayEdgeData,
   spaceGraphTheme,
   workspaceNodeSpec,
 } from './adapter-3d';
 
 const MAX_TRACE_OVERLAYS = 2;
+/** Symmetric framing insets keep pinned cards clear of the floating HUD. */
+const FIT_INSETS = { top: 56, right: 24, bottom: 24, left: 24 };
 
 interface NodeSpec3D {
   id: string;
@@ -116,6 +138,7 @@ export class SpaceGraphViewport extends BaseComponent {
   @state() private tooltip: { x: number; y: number; content: string } | null = null;
   private tooltipTimer: ReturnType<typeof setTimeout> | null = null;
   private prevNodeCount = 0;
+  private readonly pendingClicks: string[] = [];
   /**
    * Camera ownership (Batch 20, G1): until the user (or a programmatic
    * focus/trace) takes the camera, every relayout reframes the whole graph —
@@ -171,6 +194,7 @@ export class SpaceGraphViewport extends BaseComponent {
       centerOnNode: (id) => this.centerOnNode(id),
     });
     renderer.connect();
+    this.watchWith($focus, () => this.syncFrame.schedule());
     eventBus.on('graph:layout', this.layoutHandler);
     eventBus.on('graph:fit', this.fitGraph);
     eventBus.on('graph:search', this.searchGraph);
@@ -194,7 +218,10 @@ export class SpaceGraphViewport extends BaseComponent {
       getEdgeData: (source: string, target: string) =>
         $graphEdges.get().get(`${source}->${target}`) ?? null,
       getAllNodeIds: () => [...(this.sg?.graph.nodes.keys() ?? [])],
-      clickNode: (id: string) => this.sg?.events.emit('node:click', { id }),
+      clickNode: (id: string) => {
+        if (this.sg) this.sg.events.emit('node:click', { id });
+        else this.pendingClicks.push(id);
+      },
       clickEdge: (source: string, target: string) => {
         const edge = [...(this.sg?.graph.edges.values() ?? [])].find(
           (e: any) => e.source?.id === source && e.target?.id === target
@@ -268,9 +295,30 @@ export class SpaceGraphViewport extends BaseComponent {
       theme: spaceGraphTheme(),
     });
 
-    // Add plugins
+    // Zoom bands + SpaceGraph's native HUD: Overview / Cluster / Detail with
+    // hysteresis so a live graph never flickers between bands.
+    const ZoomBands = await loadZoomBandsPlugin();
+    const zoomBands = new ZoomBands({
+      bands: [
+        { id: 'overview', min: 0, max: 0.35, label: 'Overview' },
+        { id: 'cluster', min: 0.35, max: 0.7, label: 'Cluster' },
+        { id: 'detail', min: 0.7, max: 1, label: 'Detail' },
+      ],
+      hysteresis: 0.04,
+    });
+    const ZoomUI = await loadZoomUIPlugin();
+    const zoomUI = new ZoomUI({
+      showHint: false,
+      showLevelIndicator: true,
+      levelIndicatorPosition: 'bottom-left',
+    });
+
+    // Add plugins (SpaceGraph.create already initializes its default layouts,
+    // interaction, physics, ergonomics and LOD plugins).
     await this.sg.pluginManager.use(minimapPlugin);
     await this.sg.pluginManager.use(lodPlugin);
+    await this.sg.pluginManager.use(zoomBands);
+    await this.sg.pluginManager.use(zoomUI);
     this.sg.render();
 
     // Register interaction callbacks on nodes
@@ -330,6 +378,9 @@ export class SpaceGraphViewport extends BaseComponent {
       $selectedEdgeId.set(null);
       setWorkspaceSelection([]);
     });
+    for (const id of this.pendingClicks.splice(0)) {
+      this.sg.events.emit('node:click', { id });
+    }
 
     // Replay current stores into the fresh surface: sync is store-change
     // driven, so a renderer switch after data already landed would otherwise
@@ -390,7 +441,7 @@ export class SpaceGraphViewport extends BaseComponent {
     // An explicit Fit is a one-off command, not a mode: stop auto-framing so a
     // later streamed relayout cannot yank the camera back without consent.
     this.userOrbited = true;
-    this.sg?.fitView(undefined, 0.3);
+    this.sg?.fitView(undefined, 0.3, undefined, { insets: FIT_INSETS });
   };
 
   private panTo = ({ x, y }: { x: number; y: number }) => this.sg?.center(x, 0, y);
@@ -685,6 +736,19 @@ export class SpaceGraphViewport extends BaseComponent {
       },
       delta
     );
+    const focusId = focusRefId($focus.get()) ?? null;
+    const edgePairs = [
+      ...[...$graphEdges.get().keys()].flatMap((key) => {
+        const [source, target] = key.split('->');
+        return source && target ? [{ source, target }] : [];
+      }),
+      ...wsProjection.edges.values(),
+    ];
+    applyFocusOverlay(
+      this.sg,
+      focusId,
+      focusId ? focusNeighborhood(focusId, edgePairs) : new Set()
+    );
     this.applyGraphFilter();
 
     // Run layout if needed
@@ -706,7 +770,7 @@ export class SpaceGraphViewport extends BaseComponent {
     // relayout heuristic compares consecutive syncs, and the workspace grid
     // keeps expanding left as blocks arrive, clipping past a one-shot fit.
     if (!this.userOrbited && currentNodeCount > 0) {
-      this.sg.fitView(undefined, 0);
+      this.sg.fitView(undefined, 0, undefined, { insets: FIT_INSETS });
     }
 
     // Update multi-select styles

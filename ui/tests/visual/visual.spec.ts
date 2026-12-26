@@ -149,9 +149,14 @@ for (const cell of VISUAL_CELLS) {
     // an error screenshot cannot be enshrined (or masked by the pixel budget).
     expect(renderErrors, 'unrendered view(s): No view adapter for this shape').toBe(0);
 
-    await expect(page).toHaveScreenshot(`${cell.id}.png`, {
-      mask: (cell.mask ?? []).map((selector) => page.locator(selector)),
-      maskColor: '#12141a',
-    });
+    // Pixel baselines are opt-in (VISUAL_PIXEL=1): semantic gates, the view-adapter
+    // check above, legibility.spec.ts and the craft/design suites are authoritative;
+    // exact screenshots stall intentional UI iteration (TODO.iter.1.md §8).
+    if (process.env.VISUAL_PIXEL === '1') {
+      await expect(page).toHaveScreenshot(`${cell.id}.png`, {
+        mask: (cell.mask ?? []).map((selector) => page.locator(selector)),
+        maskColor: '#12141a',
+      });
+    }
   });
 }

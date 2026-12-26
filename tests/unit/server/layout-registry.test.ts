@@ -8,15 +8,20 @@ const LAYOUT_IDS = [
   'breadthfirst',
   'budget-resource',
   'chronological-flow',
+  'circular',
+  'cluster',
   'concentric',
   'concentric-urgency',
   'contradiction-neighborhood',
   'cose',
   'gate-pipeline',
+  'grid',
   'preset',
   'reasoning-provenance',
   'semantic-map',
   'source-view',
+  'spectral',
+  'tree',
 ];
 
 describe('layoutRegistry — SSOT', () => {

@@ -73,7 +73,7 @@ describe('app-layout inspector wiring (0.4)', () => {
     const overlay = el.shadowRoot?.querySelector('.empty-overlay');
     expect(overlay).not.toBeNull();
     const emptyState = overlay?.querySelector('s-empty-state');
-    expect(emptyState?.getAttribute('heading')).toBe('SeNARS Work');
+    expect(emptyState?.getAttribute('heading')).toBe('Start with SeNARS');
     expect(emptyState?.getAttribute('description')).toContain('offline demo');
     expect(overlay?.querySelector('s-button')?.textContent).toContain('Try offline demo');
   });

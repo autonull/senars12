@@ -139,15 +139,7 @@ class Graph3DRenderer implements WorkspaceRenderer {
     if (!sg) return;
 
     const focusId = focusRefId($focus.get());
-    if (focusId) {
-      // Set focused node in FractalZoomPlugin for semantic zoom
-      const fractalZoom = sg.pluginManager?.getPlugin?.('fractal-zoom') as any;
-      if (fractalZoom) {
-        fractalZoom.focusedNodeId = focusId;
-      }
-      // Fly camera to focus
-      this.focusAsync(focusId);
-    }
+    if (focusId) this.focusAsync(focusId);
   }
 
   private async onDepthChange(): Promise<void> {
@@ -155,25 +147,15 @@ class Graph3DRenderer implements WorkspaceRenderer {
     if (!sg) return;
 
     const depth = $depth.get();
-    // Map depth (0-3) to fractal zoom level (0-4)
     const getPlugin = sg.pluginManager?.getPlugin?.bind(sg.pluginManager);
-    const fractalZoom = getPlugin?.('fractal-zoom') as any;
-    const lodPlugin = getPlugin?.('lod') as any;
-
-    if (fractalZoom) {
-      const targetLevel = Math.min(depth, fractalZoom.config.levels.length - 1);
-      // Direct level setting
-      if (typeof fractalZoom.updateLevel === 'function') {
-        fractalZoom.updateLevel(targetLevel);
-      }
-    }
+    const lodPlugin = getPlugin?.('lod') as
+      | { setZoomLevel(level: number, threshold: number): void }
+      | undefined;
 
     if (lodPlugin) {
-      // Adjust LOD threshold based on depth
-      // Depth 0 = overview (high threshold), Depth 3 = detail (low threshold)
+      // Depth 0 = overview (high threshold), Depth 3 = detail (low threshold).
       const thresholds = [2000, 1000, 500, 200];
-      const threshold = thresholds[Math.min(depth, thresholds.length - 1)];
-      lodPlugin.setZoomLevel(depth, threshold);
+      lodPlugin.setZoomLevel(depth, thresholds[Math.min(depth, thresholds.length - 1)] ?? 200);
     }
   }
 

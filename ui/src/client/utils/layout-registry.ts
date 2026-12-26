@@ -296,6 +296,31 @@ layoutRegistry.register({
   surface: 'radial-layout',
 });
 
+// SpaceGraph-native layouts: 3D-first arrangements with 2D fallbacks so one
+// layout selector drives both renderers.
+for (const [id, label, surface, fallback] of [
+  ['circular', 'Circular', 'circular-layout', 'circle'],
+  ['grid', 'Grid', 'grid-layout', 'grid'],
+  ['cluster', 'Cluster', 'cluster-layout', 'cose'],
+  ['tree', 'Tree', 'tree-layout', 'breadthfirst'],
+  ['spectral', 'Spectral', 'spectral-layout', 'concentric'],
+] as const) {
+  layoutRegistry.register({
+    id,
+    label,
+    glyphsOnly: true,
+    getLayout: (cy, opts) => ({
+      name: fallback,
+      animate: true,
+      animationDuration: 300,
+      fit: (opts?.fit as boolean) ?? false,
+      padding: NODE_GUTTER,
+      ...opts,
+    }),
+    surface,
+  });
+}
+
 /**
  * Conversation layouts (§5.3, Phase 2.2) arrange the semantic conversation, not
  * the reasoning graph. Positions come from the pure `conversationPositions`

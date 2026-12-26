@@ -11,7 +11,6 @@ import { applyGlobals, compositionFromUrl, compositionToSearch } from '../apps/s
 import { BaseComponent } from '../core/base-component';
 import { hydrateFromUrl } from '../core/store';
 import { mountOverlayWiring } from '../core/overlay-wiring';
-import '../components/workspace-switcher';
 import './overlays/index';
 import { APP_SHELL_TAG, type AppDescriptor, appFor, type ConnectionConfig } from '../framework/app';
 import type { Composition } from '../framework/composition';

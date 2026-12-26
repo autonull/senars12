@@ -17,7 +17,7 @@ test('first-run offline demo attaches Why? and shares focus across workspaces @g
   await expect(page.locator('s-work-status [data-action="demo-badge"]')).toContainText(
     'Offline demo · scripted'
   );
-  const answer = page.locator('chat-history-panel .message', {
+  const answer = page.locator('panel-dock chat-history-panel .message', {
     has: page.locator('.msg-body.agent'),
   });
   await expect(answer).toContainText('robin --> bird');
@@ -26,14 +26,9 @@ test('first-run offline demo attaches Why? and shares focus across workspaces @g
   await why.click();
   await expect(page.locator('s-explain')).toBeVisible();
 
-  const switcher = page.locator('s-workspace-switcher');
-  await expect(switcher.getByRole('tab')).toHaveCount(3);
-  await expect(switcher.getByRole('tab', { name: 'Work' })).toHaveAttribute('aria-selected', 'true');
-
   await answer.locator('[data-action="show-in-graph"]').click();
-  await expect(page).toHaveURL(/\/apps\/explore\//);
-  await expect(page.locator('s-workspace-switcher').getByRole('tab', { name: 'Knowledge' })).toHaveAttribute('aria-selected', 'true');
   await expect(page).toHaveURL(/focus=/);
+  await expect(page.locator('s-unified-drawer')).toHaveAttribute('hidden', '');
 
   await page.locator('s-work-status [data-action="demo-exit"]').click();
   await expect(page.locator('s-work-status [data-action="demo-badge"]')).toHaveCount(0);

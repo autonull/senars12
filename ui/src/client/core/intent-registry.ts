@@ -31,8 +31,7 @@ import { recordCommandUse } from './command-history';
 import { validateCommandArgs } from './command-schemas';
 import { availableComposerModes, type ComposerMode } from './composer-modes';
 import { eventBus } from './events';
-import { $workspace } from './store';
-import { WORKSPACES, workspaceHref } from './workspaces';
+
 import { narsBackend } from './nars-backend';
 import { PANEL_KINDS, panelDef } from './panel-defs';
 import { foldableSections, sectionTree } from './sections';
@@ -742,20 +741,21 @@ const staticIntents: Record<string, IntentDescriptor> = {
   [demoList.id]: demoList,
 };
 
-const workspaceCommands = (): IntentDescriptor[] =>
-  WORKSPACES.map((workspace) =>
+const drawerCommands = (): IntentDescriptor[] =>
+  (
+    [
+      ['chat', 'Chat', 'Conversation and answers with Why?'],
+      ['knowledge', 'Knowledge', 'Claims, memory, context, MeTTa'],
+      ['agent', 'Agent', 'Runs, approvals, activity, replay'],
+      ['operate', 'Operate', 'Components, connections, bootstrap'],
+    ] as const
+  ).map(([section, label, keywords]) =>
     command(
-      `workspace.${workspace.id}`,
-      `Workspace: ${workspace.label}`,
-      'Navigate',
-      () => {
-        $workspace.set(workspace.id);
-        eventBus.emit('workspace:change', { workspace: workspace.id });
-        const href = workspaceHref(workspace.id);
-        const target = new URL(href, globalThis.location?.origin || 'http://localhost');
-        if (globalThis.location?.pathname !== target.pathname) globalThis.location.assign(href);
-      },
-      { keywords: `workspace switch ${workspace.label}` }
+      `panel.${section}`,
+      `Open ${label}`,
+      'Panels',
+      () => eventBus.emit('drawer:open', { section }),
+      { keywords }
     )
   );
 
@@ -772,7 +772,7 @@ function buildCatalog(): IntentCatalog<string, IntentDescriptor> {
     ...Object.fromEntries(overlayCommands().map((i) => [i.id, i])),
     ...Object.fromEntries(panelCommands.map((i) => [i.id, i])),
     ...Object.fromEntries(composerModeCommands().map((i) => [i.id, i])),
-    ...Object.fromEntries(workspaceCommands().map((i) => [i.id, i])),
+    ...Object.fromEntries(drawerCommands().map((i) => [i.id, i])),
     ...Object.fromEntries(getIntents().map((i) => [i.id, i])),
   };
   return defineIntentCatalog(allIntents);

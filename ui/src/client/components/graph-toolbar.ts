@@ -41,9 +41,10 @@ export class GraphToolbar extends BaseComponent {
     :host {
       display: flex;
       align-items: center;
+      min-width: max-content;
       height: 44px;
-      padding: 0 var(--spacing-scale-3);
-      gap: var(--spacing-scale-2);
+      padding: 0 var(--spacing-scale-4);
+      gap: var(--spacing-scale-3);
       background: var(--colors-semantic-bg-panel-solid);
       border-bottom: 1px solid var(--colors-semantic-border-subtle);
       font-family: var(--typography-fontFamilies-data);
@@ -103,7 +104,8 @@ export class GraphToolbar extends BaseComponent {
       color: var(--colors-semantic-text-muted);
       font-family: var(--typography-fontFamilies-data);
       font-size: var(--typography-scale-xs);
-      padding: 2px 6px;
+      padding: var(--spacing-scale-1) var(--spacing-scale-2);
+      min-height: 28px;
       cursor: pointer;
       transition: var(--transitions-fast);
       white-space: nowrap;
@@ -118,8 +120,8 @@ export class GraphToolbar extends BaseComponent {
       border-color: var(--colors-semantic-accent-primary);
     }
     .toolbar-btn.icon {
-      padding: 2px 4px;
-      min-width: 22px;
+      padding: var(--spacing-scale-1);
+      min-width: 28px;
     }
     .divider {
       width: 1px;

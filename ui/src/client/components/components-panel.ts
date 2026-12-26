@@ -14,20 +14,24 @@ import {
 @customElement('s-components-panel')
 export class ComponentsPanel extends BaseComponent {
   static override styles = css`
-    :host { display: block; padding: 12px; color: var(--colors-semantic-text-primary); font-size: 12px; }
-    h2 { margin: 0 0 8px; font-size: 14px; }
+    :host { display: block; padding: var(--spacing-scale-4); color: var(--colors-semantic-text-primary); font-size: var(--typography-scale-sm); }
+    h2 { margin: 0 0 var(--spacing-scale-2); font-size: var(--typography-scale-lg); }
     .row {
-      display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
-      padding: 6px 8px; border-bottom: 1px solid var(--colors-semantic-border-subtle);
+      display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-scale-2);
+      padding: var(--spacing-scale-2) var(--spacing-scale-3);
+      border-bottom: 1px solid var(--colors-semantic-border-subtle);
     }
+    .row:hover { background: var(--colors-semantic-bg-panel-hover); }
     .id { font-family: var(--typography-fontFamilies-data, monospace); }
-    .error { color: var(--colors-semantic-status-disconnected, #e5534b); }
+    .error { color: var(--colors-semantic-status-disconnected); }
     .caps { color: var(--colors-semantic-text-muted); }
     button {
-      background: var(--colors-semantic-bg-base); color: inherit; cursor: pointer;
-      border: 1px solid var(--colors-semantic-border-subtle); border-radius: 4px;
-      padding: 2px 6px; font: inherit;
+      min-height: 26px; padding: 0 var(--spacing-scale-3);
+      background: var(--colors-semantic-bg-base); color: var(--colors-semantic-text-secondary);
+      cursor: pointer; font: inherit;
+      border: 1px solid var(--colors-semantic-border-subtle); border-radius: 999px;
     }
+    button:hover { color: var(--colors-semantic-text-primary); border-color: var(--colors-semantic-border-default); }
     pre {
       margin: 8px 0; padding: 8px; max-height: 220px; overflow: auto;
       background: var(--colors-semantic-bg-base); border-radius: 4px;
@@ -46,6 +50,13 @@ export class ComponentsPanel extends BaseComponent {
     this.watch($connections);
     this.watch($channels);
     this.watch($agentBootstrap);
+    send({ type: 'components.list' });
+    send({ type: 'connections.list' });
+  }
+
+  show(): void {
+    if (this.open) return;
+    this.open = true;
     send({ type: 'components.list' });
     send({ type: 'connections.list' });
   }

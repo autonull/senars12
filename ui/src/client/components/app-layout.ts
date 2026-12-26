@@ -20,9 +20,11 @@ import {
   setAspect,
   setWorkspaceFocus,
 } from '../core/index';
+import { type DrawerSection, type DrawerTab } from '../core/events';
 import { ASPECT_ICONS, ASPECT_LABELS, ASPECTS, type Aspect } from '../framework/coordinates';
+import { $focusStack } from '../kernel/state';
 import './overlays/index';
-import './workspace-switcher';
+import './unified-drawer';
 import './work-status';
 
 const isEditableTarget = (event: KeyboardEvent): boolean =>
@@ -36,12 +38,14 @@ const isEditableTarget = (event: KeyboardEvent): boolean =>
 
 import '../spacegraph/spacegraph-viewport';
 import './graph-toolbar';
+import './space-hud';
 import './renderers/notebook';
 import './workspace-host';
 import './composer';
 import './panel-dock';
 import './contradiction-badge';
 import './error-boundary';
+import './first-run-tour';
 import './chat-history-panel';
 import './lens-designer';
 import './connection-banner';
@@ -61,16 +65,28 @@ export class AppLayout extends BaseComponent {
       container-name: app;
     }
 
-    .top-area { grid-area: top; display: flex; flex-direction: column; }
+    .top-area { grid-area: top; display: flex; flex-direction: column; min-width: 0; }
     .workspace-bar {
-      flex: 0 0 auto; display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
-      padding: var(--spacing-scale-2, 6px) var(--spacing-scale-3, 12px);
+      flex: 0 0 auto; display: flex; align-items: center; flex-wrap: wrap;
+      gap: var(--spacing-scale-4);
+      padding: var(--spacing-scale-2) var(--spacing-scale-4);
+      background: var(--colors-semantic-bg-panel-solid);
+      border-bottom: 1px solid var(--colors-semantic-border-subtle);
+      min-width: 0;
     }
-    .toolbar-area { flex: 0 0 auto; }
-    .banner-area { flex: 0 0 auto; }
+    .wordmark {
+      font-weight: var(--typography-fontWeights-bold);
+      font-size: var(--typography-scale-base);
+      letter-spacing: 0.02em;
+      color: var(--colors-semantic-text-primary);
+    }
+    s-work-status { margin-left: auto; flex: 1 1 auto; min-width: 0; justify-content: flex-end; }
+    .toolbar-area { flex: 0 0 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+    .toolbar-area::-webkit-scrollbar { display: none; }
+    .banner-area { flex: 0 0 auto; min-width: 0; }
 
     .body-area {
-      grid-area: body; display: flex; min-height: 0;
+      grid-area: body; display: flex; min-width: 0; min-height: 0;
       position: relative; overflow: hidden;
     }
     .graph-area {
@@ -81,7 +97,7 @@ export class AppLayout extends BaseComponent {
     .panel-left { flex-shrink: 0; overflow: hidden; border-right: 1px solid var(--colors-semantic-border-subtle); }
     .panel-right { flex-shrink: 0; overflow: hidden; border-left: 1px solid var(--colors-semantic-border-subtle); }
 
-    .bottom-area { grid-area: bottom; display: flex; flex-direction: column; }
+    .bottom-area { grid-area: bottom; display: flex; flex-direction: column; min-width: 0; }
 
     .empty-overlay {
       position: absolute; inset: 0; display: flex;
@@ -91,6 +107,8 @@ export class AppLayout extends BaseComponent {
     }
 
     @container app (max-width: 640px) {
+      .workspace-bar { gap: var(--spacing-scale-2); padding: var(--spacing-scale-2); }
+      s-work-status { margin-left: 0; flex-basis: 100%; justify-content: flex-start; }
       .body-area { flex-direction: column; }
       .panel-left, .panel-right { border: none; border-bottom: 1px solid var(--colors-semantic-border-subtle); }
     }
@@ -107,6 +125,18 @@ export class AppLayout extends BaseComponent {
   `;
 
   #wiring?: ReturnType<typeof mountOverlayWiring>;
+  #onDrawerOpen = ({ section, tab }: { section: DrawerSection; tab?: DrawerTab }): void => {
+    const drawer = this.shadowRoot?.querySelector('s-unified-drawer') as
+      | { open(section: DrawerSection, tab?: DrawerTab): void }
+      | null;
+    drawer?.open(section, tab);
+  };
+  #onDrawerClose = (): void => {
+    const drawer = this.shadowRoot?.querySelector('s-unified-drawer') as
+      | { close(): void }
+      | null;
+    drawer?.close();
+  };
   #onGlobalKey = (event: KeyboardEvent): void => {
     if (event.metaKey || event.ctrlKey) {
       if (event.key.toLowerCase() === 'k') {
@@ -117,7 +147,18 @@ export class AppLayout extends BaseComponent {
     }
     const overlays = this.#wiring?.host.manager;
     if (event.altKey || overlays?.hasModal() || overlays?.containsFocus()) return;
+    if (event.key === 'Escape') {
+      this.#onDrawerClose();
+      return;
+    }
     if (isEditableTarget(event)) return;
+
+    // Trail-first navigation: Backspace returns to the previous focus.
+    if (event.key === 'Backspace' && $focusStack.canGoBack()) {
+      event.preventDefault();
+      $focusStack.back();
+      return;
+    }
 
     // Composer focus (N11): `/` lands on the docked composer under the same guards.
     if (event.key === '/') {
@@ -194,6 +235,8 @@ export class AppLayout extends BaseComponent {
   override connectedCallback() {
     super.connectedCallback();
     this.mountOverlays();
+    eventBus.on('drawer:open', this.#onDrawerOpen);
+    eventBus.on('drawer:close', this.#onDrawerClose);
     window.addEventListener('keydown', this.#onGlobalKey);
     window.addEventListener('keydown', this.#onStudioKey);
     this.watch($panels);
@@ -205,6 +248,8 @@ export class AppLayout extends BaseComponent {
   }
 
   override disconnectedCallback() {
+    eventBus.off('drawer:open', this.#onDrawerOpen);
+    eventBus.off('drawer:close', this.#onDrawerClose);
     window.removeEventListener('keydown', this.#onGlobalKey);
     window.removeEventListener('keydown', this.#onStudioKey);
     this.#wiring?.dispose();
@@ -226,7 +271,9 @@ export class AppLayout extends BaseComponent {
   override render() {
     const panels = $panels.get();
     const hasNodes = $graphNodes.get().size > 0 || $workspaceGraph.get().blocks.size > 0;
-    const notebook = $activeRenderer.get() === 'notebook';
+    const renderer = $activeRenderer.get();
+    const notebook = renderer === 'notebook';
+    const is3D = renderer === 'graph-3d';
     const anyPanelOpen = ['search', 'chat', 'lens-designer', 'split'].some(
       (id) => panels.get(id)?.open
     );
@@ -234,11 +281,11 @@ export class AppLayout extends BaseComponent {
     return html`
       <div class="top-area">
         <div class="workspace-bar">
-          <s-workspace-switcher></s-workspace-switcher>
+          <span class="wordmark">SeNARS</span>
           <s-work-status></s-work-status>
         </div>
         <div class="toolbar-area">
-          ${notebook ? '' : html`<graph-toolbar></graph-toolbar>`}
+          ${notebook || is3D ? '' : html`<graph-toolbar></graph-toolbar>`}
         </div>
         <div class="banner-area"><connection-banner></connection-banner></div>
       </div>
@@ -255,14 +302,15 @@ export class AppLayout extends BaseComponent {
         }
 
         <div class="graph-area">
+          ${!notebook && is3D ? html`<s-space-hud></s-space-hud>` : ''}
 ${
   !notebook && !hasNodes
     ? html`
             <div class="empty-overlay">
               <s-empty-state
                 icon="brain"
-                heading="SeNARS Work"
-                description="No model configured — ask a Narsese question, or run the labeled offline demo to see an answer with Why?"
+                heading="Start with SeNARS"
+                description="Explore the graph or run the labeled offline demo to see an answer with Why? — no credentials needed."
                 size="lg"
               >
                 <div slot="action" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
@@ -275,7 +323,10 @@ ${
     : ''
 }
           <workspace-host></workspace-host>
+          <s-first-run-tour></s-first-run-tour>
         </div>
+
+        <s-unified-drawer hidden></s-unified-drawer>
       </div>
 
       <div class="bottom-area">

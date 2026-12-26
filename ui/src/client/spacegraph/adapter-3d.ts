@@ -238,6 +238,74 @@ export function applyDelta(
   }
 }
 
+/** Opacity stops for focus dimming: legible floor on off-focus nodes, full focus on the trail. */
+export const FOCUS_OPACITY_STOPS = {
+  focus: 1,
+  neighbor: 0.85,
+  outside: 0.35,
+  edge: 0.25,
+} as const;
+
+/** One-hop neighborhood of a focus across graph and workspace edges. */
+export function focusNeighborhood(
+  focus: string,
+  edgeKeys: Iterable<{ source: string; target: string }>
+): Set<string> {
+  const neighbors = new Set<string>();
+  for (const edge of edgeKeys) {
+    if (edge.source === focus) neighbors.add(edge.target);
+    else if (edge.target === focus) neighbors.add(edge.source);
+  }
+  return neighbors;
+}
+
+/** Per-node opacity stops for the active focus; empty map when no focus is set. */
+export function computeFocusOverlay(
+  nodeIds: Iterable<string>,
+  focus: string | null,
+  neighbors: ReadonlySet<string> = new Set()
+): Map<string, number> {
+  if (!focus) return new Map();
+  const opacities = new Map<string, number>();
+  for (const id of nodeIds) {
+    opacities.set(
+      id,
+      id === focus
+        ? FOCUS_OPACITY_STOPS.focus
+        : neighbors.has(id)
+          ? FOCUS_OPACITY_STOPS.neighbor
+          : FOCUS_OPACITY_STOPS.outside
+    );
+  }
+  return opacities;
+}
+
+/** Apply focus stops to both WebGL materials and DOM HtmlNode cards. */
+export function applyFocusOverlay(
+  sg: { graph: { nodes: Map<string, any>; edges: Map<string, any> } },
+  focus: string | null,
+  neighbors: ReadonlySet<string>
+): void {
+  const stops = computeFocusOverlay(sg.graph.nodes.keys(), focus, neighbors);
+  if (stops.size === 0) return;
+  for (const [id, opacity] of stops) {
+    const node = sg.graph.nodes.get(id);
+    if (node?.object?.material) {
+      node.object.material.opacity = opacity;
+      node.object.material.needsUpdate = true;
+    }
+    if (node?.domElement) node.domElement.style.opacity = String(opacity);
+  }
+  for (const edge of sg.graph.edges.values()) {
+    const incident = edge.source?.id === focus || edge.target?.id === focus;
+    const opacity = incident ? FOCUS_OPACITY_STOPS.neighbor : FOCUS_OPACITY_STOPS.edge;
+    if (edge.object?.material) {
+      edge.object.material.opacity = opacity;
+      edge.object.material.needsUpdate = true;
+    }
+  }
+}
+
 export function clearNodeStyles(sg: { graph: { nodes: Map<string, any> } }): void {
   for (const node of sg.graph.nodes.values()) {
     if (!node.object) continue;

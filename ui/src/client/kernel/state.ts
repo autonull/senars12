@@ -24,7 +24,6 @@ import type {
   KnowledgeContradictionFrame,
   MemoryFileFrame,
 } from '@senars/protocol/index';
-import type { WorkspaceId } from '../core/workspaces';
 
 export type { GraphNodeData };
 
@@ -141,7 +140,6 @@ const initialConfig: UiConfig = (() => {
   }
 })();
 
-export const $workspace = atom<WorkspaceId>('work');
 export const $pendingInput = atom<string | null>(null);
 export const $demoMode = atom<boolean>(false);
 export const $agentComponents = atom<ComponentRecordFrame[]>([]);

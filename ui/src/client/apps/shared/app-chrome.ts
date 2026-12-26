@@ -9,12 +9,8 @@
 import { css, html, nothing, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { BaseComponent } from '../../core/base-component';
-import { dispatchCommand } from '../../core/commands';
-import { $lmProvider, providerLabel } from '../../core/lm-provider';
-import { workspaceForApp } from '../../core/workspaces';
 import { type Composition, compositionFor, getCompositions } from '../../framework/composition';
 import { $connectionState } from '../../kernel/index';
-import '../../components/workspace-switcher';
 import '../../components/work-status';
 import '../../components/knowledge-panel';
 
@@ -30,11 +26,13 @@ export class AppChrome extends BaseComponent {
     header {
       display: flex;
       align-items: center;
-      gap: var(--spacing-scale-2, 8px);
-      padding: 10px 16px;
+      gap: var(--spacing-scale-3);
+      padding: var(--spacing-scale-2) var(--spacing-scale-4);
       border-bottom: 1px solid var(--colors-semantic-border-subtle);
       background: var(--colors-semantic-bg-panel-solid);
       flex-wrap: wrap;
+      min-height: 44px;
+      box-sizing: border-box;
     }
     .wordmark {
       font-weight: 700;
@@ -54,8 +52,9 @@ export class AppChrome extends BaseComponent {
       margin-left: auto;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: var(--spacing-scale-3);
       flex-wrap: wrap;
+      min-width: 0;
     }
     .preset-switcher {
       position: relative;
@@ -79,14 +78,16 @@ export class AppChrome extends BaseComponent {
       border-color: var(--colors-semantic-accent-cyan, #4cc9f0);
     }
     .provider-chip {
-      padding: 2px var(--spacing-scale-2, 8px);
+      min-height: 26px;
+      padding: 0 var(--spacing-scale-3);
       border-radius: 999px;
-      font-size: var(--typography-scale-xxxs, 10px);
-      color: var(--colors-semantic-text-secondary);
-      background: var(--colors-semantic-bg-base);
-      border: 1px solid var(--colors-semantic-border-subtle);
+      font-size: var(--typography-scale-xs);
+      color: var(--colors-semantic-text-primary);
+      background: var(--colors-semantic-accent-primary-subtle);
+      border: 1px solid var(--colors-semantic-accent-primary);
       cursor: pointer;
     }
+    .provider-chip:hover { background: var(--colors-semantic-bg-panel-hover); }
     .status {
       display: inline-flex;
       align-items: center;
@@ -118,16 +119,25 @@ export class AppChrome extends BaseComponent {
   @property({ type: Boolean }) showPresetSwitcher = false;
 
   @state() private connectionState: ConnectionState = 'disconnected';
-  @state() private provider = $lmProvider.get();
   @state() private compositions: readonly { id: string; name: string }[] = [];
+  #knowledgeOpened = false;
 
   override connectedCallback(): void {
     super.connectedCallback();
     this.watchWith($connectionState, (state) => (this.connectionState = state));
-    this.watchWith($lmProvider, (provider) => (this.provider = provider));
     if (this.showPresetSwitcher) {
       this.refreshCompositions();
     }
+  }
+
+  override updated(): void {
+    if (this.#knowledgeOpened || this.appId !== 'explore') return;
+    const panel = this.renderRoot.querySelector('s-knowledge-panel') as
+      | { show(): void }
+      | null;
+    if (!panel) return;
+    this.#knowledgeOpened = true;
+    panel.show();
   }
 
   private refreshCompositions(): void {
@@ -155,14 +165,7 @@ export class AppChrome extends BaseComponent {
         <span class="wordmark">SeNARS${this.appTitle ? html` <span>${this.appTitle}</span>` : ''}</span>
         ${this.tagline ? html`<span class="tagline">${this.tagline}</span>` : ''}
         <div class="controls">
-          <s-workspace-switcher app-id=${this.appId}></s-workspace-switcher>
           <s-work-status></s-work-status>
-          <button class="provider-chip" data-action="provider" title="Choose a provider or model"
-            @click=${() => dispatchCommand('overlay.provider')}>
-            ${this.provider.available && this.provider.id !== 'unknown'
-              ? `${providerLabel(this.provider.id)}${this.provider.model ? ` · ${this.provider.model}` : ''}`
-              : 'No model configured — choose provider'}
-          </button>
           ${
             this.showPresetSwitcher && this.compositions.length > 0
               ? html`
@@ -179,13 +182,13 @@ export class AppChrome extends BaseComponent {
           }
           <slot name="controls"></slot>
           ${
-            workspaceForApp(this.appId) === 'knowledge'
-              ? html`<button class="provider-chip" data-action="knowledge"
+            this.appId === 'explore'
+              ? html`<button class="provider-chip" data-action="knowledge" title="Open Knowledge panel"
                   @click=${(e: Event) => {
                     const panel = this.renderRoot.querySelector('s-knowledge-panel') as
-                      | { toggle(): void }
+                      | { show(): void }
                       | null;
-                    panel?.toggle();
+                    panel?.show();
                     e.stopPropagation();
                   }}>Knowledge</button>`
               : nothing
@@ -195,7 +198,7 @@ export class AppChrome extends BaseComponent {
           </span>
         </div>
       </header>
-      ${workspaceForApp(this.appId) === 'knowledge' ? html`<s-knowledge-panel></s-knowledge-panel>` : nothing}
+      ${this.appId === 'explore' ? html`<s-knowledge-panel></s-knowledge-panel>` : nothing}
     `;
   }
 }

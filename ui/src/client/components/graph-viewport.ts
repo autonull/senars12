@@ -279,7 +279,14 @@ export class GraphViewport extends BaseComponent {
           source: e.data('source') as string,
           target: e.data('target') as string,
         })) ?? [],
-      clickNode: (id: string) => this.cy?.getElementById(id).emit('tap'),
+      clickNode: (id: string) => {
+        const node = this.cy?.getElementById(id);
+        if (node && node.length) node.emit('tap');
+        else {
+          $selectedNodeId.set(id);
+          setWorkspaceSelection([id]);
+        }
+      },
       /** Select a workspace block without the tap path's focus/center animation. */
       selectBlock: (id: string) => setWorkspaceSelection([id]),
       clickEdge: (source: string, target: string) => {

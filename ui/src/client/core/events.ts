@@ -10,7 +10,6 @@
  * error rather than a dead control.
  */
 import { EventBus } from '@senars/events/event-bus';
-import type { WorkspaceId } from './workspaces';
 import type { TracePayload } from './trace-graph';
 
 /**
@@ -19,8 +18,27 @@ import type { TracePayload } from './trace-graph';
  * constrains its map to `Record<string, unknown>`, which only a type alias
  * satisfies — an interface would need a hand-written index signature.
  */
+export type DrawerSection = 'chat' | 'knowledge' | 'agent' | 'operate';
+export type DrawerTab = 'runs' | 'approvals' | 'activity' | 'replay' | 'exceed';
+export const DRAWER_SECTIONS: readonly DrawerSection[] = [
+  'chat',
+  'knowledge',
+  'agent',
+  'operate',
+];
+export const DRAWER_TABS: readonly DrawerTab[] = [
+  'runs',
+  'approvals',
+  'activity',
+  'replay',
+  'exceed',
+];
+
 export type UiSignals = {
-  'workspace:change': { workspace: WorkspaceId };
+  'drawer:open': { section: DrawerSection; tab?: DrawerTab };
+  'drawer:close': void;
+  /** Current drawer state emitted by the drawer itself (URL/permalink source of truth). */
+  'drawer:state': { section?: DrawerSection; tab?: DrawerTab };
   'graph:search': string;
   'graph:layout': string;
   'graph:pan-to': { x: number; y: number };

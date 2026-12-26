@@ -1,5 +1,12 @@
+import type { Page } from '@playwright/test';
 import { expect, test } from '../../framework/fixtures/senars-app';
 import { waitConnected } from '../../framework/utils/interactions';
+
+const openKnowledge = async (page: Page) => {
+  await page.locator('s-work-status [data-action="panels"]').click();
+  await page.locator('s-unified-drawer [role="tab"]', { hasText: 'Knowledge' }).click();
+  return page.locator('s-unified-drawer s-knowledge-panel');
+};
 
 /**
  * F5 + F10: curation with audit/undo, MeTTa browse, notebook export and share.
@@ -15,11 +22,7 @@ test('F5 — claim curation is audited and undone @golden', async ({
   await waitConnected(testApi);
 
   try {
-  await page.goto('/apps/explore/');
-  await waitConnected(testApi);
-  await expect(page.locator('s-workspace-switcher').getByRole('tab', { name: 'Knowledge' })).toHaveAttribute('aria-selected', 'true');
-  await page.locator('[data-action="knowledge"]').click();
-  const panel = page.locator('s-knowledge-panel');
+  const panel = await openKnowledge(page);
   await expect(panel).toBeVisible();
 
   const claim = panel.locator('[data-claim]').first();
@@ -45,10 +48,7 @@ test('F10 — MeTTa browse, notebook export and share link restore view @golden'
   await testControl.resetAll();
   await waitConnected(testApi);
   try {
-  await page.goto('/apps/explore/');
-  await waitConnected(testApi);
-  await page.locator('[data-action="knowledge"]').click();
-  const panel = page.locator('s-knowledge-panel');
+  const panel = await openKnowledge(page);
   await expect(panel).toBeVisible();
 
   await panel.locator('[data-action="tab-metta"]').click();

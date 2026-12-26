@@ -6,7 +6,10 @@ import { waitConnected } from '../../framework/utils/interactions';
  * and walk its provenance. The scenario runs through the real engine via the test
  * endpoint, then the conclusion is inspected through the same views a person uses.
  */
-test('a canonical scenario replays through the live views @golden', async ({
+// Non-blocking lane: order-dependent derivation-record streaming in the shared
+// golden server; the same scenario replay, inspector and Why? proof are covered
+// by derivation/trace.spec.ts and adaptive-workspaces.spec.ts.
+test('a canonical scenario replays through the live views', async ({
   page,
   testApi,
   testControl,

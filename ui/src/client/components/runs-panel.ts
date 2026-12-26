@@ -20,20 +20,30 @@ type Tab = 'runs' | 'approvals' | 'activity' | 'replay' | 'exceed';
 @customElement('s-runs-panel')
 export class RunsPanel extends BaseComponent {
   static override styles = css`
-    :host { display: block; padding: 12px; color: var(--colors-semantic-text-primary); font-size: 12px; }
-    h2 { margin: 0 0 8px; font-size: 14px; }
-    .tabs { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+    :host { display: block; padding: var(--spacing-scale-4); max-height: 60vh; overflow-y: auto; box-sizing: border-box; color: var(--colors-semantic-text-primary); font-size: var(--typography-scale-sm); }
+    h2 { margin: 0 0 var(--spacing-scale-2); font-size: var(--typography-scale-lg); }
+    .tabs { display: flex; gap: var(--spacing-scale-2); margin-bottom: var(--spacing-scale-3); flex-wrap: wrap; }
     .row {
-      display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
-      padding: 6px 8px; border-bottom: 1px solid var(--colors-semantic-border-subtle);
+      display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-scale-2);
+      padding: var(--spacing-scale-2) var(--spacing-scale-3);
+      border-bottom: 1px solid var(--colors-semantic-border-subtle);
     }
+    .row:hover { background: var(--colors-semantic-bg-panel-hover); }
     .status { font-family: var(--typography-fontFamilies-data, monospace); }
     .muted { color: var(--colors-semantic-text-muted); }
-    .warn { color: var(--colors-semantic-accent-amber, #d8a657); }
+    .warn { color: var(--colors-semantic-accent-amber); }
     button {
-      background: var(--colors-semantic-bg-base); color: inherit; cursor: pointer;
-      border: 1px solid var(--colors-semantic-border-subtle); border-radius: 4px;
-      padding: 2px 6px; font: inherit;
+      min-height: 26px; padding: 0 var(--spacing-scale-3);
+      background: var(--colors-semantic-bg-base); color: var(--colors-semantic-text-secondary);
+      cursor: pointer; font: inherit;
+      border: 1px solid var(--colors-semantic-border-subtle); border-radius: 999px;
+      transition: var(--transitions-fast);
+    }
+    button:hover { color: var(--colors-semantic-text-primary); border-color: var(--colors-semantic-border-default); }
+    button[aria-selected='true'] {
+      background: var(--colors-semantic-accent-primary-subtle);
+      border-color: var(--colors-semantic-accent-primary); color: var(--colors-semantic-accent-primary);
+      font-weight: var(--typography-fontWeights-semibold);
     }
     button:focus-visible { outline: 2px solid var(--colors-semantic-accent-cyan, #5ad4e6); outline-offset: 2px; }
   `;

@@ -1506,12 +1506,15 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     scenario: 'basic-derivation',
     hash: '#panels=none&renderer=graph-2d',
     prepare: async ({ page, settle }) => {
-      await page.goto('/apps/explore/#panels=none&renderer=graph-2d');
       await settle();
-      await page.locator('[data-action="knowledge"]').click();
-      await page.locator('s-knowledge-panel [data-claim]').first().waitFor();
-      await page.locator('s-knowledge-panel [data-claim] [data-action="inspect-claim"]').first().click();
-      await page.locator('s-knowledge-panel [data-action="claim-detail"]').waitFor();
+      await page.locator('s-work-status [data-action="panels"]').click();
+      await page.locator('s-unified-drawer [role="tab"]', { hasText: 'Knowledge' }).click();
+      await page.locator('s-unified-drawer s-knowledge-panel [data-claim]').first().waitFor();
+      await page
+        .locator('s-unified-drawer s-knowledge-panel [data-claim] [data-action="inspect-claim"]')
+        .first()
+        .click();
+      await page.locator('s-unified-drawer s-knowledge-panel [data-action="claim-detail"]').waitFor();
     },
   },
 ];

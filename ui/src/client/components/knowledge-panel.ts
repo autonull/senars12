@@ -26,25 +26,39 @@ type Tab = 'review' | 'memory' | 'context' | 'metta' | 'notebook';
 @customElement('s-knowledge-panel')
 export class KnowledgePanel extends BaseComponent {
   static override styles = css`
-    :host { display: block; color: var(--colors-semantic-text-primary); font-size: 12px; }
+    :host { display: block; color: var(--colors-semantic-text-primary); font-size: var(--typography-scale-sm); }
     .panel {
-      margin: 8px 16px; padding: 12px; max-width: 720px;
+      margin: var(--spacing-scale-4) var(--spacing-scale-5); padding: var(--spacing-scale-4);
+      max-width: 760px; max-height: 60vh; overflow-y: auto; box-sizing: border-box;
       border: 1px solid var(--colors-semantic-border-subtle);
-      border-radius: 6px; background: var(--colors-semantic-bg-panel-solid);
+      border-radius: var(--borderRadius-component-panel);
+      background: var(--colors-semantic-bg-panel); box-shadow: var(--shadows-panel);
     }
-    .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
-    h2, h3 { margin: 0 0 8px; font-size: 14px; }
-    h3 { font-size: 12px; margin-top: 12px; }
+    .toolbar { display: flex; align-items: center; gap: var(--spacing-scale-2); flex-wrap: wrap; margin-bottom: var(--spacing-scale-4); }
+    h2 { margin: 0 var(--spacing-scale-2) 0 0; font-size: var(--typography-scale-lg); }
+    h3 {
+      font-size: var(--typography-scale-xs); margin: var(--spacing-scale-4) 0 var(--spacing-scale-2);
+      color: var(--colors-semantic-text-secondary); text-transform: uppercase; letter-spacing: 0.04em;
+    }
     button {
-      background: var(--colors-semantic-bg-base); color: inherit; cursor: pointer;
-      border: 1px solid var(--colors-semantic-border-subtle); border-radius: 4px;
-      padding: 2px 6px; font: inherit;
+      min-height: 26px; padding: 0 var(--spacing-scale-3);
+      background: var(--colors-semantic-bg-base); color: var(--colors-semantic-text-secondary);
+      cursor: pointer; font: inherit;
+      border: 1px solid var(--colors-semantic-border-subtle); border-radius: 999px;
+      transition: var(--transitions-fast);
     }
-    button[aria-selected='true'] { border-color: var(--colors-semantic-accent-cyan, #5ad4e6); }
+    button:hover { color: var(--colors-semantic-text-primary); border-color: var(--colors-semantic-border-default); }
+    button[aria-selected='true'] {
+      background: var(--colors-semantic-accent-primary-subtle);
+      border-color: var(--colors-semantic-accent-primary); color: var(--colors-semantic-accent-primary);
+      font-weight: var(--typography-fontWeights-semibold);
+    }
     .row {
-      display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
-      padding: 6px 8px; border-bottom: 1px solid var(--colors-semantic-border-subtle);
+      display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-scale-2);
+      padding: var(--spacing-scale-2) var(--spacing-scale-3);
+      border-bottom: 1px solid var(--colors-semantic-border-subtle);
     }
+    .row:hover { background: var(--colors-semantic-bg-panel-hover); }
     .id, .mono { font-family: var(--typography-fontFamilies-data, monospace); }
     .muted { color: var(--colors-semantic-text-muted); }
     .warn { color: var(--colors-semantic-accent-amber, #d8a657); }
@@ -78,6 +92,12 @@ export class KnowledgePanel extends BaseComponent {
     this.watch($artifactContent);
     this.watch($artifactExport);
     this.watch($shareUrl);
+  }
+
+  show(): void {
+    if (this.open) return;
+    this.open = true;
+    this.refresh();
   }
 
   toggle(): void {

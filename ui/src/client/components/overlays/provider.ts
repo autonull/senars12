@@ -10,6 +10,7 @@
 import { css, html } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import { Announcer } from '../../core/announcer';
+import { startOfflineDemo } from '../../core/demo';
 import { eventBus } from '../../core/events';
 import { $lmProvider, providerLabel, providerUsable } from '../../core/lm-provider';
 import { refreshLmStatus, switchLmProvider } from '../../core/lm-transport';
@@ -163,6 +164,18 @@ export class ProviderView extends SurfaceComponent {
       color: var(--colors-semantic-text-muted);
       font-size: var(--typography-scale-sm);
     }
+    .setup {
+      margin: 0; padding: var(--spacing-scale-3);
+      border-top: 1px solid var(--colors-semantic-border-subtle);
+      color: var(--colors-semantic-text-secondary);
+      font-size: var(--typography-scale-xs); line-height: 1.5;
+    }
+    .setup code {
+      padding: 1px 4px; border-radius: 4px;
+      background: var(--colors-semantic-bg-base);
+      color: var(--colors-semantic-text-primary);
+    }
+    .setup-actions { display: flex; gap: var(--spacing-scale-2); padding: 0 var(--spacing-scale-3) var(--spacing-scale-3); }
   `;
 
   override connectedCallback(): void {
@@ -249,9 +262,34 @@ export class ProviderView extends SurfaceComponent {
             </ul>`
         }
         <s-provider-spend></s-provider-spend>
+        ${
+          !providers.some(providerUsable)
+            ? html`<div class="setup" data-action="setup-remedy">
+                <p>No usable provider. Run <code>senars setup</code> to configure credentials, or use the labeled offline demo without a model.</p>
+                <div class="setup-actions">
+                  <button class="action" @click=${this.copySetup}>Copy setup command</button>
+                  <button class="action" @click=${this.tryDemo}>Try offline demo</button>
+                </div>
+              </div>`
+            : ''
+        }
       </div>
     `;
   }
+
+  private copySetup = async (): Promise<void> => {
+    try {
+      await navigator.clipboard.writeText('senars setup');
+      Announcer.getInstance().announce('Copied senars setup');
+    } catch (error) {
+      console.warn('[provider] clipboard unavailable', error);
+    }
+  };
+
+  private tryDemo = (): void => {
+    startOfflineDemo();
+    eventBus.emit('overlay:close', { id: 'provider' });
+  };
 
   private select(id: string): void {
     switchLmProvider(id);

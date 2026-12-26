@@ -15,7 +15,6 @@ import {
   eventBus,
   send,
 } from '../core/index';
-import { workspaceHref } from '../core/workspaces';
 import { focus, focusRefId } from '../framework/coordinates';
 import { $focusStack, setWorkspaceFocus } from '../kernel/state';
 
@@ -302,10 +301,6 @@ export class ChatHistoryPanel extends BaseComponent {
     if (!ref) return;
     setWorkspaceFocus(ref);
     $focusStack.set(focus.concept(ref));
-    const href = workspaceHref('knowledge');
-    if (globalThis.location?.pathname !== new URL(href, globalThis.location?.origin || 'http://localhost').pathname) {
-      globalThis.location.assign(href);
-    }
   }
 
   private renderMessage(msg: ChatMessage): unknown {

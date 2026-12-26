@@ -1,6 +1,6 @@
 ## Adaptive Agent
 
-SeNARS can run an Iter-class adaptive agent as a native, capability-gated backend beside the NAR engine. The web UI uses one shell with **Work · Knowledge · Operate** and a URL-addressable shared focus; no second runtime, database or provider SDK is required.
+SeNARS can run an Iter-class adaptive agent as a native, capability-gated backend beside the NAR engine. The web UI is one unified system: a full-bleed SpaceGraphJS 3D canvas, one docked composer, one top status rail, and one tool drawer (Chat · Knowledge · Agent · Operate) with URL-addressable shared focus; no second runtime, database or provider SDK is required.
 
 ### Offline demo and flows
 

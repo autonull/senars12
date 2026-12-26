@@ -75,9 +75,11 @@ export class SenarsComposer extends BaseComponent {
       display: block;
     }
     :host([placement='docked']) {
+      box-sizing: border-box;
+      max-width: 100%;
       background: var(--colors-semantic-bg-panel-solid);
       border-top: 1px solid var(--colors-semantic-border-subtle);
-      padding: var(--spacing-scale-2) var(--spacing-scale-3);
+      padding: var(--spacing-scale-3) var(--spacing-scale-4);
     }
     :host([placement='floating']) {
       position: fixed;
@@ -106,7 +108,8 @@ export class SenarsComposer extends BaseComponent {
       display: flex;
       flex-direction: column;
       gap: var(--spacing-scale-2);
-      min-width: 320px;
+      box-sizing: border-box;
+      min-width: min(320px, 100%);
       max-width: 600px;
       width: 100%;
     }
@@ -187,12 +190,13 @@ export class SenarsComposer extends BaseComponent {
     .modes button {
       background: transparent; border: 1px solid var(--colors-semantic-border-subtle);
       color: var(--colors-semantic-text-secondary);
-      padding: 1px var(--spacing-scale-2);
+      padding: var(--spacing-scale-1) var(--spacing-scale-3);
       font-family: var(--typography-fontFamilies-data);
-      font-size: var(--typography-scale-xxs);
+      font-size: var(--typography-scale-xs);
       border-radius: 999px; cursor: pointer;
       transition: var(--transitions-fast);
     }
+    .modes button:hover { border-color: var(--colors-semantic-border-default); color: var(--colors-semantic-text-primary); }
     .modes button[aria-pressed='true'] {
       background: var(--colors-semantic-accent-primary);
       color: var(--colors-semantic-text-on-accent); border-color: transparent;
@@ -721,7 +725,7 @@ export class SenarsComposer extends BaseComponent {
             <div class="status-item">
               <span class="status-dot ${modelConfigured ? 'connected' : 'standalone'}"></span>
               <button class="provider-chip" data-action="provider" title="Choose a provider or model" @click=${() => dispatchCommand('overlay.provider')}>
-                ${modelConfigured ? `LM: ${providerLabel(provider.id)}` : 'No model configured — choose provider'}
+                ${modelConfigured ? `LM: ${providerLabel(provider.id)}` : 'No model'}
               </button>
               <span>${provider.model ?? ''}</span>
               ${provider.stale ? html`<s-icon name="warning" size="10"></s-icon>` : ''}
