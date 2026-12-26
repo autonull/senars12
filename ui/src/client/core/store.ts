@@ -11,9 +11,13 @@ import {
   $agentActivity,
   $agentApprovals,
   $agentBackends,
+  $agentBudget,
+  $agentCognition,
+  $agentDelegations,
   $agentComponentSource,
   $agentComponentTest,
   $agentComponents,
+  $agentLearning,
   $agentPending,
   $agentRuns,
   $agentStatus,
@@ -151,9 +155,13 @@ export {
   $agentActivity,
   $agentApprovals,
   $agentBackends,
+  $agentBudget,
+  $agentCognition,
+  $agentDelegations,
   $agentComponentSource,
   $agentComponentTest,
   $agentComponents,
+  $agentLearning,
   $agentPending,
   $agentRuns,
   $agentStatus,
@@ -584,6 +592,9 @@ export interface UrlState {
 }
 
 export const $urlState = atom<UrlState>({ lens: 'belief' });
+// Hydrate before URL mirrors subscribe: otherwise a debounced sync from the
+// default panel state can wipe `#panels=...` before boot-time hydration runs.
+if (typeof window !== 'undefined') hydrateFromUrl();
 
 const syncUrl = debounce((state: UrlState) => {
   const hash = serializeHash(state);

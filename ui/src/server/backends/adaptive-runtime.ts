@@ -15,6 +15,11 @@ import {
   bootstrapWorkspace,
   createWorkspaceBridge,
   createWorkspaceExec,
+  createCognitionOps,
+  createDelegationPlanner,
+  createGovernanceMeter,
+  createLearningQueue,
+  DELEGATION_ROLES,
   experienceOptionsFromConfig,
   MemoryDocs,
   nextWait,
@@ -22,6 +27,7 @@ import {
   parseLoopState,
   prepareRequest,
   type ChannelEvent,
+  type DelegationPlan,
   type ExperienceMessage,
   type LoopState,
   type LoopWait,
@@ -53,6 +59,7 @@ import type {
   AgentReplayResult,
   AgentComponentOps,
   AgentContextOps,
+  AgentExceedanceOps,
   AgentKnowledgeOps,
   AgentMemoryOps,
   AgentRun,
@@ -61,13 +68,14 @@ import type {
   ToolSchema,
   ToolSpec,
 } from '@senars/protocol/index';
+import { unique } from '@senars/util';
 import { generateId } from '@senars/util/id';
 
 export interface AdaptiveModelRequest {
   readonly messages: readonly ExperienceMessage[];
   readonly tools: readonly ToolSpec[];
   readonly runId: string;
-  readonly mode: 'task' | 'autonomous' | 'selection';
+  readonly mode: 'task' | 'autonomous' | 'selection' | 'mission';
   readonly signal: AbortSignal;
 }
 
@@ -109,6 +117,7 @@ export interface AdaptiveRuntimeOptions {
   readonly approval?: ApprovalService;
   readonly exec?: (command: string, args: string[]) => Promise<unknown>;
   readonly config?: Partial<AdaptiveConfig>;
+  readonly evaluateMetta?: (query: string) => Promise<string>;
   readonly memory?: MemoryDocs;
   readonly context?: AgentContextOps;
   readonly knowledge?: AgentKnowledgeOps;
@@ -205,6 +214,11 @@ export class AdaptiveRuntime implements AgentBackend {
   };
   readonly #legacyChat?: AdaptiveRuntimeOptions['chat'];
   readonly #config: AdaptiveConfig;
+  readonly #learning: ReturnType<typeof createLearningQueue>;
+  readonly #delegation: ReturnType<typeof createDelegationPlanner>;
+  readonly #cognition: ReturnType<typeof createCognitionOps>;
+  readonly #governance: ReturnType<typeof createGovernanceMeter>;
+  readonly #delegations = new Map<string, { plan: DelegationPlan; status: string }>();
   readonly #workspace?: ComponentWorkspace;
   readonly #memory?: MemoryDocs;
   readonly #context?: AgentContextOps;
@@ -280,7 +294,15 @@ export class AdaptiveRuntime implements AgentBackend {
       execution: { ...adaptiveDefaults.execution },
       timing: { ...adaptiveDefaults.timing },
       ...options.config,
+      learning: { ...adaptiveDefaults.learning, ...options.config?.learning },
+      delegation: { ...adaptiveDefaults.delegation, ...options.config?.delegation },
+      cognition: { ...adaptiveDefaults.cognition, ...options.config?.cognition },
+      governance: { ...adaptiveDefaults.governance, ...options.config?.governance },
     };
+    this.#learning = createLearningQueue({ ...this.#config.learning, now: this.#now });
+    this.#delegation = createDelegationPlanner({ ...this.#config.delegation });
+    this.#cognition = createCognitionOps({ ...this.#config.cognition, evaluateMetta: options.evaluateMetta });
+    this.#governance = createGovernanceMeter({ ...this.#config.governance, now: this.#now });
     this.capabilities = {
       engine: 'adaptive',
       supports: {
@@ -304,6 +326,10 @@ export class AdaptiveRuntime implements AgentBackend {
         knowledge: !!this.#knowledge || !!this.#artifacts,
         channels: !!this.#workspace || this.#injectedChannels.length > 0,
         replay: !!this.#root,
+        learning: this.#config.learning.enabled,
+        delegation: this.#config.delegation.enabled,
+        cognition: this.#config.cognition.enabled,
+        governance: this.#config.governance.enabled,
       },
     };
     this.#state = createInitialLoopState();
@@ -388,10 +414,10 @@ export class AdaptiveRuntime implements AgentBackend {
   }
 
   pendingInput(): string[] {
-    return [
+    return unique([
       ...(this.#state.pendingInput ?? []),
       ...[...this.#runs.values()].flatMap((run) => run.pendingInput ?? []),
-    ];
+    ]);
   }
 
   runs(): AgentRun[] {
@@ -446,7 +472,10 @@ export class AdaptiveRuntime implements AgentBackend {
       case 'steer': {
         if (!input) break;
         run.pendingInput = [...(run.pendingInput ?? []), input];
-        this.#state = appendChannelEvent(this.#state, { message: { role: 'user', content: input }, user_task: true });
+        this.#state = {
+          ...appendChannelEvent(this.#state, { message: { role: 'user', content: input }, user_task: true }),
+          pendingInput: [...(this.#state.pendingInput ?? []), input],
+        };
         await Promise.all([this.#persistState(), this.#persistRun(run)]);
         this.#interruptWait(run.id);
         this.#record('run', `Steered ${run.title}`, run.id);
@@ -656,6 +685,224 @@ export class AdaptiveRuntime implements AgentBackend {
     return true;
   }
 
+  exceedance(): AgentExceedanceOps {
+    const require = (flag: 'learning' | 'delegation' | 'cognition' | 'governance'): void => {
+      if (!this.capabilities.supports[flag]) {
+        throw new Error(`Adaptive capability '${flag}' is disabled`);
+      }
+    };
+    return {
+      learning: {
+        feedback: async (input) => {
+          require('learning');
+          const result = this.#learning.recordFeedback(input);
+          if (result.proposal) {
+            this.#record('status', `Improvement proposed: ${result.proposal.title}`, input.runId, {
+              proposal: result.proposal,
+            });
+          }
+          this.#notify();
+          return { ...result, stats: this.#learning.stats() };
+        },
+        proposals: async () => {
+          require('learning');
+          return { proposals: this.#learning.proposals(), stats: this.#learning.stats() };
+        },
+        decide: async (id, decision) => {
+          require('learning');
+          const proposal = this.#learning.proposals().find((p) => p.id === id);
+          if (!proposal || proposal.status !== 'proposed') return proposal;
+          if (decision === 'apply') {
+            const verdict = await this.#approval.requestApproval({
+              action: 'learning.apply',
+              payload: proposal.title,
+              risk: 'medium',
+              timeoutMs: 5000,
+            });
+            if (!verdict.approved) {
+              this.#record('approval', `Proposal ${id} not approved: ${verdict.feedback ?? 'denied'}`);
+              return proposal;
+            }
+          }
+          const updated = this.#learning.decide(id, decision);
+          this.#record('status', `Proposal ${id} ${updated?.status ?? 'unknown'}`, undefined, {
+            proposalId: id,
+            decision,
+          });
+          this.#notify();
+          return updated;
+        },
+      },
+      delegation: {
+        roles: () => [...DELEGATION_ROLES],
+        list: () => [...this.#delegations.entries()].map(([childId, v]) => ({ plan: v.plan, status: v.status })),
+        dispatch: async (input) => {
+          require('delegation');
+          const parent = this.#runs.get(input.parentId ?? '') ?? [...this.#runs.values()].at(-1);
+          if (!parent) throw new Error('No parent run available for delegation');
+          const plan = this.#delegation.plan({
+            parentId: parent.id,
+            role: input.role,
+            task: input.task,
+            depth: this.#depthOf(parent),
+            childCount: parent.children?.length ?? 0,
+          });
+          const child = await this.#createChildRun(parent, plan);
+          const result = await this.#executeChildRun(child, plan);
+          this.#delegations.set(child.id, { plan, status: child.status });
+          this.#notify();
+          return plan;
+        },
+      },
+      cognition: {
+        evalMetta: async (query) => {
+          require('cognition');
+          const base = await this.#cognition.evalMetta(query);
+          if (base.result !== undefined || base.error) return base;
+          const metta = await this.#knowledge?.metta?.(query);
+          return { query: base.query, result: metta?.result, error: metta?.error };
+        },
+        transformNal: async (premises, rule) => {
+          require('cognition');
+          return this.#cognition.transformNal(premises, rule);
+        },
+      },
+      governance: {
+        budget: async (runId) => {
+          require('governance');
+          const id = runId ?? [...this.#runs.keys()].at(-1) ?? 'default';
+          return { runId: id, budget: this.#governance.snapshot(id), decisions: this.#governance.decisions() };
+        },
+        decisions: async () => {
+          require('governance');
+          return this.#governance.decisions();
+        },
+      },
+    };
+  }
+
+  #depthOf(run: AgentRun): number {
+    let depth = 0;
+    let parent = run.parentId ? this.#runs.get(run.parentId) : undefined;
+    while (parent && depth <= this.#config.delegation.maxDepth) {
+      depth++;
+      parent = parent.parentId ? this.#runs.get(parent.parentId) : undefined;
+    }
+    return depth;
+  }
+
+  #chargeBudget(run: AgentRun, usage?: { totalTokens?: number }): boolean {
+    const { budget, decision } = this.#governance.record(run.id, {
+      steps: 1,
+      tokens: usage?.totalTokens ?? 0,
+    });
+    run.budget = {
+      maxSteps: budget.maxSteps,
+      maxTokens: budget.maxTokens,
+      usedSteps: budget.usedSteps,
+      usedTokens: budget.usedTokens,
+    };
+    if (decision) {
+      this.#record('status', `Governance ${decision.kind}: ${decision.reason}`, run.id, { decision });
+    }
+    return decision?.kind !== 'budget.deny';
+  }
+
+  async #createChildRun(
+    parent: AgentRun,
+    plan: DelegationPlan
+  ): Promise<AgentRun> {
+    const at = this.#now();
+    const child: AgentRun = {
+      id: plan.childId,
+      title: `${plan.role}: ${plan.task.slice(0, 60)}`,
+      status: 'running',
+      createdAt: at,
+      updatedAt: at,
+      steps: 0,
+      mode: 'mission',
+      parentId: parent.id,
+      role: plan.role,
+      budget: { maxSteps: plan.maxSteps, usedSteps: 0, usedTokens: 0 },
+      pendingInput: [],
+    };
+    parent.children = [...(parent.children ?? []), child.id];
+    parent.updatedAt = at;
+    this.#runs.set(child.id, child);
+    await Promise.all([this.#persistRun(parent), this.#persistRun(child)]);
+    this.#record('run', `Delegated to ${plan.role}: ${plan.task.slice(0, 100)}`, child.id, {
+      role: plan.role,
+      parentId: parent.id,
+    });
+    return child;
+  }
+
+  async #executeChildRun(
+    child: AgentRun,
+    plan: DelegationPlan
+  ): Promise<string> {
+    const controller = new AbortController();
+    this.#controllers.set(child.id, controller);
+    const delivered: string[] = [];
+    const tools: readonly ToolSpec[] = [
+      {
+        name: ADAPTIVE_TOOL_NAMES.send,
+        description: 'Deliver the delegated result.',
+        parameters: { type: 'object', properties: { message: { type: 'string' } }, required: ['message'] },
+        execute: async () => ({ ok: true }) as never,
+      },
+      {
+        name: ADAPTIVE_TOOL_NAMES.nop,
+        description: 'Finish without a result.',
+        parameters: { type: 'object', properties: {} },
+        execute: async () => ({ ok: true }) as never,
+      },
+    ];
+    const seed: ExperienceMessage[] = [
+      { role: 'system', content: plan.instruction },
+      { role: 'user', content: plan.task },
+    ];
+    try {
+      for (let step = 0; step < plan.maxSteps; step++) {
+        if (controller.signal.aborted || child.paused) break;
+        const messages = await this.#buildPrompt(seed, [ADAPTIVE_MESSAGES.currentTaskContinuation]);
+        const request: AdaptiveModelRequest = {
+          messages,
+          tools,
+          runId: child.id,
+          mode: 'mission',
+          signal: controller.signal,
+        };
+        let turn = await this.#callModel(request, child.id);
+        const retry = this.#retryInstruction(turn);
+        if (retry) {
+          turn = await this.#callModel(
+            { ...request, messages: [...request.messages, { role: 'system', content: retry }] },
+            child.id
+          );
+        }
+        child.steps = (child.steps ?? 0) + 1;
+        const allowed = this.#chargeBudget(child, turn.usage);
+        for (const call of (turn.toolCalls ?? []).slice(0, MAX_TOOL_CALLS)) {
+          if (call.name === ADAPTIVE_TOOL_NAMES.send) {
+            const content = typeof call.args.message === 'string' ? call.args.message : turn.text ?? '';
+            if (content.trim()) delivered.push(content);
+          }
+        }
+        if (!allowed || delivered.length) break;
+      }
+      child.status = delivered.length ? 'complete' : 'waiting';
+      child.updatedAt = this.#now();
+      await this.#persistRun(child);
+      this.#statusState = this.#deriveStatus();
+      this.#notify();
+      return delivered.join('') || '[no delegated result]';
+    } finally {
+      this.#controllers.delete(child.id);
+      controller.abort();
+    }
+  }
+
   async chat(input: string, emit: (chunk: string) => void, signal?: AbortSignal): Promise<string> {
     await this.ready;
     const at = this.#now();
@@ -772,6 +1019,12 @@ export class AdaptiveRuntime implements AgentBackend {
         this.#record('error', `Truncated tool calls to ${MAX_TOOL_CALLS}`, run.id);
       }
       run.steps = (run.steps ?? 0) + 1;
+      if (this.#config.governance.enabled && !this.#chargeBudget(run, turn.usage)) {
+        run.uncertain = true;
+        await this.#persistRun(run);
+        this.#notify();
+        break;
+      }
       const toolNames: string[] = [];
       for (const call of toolCalls) {
         if (signal.aborted || run.paused) break;
@@ -918,6 +1171,21 @@ export class AdaptiveRuntime implements AgentBackend {
         execute: async () => ({ ok: true }) as never,
       },
     ];
+    if (this.#config.delegation.enabled) {
+      builtins.push({
+        name: 'delegate',
+        description: 'Delegate a bounded task to a named role (researcher, critic, executor).',
+        parameters: {
+          type: 'object',
+          properties: {
+            role: { type: 'string', enum: [...DELEGATION_ROLES] },
+            task: { type: 'string' },
+          },
+          required: ['role', 'task'],
+        },
+        execute: async () => ({ ok: true }) as never,
+      });
+    }
     const workspaceTools = this.#workspace ? (await this.#workspace.scan()).tools : [];
     return [...builtins, ...workspaceTools].slice(0, this.#config.components.maxTools);
   }
@@ -942,6 +1210,25 @@ export class AdaptiveRuntime implements AgentBackend {
     if (call.name === ADAPTIVE_TOOL_NAMES.nop) {
       this.#record('tool', 'nop: entering slow wait', run.id);
       return { ok: true };
+    }
+    if (call.name === 'delegate' && this.#config.delegation.enabled) {
+      try {
+        const plan = this.#delegation.plan({
+          parentId: run.id,
+          role: String(args.role ?? ''),
+          task: String(args.task ?? ''),
+          depth: this.#depthOf(run),
+          childCount: run.children?.length ?? 0,
+        });
+        const child = await this.#createChildRun(run, plan);
+        const result = await this.#executeChildRun(child, plan);
+        this.#delegations.set(child.id, { plan, status: child.status });
+        return { ok: true, childId: child.id, role: plan.role, status: child.status, result };
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        this.#record('error', `delegate: ${message}`, run.id);
+        return { error: message };
+      }
     }
     const tools = await this.#toolSnapshot();
     const tool = tools.find((t) => t.name === call.name);
@@ -1077,8 +1364,13 @@ export class AdaptiveRuntime implements AgentBackend {
     this.#notify();
   }
 
-  #record(kind: AgentActivityEntry['kind'], message: string, runId?: string): void {
-    this.#entries.push({ id: generateId('act'), at: this.#now(), kind, message, runId });
+  #record(
+    kind: AgentActivityEntry['kind'],
+    message: string,
+    runId?: string,
+    detail?: Record<string, unknown>
+  ): void {
+    this.#entries.push({ id: generateId('act'), at: this.#now(), kind, message, runId, detail });
     if (this.#entries.length > 200) this.#entries.shift();
     if (this.#root && !this.#disposed) {
       void atomicWrite(join(this.#root, 'activity.json'), JSON.stringify(this.#entries, null, 2))

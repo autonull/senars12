@@ -30,8 +30,13 @@ export async function waitConnectedDirect(page: Page, timeout = 10000): Promise<
 export async function openPanels(page: Page, ids: string[]): Promise<void> {
   await page.goto(`/#panels=${ids.join(',')}`);
   // A hash-only goto is a same-document navigation; reload so the boot-time
-  // URL hydration actually runs.
+  // URL hydration actually runs. The outgoing document's debounced URL sync can
+  // race with that reload and drop `panels`; a hashchange re-applies hydration.
   await page.reload();
+  await expect(page.locator('panel-dock')).toBeVisible({ timeout: 5000 }).catch(async () => {
+    await page.evaluate((next) => { location.hash = next; }, `#panels=${ids.join(',')}`);
+  });
+  await expect(page.locator('panel-dock')).toBeVisible();
 }
 
 /** Type a message into the composer and send it. */

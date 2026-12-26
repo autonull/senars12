@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { positiveInt } from './boundary';
+import { positiveInt, unitInterval } from './boundary';
 
 /** Upstream-aligned behavioral defaults; see TODO.iter.1.md §5.8–§5.9. */
 export const adaptiveDefaults = {
@@ -26,6 +26,11 @@ export const adaptiveDefaults = {
   execution: { timeoutMs: 180_000, memoryMiB: 128, maxOutputChars: 100_000 },
   channels: { enabled: true, slowStepDelayMs: 1000 },
   timing: { initWaitMs: 10_000, defaultDelayMs: 0, errorRecoveryMs: 1000 },
+  /** P7 exceedance — all independently disableable and off by default. */
+  learning: { enabled: false, maxProposals: 20, minConfidence: 0.6 },
+  delegation: { enabled: false, maxChildren: 4, maxDepth: 2, maxStepsPerChild: 3 },
+  cognition: { enabled: false, mettaTool: false, nalTransformation: false, maxChars: 2000 },
+  governance: { enabled: false, maxTokensPerRun: 100_000, maxStepsPerRun: 30 },
 };
 
 const dirsSchema = z.array(z.string()).default([...adaptiveDefaults.components.dirs]);
@@ -84,6 +89,36 @@ export const adaptiveSchema = z
         errorRecoveryMs: positiveInt.default(adaptiveDefaults.timing.errorRecoveryMs),
       })
       .default({ ...adaptiveDefaults.timing }),
+    learning: z
+      .object({
+        enabled: z.boolean().default(adaptiveDefaults.learning.enabled),
+        maxProposals: positiveInt.default(adaptiveDefaults.learning.maxProposals),
+        minConfidence: unitInterval.default(adaptiveDefaults.learning.minConfidence),
+      })
+      .default({ ...adaptiveDefaults.learning }),
+    delegation: z
+      .object({
+        enabled: z.boolean().default(adaptiveDefaults.delegation.enabled),
+        maxChildren: positiveInt.default(adaptiveDefaults.delegation.maxChildren),
+        maxDepth: positiveInt.default(adaptiveDefaults.delegation.maxDepth),
+        maxStepsPerChild: positiveInt.default(adaptiveDefaults.delegation.maxStepsPerChild),
+      })
+      .default({ ...adaptiveDefaults.delegation }),
+    cognition: z
+      .object({
+        enabled: z.boolean().default(adaptiveDefaults.cognition.enabled),
+        mettaTool: z.boolean().default(adaptiveDefaults.cognition.mettaTool),
+        nalTransformation: z.boolean().default(adaptiveDefaults.cognition.nalTransformation),
+        maxChars: positiveInt.default(adaptiveDefaults.cognition.maxChars),
+      })
+      .default({ ...adaptiveDefaults.cognition }),
+    governance: z
+      .object({
+        enabled: z.boolean().default(adaptiveDefaults.governance.enabled),
+        maxTokensPerRun: positiveInt.default(adaptiveDefaults.governance.maxTokensPerRun),
+        maxStepsPerRun: positiveInt.default(adaptiveDefaults.governance.maxStepsPerRun),
+      })
+      .default({ ...adaptiveDefaults.governance }),
   })
   .default(adaptiveDefaults);
 

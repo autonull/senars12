@@ -7,6 +7,12 @@ import type {
   AgentBackendDescriptor,
   AgentBootstrapResult,
   AgentCheckpointSummary,
+  BudgetDecision,
+  DelegationPlan,
+  ImprovementProposal,
+  LearningStats,
+  NalTransformResult,
+  RunBudget,
   AgentReplayResult,
   AgentRun,
   AgentStatus,
@@ -166,6 +172,16 @@ export const $agentActivity = atom<AgentActivityEntry[]>([]);
 export const $agentRuns = atom<AgentRun[]>([]);
 export const $agentPending = atom<string[]>([]);
 export const $agentApprovals = atom<AgentApproval[]>([]);
+export const $agentLearning = atom<{ proposals: ImprovementProposal[]; stats: LearningStats }>({
+  proposals: [],
+  stats: { feedback: 0, proposed: 0, applied: 0, rejected: 0 },
+});
+export const $agentDelegations = atom<{ plan: DelegationPlan; status: string }[]>([]);
+export const $agentBudget = atom<{ runId: string; budget: RunBudget; decisions: BudgetDecision[] } | null>(null);
+export const $agentCognition = atom<{
+  metta?: { query: string; result?: string; error?: string };
+  nal?: NalTransformResult;
+}>({});
 export const $chatMessages = atom<ChatMessage[]>([]);
 export const $streamingDelta = atom<string>('');
 export const $graphNodes = atom<Map<string, GraphNodeData>>(new Map());

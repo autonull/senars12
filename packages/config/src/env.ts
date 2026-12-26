@@ -20,6 +20,10 @@ export const SENARS_ENV_MAP: Readonly<Record<string, string>> = {
   SENARS_ADAPTIVE_ENABLED: 'adaptive.enabled',
   SENARS_ADAPTIVE_PRESET: 'adaptive.preset',
   SENARS_ADAPTIVE_WORKSPACE_ROOT: 'adaptive.workspaceRoot',
+  SENARS_ADAPTIVE_LEARNING: 'adaptive.learning.enabled',
+  SENARS_ADAPTIVE_DELEGATION: 'adaptive.delegation.enabled',
+  SENARS_ADAPTIVE_COGNITION: 'adaptive.cognition.enabled',
+  SENARS_ADAPTIVE_GOVERNANCE: 'adaptive.governance.enabled',
   SENARS_SENARS_ENABLED: 'capabilities.senars.enabled',
 } as const;
 

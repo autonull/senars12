@@ -188,6 +188,18 @@ export const ADAPTIVE_CONFIG_FIELDS: ConfigFieldDescriptor[] = [
   adaptiveField('timing.initWaitMs', 'Init Wait (ms)', 'number', adaptiveDefaults.timing.initWaitMs, 'Startup wait before first autonomous step', { min: 1, step: 100 }),
   adaptiveField('timing.defaultDelayMs', 'Default Delay (ms)', 'number', adaptiveDefaults.timing.defaultDelayMs, 'Delay before each request', { min: 0, step: 100 }),
   adaptiveField('timing.errorRecoveryMs', 'Error Recovery (ms)', 'number', adaptiveDefaults.timing.errorRecoveryMs, 'Wait after an error before retry', { min: 1, step: 100 }),
+  adaptiveField('learning.enabled', 'Learning Enabled', 'boolean', adaptiveDefaults.learning.enabled, 'Capture feedback and propose bounded improvements'),
+  adaptiveField('learning.maxProposals', 'Max Proposals', 'number', adaptiveDefaults.learning.maxProposals, 'Improvement proposal queue cap', { min: 1, step: 1 }),
+  adaptiveField('delegation.enabled', 'Delegation Enabled', 'boolean', adaptiveDefaults.delegation.enabled, 'Allow bounded role-based child runs'),
+  adaptiveField('delegation.maxChildren', 'Max Delegated Children', 'number', adaptiveDefaults.delegation.maxChildren, 'Maximum child runs per parent', { min: 1, step: 1 }),
+  adaptiveField('delegation.maxDepth', 'Max Delegation Depth', 'number', adaptiveDefaults.delegation.maxDepth, 'Maximum delegation nesting depth', { min: 1, step: 1 }),
+  adaptiveField('cognition.enabled', 'Optional Cognition Enabled', 'boolean', adaptiveDefaults.cognition.enabled, 'Enable bounded MeTTa and NAL transformations'),
+  adaptiveField('cognition.mettaTool', 'MeTTa Tool Enabled', 'boolean', adaptiveDefaults.cognition.mettaTool, 'Allow bounded MeTTa evaluation'),
+  adaptiveField('cognition.nalTransformation', 'NAL Transformation Enabled', 'boolean', adaptiveDefaults.cognition.nalTransformation, 'Allow bounded NAL evidence transformation'),
+  adaptiveField('cognition.maxChars', 'Cognition Max Chars', 'number', adaptiveDefaults.cognition.maxChars, 'Character limit for cognition inputs', { min: 1, step: 100 }),
+  adaptiveField('governance.enabled', 'Governance Enabled', 'boolean', adaptiveDefaults.governance.enabled, 'Track per-run budgets and gate decisions'),
+  adaptiveField('governance.maxTokensPerRun', 'Max Tokens Per Run', 'number', adaptiveDefaults.governance.maxTokensPerRun, 'Token budget per run', { min: 1, step: 1000 }),
+  adaptiveField('governance.maxStepsPerRun', 'Max Steps Per Run', 'number', adaptiveDefaults.governance.maxStepsPerRun, 'Step budget per run', { min: 1, step: 1 }),
 ];
 
 const lmField = (

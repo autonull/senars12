@@ -2,9 +2,19 @@ import { css, html, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { BaseComponent } from '../core/base-component';
 import { send } from '../core/index';
-import { $agentActivity, $agentApprovals, $agentCheckpoints, $agentReplay, $agentRuns } from '../core/store';
+import {
+  $agentActivity,
+  $agentApprovals,
+  $agentBudget,
+  $agentCheckpoints,
+  $agentCognition,
+  $agentDelegations,
+  $agentLearning,
+  $agentReplay,
+  $agentRuns,
+} from '../core/store';
 
-type Tab = 'runs' | 'approvals' | 'activity' | 'replay';
+type Tab = 'runs' | 'approvals' | 'activity' | 'replay' | 'exceed';
 
 @customElement('s-runs-panel')
 export class RunsPanel extends BaseComponent {
@@ -30,6 +40,10 @@ export class RunsPanel extends BaseComponent {
   @state() private open = false;
   @state() private tab: Tab = 'runs';
   @state() private steerText = '';
+  @state() private feedbackNote = '';
+  @state() private delegationRole = 'researcher';
+  @state() private delegationTask = '';
+  @state() private cognitionQuery = '';
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -38,6 +52,10 @@ export class RunsPanel extends BaseComponent {
     this.watch($agentActivity);
     this.watch($agentCheckpoints);
     this.watch($agentReplay);
+    this.watch($agentLearning);
+    this.watch($agentDelegations);
+    this.watch($agentBudget);
+    this.watch($agentCognition);
   }
 
   show(tab: Tab): void {
@@ -45,6 +63,11 @@ export class RunsPanel extends BaseComponent {
     this.open = true;
     if (tab === 'approvals') send({ type: 'approvals.list' });
     if (tab === 'replay') send({ type: 'agent.checkpoints' });
+    if (tab === 'exceed') {
+      send({ type: 'learning.proposals' });
+      send({ type: 'delegation.list' });
+      send({ type: 'governance.budget' });
+    }
   }
 
   toggle(tab: Tab): void {
@@ -75,6 +98,7 @@ export class RunsPanel extends BaseComponent {
         <button role="tab" aria-selected=${this.tab === 'approvals'} data-action="approvals-tab" @click=${() => this.show('approvals')}>Approvals (${approvals.length})</button>
         <button role="tab" aria-selected=${this.tab === 'activity'} data-action="activity-tab" @click=${() => (this.tab = 'activity')}>Activity (${activity.length})</button>
         <button role="tab" aria-selected=${this.tab === 'replay'} data-action="replay-tab" @click=${() => this.show('replay')}>Replay (${checkpoints.length})</button>
+        <button role="tab" aria-selected=${this.tab === 'exceed'} data-action="exceed-tab" @click=${() => this.show('exceed')}>Exceed</button>
         <button data-action="runs-close" @click=${() => (this.open = false)}>Close</button>
       </div>
       ${this.tab === 'runs'
@@ -83,7 +107,9 @@ export class RunsPanel extends BaseComponent {
           ? this.#renderApprovals(approvals)
           : this.tab === 'replay'
             ? this.#renderReplay(checkpoints, replay)
-            : this.#renderActivity(activity)}
+            : this.tab === 'exceed'
+              ? this.#renderExceed()
+              : this.#renderActivity(activity)}
     `;
   }
 
@@ -91,10 +117,13 @@ export class RunsPanel extends BaseComponent {
     if (!runs.length) return html`<p class="muted">No runs yet.</p>`;
     return html`${runs.map(
       (run) => html`
-        <div class="row" data-action="run-row" data-run-id=${run.id}>
+        <div class="row" data-action="run-row" data-run-id=${run.id} data-parent-id=${run.parentId ?? ''}>
           <span class="status">${run.status}</span>
+          ${run.role ? html`<span class="status">${run.role}</span>` : ''}
           <span>${run.title}</span>
           ${run.steps !== undefined ? html`<span class="muted">${run.steps} steps</span>` : ''}
+          ${run.budget ? html`<span class="muted" data-action="run-budget">${run.budget.usedSteps ?? 0}/${run.budget.maxSteps ?? '–'} steps · ${run.budget.usedTokens ?? 0}/${run.budget.maxTokens ?? '–'} tokens</span>` : ''}
+          ${(run.children ?? []).length ? html`<span class="muted">children: ${run.children!.join(', ')}</span>` : ''}
           ${run.paused ? html`<span class="warn">paused</span>` : ''}
           ${run.uncertain ? html`<span class="warn">uncertain side effects</span>` : ''}
           ${(run.pendingInput ?? []).length
@@ -158,6 +187,89 @@ export class RunsPanel extends BaseComponent {
               (entry) => html`<div class="row"><span class="status">${entry.kind}</span><span>${entry.message}</span></div>`
             )}
           </div>`
+        : ''}
+    `;
+  }
+
+  #renderExceed(): TemplateResult {
+    const learning = $agentLearning.get();
+    const delegations = $agentDelegations.get();
+    const budget = $agentBudget.get();
+    const cognition = $agentCognition.get();
+    return html`
+      <h3>Learning & improvement</h3>
+      <div class="row">
+        <input aria-label="Feedback note" placeholder="What should improve?" .value=${this.feedbackNote}
+          @input=${(e: Event) => (this.feedbackNote = (e.target as HTMLInputElement).value)} />
+        <button data-action="learning-feedback" @click=${() => {
+          send({ type: 'learning.feedback', rating: 'down', note: this.feedbackNote.trim() || undefined });
+          this.feedbackNote = '';
+        }}>Send feedback</button>
+        <span class="muted" data-action="learning-stats">${learning.stats.feedback} feedback · ${learning.stats.proposed} proposed · ${learning.stats.applied} applied</span>
+      </div>
+      ${learning.proposals.length === 0
+        ? html`<p class="muted">No improvement proposals yet.</p>`
+        : learning.proposals.map((p) => html`
+            <div class="row" data-action="proposal-row" data-proposal-id=${p.id}>
+              <span class="status">${p.status}</span>
+              <span>${p.title} — ${p.rationale}</span>
+              <span class="muted">${p.confidence}</span>
+              ${p.status === 'proposed'
+                ? html`
+                  <button data-action="proposal-apply" @click=${() => send({ type: 'learning.decide', id: p.id, decision: 'apply' })}>Apply</button>
+                  <button data-action="proposal-reject" @click=${() => send({ type: 'learning.decide', id: p.id, decision: 'reject' })}>Reject</button>
+                ` : ''}
+            </div>`)}
+      <h3>Delegation</h3>
+      <div class="row">
+        <select aria-label="Delegation role" .value=${this.delegationRole}
+          @change=${(e: Event) => (this.delegationRole = (e.target as HTMLSelectElement).value)}>
+          <option value="researcher">researcher</option>
+          <option value="critic">critic</option>
+          <option value="executor">executor</option>
+        </select>
+        <input aria-label="Delegation task" placeholder="Delegated task…" .value=${this.delegationTask}
+          @input=${(e: Event) => (this.delegationTask = (e.target as HTMLInputElement).value)} />
+        <button data-action="delegation-dispatch" @click=${() => {
+          const task = this.delegationTask.trim();
+          if (!task) return;
+          send({ type: 'delegation.dispatch', role: this.delegationRole, task });
+          this.delegationTask = '';
+        }}>Dispatch</button>
+      </div>
+      ${delegations.length === 0
+        ? html`<p class="muted">No delegated runs.</p>`
+        : delegations.map((d) => html`
+            <div class="row" data-action="delegation-row" data-child-id=${d.plan.childId}>
+              <span class="status">${d.status}</span>
+              <span>${d.plan.role}: ${d.plan.task}</span>
+            </div>`)}
+      <h3>Governance & budget</h3>
+      ${budget
+        ? html`
+            <div class="row" data-action="budget-row">
+              <span>${budget.budget.usedSteps}/${budget.budget.maxSteps} steps</span>
+              <span>${budget.budget.usedTokens}/${budget.budget.maxTokens} tokens</span>
+              <span class="muted">pressure ${budget.budget.pressure}</span>
+            </div>
+            ${budget.decisions.map((d) => html`<div class="row" data-action="budget-decision"><span class="status">${d.kind}</span><span>${d.reason}</span></div>`)}
+          `
+        : html`<p class="muted">No budget snapshot.</p>`}
+      <h3>Optional cognition</h3>
+      <div class="row">
+        <input aria-label="Cognition input" placeholder="MeTTa query or Narsese premises…" .value=${this.cognitionQuery}
+          @input=${(e: Event) => (this.cognitionQuery = (e.target as HTMLInputElement).value)} />
+        <button data-action="cognition-metta" @click=${() => send({ type: 'cognition.metta.eval', query: this.cognitionQuery.trim() })}>Eval MeTTa</button>
+        <button data-action="cognition-nal" @click=${() => {
+          const premises = this.cognitionQuery.split(';').map((s) => s.trim()).filter(Boolean);
+          if (premises.length === 2) send({ type: 'cognition.nal.transform', premises, rule: 'deduce' });
+        }}>NAL deduce</button>
+      </div>
+      ${cognition.metta
+        ? html`<div class="row" data-action="cognition-result"><span class="status">metta</span><span>${cognition.metta.result ?? cognition.metta.error ?? 'no result'}</span></div>`
+        : ''}
+      ${cognition.nal
+        ? html`<div class="row" data-action="cognition-result"><span class="status">nal:${cognition.nal.rule}</span><span>${cognition.nal.derived} (${cognition.nal.truth.f}, ${cognition.nal.truth.c})</span></div>`
         : ''}
     `;
   }

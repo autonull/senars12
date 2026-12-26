@@ -30,6 +30,10 @@ import {
   $agentBackends,
   $agentPending,
   $agentApprovals,
+  $agentBudget,
+  $agentCognition,
+  $agentDelegations,
+  $agentLearning,
   $agentRuns,
   $agentStatus,
   $chatMessages,
@@ -253,6 +257,7 @@ export function applyServerMessage(msg: IncomingFromServer, cy?: Core): void {
 
     case 'agent.status':
       $agentStatus.set(msg.status);
+      if (msg.status.engine === 'adaptive') $reasoningRunning.set(false);
       break;
 
     case 'agent.backends':
@@ -277,6 +282,48 @@ export function applyServerMessage(msg: IncomingFromServer, cy?: Core): void {
 
     case 'approvals.resolved':
       $agentApprovals.set($agentApprovals.get().filter((item) => item.id !== msg.id));
+      break;
+
+    case 'learning.feedbackRecorded':
+      $agentLearning.set({ proposals: msg.proposal ? [msg.proposal, ...$agentLearning.get().proposals] : $agentLearning.get().proposals, stats: msg.stats });
+      break;
+
+    case 'learning.proposalsListed':
+      $agentLearning.set({ proposals: msg.proposals, stats: msg.stats });
+      break;
+
+    case 'learning.decided':
+      if (msg.proposal) {
+        const proposals = $agentLearning.get().proposals.map((p) => (p.id === msg.proposal!.id ? msg.proposal! : p));
+        $agentLearning.set({ ...$agentLearning.get(), proposals });
+      }
+      break;
+
+    case 'delegation.rolesListed':
+      break;
+
+    case 'delegation.listed':
+      $agentDelegations.set(msg.delegations);
+      break;
+
+    case 'delegation.dispatched':
+      $agentDelegations.set([...$agentDelegations.get(), { plan: msg.plan, status: 'running' }]);
+      break;
+
+    case 'cognition.mettaEvaluated':
+      $agentCognition.set({ ...$agentCognition.get(), metta: { query: msg.query, result: msg.result, error: msg.error } });
+      break;
+
+    case 'cognition.nalTransformed':
+      $agentCognition.set({ ...$agentCognition.get(), nal: msg.result });
+      break;
+
+    case 'governance.budgeted':
+      $agentBudget.set({ runId: msg.runId, budget: msg.budget, decisions: msg.decisions });
+      break;
+
+    case 'governance.decisionsListed':
+      $agentBudget.set({ ...($agentBudget.get() ?? { runId: '', budget: { maxSteps: 0, maxTokens: 0, usedSteps: 0, usedTokens: 0, pressure: 0 } }), decisions: msg.decisions });
       break;
 
     case 'chat.agent.stream':
@@ -380,7 +427,7 @@ export function applyServerMessage(msg: IncomingFromServer, cy?: Core): void {
     case 'cycle.state':
       $cycleState.set(msg.state);
       $cycleCount.set(msg.cycleCount ?? 0);
-      $reasoningRunning.set(msg.state === 'running');
+      $reasoningRunning.set(msg.state === 'running' && $agentStatus.get()?.engine !== 'adaptive');
       break;
 
     case 'server.error':

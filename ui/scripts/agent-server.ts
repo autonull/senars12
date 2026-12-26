@@ -9,11 +9,17 @@
  * `SENARS_SEED=off` to fall back to ambient `crypto`/`Math.random`/`Date`.
  */
 import { spawn } from 'node:child_process';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { ADAPTIVE_TOOL_NAMES } from '@senars/agent/capabilities';
 import { Agent, InMemoryEventLog } from '@senars/core';
 import { DEFAULT_CONFIG, NAR } from '@senars/nar';
 import { NAREngine } from '@senars/engine/NAREngine';
 import { loadScenario, SCENARIOS } from '@senars/ui/scenarios';
 import { startAgentUI } from '@senars/ui/server';
+import { createAdaptiveBackend } from '../src/server/backends/adaptive';
+import { createNarBackend } from '../src/server/backends/nar';
 import { fixedClock } from '@senars/util/clock';
 import { SeededRNG } from '@senars/util/random';
 import { sequentialIdSource } from '@senars/util/id';
@@ -31,6 +37,54 @@ function narConfig() {
   };
 }
 
+/** Deterministic scripted Adaptive backend for F3/F11/F12 golden flows (no LM). */
+function createGoldenAdaptiveBackend() {
+  const root = mkdtempSync(join(tmpdir(), 'senars-golden-adaptive-'));
+  mkdirSync(join(root, 'tools'), { recursive: true });
+  writeFileSync(
+    join(root, 'tools', 'exec_check.ts'),
+    `export const component = {
+      name: 'exec_check', description: 'Run a bounded shell check', capabilities: ['exec'],
+      parameters: { type: 'object', properties: {}, additionalProperties: false },
+      run: async (_input, ctx) => ({ out: await ctx.exec('node', ['-e', 'console.log("ok")']) }),
+    };\n`
+  );
+  return createAdaptiveBackend({
+    id: 'adaptive',
+    name: 'Adaptive (scripted)',
+    workspaceRoot: root,
+    config: {
+      learning: { enabled: true },
+      delegation: { enabled: true, maxStepsPerChild: 2 },
+      cognition: { enabled: true, mettaTool: true, nalTransformation: true },
+      governance: { enabled: true, maxTokensPerRun: 100_000, maxStepsPerRun: 10 },
+    },
+    evaluateMetta: async (query) => (query === '(+ 2 3)' ? '5' : 'unknown'),
+    generate: async (request) => {
+      if (request.messages.some((m) => String(m.content).includes('[RESEARCHER DELEGATION]'))) {
+        return {
+          toolCalls: [{ name: ADAPTIVE_TOOL_NAMES.send, args: { message: 'F3 child result' } }],
+          text: 'child',
+        };
+      }
+      const toolResults = request.messages.filter((m) => m.role === 'tool').length;
+      if (toolResults === 0) {
+        return { toolCalls: [{ name: 'exec_check', args: {} }], text: 'F3 approval step' };
+      }
+      if (toolResults === 1) {
+        return { toolCalls: [{ name: ADAPTIVE_TOOL_NAMES.send, args: { message: 'F3 delivered' } }], text: 'F3 send step' };
+      }
+      if (toolResults === 2) {
+        return {
+          toolCalls: [{ name: 'delegate', args: { role: 'researcher', task: 'collect evidence' } }],
+          text: 'F3 delegation step',
+        };
+      }
+      return { toolCalls: [{ name: ADAPTIVE_TOOL_NAMES.nop, args: {} }] };
+    },
+  });
+}
+
 async function main(): Promise<void> {
   const agent = new Agent({ id: 'playwright-agent', log: new InMemoryEventLog() });
 
@@ -44,7 +98,11 @@ async function main(): Promise<void> {
   await agent.start();
 
   const port = Number(process.argv.slice(2).find((arg) => /^\d+$/.test(arg)) ?? 0);
-  const server = await startAgentUI(agent, { port });
+  const server = await startAgentUI(agent, {
+    port,
+    backends: [createNarBackend(agent, () => nar), createGoldenAdaptiveBackend()],
+    activeBackendId: 'nar',
+  });
 
   // Seed the bootstrap scenario AFTER the server is up so the projection's
   // `agent.on('*')` listener captures every event. Loading goes through the real

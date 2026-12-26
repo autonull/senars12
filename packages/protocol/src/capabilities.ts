@@ -26,6 +26,10 @@ export const AgentCapabilities = z.object({
     knowledge: z.boolean().optional(),
     channels: z.boolean().optional(),
     replay: z.boolean().optional(),
+    learning: z.boolean().optional(),
+    delegation: z.boolean().optional(),
+    cognition: z.boolean().optional(),
+    governance: z.boolean().optional(),
   }),
   configSchema: z.record(z.string(), z.any()).optional(),
 });

@@ -164,4 +164,64 @@ describe('P4 adaptive runs surface', () => {
     host.remove();
     stopFakeWs();
   });
+
+  it('registers P7 frames and renders learning, delegation, budget and cognition surfaces', async () => {
+    startFakeWs();
+    const types = [
+      'learning.feedback', 'learning.proposals', 'learning.decide',
+      'delegation.roles', 'delegation.list', 'delegation.dispatch',
+      'cognition.metta.eval', 'cognition.nal.transform',
+      'governance.budget', 'governance.decisions',
+    ] as const;
+    const catalog = createServerProtocolCatalog();
+    for (const type of types) {
+      expect(PROTOCOL_SPECS[type]?.direction, type).toBe('toServer');
+      expect(catalog.get(type as never)?.handleServer, type).toBeTypeOf('function');
+    }
+    const { $agentBudget, $agentCognition, $agentDelegations, $agentLearning } = await import('../../src/client/core/store');
+    $agentLearning.set({
+      proposals: [{
+        id: 'prop-1', at: 1, kind: 'config', title: 'Improve config', rationale: 'timeout',
+        confidence: 0.8, status: 'proposed', evidence: ['fb-1'],
+      }],
+      stats: { feedback: 1, proposed: 1, applied: 0, rejected: 0 },
+    });
+    $agentDelegations.set([{
+      plan: {
+        parentId: 'r1', childId: 'r2', role: 'researcher', task: 'collect evidence',
+        depth: 0, maxSteps: 3, instruction: '[RESEARCHER DELEGATION] collect evidence',
+      },
+      status: 'complete',
+    }]);
+    $agentBudget.set({
+      runId: 'r1',
+      budget: { maxSteps: 10, maxTokens: 100, usedSteps: 2, usedTokens: 20, pressure: 0.2 },
+      decisions: [{ at: 1, runId: 'r1', kind: 'budget.allow', reason: 'nominal' }],
+    });
+    $agentCognition.set({
+      metta: { query: '(+ 2 3)', result: '5' },
+      nal: { rule: 'deduce', derived: '<bird-->living>', truth: { f: 0.72, c: 0.72 }, evidence: [] },
+    });
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const panel = document.createElement('s-runs-panel') as HTMLElement & {
+      show(tab: 'exceed'): void; updateComplete: Promise<boolean>;
+    };
+    host.appendChild(panel);
+    await panel.updateComplete;
+    panel.show('exceed');
+    await panel.updateComplete;
+    const root = panel.shadowRoot!;
+    expect(root.querySelector('[data-action="proposal-row"]')?.textContent).toContain('Improve config');
+    expect(root.querySelector('[data-action="delegation-row"]')?.textContent).toContain('collect evidence');
+    expect(root.querySelector('[data-action="budget-row"]')?.textContent).toContain('2/10 steps');
+    expect(root.querySelectorAll('[data-action="cognition-result"]')[1]?.textContent).toContain('<bird-->living>');
+    (root.querySelector('[data-action="proposal-reject"]') as HTMLButtonElement).click();
+    expect(frames).toContainEqual({ type: 'learning.decide', id: 'prop-1', decision: 'reject' });
+    expect(frames).toContainEqual({ type: 'learning.proposals' });
+    expect(frames).toContainEqual({ type: 'delegation.list' });
+    expect(frames).toContainEqual({ type: 'governance.budget' });
+    host.remove();
+    stopFakeWs();
+  });
 });

@@ -39,6 +39,28 @@ export interface AdaptiveConfig {
     defaultDelayMs?: number;
     errorRecoveryMs?: number;
   };
+  learning?: {
+    enabled?: boolean;
+    maxProposals?: number;
+    minConfidence?: number;
+  };
+  delegation?: {
+    enabled?: boolean;
+    maxChildren?: number;
+    maxDepth?: number;
+    maxStepsPerChild?: number;
+  };
+  cognition?: {
+    enabled?: boolean;
+    mettaTool?: boolean;
+    nalTransformation?: boolean;
+    maxChars?: number;
+  };
+  governance?: {
+    enabled?: boolean;
+    maxTokensPerRun?: number;
+    maxStepsPerRun?: number;
+  };
 }
 
 export interface AppConfig {
@@ -225,6 +247,28 @@ export interface AppConfig {
       initWaitMs?: number;
       defaultDelayMs?: number;
       errorRecoveryMs?: number;
+    };
+    learning?: {
+      enabled?: boolean;
+      maxProposals?: number;
+      minConfidence?: number;
+    };
+    delegation?: {
+      enabled?: boolean;
+      maxChildren?: number;
+      maxDepth?: number;
+      maxStepsPerChild?: number;
+    };
+    cognition?: {
+      enabled?: boolean;
+      mettaTool?: boolean;
+      nalTransformation?: boolean;
+      maxChars?: number;
+    };
+    governance?: {
+      enabled?: boolean;
+      maxTokensPerRun?: number;
+      maxStepsPerRun?: number;
     };
   };
   irc?: {

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { ArtifactFormat, ArtifactFrame } from './artifacts';
+import type { AgentExceedanceOps } from './exceedance';
 import type { AgentBootstrapResult, ComponentRecordFrame } from './components';
 import type { ContextSectionFrame, MemoryFileFrame } from './memory';
 import type {
@@ -58,6 +59,18 @@ export const AgentRunSchema = z.object({
   uncertain: z.boolean().optional(),
   pendingInput: z.array(z.string()).optional(),
   waitUntil: z.number().optional(),
+  parentId: z.string().optional(),
+  children: z.array(z.string()).optional(),
+  role: z.string().optional(),
+  model: z.string().optional(),
+  budget: z
+    .object({
+      maxSteps: z.number().optional(),
+      maxTokens: z.number().optional(),
+      usedSteps: z.number().optional(),
+      usedTokens: z.number().optional(),
+    })
+    .optional(),
 });
 export type AgentRun = z.infer<typeof AgentRunSchema>;
 
@@ -179,5 +192,6 @@ export interface AgentBackend {
   artifacts?(): AgentArtifactOps | undefined;
   share?(): AgentShareOps | undefined;
   replay?(): AgentReplayOps | undefined;
+  exceedance?(): AgentExceedanceOps | undefined;
   dispose?(): void;
 }

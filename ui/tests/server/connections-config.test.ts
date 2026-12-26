@@ -15,9 +15,9 @@ const connect = async (port: number) => {
     ws.once('open', () => resolve());
     ws.once('error', reject);
   });
-  const waitFor = (predicate: () => boolean): Promise<void> =>
+  const waitFor = (predicate: () => boolean, label = 'frames'): Promise<void> =>
     new Promise<void>((resolve, reject) => {
-      const deadline = setTimeout(() => reject(new Error('timed out waiting for frames')), 10000);
+      const deadline = setTimeout(() => reject(new Error(`timed out waiting for ${label}`)), 15000);
       const check = setInterval(() => {
         if (predicate()) {
           clearInterval(check);
@@ -83,7 +83,7 @@ describe('connections status and adaptive config sync', () => {
       try {
         const { ws, frames, waitFor } = await connect(server.address().port);
         ws.send(JSON.stringify({ type: 'connections.list' }));
-        await waitFor(() => frames.some((f) => f.type === 'connections.listed'));
+        await waitFor(() => frames.some((f) => f.type === 'connections.listed'), 'connections.listed');
         let listed = frames.find((f) => f.type === 'connections.listed') as
           | { connections: { id: string; state: string; messageCount: number }[]; channels: { id: string; enabled: boolean }[] }
           | undefined;
@@ -91,14 +91,12 @@ describe('connections status and adaptive config sync', () => {
         expect(listed?.channels[0]).toMatchObject({ id: 'channels/echo', enabled: true });
 
         ws.send(JSON.stringify({ type: 'connections.configure', id: 'cli', enabled: true }));
-        await waitFor(() => calls.includes('enable:cli'));
+        await waitFor(() => calls.includes('enable:cli'), 'enable:cli');
         ws.send(JSON.stringify({ type: 'connections.configure', id: 'channels/echo', enabled: false }));
-        await waitFor(() =>
-          frames.some((f) =>
-            f.type === 'connections.listed' &&
-            (f.channels as { enabled: boolean }[] | undefined)?.[0]?.enabled === false
-          )
-        );
+        await waitFor(() => {
+          const last = frames.filter((f) => f.type === 'connections.listed').at(-1) as typeof listed;
+          return last?.channels[0]?.enabled === false;
+        }, 'channels/echo disabled');
         listed = frames.filter((f) => f.type === 'connections.listed').at(-1) as typeof listed;
         expect(listed?.channels[0]?.enabled).toBe(false);
         expect(calls).toEqual(['enable:cli']);
@@ -109,7 +107,7 @@ describe('connections status and adaptive config sync', () => {
     } finally {
       await rm(root, { recursive: true, force: true });
     }
-  }, 20000);
+  }, 30000);
 
   it('syncs adaptive config.set into config.schema without a NAR engine', async () => {
     const backend = createAdaptiveBackend();

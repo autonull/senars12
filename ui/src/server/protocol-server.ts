@@ -15,6 +15,7 @@ import {
 import * as artifactHandlers from './artifact-handlers';
 import * as componentHandlers from './component-handlers';
 import * as connectionHandlers from './connection-handlers';
+import * as exceedanceHandlers from './exceedance-handlers';
 import * as knowledgeHandlers from './knowledge-handlers';
 import * as handlers from './handlers';
 import * as replayHandlers from './replay-handlers';
@@ -54,6 +55,16 @@ const SERVER_HANDLERS: Readonly<Record<string, ServerHandler>> = {
   'agent.checkpoint.restore': replayHandlers.handleAgentCheckpointRestore as ServerHandler,
   'approvals.list': runsHandlers.handleApprovalsList as ServerHandler,
   'approvals.resolve': runsHandlers.handleApprovalsResolve as ServerHandler,
+  'learning.feedback': exceedanceHandlers.handleLearningFeedback as ServerHandler,
+  'learning.proposals': exceedanceHandlers.handleLearningProposals as ServerHandler,
+  'learning.decide': exceedanceHandlers.handleLearningDecide as ServerHandler,
+  'delegation.roles': exceedanceHandlers.handleDelegationRoles as ServerHandler,
+  'delegation.list': exceedanceHandlers.handleDelegationList as ServerHandler,
+  'delegation.dispatch': exceedanceHandlers.handleDelegationDispatch as ServerHandler,
+  'cognition.metta.eval': exceedanceHandlers.handleCognitionMettaEval as ServerHandler,
+  'cognition.nal.transform': exceedanceHandlers.handleCognitionNalTransform as ServerHandler,
+  'governance.budget': exceedanceHandlers.handleGovernanceBudget as ServerHandler,
+  'governance.decisions': exceedanceHandlers.handleGovernanceDecisions as ServerHandler,
   'chat.user': handlers.handleChatUser as ServerHandler,
   'config.set': handlers.handleConfigSet as ServerHandler,
   'sync.request': handlers.handleSyncRequest as ServerHandler,

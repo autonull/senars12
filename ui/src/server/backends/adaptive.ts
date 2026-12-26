@@ -1,5 +1,6 @@
 import { ApprovalService } from '@senars/agent/ApprovalService';
 import type { MemoryDocs } from '@senars/agent/capabilities';
+import type { AdaptiveConfig } from '@senars/config/adaptive';
 import type {
   AgentArtifactOps,
   AgentBackend,
@@ -24,6 +25,8 @@ export type AdaptiveBackendOptions = {
   readonly now?: () => number;
   readonly sleep?: (ms: number, signal?: AbortSignal) => Promise<void>;
   readonly workspaceRoot?: string;
+  readonly config?: Partial<AdaptiveConfig>;
+  readonly evaluateMetta?: (query: string) => Promise<string>;
   readonly approval?: ApprovalService;
   readonly exec?: (command: string, args: string[]) => Promise<unknown>;
   readonly memory?: MemoryDocs;

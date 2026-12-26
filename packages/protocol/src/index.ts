@@ -85,6 +85,8 @@ export {
   AgentStatusSchema,
   type AgentStatus,
 } from './backend';
+export * from './exceedance';
+export * from './exceedance-frames';
 export {
   ArtifactFormatSchema,
   type ArtifactFormat,

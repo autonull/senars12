@@ -296,6 +296,7 @@ function formatBytes(bytes: number): string {
 type TestContext = {
   projection?: UnifiedGraphProjection;
   agent?: Agent;
+  backends?: BackendRegistry;
   /** Clear the engine, reset the view, then reload the active scenario. */
   reloadActiveScenario: () => Promise<void>;
   /** Force the baseline scenario and reload it — parallel-isolation reset. */
@@ -309,7 +310,7 @@ async function handleTestEndpoints(
   res: ServerResponse,
   ctx: TestContext
 ): Promise<boolean> {
-  const { projection, agent } = ctx;
+  const { projection, agent, backends } = ctx;
   const url = pathOf(req);
   if (!TEST_ENDPOINTS || !url.startsWith('/test/')) return false;
 
@@ -321,6 +322,7 @@ async function handleTestEndpoints(
     }
 
     if (url === '/test/reset-all' && req.method === 'POST') {
+      if (backends?.ids().includes('nar')) backends.select('nar');
       await ctx.resetToBootstrap();
       sendJson(res, 200, { success: true, seq: projection?.seq ?? 0 });
       return true;
@@ -715,6 +717,7 @@ function createServerWithProjection(
   const makeTestContext = (): TestContext => ({
     projection,
     agent,
+    backends,
     reloadActiveScenario,
     resetToBootstrap: async () => {
       if (agent) await applyScenario(BOOTSTRAP_SCENARIO);
