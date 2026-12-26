@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { applyServerMessage } from '../../src/client/core/store-bindings';
+import { frames, startFakeWs, stopFakeWs } from '../framework/utils/fake-ws';
 import {
   $agentActivity,
   $agentApprovals,
+  $agentBackends,
   $agentPending,
   $agentRuns,
   $agentStatus,
@@ -103,5 +105,27 @@ describe('P4 adaptive runs surface', () => {
     await (el as unknown as { updateComplete: Promise<boolean> }).updateComplete;
     expect(el.shadowRoot?.querySelector('[data-action="backup-used"]')?.textContent).toContain('Backup used: refusal');
     host.remove();
+  });
+
+  it('offers an agent backend selector when multiple backends are registered', async () => {
+    startFakeWs();
+    $agentBackends.set([
+      { id: 'nar', name: 'SeNARS NAR', engine: 'nar' },
+      { id: 'adaptive', name: 'Adaptive', engine: 'adaptive' },
+    ]);
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const el = document.createElement('s-work-status');
+    host.appendChild(el);
+    await (el as unknown as { updateComplete: Promise<boolean> }).updateComplete;
+    const select = el.shadowRoot?.querySelector('[data-action="agent-select"]') as HTMLSelectElement | null;
+    expect(select?.options).toHaveLength(2);
+    if (select) {
+      select.value = 'adaptive';
+      select.dispatchEvent(new Event('change'));
+    }
+    expect(frames).toContainEqual({ type: 'agent.select', id: 'adaptive' });
+    host.remove();
+    stopFakeWs();
   });
 });

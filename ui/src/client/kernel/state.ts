@@ -2,11 +2,13 @@ import type { ChatMessage, CognitiveEvent, GraphNodeData } from '@senars/core';
 import type {
   AgentActivityEntry,
   AgentApproval,
+  AgentBackendDescriptor,
   AgentRun,
   AgentStatus,
   ComponentRecordFrame,
   ConnectionStatusFrame,
   ContextSectionFrame,
+  KnowledgeAuditEntry,
   KnowledgeClaimFrame,
   KnowledgeContradictionFrame,
   MemoryFileFrame,
@@ -141,9 +143,11 @@ export const $contextSections = atom<ContextSectionFrame[]>([]);
 export const $contextTruncations = atom<string[]>([]);
 export const $knowledgeContradictions = atom<KnowledgeContradictionFrame[]>([]);
 export const $knowledgeClaim = atom<KnowledgeClaimFrame | null>(null);
+export const $knowledgeAudit = atom<KnowledgeAuditEntry[]>([]);
 export const $agentComponentSource = atom<{ id: string; source: string; previous?: string } | null>(null);
 export const $agentComponentTest = atom<{ id: string; ok: boolean; value: unknown; error?: string } | null>(null);
 export const $agentStatus = atom<AgentStatus | null>(null);
+export const $agentBackends = atom<AgentBackendDescriptor[]>([]);
 export const $agentActivity = atom<AgentActivityEntry[]>([]);
 export const $agentRuns = atom<AgentRun[]>([]);
 export const $agentPending = atom<string[]>([]);

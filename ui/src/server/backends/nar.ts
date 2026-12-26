@@ -8,13 +8,17 @@ import type {
   KnowledgeClaimFrame,
   KnowledgeContradictionFrame,
 } from '@senars/protocol/index';
+import { createKnowledgeCuration } from '../knowledge-curation';
 import type { NarLike, RevisionEntry } from '../server-utils';
 
 const negate = (term: string): string =>
   term.startsWith('(--,') && term.endsWith(')') ? term.slice(4, -1) : `(--,${term})`;
 
-/** Deterministic read-only claim/contradiction projection over NAR beliefs. */
-export function createNarKnowledgeOps(nar: () => NarLike | undefined): AgentKnowledgeOps {
+/** Deterministic claim/contradiction projection and audited curation over NAR beliefs. */
+export function createNarKnowledgeOps(
+  nar: () => NarLike | undefined,
+  curation = createKnowledgeCuration(nar)
+): AgentKnowledgeOps {
   const beliefs = (): { term: string; f: number; c: number }[] =>
     (nar()?.getBeliefs?.() ?? []).map((b) => ({
       term: b.term.toString(),
@@ -113,6 +117,7 @@ export function createNarBackend(
     });
     if (entries.length > 100) entries.shift();
   };
+  const curation = createKnowledgeCuration(nar);
   const unsubscribe = agent.on('*', onEvent);
 
   return {
@@ -138,7 +143,7 @@ export function createNarBackend(
       return [];
     },
     knowledge(): AgentKnowledgeOps {
-      return createNarKnowledgeOps(nar);
+      return createNarKnowledgeOps(nar, curation);
     },
     dispose(): void {
       unsubscribe();

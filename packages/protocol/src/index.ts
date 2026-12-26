@@ -36,6 +36,9 @@ export {
 } from './components';
 export {
   AgentActivityMsg,
+  AgentBackendDescriptorSchema,
+  AgentBackendsMsg,
+  type AgentBackendDescriptor,
   AgentPendingMsg,
   AgentRunControlMsg,
   AgentRunsMsg,
@@ -104,14 +107,23 @@ export {
   type ModulationSpec,
 } from './lens-schema';
 export {
+  type KnowledgeAction,
+  type KnowledgeAuditEntry,
   type KnowledgeClaimFrame,
   type KnowledgeContradictionFrame,
+  KnowledgeActedMsg,
+  KnowledgeActMsg,
+  KnowledgeAuditEntrySchema,
+  KnowledgeAuditedMsg,
+  KnowledgeAuditMsg,
   KnowledgeClaimDetailMsg,
   KnowledgeClaimMsg,
   KnowledgeClaimSchema,
   KnowledgeContradictionsListedMsg,
   KnowledgeContradictionsMsg,
   KnowledgeContradictionSchema,
+  KnowledgeUndoneMsg,
+  KnowledgeUndoMsg,
 } from './knowledge';
 export {
   type ContextSectionFrame,

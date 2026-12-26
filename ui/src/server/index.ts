@@ -956,7 +956,7 @@ function createServerWithProjection(
     unsubscribeEmit?.();
     subscribedBackend = backend;
     unsubscribeBackend = backend?.onUpdate?.(() => {
-      if (backends.active() === backend) broadcastAgentSnapshot(wss, backend);
+      if (backends.active() === backend) broadcastAgentSnapshot(wss, backend, backends);
     });
     unsubscribeEmit = backend?.onEmit?.((delta) => {
       for (const client of wss.clients) {
@@ -982,8 +982,11 @@ function createServerWithProjection(
         projection.mount(sender);
         projection.sendInitialState();
       }
+      if (backends.active()) {
+        ws.send(JSON.stringify({ type: 'agent.backends', backends: backends.descriptors() }));
+      }
       if (backends.active()?.capabilities.supports.adaptiveStatus) {
-        sendAgentSnapshot(ws, backends.active()!);
+        sendAgentSnapshot(ws, backends.active()!, backends);
       }
 
       ws.on('pong', () => {

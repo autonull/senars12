@@ -102,6 +102,10 @@ const DECLARED: readonly { readonly file: string; readonly reason: string }[] = 
     file: 'packages/lm/src/schemas/repair-judge.ts',
     reason: 'confidence is a float probability 0..1, not an integer bound',
   },
+  {
+    file: 'packages/protocol/src/knowledge.ts',
+    reason: 'belief frequency and confidence are float probabilities 0..1, not integer bounds',
+  },
 ];
 
 const declared = new Set(DECLARED.map((site) => site.file));

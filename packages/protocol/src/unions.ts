@@ -15,6 +15,7 @@ import {
 } from './components';
 import {
   AgentActivityMsg,
+  AgentBackendsMsg,
   AgentPendingMsg,
   AgentRunControlMsg,
   AgentRunsMsg,
@@ -40,10 +41,16 @@ import { CognitiveDelta } from './graph-ops';
 import { NodeHistoryMsg, NodeHistoryRequestMsg } from './history';
 import { LensDefinedMsg, LensDefineMsg, LensFieldsMsg, LensListMsg } from './lens-msgs';
 import {
+  KnowledgeActedMsg,
+  KnowledgeActMsg,
+  KnowledgeAuditedMsg,
+  KnowledgeAuditMsg,
   KnowledgeClaimDetailMsg,
   KnowledgeClaimMsg,
   KnowledgeContradictionsListedMsg,
   KnowledgeContradictionsMsg,
+  KnowledgeUndoneMsg,
+  KnowledgeUndoMsg,
 } from './knowledge';
 import {
   ContextPreviewedMsg,
@@ -99,6 +106,9 @@ export const IncomingFromClient = z.discriminatedUnion('type', [
   ContextPreviewMsg,
   KnowledgeContradictionsMsg,
   KnowledgeClaimMsg,
+  KnowledgeActMsg,
+  KnowledgeAuditMsg,
+  KnowledgeUndoMsg,
   AgentSelectMsg,
   AgentRunControlMsg,
   ApprovalsListMsg,
@@ -139,7 +149,11 @@ export const IncomingFromServer = z.discriminatedUnion('type', [
   ContextPreviewedMsg,
   KnowledgeContradictionsListedMsg,
   KnowledgeClaimDetailMsg,
+  KnowledgeActedMsg,
+  KnowledgeAuditedMsg,
+  KnowledgeUndoneMsg,
   AgentActivityMsg,
+  AgentBackendsMsg,
   AgentPendingMsg,
   AgentRunsMsg,
   AgentStatusMsg,

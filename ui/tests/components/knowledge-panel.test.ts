@@ -4,6 +4,7 @@ import {
   $contextSections,
   $contextTruncations,
   $focusStack,
+  $knowledgeAudit,
   $knowledgeClaim,
   $knowledgeContradictions,
   $memoryBudget,
@@ -36,6 +37,9 @@ describe('Knowledge panel (P3 review, memory, context)', () => {
       { kind: 'experience', label: 'Experience', content: '{"role":"user"}', chars: 15, truncated: true, reason: 'MAX_EXPERIENCE_CHARS' },
     ]);
     $contextTruncations.set(['context-budget:experience']);
+    $knowledgeAudit.set([
+      { id: 'cur-1', at: 1, term: '(robin --> bird)', action: 'retract', ok: true, undoable: true, undone: false },
+    ]);
   });
 
   afterEach(() => stopFakeWs());
@@ -96,6 +100,25 @@ describe('Knowledge panel (P3 review, memory, context)', () => {
     ]);
     expect(root.querySelector('[data-action="context-truncations"]')?.textContent).toContain('context-budget:experience');
     expect(root.querySelector('[data-section="experience"]')?.textContent).toContain('MAX_EXPERIENCE_CHARS');
+    el.remove();
+  });
+
+  it('offers claim curation actions and undo from the audit log', async () => {
+    const el = document.createElement('s-knowledge-panel') as HTMLElement & { toggle(): void };
+    document.body.appendChild(el);
+    await el.updateComplete;
+    el.toggle();
+    await el.updateComplete;
+    const root = el.shadowRoot!;
+    (root.querySelector('[data-action="claim-retract"]') as HTMLButtonElement).click();
+    expect(frames).toContainEqual({ type: 'knowledge.act', term: '(robin --> bird)', action: 'retract' });
+    (root.querySelector('[data-action="claim-revise"]') as HTMLButtonElement).click();
+    expect(frames).toContainEqual({
+      type: 'knowledge.act', term: '(robin --> bird)', action: 'revise', frequency: 0.9, confidence: 0.9,
+    });
+    expect(root.querySelector('[data-action="audit-row"]')?.textContent).toContain('retract');
+    (root.querySelector('[data-action="audit-undo"]') as HTMLButtonElement).click();
+    expect(frames).toContainEqual({ type: 'knowledge.undo', id: 'cur-1' });
     el.remove();
   });
 });

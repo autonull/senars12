@@ -2,10 +2,11 @@ import { css, html, type TemplateResult } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import { BaseComponent } from '../core/base-component';
 import { dispatchCommand } from '../core/commands';
+import { send } from '../core/index';
 import './components-panel';
 import { exitOfflineDemo, startOfflineDemo } from '../core/demo';
 import { $lmProvider } from '../core/lm-provider';
-import { $agentActivity, $agentApprovals, $agentPending, $agentRuns, $agentStatus, $demoMode } from '../core/store';
+import { $agentActivity, $agentApprovals, $agentBackends, $agentPending, $agentRuns, $agentStatus, $demoMode } from '../core/store';
 import './runs-panel';
 
 @customElement('s-work-status')
@@ -24,11 +25,11 @@ export class WorkStatus extends BaseComponent {
       color: var(--colors-semantic-accent-amber, #d8a657);
       border-color: var(--colors-semantic-accent-amber, #d8a657);
     }
-    button {
+    button, select {
       background: none; border: none; color: inherit; cursor: pointer;
       font: inherit; padding: 0;
     }
-    button:focus-visible { outline: 2px solid var(--colors-semantic-accent-cyan, #5ad4e6); outline-offset: 2px; }
+    button:focus-visible, select:focus-visible { outline: 2px solid var(--colors-semantic-accent-cyan, #5ad4e6); outline-offset: 2px; }
   `;
 
   override connectedCallback(): void {
@@ -40,6 +41,7 @@ export class WorkStatus extends BaseComponent {
     this.watch($agentApprovals);
     this.watch($agentPending);
     this.watch($agentStatus);
+    this.watch($agentBackends);
   }
 
   private toggleRuns(tab: 'runs' | 'approvals' | 'activity', event: Event): void {
@@ -67,6 +69,7 @@ export class WorkStatus extends BaseComponent {
     const approvals = $agentApprovals.get().length;
     const pending = $agentPending.get().length;
     const agent = $agentStatus.get();
+    const backends = $agentBackends.get();
     const agentState = agent?.state;
     const resilience = agent?.resilience;
     return html`
@@ -84,6 +87,14 @@ export class WorkStatus extends BaseComponent {
               </span>`
             : ''
       }
+      ${backends.length > 1 ? html`
+        <span class="badge">
+          <select aria-label="Agent backend" data-action="agent-select"
+            @change=${(e: Event) => send({ type: 'agent.select', id: (e.target as HTMLSelectElement).value })}>
+            ${backends.map((b) => html`<option value=${b.id} ?selected=${b.id === agent?.id}>${b.name}</option>`)}
+          </select>
+        </span>
+      ` : ''}
       ${agentState && agentState !== 'idle' ? html`<span class="badge" data-action="agent-state">${agentState}</span>` : ''}
       ${resilience?.usedBackup ? html`<span class="badge demo" data-action="backup-used">Backup used: ${resilience.lastBackupReason ?? 'fallback'}</span>` : resilience?.backupConfigured ? html`<span class="badge" data-action="backup-ready">Backup ready</span>` : ''}
       <span class="badge">

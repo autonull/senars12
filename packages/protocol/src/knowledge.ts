@@ -27,3 +27,37 @@ export const KnowledgeClaimMsg = msg('knowledge.claim', { term: z.string() });
 export const KnowledgeClaimDetailMsg = msg('knowledge.claimDetail', {
   claim: KnowledgeClaimSchema,
 });
+
+export const KnowledgeActionSchema = z.enum(['ask', 'revise', 'retract', 'promote']);
+export type KnowledgeAction = z.infer<typeof KnowledgeActionSchema>;
+export const KnowledgeAuditEntrySchema = z.object({
+  id: z.string(),
+  at: z.number(),
+  term: z.string(),
+  action: KnowledgeActionSchema,
+  ok: z.boolean(),
+  detail: z.string().optional(),
+  undoable: z.boolean(),
+  undone: z.boolean().default(false),
+});
+export type KnowledgeAuditEntry = z.infer<typeof KnowledgeAuditEntrySchema>;
+
+export const KnowledgeActMsg = msg('knowledge.act', {
+  term: z.string(),
+  action: KnowledgeActionSchema,
+  frequency: z.number().min(0).max(1).optional(),
+  confidence: z.number().min(0).max(1).optional(),
+});
+export const KnowledgeActedMsg = msg('knowledge.acted', {
+  entry: KnowledgeAuditEntrySchema,
+});
+export const KnowledgeAuditMsg = msg('knowledge.audit', {});
+export const KnowledgeAuditedMsg = msg('knowledge.audited', {
+  entries: z.array(KnowledgeAuditEntrySchema),
+});
+export const KnowledgeUndoMsg = msg('knowledge.undo', { id: z.string() });
+export const KnowledgeUndoneMsg = msg('knowledge.undone', {
+  id: z.string(),
+  ok: z.boolean(),
+  detail: z.string().optional(),
+});

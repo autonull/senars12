@@ -1,6 +1,7 @@
 import type { AgentBackend, AgentRunControlAction } from '@senars/protocol/index';
 import { WebSocket } from 'ws';
 import type { ServerHandlerContext } from '../client/framework/protocol';
+import type { BackendRegistry } from './backends/registry';
 import { errorFrame } from './server-utils';
 
 const open = (ws: WebSocket): boolean => ws.readyState === WebSocket.OPEN;
@@ -13,7 +14,12 @@ export function getBackend(ctx: ServerHandlerContext): AgentBackend | undefined 
 }
 
 /** Push one consistent agent/runs/approvals snapshot to a client. */
-export function sendAgentSnapshot(ws: WebSocket, backend: AgentBackend): void {
+export function sendAgentSnapshot(
+  ws: WebSocket,
+  backend: AgentBackend,
+  registry?: BackendRegistry
+): void {
+  if (registry) send(ws, { type: 'agent.backends', backends: registry.descriptors() });
   send(ws, { type: 'agent.status', status: backend.status() });
   if (backend.capabilities.supports.adaptiveStatus) {
     send(ws, { type: 'agent.activity', entries: backend.activity() });
@@ -31,9 +37,10 @@ export function sendAgentSnapshot(ws: WebSocket, backend: AgentBackend): void {
 /** Broadcast snapshot to every client on backend state transitions. */
 export function broadcastAgentSnapshot(
   wss: { clients: Set<WebSocket> },
-  backend: AgentBackend
+  backend: AgentBackend,
+  registry?: BackendRegistry
 ): void {
-  for (const client of wss.clients) sendAgentSnapshot(client, backend);
+  for (const client of wss.clients) sendAgentSnapshot(client, backend, registry);
 }
 
 export async function handleAgentRunControl(

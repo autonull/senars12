@@ -1,7 +1,12 @@
 import { z } from 'zod';
 import type { ComponentRecordFrame } from './components';
 import type { ContextSectionFrame, MemoryFileFrame } from './memory';
-import type { KnowledgeClaimFrame, KnowledgeContradictionFrame } from './knowledge';
+import type {
+  KnowledgeAction,
+  KnowledgeAuditEntry,
+  KnowledgeClaimFrame,
+  KnowledgeContradictionFrame,
+} from './knowledge';
 import { AgentCapabilities, type AgentCapabilities as AgentCapabilitiesType } from './capabilities';
 
 export type AgentBackendCapability = keyof AgentCapabilitiesType['supports'];
@@ -92,6 +97,13 @@ export interface AgentContextOps {
 export interface AgentKnowledgeOps {
   contradictions(): Promise<KnowledgeContradictionFrame[]>;
   claim(term: string): Promise<KnowledgeClaimFrame | undefined>;
+  act?(
+    term: string,
+    action: KnowledgeAction,
+    params?: { frequency?: number; confidence?: number }
+  ): Promise<KnowledgeAuditEntry>;
+  audit?(): Promise<KnowledgeAuditEntry[]>;
+  undo?(id: string): Promise<{ ok: boolean; detail?: string }>;
 }
 
 export interface AgentApprovalOps {

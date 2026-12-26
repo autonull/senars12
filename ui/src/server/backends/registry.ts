@@ -28,6 +28,9 @@ const FRAME_CAPABILITIES: Partial<Record<string, AgentBackendCapability>> = {
   'agent.run.control': 'runs',
   'approvals.list': 'approvals',
   'approvals.resolve': 'approvals',
+  'knowledge.act': 'knowledge',
+  'knowledge.audit': 'knowledge',
+  'knowledge.undo': 'knowledge',
   'reasoning.ask': 'beliefs',
   'reasoning.retract': 'beliefs',
   'reasoning.revise': 'beliefs',
@@ -57,6 +60,14 @@ export class BackendRegistry {
 
   ids(): string[] {
     return [...this.#backends.keys()];
+  }
+
+  descriptors(): { id: string; name: string; engine: 'nar' | 'adaptive' }[] {
+    return [...this.#backends.values()].map((b) => ({
+      id: b.id,
+      name: b.name,
+      engine: b.capabilities.engine,
+    }));
   }
 
   get(id?: string): AgentBackend | undefined {

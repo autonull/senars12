@@ -760,6 +760,7 @@ export const aliases = [
 { find: '@senars/ui/client/utils/render-field', replacement: path.resolve(import.meta.dirname, './ui/src/client/utils/render-field.ts') },
 { find: '@senars/ui/client/utils/view-presets', replacement: path.resolve(import.meta.dirname, './ui/src/client/utils/view-presets.ts') },
 { find: '@senars/ui/server/component-handlers', replacement: path.resolve(import.meta.dirname, './ui/src/server/component-handlers.ts') },
+{ find: '@senars/ui/server/knowledge-curation', replacement: path.resolve(import.meta.dirname, './ui/src/server/knowledge-curation.ts') },
 { find: '@senars/ui/server/knowledge-handlers', replacement: path.resolve(import.meta.dirname, './ui/src/server/knowledge-handlers.ts') },
 { find: '@senars/ui/server/spend-terminations', replacement: path.resolve(import.meta.dirname, './ui/src/server/spend-terminations.ts') },
 { find: '@senars/util/collections/ring-buffer', replacement: path.resolve(import.meta.dirname, './packages/util/src/collections/ring-buffer.ts') },

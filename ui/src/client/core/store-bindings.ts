@@ -21,6 +21,7 @@ import {
   $agentComponentTest,
   $agentComponents,
   $agentActivity,
+  $agentBackends,
   $agentPending,
   $agentApprovals,
   $agentRuns,
@@ -33,6 +34,7 @@ import {
   $channels,
   $contextSections,
   $contextTruncations,
+  $knowledgeAudit,
   $knowledgeClaim,
   $knowledgeContradictions,
   $memoryBudget,
@@ -185,8 +187,16 @@ export function applyServerMessage(msg: IncomingFromServer, cy?: Core): void {
       $knowledgeClaim.set(msg.claim);
       break;
 
+    case 'knowledge.audited':
+      $knowledgeAudit.set(msg.entries);
+      break;
+
     case 'agent.status':
       $agentStatus.set(msg.status);
+      break;
+
+    case 'agent.backends':
+      $agentBackends.set(msg.backends);
       break;
 
     case 'agent.activity':

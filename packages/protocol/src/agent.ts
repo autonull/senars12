@@ -7,6 +7,15 @@ import {
 } from './backend';
 import { msg } from './envelope';
 
+export const AgentBackendDescriptorSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  engine: z.enum(['nar', 'adaptive']),
+});
+export type AgentBackendDescriptor = z.infer<typeof AgentBackendDescriptorSchema>;
+export const AgentBackendsMsg = msg('agent.backends', {
+  backends: z.array(AgentBackendDescriptorSchema),
+});
 export const AgentSelectMsg = msg('agent.select', { id: z.string() });
 export const AgentStatusMsg = msg('agent.status', { status: AgentStatusSchema });
 export const AgentActivityMsg = msg('agent.activity', {

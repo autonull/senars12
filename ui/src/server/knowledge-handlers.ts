@@ -90,3 +90,53 @@ export async function handleKnowledgeClaim(
   const claim = await ops.claim(msg.term);
   if (claim) send(context, { type: 'knowledge.claimDetail', claim });
 }
+
+const refreshClaim = async (context: Context, ops: AgentKnowledgeOps, term: string): Promise<void> => {
+  send(context, { type: 'knowledge.contradictionsListed', contradictions: await ops.contradictions() });
+  const claim = await ops.claim(term);
+  if (claim) send(context, { type: 'knowledge.claimDetail', claim });
+};
+
+export async function handleKnowledgeAct(
+  ctx: ServerHandlerContext,
+  msg: {
+    type: 'knowledge.act';
+    term: string;
+    action: 'ask' | 'revise' | 'retract' | 'promote';
+    frequency?: number;
+    confidence?: number;
+  }
+): Promise<void> {
+  const context = ctx as Context;
+  const ops = knowledgeOps(context);
+  if (!ops?.act) return fail(context, 'knowledge');
+  const entry = await ops.act(msg.term, msg.action, {
+    frequency: msg.frequency,
+    confidence: msg.confidence,
+  });
+  send(context, { type: 'knowledge.acted', entry });
+  if (ops.audit) send(context, { type: 'knowledge.audited', entries: await ops.audit() });
+  await refreshClaim(context, ops, msg.term);
+}
+
+export async function handleKnowledgeAudit(ctx: ServerHandlerContext): Promise<void> {
+  const context = ctx as Context;
+  const ops = knowledgeOps(context);
+  if (!ops?.audit) return fail(context, 'knowledge');
+  send(context, { type: 'knowledge.audited', entries: await ops.audit() });
+}
+
+export async function handleKnowledgeUndo(
+  ctx: ServerHandlerContext,
+  msg: { type: 'knowledge.undo'; id: string }
+): Promise<void> {
+  const context = ctx as Context;
+  const ops = knowledgeOps(context);
+  if (!ops?.undo || !ops.audit) return fail(context, 'knowledge');
+  const result = await ops.undo(msg.id);
+  const entries = await ops.audit();
+  const entry = entries.find((e) => e.id === msg.id);
+  send(context, { type: 'knowledge.undone', id: msg.id, ok: result.ok, detail: result.detail });
+  send(context, { type: 'knowledge.audited', entries });
+  if (entry) await refreshClaim(context, ops, entry.term);
+}

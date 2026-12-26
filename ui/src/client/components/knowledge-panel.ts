@@ -7,6 +7,7 @@ import {
   $contextSections,
   $contextTruncations,
   $focusStack,
+  $knowledgeAudit,
   $knowledgeClaim,
   $knowledgeContradictions,
   $memoryBudget,
@@ -58,6 +59,7 @@ export class KnowledgePanel extends BaseComponent {
     super.connectedCallback();
     this.watch($knowledgeContradictions);
     this.watch($knowledgeClaim);
+    this.watch($knowledgeAudit);
     this.watch($memoryFiles);
     this.watch($memoryContent);
     this.watch($memoryBudget);
@@ -72,6 +74,7 @@ export class KnowledgePanel extends BaseComponent {
 
   private refresh(): void {
     send({ type: 'knowledge.contradictions' });
+    send({ type: 'knowledge.audit' });
     send({ type: 'memory.list' });
     send({ type: 'context.preview' });
   }
@@ -87,6 +90,7 @@ export class KnowledgePanel extends BaseComponent {
     if (!this.open) return html``;
     const contradictions = $knowledgeContradictions.get();
     const claim = $knowledgeClaim.get();
+    const audit = $knowledgeAudit.get();
     const files = $memoryFiles.get();
     const content = $memoryContent.get();
     const budget = $memoryBudget.get();
@@ -123,8 +127,24 @@ export class KnowledgePanel extends BaseComponent {
               <div class="muted">Derivations: ${claim.derivations.join(', ') || 'none'}</div>
               <div class="muted">Related: ${claim.related.join(', ') || 'none'}</div>
               ${claim.contradictions.length ? html`<div class="warn">Contradicts: ${claim.contradictions.join(', ')}</div>` : ''}
+              <div class="toolbar">
+                <button data-action="claim-ask" @click=${() => send({ type: 'knowledge.act', term: claim.term, action: 'ask' })}>Ask</button>
+                <button data-action="claim-revise" @click=${() => send({ type: 'knowledge.act', term: claim.term, action: 'revise', frequency: 0.9, confidence: 0.9 })}>Revise</button>
+                <button data-action="claim-retract" @click=${() => send({ type: 'knowledge.act', term: claim.term, action: 'retract' })}>Retract</button>
+                <button data-action="claim-promote" @click=${() => send({ type: 'knowledge.act', term: claim.term, action: 'promote', frequency: 1, confidence: 0.9 })}>Promote</button>
+              </div>
             </div>
           ` : ''}
+          <h3>Audit</h3>
+          ${audit.length === 0 ? html`<p class="muted">No curation actions recorded.</p>` : ''}
+          ${[...audit].reverse().map(
+            (entry) => html`<div class="row" data-action="audit-row" data-audit-id=${entry.id}>
+              <span class="status">${entry.action}</span>
+              <span class="id">${entry.term}</span>
+              ${entry.detail ? html`<span class="warn">${entry.detail}</span>` : ''}
+              ${entry.undone ? html`<span class="muted">undone</span>` : entry.undoable ? html`<button data-action="audit-undo" @click=${() => send({ type: 'knowledge.undo', id: entry.id })}>Undo</button>` : ''}
+            </div>`
+          )}
         ` : ''}
         ${this.tab === 'memory' ? html`
           <h3>Memory documents ${budget.maxChars ? `(${budget.usedChars ?? 0}/${budget.maxChars} chars)` : ''}</h3>
