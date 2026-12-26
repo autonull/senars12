@@ -499,12 +499,22 @@
 
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --transitions-fast: 0ms;
-    --transitions-normal: 0ms;
-    --transitions-slow: 0ms;
-    --motion-durations-fast: 0ms;
-    --motion-durations-normal: 0ms;
-    --motion-durations-slow: 0ms;
-    --motion-durations-slower: 0ms;
+  --transitions-fast: 0ms;
+  --transitions-normal: 0ms;
+  --transitions-slow: 0ms;
+  --motion-durations-fast: 0ms;
+  --motion-durations-normal: 0ms;
+  --motion-durations-slow: 0ms;
+  --motion-durations-slower: 0ms;
   }
+}
+
+:root[data-motion="reduced"] {
+  --transitions-fast: 0ms;
+  --transitions-normal: 0ms;
+  --transitions-slow: 0ms;
+  --motion-durations-fast: 0ms;
+  --motion-durations-normal: 0ms;
+  --motion-durations-slow: 0ms;
+  --motion-durations-slower: 0ms;
 }

@@ -10,6 +10,7 @@
  * error rather than a dead control.
  */
 import { EventBus } from '@senars/events/event-bus';
+import type { ThemeName } from '../styles/tokens.generated';
 import type { TracePayload } from './trace-graph';
 
 /**
@@ -45,6 +46,8 @@ export type UiSignals = {
   'graph:zoom-in': void;
   'graph:zoom-out': void;
   'graph:fit': void;
+  /** Resolved theme applied to CSS and canvas consumers (P8.2 parity). */
+  'theme:change': ThemeName;
   'graph:minimap-toggle': void;
   'graph:legend-toggle': void;
   /** Open/close a registered overlay through the shell's one overlay host. */

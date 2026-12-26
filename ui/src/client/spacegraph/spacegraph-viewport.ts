@@ -7,6 +7,11 @@ import { customElement, state } from 'lit/decorators.js';
 // the whole entry bundle (3D viewport never registers). Only `SpaceGraph` is
 // needed here.
 import { SpaceGraph } from 'spacegraphjs/SpaceGraph';
+import {
+  AccessibilityLayer,
+  type AccessibleEdge,
+  type AccessibleItem,
+} from 'spacegraphjs/a11y/AccessibilityLayer';
 
 let MinimapPlugin: any = null;
 let LODPlugin: any = null;
@@ -75,7 +80,8 @@ import {
   type TraceGraph,
   type TracePayload,
 } from '../core/trace-graph';
-import { focusRefId } from '../framework/coordinates';
+import { focus, focusRefId } from '../framework/coordinates';
+import { $focusStack } from '../kernel/state';
 import { layoutRegistry } from '../utils/layout-registry';
 import { theme } from '../utils/theme';
 import { createViewportSync, persistViewport } from '../utils/viewport-utils';
@@ -87,6 +93,7 @@ import {
   focusNeighborhood,
   grayEdgeData,
   spaceGraphTheme,
+  workspaceCardStyle,
   workspaceNodeSpec,
 } from './adapter-3d';
 
@@ -146,6 +153,7 @@ export class SpaceGraphViewport extends BaseComponent {
    * default paint ended up clipped at the left edge on an untouched camera.
    */
   private userOrbited = false;
+  private a11y: AccessibilityLayer | null = null;
   private minimapPlugin: {
     settings: { enabled: boolean };
     setEnabled: (enabled: boolean) => void;
@@ -196,6 +204,7 @@ export class SpaceGraphViewport extends BaseComponent {
     renderer.connect();
     this.watchWith($focus, () => this.syncFrame.schedule());
     eventBus.on('graph:layout', this.layoutHandler);
+    eventBus.on('theme:change', this.applyTheme);
     eventBus.on('graph:fit', this.fitGraph);
     eventBus.on('graph:search', this.searchGraph);
     eventBus.on('graph:pan-to', this.panTo);
@@ -250,6 +259,7 @@ export class SpaceGraphViewport extends BaseComponent {
     this.syncFrame.cancel();
     if (activeSpaceGraphViewport === this) activeSpaceGraphViewport = null;
     eventBus.off('graph:layout', this.layoutHandler);
+    eventBus.off('theme:change', this.applyTheme);
     eventBus.off('graph:fit', this.fitGraph);
     eventBus.off('graph:search', this.searchGraph);
     eventBus.off('graph:pan-to', this.panTo);
@@ -257,6 +267,8 @@ export class SpaceGraphViewport extends BaseComponent {
     eventBus.off('graph:zoom-out', this.zoomOut);
     eventBus.off('graph:minimap-toggle', this.toggleMinimap);
     eventBus.off('derivation:trace', this.traceDerivation);
+    this.a11y?.dispose();
+    this.a11y = null;
     this.sg?.dispose();
   }
 
@@ -293,6 +305,24 @@ export class SpaceGraphViewport extends BaseComponent {
       edges: [],
       // Grayscale-first defaults (Batch 21); lens channels repaint coding hues.
       theme: spaceGraphTheme(),
+    });
+
+    // Keyboard mirror of every canvas node and edge (P8.2 accessibility).
+    const a11yHost = document.createElement('div');
+    container.appendChild(a11yHost);
+    this.a11y = new AccessibilityLayer(a11yHost, {
+      label: 'Graph contents',
+      edgeLabel: 'Graph connections',
+      onSelect: (id) => {
+        setWorkspaceFocus(id);
+        $focusStack.set(focus.concept(id));
+        $selectedNodeId.set(id);
+        this.sg?.focusNode(id, 100, 0.4);
+      },
+      onEscape: () => {
+        $selectedNodeId.set(null);
+        setWorkspaceSelection([]);
+      },
     });
 
     // Zoom bands + SpaceGraph's native HUD: Overview / Cluster / Detail with
@@ -571,6 +601,43 @@ export class SpaceGraphViewport extends BaseComponent {
     // Clean up
   }
 
+  private focusEdges(): { source: string; target: string }[] {
+    return [
+      ...[...$graphEdges.get().keys()].flatMap((key) => {
+        const [source, target] = key.split('->');
+        return source && target ? [{ source, target }] : [];
+      }),
+      ...projectWorkspaceGraph($workspaceGraph.get()).edges.values(),
+    ];
+  }
+
+  private applyTheme = (): void => {
+    const sg = this.sg;
+    if (!sg) return;
+    for (const node of sg.graph.nodes.values()) {
+      if (node.data?.workspace && node.domElement) {
+        Object.assign(node.domElement.style, workspaceCardStyle(String(node.data.kind ?? 'raw')));
+      }
+    }
+    clearNodeStyles(sg);
+    applyDelta(
+      {
+        getNode: sg.getNode.bind(sg),
+        getEdge: sg.getEdge.bind(sg),
+        updatePosition: (id, pos) => this.updatePosition(id, pos),
+      },
+      evaluateLens()
+    );
+    const focusId = focusRefId($focus.get()) ?? null;
+    applyFocusOverlay(
+      sg,
+      focusId,
+      focusId ? focusNeighborhood(focusId, this.focusEdges()) : new Set()
+    );
+    this.applyGraphFilter();
+    sg.render();
+  };
+
   private applyGraphFilter(): void {
     if (!this.sg) return;
     const filter = $graphFilter.get();
@@ -737,17 +804,10 @@ export class SpaceGraphViewport extends BaseComponent {
       delta
     );
     const focusId = focusRefId($focus.get()) ?? null;
-    const edgePairs = [
-      ...[...$graphEdges.get().keys()].flatMap((key) => {
-        const [source, target] = key.split('->');
-        return source && target ? [{ source, target }] : [];
-      }),
-      ...wsProjection.edges.values(),
-    ];
     applyFocusOverlay(
       this.sg,
       focusId,
-      focusId ? focusNeighborhood(focusId, edgePairs) : new Set()
+      focusId ? focusNeighborhood(focusId, this.focusEdges()) : new Set()
     );
     this.applyGraphFilter();
 
@@ -779,6 +839,26 @@ export class SpaceGraphViewport extends BaseComponent {
     for (const id of selectedIds) {
       this.sg.select(id);
     }
+    this.syncAccessibility();
+  }
+
+  private syncAccessibility(): void {
+    if (!this.a11y || !this.sg) return;
+    const items: AccessibleItem[] = [...this.sg.graph.nodes.values()].map((node) => ({
+      id: node.id,
+      label: String(node.data?.label ?? node.label ?? node.id),
+      kind: String(node.data?.kind ?? node.type ?? ''),
+      status: node.data?.isContradiction ? 'contradiction' : undefined,
+    }));
+    const edges: AccessibleEdge[] = [...this.sg.graph.edges.values()].map((edge) => ({
+      id: edge.id,
+      source: String(edge.source?.id ?? ''),
+      target: String(edge.target?.id ?? ''),
+      label: `${String(edge.source?.id ?? '?')} to ${String(edge.target?.id ?? '?')}`,
+    }));
+    this.a11y.setItems(items);
+    this.a11y.setEdges(edges);
+    this.a11y.setSelected([...$selectedNodeIds.get()]);
   }
 
   private updatePosition(id: string, position: [number, number, number]): void {

@@ -127,7 +127,7 @@ import {
   LENS_IDS,
   PRIMARY_LENSES,
 } from '../utils/lens-catalog';
-import { theme } from '../utils/theme';
+import { THEME_NAMES, type ThemeName, setTheme, theme } from '../utils/theme';
 import {
   DEFAULT_UI_CONFIG,
   type Density,
@@ -872,6 +872,11 @@ if (typeof window !== 'undefined') {
       root.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
     } else {
       root.setAttribute('data-theme', theme);
+    }
+    const resolved = root.getAttribute('data-theme') as ThemeName;
+    if (THEME_NAMES.includes(resolved)) {
+      setTheme(resolved);
+      eventBus.emit('theme:change', resolved);
     }
   };
   const applyDensity = (density: Density) => {

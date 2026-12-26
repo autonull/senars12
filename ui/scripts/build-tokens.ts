@@ -19,16 +19,25 @@ function cssBlock(selector: string, tokens: FlatTokens): string {
 }
 
 function generateReducedMotionBlock(): string {
+  const vars = [
+    '--transitions-fast: 0ms;',
+    '--transitions-normal: 0ms;',
+    '--transitions-slow: 0ms;',
+    '--motion-durations-fast: 0ms;',
+    '--motion-durations-normal: 0ms;',
+    '--motion-durations-slow: 0ms;',
+    '--motion-durations-slower: 0ms;',
+  ]
+    .map((line) => `  ${line}`)
+    .join('\n');
   return `@media (prefers-reduced-motion: reduce) {
   :root {
-    --transitions-fast: 0ms;
-    --transitions-normal: 0ms;
-    --transitions-slow: 0ms;
-    --motion-durations-fast: 0ms;
-    --motion-durations-normal: 0ms;
-    --motion-durations-slow: 0ms;
-    --motion-durations-slower: 0ms;
+${vars}
   }
+}
+
+:root[data-motion="reduced"] {
+${vars}
 }`;
 }
 

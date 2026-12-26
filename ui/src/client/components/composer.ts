@@ -413,6 +413,13 @@ export class SenarsComposer extends BaseComponent {
       color: var(--colors-semantic-accent-primary);
     }
     .contradiction-badge-host { flex-shrink: 0; }
+    /* P8.2 target sizes: every interactive control is at least 28px tall. */
+    .action-btn, .send-btn, .provider-chip, .control-mode-btn,
+    .run-btn, .step-btn, .abort-btn, .palette-btn, .settings-btn,
+    .pending-input button {
+      min-height: 28px;
+    }
+    .pending-input button { min-width: 28px; }
   `;
   @property({ reflect: true }) placement: ComposerPlacement = 'floating';
 

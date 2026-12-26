@@ -45,7 +45,7 @@
     color: var(--colors-semantic-text-primary);
   }
 
-  /* Reduced motion */
+  /* Reduced motion — media preference and explicit config parity */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -54,29 +54,13 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
-
-    /* Disable Cytoscape animations */
-    .cytoscape-container * {
-      animation: none !important;
-      transition: none !important;
-    }
-
-    /* Disable panel slide transitions */
-    .panel-left,
-    .panel-right,
-    .panel-bottom {
-      transition: none !important;
-    }
-
-    /* Disable typewriter effect in chat */
-    .msg-streaming {
-      animation: none !important;
-    }
-
-    /* Disable telemetry canvas RAF-based animations */
-    telemetry-panel canvas {
-      animation: none !important;
-    }
+  }
+  :root[data-motion="reduced"] *,
+  :root[data-motion="reduced"] *::before,
+  :root[data-motion="reduced"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 
   /* High contrast */

@@ -23,6 +23,7 @@ import {
 import { type DrawerSection, type DrawerTab } from '../core/events';
 import { ASPECT_ICONS, ASPECT_LABELS, ASPECTS, type Aspect } from '../framework/coordinates';
 import { $focusStack } from '../kernel/state';
+import { mountLiveAnnouncer } from '../core/live-announcer';
 import './overlays/index';
 import './unified-drawer';
 import './work-status';
@@ -125,6 +126,7 @@ export class AppLayout extends BaseComponent {
   `;
 
   #wiring?: ReturnType<typeof mountOverlayWiring>;
+  #disposeLiveAnnouncer?: () => void;
   #onDrawerOpen = ({ section, tab }: { section: DrawerSection; tab?: DrawerTab }): void => {
     const drawer = this.shadowRoot?.querySelector('s-unified-drawer') as
       | { open(section: DrawerSection, tab?: DrawerTab): void }
@@ -235,6 +237,7 @@ export class AppLayout extends BaseComponent {
   override connectedCallback() {
     super.connectedCallback();
     this.mountOverlays();
+    this.#disposeLiveAnnouncer = mountLiveAnnouncer();
     eventBus.on('drawer:open', this.#onDrawerOpen);
     eventBus.on('drawer:close', this.#onDrawerClose);
     window.addEventListener('keydown', this.#onGlobalKey);
@@ -252,6 +255,8 @@ export class AppLayout extends BaseComponent {
     eventBus.off('drawer:close', this.#onDrawerClose);
     window.removeEventListener('keydown', this.#onGlobalKey);
     window.removeEventListener('keydown', this.#onStudioKey);
+    this.#disposeLiveAnnouncer?.();
+    this.#disposeLiveAnnouncer = undefined;
     this.#wiring?.dispose();
     this.#wiring = undefined;
     super.disconnectedCallback();

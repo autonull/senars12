@@ -5,6 +5,7 @@ import { customElement, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { marked } from 'marked';
+import { Announcer } from '../core/announcer';
 import {
   $chatMessages,
   $focus,
@@ -46,7 +47,7 @@ export class ChatHistoryPanel extends BaseComponent {
       display: flex;
       flex-direction: column;
       gap: var(--spacing-scale-1);
-      animation: fadeIn 0.2s ease;
+      animation: fadeIn var(--motion-durations-fast, 200ms) ease;
     }
     @keyframes fadeIn {
       from {
@@ -122,22 +123,45 @@ export class ChatHistoryPanel extends BaseComponent {
     .msg-body.agent ol {
       padding-left: var(--spacing-scale-4);
     }
+    .msg-body.agent table {
+      border-collapse: collapse;
+      display: block;
+      overflow-x: auto;
+      max-width: 100%;
+      font-size: var(--typography-scale-xs);
+    }
+    .msg-body.agent th,
+    .msg-body.agent td {
+      border: 1px solid var(--colors-semantic-border-subtle);
+      padding: var(--spacing-scale-1) var(--spacing-scale-2);
+      text-align: left;
+    }
+    .msg-body.agent th {
+      background: var(--colors-semantic-bg-panel-hover);
+      color: var(--colors-semantic-text-primary);
+    }
 
     .msg-actions {
       display: flex;
+      flex-wrap: wrap;
       gap: var(--spacing-scale-1);
-      opacity: 0;
+      opacity: 0.8;
       transition: var(--transitions-fast);
     }
-    .message:hover .msg-actions {
+    .message:hover .msg-actions,
+    .message:focus-within .msg-actions {
       opacity: 1;
+    }
+    @media (hover: none) {
+      .msg-actions { opacity: 1; }
     }
     .msg-actions button {
       background: transparent;
       border: 1px solid var(--colors-semantic-border-subtle);
-      color: var(--colors-semantic-text-muted);
-      padding: 1px 6px;
-      font-size: 0.6rem;
+      color: var(--colors-semantic-text-secondary);
+      min-height: 28px;
+      padding: 0 var(--spacing-scale-2);
+      font-size: var(--typography-scale-xs);
       border-radius: var(--borderRadius-component-button);
       cursor: pointer;
       font-family: var(--typography-fontFamilies-ui);
@@ -147,13 +171,17 @@ export class ChatHistoryPanel extends BaseComponent {
       border-color: var(--colors-semantic-accent-primary);
       color: var(--colors-semantic-accent-primary);
     }
+    .msg-actions button:focus-visible {
+      outline: 2px solid var(--colors-semantic-border-focus);
+      outline-offset: 2px;
+    }
 
     .streaming {
       position: relative;
     }
     .streaming::after {
       content: '▊';
-      animation: blink 0.8s step-end infinite;
+      animation: blink var(--motion-durations-slow, 800ms) step-end infinite;
       color: var(--colors-semantic-accent-primary);
     }
     @keyframes blink {
@@ -183,6 +211,12 @@ export class ChatHistoryPanel extends BaseComponent {
     }
 
     .focus-btn {
+      background: none;
+      border: none;
+      min-height: 28px;
+      padding: 0 var(--spacing-scale-1);
+      font: inherit;
+      font-size: var(--typography-scale-xs);
       cursor: pointer;
       color: var(--colors-semantic-accent-primary);
       text-decoration: underline;
@@ -191,6 +225,10 @@ export class ChatHistoryPanel extends BaseComponent {
     }
     .focus-btn:hover {
       color: var(--colors-semantic-accent-primary-dim);
+    }
+    .focus-btn:focus-visible {
+      outline: 2px solid var(--colors-semantic-border-focus);
+      outline-offset: 2px;
     }
   `;
   @state() private autoScroll = true;
@@ -279,8 +317,10 @@ export class ChatHistoryPanel extends BaseComponent {
   private async copyMessage(msg: ChatMessage) {
     try {
       await navigator.clipboard.writeText(msg.content);
-    } catch {
-      /* clipboard unavailable */
+      Announcer.getInstance().announce('Message copied');
+    } catch (error) {
+      console.warn('[chat] clipboard unavailable', error);
+      Announcer.getInstance().announce('Copy unavailable', 'assertive');
     }
   }
 
@@ -317,7 +357,8 @@ export class ChatHistoryPanel extends BaseComponent {
           ${
             hasFocusTerm
               ? html`
-            <span class="focus-btn" @click=${() => this.focusTerm(msg.term!)}>@${msg.term}</span>
+            <button class="focus-btn" data-action="focus-term" title="Focus @${msg.term}"
+              @click=${() => this.focusTerm(msg.term!)}>@${msg.term}</button>
           `
               : ''
           }

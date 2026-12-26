@@ -668,6 +668,7 @@ export const resolveAliases = [
 { find: '@senars/ui/client/core/embedded-views', replacement: resolve(root, '../ui/src/client/core/embedded-views.ts') },
 { find: '@senars/ui/client/core/error-taxonomy', replacement: resolve(root, '../ui/src/client/core/error-taxonomy.ts') },
 { find: '@senars/ui/client/core/graph-renderer', replacement: resolve(root, '../ui/src/client/core/graph-renderer.ts') },
+{ find: '@senars/ui/client/core/live-announcer', replacement: resolve(root, '../ui/src/client/core/live-announcer.ts') },
 { find: '@senars/ui/client/core/overlay-wiring', replacement: resolve(root, '../ui/src/client/core/overlay-wiring.ts') },
 { find: '@senars/ui/client/core/shape-registry', replacement: resolve(root, '../ui/src/client/core/shape-registry.ts') },
 { find: '@senars/ui/client/core/store-bindings', replacement: resolve(root, '../ui/src/client/core/store-bindings.ts') },

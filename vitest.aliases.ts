@@ -662,6 +662,7 @@ export const aliases = [
 { find: '@senars/ui/client/core/embedded-views', replacement: path.resolve(import.meta.dirname, './ui/src/client/core/embedded-views.ts') },
 { find: '@senars/ui/client/core/error-taxonomy', replacement: path.resolve(import.meta.dirname, './ui/src/client/core/error-taxonomy.ts') },
 { find: '@senars/ui/client/core/graph-renderer', replacement: path.resolve(import.meta.dirname, './ui/src/client/core/graph-renderer.ts') },
+{ find: '@senars/ui/client/core/live-announcer', replacement: path.resolve(import.meta.dirname, './ui/src/client/core/live-announcer.ts') },
 { find: '@senars/ui/client/core/overlay-wiring', replacement: path.resolve(import.meta.dirname, './ui/src/client/core/overlay-wiring.ts') },
 { find: '@senars/ui/client/core/shape-registry', replacement: path.resolve(import.meta.dirname, './ui/src/client/core/shape-registry.ts') },
 { find: '@senars/ui/client/core/store-bindings', replacement: path.resolve(import.meta.dirname, './ui/src/client/core/store-bindings.ts') },

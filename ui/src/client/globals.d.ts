@@ -10,6 +10,42 @@ declare module 'spacegraphjs/SpaceGraph' {
   export const SpaceGraph: any;
 }
 
+declare module 'spacegraphjs/a11y/AccessibilityLayer' {
+  export interface AccessibleItem {
+    id: string;
+    label: string;
+    kind?: string;
+    status?: string;
+    interactive?: boolean;
+  }
+  export interface AccessibleEdge {
+    id: string;
+    source: string;
+    target: string;
+    kind?: string;
+    label?: string;
+  }
+  export interface AccessibilityLayerOptions {
+    label?: string;
+    edgeLabel?: string;
+    onSelect?: (id: string) => void;
+    onEscape?: () => void;
+  }
+  export class AccessibilityLayer {
+    constructor(container: HTMLElement, options?: AccessibilityLayerOptions);
+    setItems(items: readonly AccessibleItem[]): void;
+    setEdges(edges: readonly AccessibleEdge[]): void;
+    setSelected(ids: string | readonly string[] | null): void;
+    focus(id?: string): void;
+    announce(message: string): void;
+    dispose(): void;
+    readonly items: readonly AccessibleItem[];
+    readonly edges: readonly AccessibleEdge[];
+    readonly selected: readonly string[];
+    readonly currentId: string | undefined;
+  }
+}
+
 declare module 'spacegraphjs/plugins/MinimapPlugin' {
   export class MinimapPlugin {
     constructor(options: any);
