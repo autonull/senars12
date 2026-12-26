@@ -12,6 +12,7 @@ import {
   createInitialLoopState,
   cleanupExperience,
   ComponentWorkspace,
+  bootstrapWorkspace,
   createWorkspaceBridge,
   createWorkspaceExec,
   experienceOptionsFromConfig,
@@ -27,6 +28,7 @@ import {
 } from '@senars/agent/capabilities';
 import { adaptiveDefaults, type AdaptiveConfig } from '@senars/config/adaptive';
 import { lmResilienceDefaults, lmResilienceSchema } from '@senars/config';
+import { createShareLinks, createWorkspaceArtifacts } from '../knowledge-artifacts';
 import {
   classifyRefusal,
   runWithBackup,
@@ -34,11 +36,16 @@ import {
   type WatchdogTimeouts,
 } from '@senars/lm';
 import type {
+  AgentArtifactOps,
+  AgentShareOps,
   AgentActivityEntry,
   AgentApproval,
   AgentApprovalOps,
   AgentBackend,
   AgentCapabilities,
+  AgentCheckpointSummary,
+  AgentReplayOps,
+  AgentReplayResult,
   AgentComponentOps,
   AgentContextOps,
   AgentKnowledgeOps,
@@ -105,7 +112,15 @@ export interface AdaptiveRuntimeOptions {
   readonly memory?: MemoryDocs;
   readonly context?: AgentContextOps;
   readonly knowledge?: AgentKnowledgeOps;
+  readonly artifacts?: AgentArtifactOps;
+  readonly share?: AgentShareOps;
   readonly maxLoopIterations?: number;
+}
+
+interface StoredCheckpoint {
+  summary: AgentCheckpointSummary;
+  state: LoopState;
+  experience: ExperienceMessage[];
 }
 
 const atomicWrite = async (path: string, content: string): Promise<void> => {
@@ -194,6 +209,8 @@ export class AdaptiveRuntime implements AgentBackend {
   readonly #memory?: MemoryDocs;
   readonly #context?: AgentContextOps;
   readonly #knowledge?: AgentKnowledgeOps;
+  readonly #artifacts?: AgentArtifactOps;
+  readonly #share: AgentShareOps;
   readonly #approvalManager: ApprovalManager;
   readonly #approval: ApprovalService;
   readonly #injectedChannels: readonly AdaptiveChannel[];
@@ -205,6 +222,7 @@ export class AdaptiveRuntime implements AgentBackend {
   readonly #waitControllers = new Map<string, AbortController>();
   readonly #wakes = new Set<() => void>();
   readonly #runs = new Map<string, AgentRun>();
+  readonly #checkpoints: StoredCheckpoint[] = [];
   readonly #approvalRun = new Map<string, string>();
   #entries: AgentActivityEntry[] = [];
   #state: LoopState;
@@ -241,11 +259,17 @@ export class AdaptiveRuntime implements AgentBackend {
             workspaceRoot: options.root,
             approval: options.approval ?? this.#approval,
             exec: options.exec ?? createWorkspaceExec({ workspaceRoot: options.root }),
+            send: async (message) => {
+              this.#deliverText(String(message));
+              return { ok: true };
+            },
           },
         })
       : undefined;
     this.#context = options.context;
     this.#knowledge = options.knowledge;
+    this.#artifacts = options.artifacts ?? (options.root ? createWorkspaceArtifacts(options.root) : undefined);
+    this.#share = options.share ?? createShareLinks();
     this.#config = {
       enabled: true,
       preset: 'default',
@@ -277,8 +301,9 @@ export class AdaptiveRuntime implements AgentBackend {
         components: !!this.#workspace,
         memory: !!this.#memory,
         context: !!this.#memory || !!this.#context,
-        knowledge: !!this.#knowledge,
+        knowledge: !!this.#knowledge || !!this.#artifacts,
         channels: !!this.#workspace || this.#injectedChannels.length > 0,
+        replay: !!this.#root,
       },
     };
     this.#state = createInitialLoopState();
@@ -291,12 +316,16 @@ export class AdaptiveRuntime implements AgentBackend {
       this.#record('status', 'Adaptive backend ready');
       return;
     }
-    await mkdir(join(this.#root, 'runs'), { recursive: true });
-    const [state, experience, entries, files] = await Promise.all([
+    await Promise.all([
+      mkdir(join(this.#root, 'runs'), { recursive: true }),
+      mkdir(join(this.#root, 'checkpoints'), { recursive: true }),
+    ]);
+    const [state, experience, entries, files, checkpoints] = await Promise.all([
       readJson<unknown>(join(this.#root, 'loop_state.json'), undefined),
       readJson<ExperienceMessage[]>(join(this.#root, 'experience.json'), []),
       readJson<AgentActivityEntry[]>(join(this.#root, 'activity.json'), []),
       readdir(join(this.#root, 'runs')).catch(() => [] as string[]),
+      readdir(join(this.#root, 'checkpoints')).catch(() => [] as string[]),
     ]);
     this.#state = state ? parseLoopState(state) : createInitialLoopState();
     this.#experience = Array.isArray(experience) ? experience : [];
@@ -314,8 +343,15 @@ export class AdaptiveRuntime implements AgentBackend {
         this.#scheduleWake(run);
       }
     }
+    for (const file of checkpoints.filter((f) => f.endsWith('.json')).sort()) {
+      const cp = await readJson<StoredCheckpoint | undefined>(join(this.#root, 'checkpoints', file), undefined);
+      if (cp?.summary) this.#checkpoints.push(cp);
+    }
+    this.#checkpoints.sort((a, b) => a.summary.at - b.summary.at);
+    if (this.#checkpoints.length > 32) this.#checkpoints.splice(0, this.#checkpoints.length - 32);
     this.#statusState = this.#deriveStatus();
     this.#record('status', 'Adaptive state restored');
+    await this.#captureCheckpoint('initial state');
     this.#notify();
   }
 
@@ -487,6 +523,12 @@ export class AdaptiveRuntime implements AgentBackend {
           return { ok: false, value: null, error: message };
         }
       },
+      bootstrap: async () => {
+        const result = await bootstrapWorkspace(workspace);
+        this.#record('tool', `Self-bootstrap: ${result.generated.length} generated, ${result.executed.length} executed`);
+        this.#notify();
+        return result;
+      },
     };
   }
 
@@ -529,6 +571,89 @@ export class AdaptiveRuntime implements AgentBackend {
 
   knowledge(): AgentKnowledgeOps | undefined {
     return this.#knowledge;
+  }
+
+  artifacts(): AgentArtifactOps | undefined {
+    return this.#artifacts;
+  }
+
+  share(): AgentShareOps {
+    return this.#share;
+  }
+
+  replay(): AgentReplayOps | undefined {
+    if (!this.#root) return undefined;
+    return {
+      checkpoints: async () => [...this.#checkpoints].reverse().map((cp) => cp.summary),
+      replay: (input) => this.#replay(input),
+      restore: (checkpointId) => this.#restoreCheckpoint(checkpointId),
+    };
+  }
+
+  async #summary(reason: string, runId?: string): Promise<AgentCheckpointSummary> {
+    const listed = await this.#memory?.list();
+    return {
+      id: `cp-${this.#checkpoints.length + 1}-${this.#now()}`,
+      at: this.#now(),
+      runId,
+      reason,
+      mode: this.#state.post_task_mode ? 'autonomous' : this.#state.wait ? 'selection' : 'task',
+      steps: this.#state.autonomous_steps,
+      experienceCount: this.#experience.length,
+      memoryFiles: listed?.map((f) => f.path) ?? [],
+    };
+  }
+
+  async #captureCheckpoint(reason = 'state persisted', runId?: string): Promise<void> {
+    if (!this.#root || this.#disposed) return;
+    const last = this.#checkpoints.at(-1);
+    if (
+      last &&
+      last.summary.reason === reason &&
+      last.summary.steps === this.#state.autonomous_steps &&
+      last.summary.experienceCount === this.#experience.length &&
+      last.state.post_task_mode === this.#state.post_task_mode &&
+      last.state.wait?.until === this.#state.wait?.until
+    ) return;
+    const cp: StoredCheckpoint = {
+      summary: await this.#summary(reason, runId),
+      state: structuredClone(this.#state),
+      experience: structuredClone(this.#experience),
+    };
+    this.#checkpoints.push(cp);
+    if (this.#checkpoints.length > 32) this.#checkpoints.shift();
+    await atomicWrite(join(this.#root, 'checkpoints', `${cp.summary.id}.json`), JSON.stringify(cp, null, 2));
+  }
+
+  async #replay(input?: { checkpointId?: string; runId?: string }): Promise<AgentReplayResult> {
+    const cp = input?.checkpointId
+      ? this.#checkpoints.find((c) => c.summary.id === input.checkpointId)
+      : this.#checkpoints.at(-1);
+    if (!cp) throw new Error(`Unknown checkpoint '${input?.checkpointId ?? ''}'`);
+    const current = await this.#summary('current');
+    const diff: { path: string; before: unknown; after: unknown }[] = [];
+    for (const field of ['mode', 'steps', 'experienceCount', 'memoryFiles'] as const) {
+      if (JSON.stringify(cp.summary[field]) !== JSON.stringify(current[field])) {
+        diff.push({ path: field, before: cp.summary[field], after: current[field] });
+      }
+    }
+    const timeline = this.#entries
+      .filter((e) => !input?.runId || e.runId === input.runId)
+      .slice(-50);
+    return { checkpoint: cp.summary, current, diff, timeline };
+  }
+
+  async #restoreCheckpoint(checkpointId: string): Promise<boolean> {
+    const cp = this.#checkpoints.find((c) => c.summary.id === checkpointId);
+    if (!cp) return false;
+    await this.ready;
+    this.#state = structuredClone(cp.state);
+    this.#experience = structuredClone(cp.experience);
+    await Promise.all([this.#persistState(), this.#persistExperience()]);
+    this.#record('status', `Restored checkpoint ${checkpointId}`);
+    this.#statusState = this.#deriveStatus();
+    this.#notify();
+    return true;
   }
 
   async chat(input: string, emit: (chunk: string) => void, signal?: AbortSignal): Promise<string> {
@@ -979,6 +1104,7 @@ export class AdaptiveRuntime implements AgentBackend {
   async #persistState(): Promise<void> {
     if (!this.#root || this.#disposed) return;
     await atomicWrite(join(this.#root, 'loop_state.json'), JSON.stringify(this.#state, null, 2));
+    await this.#captureCheckpoint();
   }
 
   async #persistExperience(): Promise<void> {

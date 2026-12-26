@@ -3,7 +3,7 @@
  */
 
 export type { MettaPort } from '@senars/agent';
-export { createMettaPort } from './agent/index';
+export { createMettaPort, evaluateMeTTaExpression, formatMeTTaAtom } from './agent/index';
 export {
   Concept,
   ConceptBag,

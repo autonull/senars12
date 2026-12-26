@@ -6,6 +6,11 @@ export {
   type WorkspaceOptions,
 } from './workspace';
 export {
+  bootstrapWorkspace,
+  BOOTSTRAP_COMPONENT_SOURCES,
+  type BootstrapResult,
+} from './bootstrap';
+export {
   createWorkspaceBridge,
   createWorkspaceExec,
   type WorkspaceBridgeOptions,

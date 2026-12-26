@@ -10,6 +10,11 @@ import {
   $memoryBudget,
   $memoryContent,
   $memoryFiles,
+  $mettaResult,
+  $artifacts,
+  $artifactContent,
+  $artifactExport,
+  $shareUrl,
 } from '../../src/client/core/store';
 import { frames, startFakeWs, stopFakeWs } from '../framework/utils/fake-ws';
 
@@ -119,6 +124,56 @@ describe('Knowledge panel (P3 review, memory, context)', () => {
     expect(root.querySelector('[data-action="audit-row"]')?.textContent).toContain('retract');
     (root.querySelector('[data-action="audit-undo"]') as HTMLButtonElement).click();
     expect(frames).toContainEqual({ type: 'knowledge.undo', id: 'cur-1' });
+    el.remove();
+  });
+
+  it('browses MeTTa space and evaluates expressions', async () => {
+    const el = document.createElement('s-knowledge-panel') as HTMLElement & { toggle(): void };
+    document.body.appendChild(el);
+    await el.updateComplete;
+    el.toggle();
+    await el.updateComplete;
+    (el.shadowRoot!.querySelector('[data-action="tab-metta"]') as HTMLButtonElement).click();
+    await el.updateComplete;
+    const root = el.shadowRoot!;
+    expect(frames).toContainEqual({ type: 'knowledge.metta.query', query: '' });
+    $mettaResult.set({ query: '(+ 2 3)', atoms: ['(robin --> bird)'], result: '5' });
+    await el.updateComplete;
+    expect(root.querySelector('[data-action="metta-result"]')?.textContent).toBe('5');
+    expect(root.querySelector('[data-metta-atom="(robin --> bird)"]')).toBeTruthy();
+    const input = root.querySelector('[data-action="metta-input"]') as HTMLInputElement;
+    input.value = '(+ 2 3)';
+    input.dispatchEvent(new Event('input'));
+    (root.querySelector('[data-action="metta-query"]') as HTMLButtonElement).click();
+    expect(frames).toContainEqual({ type: 'knowledge.metta.query', query: '(+ 2 3)' });
+    el.remove();
+  });
+
+  it('reads, exports and shares notebook artifacts', async () => {
+    const el = document.createElement('s-knowledge-panel') as HTMLElement & { toggle(): void };
+    document.body.appendChild(el);
+    await el.updateComplete;
+    el.toggle();
+    await el.updateComplete;
+    (el.shadowRoot!.querySelector('[data-action="tab-notebook"]') as HTMLButtonElement).click();
+    await el.updateComplete;
+    const root = el.shadowRoot!;
+    expect(frames).toContainEqual({ type: 'artifacts.list' });
+    $artifacts.set([{ id: 'notebook-brief', title: 'Notebook brief', format: 'markdown', size: 42 }]);
+    await el.updateComplete;
+    (root.querySelector('[data-action="read-artifact"]') as HTMLButtonElement).click();
+    expect(frames).toContainEqual({ type: 'artifacts.read', id: 'notebook-brief' });
+    (root.querySelector('[data-action="export-narsese"]') as HTMLButtonElement).click();
+    expect(frames).toContainEqual({ type: 'artifacts.export', format: 'narsese' });
+    (root.querySelector('[data-action="create-share"]') as HTMLButtonElement).click();
+    expect(frames).toContainEqual({ type: 'share.create', title: 'Notebook brief' });
+    $artifactContent.set({ id: 'notebook-brief', title: 'Notebook brief', format: 'markdown', content: '# Brief' });
+    $artifactExport.set({ filename: 'notebook-brief.nal', format: 'narsese', content: '(robin --> bird).' });
+    $shareUrl.set('#focus=robin');
+    await el.updateComplete;
+    expect(root.querySelector('[data-action="artifact-content"]')?.textContent).toBe('# Brief');
+    expect(root.querySelector('[data-action="artifact-export"]')?.textContent).toContain('(robin --> bird).');
+    expect(root.querySelector('[data-action="share-url"]')?.textContent).toContain('#focus=robin');
     el.remove();
   });
 });

@@ -9,13 +9,19 @@ import {
   $focusStack,
   $knowledgeAudit,
   $knowledgeClaim,
+  $knowledgeClaims,
   $knowledgeContradictions,
   $memoryBudget,
   $memoryContent,
   $memoryFiles,
+  $mettaResult,
+  $artifacts,
+  $artifactContent,
+  $artifactExport,
+  $shareUrl,
 } from '../core/store';
 
-type Tab = 'review' | 'memory' | 'context';
+type Tab = 'review' | 'memory' | 'context' | 'metta' | 'notebook';
 
 @customElement('s-knowledge-panel')
 export class KnowledgePanel extends BaseComponent {
@@ -54,17 +60,24 @@ export class KnowledgePanel extends BaseComponent {
   @state() private open = false;
   @state() private tab: Tab = 'review';
   @state() private draft = '';
+  @state() private mettaDraft = '';
 
   override connectedCallback(): void {
     super.connectedCallback();
     this.watch($knowledgeContradictions);
     this.watch($knowledgeClaim);
+    this.watch($knowledgeClaims);
     this.watch($knowledgeAudit);
     this.watch($memoryFiles);
     this.watch($memoryContent);
     this.watch($memoryBudget);
     this.watch($contextSections);
     this.watch($contextTruncations);
+    this.watch($mettaResult);
+    this.watch($artifacts);
+    this.watch($artifactContent);
+    this.watch($artifactExport);
+    this.watch($shareUrl);
   }
 
   toggle(): void {
@@ -74,6 +87,7 @@ export class KnowledgePanel extends BaseComponent {
 
   private refresh(): void {
     send({ type: 'knowledge.contradictions' });
+    send({ type: 'knowledge.claims' });
     send({ type: 'knowledge.audit' });
     send({ type: 'memory.list' });
     send({ type: 'context.preview' });
@@ -81,14 +95,20 @@ export class KnowledgePanel extends BaseComponent {
 
   private selectTab(tab: Tab): void {
     this.tab = tab;
-    if (tab === 'review') send({ type: 'knowledge.contradictions' });
+    if (tab === 'review') {
+      send({ type: 'knowledge.contradictions' });
+      send({ type: 'knowledge.claims' });
+    }
     if (tab === 'memory') send({ type: 'memory.list' });
     if (tab === 'context') send({ type: 'context.preview' });
+    if (tab === 'metta') send({ type: 'knowledge.metta.query', query: '' });
+    if (tab === 'notebook') send({ type: 'artifacts.list' });
   }
 
   protected override render(): TemplateResult {
     if (!this.open) return html``;
     const contradictions = $knowledgeContradictions.get();
+    const claims = $knowledgeClaims.get();
     const claim = $knowledgeClaim.get();
     const audit = $knowledgeAudit.get();
     const files = $memoryFiles.get();
@@ -96,19 +116,34 @@ export class KnowledgePanel extends BaseComponent {
     const budget = $memoryBudget.get();
     const sections = $contextSections.get();
     const truncations = $contextTruncations.get();
+    const metta = $mettaResult.get();
+    const artifactList = $artifacts.get();
+    const artifact = $artifactContent.get();
+    const exported = $artifactExport.get();
+    const share = $shareUrl.get();
     return html`
       <div class="panel" data-action="knowledge-panel">
         <div class="toolbar">
           <h2>Knowledge</h2>
-          <button role="tab" data-action="tab-review" aria-selected=${this.tab === 'review'} @click=${() => this.selectTab('review')}>Review (${contradictions.length})</button>
+          <button role="tab" data-action="tab-review" aria-selected=${this.tab === 'review'} @click=${() => this.selectTab('review')}>Review (${contradictions.length || claims.length})</button>
           <button role="tab" data-action="tab-memory" aria-selected=${this.tab === 'memory'} @click=${() => this.selectTab('memory')}>Memory (${files.length})</button>
           <button role="tab" data-action="tab-context" aria-selected=${this.tab === 'context'} @click=${() => this.selectTab('context')}>Context</button>
+          <button role="tab" data-action="tab-metta" aria-selected=${this.tab === 'metta'} @click=${() => this.selectTab('metta')}>MeTTa</button>
+          <button role="tab" data-action="tab-notebook" aria-selected=${this.tab === 'notebook'} @click=${() => this.selectTab('notebook')}>Notebook</button>
           <button data-action="knowledge-refresh" @click=${() => this.refresh()}>Refresh</button>
           <button data-action="knowledge-close" @click=${() => this.toggle()}>Close</button>
         </div>
         ${this.tab === 'review' ? html`
           <h3>Contradictions</h3>
           ${contradictions.length === 0 ? html`<p class="muted">No contradiction candidates.</p>` : ''}
+          ${claims.length ? html`<h3>Claims</h3>
+            ${claims.map((c) => html`<div class="row" data-claim=${c.term}>
+              <button data-action="inspect-claim" @click=${() => {
+                $focusStack.set(focus.concept(c.term));
+                send({ type: 'knowledge.claim', term: c.term });
+              }}>${c.term}</button>
+              <span class="mono">${c.truth ? `f=${c.truth.f.toFixed(2)} c=${c.truth.c.toFixed(2)}` : 'no truth'}</span>
+            </div>`)}` : ''}
           ${contradictions.map(
             (c) => html`<div class="row" data-contradiction=${c.term}>
               <button data-action="inspect-claim" @click=${() => {
@@ -175,6 +210,50 @@ export class KnowledgePanel extends BaseComponent {
               <pre>${s.content}</pre>
             </div>`
           )}
+        ` : ''}
+        ${this.tab === 'metta' ? html`
+          <h3>MeTTa space</h3>
+          <div class="toolbar">
+            <input aria-label="MeTTa query" data-action="metta-input" placeholder="Filter atoms or evaluate (+ 2 2)"
+              .value=${this.mettaDraft} @input=${(e: Event) => { this.mettaDraft = (e.target as HTMLInputElement).value; }}
+              @keydown=${(e: KeyboardEvent) => { if (e.key === 'Enter') send({ type: 'knowledge.metta.query', query: this.mettaDraft }); }} />
+            <button data-action="metta-query" @click=${() => send({ type: 'knowledge.metta.query', query: this.mettaDraft })}>Query</button>
+          </div>
+          ${metta?.error ? html`<p class="warn" data-action="metta-error">${metta.error}</p>` : ''}
+          ${metta?.result ? html`<pre data-action="metta-result">${metta.result}</pre>` : ''}
+          ${metta?.atoms.length === 0 && !metta.result ? html`<p class="muted">No matching atoms.</p>` : ''}
+          ${metta?.atoms.map((atom) => html`<div class="row mono" data-metta-atom=${atom}>${atom}</div>`) ?? ''}
+        ` : ''}
+        ${this.tab === 'notebook' ? html`
+          <h3>Notebook &amp; export</h3>
+          ${artifactList.length === 0 ? html`<p class="muted">No artifacts available.</p>` : ''}
+          ${artifactList.map((a) => html`<div class="row" data-artifact=${a.id}>
+            <button data-action="read-artifact" @click=${() => send({ type: 'artifacts.read', id: a.id })}>${a.title}</button>
+            <span class="muted">${a.format}${a.size !== undefined ? ` · ${a.size} chars` : ''}</span>
+          </div>`)}
+          <div class="toolbar">
+            <button data-action="export-markdown" @click=${() => send({ type: 'artifacts.export', format: 'markdown' })}>Export Markdown</button>
+            <button data-action="export-mermaid" @click=${() => send({ type: 'artifacts.export', format: 'mermaid' })}>Export Mermaid</button>
+            <button data-action="export-narsese" @click=${() => send({ type: 'artifacts.export', format: 'narsese' })}>Export Narsese</button>
+            <button data-action="create-share" @click=${() => send({ type: 'share.create', title: 'Notebook brief' })}>Share link</button>
+          </div>
+          ${artifact ? html`<pre data-action="artifact-content">${artifact.content}</pre>` : ''}
+          ${exported ? html`
+            <h4>${exported.filename}</h4>
+            <pre data-action="artifact-export">${exported.content}</pre>
+            <button data-action="download-export" @click=${() => {
+              const blob = new Blob([exported.content], { type: 'text/plain' });
+              const link = document.createElement('a');
+              link.href = URL.createObjectURL(blob);
+              link.download = exported.filename;
+              link.click();
+              URL.revokeObjectURL(link.href);
+            }}>Download</button>
+          ` : ''}
+          ${share ? html`<div class="row" data-action="share-url">
+            <span class="mono">${share}</span>
+            <button data-action="copy-share" @click=${() => void navigator.clipboard?.writeText(share)}>Copy</button>
+          </div>` : ''}
         ` : ''}
       </div>
     `;

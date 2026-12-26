@@ -2,9 +2,9 @@ import { css, html, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { BaseComponent } from '../core/base-component';
 import { send } from '../core/index';
-import { $agentActivity, $agentApprovals, $agentRuns } from '../core/store';
+import { $agentActivity, $agentApprovals, $agentCheckpoints, $agentReplay, $agentRuns } from '../core/store';
 
-type Tab = 'runs' | 'approvals' | 'activity';
+type Tab = 'runs' | 'approvals' | 'activity' | 'replay';
 
 @customElement('s-runs-panel')
 export class RunsPanel extends BaseComponent {
@@ -36,12 +36,15 @@ export class RunsPanel extends BaseComponent {
     this.watch($agentRuns);
     this.watch($agentApprovals);
     this.watch($agentActivity);
+    this.watch($agentCheckpoints);
+    this.watch($agentReplay);
   }
 
   show(tab: Tab): void {
     this.tab = tab;
     this.open = true;
     if (tab === 'approvals') send({ type: 'approvals.list' });
+    if (tab === 'replay') send({ type: 'agent.checkpoints' });
   }
 
   toggle(tab: Tab): void {
@@ -64,14 +67,23 @@ export class RunsPanel extends BaseComponent {
     const runs = $agentRuns.get();
     const approvals = $agentApprovals.get();
     const activity = $agentActivity.get();
+    const checkpoints = $agentCheckpoints.get();
+    const replay = $agentReplay.get();
     return html`
       <div class="tabs" role="tablist">
         <button role="tab" aria-selected=${this.tab === 'runs'} data-action="runs-tab" @click=${() => (this.tab = 'runs')}>Runs (${runs.length})</button>
         <button role="tab" aria-selected=${this.tab === 'approvals'} data-action="approvals-tab" @click=${() => this.show('approvals')}>Approvals (${approvals.length})</button>
         <button role="tab" aria-selected=${this.tab === 'activity'} data-action="activity-tab" @click=${() => (this.tab = 'activity')}>Activity (${activity.length})</button>
+        <button role="tab" aria-selected=${this.tab === 'replay'} data-action="replay-tab" @click=${() => this.show('replay')}>Replay (${checkpoints.length})</button>
         <button data-action="runs-close" @click=${() => (this.open = false)}>Close</button>
       </div>
-      ${this.tab === 'runs' ? this.#renderRuns(runs) : this.tab === 'approvals' ? this.#renderApprovals(approvals) : this.#renderActivity(activity)}
+      ${this.tab === 'runs'
+        ? this.#renderRuns(runs)
+        : this.tab === 'approvals'
+          ? this.#renderApprovals(approvals)
+          : this.tab === 'replay'
+            ? this.#renderReplay(checkpoints, replay)
+            : this.#renderActivity(activity)}
     `;
   }
 
@@ -117,6 +129,37 @@ export class RunsPanel extends BaseComponent {
         </div>
       `
     )}`;
+  }
+
+  #renderReplay(
+    checkpoints: ReturnType<typeof $agentCheckpoints.get>,
+    replay: ReturnType<typeof $agentReplay.get>
+  ): TemplateResult {
+    if (!checkpoints.length) return html`<p class="muted">No checkpoints recorded.</p>`;
+    return html`
+      ${checkpoints.map(
+        (cp) => html`<div class="row" data-action="checkpoint-row" data-checkpoint-id=${cp.id}>
+          <span class="status">${cp.reason}</span>
+          <span>${cp.mode} · ${cp.steps} steps · ${cp.experienceCount} messages</span>
+          <button data-action="checkpoint-replay" @click=${() => send({ type: 'agent.replay', checkpointId: cp.id })}>Replay</button>
+          <button data-action="checkpoint-restore" @click=${() => send({ type: 'agent.checkpoint.restore', checkpointId: cp.id })}>Restore</button>
+        </div>`
+      )}
+      ${replay
+        ? html`<div data-action="replay-result">
+            <h3>State diff</h3>
+            ${replay.diff.length === 0
+              ? html`<p class="muted">No differences from current state.</p>`
+              : replay.diff.map(
+                  (d) => html`<div class="row"><span class="status">${d.path}</span><span class="muted">${JSON.stringify(d.before)} → ${JSON.stringify(d.after)}</span></div>`
+                )}
+            <h3>Timeline (${replay.timeline.length})</h3>
+            ${replay.timeline.map(
+              (entry) => html`<div class="row"><span class="status">${entry.kind}</span><span>${entry.message}</span></div>`
+            )}
+          </div>`
+        : ''}
+    `;
   }
 
   #renderActivity(activity: ReturnType<typeof $agentActivity.get>): TemplateResult {

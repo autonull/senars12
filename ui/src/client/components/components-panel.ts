@@ -3,6 +3,7 @@ import { customElement, state } from 'lit/decorators.js';
 import { BaseComponent } from '../core/base-component';
 import { send } from '../core/index';
 import {
+  $agentBootstrap,
   $agentComponentSource,
   $agentComponentTest,
   $agentComponents,
@@ -44,6 +45,7 @@ export class ComponentsPanel extends BaseComponent {
     this.watch($agentComponentTest);
     this.watch($connections);
     this.watch($channels);
+    this.watch($agentBootstrap);
     send({ type: 'components.list' });
     send({ type: 'connections.list' });
   }
@@ -63,6 +65,7 @@ export class ComponentsPanel extends BaseComponent {
     const test = $agentComponentTest.get();
     const connections = $connections.get();
     const channels = $channels.get();
+    const bootstrap = $agentBootstrap.get();
     const toggleConnection = (id: string, enabled: boolean) =>
       id.startsWith('channels/')
         ? send({ type: 'components.setEnabled', id, enabled })
@@ -74,8 +77,14 @@ export class ComponentsPanel extends BaseComponent {
           send({ type: 'components.list' });
           send({ type: 'connections.list' });
         }}>Refresh</button>
+        <button data-action="components-bootstrap" @click=${() => send({ type: 'agent.bootstrap' })}>Bootstrap tools</button>
         <button data-action="components-close" @click=${() => this.toggle()}>Close</button>
       </div>
+      ${bootstrap ? html`<div class="row" data-action="bootstrap-result">
+        <span>Generated: ${bootstrap.generated.join(', ') || 'none'}</span>
+        <span>Executed: ${bootstrap.executed.join(', ') || 'none'}</span>
+        ${bootstrap.errors.length ? html`<span class="error">${bootstrap.errors.join(' · ')}</span>` : ''}
+      </div>` : ''}
       ${components.length === 0 ? html`<p>No workspace components enabled.</p>` : ''}
       ${components.map(
         (c) => html`<div class="row" data-component=${c.id}>

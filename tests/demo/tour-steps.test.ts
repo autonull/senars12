@@ -12,7 +12,7 @@ import {
 } from '@senars/bin/commands/demo/tours';
 
 describe('Tour Registry', () => {
-  it('should have all six tours defined', () => {
+  it('should have all seven tours defined', () => {
     const ids = getAllTourIds();
     expect(ids).toContain('imagine');
     expect(ids).toContain('induction');
@@ -20,7 +20,8 @@ describe('Tour Registry', () => {
     expect(ids).toContain('drift');
     expect(ids).toContain('observe');
     expect(ids).toContain('coprocessor');
-    expect(ids).toHaveLength(6);
+    expect(ids).toContain('adaptive-flows');
+    expect(ids).toHaveLength(7);
   });
 
   it('unknown tour error lists the valid tour ids from the registry', () => {

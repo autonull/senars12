@@ -12,34 +12,46 @@ import {
   type ProtocolCatalog,
   type ServerHandlerContext,
 } from '../client/framework/protocol';
+import * as artifactHandlers from './artifact-handlers';
 import * as componentHandlers from './component-handlers';
 import * as connectionHandlers from './connection-handlers';
 import * as knowledgeHandlers from './knowledge-handlers';
 import * as handlers from './handlers';
+import * as replayHandlers from './replay-handlers';
 import * as runsHandlers from './runs-handlers';
 
 type ServerHandler = (ctx: ServerHandlerContext, msg: unknown) => void | Promise<void>;
 
 const SERVER_HANDLERS: Readonly<Record<string, ServerHandler>> = {
+  'artifacts.list': artifactHandlers.handleArtifactsList as ServerHandler,
+  'artifacts.read': artifactHandlers.handleArtifactsRead as ServerHandler,
+  'artifacts.export': artifactHandlers.handleArtifactsExport as ServerHandler,
+  'share.create': artifactHandlers.handleShareCreate as ServerHandler,
   'components.list': componentHandlers.handleComponentsList as ServerHandler,
   'components.read': componentHandlers.handleComponentsRead as ServerHandler,
   'components.setEnabled': componentHandlers.handleComponentsSetEnabled as ServerHandler,
   'components.diff': componentHandlers.handleComponentsDiff as ServerHandler,
   'components.rollback': componentHandlers.handleComponentsRollback as ServerHandler,
   'components.test': componentHandlers.handleComponentsTest as ServerHandler,
+  'agent.bootstrap': componentHandlers.handleAgentBootstrap as ServerHandler,
   'connections.list': connectionHandlers.handleConnectionsList as ServerHandler,
   'connections.configure': connectionHandlers.handleConnectionsConfigure as ServerHandler,
   'memory.list': knowledgeHandlers.handleMemoryList as ServerHandler,
   'memory.read': knowledgeHandlers.handleMemoryRead as ServerHandler,
   'memory.write': knowledgeHandlers.handleMemoryWrite as ServerHandler,
   'context.preview': knowledgeHandlers.handleContextPreview as ServerHandler,
+  'knowledge.claims': knowledgeHandlers.handleKnowledgeClaims as ServerHandler,
   'knowledge.contradictions': knowledgeHandlers.handleKnowledgeContradictions as ServerHandler,
   'knowledge.claim': knowledgeHandlers.handleKnowledgeClaim as ServerHandler,
   'knowledge.act': knowledgeHandlers.handleKnowledgeAct as ServerHandler,
   'knowledge.audit': knowledgeHandlers.handleKnowledgeAudit as ServerHandler,
   'knowledge.undo': knowledgeHandlers.handleKnowledgeUndo as ServerHandler,
+  'knowledge.metta.query': knowledgeHandlers.handleKnowledgeMettaQuery as ServerHandler,
   'agent.select': handlers.handleAgentSelect as ServerHandler,
   'agent.run.control': runsHandlers.handleAgentRunControl as ServerHandler,
+  'agent.checkpoints': replayHandlers.handleAgentCheckpoints as ServerHandler,
+  'agent.replay': replayHandlers.handleAgentReplay as ServerHandler,
+  'agent.checkpoint.restore': replayHandlers.handleAgentCheckpointRestore as ServerHandler,
   'approvals.list': runsHandlers.handleApprovalsList as ServerHandler,
   'approvals.resolve': runsHandlers.handleApprovalsResolve as ServerHandler,
   'chat.user': handlers.handleChatUser as ServerHandler,

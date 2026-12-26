@@ -1,8 +1,13 @@
 import type { ChatMessage, CognitiveEvent, GraphNodeData } from '@senars/core';
 import type {
+  ArtifactFormat,
+  ArtifactFrame,
   AgentActivityEntry,
   AgentApproval,
   AgentBackendDescriptor,
+  AgentBootstrapResult,
+  AgentCheckpointSummary,
+  AgentReplayResult,
   AgentRun,
   AgentStatus,
   ComponentRecordFrame,
@@ -142,8 +147,17 @@ export const $memoryBudget = atom<{ maxChars?: number; usedChars?: number; overf
 export const $contextSections = atom<ContextSectionFrame[]>([]);
 export const $contextTruncations = atom<string[]>([]);
 export const $knowledgeContradictions = atom<KnowledgeContradictionFrame[]>([]);
+export const $knowledgeClaims = atom<KnowledgeClaimFrame[]>([]);
 export const $knowledgeClaim = atom<KnowledgeClaimFrame | null>(null);
 export const $knowledgeAudit = atom<KnowledgeAuditEntry[]>([]);
+export const $mettaResult = atom<{ query: string; atoms: string[]; result?: string; error?: string } | null>(null);
+export const $artifacts = atom<ArtifactFrame[]>([]);
+export const $artifactContent = atom<{ id: string; title: string; format: ArtifactFormat; content: string } | null>(null);
+export const $artifactExport = atom<{ filename: string; format: ArtifactFormat; content: string } | null>(null);
+export const $shareUrl = atom<string | null>(null);
+export const $agentCheckpoints = atom<AgentCheckpointSummary[]>([]);
+export const $agentReplay = atom<AgentReplayResult | null>(null);
+export const $agentBootstrap = atom<AgentBootstrapResult | null>(null);
 export const $agentComponentSource = atom<{ id: string; source: string; previous?: string } | null>(null);
 export const $agentComponentTest = atom<{ id: string; ok: boolean; value: unknown; error?: string } | null>(null);
 export const $agentStatus = atom<AgentStatus | null>(null);

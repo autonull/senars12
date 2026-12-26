@@ -857,7 +857,6 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     id: 'graph-conversation',
     group: 'Graph',
     title: 'Conversation as graph — turns with bodies',
-    journey: true,
     hash: '#panels=none&scope=conversation&layout=chronological-flow&renderer=graph-2d',
     layout: 'chronological-flow',
     prepare: seedConversation('chronological-flow'),
@@ -1498,6 +1497,23 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     'The same blocks as a document — headings, claims and derivations.',
     'apps/notebook/'
   ),
+  {
+    id: 'adaptive-knowledge-curation',
+    group: 'Journeys',
+    title: 'Knowledge — claim curation with provenance',
+    explain: 'Inspect a claim in the Knowledge workspace, then revise, retract or undo it with an audit trail.',
+    journey: true,
+    scenario: 'basic-derivation',
+    hash: '#panels=none&renderer=graph-2d',
+    prepare: async ({ page, settle }) => {
+      await page.goto('/apps/explore/#panels=none&renderer=graph-2d');
+      await settle();
+      await page.locator('[data-action="knowledge"]').click();
+      await page.locator('s-knowledge-panel [data-claim]').first().waitFor();
+      await page.locator('s-knowledge-panel [data-claim] [data-action="inspect-claim"]').first().click();
+      await page.locator('s-knowledge-panel [data-action="claim-detail"]').waitFor();
+    },
+  },
 ];
 
 /** Merge generated base cells with hand-curated overrides (by id). */

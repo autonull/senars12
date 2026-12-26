@@ -69,6 +69,14 @@ export async function handleComponentsRollback(
   if (content) send(ctx, { type: 'components.content', ...content });
 }
 
+export async function handleAgentBootstrap(ctx: ServerHandlerContext): Promise<void> {
+  const ops = opsOf(ctx);
+  if (!ops?.bootstrap) return fail(ctx, 'Components capability is unavailable');
+  const result = await ops.bootstrap();
+  send(ctx, { type: 'components.listed', ...(await ops.list()) });
+  send(ctx, { type: 'agent.bootstrapped', result });
+}
+
 export async function handleComponentsTest(
   ctx: ServerHandlerContext,
   msg: { type: 'components.test'; id: string; input?: Record<string, unknown> }

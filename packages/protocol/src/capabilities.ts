@@ -25,6 +25,7 @@ export const AgentCapabilities = z.object({
     context: z.boolean().optional(),
     knowledge: z.boolean().optional(),
     channels: z.boolean().optional(),
+    replay: z.boolean().optional(),
   }),
   configSchema: z.record(z.string(), z.any()).optional(),
 });

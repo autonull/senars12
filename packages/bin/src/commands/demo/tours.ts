@@ -47,6 +47,20 @@ const createAssertion = {
     check: async (page: Page) =>
       Boolean(await page.evaluate(`window.__testApi?.spacegraph?.getTraceOverlayCount?.() === 2`)),
   }),
+  knowledgeSurfaces: (): TourAssertion => ({
+    id: 'knowledge-surfaces',
+    description: 'Knowledge review, MeTTa browse and notebook export are available',
+    severity: 'error' as const,
+    check: async (page: Page) =>
+      Boolean(
+        await page.evaluate(`(() => {
+          const panel = document.querySelector('s-knowledge-panel');
+          if (!panel?.shadowRoot) return false;
+          return ['tab-review', 'tab-metta', 'tab-notebook', 'export-markdown', 'create-share']
+            .every((id) => !!panel.shadowRoot.querySelector('[data-action="' + id + '"]'));
+        })()`)
+      ),
+  }),
 };
 
 const TRACE_PAYLOAD = {
@@ -234,6 +248,28 @@ export const TOUR_REGISTRY: Record<string, TourDefinition> = {
       'traceRenders',
       'twoTraceOverlays'
     ),
+  },
+
+  'adaptive-flows': {
+    id: 'adaptive-flows',
+    name: 'Adaptive Knowledge & Curation',
+    description: 'Review claims with audit/undo, browse MeTTa space, export a notebook brief and share a link',
+    cliCommand: 'pnpm demo',
+    uiUrl: '/apps/explore/?preset=chat-graph',
+    defaultDurationSec: 40,
+    resolution: COMMON_CONFIG.resolution,
+    fps: COMMON_CONFIG.fps,
+    steps: [
+      { id: 'start', label: 'Open Knowledge workspace', durationSec: 3, action: 'mark' },
+      { id: 'open-panel', label: 'Open the Knowledge panel', durationSec: 3, action: 'click', selector: '[data-action="knowledge"]' },
+      { id: 'review', label: 'Inspect claims and curation audit', durationSec: 8, action: 'wait' },
+      { id: 'metta', label: 'Browse MeTTa space', durationSec: 5, action: 'click', selector: 's-knowledge-panel [data-action="tab-metta"]' },
+      { id: 'metta-query', label: 'Evaluate a MeTTa expression', durationSec: 6, action: 'wait' },
+      { id: 'notebook', label: 'Open notebook export', durationSec: 5, action: 'click', selector: 's-knowledge-panel [data-action="tab-notebook"]' },
+      { id: 'export', label: 'Export a notebook brief and share link', durationSec: 6, action: 'wait' },
+      { id: 'complete', label: 'Adaptive knowledge flow complete', durationSec: 2, action: 'mark' },
+    ],
+    assertions: createAssertions('noJsErrors', 'cliCompletes', 'knowledgeSurfaces'),
   },
 };
 

@@ -19,6 +19,10 @@ export const KnowledgeContradictionSchema = z.object({
 });
 export type KnowledgeContradictionFrame = z.infer<typeof KnowledgeContradictionSchema>;
 
+export const KnowledgeClaimsMsg = msg('knowledge.claims', {});
+export const KnowledgeClaimsListedMsg = msg('knowledge.claimsListed', {
+  claims: z.array(KnowledgeClaimSchema),
+});
 export const KnowledgeContradictionsMsg = msg('knowledge.contradictions', {});
 export const KnowledgeContradictionsListedMsg = msg('knowledge.contradictionsListed', {
   contradictions: z.array(KnowledgeContradictionSchema),
@@ -60,4 +64,13 @@ export const KnowledgeUndoneMsg = msg('knowledge.undone', {
   id: z.string(),
   ok: z.boolean(),
   detail: z.string().optional(),
+});
+export const KnowledgeMettaQueryMsg = msg('knowledge.metta.query', {
+  query: z.string().default(''),
+});
+export const KnowledgeMettaResultMsg = msg('knowledge.mettaResult', {
+  query: z.string(),
+  atoms: z.array(z.string()),
+  result: z.string().optional(),
+  error: z.string().optional(),
 });

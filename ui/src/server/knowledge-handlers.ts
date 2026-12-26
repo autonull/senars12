@@ -70,6 +70,13 @@ export async function handleContextPreview(ctx: ServerHandlerContext): Promise<v
   send(context, { type: 'context.previewed', ...(await ops.preview()) });
 }
 
+export async function handleKnowledgeClaims(ctx: ServerHandlerContext): Promise<void> {
+  const context = ctx as Context;
+  const ops = knowledgeOps(context);
+  if (!ops?.claims) return fail(context, 'knowledge');
+  send(context, { type: 'knowledge.claimsListed', claims: await ops.claims() });
+}
+
 export async function handleKnowledgeContradictions(ctx: ServerHandlerContext): Promise<void> {
   const context = ctx as Context;
   const ops = knowledgeOps(context);
@@ -92,6 +99,7 @@ export async function handleKnowledgeClaim(
 }
 
 const refreshClaim = async (context: Context, ops: AgentKnowledgeOps, term: string): Promise<void> => {
+  if (ops.claims) send(context, { type: 'knowledge.claimsListed', claims: await ops.claims() });
   send(context, { type: 'knowledge.contradictionsListed', contradictions: await ops.contradictions() });
   const claim = await ops.claim(term);
   if (claim) send(context, { type: 'knowledge.claimDetail', claim });
@@ -124,6 +132,16 @@ export async function handleKnowledgeAudit(ctx: ServerHandlerContext): Promise<v
   const ops = knowledgeOps(context);
   if (!ops?.audit) return fail(context, 'knowledge');
   send(context, { type: 'knowledge.audited', entries: await ops.audit() });
+}
+
+export async function handleKnowledgeMettaQuery(
+  ctx: ServerHandlerContext,
+  msg: { type: 'knowledge.metta.query'; query: string }
+): Promise<void> {
+  const context = ctx as Context;
+  const ops = knowledgeOps(context);
+  if (!ops?.metta) return fail(context, 'metta');
+  send(context, { type: 'knowledge.mettaResult', ...(await ops.metta(msg.query)) });
 }
 
 export async function handleKnowledgeUndo(

@@ -17,6 +17,12 @@ import { applyLmStatus } from './lm-provider';
 import type { CognitiveMetricsData } from './store';
 import {
   $activeLens,
+  $artifactContent,
+  $artifactExport,
+  $artifacts,
+  $agentBootstrap,
+  $agentCheckpoints,
+  $agentReplay,
   $agentComponentSource,
   $agentComponentTest,
   $agentComponents,
@@ -36,10 +42,13 @@ import {
   $contextTruncations,
   $knowledgeAudit,
   $knowledgeClaim,
+  $knowledgeClaims,
   $knowledgeContradictions,
   $memoryBudget,
   $memoryContent,
   $memoryFiles,
+  $mettaResult,
+  $shareUrl,
   $cycleCount,
   $cycleState,
   $graphEdges,
@@ -179,6 +188,10 @@ export function applyServerMessage(msg: IncomingFromServer, cy?: Core): void {
       $contextTruncations.set(msg.truncations);
       break;
 
+    case 'knowledge.claimsListed':
+      $knowledgeClaims.set(msg.claims);
+      break;
+
     case 'knowledge.contradictionsListed':
       $knowledgeContradictions.set(msg.contradictions);
       break;
@@ -189,6 +202,53 @@ export function applyServerMessage(msg: IncomingFromServer, cy?: Core): void {
 
     case 'knowledge.audited':
       $knowledgeAudit.set(msg.entries);
+      break;
+
+    case 'knowledge.mettaResult':
+      $mettaResult.set({
+        query: msg.query,
+        atoms: msg.atoms,
+        result: msg.result,
+        error: msg.error,
+      });
+      break;
+
+    case 'artifacts.listed':
+      $artifacts.set(msg.artifacts);
+      break;
+
+    case 'artifacts.content':
+      $artifactContent.set({
+        id: msg.id,
+        title: msg.title,
+        format: msg.format,
+        content: msg.content,
+      });
+      break;
+
+    case 'artifacts.exported':
+      $artifactExport.set({ filename: msg.filename, format: msg.format, content: msg.content });
+      break;
+
+    case 'share.created':
+      $shareUrl.set(msg.url);
+      break;
+
+    case 'agent.bootstrapped':
+      $agentBootstrap.set(msg.result);
+      break;
+
+    case 'agent.checkpointsListed':
+      $agentCheckpoints.set(msg.checkpoints);
+      break;
+
+    case 'agent.replayed':
+      $agentReplay.set({
+        checkpoint: msg.checkpoint,
+        current: msg.current,
+        diff: msg.diff,
+        timeline: msg.timeline,
+      });
       break;
 
     case 'agent.status':

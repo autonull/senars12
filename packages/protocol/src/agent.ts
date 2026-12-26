@@ -41,3 +41,36 @@ export const ApprovalsResolvedMsg = msg('approvals.resolved', {
   id: z.string(),
   approved: z.boolean(),
 });
+
+export const AgentCheckpointSchema = z.object({
+  id: z.string(),
+  at: z.number(),
+  runId: z.string().optional(),
+  reason: z.string(),
+  mode: z.enum(['task', 'autonomous', 'selection']),
+  steps: z.number(),
+  experienceCount: z.number(),
+  memoryFiles: z.array(z.string()),
+});
+export type AgentCheckpoint = z.infer<typeof AgentCheckpointSchema>;
+export const AgentCheckpointsMsg = msg('agent.checkpoints', {});
+export const AgentCheckpointsListedMsg = msg('agent.checkpointsListed', {
+  checkpoints: z.array(AgentCheckpointSchema),
+});
+export const AgentReplayMsg = msg('agent.replay', {
+  checkpointId: z.string().optional(),
+  runId: z.string().optional(),
+});
+export const AgentReplayedMsg = msg('agent.replayed', {
+  checkpoint: AgentCheckpointSchema,
+  current: AgentCheckpointSchema,
+  diff: z.array(z.object({ path: z.string(), before: z.unknown(), after: z.unknown() })),
+  timeline: z.array(AgentActivityEntrySchema),
+});
+export const AgentCheckpointRestoreMsg = msg('agent.checkpoint.restore', {
+  checkpointId: z.string(),
+});
+export const AgentCheckpointRestoredMsg = msg('agent.checkpoint.restored', {
+  checkpointId: z.string(),
+  ok: z.boolean(),
+});

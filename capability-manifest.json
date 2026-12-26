@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-15T14:36:53.299Z",
+  "generatedAt": "2026-12-26T05:06:59.737Z",
   "capabilities": [
     {
       "id": "faculty.grounding",
@@ -561,9 +561,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "8ec3f1ee28027369"
+      "hash": "f69f44cc44abe373"
     },
     {
       "id": "oracle.lm.generateObject",
@@ -583,9 +583,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "6c1edb3b14c77d0d"
+      "hash": "3afdb22d13c67738"
     },
     {
       "id": "oracle.lm.stream",
@@ -605,9 +605,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "4ac110e1c41dcb26"
+      "hash": "10fbe02d4427741f"
     },
     {
       "id": "oracle.retrieval.query",
@@ -627,9 +627,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "15fa34d5460c1f68"
+      "hash": "ba4cc4868d71bc19"
     },
     {
       "id": "oracle.engine.z3",
@@ -649,10 +649,10 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts",
+        "spawned:tests/obligations/06-seeded-replay.test.ts",
         "spawned:tests/unit/oracles/solver-stdin-epipe.test.ts"
       ],
-      "hash": "809e1fe3ef54a394"
+      "hash": "3c59f8a90f018cc5"
     },
     {
       "id": "oracle.engine.clingo",
@@ -672,10 +672,10 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts",
+        "spawned:tests/obligations/06-seeded-replay.test.ts",
         "spawned:tests/unit/oracles/solver-stdin-epipe.test.ts"
       ],
-      "hash": "edaafd926926f285"
+      "hash": "f42672a1e09139ef"
     },
     {
       "id": "oracle.engine.minisat",
@@ -695,9 +695,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "5a4074ae42fb5244"
+      "hash": "b5dc29d8cdab552e"
     },
     {
       "id": "oracle.engine.tau-prolog",
@@ -725,9 +725,9 @@
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
         "spawned:tests/logic/verdict.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "ab1d4e8ed953bd88"
+      "hash": "0681741aa6af4ff9"
     },
     {
       "id": "oracle.engine.metta",
@@ -747,9 +747,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "7b8f91bc3e8b2c61"
+      "hash": "6c74b6f349fb1bb9"
     },
     {
       "id": "oracle.engine.custom",
@@ -769,10 +769,10 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts",
+        "spawned:tests/obligations/06-seeded-replay.test.ts",
         "spawned:tests/unit/oracles/oracle-spec.test.ts"
       ],
-      "hash": "129c5b14135c2eaa"
+      "hash": "55342ba364b52fbd"
     },
     {
       "id": "oracle.formalization.nlToFormal",
@@ -792,9 +792,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "daab5958acca2cf1"
+      "hash": "e7140f117c7d0f2a"
     },
     {
       "id": "oracle.formalization.formalToNl",
@@ -814,9 +814,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "32aa47d959afaf88"
+      "hash": "1a602bb4e9afcabd"
     },
     {
       "id": "oracle.embedding.generate",
@@ -836,9 +836,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "82b4081a3a556c27"
+      "hash": "1f1696e33a9de479"
     },
     {
       "id": "oracle.embedding.rerank",
@@ -858,9 +858,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "8ffc70b3f4d2ad27"
+      "hash": "d3388beb5c1e6f41"
     },
     {
       "id": "oracle.embedding.contrastiveScore",
@@ -880,9 +880,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "13cd4ecc1029633d"
+      "hash": "90dac69dd6c1adcf"
     },
     {
       "id": "oracle.embedding.mineHardNegatives",
@@ -902,9 +902,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "e7b8b0741127b1c4"
+      "hash": "6cd594bf06bb9b9e"
     },
     {
       "id": "oracle.distillation.record",
@@ -924,9 +924,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "95ca22ccbf882a61"
+      "hash": "1091854aa1f41984"
     },
     {
       "id": "oracle.distillation.fitCalibration",
@@ -946,9 +946,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "db794cd13efe182c"
+      "hash": "eca7178c21bd4603"
     },
     {
       "id": "oracle.distillation.bakeOff",
@@ -968,9 +968,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "9908175cc4281f96"
+      "hash": "10424c03c773813b"
     },
     {
       "id": "oracle.distillation.validateHead",
@@ -990,9 +990,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "fda42b8835a7eae5"
+      "hash": "449efd4e45155fb0"
     },
     {
       "id": "oracle.distillation.loadLock",
@@ -1012,9 +1012,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "c032d2e97e5cfeaf"
+      "hash": "4ad87c16d42dec7d"
     },
     {
       "id": "oracle.distillation.applyLock",
@@ -1034,9 +1034,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "d2397fb268961080"
+      "hash": "c435fdeab31e79b8"
     },
     {
       "id": "oracle.gbnf.generateGrammar",
@@ -1056,9 +1056,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "bbb240fa55f899e3"
+      "hash": "b212fc2ec856d698"
     },
     {
       "id": "oracle.gbnf.constrainedGenerate",
@@ -1078,9 +1078,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "6b0110c39cfc8a89"
+      "hash": "7e7670032feac1c6"
     },
     {
       "id": "oracle.gbnf.getActions",
@@ -1100,9 +1100,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "f6268c4315185b78"
+      "hash": "6aad3fd855b78176"
     },
     {
       "id": "oracle.learnedHead.load",
@@ -1122,9 +1122,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "91a24adebc1f522e"
+      "hash": "fb0d7a6a97b51bae"
     },
     {
       "id": "oracle.learnedHead.evaluate",
@@ -1144,9 +1144,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "e6d11ecdc0e4f2e0"
+      "hash": "979992abf258b3a4"
     },
     {
       "id": "oracle.learnedHead.health",
@@ -1166,9 +1166,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "fa55135bae41104c"
+      "hash": "a05909cf90c3d208"
     },
     {
       "id": "oracle.cascade.groundedness",
@@ -1188,9 +1188,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "486afe39b42d07ce"
+      "hash": "c72c4f0f5b446b2c"
     },
     {
       "id": "oracle.cascade.traceGrade",
@@ -1210,9 +1210,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "b8eaf2a375775ee7"
+      "hash": "0fefbccbfb49c475"
     },
     {
       "id": "oracle.cascade.wakeGate",
@@ -1232,9 +1232,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "52cc2f55af3fa74d"
+      "hash": "f7fbdc7ef468ad00"
     },
     {
       "id": "oracle.cascade.resourceCharge",
@@ -1254,9 +1254,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "f34d5c07dad7b87c"
+      "hash": "6e1511e1c9205b12"
     },
     {
       "id": "oracle.creditAssignment.mcReturn",
@@ -1276,9 +1276,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "8b8c26d527d99735"
+      "hash": "955a51a76e8a4083"
     },
     {
       "id": "oracle.creditAssignment.recordMcReturn",
@@ -1298,9 +1298,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "41063c8be7fb5902"
+      "hash": "4b19686b9df430e0"
     },
     {
       "id": "oracle.creditAssignment.decide",
@@ -1320,9 +1320,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "6f2e4678b4676358"
+      "hash": "47d2ca0e638d3533"
     },
     {
       "id": "oracle.creditAssignment.step",
@@ -1342,9 +1342,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "a6eb13cc8fc8b303"
+      "hash": "5d84c1d024b92292"
     },
     {
       "id": "oracle.creditAssignment.runEpisode",
@@ -1364,9 +1364,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "7ec220e38f684946"
+      "hash": "59f41bdb81f6e9ef"
     },
     {
       "id": "oracle.imagination.generate",
@@ -1386,9 +1386,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "e3dea8a64bc94d60"
+      "hash": "ec6854468dccaa10"
     },
     {
       "id": "oracle.imagination.run",
@@ -1408,9 +1408,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "5b14939d6626c0d4"
+      "hash": "0fc1494febabaea9"
     },
     {
       "id": "oracle.imagination.profiles",
@@ -1430,9 +1430,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "54874da8f9bd2ed0"
+      "hash": "e19a5041f7e1e4b3"
     },
     {
       "id": "oracle.self.mod.tuneKnob",
@@ -1459,10 +1459,10 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts",
-        "spawned:tests/nar/todo7-validation.test.ts"
+        "spawned:tests/nar/todo7-validation.test.ts",
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "7afed3f2d778d46e"
+      "hash": "779d8e83a19b17a0"
     },
     {
       "id": "oracle.self.mod.switchStrategy",
@@ -1489,10 +1489,10 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts",
-        "spawned:tests/nar/todo7-validation.test.ts"
+        "spawned:tests/nar/todo7-validation.test.ts",
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "981607d33cba3031"
+      "hash": "3c17421bc6f2a746"
     },
     {
       "id": "oracle.self.mod.shadowRun",
@@ -1519,10 +1519,10 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts",
-        "spawned:tests/nar/todo7-validation.test.ts"
+        "spawned:tests/nar/todo7-validation.test.ts",
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "086c803ea59af1e5"
+      "hash": "0182cc4a34d35017"
     },
     {
       "id": "oracle.self.mod.scaffoldCapability",
@@ -1549,10 +1549,10 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts",
-        "spawned:tests/nar/todo7-validation.test.ts"
+        "spawned:tests/nar/todo7-validation.test.ts",
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "be082a26961c83a9"
+      "hash": "6ac14fcb4c03beb9"
     },
     {
       "id": "oracle.self.mod.registerTool",
@@ -1579,10 +1579,11 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts",
-        "spawned:tests/nar/todo7-validation.test.ts"
+        "spawned:tests/nar/todo7-validation.test.ts",
+        "spawned:tests/obligations/06-seeded-replay.test.ts",
+        "spawned:tests/unit/tools/register-tool.test.ts"
       ],
-      "hash": "77b6077b28c92a45"
+      "hash": "6c2d31516382af65"
     },
     {
       "id": "oracle.self.mod.registerRule",
@@ -1609,10 +1610,11 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts",
-        "spawned:tests/nar/todo7-validation.test.ts"
+        "spawned:tests/nar/integration/self-improvement-litmus.test.ts",
+        "spawned:tests/nar/todo7-validation.test.ts",
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "7fcc10095f83f1a0"
+      "hash": "7002803939691156"
     },
     {
       "id": "oracle.self.mod.applyFix",
@@ -1639,10 +1641,11 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts",
-        "spawned:tests/nar/todo7-validation.test.ts"
+        "spawned:tests/nar/integration/self-improvement-litmus.test.ts",
+        "spawned:tests/nar/todo7-validation.test.ts",
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "b8954c3db62ee151"
+      "hash": "6cced6588116e2f9"
     },
     {
       "id": "oracle.transport.cli",
@@ -1708,10 +1711,10 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts",
+        "spawned:tests/obligations/06-seeded-replay.test.ts",
         "spawned:tests/unit/surface/repl.test.ts"
       ],
-      "hash": "d0c5e7079677ad94"
+      "hash": "e1f5ba702c36607b"
     },
     {
       "id": "oracle.transport.http",
@@ -1733,11 +1736,12 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts",
         "spawned:tests/nar/todo20-docs.test.ts",
-        "spawned:tests/nar/todo29a-a10.test.ts"
+        "spawned:tests/nar/todo29a-a10.test.ts",
+        "spawned:tests/obligations/06-seeded-replay.test.ts",
+        "spawned:tests/unit/agent/context.test.ts"
       ],
-      "hash": "15d730b44de0edaa"
+      "hash": "646240306508fa67"
     },
     {
       "id": "oracle.transport.ws",
@@ -1758,11 +1762,12 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts",
         "spawned:tests/nar/todo20-docs.test.ts",
-        "spawned:tests/nar/todo29a-a10.test.ts"
+        "spawned:tests/nar/todo29a-a10.test.ts",
+        "spawned:tests/obligations/06-seeded-replay.test.ts",
+        "spawned:tests/unit/agent/context.test.ts"
       ],
-      "hash": "5f018746321b7d5c"
+      "hash": "2c6486b29785cdf6"
     },
     {
       "id": "oracle.transport.irc",
@@ -1783,9 +1788,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "5dfc6433fc841d8b"
+      "hash": "2733fa9574c6e768"
     },
     {
       "id": "oracle.transport.mcp",
@@ -1808,11 +1813,11 @@
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/io/mcp-client.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts",
         "spawned:tests/nar/benchmark-infra.test.ts",
-        "spawned:tests/nar/canonical-form.test.ts"
+        "spawned:tests/nar/canonical-form.test.ts",
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "b2335b414a212533"
+      "hash": "3f157c037740fc9c"
     },
     {
       "id": "oracle.transport.stdio",
@@ -1834,11 +1839,12 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts",
+        "spawned:tests/obligations/06-seeded-replay.test.ts",
         "spawned:tests/unit/mcp/serve-bundle-settle.test.ts",
-        "spawned:tests/unit/mcp/transports-settle.test.ts"
+        "spawned:tests/unit/mcp/transports-settle.test.ts",
+        "spawned:tests/unit/server/mcp/mcp.test.ts"
       ],
-      "hash": "3583906a02592aeb"
+      "hash": "cbb759683903b20d"
     },
     {
       "id": "game.snake",
@@ -2020,12 +2026,12 @@
         "spawned:tests/nar/game-registry.test.ts",
         "spawned:tests/nar/property/games.test.ts",
         "spawned:tests/nar/rl/baselines/baselines.test.ts",
+        "spawned:tests/nar/rl/baselines/ppo-dqn.test.ts",
         "spawned:tests/nar/rl/games.test.ts",
-        "spawned:tests/nar/rl/parity/gridworld-qlearning.test.ts",
         "spawned:tests/nar/todo19-gates.test.ts",
         "spawned:tests/nar/todo19-profiles.test.ts"
       ],
-      "hash": "0080499cb1ec7508"
+      "hash": "a63138daad5c49e3"
     },
     {
       "id": "game.bandit",
@@ -2837,9 +2843,10 @@
       "since": "0.1.0",
       "active": true,
       "proof": [
-        "spawned:tests/nar/todo7-validation.test.ts"
+        "spawned:tests/nar/todo7-validation.test.ts",
+        "spawned:tests/unit/tools/register-tool.test.ts"
       ],
-      "hash": "218e11bd09491c93"
+      "hash": "7969afcf0559aa1c"
     },
     {
       "id": "self-mod.register-rule",
@@ -2864,9 +2871,10 @@
       "since": "0.1.0",
       "active": true,
       "proof": [
+        "spawned:tests/nar/integration/self-improvement-litmus.test.ts",
         "spawned:tests/nar/todo7-validation.test.ts"
       ],
-      "hash": "c9a342f8f800428d"
+      "hash": "f53bf4927ef25fd5"
     },
     {
       "id": "self-mod.apply-fix",
@@ -2891,9 +2899,10 @@
       "since": "0.1.0",
       "active": true,
       "proof": [
+        "spawned:tests/nar/integration/self-improvement-litmus.test.ts",
         "spawned:tests/nar/todo7-validation.test.ts"
       ],
-      "hash": "0860729fbe101058"
+      "hash": "75856b17186393e7"
     },
     {
       "id": "focus.focus",
@@ -3709,9 +3718,10 @@
         "program:serve-agent-no-lm-warning",
         "program:serve-http-health",
         "spawned:tests/nar/todo20-docs.test.ts",
-        "spawned:tests/nar/todo29a-a10.test.ts"
+        "spawned:tests/nar/todo29a-a10.test.ts",
+        "spawned:tests/unit/agent/context.test.ts"
       ],
-      "hash": "48843686c1874e68"
+      "hash": "900a41886ba2a2f7"
     },
     {
       "id": "transport.ws",
@@ -3729,9 +3739,10 @@
       "proof": [
         "program:serve-ws-boot",
         "spawned:tests/nar/todo20-docs.test.ts",
-        "spawned:tests/nar/todo29a-a10.test.ts"
+        "spawned:tests/nar/todo29a-a10.test.ts",
+        "spawned:tests/unit/agent/context.test.ts"
       ],
-      "hash": "90149187c2800e14"
+      "hash": "5445b0b9966aaa62"
     },
     {
       "id": "transport.irc",
@@ -3790,9 +3801,10 @@
         "program:serve-mcp-boot",
         "spawned:tests/cli/cli-surface.test.ts",
         "spawned:tests/unit/mcp/serve-bundle-settle.test.ts",
-        "spawned:tests/unit/mcp/transports-settle.test.ts"
+        "spawned:tests/unit/mcp/transports-settle.test.ts",
+        "spawned:tests/unit/server/mcp/mcp.test.ts"
       ],
-      "hash": "198c96c3c58a9e4a"
+      "hash": "58467cd1ac64dca7"
     },
     {
       "id": "premise.selection",
@@ -3809,11 +3821,11 @@
       "active": true,
       "proof": [
         "spawned:tests/nar/extended-rules.test.ts",
-        "spawned:tests/nar/todo27-composition.test.ts",
-        "spawned:tests/nar/todo27-premise-config.test.ts",
+        "spawned:tests/nar/premise-prolog-resolution.test.ts",
+        "spawned:tests/nar/todo27-cognitive-strategies.test.ts",
         "spawned:tests/nar/unit/strategies.test.ts"
       ],
-      "hash": "6f611d424bf5d699"
+      "hash": "697515ccda145a19"
     },
     {
       "id": "premise.term-link",
@@ -3829,12 +3841,10 @@
       "since": "0.1.0",
       "active": true,
       "proof": [
-        "spawned:tests/nar/todo27-associative-write.test.ts",
-        "spawned:tests/nar/todo27-dead-composition.test.ts",
-        "spawned:tests/nar/todo27-resolution.test.ts",
+        "spawned:tests/nar/todo27-cognitive-strategies.test.ts",
         "spawned:tests/unit/strategies/link-layer-strategy.test.ts"
       ],
-      "hash": "12c0d5b8feda5436"
+      "hash": "dfc0e142a95addd9"
     },
     {
       "id": "premise.prolog-resolution",
@@ -4005,13 +4015,12 @@
       "since": "0.1.0",
       "active": true,
       "proof": [
-        "spawned:tests/nar/todo27-associative-write.test.ts",
         "spawned:tests/nar/todo29a-a5.test.ts",
         "spawned:tests/nar/unit/memory-index.test.ts",
         "spawned:tests/unit/memory/associative.test.ts",
         "spawned:tests/unit/memory/memory-index-port.test.ts"
       ],
-      "hash": "621be0431e22661f"
+      "hash": "6bbe8df4c1931da4"
     },
     {
       "id": "memory.fold-memory",
@@ -4624,9 +4633,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "8ec3f1ee28027369"
+      "hash": "f69f44cc44abe373"
     },
     "oracle.lm.generateObject": {
       "id": "oracle.lm.generateObject",
@@ -4646,9 +4655,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "6c1edb3b14c77d0d"
+      "hash": "3afdb22d13c67738"
     },
     "oracle.lm.stream": {
       "id": "oracle.lm.stream",
@@ -4668,9 +4677,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "4ac110e1c41dcb26"
+      "hash": "10fbe02d4427741f"
     },
     "oracle.retrieval.query": {
       "id": "oracle.retrieval.query",
@@ -4690,9 +4699,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "15fa34d5460c1f68"
+      "hash": "ba4cc4868d71bc19"
     },
     "oracle.engine.z3": {
       "id": "oracle.engine.z3",
@@ -4712,10 +4721,10 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts",
+        "spawned:tests/obligations/06-seeded-replay.test.ts",
         "spawned:tests/unit/oracles/solver-stdin-epipe.test.ts"
       ],
-      "hash": "809e1fe3ef54a394"
+      "hash": "3c59f8a90f018cc5"
     },
     "oracle.engine.clingo": {
       "id": "oracle.engine.clingo",
@@ -4735,10 +4744,10 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts",
+        "spawned:tests/obligations/06-seeded-replay.test.ts",
         "spawned:tests/unit/oracles/solver-stdin-epipe.test.ts"
       ],
-      "hash": "edaafd926926f285"
+      "hash": "f42672a1e09139ef"
     },
     "oracle.engine.minisat": {
       "id": "oracle.engine.minisat",
@@ -4758,9 +4767,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "5a4074ae42fb5244"
+      "hash": "b5dc29d8cdab552e"
     },
     "oracle.engine.tau-prolog": {
       "id": "oracle.engine.tau-prolog",
@@ -4788,9 +4797,9 @@
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
         "spawned:tests/logic/verdict.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "ab1d4e8ed953bd88"
+      "hash": "0681741aa6af4ff9"
     },
     "oracle.engine.metta": {
       "id": "oracle.engine.metta",
@@ -4810,9 +4819,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "7b8f91bc3e8b2c61"
+      "hash": "6c74b6f349fb1bb9"
     },
     "oracle.engine.custom": {
       "id": "oracle.engine.custom",
@@ -4832,10 +4841,10 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts",
+        "spawned:tests/obligations/06-seeded-replay.test.ts",
         "spawned:tests/unit/oracles/oracle-spec.test.ts"
       ],
-      "hash": "129c5b14135c2eaa"
+      "hash": "55342ba364b52fbd"
     },
     "oracle.formalization.nlToFormal": {
       "id": "oracle.formalization.nlToFormal",
@@ -4855,9 +4864,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "daab5958acca2cf1"
+      "hash": "e7140f117c7d0f2a"
     },
     "oracle.formalization.formalToNl": {
       "id": "oracle.formalization.formalToNl",
@@ -4877,9 +4886,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "32aa47d959afaf88"
+      "hash": "1a602bb4e9afcabd"
     },
     "oracle.embedding.generate": {
       "id": "oracle.embedding.generate",
@@ -4899,9 +4908,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "82b4081a3a556c27"
+      "hash": "1f1696e33a9de479"
     },
     "oracle.embedding.rerank": {
       "id": "oracle.embedding.rerank",
@@ -4921,9 +4930,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "8ffc70b3f4d2ad27"
+      "hash": "d3388beb5c1e6f41"
     },
     "oracle.embedding.contrastiveScore": {
       "id": "oracle.embedding.contrastiveScore",
@@ -4943,9 +4952,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "13cd4ecc1029633d"
+      "hash": "90dac69dd6c1adcf"
     },
     "oracle.embedding.mineHardNegatives": {
       "id": "oracle.embedding.mineHardNegatives",
@@ -4965,9 +4974,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "e7b8b0741127b1c4"
+      "hash": "6cd594bf06bb9b9e"
     },
     "oracle.distillation.record": {
       "id": "oracle.distillation.record",
@@ -4987,9 +4996,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "95ca22ccbf882a61"
+      "hash": "1091854aa1f41984"
     },
     "oracle.distillation.fitCalibration": {
       "id": "oracle.distillation.fitCalibration",
@@ -5009,9 +5018,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "db794cd13efe182c"
+      "hash": "eca7178c21bd4603"
     },
     "oracle.distillation.bakeOff": {
       "id": "oracle.distillation.bakeOff",
@@ -5031,9 +5040,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "9908175cc4281f96"
+      "hash": "10424c03c773813b"
     },
     "oracle.distillation.validateHead": {
       "id": "oracle.distillation.validateHead",
@@ -5053,9 +5062,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "fda42b8835a7eae5"
+      "hash": "449efd4e45155fb0"
     },
     "oracle.distillation.loadLock": {
       "id": "oracle.distillation.loadLock",
@@ -5075,9 +5084,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "c032d2e97e5cfeaf"
+      "hash": "4ad87c16d42dec7d"
     },
     "oracle.distillation.applyLock": {
       "id": "oracle.distillation.applyLock",
@@ -5097,9 +5106,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "d2397fb268961080"
+      "hash": "c435fdeab31e79b8"
     },
     "oracle.gbnf.generateGrammar": {
       "id": "oracle.gbnf.generateGrammar",
@@ -5119,9 +5128,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "bbb240fa55f899e3"
+      "hash": "b212fc2ec856d698"
     },
     "oracle.gbnf.constrainedGenerate": {
       "id": "oracle.gbnf.constrainedGenerate",
@@ -5141,9 +5150,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "6b0110c39cfc8a89"
+      "hash": "7e7670032feac1c6"
     },
     "oracle.gbnf.getActions": {
       "id": "oracle.gbnf.getActions",
@@ -5163,9 +5172,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "f6268c4315185b78"
+      "hash": "6aad3fd855b78176"
     },
     "oracle.learnedHead.load": {
       "id": "oracle.learnedHead.load",
@@ -5185,9 +5194,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "91a24adebc1f522e"
+      "hash": "fb0d7a6a97b51bae"
     },
     "oracle.learnedHead.evaluate": {
       "id": "oracle.learnedHead.evaluate",
@@ -5207,9 +5216,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "e6d11ecdc0e4f2e0"
+      "hash": "979992abf258b3a4"
     },
     "oracle.learnedHead.health": {
       "id": "oracle.learnedHead.health",
@@ -5229,9 +5238,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "fa55135bae41104c"
+      "hash": "a05909cf90c3d208"
     },
     "oracle.cascade.groundedness": {
       "id": "oracle.cascade.groundedness",
@@ -5251,9 +5260,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "486afe39b42d07ce"
+      "hash": "c72c4f0f5b446b2c"
     },
     "oracle.cascade.traceGrade": {
       "id": "oracle.cascade.traceGrade",
@@ -5273,9 +5282,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "b8eaf2a375775ee7"
+      "hash": "0fefbccbfb49c475"
     },
     "oracle.cascade.wakeGate": {
       "id": "oracle.cascade.wakeGate",
@@ -5295,9 +5304,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "52cc2f55af3fa74d"
+      "hash": "f7fbdc7ef468ad00"
     },
     "oracle.cascade.resourceCharge": {
       "id": "oracle.cascade.resourceCharge",
@@ -5317,9 +5326,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "f34d5c07dad7b87c"
+      "hash": "6e1511e1c9205b12"
     },
     "oracle.creditAssignment.mcReturn": {
       "id": "oracle.creditAssignment.mcReturn",
@@ -5339,9 +5348,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "8b8c26d527d99735"
+      "hash": "955a51a76e8a4083"
     },
     "oracle.creditAssignment.recordMcReturn": {
       "id": "oracle.creditAssignment.recordMcReturn",
@@ -5361,9 +5370,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "41063c8be7fb5902"
+      "hash": "4b19686b9df430e0"
     },
     "oracle.creditAssignment.decide": {
       "id": "oracle.creditAssignment.decide",
@@ -5383,9 +5392,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "6f2e4678b4676358"
+      "hash": "47d2ca0e638d3533"
     },
     "oracle.creditAssignment.step": {
       "id": "oracle.creditAssignment.step",
@@ -5405,9 +5414,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "a6eb13cc8fc8b303"
+      "hash": "5d84c1d024b92292"
     },
     "oracle.creditAssignment.runEpisode": {
       "id": "oracle.creditAssignment.runEpisode",
@@ -5427,9 +5436,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "7ec220e38f684946"
+      "hash": "59f41bdb81f6e9ef"
     },
     "oracle.imagination.generate": {
       "id": "oracle.imagination.generate",
@@ -5449,9 +5458,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "e3dea8a64bc94d60"
+      "hash": "ec6854468dccaa10"
     },
     "oracle.imagination.run": {
       "id": "oracle.imagination.run",
@@ -5471,9 +5480,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "5b14939d6626c0d4"
+      "hash": "0fc1494febabaea9"
     },
     "oracle.imagination.profiles": {
       "id": "oracle.imagination.profiles",
@@ -5493,9 +5502,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "54874da8f9bd2ed0"
+      "hash": "e19a5041f7e1e4b3"
     },
     "oracle.self.mod.tuneKnob": {
       "id": "oracle.self.mod.tuneKnob",
@@ -5522,10 +5531,10 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts",
-        "spawned:tests/nar/todo7-validation.test.ts"
+        "spawned:tests/nar/todo7-validation.test.ts",
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "7afed3f2d778d46e"
+      "hash": "779d8e83a19b17a0"
     },
     "oracle.self.mod.switchStrategy": {
       "id": "oracle.self.mod.switchStrategy",
@@ -5552,10 +5561,10 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts",
-        "spawned:tests/nar/todo7-validation.test.ts"
+        "spawned:tests/nar/todo7-validation.test.ts",
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "981607d33cba3031"
+      "hash": "3c17421bc6f2a746"
     },
     "oracle.self.mod.shadowRun": {
       "id": "oracle.self.mod.shadowRun",
@@ -5582,10 +5591,10 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts",
-        "spawned:tests/nar/todo7-validation.test.ts"
+        "spawned:tests/nar/todo7-validation.test.ts",
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "086c803ea59af1e5"
+      "hash": "0182cc4a34d35017"
     },
     "oracle.self.mod.scaffoldCapability": {
       "id": "oracle.self.mod.scaffoldCapability",
@@ -5612,10 +5621,10 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts",
-        "spawned:tests/nar/todo7-validation.test.ts"
+        "spawned:tests/nar/todo7-validation.test.ts",
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "be082a26961c83a9"
+      "hash": "6ac14fcb4c03beb9"
     },
     "oracle.self.mod.registerTool": {
       "id": "oracle.self.mod.registerTool",
@@ -5642,10 +5651,11 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts",
-        "spawned:tests/nar/todo7-validation.test.ts"
+        "spawned:tests/nar/todo7-validation.test.ts",
+        "spawned:tests/obligations/06-seeded-replay.test.ts",
+        "spawned:tests/unit/tools/register-tool.test.ts"
       ],
-      "hash": "77b6077b28c92a45"
+      "hash": "6c2d31516382af65"
     },
     "oracle.self.mod.registerRule": {
       "id": "oracle.self.mod.registerRule",
@@ -5672,10 +5682,11 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts",
-        "spawned:tests/nar/todo7-validation.test.ts"
+        "spawned:tests/nar/integration/self-improvement-litmus.test.ts",
+        "spawned:tests/nar/todo7-validation.test.ts",
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "7fcc10095f83f1a0"
+      "hash": "7002803939691156"
     },
     "oracle.self.mod.applyFix": {
       "id": "oracle.self.mod.applyFix",
@@ -5702,10 +5713,11 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts",
-        "spawned:tests/nar/todo7-validation.test.ts"
+        "spawned:tests/nar/integration/self-improvement-litmus.test.ts",
+        "spawned:tests/nar/todo7-validation.test.ts",
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "b8954c3db62ee151"
+      "hash": "6cced6588116e2f9"
     },
     "oracle.transport.cli": {
       "id": "oracle.transport.cli",
@@ -5771,10 +5783,10 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts",
+        "spawned:tests/obligations/06-seeded-replay.test.ts",
         "spawned:tests/unit/surface/repl.test.ts"
       ],
-      "hash": "d0c5e7079677ad94"
+      "hash": "e1f5ba702c36607b"
     },
     "oracle.transport.http": {
       "id": "oracle.transport.http",
@@ -5796,11 +5808,12 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts",
         "spawned:tests/nar/todo20-docs.test.ts",
-        "spawned:tests/nar/todo29a-a10.test.ts"
+        "spawned:tests/nar/todo29a-a10.test.ts",
+        "spawned:tests/obligations/06-seeded-replay.test.ts",
+        "spawned:tests/unit/agent/context.test.ts"
       ],
-      "hash": "15d730b44de0edaa"
+      "hash": "646240306508fa67"
     },
     "oracle.transport.ws": {
       "id": "oracle.transport.ws",
@@ -5821,11 +5834,12 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts",
         "spawned:tests/nar/todo20-docs.test.ts",
-        "spawned:tests/nar/todo29a-a10.test.ts"
+        "spawned:tests/nar/todo29a-a10.test.ts",
+        "spawned:tests/obligations/06-seeded-replay.test.ts",
+        "spawned:tests/unit/agent/context.test.ts"
       ],
-      "hash": "5f018746321b7d5c"
+      "hash": "2c6486b29785cdf6"
     },
     "oracle.transport.irc": {
       "id": "oracle.transport.irc",
@@ -5846,9 +5860,9 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts"
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "5dfc6433fc841d8b"
+      "hash": "2733fa9574c6e768"
     },
     "oracle.transport.mcp": {
       "id": "oracle.transport.mcp",
@@ -5871,11 +5885,11 @@
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/io/mcp-client.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts",
         "spawned:tests/nar/benchmark-infra.test.ts",
-        "spawned:tests/nar/canonical-form.test.ts"
+        "spawned:tests/nar/canonical-form.test.ts",
+        "spawned:tests/obligations/06-seeded-replay.test.ts"
       ],
-      "hash": "b2335b414a212533"
+      "hash": "3f157c037740fc9c"
     },
     "oracle.transport.stdio": {
       "id": "oracle.transport.stdio",
@@ -5897,11 +5911,12 @@
         "spawned:tests/gates/obligations-battery.test.ts",
         "spawned:tests/gates/totality-liveness.test.ts",
         "spawned:tests/logic/registry.test.ts",
-        "spawned:tests/loop/contracts/schemas.test.ts",
+        "spawned:tests/obligations/06-seeded-replay.test.ts",
         "spawned:tests/unit/mcp/serve-bundle-settle.test.ts",
-        "spawned:tests/unit/mcp/transports-settle.test.ts"
+        "spawned:tests/unit/mcp/transports-settle.test.ts",
+        "spawned:tests/unit/server/mcp/mcp.test.ts"
       ],
-      "hash": "3583906a02592aeb"
+      "hash": "cbb759683903b20d"
     },
     "game.snake": {
       "id": "game.snake",
@@ -6083,12 +6098,12 @@
         "spawned:tests/nar/game-registry.test.ts",
         "spawned:tests/nar/property/games.test.ts",
         "spawned:tests/nar/rl/baselines/baselines.test.ts",
+        "spawned:tests/nar/rl/baselines/ppo-dqn.test.ts",
         "spawned:tests/nar/rl/games.test.ts",
-        "spawned:tests/nar/rl/parity/gridworld-qlearning.test.ts",
         "spawned:tests/nar/todo19-gates.test.ts",
         "spawned:tests/nar/todo19-profiles.test.ts"
       ],
-      "hash": "0080499cb1ec7508"
+      "hash": "a63138daad5c49e3"
     },
     "game.bandit": {
       "id": "game.bandit",
@@ -6900,9 +6915,10 @@
       "since": "0.1.0",
       "active": true,
       "proof": [
-        "spawned:tests/nar/todo7-validation.test.ts"
+        "spawned:tests/nar/todo7-validation.test.ts",
+        "spawned:tests/unit/tools/register-tool.test.ts"
       ],
-      "hash": "218e11bd09491c93"
+      "hash": "7969afcf0559aa1c"
     },
     "self-mod.register-rule": {
       "id": "self-mod.register-rule",
@@ -6927,9 +6943,10 @@
       "since": "0.1.0",
       "active": true,
       "proof": [
+        "spawned:tests/nar/integration/self-improvement-litmus.test.ts",
         "spawned:tests/nar/todo7-validation.test.ts"
       ],
-      "hash": "c9a342f8f800428d"
+      "hash": "f53bf4927ef25fd5"
     },
     "self-mod.apply-fix": {
       "id": "self-mod.apply-fix",
@@ -6954,9 +6971,10 @@
       "since": "0.1.0",
       "active": true,
       "proof": [
+        "spawned:tests/nar/integration/self-improvement-litmus.test.ts",
         "spawned:tests/nar/todo7-validation.test.ts"
       ],
-      "hash": "0860729fbe101058"
+      "hash": "75856b17186393e7"
     },
     "focus.focus": {
       "id": "focus.focus",
@@ -7772,9 +7790,10 @@
         "program:serve-agent-no-lm-warning",
         "program:serve-http-health",
         "spawned:tests/nar/todo20-docs.test.ts",
-        "spawned:tests/nar/todo29a-a10.test.ts"
+        "spawned:tests/nar/todo29a-a10.test.ts",
+        "spawned:tests/unit/agent/context.test.ts"
       ],
-      "hash": "48843686c1874e68"
+      "hash": "900a41886ba2a2f7"
     },
     "transport.ws": {
       "id": "transport.ws",
@@ -7792,9 +7811,10 @@
       "proof": [
         "program:serve-ws-boot",
         "spawned:tests/nar/todo20-docs.test.ts",
-        "spawned:tests/nar/todo29a-a10.test.ts"
+        "spawned:tests/nar/todo29a-a10.test.ts",
+        "spawned:tests/unit/agent/context.test.ts"
       ],
-      "hash": "90149187c2800e14"
+      "hash": "5445b0b9966aaa62"
     },
     "transport.irc": {
       "id": "transport.irc",
@@ -7853,9 +7873,10 @@
         "program:serve-mcp-boot",
         "spawned:tests/cli/cli-surface.test.ts",
         "spawned:tests/unit/mcp/serve-bundle-settle.test.ts",
-        "spawned:tests/unit/mcp/transports-settle.test.ts"
+        "spawned:tests/unit/mcp/transports-settle.test.ts",
+        "spawned:tests/unit/server/mcp/mcp.test.ts"
       ],
-      "hash": "198c96c3c58a9e4a"
+      "hash": "58467cd1ac64dca7"
     },
     "premise.selection": {
       "id": "premise.selection",
@@ -7872,11 +7893,11 @@
       "active": true,
       "proof": [
         "spawned:tests/nar/extended-rules.test.ts",
-        "spawned:tests/nar/todo27-composition.test.ts",
-        "spawned:tests/nar/todo27-premise-config.test.ts",
+        "spawned:tests/nar/premise-prolog-resolution.test.ts",
+        "spawned:tests/nar/todo27-cognitive-strategies.test.ts",
         "spawned:tests/nar/unit/strategies.test.ts"
       ],
-      "hash": "6f611d424bf5d699"
+      "hash": "697515ccda145a19"
     },
     "premise.term-link": {
       "id": "premise.term-link",
@@ -7892,12 +7913,10 @@
       "since": "0.1.0",
       "active": true,
       "proof": [
-        "spawned:tests/nar/todo27-associative-write.test.ts",
-        "spawned:tests/nar/todo27-dead-composition.test.ts",
-        "spawned:tests/nar/todo27-resolution.test.ts",
+        "spawned:tests/nar/todo27-cognitive-strategies.test.ts",
         "spawned:tests/unit/strategies/link-layer-strategy.test.ts"
       ],
-      "hash": "12c0d5b8feda5436"
+      "hash": "dfc0e142a95addd9"
     },
     "premise.prolog-resolution": {
       "id": "premise.prolog-resolution",
@@ -8068,13 +8087,12 @@
       "since": "0.1.0",
       "active": true,
       "proof": [
-        "spawned:tests/nar/todo27-associative-write.test.ts",
         "spawned:tests/nar/todo29a-a5.test.ts",
         "spawned:tests/nar/unit/memory-index.test.ts",
         "spawned:tests/unit/memory/associative.test.ts",
         "spawned:tests/unit/memory/memory-index-port.test.ts"
       ],
-      "hash": "621be0431e22661f"
+      "hash": "6bbe8df4c1931da4"
     },
     "memory.fold-memory": {
       "id": "memory.fold-memory",

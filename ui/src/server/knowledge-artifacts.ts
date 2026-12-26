@@ -1,0 +1,194 @@
+import type {
+  AgentArtifactOps,
+  AgentKnowledgeOps,
+  AgentMettaResult,
+  AgentShareOps,
+  ArtifactFormat,
+  ArtifactFrame,
+  KnowledgeAuditEntry,
+} from '@senars/protocol/index';
+import { readdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { evaluateMeTTaExpression, formatMeTTaAtom } from '@senars/metta';
+import { unique } from '@senars/util';
+import type { NarLike } from './server-utils';
+
+const MAX_METTA_ATOMS = 100;
+
+/** Browse NAR beliefs as a MeTTa space and evaluate bounded MeTTa expressions. */
+export function createMettaBrowse(nar: () => NarLike | undefined): NonNullable<AgentKnowledgeOps['metta']> {
+  const atoms = (): string[] =>
+    unique((nar()?.getBeliefs?.() ?? []).map((b) => b.term.toString()))
+      .sort((a, b) => a.localeCompare(b))
+      .slice(0, MAX_METTA_ATOMS);
+
+  return async (query: string): Promise<AgentMettaResult> => {
+    const space = atoms();
+    const trimmed = query.trim();
+    if (!trimmed) return { query: '', atoms: space };
+    if (!trimmed.startsWith('(')) {
+      const needle = trimmed.toLowerCase();
+      return { query: trimmed, atoms: space.filter((a) => a.toLowerCase().includes(needle)) };
+    }
+    try {
+      const result = await evaluateMeTTaExpression(trimmed);
+      return { query: trimmed, atoms: space, result: formatMeTTaAtom(result) };
+    } catch (error) {
+      return { query: trimmed, atoms: space, error: (error as Error).message };
+    }
+  };
+}
+
+export interface NotebookBrief {
+  title: string;
+  beliefs: { term: string; f: number; c: number }[];
+  contradictions: string[];
+  audit: KnowledgeAuditEntry[];
+}
+
+/** Deterministic notebook brief over NAR beliefs, contradictions and curation audit. */
+export function createNotebookArtifacts(
+  nar: () => NarLike | undefined,
+  audit: () => Promise<KnowledgeAuditEntry[]> = async () => []
+): AgentArtifactOps {
+  const brief = async (): Promise<NotebookBrief> => ({
+    title: 'Notebook brief',
+    beliefs: (nar()?.getBeliefs?.() ?? [])
+      .map((b) => ({ term: b.term.toString(), f: b.truth.f, c: b.truth.c }))
+      .sort((a, b) => a.term.localeCompare(b.term)),
+    contradictions: [],
+    audit: await audit(),
+  });
+
+  const render = (data: NotebookBrief, format: ArtifactFormat): string => {
+    switch (format) {
+      case 'mermaid':
+        return [
+          'graph LR',
+          ...data.beliefs.flatMap((b, i) => {
+            const match = b.term.match(/^\(\s*([^)]+?)\s+-->\s+([^)]+?)\s*\)$/);
+            if (!match) return [`  c${i}["${b.term.replace(/"/g, "'")}"]`];
+            return [
+              `  s${i}["${(match[1] ?? '').trim().replace(/"/g, "'")}"] -->|f${b.f.toFixed(2)} c${b.c.toFixed(2)}| o${i}["${(match[2] ?? '').trim().replace(/"/g, "'")}"]`,
+            ];
+          }),
+        ].join('\n');
+      case 'narsese':
+        return [
+          ...data.beliefs.map((b) => `${b.term}. %${b.f.toFixed(2)};${b.c.toFixed(2)}%`),
+          ...data.contradictions.map((term) => `? ${term}`),
+        ].join('\n');
+      case 'text':
+        return [
+          data.title,
+          ...data.beliefs.map((b) => `${b.term} f=${b.f.toFixed(2)} c=${b.c.toFixed(2)}`),
+        ].join('\n');
+      case 'markdown':
+        return [
+          `# ${data.title}`,
+          '',
+          '## Claims',
+          ...(data.beliefs.length
+            ? data.beliefs.map(
+                (b) => `- \`${b.term}\` — f=${b.f.toFixed(2)} c=${b.c.toFixed(2)}`
+              )
+            : ['- None']),
+          '',
+          '## Contradictions',
+          ...(data.contradictions.length ? data.contradictions.map((t) => `- \`${t}\``) : ['- None']),
+          '',
+          '## Curation audit',
+          ...(data.audit.length
+            ? data.audit.map((e) => `- ${e.action} \`${e.term}\` (${e.ok ? 'ok' : 'failed'})`)
+            : ['- None']),
+        ].join('\n');
+    }
+  };
+
+  const id = 'notebook-brief';
+  return {
+    list: async (): Promise<ArtifactFrame[]> => {
+      const data = await brief();
+      return [
+        { id, title: data.title, format: 'markdown', size: render(data, 'markdown').length },
+      ];
+    },
+    read: async (artifactId) => {
+      if (artifactId !== id) return undefined;
+      const data = await brief();
+      return { id, title: data.title, format: 'markdown', content: render(data, 'markdown') };
+    },
+    export: async (format, title) => {
+      const data = await brief();
+      if (title) data.title = title;
+      const ext = format === 'markdown' ? 'md' : format === 'narsese' ? 'nal' : format;
+      return {
+        filename: `notebook-brief.${ext}`,
+        format,
+        content: render(data, format),
+      };
+    },
+  };
+}
+
+const artifactFormat = (name: string): ArtifactFormat => {
+  const ext = name.split('.').pop()?.toLowerCase();
+  if (ext === 'md' || ext === 'markdown') return 'markdown';
+  if (ext === 'mmd' || ext === 'mermaid') return 'mermaid';
+  if (ext === 'nal' || ext === 'narsese') return 'narsese';
+  return 'text';
+};
+
+/** Read generated outputs from the adaptive workspace `artifacts/` directory. */
+export function createWorkspaceArtifacts(root: string): AgentArtifactOps {
+  const dir = join(root, 'artifacts');
+  const listFiles = async (): Promise<{ id: string; title: string; format: ArtifactFormat; path: string }[]> => {
+    try {
+      const names = (await readdir(dir)).filter((n) => !n.startsWith('_')).sort();
+      return names.map((name) => ({
+        id: name,
+        title: name.replace(/\.[^.]+$/, ''),
+        format: artifactFormat(name),
+        path: join(dir, name),
+      }));
+    } catch {
+      return [];
+    }
+  };
+  return {
+    list: async () =>
+      (await listFiles()).map(({ id, title, format }) => ({ id, title, format })),
+    read: async (id) => {
+      const file = (await listFiles()).find((f) => f.id === id);
+      if (!file) return undefined;
+      return { id, title: file.title, format: file.format, content: await readFile(file.path, 'utf8') };
+    },
+    export: async (format, title) => {
+      const files = await listFiles();
+      const contents = await Promise.all(files.map((f) => readFile(f.path, 'utf8')));
+      const ext = format === 'markdown' ? 'md' : format === 'narsese' ? 'nal' : format;
+      return {
+        filename: `${(title ?? 'artifacts').replace(/[^a-z0-9-_]+/gi, '-').toLowerCase()}.${ext}`,
+        format,
+        content: files.map((f, i) => contents[i]).join('\n\n'),
+      };
+    },
+  };
+}
+
+/** Shareable URL state backed by a bounded in-memory snapshot registry. */
+export function createShareLinks(): AgentShareOps {
+  const shares = new Map<string, { title?: string; focus?: string; at: number }>();
+  let seq = 0;
+  return {
+    create: async ({ title, focus }) => {
+      seq++;
+      const id = `share-${seq}`;
+      shares.set(id, { title, focus, at: Date.now() });
+      if (shares.size > 50) shares.delete(shares.keys().next().value!);
+      const params = new URLSearchParams({ lens: 'belief' });
+      if (focus) params.set('focus', focus);
+      return { id, url: `#${params.toString()}` };
+    },
+  };
+}

@@ -5,6 +5,8 @@ import {
   $agentActivity,
   $agentApprovals,
   $agentBackends,
+  $agentCheckpoints,
+  $agentReplay,
   $agentPending,
   $agentRuns,
   $agentStatus,
@@ -125,6 +127,40 @@ describe('P4 adaptive runs surface', () => {
       select.dispatchEvent(new Event('change'));
     }
     expect(frames).toContainEqual({ type: 'agent.select', id: 'adaptive' });
+    host.remove();
+    stopFakeWs();
+  });
+
+  it('renders checkpoints, replay diff and restore controls', async () => {
+    startFakeWs();
+    $agentCheckpoints.set([{
+      id: 'cp-1', at: 1, reason: 'state persisted', mode: 'task',
+      steps: 0, experienceCount: 1, memoryFiles: ['topic.md'],
+    }]);
+    $agentReplay.set({
+      checkpoint: $agentCheckpoints.get()[0],
+      current: { id: 'cp-2', at: 2, reason: 'current', mode: 'task', steps: 1, experienceCount: 3, memoryFiles: ['topic.md'] },
+      diff: [{ path: 'experienceCount', before: 1, after: 3 }],
+      timeline: [{ id: 'act-1', at: 1, kind: 'run', message: 'Adaptive task received' }],
+    });
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const panel = document.createElement('s-runs-panel') as HTMLElement & {
+      show(tab: 'replay'): void; updateComplete: Promise<boolean>;
+    };
+    host.appendChild(panel);
+    await panel.updateComplete;
+    panel.show('replay');
+    await panel.updateComplete;
+    const root = panel.shadowRoot!;
+    expect(frames).toContainEqual({ type: 'agent.checkpoints' });
+    expect(root.querySelector('[data-checkpoint-id="cp-1"]')?.textContent).toContain('state persisted');
+    (root.querySelector('[data-action="checkpoint-replay"]') as HTMLButtonElement).click();
+    expect(frames).toContainEqual({ type: 'agent.replay', checkpointId: 'cp-1' });
+    (root.querySelector('[data-action="checkpoint-restore"]') as HTMLButtonElement).click();
+    expect(frames).toContainEqual({ type: 'agent.checkpoint.restore', checkpointId: 'cp-1' });
+    expect(root.querySelector('[data-action="replay-result"]')?.textContent).toContain('experienceCount');
+    expect(root.querySelector('[data-action="replay-result"]')?.textContent).toContain('Adaptive task received');
     host.remove();
     stopFakeWs();
   });

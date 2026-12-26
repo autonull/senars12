@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import type { ComponentRecordFrame } from './components';
+import type { ArtifactFormat, ArtifactFrame } from './artifacts';
+import type { AgentBootstrapResult, ComponentRecordFrame } from './components';
 import type { ContextSectionFrame, MemoryFileFrame } from './memory';
 import type {
   KnowledgeAction,
@@ -77,6 +78,7 @@ export interface AgentComponentOps {
   diff(id: string): Promise<{ previous?: string; current: string }>;
   rollback(id: string, version: number): Promise<void>;
   test(id: string, input: Record<string, unknown>): Promise<{ ok: boolean; value: unknown; error?: string; truncated?: boolean }>;
+  bootstrap?(): Promise<AgentBootstrapResult>;
 }
 
 export interface AgentMemoryOps {
@@ -94,8 +96,16 @@ export interface AgentContextOps {
   }>;
 }
 
+export interface AgentMettaResult {
+  query: string;
+  atoms: string[];
+  result?: string;
+  error?: string;
+}
+
 export interface AgentKnowledgeOps {
   contradictions(): Promise<KnowledgeContradictionFrame[]>;
+  claims?(): Promise<KnowledgeClaimFrame[]>;
   claim(term: string): Promise<KnowledgeClaimFrame | undefined>;
   act?(
     term: string,
@@ -104,6 +114,41 @@ export interface AgentKnowledgeOps {
   ): Promise<KnowledgeAuditEntry>;
   audit?(): Promise<KnowledgeAuditEntry[]>;
   undo?(id: string): Promise<{ ok: boolean; detail?: string }>;
+  metta?(query: string): Promise<AgentMettaResult>;
+}
+
+export interface AgentArtifactOps {
+  list(): Promise<ArtifactFrame[]>;
+  read(id: string): Promise<{ id: string; title: string; format: ArtifactFormat; content: string } | undefined>;
+  export(format: ArtifactFormat, title?: string): Promise<{ filename: string; format: ArtifactFormat; content: string }>;
+}
+
+export interface AgentShareOps {
+  create(input: { title?: string; focus?: string }): Promise<{ id: string; url: string }>;
+}
+
+export interface AgentCheckpointSummary {
+  id: string;
+  at: number;
+  runId?: string;
+  reason: string;
+  mode: 'task' | 'autonomous' | 'selection';
+  steps: number;
+  experienceCount: number;
+  memoryFiles: string[];
+}
+
+export interface AgentReplayResult {
+  checkpoint: AgentCheckpointSummary;
+  current: AgentCheckpointSummary;
+  diff: { path: string; before: unknown; after: unknown }[];
+  timeline: AgentActivityEntry[];
+}
+
+export interface AgentReplayOps {
+  checkpoints(): Promise<AgentCheckpointSummary[]>;
+  replay(input?: { checkpointId?: string; runId?: string }): Promise<AgentReplayResult>;
+  restore(checkpointId: string): Promise<boolean>;
 }
 
 export interface AgentApprovalOps {
@@ -131,5 +176,8 @@ export interface AgentBackend {
   memory?(): AgentMemoryOps | undefined;
   context?(): AgentContextOps | undefined;
   knowledge?(): AgentKnowledgeOps | undefined;
+  artifacts?(): AgentArtifactOps | undefined;
+  share?(): AgentShareOps | undefined;
+  replay?(): AgentReplayOps | undefined;
   dispose?(): void;
 }

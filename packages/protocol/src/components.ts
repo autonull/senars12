@@ -44,3 +44,14 @@ export const ComponentsTestResultMsg = msg('components.testResult', {
   error: z.string().optional(),
   truncated: z.boolean().optional(),
 });
+export const AgentBootstrapResultSchema = z.object({
+  generated: z.array(z.string()),
+  executed: z.array(z.string()),
+  results: z.record(z.string(), z.object({ ok: z.boolean(), value: z.unknown().optional(), error: z.string().optional() })),
+  errors: z.array(z.string()),
+});
+export type AgentBootstrapResult = z.infer<typeof AgentBootstrapResultSchema>;
+export const AgentBootstrapMsg = msg('agent.bootstrap', {});
+export const AgentBootstrappedMsg = msg('agent.bootstrapped', {
+  result: AgentBootstrapResultSchema,
+});

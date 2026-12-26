@@ -1,4 +1,5 @@
 import type { Agent } from '@senars/core';
+import { termParser } from '@senars/terms';
 import type {
   AgentActivityEntry,
   AgentBackend,
@@ -9,6 +10,7 @@ import type {
   KnowledgeContradictionFrame,
 } from '@senars/protocol/index';
 import { createKnowledgeCuration } from '../knowledge-curation';
+import { createMettaBrowse, createNotebookArtifacts, createShareLinks } from '../knowledge-artifacts';
 import type { NarLike, RevisionEntry } from '../server-utils';
 
 const negate = (term: string): string =>
@@ -53,35 +55,51 @@ export function createNarKnowledgeOps(
     return found.sort((a, b) => a.term.localeCompare(b.term));
   };
 
+  const claimOf = async (term: string): Promise<KnowledgeClaimFrame | undefined> => {
+    const list = beliefs();
+    const match = list.find((b) => b.term === term);
+    if (!match) return undefined;
+    let history: RevisionEntry[] = [];
+    try {
+      history = nar()?.getRevisionHistory?.(termParser.parse(term)) ?? [];
+    } catch {
+      history = [];
+    }
+    const sources = history.filter((h) => h.source === 'input').map((h) => h.stampId);
+    const derivations = history
+      .filter((h) => h.source !== 'input')
+      .map((h) => `${h.source}:${h.stampId}`);
+    const parts = term.split(/-->/);
+    const related = list
+      .filter((b) => b.term !== term && parts.some((part) => part.trim() && b.term.includes(part.trim())))
+      .slice(0, 10)
+      .map((b) => b.term);
+    const conflicts = await contradictions();
+    return {
+      term,
+      truth: { f: match.f, c: match.c },
+      evidenceCount: history.length || 1,
+      sources,
+      derivations,
+      related,
+      contradictions: conflicts
+        .filter((c) => c.claims.includes(term))
+        .flatMap((c) => c.claims.filter((other) => other !== term)),
+    };
+  };
+
   return {
     contradictions,
-    claim: async (term: string): Promise<KnowledgeClaimFrame | undefined> => {
-      const list = beliefs();
-      const match = list.find((b) => b.term === term);
-      if (!match) return undefined;
-      const history: RevisionEntry[] = nar()?.getRevisionHistory?.(term) ?? [];
-      const sources = history.filter((h) => h.source === 'input').map((h) => h.stampId);
-      const derivations = history
-        .filter((h) => h.source !== 'input')
-        .map((h) => `${h.source}:${h.stampId}`);
-      const parts = term.split(/-->/);
-      const related = list
-        .filter((b) => b.term !== term && parts.some((part) => part.trim() && b.term.includes(part.trim())))
-        .slice(0, 10)
-        .map((b) => b.term);
-      const conflicts = await contradictions();
-      return {
-        term,
-        truth: { f: match.f, c: match.c },
-        evidenceCount: history.length || 1,
-        sources,
-        derivations,
-        related,
-        contradictions: conflicts
-          .filter((c) => c.claims.includes(term))
-          .flatMap((c) => c.claims.filter((other) => other !== term)),
-      };
+    claims: async () => {
+      const terms = beliefs().map((b) => b.term).slice(0, 50);
+      const claims = await Promise.all(terms.map((term) => claimOf(term)));
+      return claims.filter((c): c is KnowledgeClaimFrame => !!c);
     },
+    claim: claimOf,
+    act: (term, action, params) => curation.act(term, action, params),
+    audit: () => curation.audit(),
+    undo: (id) => curation.undo(id),
+    metta: createMettaBrowse(nar),
   };
 }
 
@@ -105,6 +123,7 @@ export function createNarBackend(
       context: false,
       knowledge: true,
       channels: false,
+      replay: false,
     },
   };
   const entries: AgentActivityEntry[] = [];
@@ -118,6 +137,8 @@ export function createNarBackend(
     if (entries.length > 100) entries.shift();
   };
   const curation = createKnowledgeCuration(nar);
+  const artifacts = createNotebookArtifacts(nar, () => curation.audit());
+  const share = createShareLinks();
   const unsubscribe = agent.on('*', onEvent);
 
   return {
@@ -145,6 +166,8 @@ export function createNarBackend(
     knowledge(): AgentKnowledgeOps {
       return createNarKnowledgeOps(nar, curation);
     },
+    artifacts: () => artifacts,
+    share: () => share,
     dispose(): void {
       unsubscribe();
     },

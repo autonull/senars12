@@ -45,6 +45,7 @@ export function setupNextSteps(): string[] {
     'Start the chat agent and ask your first question:  senars bot',
     'No LM needed for a first derivation:  senars logic prove "parent(john, mary). parent(mary, ann). ancestor(X, Y) :- parent(X, Y). ancestor(X, Y) :- parent(X, Z), ancestor(Z, Y)." "ancestor(john, ann)"',
     'Full diagnostics any time:  senars doctor check',
+    'Labeled scripted offline demo (no credentials):  pnpm demo   →   "Try offline demo" in Work',
   ];
 }
 
@@ -80,6 +81,9 @@ export function setupRemedies(pick: {
       `Configured provider "${pick.provider}" is not reachable even though a local model is present. For a fully local run use the embedded default:  LM_PROVIDER=llamacpp-embedded senars bot`
     );
   }
+  remedies.push(
+    'No credentials or model yet? Run the labeled scripted demo without a provider:  pnpm demo   →   "Try offline demo" in Work'
+  );
   return remedies;
 }
 

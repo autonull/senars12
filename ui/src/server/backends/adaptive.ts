@@ -1,6 +1,12 @@
 import { ApprovalService } from '@senars/agent/ApprovalService';
 import type { MemoryDocs } from '@senars/agent/capabilities';
-import type { AgentBackend, AgentContextOps, AgentKnowledgeOps } from '@senars/protocol/index';
+import type {
+  AgentArtifactOps,
+  AgentBackend,
+  AgentContextOps,
+  AgentKnowledgeOps,
+  AgentShareOps,
+} from '@senars/protocol/index';
 import {
   AdaptiveRuntime,
   type AdaptiveChannel,
@@ -23,6 +29,8 @@ export type AdaptiveBackendOptions = {
   readonly memory?: MemoryDocs;
   readonly context?: AgentContextOps;
   readonly knowledge?: AgentKnowledgeOps;
+  readonly artifacts?: AgentArtifactOps;
+  readonly share?: AgentShareOps;
   readonly maxLoopIterations?: number;
 };
 

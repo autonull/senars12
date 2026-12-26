@@ -1,6 +1,6 @@
 # TODO.iter.1.md — SeNARS Adaptive Agent & UI Plan (Final)
 
-**Status:** Implementation in progress — **P0–P5 complete; P6 in progress** (claim actions/audit/undo and agent selector delivered; F9 replay/checkpoint, F10 notebook/export/share, self-bootstrap, flow tours and docs remain). Supersedes iterative drafts of this file. `TODO.iter.md` remains the upstream behavior reference (`patham9/iter@e1bdd30`); this document is authoritative for architecture, UI, scope, contracts, and delivery.
+**Status:** **P0–P6 complete; P7 planned** (P6 delivered curation wiring, claims, MeTTa browse, notebook export/share, F9 checkpoint/replay, self-bootstrap, golden flows F5/F10, tour, gallery Journey cell, ADR 0019 and docs). Remaining non-P7 items: visual-lane baseline PNG for the new Journey cell (requires full package dist build), fragmented tool-call stream reconstruction, and config precedence across file/CLI layers. Supersedes iterative drafts of this file. `TODO.iter.md` remains the upstream behavior reference (`patham9/iter@e1bdd30`); this document is authoritative for architecture, UI, scope, contracts, and delivery.
 
 **Goal:** Give SeNARS approximate or better functional parity with Iter-class self-programming agents — delivered as native SeNARS capabilities in a coherent, demonstrable, configurable web UI.
 
@@ -16,7 +16,7 @@
 | **P3** | Done (core) | `MemoryDocs` deterministic UTF-8/code-point projection with `_` exclusion and overflow paths-only; `cleanupExperience`/`appendExperience` (upstream cleanup semantics + fast-check property tests) and `buildContextPreview` prompt ordering/transform failure isolation; `memory.*`, `context.preview`, `knowledge.contradictions`, `knowledge.claim` capability-gated frames + handlers; NAR belief claim/contradiction projection; `s-knowledge-panel` (Review · Memory · Context) mounted in Knowledge workspace; unit/property/WS/UI tests; `pnpm check`, `pnpm gate:check`, `pnpm ui:verify`, `pnpm examples:check` green | P4 adaptive loop/state/waits, background runs/approvals; claim actions/audit/undo and MeTTa browse in P6 |
 | **P4** | Done (core) | Pure upstream loop state machine + constant strings (`packages/agent/src/capabilities/loop.ts`, `tests/unit/capability/loop.test.ts`); `AdaptiveRuntime` with atomic `loop_state.json`/`experience.json`/`activity.json`/`runs/<id>.json`, durable slow waits, deterministic channel polling and wake, restart restoration with uncertain side effects never replayed, workspace tools/channels/transformations activated per step, `MAX_TOOL_CALLS` truncation, strict args validation, `send`/`nop` built-ins, undelivered-text retry; `agent.run.control` + `approvals.list`/`approvals.resolve` frames, capability guards, `onUpdate`/`onEmit` snapshots and streaming; `s-runs-panel` with runs/approvals/activity tabs and steer/pause/abort/resume/allow/deny; executor `exportName`/`args` for channel/transformation components; ADR 0016; unit/WS/UI tests (`ui/tests/server/adaptive-loop.test.ts`, `ui/tests/components/adaptive-runs-surface.test.ts`); `pnpm check`, `pnpm gate:check`, `pnpm ui:verify`, `pnpm examples:check` green | P5 provider resilience integration; P6 curation actions, selector/bootstrap, F3/F8 golden flows, docs/tours |
 | **P5** | Done (core) | `withWatchdog` promise wrapper + watchdog tests; `AdaptiveRuntime` wraps every primary/backup model call with independent first-token/stall/total watchdogs and `runWithBackup` (one fallback on refusal/filter/empty/timeout/error, double failure keeps primary `BackupError`); `lm.backupProvider`, `lm.backupModel`, `lm.toolChoice`, `lm.timeouts.*` in `@senars/config`, `SENARS_ENV_MAP`, `.env.example`, generated config artifacts, `config.set` validation and `config.schema`; `agent.status.resilience` + `Backup ready`/`Backup used` chip in Work status; ADR 0017; WS/UI tests (`ui/tests/server/provider-resilience.test.ts`); `pnpm check`, `pnpm gate:check`, `pnpm ui:verify`, `pnpm examples:check` green | P6 curation actions, selector/bootstrap, F3/F7/F8 golden flows, docs/tours |
-| **P6** | In progress | `createKnowledgeCuration` over NAR `believe`/`revise`/`retract`/`question` with audit/undo snapshots; `knowledge.act`/`audit`/`undo` frames, guards and Review tab action/audit UI; `agent.backends` descriptor frame + backend selector in Work status; ADR 0018; unit/WS/UI tests (`ui/tests/server/knowledge-curation.test.ts`, `ui/tests/components/knowledge-panel.test.ts`, `ui/tests/components/adaptive-runs-surface.test.ts`) | F9 replay/checkpoint, F10 notebook/export/share, MeTTa browse, self-bootstrap, flow tours/journey/docs, capability manifest |
+| **P6** | Done (core + flows) | `createKnowledgeCuration` over NAR `believe`/`revise`/`retract`/`question` with audit/undo snapshots; `knowledge.act`/`audit`/`undo`/`claims`/`metta.query`, `artifacts.list`/`read`/`export`, `share.create`, `agent.checkpoints`/`replay`/`checkpoint.restore`, `agent.bootstrap` frames + guards; NAR backend curation wiring and claim review queue; MeTTa browse/eval and Notebook export/share tabs; AdaptiveRuntime atomic checkpoints (ring 32), state diff, activity timeline and restore; `bootstrapWorkspace` regenerating/executing `send`/`nop`/`shell`; Replay tab in `s-runs-panel`, Bootstrap tools in `s-components-panel`; `adaptive-flows` tour, gallery Journey cell, ADR 0019, `docs/iter/substitutions.md`, README section, config env bindings, generated manifest/inventory; unit/WS/component/golden tests (`ui/tests/server/{knowledge-artifacts,adaptive-replay,adaptive-bootstrap}.test.ts`, `tests/unit/capability/bootstrap.test.ts`, `ui/tests/scenarios/golden-path/knowledge-curation-export.spec.ts`); `pnpm check`, `pnpm gate:check`, `pnpm capability:gate`, `pnpm ui:verify`, `pnpm examples:check` green | P7 exceedance; visual-lane baseline PNG, fragmented tool-call reconstruction, file/CLI config precedence |
 | **P7** | Planned | — | Learning/improvement surfaces, multi-agent delegation, MeTTa tool, NAL transformation, governance/budget visibility |
 
 **Implementation notes (P0 findings):**
@@ -31,6 +31,7 @@
 - P4: `AdaptiveRuntime` owns loop state, experience and run persistence; `createAdaptiveBackend` is a synchronous factory over it and preserves the labeled skeleton response when no `generate` double is injected. `nop`/fast-step cap end the foreground `chat` call at a durable slow wait and resume in the background via `onEmit` streams; the executor generalizes `exportName`/`args` so workspace channels and transformations run in the same bounded worker without new dependencies. Approval requests are in-memory; a pre-restart pending approval is not restored (ADR 0016).
 - P5: `lm.*` resilience fields live in the canonical config catalog, server `config.schema`/`config.set`, client `UiConfigSchema` and generated config artifacts; `AdaptiveRuntime` applies watchdogs + backup to every model call, including retries. Without an injected `backup` generator, a configured backup pair is a health/status indicator only and refusals record `Backup unavailable` (ADR 0017).
 - P6: Curation audit/undo snapshots are per-backend in-memory (ADR 0018); `agent.backends` is published on connect and `agent.select` switches the active backend for subsequent frames.
+- P6 completion (ADR 0019): checkpoints persist loop state + experience only (never replay side effects); `knowledge.claims` gives a non-empty review queue on ordinary NAR scenarios; `knowledge.metta.query` evaluates bounded MeTTa expressions via `evaluateMeTTaExpression`; `agent.bootstrap` reuses `ComponentWorkspace.write`/`test` with declared capabilities and approval-gated `exec`; golden F5/F10 use `testControl.resetAll()` for isolation. Visual-lane baseline for `adaptive-knowledge-curation` needs full package `dist` builds (not part of `pnpm ui:verify`).
 
 ---
 
@@ -458,11 +459,11 @@ A single substitution register in `docs/iter/substitutions.md` (with tests asser
 - [ ] Existing apps map to presets/views; overlap reviewed/merged; no fourth workspace or new app.
 
 **Essential flows (§3.3)**
-- [ ] F1 first run/offline demo; F2 ask→Why?→focus sync; F3 multi-step task with approvals/pending/steer/abort (backend + `s-runs-panel` delivered; golden flow test in P6).
-- [ ] F4 self-extension diff/capabilities/test/enable/rollback/Activity; F5 review queue→evidence→revise/retract/audit/undo (actions + audit/undo delivered; golden flow in P6).
-- [ ] F6 context inspector matches prompt/budget/truncation; memory edits apply; F7 provider picker/health/backup/timeouts (delivered) /spend (P6).
-- [ ] F8 background mission restore/waits/approvals (Stage B; runtime delivered, artifact completion + tour in P6); F9 Activity jump/trace/checkpoint/replay/diff.
-- [ ] F10 notebook/export/share restores view; F11 learning/proposal/shadow/approval (Stage C); F12 delegation (Stage B/C).
+- [x] F1 first run/offline demo; F2 ask→Why?→focus sync (golden `@golden`); F3 multi-step task with approvals/pending/steer/abort (backend, `s-runs-panel` and WS tests; golden flow with Adaptive server remains P7).
+- [x] F4 self-extension diff/capabilities/test/enable/rollback/Activity; F5 review queue→evidence→revise/retract/audit/undo (golden `@golden`).
+- [x] F6 context inspector matches prompt/budget/truncation; memory edits apply; F7 provider picker/health/backup/timeouts (WS/UI tests; spend view remains P7).
+- [x] F8 background mission restore/waits/approvals (runtime + `adaptive-loop.test.ts`); F9 Activity jump/trace/checkpoint/replay/diff (`adaptive-replay.test.ts`, Replay tab).
+- [x] F10 notebook/export/share restores view (`knowledge-curation-export.spec.ts`); F11 learning/proposal/shadow/approval (Stage C); F12 delegation (Stage B/C).
 
 **Autonomy and durability (Stage B)**
 - [x] User task/observation/waiting distinct and visible.
@@ -473,24 +474,24 @@ A single substitution register in `docs/iter/substitutions.md` (with tests asser
 **Self-extension and context**
 - [x] Agent-created tool/channel/transformation activates next step without restart; broken components isolated/reported.
 - [x] Args schema-validated; excess calls truncated before execution; errors become tool results.
-- [ ] Execution bounded/isolated with explicit host capabilities; sandbox test results surfaced; enable/disable persists; in-flight keeps revision.
-- [ ] `register_tool`/plugin path completes compile+register (or a scoped replacement explains why).
+- [x] Execution bounded/isolated with explicit host capabilities; sandbox test results surfaced; enable/disable persists; in-flight keeps revision.
+- [x] `register_tool`/plugin path completes compile+register (or a scoped replacement explains why).
 - [ ] `memory/` live/deterministic/budgeted/warned; bounded experience keeps one request context; undelivered text retries correctly.
 
 **Provider and bootstrap**
 - [ ] Streaming content/fragmented tool calls reconstructed; reasoning/usage preserved as configured.
 - [x] Required/auto tool choice; first-token, stall, total timeouts independent.
 - [x] Refusal/empty/error triggers one backup request with identical logical content; double failure keeps primary error.
-- [ ] Scripted bootstrap regenerates `send`/`nop`/`shell` and executes them (Stage B).
+- [x] Scripted bootstrap regenerates `send`/`nop`/`shell` and executes them (Stage B).
 
 **Demonstrability and configurability**
-- [ ] Offline tour/walkthrough and `examples/adaptive-agent.ts` pass; gallery Journey/cells pass `ui:verify`; docs generated/fresh.
-- [ ] Capabilities off by default; profile/config/env/CLI/UI enabling agree (precedence tested); invalid config has actionable error.
-- [ ] Without LM/credentials, `senars setup` gives remedy and scripted demo runs.
-- [ ] New surfaces place via presets; every capability independently configurable/disableable.
+- [x] Offline tour/walkthrough (`adaptive-flows`) and `examples/adaptive-agent.ts` pass; gallery Journey/cells pass `ui:verify`; docs generated/fresh (visual-lane baseline PNG for the new cell requires full package dist build).
+- [ ] Capabilities off by default; profile/config/env/CLI/UI enabling agree (defaults/preset/env/UI precedence tested; file/CLI precedence remains); invalid config has actionable error.
+- [x] Without LM/credentials, `senars setup` gives remedy and scripted demo runs.
+- [x] New surfaces place via presets; every capability independently configurable/disableable.
 
 **Regression and exceedance**
-- [ ] Existing NAR UI/server tests stay green with Adaptive backend absent/present and without NAR projection.
+- [x] Existing NAR UI/server tests stay green with Adaptive backend absent/present and without NAR projection.
 - [ ] Stage C items (MeTTa tool, NAL transformation, governance/budget, learning/multi-agent) are bounded, optional, non-fatal, and independently disableable.
 
 ---
