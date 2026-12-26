@@ -83,6 +83,8 @@ export class SpaceHud extends BaseComponent {
   `;
 
   @state() private minimap = false;
+  @state() private peek = false;
+  @state() private lasso = false;
   @state() private telemetry = false;
   @state() private layout = layoutRegistry.getForScope('concept');
   @state() private trail: FocusRef[] = [];
@@ -148,6 +150,18 @@ export class SpaceHud extends BaseComponent {
         <button title="Fit graph to viewport" @click=${() => eventBus.emit('graph:fit')}>Fit</button>
         <button class="desktop-only" title="Toggle minimap" aria-pressed=${String(this.minimap)}
           @click=${() => eventBus.emit('graph:minimap-toggle')}>Minimap</button>
+        <button class="desktop-only" data-action="peek-toggle" title="Hover magnifier"
+          aria-pressed=${String(this.peek)}
+          @click=${() => {
+            this.peek = !this.peek;
+            eventBus.emit('graph:peek-toggle');
+          }}>Peek</button>
+        <button class="desktop-only" data-action="lasso-toggle" title="Lasso select (or Shift+drag)"
+          aria-pressed=${String(this.lasso)}
+          @click=${() => {
+            this.lasso = !this.lasso;
+            eventBus.emit('graph:lasso-toggle');
+          }}>Lasso</button>
         <button class="desktop-only" data-action="telemetry-toggle" title="Optional live telemetry overlay"
           aria-pressed=${String(this.telemetry)}
           @click=${() => {

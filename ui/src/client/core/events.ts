@@ -11,6 +11,7 @@
  */
 import { EventBus } from '@senars/events/event-bus';
 import type { ThemeName } from '../styles/tokens.generated';
+import type { MinimapSnapshot } from '../spacegraph/minimap-model';
 import type { TracePayload } from './trace-graph';
 
 /**
@@ -43,12 +44,17 @@ export type UiSignals = {
   'graph:search': string;
   'graph:layout': string;
   'graph:pan-to': { x: number; y: number };
+  'graph:node-select': { id: string };
   'graph:zoom-in': void;
   'graph:zoom-out': void;
   'graph:fit': void;
   /** Resolved theme applied to CSS and canvas consumers (P8.2 parity). */
   'theme:change': ThemeName;
   'graph:minimap-toggle': void;
+  'graph:minimap-snapshot': MinimapSnapshot;
+  'graph:peek-toggle': void;
+  'graph:lasso-toggle': void;
+  'graph:lasso': { ids: string[] };
   'graph:telemetry-toggle': void;
   'graph:legend-toggle': void;
   /** Open/close a registered overlay through the shell's one overlay host. */

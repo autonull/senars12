@@ -279,10 +279,21 @@ const viewMinimap = command(
   'View',
   () => eventBus.emit('graph:minimap-toggle'),
   {
-    available: () => $activeRenderer.get() === 'graph-2d',
     keywords: 'graph minimap overview',
   }
 );
+
+const viewPeek = command('view.peek', 'Toggle hover magnifier', 'View', () =>
+  eventBus.emit('graph:peek-toggle'), {
+  available: () => $activeRenderer.get() === 'graph-3d',
+  keywords: 'graph magnifier lens peek',
+});
+
+const viewLasso = command('view.lasso', 'Toggle lasso select', 'View', () =>
+  eventBus.emit('graph:lasso-toggle'), {
+  available: () => $activeRenderer.get() === 'graph-3d',
+  keywords: 'graph lasso select scope',
+});
 
 const overlayPinToggleCmd = command(
   'overlay.pin',
@@ -719,6 +730,8 @@ const staticIntents: Record<string, IntentDescriptor> = {
   // Commands
   [viewFitCmd.id]: viewFitCmd,
   [viewMinimap.id]: viewMinimap,
+  [viewPeek.id]: viewPeek,
+  [viewLasso.id]: viewLasso,
   [overlayPinToggleCmd.id]: overlayPinToggleCmd,
   [overlayPalette.id]: overlayPalette,
   [overlayProvider.id]: overlayProvider,

@@ -1,16 +1,19 @@
 import { css, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import { $graphEdges, $graphNodes, $viewport, BaseComponent, eventBus } from '../core/index';
+import { $graphEdges, $graphNodes, $selectedNodeId, $viewport, BaseComponent, eventBus } from '../core/index';
+import {
+  buildMinimapLayout,
+  minimapNodeAt,
+  minimapToWorld,
+  type MinimapLayout,
+  type MinimapSnapshot,
+} from '../spacegraph/minimap-model';
 import { cssToken, theme } from '../utils/theme';
 
 const MINIMAP_SIZE = 160;
 const PADDING = 10;
 
-/**
- * Deterministic fallback position for a node with no layout: an FNV-1a hash of
- * its id in [-200, 200). `Math.random` here made the minimap look different on
- * every repaint, which defeated screenshot baselines for the same graph.
- */
+/** Deterministic fallback position for a node with no layout: an FNV-1a hash of its id. */
 function hashPosition(id: string): number {
   let hash = 2166136261;
   for (let i = 0; i < id.length; i++) {
@@ -35,10 +38,10 @@ export class GraphMinimap extends BaseComponent {
       background: var(--colors-semantic-bg-panel-solid);
       border: 1px solid var(--colors-semantic-border-default);
       border-radius: var(--borderRadius-component-panel);
-      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
       overflow: hidden;
     }
-    .minimap-toggle {
+    .minimap-toggle, .minimap-hide {
       display: flex;
       align-items: center;
       justify-content: center;
@@ -52,21 +55,34 @@ export class GraphMinimap extends BaseComponent {
       font-size: 0.7rem;
       transition: var(--transitions-fast);
     }
-    .minimap-toggle:hover {
+    .minimap-toggle:hover, .minimap-hide:hover {
       color: var(--colors-semantic-accent-primary);
       border-color: var(--colors-semantic-accent-primary);
     }
-    canvas {
-      display: block;
-      cursor: crosshair;
+    .minimap-hide {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: var(--colors-semantic-bg-panel-solid);
     }
+    canvas { display: block; cursor: grab; touch-action: none; }
+    canvas:active { cursor: grabbing; }
   `;
   @state() private visible = false;
   private canvas: HTMLCanvasElement | null = null;
   private ctx: CanvasRenderingContext2D | null = null;
+  private snapshot: MinimapSnapshot | null = null;
+  private layout: MinimapLayout | null = null;
+  private dragging = false;
+  private dragNodeId: string | null = null;
 
   private readonly toggleVisible = (): void => {
     this.visible = !this.visible;
+    this.scheduleDraw();
+  };
+
+  private readonly onSnapshot = (snapshot: MinimapSnapshot): void => {
+    this.snapshot = snapshot;
     this.scheduleDraw();
   };
 
@@ -75,17 +91,27 @@ export class GraphMinimap extends BaseComponent {
     this.watchWith($graphNodes, () => this.scheduleDraw());
     this.watchWith($graphEdges, () => this.scheduleDraw());
     this.watchWith($viewport, () => this.scheduleDraw());
+    this.watchWith($selectedNodeId, () => this.scheduleDraw());
     eventBus.on('graph:minimap-toggle', this.toggleVisible);
+    eventBus.on('graph:minimap-snapshot', this.onSnapshot);
   }
 
   override disconnectedCallback() {
     super.disconnectedCallback();
     eventBus.off('graph:minimap-toggle', this.toggleVisible);
+    eventBus.off('graph:minimap-snapshot', this.onSnapshot);
   }
 
-  override firstUpdated() {
-    this.canvas = this.shadowRoot?.getElementById('minimap-canvas') as HTMLCanvasElement;
-    if (this.canvas) this.ctx = this.canvas.getContext('2d');
+  private ensureCanvas(): void {
+    const canvas = this.shadowRoot?.getElementById('minimap-canvas') as HTMLCanvasElement | null;
+    if (canvas === this.canvas) return;
+    const ctx = canvas?.getContext('2d');
+    this.canvas = canvas;
+    this.ctx = typeof ctx?.strokeRect === 'function' ? ctx : null;
+  }
+
+  override updated() {
+    this.ensureCanvas();
   }
 
   override render() {
@@ -93,15 +119,17 @@ export class GraphMinimap extends BaseComponent {
       ${
         this.visible
           ? html`
-        <div class="minimap-container">
-          <canvas id="minimap-canvas" width=${MINIMAP_SIZE} height=${MINIMAP_SIZE} @click=${this.handleClick}></canvas>
+        <div class="minimap-container" role="group" aria-label="Graph minimap">
+          <canvas id="minimap-canvas" width=${MINIMAP_SIZE} height=${MINIMAP_SIZE}
+            @pointerdown=${this.onPointerDown} @pointermove=${this.onPointerMove}
+            @pointerup=${this.onPointerUp} @pointercancel=${this.onPointerUp}></canvas>
+          <button class="minimap-hide" title="Hide minimap" aria-label="Hide minimap"
+            @click=${() => eventBus.emit('graph:minimap-toggle')}>×</button>
         </div>
       `
           : html`
-        <button class="minimap-toggle" @click=${() => {
-          this.visible = true;
-          this.scheduleDraw();
-        }} title="Show minimap">
+        <button class="minimap-toggle" @click=${() => eventBus.emit('graph:minimap-toggle')} title="Show minimap"
+          aria-label="Show minimap">
           <s-icon name="map" size="14"></s-icon>
         </button>
       `
@@ -111,124 +139,122 @@ export class GraphMinimap extends BaseComponent {
 
   private scheduleDraw() {
     if (!this.visible) return;
+    this.layout = buildMinimapLayout(this.snapshot ?? this.legacySnapshot(), MINIMAP_SIZE, PADDING);
     requestAnimationFrame(() => this.draw());
   }
 
-  private draw() {
-    if (!this.canvas || !this.ctx) return;
-    const ctx = this.ctx;
-    const w = MINIMAP_SIZE;
-    const h = MINIMAP_SIZE;
-
-    this.canvas.width = w;
-    this.canvas.height = h;
-
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = cssToken('--colors-semantic-bg-base', '#0a0a0a');
-    ctx.fillRect(0, 0, w, h);
-
+  private legacySnapshot(): MinimapSnapshot {
     const nodes = $graphNodes.get();
     const edges = $graphEdges.get();
-    if (nodes.size === 0) return;
+    const vp = $viewport.get();
+    const center = { x: vp.x, y: vp.y };
+    const extent = { width: 600 / Math.max(vp.zoom, 0.05), height: 600 / Math.max(vp.zoom, 0.05) };
+    return {
+      nodes: [...nodes].map(([id, n]) => ({
+        id,
+        x: n.layout?.x ?? hashPosition(id),
+        y: n.layout?.y ?? hashPosition(`${id}:y`),
+        width: 24,
+        height: 24,
+        selected: $selectedNodeId.get() === id,
+        contradiction: n.isContradiction,
+      })),
+      edges: [...edges].map(([, e]) => ({ source: e.source, target: e.target })),
+      center,
+      extent,
+    };
+  }
 
-    // Compute bounds
-    let minX = Number.POSITIVE_INFINITY;
-    let minY = Number.POSITIVE_INFINITY;
-    let maxX = Number.NEGATIVE_INFINITY;
-    let maxY = Number.NEGATIVE_INFINITY;
-    const positions = new Map<string, { x: number; y: number }>();
+  private draw() {
+    this.ensureCanvas();
+    if (!this.canvas || !this.ctx || !this.layout) return;
+    const ctx = this.ctx;
+    const w = MINIMAP_SIZE;
+    const layout = this.layout;
+    const selectedId = $selectedNodeId.get();
+    this.canvas.width = w;
+    this.canvas.height = w;
+    ctx.clearRect(0, 0, w, w);
+    ctx.fillStyle = cssToken('--colors-semantic-bg-base', '#0a0a0a');
+    ctx.fillRect(0, 0, w, w);
 
-    // Parse positions from graph data or edges
-    for (const [id, nd] of nodes) {
-      const x = nd.layout?.x ?? hashPosition(id);
-      const y = nd.layout?.y ?? hashPosition(`${id}:y`);
-      positions.set(id, { x, y });
-      if (x < minX) minX = x;
-      if (y < minY) minY = y;
-      if (x > maxX) maxX = x;
-      if (y > maxY) maxY = y;
-    }
-
-    const rangeX = Math.max(maxX - minX, 1);
-    const rangeY = Math.max(maxY - minY, 1);
-    const scale = Math.min((w - PADDING * 2) / rangeX, (h - PADDING * 2) / rangeY);
-
-    const px = (x: number) => PADDING + (x - minX) * scale;
-    const py = (y: number) => PADDING + (y - minY) * scale;
-
-    // Draw edges
     ctx.strokeStyle = cssToken('--colors-semantic-border-subtle', theme.colors.borderDim);
     ctx.lineWidth = 0.5;
-    for (const [, ed] of edges) {
-      const src = positions.get(ed.source);
-      const tgt = positions.get(ed.target);
-      if (src && tgt) {
+    for (const e of layout.edges) {
+      ctx.beginPath();
+      ctx.moveTo(e.x1, e.y1);
+      ctx.lineTo(e.x2, e.y2);
+      ctx.stroke();
+    }
+
+    for (const n of layout.nodes) {
+      const selected = n.selected || n.id === selectedId;
+      ctx.fillStyle = n.contradiction ? '#ffaa00' : n.dom ? theme.colors.panelHover : theme.colors.accentCyan;
+      ctx.strokeStyle = selected ? theme.colors.accentCyan : cssToken('--colors-semantic-border-default', '#888');
+      ctx.lineWidth = selected ? 1.5 : 0.6;
+      if (n.dom) {
+        ctx.fillRect(n.px, n.py, n.pw, n.ph);
+        ctx.strokeRect(n.px, n.py, n.pw, n.ph);
+      } else {
         ctx.beginPath();
-        ctx.moveTo(px(src.x), py(src.y));
-        ctx.lineTo(px(tgt.x), py(tgt.y));
-        ctx.stroke();
+        ctx.arc(n.px + n.pw / 2, n.py + n.ph / 2, Math.max(1.5, n.pw / 2), 0, Math.PI * 2);
+        ctx.fill();
+        if (selected) ctx.stroke();
       }
     }
 
-    // Draw nodes
-    for (const [id, nd] of nodes) {
-      const pos = positions.get(id);
-      if (!pos) continue;
-      const cx = px(pos.x);
-      const cy = py(pos.y);
-      const r = Math.max(2, (10 + 30 * (nd.priority ?? 0.5)) * scale * 0.5);
-      ctx.fillStyle = nd.isContradiction ? '#ffaa00' : theme.colors.accentCyan;
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Draw viewport rectangle
-    const vp = $viewport.get();
-    const vpW = (w - PADDING * 2) / (rangeX / vp.zoom);
-    const vpH = (h - PADDING * 2) / (rangeY / vp.zoom);
-    const vpX = px(vp.x - rangeX / (2 * vp.zoom));
-    const vpY = py(vp.y - rangeY / (2 * vp.zoom));
-
+    const vp = layout.viewport;
     ctx.strokeStyle = theme.colors.accentCyan;
     ctx.lineWidth = 1.5;
     ctx.setLineDash([3, 3]);
-    ctx.strokeRect(vpX, vpY, vpW, vpH);
+    ctx.strokeRect(vp.x, vp.y, vp.width, vp.height);
     ctx.setLineDash([]);
   }
 
-  private handleClick(e: MouseEvent) {
-    if (!this.canvas) return;
-    const rect = this.canvas.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-
-    // Convert minimap coords back to graph coords
-    const nodes = $graphNodes.get();
-    let minX = Number.POSITIVE_INFINITY;
-    let minY = Number.POSITIVE_INFINITY;
-    let maxX = Number.NEGATIVE_INFINITY;
-    let maxY = Number.NEGATIVE_INFINITY;
-    for (const [, nd] of nodes) {
-      const px = nd.layout?.x ?? 0;
-      const py = nd.layout?.y ?? 0;
-      if (px < minX) minX = px;
-      if (py < minY) minY = py;
-      if (px > maxX) maxX = px;
-      if (py > maxY) maxY = py;
-    }
-    const rangeX = Math.max(maxX - minX, 1);
-    const rangeY = Math.max(maxY - minY, 1);
-    const scale = Math.min(
-      (MINIMAP_SIZE - PADDING * 2) / rangeX,
-      (MINIMAP_SIZE - PADDING * 2) / rangeY
-    );
-
-    const graphX = minX + (x - PADDING) / scale;
-    const graphY = minY + (y - PADDING) / scale;
-
-    eventBus.emit('graph:pan-to', { x: graphX, y: graphY });
+  private pointOf(e: PointerEvent): { x: number; y: number } {
+    const rect = this.canvas?.getBoundingClientRect();
+    if (!rect) return { x: 0, y: 0 };
+    return {
+      x: ((e.clientX - rect.left) / rect.width) * MINIMAP_SIZE,
+      y: ((e.clientY - rect.top) / rect.height) * MINIMAP_SIZE,
+    };
   }
+
+  private navigate(px: number, py: number): void {
+    if (!this.layout) return;
+    const world = minimapToWorld(px, py, this.layout);
+    eventBus.emit('graph:pan-to', world);
+  }
+
+  private onPointerDown = (e: PointerEvent): void => {
+    this.ensureCanvas();
+    if (!this.canvas || e.button !== 0) return;
+    this.dragging = true;
+    this.canvas.setPointerCapture(e.pointerId);
+    const p = this.pointOf(e);
+    const hit = this.layout ? minimapNodeAt(p.x, p.y, this.layout) : null;
+    this.dragNodeId = hit?.id ?? null;
+    this.navigate(p.x, p.y);
+  };
+
+  private onPointerMove = (e: PointerEvent): void => {
+    if (!this.dragging || !this.layout) return;
+    const p = this.pointOf(e);
+    if (this.dragNodeId) {
+      const node = this.layout.nodes.find((n) => n.id === this.dragNodeId);
+      if (node) this.navigate(node.x, node.y);
+      return;
+    }
+    this.navigate(p.x, p.y);
+  };
+
+  private onPointerUp = (e: PointerEvent): void => {
+    if (!this.dragging) return;
+    this.dragging = false;
+    this.canvas?.releasePointerCapture(e.pointerId);
+    if (this.dragNodeId) eventBus.emit('graph:node-select', { id: this.dragNodeId });
+    this.dragNodeId = null;
+  };
 }
 
 declare global {

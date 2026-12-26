@@ -40,6 +40,7 @@ const isEditableTarget = (event: KeyboardEvent): boolean =>
     );
 
 import '../spacegraph/spacegraph-viewport';
+import './graph-minimap';
 import './graph-toolbar';
 import './space-hud';
 import './renderers/notebook';
@@ -319,7 +320,7 @@ export class AppLayout extends BaseComponent {
         }
 
         <div class="graph-area">
-          ${!notebook && is3D ? html`<s-space-hud></s-space-hud>` : ''}
+          ${!notebook && is3D ? html`<s-space-hud></s-space-hud><graph-minimap></graph-minimap>` : ''}
 ${
   !notebook && !hasNodes
     ? html`

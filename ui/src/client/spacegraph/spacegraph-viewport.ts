@@ -1,5 +1,6 @@
 import { css, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
+import { Vector3 } from 'three';
 // Dynamic import SpaceGraphJS (source-level via Vite alias)
 // Import the class module directly, not the package barrel: the barrel also
 // re-exports `VisionSystem`, whose analyzer pulls `child_process`/`fs`/`path`.
@@ -13,17 +14,9 @@ import {
   type AccessibleItem,
 } from 'spacegraphjs/a11y/AccessibilityLayer';
 
-let MinimapPlugin: any = null;
 let LODPlugin: any = null;
 let ZoomBandsPlugin: any = null;
 let ZoomUIPlugin: any = null;
-async function loadMinimapPlugin() {
-  if (!MinimapPlugin) {
-    const mod = await import('spacegraphjs/plugins/MinimapPlugin');
-    MinimapPlugin = mod.MinimapPlugin;
-  }
-  return MinimapPlugin;
-}
 async function loadLODPlugin() {
   if (!LODPlugin) {
     const mod = await import('spacegraphjs/plugins/LODPlugin');
@@ -88,6 +81,8 @@ import { $focusStack } from '../kernel/state';
 import { layoutRegistry } from '../utils/layout-registry';
 import { theme } from '../utils/theme';
 import { createViewportSync, persistViewport } from '../utils/viewport-utils';
+import { lassoPathData, lassoSelect, peekLens, type Point, type PeekLens, type ScreenNode } from './graph-peek';
+import type { MinimapSnapshot } from './minimap-model';
 import {
   applyDelta,
   applyFocusOverlay,
@@ -139,6 +134,17 @@ export class SpaceGraphViewport extends BaseComponent {
     .tooltip-label { color: var(--colors-semantic-text-muted); }
     .tooltip-value { color: var(--colors-semantic-text-primary); font-variant-numeric: tabular-nums; }
     .tooltip-divider { height: 1px; background: var(--colors-semantic-border-subtle); margin: var(--spacing-scale-1) 0; }
+    .peek-lens { position: absolute; border-radius: 50%; pointer-events: none; overflow: hidden; z-index: 6;
+      border: 1px solid var(--colors-semantic-accent-primary); background: var(--colors-semantic-bg-panel-solid);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.45); transform: translate(-50%, -50%); }
+    .peek-item { position: absolute; padding: 2px 4px; border-radius: 3px; overflow: hidden; white-space: nowrap;
+      font-family: var(--typography-fontFamilies-data); font-size: 10px;
+      background: var(--colors-semantic-bg-panel-solid); border: 1px solid var(--colors-semantic-border-default);
+      color: var(--colors-semantic-text-primary); }
+    .peek-item[data-contradiction='true'] { border-color: var(--colors-primitive-warning); }
+    .lasso { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; }
+    .lasso path { fill: var(--colors-semantic-accent-primary-subtle); stroke: var(--colors-semantic-accent-primary);
+      stroke-width: 1.5; stroke-dasharray: 4 3; }
   `;
 
   public sg: InstanceType<typeof SpaceGraph> | null = null;
@@ -160,13 +166,24 @@ export class SpaceGraphViewport extends BaseComponent {
   private userOrbited = false;
   private telemetry = false;
   private a11y: AccessibilityLayer | null = null;
-  private minimapPlugin: {
-    settings: { enabled: boolean };
-    setEnabled: (enabled: boolean) => void;
-  } | null = null;
-  private readonly toggleMinimap = (): void => {
-    const plugin = this.minimapPlugin;
-    if (plugin) plugin.setEnabled(!plugin.settings.enabled);
+  @state() private peek: PeekLens | null = null;
+  @state() private lassoPath: Point[] = [];
+  private peekArmed = false;
+  private lassoArmed = false;
+  private lassoDrag = false;
+  private readonly minimapFrame = coalesce(() => this.emitMinimapSnapshot());
+  private readonly togglePeek = (): void => {
+    this.peekArmed = !this.peekArmed;
+    if (!this.peekArmed) this.peek = null;
+  };
+  private readonly toggleLasso = (): void => {
+    this.lassoArmed = !this.lassoArmed;
+    if (!this.lassoArmed) this.lassoPath = [];
+  };
+  private readonly selectFromMinimap = ({ id }: { id: string }): void => {
+    $selectedNodeId.set(id);
+    setWorkspaceSelection([id]);
+    this.sg?.focusNode(id, 100, 0.4);
   };
   private readonly toggleTelemetry = (): void => {
     this.telemetry = !this.telemetry;
@@ -243,9 +260,11 @@ export class SpaceGraphViewport extends BaseComponent {
     eventBus.on('graph:fit', this.fitGraph);
     eventBus.on('graph:search', this.searchGraph);
     eventBus.on('graph:pan-to', this.panTo);
+    eventBus.on('graph:node-select', this.selectFromMinimap);
     eventBus.on('graph:zoom-in', this.zoomIn);
     eventBus.on('graph:zoom-out', this.zoomOut);
-    eventBus.on('graph:minimap-toggle', this.toggleMinimap);
+    eventBus.on('graph:peek-toggle', this.togglePeek);
+    eventBus.on('graph:lasso-toggle', this.toggleLasso);
     eventBus.on('graph:telemetry-toggle', this.toggleTelemetry);
     eventBus.on('derivation:trace', this.traceDerivation);
     mountTestApi('spacegraph', {
@@ -299,34 +318,27 @@ export class SpaceGraphViewport extends BaseComponent {
     eventBus.off('graph:fit', this.fitGraph);
     eventBus.off('graph:search', this.searchGraph);
     eventBus.off('graph:pan-to', this.panTo);
+    eventBus.off('graph:node-select', this.selectFromMinimap);
     eventBus.off('graph:zoom-in', this.zoomIn);
     eventBus.off('graph:zoom-out', this.zoomOut);
-    eventBus.off('graph:minimap-toggle', this.toggleMinimap);
+    eventBus.off('graph:peek-toggle', this.togglePeek);
+    eventBus.off('graph:lasso-toggle', this.toggleLasso);
     eventBus.off('graph:telemetry-toggle', this.toggleTelemetry);
     eventBus.off('derivation:trace', this.traceDerivation);
     this.a11y?.dispose();
     this.a11y = null;
+    const container = this.shadowRoot?.getElementById('sg-container');
+    if (container) {
+      container.removeEventListener('pointerdown', this.onContainerPointerDown, true);
+      container.removeEventListener('pointermove', this.onContainerPointerMoveCapture, true);
+      container.removeEventListener('pointerup', this.onContainerPointerUpCapture, true);
+    }
     this.sg?.dispose();
   }
 
   override async firstUpdated() {
     const container = this.shadowRoot?.getElementById('sg-container');
     if (!container) return;
-
-    // MinimapPlugin for overview navigation — hidden by default (Batch 20,
-    // G3): its scene pass renders WebGL meshes only, while workspace cards
-    // are DOM HtmlNodes, so the overview smeared into a cyan blob on first
-    // paint. The toolbar toggle (graph:minimap-toggle) opts in.
-    const MinimapPluginClass = await loadMinimapPlugin();
-    const minimapPlugin = new MinimapPluginClass({
-      position: 'bottom-right',
-      size: 160,
-      margin: 12,
-      alpha: 0.8,
-      enabled: false,
-      intervalMs: 100,
-    });
-    this.minimapPlugin = minimapPlugin;
 
     // Load and add LODPlugin for level-of-detail rendering with large graphs
     const LODPluginClass = await loadLODPlugin();
@@ -382,7 +394,6 @@ export class SpaceGraphViewport extends BaseComponent {
 
     // Add plugins (SpaceGraph.create already initializes its default layouts,
     // interaction, physics, ergonomics and LOD plugins).
-    await this.sg.pluginManager.use(minimapPlugin);
     await this.sg.pluginManager.use(lodPlugin);
     await this.sg.pluginManager.use(zoomBands);
     await this.sg.pluginManager.use(zoomUI);
@@ -464,12 +475,22 @@ export class SpaceGraphViewport extends BaseComponent {
     // Viewport sync from SpaceGraph camera
     this.sg.events.on('camera:change', this.onCameraChange);
     this.sg.events.on('preRender', this.onPreRender);
+    container.addEventListener('pointerdown', this.onContainerPointerDown, true);
+    container.addEventListener('pointermove', this.onContainerPointerMoveCapture, true);
+    container.addEventListener('pointerup', this.onContainerPointerUpCapture, true);
   }
 
   override render() {
     const meta = $graphMeta.get();
     return html`
-            <div id="sg-container"></div>
+            <div id="sg-container" @pointermove=${this.onContainerPointerMove}></div>
+            ${this.peek ? html`
+        <div class="peek-lens" style="left:${this.peek.x}px;top:${this.peek.y}px;width:${this.peek.radius * 2}px;height:${this.peek.radius * 2}px"
+          role="img" aria-label="Hover magnifier">
+          ${this.peek.items.map((n) => html`<div class="peek-item" data-contradiction=${String(Boolean(n.contradiction))}
+            style="left:${n.px - (this.peek!.x - this.peek!.radius)}px;top:${n.py - (this.peek!.y - this.peek!.radius)}px;width:${n.pw}px;height:${n.ph}px">${n.label}</div>`)}
+        </div>` : ''}
+            ${this.lassoPath.length > 1 ? html`<svg class="lasso" aria-hidden="true"><path d=${lassoPathData(this.lassoPath)} /></svg>` : ''}
             ${meta?.truncated ? html`<div class="warning">▼ ${meta.totalHidden} lower-priority concepts hidden</div>` : ''}
             ${this.unsupportedChannelsWarning ? html`<div class="warning">${this.unsupportedChannelsWarning}</div>` : ''}
             ${
@@ -497,6 +518,7 @@ export class SpaceGraphViewport extends BaseComponent {
     const lens = $activeLens.get();
     const all = { ...$lensViewport.get(), [lens]: vp };
     $lensViewport.set(all);
+    this.minimapFrame.schedule();
   };
 
   private layoutHandler = (layoutName: string) => {
@@ -511,7 +533,141 @@ export class SpaceGraphViewport extends BaseComponent {
     this.sg?.fitView(undefined, 0.3, undefined, { insets: FIT_INSETS });
   };
 
-  private panTo = ({ x, y }: { x: number; y: number }) => this.sg?.center(x, 0, y);
+  private panTo = ({ x, y }: { x: number; y: number }) => this.sg?.center(x, y, 0);
+
+  private emitMinimapSnapshot(): void {
+    const sg = this.sg;
+    if (!sg) return;
+    const target = sg.cameraControls?.target;
+    const extent = sg.renderer?.getWorldExtent?.() ?? { width: 600, height: 600 };
+    const selectedId = $selectedNodeId.get();
+    const snapshot: MinimapSnapshot = {
+      nodes: [...sg.graph.nodes.values()].map((n: any) => {
+        const p = n.object?.position ?? n.position;
+        return {
+          id: String(n.id),
+          x: Number(p?.x ?? 0),
+          y: Number(p?.y ?? 0),
+          width: Number(n.data?.width ?? (n.domElement ? 192 : 20)),
+          height: Number(n.data?.height ?? (n.domElement ? 64 : 20)),
+          dom: Boolean(n.domElement),
+          selected: n.id === selectedId,
+          contradiction: Boolean(n.data?.isContradiction ?? n.data?.contradiction),
+        };
+      }),
+      edges: [...sg.graph.edges.values()]
+        .map((e: any) => ({
+          source: typeof e.source === 'string' ? e.source : String(e.source?.id ?? ''),
+          target: typeof e.target === 'string' ? e.target : String(e.target?.id ?? ''),
+        }))
+        .filter((e) => e.source && e.target),
+      center: { x: Number(target?.x ?? 0), y: Number(target?.y ?? 0) },
+      extent: { width: Math.max(extent.width, 1), height: Math.max(extent.height, 1) },
+    };
+    eventBus.emit('graph:minimap-snapshot', snapshot);
+  }
+
+  private screenNodes(): ScreenNode[] {
+    const container = this.shadowRoot?.getElementById('sg-container');
+    const sg = this.sg;
+    if (!container || !sg) return [];
+    const box = container.getBoundingClientRect();
+    const camera = sg.camera;
+    const selectedId = $selectedNodeId.get();
+    const out: ScreenNode[] = [];
+    for (const node of sg.graph.nodes.values() as Iterable<any>) {
+      const p = node.object?.position ?? node.position;
+      const el = node.domElement as HTMLElement | undefined;
+      let x: number;
+      let y: number;
+      let w: number;
+      let h: number;
+      if (el) {
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height) continue;
+        x = r.left - box.left + r.width / 2;
+        y = r.top - box.top + r.height / 2;
+        w = r.width;
+        h = r.height;
+      } else {
+        const v = new Vector3(Number(p?.x ?? 0), Number(p?.y ?? 0), Number(p?.z ?? 0)).project(camera);
+        x = (v.x * 0.5 + 0.5) * box.width;
+        y = (-v.y * 0.5 + 0.5) * box.height;
+        if (x < -100 || x > box.width + 100 || y < -100 || y > box.height + 100) continue;
+        w = 28;
+        h = 20;
+      }
+      out.push({
+        id: String(node.id),
+        label: String(node.data?.label ?? node.label ?? node.id),
+        x,
+        y,
+        w,
+        h,
+        selected: node.id === selectedId,
+        contradiction: Boolean(node.data?.isContradiction ?? node.data?.contradiction),
+      });
+    }
+    return out;
+  }
+
+  private localPoint(e: PointerEvent): Point {
+    const rect = this.shadowRoot?.getElementById('sg-container')?.getBoundingClientRect();
+    return [e.clientX - (rect?.left ?? 0), e.clientY - (rect?.top ?? 0)];
+  }
+
+  private readonly peekFrame = coalesce(() => {
+    if (!this.peekArmed || this.lassoDrag) return;
+    const rect = this.shadowRoot?.getElementById('sg-container')?.getBoundingClientRect();
+    if (!rect) return;
+    this.peek = peekLens(this.pointerPos, this.screenNodes(), {
+      radius: 96,
+      zoom: 2,
+      width: rect.width,
+      height: rect.height,
+    });
+  });
+  private pointerPos: Point = [0, 0];
+
+  private onContainerPointerMove = (e: PointerEvent): void => {
+    if (!this.peekArmed || this.lassoDrag) return;
+    this.pointerPos = this.localPoint(e);
+    this.peekFrame.schedule();
+  };
+
+  private onContainerPointerDown = (e: PointerEvent): void => {
+    if (e.button !== 0 || !(this.lassoArmed || e.shiftKey)) return;
+    this.lassoDrag = true;
+    this.peek = null;
+    this.lassoPath = [this.localPoint(e)];
+    (e.currentTarget as HTMLElement)?.setPointerCapture?.(e.pointerId);
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  private onContainerPointerMoveCapture = (e: PointerEvent): void => {
+    if (!this.lassoDrag) return;
+    const p = this.localPoint(e);
+    const last = this.lassoPath.at(-1);
+    if (!last || Math.hypot(p[0] - last[0], p[1] - last[1]) >= 4) {
+      this.lassoPath = [...this.lassoPath.slice(-199), p];
+    }
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  private onContainerPointerUpCapture = (e: PointerEvent): void => {
+    if (!this.lassoDrag) return;
+    this.lassoDrag = false;
+    const ids = lassoSelect(this.screenNodes(), this.lassoPath);
+    this.lassoPath = [];
+    (e.currentTarget as HTMLElement)?.releasePointerCapture?.(e.pointerId);
+    eventBus.emit('graph:lasso', { ids });
+    $selectedNodeId.set(ids[0] ?? null);
+    setWorkspaceSelection(ids);
+    e.preventDefault();
+    e.stopPropagation();
+  };
 
   private zoomIn = () => this.zoomBy(1 / 1.3);
 
@@ -880,6 +1036,7 @@ export class SpaceGraphViewport extends BaseComponent {
     }
     this.syncAccessibility();
     this.syncTelemetry();
+    this.minimapFrame.schedule();
   }
 
   private syncAccessibility(): void {
