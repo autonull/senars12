@@ -308,6 +308,12 @@ const viewLasso = command('view.lasso', 'Toggle lasso select', 'View', () =>
   keywords: 'graph lasso select scope',
 });
 
+const viewTelemetry = command('view.telemetry', 'Toggle live telemetry overlay', 'View', () =>
+  eventBus.emit('graph:telemetry-toggle'), {
+  available: () => $activeRenderer.get() === 'graph-3d',
+  keywords: 'graph telemetry metrics chart meter process flow',
+});
+
 const overlayPinToggleCmd = command(
   'overlay.pin',
   'Pin/unpin top overlay',
@@ -745,6 +751,7 @@ const staticIntents: Record<string, IntentDescriptor> = {
   [viewMinimap.id]: viewMinimap,
   [viewPeek.id]: viewPeek,
   [viewLasso.id]: viewLasso,
+  [viewTelemetry.id]: viewTelemetry,
   [overlayPinToggleCmd.id]: overlayPinToggleCmd,
   [overlayPalette.id]: overlayPalette,
   [overlayProvider.id]: overlayProvider,

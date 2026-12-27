@@ -5,7 +5,7 @@ SeNARS can run an Iter-class adaptive agent as a native, capability-gated backen
 ### Unified UI craft (P8)
 
 - **Clarity:** symmetric canvas framing and focus-dimming stops with a legible floor; `$focusStack` breadcrumbs, Back/Backspace and a Copy link permalink that restores focus, layout, camera center/zoom and drawer section on reload.
-- **Discoverability:** the drawer's searchable capability index (`Index`) and `⌘K` share one intent catalog; resizable drawer with pin and pop-out, plus a mobile sheet with drag/keyboard detents (35/70/92%); modeless section launchers activate from Arrow/Home/End keys, and panel/minimap commands recover their surface on demand in presets that hide it.
+- **Discoverability:** the drawer's searchable capability index (`Index`) and `⌘K` share one intent catalog; resizable drawer with Pin/Pop out behind a More disclosure, plus a mobile sheet with drag/keyboard detents (35/70/92%); modeless section launchers activate from Arrow/Home/End keys, and panel/minimap/telemetry commands recover or expose their surface on demand in every preset.
 - **Zero-LM onboarding:** one primary demo action, a contextual 3-step tour (ask → Why? → drawer), and a `senars setup` remedy from provider dead ends.
 - **Craft and accessibility:** theme facade ↔ 3D canvas repaint parity, explicit reduced-motion parity, keyboard mirror of canvas nodes/edges, aria-live announcements for runs/approvals/errors, always-visible answer actions and ≥28px targets.
 - **Power:** audited curation undo/redo (`⌘Z` / `⌘⇧Z`), bounded audit/activity lists, instanced glyphs above 1000 nodes with a 1000-node frame budget, dense-link `BundledEdge`/`FlowEdge` rendering, kind-grouped clustering on both renderers, and an opt-in live telemetry overlay (off by default).

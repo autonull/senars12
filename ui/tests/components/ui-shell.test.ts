@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import '../../src/client/components/app-layout';
-import { dispatchCommand } from '../../src/client/core/commands';
+import { activeCommands, dispatchCommand } from '../../src/client/core/commands';
 import { DEFAULT_UI_CONFIG } from '../../src/client/core/config-schema';
 import {
   $activeRenderer,
@@ -199,6 +199,11 @@ describe('configurable shell rendering (P8.6)', () => {
     expect($shell.get().minimap).toBe('off');
     expect(dispatchCommand('view.minimap')).toBe(true);
     expect($shell.get().minimap).toBe('open');
+  });
+
+  it('exposes the telemetry overlay as a palette command', () => {
+    expect(activeCommands().some((command) => command.id === 'view.telemetry')).toBe(true);
+    expect(dispatchCommand('view.telemetry')).toBe(true);
   });
 
   it('restores the shell preset from the URL hash and includes it in permalinks', () => {

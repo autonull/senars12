@@ -125,13 +125,26 @@ export class UnifiedDrawer extends BaseComponent {
     }
     .pane-header h2 { margin: 0; font-size: var(--typography-scale-base); }
     .pane-actions { display: flex; align-items: center; gap: var(--spacing-scale-1); }
-    .pane-header button {
+    .pane-header button, .pane-header summary {
       background: transparent; border: 1px solid var(--colors-semantic-border-subtle);
       border-radius: 999px; padding: 4px var(--spacing-scale-3); min-height: 28px;
       color: var(--colors-semantic-text-secondary); cursor: pointer; font: inherit;
       font-size: var(--typography-scale-xs); white-space: nowrap;
     }
-    .pane-header button:hover { color: var(--colors-semantic-text-primary); border-color: var(--colors-semantic-border-default); }
+    .pane-header button:hover, .pane-header summary:hover { color: var(--colors-semantic-text-primary); border-color: var(--colors-semantic-border-default); }
+    .drawer-more { position: relative; }
+    .drawer-more summary { list-style: none; display: inline-flex; align-items: center; }
+    .drawer-more summary::-webkit-details-marker { display: none; }
+    .drawer-more[open] summary { color: var(--colors-semantic-accent-primary); border-color: var(--colors-semantic-accent-primary); }
+    .more-actions {
+      position: absolute; right: 0; top: calc(100% + 4px); z-index: 3;
+      display: flex; flex-direction: column; gap: 4px; padding: 4px;
+      background: var(--colors-semantic-bg-panel-solid);
+      border: 1px solid var(--colors-semantic-border-default);
+      border-radius: var(--borderRadius-component-panel);
+      box-shadow: var(--shadows-panel);
+    }
+    .more-actions button { justify-content: flex-start; }
     .pane-header button[aria-pressed='true'] {
       color: var(--colors-semantic-accent-primary);
       border-color: var(--colors-semantic-accent-primary);
@@ -492,12 +505,17 @@ export class UnifiedDrawer extends BaseComponent {
                     );
                   }
                 }}>Index</button>
-              <button data-action="drawer-pin" aria-pressed=${String(this.pinned)}
-                title="Pin drawer open" @click=${this.togglePin}>${this.pinned ? 'Pinned' : 'Pin'}</button>
-              <button data-action="drawer-popout" title="Open tools in a separate window"
-                @click=${this.onPopout}>Pop out</button>
               <button data-action="drawer-copy-link" title="Copy link to this focus and view"
                 @click=${this.onCopyLink}>Copy link</button>
+              <details class="drawer-more">
+                <summary title="More drawer actions">More</summary>
+                <div class="more-actions">
+                  <button data-action="drawer-pin" aria-pressed=${String(this.pinned)}
+                    title="Pin drawer open" @click=${this.togglePin}>${this.pinned ? 'Pinned' : 'Pin'}</button>
+                  <button data-action="drawer-popout" title="Open tools in a separate window"
+                    @click=${this.onPopout}>Pop out</button>
+                </div>
+              </details>
               <button data-action="drawer-close" @click=${this.hideFromControl}>Close · Esc</button>
             </div>
           </div>

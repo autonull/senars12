@@ -85,6 +85,7 @@ describe('unified drawer capability index and permalinks', () => {
   it('pins the drawer open until explicitly unpinned and closed', async () => {
     localStorage.removeItem('senars.drawer.pinned');
     const el = await mount();
+    expect(el.shadowRoot?.querySelector('details.drawer-more summary')?.textContent).toBe('More');
     el.open('knowledge');
     el.shadowRoot!.querySelector<HTMLButtonElement>('[data-action="drawer-pin"]')?.click();
     await el.updateComplete;
