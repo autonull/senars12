@@ -1,10 +1,11 @@
 import { html } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import { $panels, $shell } from '../../core/index';
+import { panelKindsWhere } from '../../core/panel-defs';
 import { LightComponent } from './light-component';
 import '../panel-dock';
 
-const DOCK_PANELS = ['search', 'chat', 'lens-designer', 'split'];
+const DOCK_PANELS = panelKindsWhere(() => true);
 
 @customElement('s-shell-panels')
 export class ShellPanels extends LightComponent {
@@ -19,7 +20,7 @@ export class ShellPanels extends LightComponent {
     const panels = $panels.get();
     const anyOpen = DOCK_PANELS.some((id) => panels.get(id)?.open);
     if (!anyOpen) return html``;
-    return html`<div class="panel-right" style="width:360px"><panel-dock></panel-dock></div>`;
+    return html`<div class="panel-right panel-dock"><panel-dock></panel-dock></div>`;
   }
 }
 

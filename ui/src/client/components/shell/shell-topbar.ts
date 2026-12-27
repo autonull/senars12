@@ -39,17 +39,29 @@ export class ShellTopbar extends LightComponent {
   };
 
   private onTabKey = (event: KeyboardEvent): void => {
-    const delta = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
-    if (!delta) return;
     const active = $urlState.get().drawer;
-    const index = Math.max(
+    const current = Math.max(
       0,
       WORKSPACE_TABS.findIndex((tab) => tab.section === active)
     );
-    const next = WORKSPACE_TABS[(index + delta + WORKSPACE_TABS.length) % WORKSPACE_TABS.length];
-    if (!next) return;
+    const index =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? WORKSPACE_TABS.length - 1
+          : event.key === 'ArrowRight'
+            ? (current + 1) % WORKSPACE_TABS.length
+            : event.key === 'ArrowLeft'
+              ? (current - 1 + WORKSPACE_TABS.length) % WORKSPACE_TABS.length
+              : -1;
+    if (index < 0) return;
     event.preventDefault();
-    this.querySelectorAll<HTMLButtonElement>('.shell-tab')[WORKSPACE_TABS.indexOf(next)]?.focus();
+    const next = WORKSPACE_TABS[index];
+    if (!next) return;
+    this.open(next.section);
+    void this.updateComplete.then(() =>
+      this.querySelectorAll<HTMLButtonElement>('.shell-tab')[index]?.focus()
+    );
   };
 
   protected override render() {
@@ -62,13 +74,12 @@ export class ShellTopbar extends LightComponent {
         ${
           shell.workspaceTabs
             ? html`
-          <div class="shell-tabs" role="tablist" aria-label="Workspaces" @keydown=${this.onTabKey}>
+          <div class="shell-tabs" role="toolbar" aria-label="Open a section" @keydown=${this.onTabKey}>
             ${WORKSPACE_TABS.map(
               (tab, index) => html`<button
                 class="shell-tab"
-                role="tab"
                 data-workspace=${tab.section}
-                aria-selected=${String(active === tab.section)}
+                aria-current=${active === tab.section ? 'page' : 'false'}
                 title=${`${tab.label} (Alt+${index + 1})`}
                 @click=${() => this.open(tab.section)}
               >${tab.label}</button>`

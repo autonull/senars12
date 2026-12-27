@@ -41,7 +41,7 @@ export class ShellCanvas extends LightComponent {
                 description="Explore the graph or run the labeled offline demo to see an answer with Why? — no credentials needed."
                 size="lg"
               >
-                <div slot="action" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+                <div slot="action" class="empty-actions">
                   <s-button variant="primary" @click=${startOfflineDemo}>Try offline demo</s-button>
                   <s-button @click=${() => dispatchCommand('overlay.provider')}>Choose a model</s-button>
                 </div>

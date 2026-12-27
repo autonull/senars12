@@ -25,6 +25,7 @@ import {
 } from '../core/index';
 import { type LayoutScope, registerLayoutId } from '../core/layout-ids';
 import { densityFactor, NODE_GUTTER } from './graph-scaling';
+import { kindClusterPositions } from './kind-cluster';
 import { lensMeta } from './lens-catalog';
 
 const clamp = (value: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, value));
@@ -301,7 +302,47 @@ layoutRegistry.register({
 for (const [id, label, surface, fallback] of [
   ['circular', 'Circular', 'circular-layout', 'circle'],
   ['grid', 'Grid', 'grid-layout', 'grid'],
-  ['cluster', 'Cluster', 'cluster-layout', 'cose'],
+] as const) {
+  layoutRegistry.register({
+    id,
+    label,
+    glyphsOnly: true,
+    getLayout: (cy, opts) => ({
+      name: fallback,
+      animate: true,
+      animationDuration: 300,
+      fit: (opts?.fit as boolean) ?? false,
+      padding: NODE_GUTTER,
+      ...opts,
+    }),
+    surface,
+  });
+}
+
+layoutRegistry.register({
+  id: 'cluster',
+  label: 'Cluster',
+  glyphsOnly: true,
+  surface: 'cluster-layout',
+  surfaceOpts: { clusterBy: 'kind' },
+  getLayout: (cy, opts) => {
+    const glyphs = glyphNodes(cy);
+    const positions = kindClusterPositions(
+      glyphs.map((node) => ({ id: node.id(), data: node.data() as Record<string, unknown> }))
+    );
+    return {
+      name: 'preset',
+      positions: (node: NodeSingular) => positions.get(node.id()) ?? node.position(),
+      animate: true,
+      animationDuration: 300,
+      fit: (opts?.fit as boolean) ?? false,
+      padding: NODE_GUTTER,
+      ...opts,
+    };
+  },
+});
+
+for (const [id, label, surface, fallback] of [
   ['tree', 'Tree', 'tree-layout', 'breadthfirst'],
   ['spectral', 'Spectral', 'spectral-layout', 'concentric'],
 ] as const) {

@@ -131,6 +131,10 @@ export class AppLayout extends BaseComponent {
 
     .panel-left { flex-shrink: 0; overflow: hidden; border-right: 1px solid var(--colors-semantic-border-subtle); }
     .panel-right { flex-shrink: 0; overflow: hidden; border-left: 1px solid var(--colors-semantic-border-subtle); }
+    .panel-dock { width: clamp(280px, 32vw, 380px); }
+    .empty-actions {
+      display: flex; gap: var(--spacing-scale-2); justify-content: center; flex-wrap: wrap;
+    }
 
     .bottom-area { grid-area: bottom; display: flex; flex-direction: column; min-width: 0; }
     .bottom-area[data-composer='overlay'] {

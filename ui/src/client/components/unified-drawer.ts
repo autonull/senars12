@@ -108,6 +108,9 @@ export class UnifiedDrawer extends BaseComponent {
       transition: var(--transitions-fast);
     }
     .rail button:hover { color: var(--colors-semantic-text-primary); background: var(--colors-semantic-bg-panel-hover); }
+    .rail button:focus-visible, .pane-header button:focus-visible {
+      outline: 2px solid var(--colors-semantic-border-focus); outline-offset: 1px;
+    }
     .rail button[aria-selected='true'] {
       color: var(--colors-semantic-accent-primary);
       background: var(--colors-semantic-accent-primary-subtle);

@@ -3,7 +3,7 @@ import '../../src/client/components/overlays/settings';
 import '../../src/client/components/overlays/telemetry';
 import { activeCommands, dispatchCommand } from '../../src/client/core/commands';
 import { overlayDescriptor } from '../../src/client/core/overlay-registry';
-import { $panels } from '../../src/client/core/store';
+import { $config, $panels } from '../../src/client/core/store';
 
 const initialChatOpen = $panels.get().get('chat')?.open;
 const isOpen = (id: string) => $panels.get().get(id)?.open;
@@ -42,5 +42,14 @@ describe('panel commands (0.4)', () => {
 
   it('ignores a panel command for an unknown panel', () => {
     expect(dispatchCommand('view.panel.ghost')).toBe(false);
+  });
+
+  it('enables the panel dock when a panel command runs in a dock-less preset', () => {
+    const previous = $config.get();
+    $config.set({ ...previous, shellPanels: false });
+    expect(dispatchCommand('view.panel.chat')).toBe(true);
+    expect(isOpen('chat')).toBe(true);
+    expect($config.get().shellPanels).toBe(true);
+    $config.set(previous);
   });
 });

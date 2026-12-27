@@ -36,9 +36,11 @@ import { narsBackend } from './nars-backend';
 import { PANEL_KINDS, panelDef } from './panel-defs';
 import { foldableSections, sectionTree } from './sections';
 import {
+  $config,
   $conversationLayout,
   $panels,
   $selectedNodeIds,
+  $shell,
   applyShellPreset,
   atom,
   setCollapsed,
@@ -206,6 +208,9 @@ const togglePanel = (id: string): void => {
   const panels = new Map($panels.get());
   const panel = panels.get(id);
   if (!panel) return;
+  if (!panel.open && !$shell.get().panels) {
+    $config.set({ ...$config.get(), shellPanels: true });
+  }
   panels.set(id, { ...panel, open: !panel.open });
   $panels.set(panels);
 };
@@ -279,7 +284,13 @@ const viewMinimap = command(
   'view.minimap',
   'Toggle minimap',
   'View',
-  () => eventBus.emit('graph:minimap-toggle'),
+  () => {
+    if ($shell.get().minimap === 'off') {
+      $config.set({ ...$config.get(), shellMinimap: 'open' });
+      return;
+    }
+    eventBus.emit('graph:minimap-toggle');
+  },
   {
     keywords: 'graph minimap overview',
   }

@@ -78,6 +78,7 @@ import {
 } from '../core/trace-graph';
 import { focus, focusRefId } from '../framework/coordinates';
 import { $focusStack } from '../kernel/state';
+import { nodeKind } from '../utils/kind-cluster';
 import { layoutRegistry } from '../utils/layout-registry';
 import { theme } from '../utils/theme';
 import { createViewportSync, persistViewport } from '../utils/viewport-utils';
@@ -892,10 +893,11 @@ export class SpaceGraphViewport extends BaseComponent {
     // Add or update nodes
     const glyphType = glyphNodeType(nodes.size);
     for (const [nodeId, nd] of nodes) {
+      const kind = nodeKind(nd as unknown as Record<string, unknown>);
       if (this.sg.getNode(nodeId)) {
         // Update existing
         this.sg.update({
-          nodes: [{ id: nodeId, data: nd }],
+          nodes: [{ id: nodeId, data: { ...nd, kind } }],
         });
       } else {
         // Add new
@@ -911,6 +913,7 @@ export class SpaceGraphViewport extends BaseComponent {
           isContradiction: nd.isContradiction,
           label: nd.label,
           html: nd.html,
+          kind,
           shape: 'sphere',
           geometryFamily: 'sphere',
           // Larger glyphs (Batch 21): the label sprite scales with node size,

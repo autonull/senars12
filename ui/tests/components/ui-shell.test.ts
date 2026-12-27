@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import '../../src/client/components/app-layout';
+import { dispatchCommand } from '../../src/client/core/commands';
 import { DEFAULT_UI_CONFIG } from '../../src/client/core/config-schema';
 import {
   $activeRenderer,
@@ -119,6 +120,24 @@ describe('configurable shell rendering (P8.6)', () => {
     expect(root?.querySelector('s-unified-drawer')?.hasAttribute('hidden')).toBe(true);
   });
 
+  it('activates classic workspace tabs from the keyboard', async () => {
+    applyShellPreset('classic');
+    const el = await mount();
+    const tabs = el.shadowRoot?.querySelector('.shell-tabs');
+    tabs?.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true })
+    );
+    await settle(el);
+    const drawer = el.shadowRoot?.querySelector('s-unified-drawer');
+    expect(drawer?.hasAttribute('hidden')).toBe(false);
+    expect(
+      el.shadowRoot
+        ?.querySelector('.shell-tab[data-workspace="knowledge"]')
+        ?.getAttribute('aria-current')
+    ).toBe('page');
+    expect(el.shadowRoot?.querySelector('[role="tablist"][aria-label="Workspaces"]')).toBeNull();
+  });
+
   it('renders focus: compact top bar, no toolbar/minimap and overlay composer', async () => {
     applyShellPreset('focus');
     const el = await mount();
@@ -173,6 +192,13 @@ describe('configurable shell rendering (P8.6)', () => {
     expect(root?.querySelector('.workspace-bar')).toBeNull();
     expect(root?.querySelector('s-space-hud')).not.toBeNull();
     expect(root?.querySelector('.bottom-area')?.getAttribute('data-composer')).toBe('overlay');
+  });
+
+  it('keeps the minimap capability reachable when a preset hides it', () => {
+    applyShellPreset('focus');
+    expect($shell.get().minimap).toBe('off');
+    expect(dispatchCommand('view.minimap')).toBe(true);
+    expect($shell.get().minimap).toBe('open');
   });
 
   it('restores the shell preset from the URL hash and includes it in permalinks', () => {

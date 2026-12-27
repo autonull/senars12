@@ -5,10 +5,10 @@ SeNARS can run an Iter-class adaptive agent as a native, capability-gated backen
 ### Unified UI craft (P8)
 
 - **Clarity:** symmetric canvas framing and focus-dimming stops with a legible floor; `$focusStack` breadcrumbs, Back/Backspace and a Copy link permalink that restores focus, layout, camera center/zoom and drawer section on reload.
-- **Discoverability:** the drawer's searchable capability index (`Index`) and `⌘K` share one intent catalog; resizable drawer with pin and pop-out, plus a mobile sheet with drag/keyboard detents (35/70/92%).
+- **Discoverability:** the drawer's searchable capability index (`Index`) and `⌘K` share one intent catalog; resizable drawer with pin and pop-out, plus a mobile sheet with drag/keyboard detents (35/70/92%); modeless section launchers activate from Arrow/Home/End keys, and panel/minimap commands recover their surface on demand in presets that hide it.
 - **Zero-LM onboarding:** one primary demo action, a contextual 3-step tour (ask → Why? → drawer), and a `senars setup` remedy from provider dead ends.
 - **Craft and accessibility:** theme facade ↔ 3D canvas repaint parity, explicit reduced-motion parity, keyboard mirror of canvas nodes/edges, aria-live announcements for runs/approvals/errors, always-visible answer actions and ≥28px targets.
-- **Power:** audited curation undo/redo (`⌘Z` / `⌘⇧Z`), bounded audit/activity lists, instanced glyphs above 1000 nodes with a 1000-node frame budget, dense-link `BundledEdge`/`FlowEdge` rendering, and an opt-in live telemetry overlay (off by default).
+- **Power:** audited curation undo/redo (`⌘Z` / `⌘⇧Z`), bounded audit/activity lists, instanced glyphs above 1000 nodes with a 1000-node frame budget, dense-link `BundledEdge`/`FlowEdge` rendering, kind-grouped clustering on both renderers, and an opt-in live telemetry overlay (off by default).
 
 ### Configurable interface shell (P8.6)
 
@@ -17,7 +17,7 @@ The unified layout is composed of light-DOM region components (`s-shell-topbar`,
 | Preset | Layout |
 | --- | --- |
 | `unified` (default) | Full wordmark/status bar, floating HUD, manual minimap, right-hand tool drawer and docked composer |
-| `classic` | Original-style toolbar-first chrome with Work · Knowledge · Agent · Operate tabs, side panel dock, no HUD and no tour |
+| `classic` | Original-style toolbar-first chrome with Work · Knowledge · Agent · Operate section launchers, side panel dock, no HUD and no tour |
 | `focus` | Compact status bar, no toolbar/minimap/panels, HUD and floating overlay composer |
 | `chat` | Conversation-first: tool drawer open on the left at start, compact top bar |
 | `canvas` | Full-bleed canvas with hidden top bar, HUD and overlay composer |
