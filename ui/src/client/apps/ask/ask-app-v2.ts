@@ -19,8 +19,11 @@ import {
   $chatMessages,
   $cognitiveEvents,
   BaseComponent,
+  type DerivationRecordData,
+  latestDerivationRecord,
   narsBackend,
   send,
+  tracePayloadOf,
 } from '../../kernel/index';
 
 type ProofStep = {
@@ -31,21 +34,6 @@ type ProofStep = {
   readonly confidence: number;
 };
 
-type DerivationRecord = {
-  readonly steps: ReadonlyArray<{
-    ruleId: string;
-    premises: readonly string[];
-    conclusion: string;
-    truth: { frequency: number; confidence: number };
-    truthFn?: string;
-    substitution?: Record<string, string>;
-    evidenceLineage: readonly string[];
-    independence: 'independent' | 'dependent';
-  }>;
-  readonly goalTerm: string;
-  readonly finalTruth: { frequency: number; confidence: number };
-};
-
 type Turn = {
   readonly id: string;
   readonly role: 'user' | 'agent';
@@ -53,7 +41,7 @@ type Turn = {
   readonly confidence?: number;
   readonly frequency?: number;
   readonly proof?: readonly ProofStep[];
-  readonly derivation?: DerivationRecord;
+  readonly derivation?: DerivationRecordData;
   readonly error?: boolean;
   readonly pending?: boolean;
 };
@@ -267,46 +255,18 @@ export class AskSurface extends BaseComponent {
   }
 
   private latestDerivation():
-    | { proof: readonly ProofStep[]; derivation: DerivationRecord }
+    | { proof: readonly ProofStep[]; derivation: DerivationRecordData }
     | undefined {
-    const events = $cognitiveEvents.get();
-    for (let i = events.length - 1; i >= 0; i--) {
-      if (events[i]!.type !== 'derivation.record') continue;
-      const payload = events[i]!.payload as {
-        derivationId: string;
-        taskId: string;
-        goalTerm: string;
-        steps: ReadonlyArray<{
-          ruleId: string;
-          premises: readonly string[];
-          conclusion: string;
-          truth: { frequency: number; confidence: number };
-          truthFn?: string;
-          substitution?: Record<string, string>;
-          evidenceLineage: readonly string[];
-          independence: 'independent' | 'dependent';
-        }>;
-        finalTruth: { frequency: number; confidence: number };
-        totalCycles: number;
-        maxDepthReached: number;
-        timestamp: number;
-        engine: 'nar' | 'metta';
-      };
-      const proof = (payload.steps ?? []).map((s) => ({
-        rule: s.ruleId,
-        premises: s.premises ?? [],
-        conclusion: s.conclusion,
-        frequency: s.truth?.frequency ?? 0,
-        confidence: s.truth?.confidence ?? 0,
-      }));
-      const derivation: DerivationRecord = {
-        steps: payload.steps,
-        goalTerm: payload.goalTerm,
-        finalTruth: payload.finalTruth,
-      };
-      return { proof, derivation };
-    }
-    return undefined;
+    const derivation = latestDerivationRecord($cognitiveEvents.get());
+    if (!derivation) return undefined;
+    const proof = derivation.steps.map((step) => ({
+      rule: step.ruleId,
+      premises: step.premises,
+      conclusion: step.conclusion,
+      frequency: step.truth.frequency,
+      confidence: step.truth.confidence,
+    }));
+    return { proof, derivation };
   }
 
   private push(turn: Omit<Turn, 'id'>): string {
@@ -372,7 +332,7 @@ export class AskSurface extends BaseComponent {
     });
   }
 
-  private renderProof(proof: readonly ProofStep[], derivation?: DerivationRecord): TemplateResult {
+  private renderProof(proof: readonly ProofStep[], derivation?: DerivationRecordData): TemplateResult {
     return html`
       <details class="why">
         <summary>
@@ -403,9 +363,9 @@ export class AskSurface extends BaseComponent {
     `;
   }
 
-  private emitTrace(derivation: DerivationRecord): void {
+  private emitTrace(derivation: DerivationRecordData): void {
     import('../../core/events').then(({ eventBus }) => {
-      eventBus.emit('derivation:trace', derivation);
+      eventBus.emit('derivation:trace', tracePayloadOf(derivation));
     });
   }
 

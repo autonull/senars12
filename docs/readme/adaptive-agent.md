@@ -9,6 +9,7 @@ SeNARS can run an Iter-class adaptive agent as a native, capability-gated backen
 - **Zero-LM onboarding:** one primary demo action, a contextual 3-step tour (ask → Why? → drawer), and a `senars setup` remedy from provider dead ends.
 - **Craft and accessibility:** theme facade ↔ 3D canvas repaint parity, explicit reduced-motion parity, keyboard mirror of canvas nodes/edges, aria-live announcements for runs/approvals/errors, always-visible answer actions and ≥28px targets.
 - **Power:** audited curation undo/redo (`⌘Z` / `⌘⇧Z`), bounded audit/activity lists, instanced glyphs above 1000 nodes with a 1000-node frame budget, dense-link `BundledEdge`/`FlowEdge` rendering, kind-grouped clustering on both renderers, and an opt-in live telemetry overlay (off by default).
+- **Reasoning transparency (P9.1):** chat answers carry truth chips and the current derivation proof (rule, premises, conclusion, step truth) with **Trace in graph**; Knowledge → **Proofs** browses projected derivation records with Focus goal and Trace. Ask, chat and overlay surfaces share one derivation-record parser.
 
 ### Configurable interface shell (P8.6)
 

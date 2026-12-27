@@ -1,7 +1,7 @@
 import { css, html, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { BaseComponent } from '../core/base-component';
-import { send } from '../core/index';
+import { eventBus, payloadOf, send, tracePayloadOf } from '../core/index';
 import { focus } from '../framework/coordinates';
 import { DEFAULT_VISIBLE_ROWS, visibleRows } from '../utils/virtual-list';
 import {
@@ -20,9 +20,10 @@ import {
   $artifactContent,
   $artifactExport,
   $shareUrl,
+  $workspaceGraph,
 } from '../core/store';
 
-type Tab = 'review' | 'memory' | 'context' | 'metta' | 'notebook';
+type Tab = 'review' | 'memory' | 'context' | 'metta' | 'notebook' | 'proofs';
 
 @customElement('s-knowledge-panel')
 export class KnowledgePanel extends BaseComponent {
@@ -70,6 +71,11 @@ export class KnowledgePanel extends BaseComponent {
       border: 1px solid var(--colors-semantic-border-subtle); border-radius: 4px;
       font: inherit; font-family: var(--typography-fontFamilies-data, monospace);
     }
+    .proof-steps {
+      margin: var(--spacing-scale-2) 0; padding-left: var(--spacing-scale-4);
+      font-family: var(--typography-fontFamilies-data, monospace);
+    }
+    .proof-rule { color: var(--colors-semantic-accent-primary); }
   `;
 
   @state() private open = false;
@@ -94,6 +100,7 @@ export class KnowledgePanel extends BaseComponent {
     this.watch($artifactContent);
     this.watch($artifactExport);
     this.watch($shareUrl);
+    this.watch($workspaceGraph);
   }
 
   show(): void {
@@ -143,6 +150,12 @@ export class KnowledgePanel extends BaseComponent {
     const artifact = $artifactContent.get();
     const exported = $artifactExport.get();
     const share = $shareUrl.get();
+    const proofs = [...$workspaceGraph.get().blocks.values()]
+      .flatMap((block) => {
+        const record = payloadOf(block.data, 'derivation-record');
+        return record ? [{ block, record }] : [];
+      })
+      .sort((a, b) => b.record.timestamp - a.record.timestamp);
     return html`
       <div class="panel" data-action="knowledge-panel">
         <div class="toolbar">
@@ -151,6 +164,7 @@ export class KnowledgePanel extends BaseComponent {
           <button role="tab" data-action="tab-memory" aria-selected=${this.tab === 'memory'} @click=${() => this.selectTab('memory')}>Memory (${files.length})</button>
           <button role="tab" data-action="tab-context" aria-selected=${this.tab === 'context'} @click=${() => this.selectTab('context')}>Context</button>
           <button role="tab" data-action="tab-metta" aria-selected=${this.tab === 'metta'} @click=${() => this.selectTab('metta')}>MeTTa</button>
+          <button role="tab" data-action="tab-proofs" aria-selected=${this.tab === 'proofs'} @click=${() => this.selectTab('proofs')}>Proofs (${proofs.length})</button>
           <button role="tab" data-action="tab-notebook" aria-selected=${this.tab === 'notebook'} @click=${() => this.selectTab('notebook')}>Notebook</button>
           <button data-action="knowledge-refresh" @click=${() => this.refresh()}>Refresh</button>
           <button data-action="knowledge-close" @click=${() => this.toggle()}>Close</button>
@@ -257,6 +271,35 @@ export class KnowledgePanel extends BaseComponent {
           ${metta?.result ? html`<pre data-action="metta-result">${metta.result}</pre>` : ''}
           ${metta?.atoms.length === 0 && !metta.result ? html`<p class="muted">No matching atoms.</p>` : ''}
           ${metta?.atoms.map((atom) => html`<div class="row mono" data-metta-atom=${atom}>${atom}</div>`) ?? ''}
+        ` : ''}
+        ${this.tab === 'proofs' ? html`
+          <h3>Derivation proofs</h3>
+          ${proofs.length === 0 ? html`<p class="muted">No derivations recorded yet.</p>` : ''}
+          ${proofs.map(
+            ({ block, record }) => html`<div class="row" data-proof=${record.derivationId}>
+              <strong>${record.goalTerm || block.title}</strong>
+              <span class="mono">f=${record.finalTruth.frequency.toFixed(2)} c=${record.finalTruth.confidence.toFixed(2)}</span>
+              <span class="muted">${record.steps.length} ${record.steps.length === 1 ? 'step' : 'steps'} · ${record.engine}</span>
+              <button data-action="proof-focus" @click=${() => {
+                $focusStack.set(focus.concept(record.goalTerm));
+              }}>Focus goal</button>
+              <button data-action="proof-trace" @click=${() =>
+                eventBus.emit('derivation:trace', tracePayloadOf(record))}>Trace in graph</button>
+              <details>
+                <summary>Steps</summary>
+                <ol class="proof-steps">
+                  ${record.steps.map(
+                    (step) => html`<li>
+                      ${step.premises.join(' + ')}
+                      <span class="proof-rule">── ${step.ruleId} ──▶</span>
+                      ${step.conclusion}
+                      <span class="muted">[f=${step.truth.frequency.toFixed(2)} c=${step.truth.confidence.toFixed(2)}]</span>
+                    </li>`
+                  )}
+                </ol>
+              </details>
+            </div>`
+          )}
         ` : ''}
         ${this.tab === 'notebook' ? html`
           <h3>Notebook &amp; export</h3>

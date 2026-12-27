@@ -14,28 +14,15 @@ import {
   $cognitiveEvents,
   $streamingDelta,
   BaseComponent,
+  latestDerivationRecord,
   send,
+  tracePayloadOf,
 } from '../../core/index';
 import { defineSurface, SurfaceComponent } from '../../core/surface';
 import { viewSource } from '../../core/view-sources';
 import type { Shape, ViewSpec } from '../../core/view-spec';
 // UI.17 attention runtime
 import { attendFocus, type FocusRef, focus, MIND_FOCUS, tierOf } from '../../framework/index';
-
-interface DerivationRecord {
-  steps: ReadonlyArray<{
-    ruleId: string;
-    premises: readonly string[];
-    conclusion: string;
-    truth: { frequency: number; confidence: number };
-    truthFn?: string;
-    substitution?: Record<string, string>;
-    evidenceLineage: readonly string[];
-    independence: 'independent' | 'dependent';
-  }>;
-  goalTerm: string;
-  finalTruth: { frequency: number; confidence: number };
-}
 
 @customElement('s-chat')
 export class ChatView extends SurfaceComponent {
@@ -324,43 +311,10 @@ export class ChatView extends SurfaceComponent {
     send({ type: 'chat.user', content: msg.content });
   }
 
-  private getLatestDerivation(): DerivationRecord | undefined {
-    const events = $cognitiveEvents.get();
-    for (let i = events.length - 1; i >= 0; i--) {
-      if (events[i]!.type !== 'derivation.record') continue;
-      const payload = events[i]!.payload as {
-        derivationId: string;
-        taskId: string;
-        goalTerm: string;
-        steps: ReadonlyArray<{
-          ruleId: string;
-          premises: readonly string[];
-          conclusion: string;
-          truth: { frequency: number; confidence: number };
-          truthFn?: string;
-          substitution?: Record<string, string>;
-          evidenceLineage: readonly string[];
-          independence: 'independent' | 'dependent';
-        }>;
-        finalTruth: { frequency: number; confidence: number };
-        totalCycles: number;
-        maxDepthReached: number;
-        timestamp: number;
-        engine: 'nar' | 'metta';
-      };
-      return {
-        steps: payload.steps,
-        goalTerm: payload.goalTerm,
-        finalTruth: payload.finalTruth,
-      };
-    }
-    return undefined;
-  }
-
   private emitTrace(): void {
-    const derivation = this.getLatestDerivation();
+    const derivation = latestDerivationRecord($cognitiveEvents.get());
     if (derivation) {
-      eventBus.emit('derivation:trace', derivation);
+      eventBus.emit('derivation:trace', tracePayloadOf(derivation));
     }
   }
 

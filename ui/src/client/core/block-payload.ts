@@ -290,6 +290,9 @@ const NORMALIZERS: { [K in ArtifactKind]: Normalizer<K> } = {
 };
 
 /** Validate `data` as the payload of a `kind` block, or `undefined` when it does not fit. */
+export const derivationRecordFromPayload = (data: unknown): DerivationRecordData | undefined =>
+  isRecord(data) ? normalizeDerivationRecord(data) : undefined;
+
 export const payloadOf = <K extends ArtifactKind>(
   data: unknown,
   kind: K

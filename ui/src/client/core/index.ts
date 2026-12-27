@@ -39,6 +39,13 @@ export {
   setCapability,
 } from './capabilities';
 export { collectSources, resolveSource, type Source } from './citations';
+export {
+  currentDerivationRecord,
+  type DerivationRecordData,
+  type DerivationStepData,
+  latestDerivationRecord,
+  tracePayloadOf,
+} from './derivation';
 export { type Coalesced, coalesce } from './coalesce';
 export {
   $cognitiveStreamEventCount,

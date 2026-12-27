@@ -15,7 +15,10 @@ import {
   $artifactContent,
   $artifactExport,
   $shareUrl,
+  $workspaceGraph,
+  emptyWorkspaceGraph,
 } from '../../src/client/core/store';
+import { eventBus } from '../../src/client/core/events';
 import { frames, startFakeWs, stopFakeWs } from '../framework/utils/fake-ws';
 
 describe('Knowledge panel (P3 review, memory, context)', () => {
@@ -161,6 +164,75 @@ describe('Knowledge panel (P3 review, memory, context)', () => {
     (root.querySelector('[data-action="metta-query"]') as HTMLButtonElement).click();
     expect(frames).toContainEqual({ type: 'knowledge.metta.query', query: '(+ 2 3)' });
     el.remove();
+  });
+
+  it('browses derivation proofs and traces them into the graph', async () => {
+    const previous = $workspaceGraph.get();
+    const graph = emptyWorkspaceGraph();
+    const record = {
+      derivationId: 'der-1',
+      taskId: 'task-1',
+      goalTerm: '(robin --> bird)',
+      timestamp: 1500,
+      engine: 'nar',
+      totalCycles: 2,
+      maxDepthReached: 1,
+      finalTruth: { frequency: 0.9, confidence: 0.8 },
+      steps: [
+        {
+          stepId: 's1',
+          ruleId: 'deduction',
+          ruleCategory: 'syllogism',
+          premises: ['(robin --> sparrow)', '(sparrow --> bird)'],
+          conclusion: '(robin --> bird)',
+          truth: { frequency: 0.9, confidence: 0.8 },
+          evidenceLineage: [],
+          independence: 'independent',
+        },
+      ],
+    };
+    graph.blocks.set('derivation-record:der-1', {
+      id: 'derivation-record:der-1',
+      kind: 'derivation-record',
+      role: 'reasoner',
+      title: 'Derivation: (robin --> bird)',
+      text: '1 step',
+      data: record,
+      status: 'complete',
+      createdAt: 1500,
+      createdBy: 'reasoner',
+      eventRefs: [],
+      provenanceRefs: [],
+    } as never);
+    $workspaceGraph.set(graph);
+    const el = document.createElement('s-knowledge-panel') as HTMLElement & { toggle(): void };
+    document.body.appendChild(el);
+    await el.updateComplete;
+    el.toggle();
+    await el.updateComplete;
+    (el.shadowRoot!.querySelector('[data-action="tab-proofs"]') as HTMLButtonElement).click();
+    await el.updateComplete;
+    const root = el.shadowRoot!;
+    expect(root.querySelector('[data-proof="der-1"]')?.textContent).toContain('(robin --> bird)');
+    expect(root.querySelector('[data-proof="der-1"]')?.textContent).toContain('f=0.90 c=0.80');
+    expect(root.textContent).toContain('deduction');
+
+    const traces: unknown[] = [];
+    const listener = (payload: unknown) => traces.push(payload);
+    eventBus.on('derivation:trace', listener);
+    (root.querySelector('[data-action="proof-trace"]') as HTMLButtonElement).click();
+    eventBus.off('derivation:trace', listener);
+    expect(traces).toEqual([
+      expect.objectContaining({
+        goalTerm: '(robin --> bird)',
+        finalTruth: { frequency: 0.9, confidence: 0.8 },
+      }),
+    ]);
+
+    (root.querySelector('[data-action="proof-focus"]') as HTMLButtonElement).click();
+    expect($focusStack.current()).toMatchObject({ kind: 'concept', term: '(robin --> bird)' });
+    el.remove();
+    $workspaceGraph.set(previous);
   });
 
   it('reads, exports and shares notebook artifacts', async () => {

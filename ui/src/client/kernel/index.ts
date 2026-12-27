@@ -20,6 +20,11 @@ export { blockDescriptor, kindsWhere } from '../core/block-descriptors';
 export { blockLabel } from '../core/block-labels';
 export type { BlockPayloads, ChartData, CodeData, TableData } from '../core/block-payload';
 export { payloadOf } from '../core/block-payload';
+export {
+  type DerivationRecordData,
+  latestDerivationRecord,
+  tracePayloadOf,
+} from '../core/derivation';
 export type { Capability } from '../core/capabilities';
 // ── Capabilities: honest gating ──────────────────────────────────────────────
 export { $capabilities, capabilityGate, setCapability } from '../core/capabilities';

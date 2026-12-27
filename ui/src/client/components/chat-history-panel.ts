@@ -8,16 +8,21 @@ import { marked } from 'marked';
 import { Announcer } from '../core/announcer';
 import {
   $chatMessages,
+  $cognitiveEvents,
   $focus,
   $focusTerm,
   $streamingDelta,
   $workspaceGraph,
   BaseComponent,
+  currentDerivationRecord,
+  type DerivationRecordData,
   eventBus,
   send,
+  tracePayloadOf,
 } from '../core/index';
 import { focus, focusRefId } from '../framework/coordinates';
 import { $focusStack, setWorkspaceFocus } from '../kernel/state';
+import { truthColor } from '../utils/theme';
 
 @customElement('chat-history-panel')
 export class ChatHistoryPanel extends BaseComponent {
@@ -75,6 +80,75 @@ export class ChatHistoryPanel extends BaseComponent {
     .msg-time {
       font-family: var(--typography-fontFamilies-data);
       font-size: 0.6rem;
+    }
+    .truth-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 1px 6px;
+      border: 1px solid var(--colors-semantic-border-subtle);
+      border-radius: 999px;
+      font-family: var(--typography-fontFamilies-data);
+      font-size: 0.65rem;
+      color: var(--colors-semantic-text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .truth-chip::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--truth-color, currentColor);
+    }
+    .derivation {
+      font-size: var(--typography-scale-xs);
+    }
+    .derivation summary {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--spacing-scale-2);
+      min-height: 28px;
+      cursor: pointer;
+      color: var(--colors-semantic-accent-primary);
+      list-style: none;
+    }
+    .derivation summary::-webkit-details-marker {
+      display: none;
+    }
+    .derivation summary:focus-visible {
+      outline: 2px solid var(--colors-semantic-border-focus);
+      outline-offset: 2px;
+    }
+    .proof-steps {
+      margin: var(--spacing-scale-2) 0;
+      padding-left: var(--spacing-scale-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-scale-1);
+      font-family: var(--typography-fontFamilies-data);
+      color: var(--colors-semantic-text-secondary);
+    }
+    .proof-step .rule {
+      color: var(--colors-semantic-accent-primary);
+    }
+    .proof-step .step-truth {
+      color: var(--colors-semantic-text-muted);
+      white-space: nowrap;
+    }
+    .trace-btn {
+      background: var(--colors-semantic-accent-violet);
+      border: 1px solid var(--colors-semantic-accent-violet);
+      color: var(--colors-semantic-text-on-accent, #fff);
+      border-radius: var(--borderRadius-component-button);
+      min-height: 28px;
+      padding: 0 var(--spacing-scale-2);
+      cursor: pointer;
+      font-family: var(--typography-fontFamilies-ui);
+      font-size: var(--typography-scale-xs);
+    }
+    .trace-btn:focus-visible {
+      outline: 2px solid var(--colors-semantic-border-focus);
+      outline-offset: 2px;
     }
     .msg-body {
       font-family: var(--typography-fontFamilies-ui);
@@ -237,6 +311,7 @@ export class ChatHistoryPanel extends BaseComponent {
     super.connectedCallback();
     this.watch($chatMessages);
     this.watch($streamingDelta);
+    this.watch($cognitiveEvents);
   }
 
   override updated() {
@@ -247,6 +322,8 @@ export class ChatHistoryPanel extends BaseComponent {
     const messages = $chatMessages.get();
     const streaming = $streamingDelta.get();
     const hasContent = messages.length > 0 || streaming;
+    const derivation = currentDerivationRecord($cognitiveEvents.get(), messages);
+    const lastAgentId = [...messages].reverse().find((msg) => msg.role === 'agent')?.id;
 
     if (!hasContent) {
       return html`
@@ -269,7 +346,7 @@ export class ChatHistoryPanel extends BaseComponent {
           const showDivider = prevDay && prevDay !== curDay;
           return html`
             ${showDivider ? html`<div class="divider"><span class="divider-line"></span>${curDay}</div>` : ''}
-            ${this.renderMessage(msg)}`;
+            ${this.renderMessage(msg, msg.id === lastAgentId ? derivation : undefined)}`;
         })}
         ${
           streaming
@@ -343,7 +420,38 @@ export class ChatHistoryPanel extends BaseComponent {
     $focusStack.set(focus.concept(ref));
   }
 
-  private renderMessage(msg: ChatMessage): unknown {
+  private traceDerivation(record: DerivationRecordData): void {
+    eventBus.emit('derivation:trace', tracePayloadOf(record));
+    Announcer.getInstance().announce('Derivation trace shown in the graph');
+  }
+
+  private renderDerivation(record: DerivationRecordData): unknown {
+    const { finalTruth, steps } = record;
+    return html`
+      <details class="derivation" data-action="derivation-proof">
+        <summary>
+          <span class="truth-chip" style="--truth-color:${truthColor(finalTruth.frequency)}">
+            f ${finalTruth.frequency.toFixed(2)} · c ${finalTruth.confidence.toFixed(2)}
+          </span>
+          <span>Proof · ${steps.length} ${steps.length === 1 ? 'step' : 'steps'}</span>
+        </summary>
+        <ol class="proof-steps">
+          ${steps.map(
+            (step) => html`<li class="proof-step" data-rule=${step.ruleId}>
+              <span>${step.premises.join(' + ')}</span>
+              <span class="rule">── ${step.ruleId} ──▶</span>
+              <span>${step.conclusion}</span>
+              <span class="step-truth">[f=${step.truth.frequency.toFixed(2)} c=${step.truth.confidence.toFixed(2)}]</span>
+            </li>`
+          )}
+        </ol>
+        <button class="trace-btn" data-action="trace-derivation"
+          title="Visualize this derivation in the graph"
+          @click=${() => this.traceDerivation(record)}>Trace in graph</button>
+      </details>`;
+  }
+
+  private renderMessage(msg: ChatMessage, derivation?: DerivationRecordData): unknown {
     const isAgent = msg.role === 'agent';
     const content = isAgent ? this.renderMarkdown(msg.content) : msg.content;
     const focusTerm = msg.term;
@@ -354,6 +462,13 @@ export class ChatHistoryPanel extends BaseComponent {
         <div class="msg-header">
           <span class="msg-role">${msg.role}</span>
           <span class="msg-time">${this.formatTime(msg.timestamp)}</span>
+          ${
+            isAgent && msg.truth
+              ? html`<span class="truth-chip" title="Truth value"
+                  style="--truth-color:${truthColor(msg.truth.frequency)}"
+                >f ${msg.truth.frequency.toFixed(2)} · c ${msg.truth.confidence.toFixed(2)}</span>`
+              : ''
+          }
           ${
             hasFocusTerm
               ? html`
@@ -366,6 +481,7 @@ export class ChatHistoryPanel extends BaseComponent {
         <div class="msg-body ${classMap({ [msg.role]: true })}">
           ${isAgent ? unsafeHTML(content) : content}
         </div>
+        ${isAgent && derivation ? this.renderDerivation(derivation) : ''}
         <div class="msg-actions">
           <button @click=${() => this.copyMessage(msg)} title="Copy">Copy</button>
           ${
