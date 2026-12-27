@@ -81,6 +81,7 @@ import { $focusStack } from '../kernel/state';
 import { layoutRegistry } from '../utils/layout-registry';
 import { theme } from '../utils/theme';
 import { createViewportSync, persistViewport } from '../utils/viewport-utils';
+import { edgePairCounts, edgePairKey, edgeRenderSpec } from './edge-bundling';
 import { lassoPathData, lassoSelect, peekLens, type Point, type PeekLens, type ScreenNode } from './graph-peek';
 import type { MinimapSnapshot } from './minimap-model';
 import {
@@ -942,17 +943,31 @@ export class SpaceGraphViewport extends BaseComponent {
       }
     }
 
-    for (const [key, ed] of edges) {
-      if (!currentEdgeKeys.has(key)) {
-        const [source, target] = key.split('->');
-        this.sg.addEdge({
-          id: key,
-          source,
-          target,
-          type: ed.type ?? 'Edge',
-          data: grayEdgeData((ed.data ?? {}) as Record<string, unknown>),
-        });
-      }
+    const edgeEntries = [...edges].flatMap(([key, ed]) => {
+      const [source, target] = key.split('->');
+      return source && target
+        ? [
+            {
+              id: key,
+              source,
+              target,
+              type: ed.type as string | undefined,
+              data: (ed.data ?? {}) as Record<string, unknown>,
+            },
+          ]
+        : [];
+    });
+    const pairCounts = edgePairCounts(edgeEntries);
+    for (const edge of edgeEntries) {
+      if (currentEdgeKeys.has(edge.id)) continue;
+      const spec = edgeRenderSpec(edge, pairCounts.get(edgePairKey(edge.source, edge.target)) ?? 1);
+      this.sg.addEdge({
+        id: edge.id,
+        source: edge.source,
+        target: edge.target,
+        type: spec.type,
+        data: grayEdgeData({ ...edge.data, ...spec.data }),
+      });
     }
 
     // Workspace layer (N3): projection blocks as pinned 192×64 cards on the

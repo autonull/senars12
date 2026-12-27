@@ -2,15 +2,16 @@ import { css, html, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { Announcer } from '../core/announcer';
 import { BaseComponent } from '../core/base-component';
-import { dispatchCommand, paletteCommands } from '../core/commands';
 import { matchCommands } from '../core/command-match';
+import { dispatchCommand, paletteCommands } from '../core/commands';
+import { DRAWER_SECTIONS, type DrawerSection, type DrawerTab, eventBus } from '../core/events';
 import {
-  DRAWER_SECTIONS,
-  eventBus,
-  type DrawerSection,
-  type DrawerTab,
-} from '../core/events';
-import { copyPermalink, $urlState } from '../core/store';
+  nearestSheetSnap,
+  SHEET_DEFAULT_FRACTION,
+  sheetDragFraction,
+  stepSheetSnap,
+} from '../core/sheet-snap';
+import { $urlState, copyPermalink } from '../core/store';
 import './primitives/icon';
 import './chat-history-panel';
 import './components-panel';
@@ -29,6 +30,36 @@ const SECTION_META: readonly { id: DrawerSection; label: string; icon: string }[
 const MIN_WIDTH = 320;
 const MAX_WIDTH = 720;
 const DEFAULT_WIDTH = 440;
+const PIN_STORAGE_KEY = 'senars.drawer.pinned';
+
+const readPinned = (): boolean => {
+  try {
+    return localStorage.getItem(PIN_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+};
+
+const writePinned = (pinned: boolean): void => {
+  try {
+    if (pinned) localStorage.setItem(PIN_STORAGE_KEY, 'true');
+    else localStorage.removeItem(PIN_STORAGE_KEY);
+  } catch {
+    // Storage unavailable: pin stays session-local.
+  }
+};
+
+/** Detached tools window URL: opens the same drawer section in a compact chat shell. */
+export function toolsPopoutUrl(href: string, section: DrawerSection, tab?: DrawerTab): string {
+  const url = new URL(href);
+  const params = new URLSearchParams(url.hash.replace(/^#/, ''));
+  params.set('drawer', section);
+  params.set('shell', 'chat');
+  if (tab) params.set('drawerTab', tab);
+  else params.delete('drawerTab');
+  url.hash = params.toString();
+  return url.toString();
+}
 
 /** One drawer for every capability — replaces workspace navigation. */
 @customElement('s-unified-drawer')
@@ -146,12 +177,17 @@ export class UnifiedDrawer extends BaseComponent {
     .content > * { display: block; }
     .content > [hidden] { display: none; }
     @media (max-width: 640px) {
-      :host { width: 100vw; max-height: 70vh; height: 70vh; border-left: none; border-top: 1px solid var(--colors-semantic-border-subtle); }
+      :host {
+        width: 100vw; height: var(--sheet-height, 70vh); max-height: var(--sheet-height, 70vh);
+        border-left: none; border-top: 1px solid var(--colors-semantic-border-subtle);
+      }
       .resize-handle { display: none; }
       .sheet-handle {
         display: block; width: 36px; height: 4px; margin: 0 auto var(--spacing-scale-2);
         border-radius: 999px; background: var(--colors-semantic-border-default);
+        touch-action: none; cursor: ns-resize;
       }
+      .sheet-handle:focus-visible { outline: 2px solid var(--colors-semantic-accent-primary); }
       .rail { flex-basis: 76px; }
     }
   `;
@@ -161,11 +197,15 @@ export class UnifiedDrawer extends BaseComponent {
   @state() private indexOpen = false;
   @state() private query = '';
   @state() private active = 0;
+  @state() private pinned = false;
+  @state() private sheetFraction: number = SHEET_DEFAULT_FRACTION;
   #pendingTab?: DrawerTab;
   #opener: Element | null = null;
 
   override connectedCallback(): void {
     super.connectedCallback();
+    this.pinned = readPinned();
+    if (this.pinned) this.setAttribute('data-pinned', 'true');
     const initial = $urlState.get().drawer;
     if (initial && DRAWER_SECTIONS.includes(initial)) {
       this.open(initial, $urlState.get().drawerTab);
@@ -184,6 +224,11 @@ export class UnifiedDrawer extends BaseComponent {
   }
 
   close(): void {
+    if (this.pinned) return;
+    this.hide();
+  }
+
+  private hide(): void {
     if (this.hidden) return;
     this.hidden = true;
     this.indexOpen = false;
@@ -193,6 +238,65 @@ export class UnifiedDrawer extends BaseComponent {
       (this.#opener as HTMLElement).focus();
     }
     this.#opener = null;
+  }
+
+  private togglePin = (): void => {
+    this.pinned = !this.pinned;
+    writePinned(this.pinned);
+    if (this.pinned) this.setAttribute('data-pinned', 'true');
+    else this.removeAttribute('data-pinned');
+    Announcer.getInstance().announce(this.pinned ? 'Drawer pinned open' : 'Drawer unpinned');
+  };
+
+  private hideFromControl = (): void => {
+    if (this.pinned) {
+      this.pinned = false;
+      writePinned(false);
+      this.removeAttribute('data-pinned');
+    }
+    this.hide();
+  };
+
+  private onPopout = (): void => {
+    const tab = $urlState.get().drawer === this.section ? $urlState.get().drawerTab : undefined;
+    const url = toolsPopoutUrl(window.location.href, this.section, tab);
+    const popup =
+      typeof window.open === 'function'
+        ? window.open(url, 'senars-tools', 'popup=yes,width=520,height=820')
+        : null;
+    Announcer.getInstance().announce(
+      popup ? 'Opened tools in a separate window' : 'Pop-out blocked by the browser'
+    );
+  };
+
+  private onSheetPointerDown = (event: PointerEvent): void => {
+    event.preventDefault();
+    const startY = event.clientY;
+    const startFraction = this.sheetFraction;
+    const viewportHeight = window.innerHeight || 1;
+    const onMove = (move: PointerEvent) => {
+      this.setSheetFraction(
+        sheetDragFraction(startFraction, move.clientY - startY, viewportHeight)
+      );
+    };
+    const onEnd = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onEnd);
+      this.setSheetFraction(nearestSheetSnap(this.sheetFraction));
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onEnd);
+  };
+
+  private onSheetKeyDown = (event: KeyboardEvent): void => {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+    event.preventDefault();
+    this.setSheetFraction(stepSheetSnap(this.sheetFraction, event.key === 'ArrowUp' ? 1 : -1));
+  };
+
+  private setSheetFraction(fraction: number): void {
+    this.sheetFraction = fraction;
+    this.style.setProperty('--sheet-height', `${Math.round(fraction * 100)}vh`);
   }
 
   private select(section: DrawerSection): void {
@@ -259,9 +363,9 @@ export class UnifiedDrawer extends BaseComponent {
     const next = SECTIONS_IDS[(index + delta + SECTIONS_IDS.length) % SECTIONS_IDS.length];
     if (next) {
       this.select(next);
-      this.renderRoot.querySelectorAll<HTMLButtonElement>('.rail button')[
-        SECTIONS_IDS.indexOf(next)
-      ]?.focus();
+      this.renderRoot
+        .querySelectorAll<HTMLButtonElement>('.rail button')
+        [SECTIONS_IDS.indexOf(next)]?.focus();
     }
   };
 
@@ -347,14 +451,19 @@ export class UnifiedDrawer extends BaseComponent {
             e.preventDefault();
             const sign = this.getAttribute('data-side') === 'left' ? -1 : 1;
             const delta = (e.key === 'ArrowLeft' ? 24 : -24) * sign;
-            const width = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, this.getBoundingClientRect().width - delta));
+            const width = Math.min(
+              MAX_WIDTH,
+              Math.max(MIN_WIDTH, this.getBoundingClientRect().width - delta)
+            );
             this.style.setProperty('--drawer-width', `${width}px`);
           }
         }}
       ></div>
       <div class="shell">
         <div class="rail" role="tablist" aria-label="Tools" @keydown=${this.onRailKey}>
-          <div class="sheet-handle" aria-hidden="true"></div>
+          <div class="sheet-handle" role="separator" aria-orientation="horizontal"
+            aria-label="Resize tools sheet" tabindex="0"
+            @pointerdown=${this.onSheetPointerDown} @keydown=${this.onSheetKeyDown}></div>
           ${SECTION_META.map(
             (section) => html`<button
               role="tab"
@@ -374,13 +483,19 @@ export class UnifiedDrawer extends BaseComponent {
                   this.indexOpen = !this.indexOpen;
                   if (this.indexOpen) {
                     void this.updateComplete.then(() =>
-                      this.renderRoot.querySelector<HTMLInputElement>('.capability-index input')?.focus()
+                      this.renderRoot
+                        .querySelector<HTMLInputElement>('.capability-index input')
+                        ?.focus()
                     );
                   }
                 }}>Index</button>
+              <button data-action="drawer-pin" aria-pressed=${String(this.pinned)}
+                title="Pin drawer open" @click=${this.togglePin}>${this.pinned ? 'Pinned' : 'Pin'}</button>
+              <button data-action="drawer-popout" title="Open tools in a separate window"
+                @click=${this.onPopout}>Pop out</button>
               <button data-action="drawer-copy-link" title="Copy link to this focus and view"
                 @click=${this.onCopyLink}>Copy link</button>
-              <button data-action="drawer-close" @click=${() => this.close()}>Close · Esc</button>
+              <button data-action="drawer-close" @click=${this.hideFromControl}>Close · Esc</button>
             </div>
           </div>
           ${this.indexOpen ? this.renderIndex() : ''}
