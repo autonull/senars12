@@ -8,7 +8,7 @@
 
 import { SenarsError } from '@senars/errors/senars-error';
 import { unionEvidenceRefs, type Stamp } from '@senars/kernel/stamp';
-import { type Term, TermOp, termInterner } from '@senars/terms/kernel-terms/intern';
+import { type CompoundTerm, type Term, TermOp, termInterner } from '@senars/terms/kernel-terms/intern';
 import { Truth, type TruthValue } from '@senars/kernel/truth';
 import type {
   ConclusionAST,
@@ -69,6 +69,17 @@ const IS_TERM_OP: ReadonlyMap<string, TermOp> = new Map([
   ['is_variable', TermOp.VARIABLE],
 ]);
 
+/** Ensure a premise term is inheritance or similarity (both `CompoundTerm`s), throwing otherwise. */
+function requireInheritanceOrSimilarity(term: Term): CompoundTerm {
+  if (term.op !== TermOp.INHERITANCE && term.op !== TermOp.SIMILARITY) {
+    throw new SenarsError('Expected inheritance or similarity term', 'VALIDATION_ERROR', {
+      term: term.toString(),
+      actualOp: term.op,
+    });
+  }
+  return term as CompoundTerm;
+}
+
 /** Evaluate a term reference to a concrete term. */
 export function evalTermRef(ref: TermRef, ctx: EvalContext): Term {
   switch (ref.op) {
@@ -81,24 +92,10 @@ export function evalTermRef(ref: TermRef, ctx: EvalContext): Term {
       switch (ref.field) {
         case 'term':
           return premise.term;
-        case 'subject': {
-          if (premise.term.op !== TermOp.INHERITANCE && premise.term.op !== TermOp.SIMILARITY) {
-            throw new SenarsError('Expected inheritance or similarity term', 'VALIDATION_ERROR', {
-              term: premise.term.toString(),
-              actualOp: premise.term.op,
-            });
-          }
-          return premise.term.args[0]!;
-        }
-        case 'predicate': {
-          if (premise.term.op !== TermOp.INHERITANCE && premise.term.op !== TermOp.SIMILARITY) {
-            throw new SenarsError('Expected inheritance or similarity term', 'VALIDATION_ERROR', {
-              term: premise.term.toString(),
-              actualOp: premise.term.op,
-            });
-          }
-          return premise.term.args[1]!;
-        }
+        case 'subject':
+          return requireInheritanceOrSimilarity(premise.term).args[0]!;
+        case 'predicate':
+          return requireInheritanceOrSimilarity(premise.term).args[1]!;
       }
       break;
     }
