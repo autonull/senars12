@@ -168,55 +168,39 @@ export function createExtendedNALLogic(): NALLogicExtended {
   };
 }
 
+/** Binary truth operations keyed by name. */
+const TRUTH_FN_BINARY: ReadonlyMap<
+  string,
+  (t1: TruthValue, t2: TruthValue) => TruthValue
+> = new Map([
+  ['deduction', Truth.deduction],
+  ['induction', Truth.induction],
+  ['abduction', Truth.abduction],
+  ['revision', Truth.revision],
+  ['analogy', Truth.analogy],
+  ['resemblance', Truth.resemblance],
+]);
+
+/** Unary truth operations keyed by name. */
+const TRUTH_FN_UNARY: ReadonlyMap<string, (t: TruthValue) => TruthValue> = new Map([
+  ['negation', Truth.negation],
+  ['conversion', Truth.conversion],
+  ['structuralDeduction', Truth.structuralDeduction],
+]);
+
 /** Compute truth value using NAL truth functions. */
 function computeTruth(truthFn: string, premises: NALPremise[]): TruthValue {
-  switch (truthFn) {
-    case 'deduction':
-      if (premises.length >= 2) {
-        return Truth.deduction(premises[0]!.truth, premises[1]!.truth);
-      }
-      return Truth.NEUTRAL;
-    case 'induction':
-      if (premises.length >= 2) {
-        return Truth.induction(premises[0]!.truth, premises[1]!.truth);
-      }
-      return Truth.NEUTRAL;
-    case 'abduction':
-      if (premises.length >= 2) {
-        return Truth.abduction(premises[0]!.truth, premises[1]!.truth);
-      }
-      return Truth.NEUTRAL;
-    case 'revision':
-      if (premises.length >= 2) {
-        return Truth.revision(premises[0]!.truth, premises[1]!.truth);
-      }
-      return Truth.NEUTRAL;
-    case 'analogy':
-      if (premises.length >= 2) {
-        return Truth.analogy(premises[0]!.truth, premises[1]!.truth);
-      }
-      return Truth.NEUTRAL;
-    case 'resemblance':
-      if (premises.length >= 2) {
-        return Truth.resemblance(premises[0]!.truth, premises[1]!.truth);
-      }
-      return Truth.NEUTRAL;
-    case 'negation':
-      if (premises.length >= 1) {
-        return Truth.negation(premises[0]!.truth);
-      }
-      return Truth.NEUTRAL;
-    case 'conversion':
-      if (premises.length >= 1) {
-        return Truth.conversion(premises[0]!.truth);
-      }
-      return Truth.NEUTRAL;
-    case 'structuralDeduction':
-      if (premises.length >= 1) {
-        return Truth.structuralDeduction(premises[0]!.truth);
-      }
-      return Truth.NEUTRAL;
-    default:
-      return Truth.NEUTRAL;
+  const unary = TRUTH_FN_UNARY.get(truthFn);
+  if (unary) {
+    if (premises.length < 1) return Truth.NEUTRAL;
+    return unary(premises[0]!.truth);
   }
+
+  const binary = TRUTH_FN_BINARY.get(truthFn);
+  if (binary) {
+    if (premises.length < 2) return Truth.NEUTRAL;
+    return binary(premises[0]!.truth, premises[1]!.truth);
+  }
+
+  return Truth.NEUTRAL;
 }
