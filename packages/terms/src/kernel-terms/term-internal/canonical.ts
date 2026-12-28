@@ -12,62 +12,44 @@ export function escapeConstant(value: string): string {
   return `'${value.replace(/'/g, "''")}'`;
 }
 
+/** Operator symbols for canonical (short) Narsese. */
+const OPERATOR_SYMBOLS: ReadonlyMap<TermOp, string> = new Map([
+  [TermOp.INHERITANCE, '-->'],
+  [TermOp.SIMILARITY, '<->'],
+  [TermOp.IMPLICATION, '==>'],
+  [TermOp.PREDICTIVE_IMPLICATION, '=/>'],
+  [TermOp.PREDICTION, '|>'],
+  [TermOp.CONJUNCTION, '&'],
+  [TermOp.DISJUNCTION, '|'],
+  [TermOp.NEGATION, '-'],
+  [TermOp.EQUIVALENCE, '=<=>'],
+  [TermOp.SEQUENTIAL, ';'],
+  [TermOp.PARALLEL, '||'],
+  [TermOp.PRODUCT, '#'],
+  [TermOp.EXTENSIONAL_IMAGE, '^'],
+  [TermOp.INTENSIONAL_IMAGE, '_'],
+]);
+
+/** Operator precedence for canonical formatting. */
+const OPERATOR_PRECEDENCE: ReadonlyMap<TermOp, number> = new Map([
+  [TermOp.CONJUNCTION, 1],
+  [TermOp.DISJUNCTION, 2],
+  [TermOp.IMPLICATION, 3],
+  [TermOp.PREDICTIVE_IMPLICATION, 3],
+  [TermOp.EQUIVALENCE, 4],
+  [TermOp.INHERITANCE, 5],
+  [TermOp.SIMILARITY, 5],
+  [TermOp.NEGATION, 6],
+]);
+
 /** Get operator symbol for Narsese. */
 export function getOperatorSymbol(op: TermOp): string {
-  switch (op) {
-    case TermOp.INHERITANCE:
-      return '-->';
-    case TermOp.SIMILARITY:
-      return '<->';
-    case TermOp.IMPLICATION:
-      return '==>';
-    case TermOp.PREDICTIVE_IMPLICATION:
-      return '=/>'; // or '/=>'
-    case TermOp.PREDICTION:
-      return '|>';
-    case TermOp.CONJUNCTION:
-      return '&';
-    case TermOp.DISJUNCTION:
-      return '|';
-    case TermOp.NEGATION:
-      return '-';
-    case TermOp.EQUIVALENCE:
-      return '=<=>';
-    case TermOp.SEQUENTIAL:
-      return ';';
-    case TermOp.PARALLEL:
-      return '||';
-    case TermOp.PRODUCT:
-      return '#';
-    case TermOp.EXTENSIONAL_IMAGE:
-      return '^';
-    case TermOp.INTENSIONAL_IMAGE:
-      return '_';
-    default:
-      return op;
-  }
+  return OPERATOR_SYMBOLS.get(op) ?? op;
 }
 
 /** Get operator precedence for formatting. */
 export function getPrecedence(op: TermOp): number {
-  switch (op) {
-    case TermOp.CONJUNCTION:
-      return 1;
-    case TermOp.DISJUNCTION:
-      return 2;
-    case TermOp.IMPLICATION:
-    case TermOp.PREDICTIVE_IMPLICATION:
-      return 3;
-    case TermOp.EQUIVALENCE:
-      return 4;
-    case TermOp.INHERITANCE:
-    case TermOp.SIMILARITY:
-      return 5;
-    case TermOp.NEGATION:
-      return 6;
-    default:
-      return 10;
-  }
+  return OPERATOR_PRECEDENCE.get(op) ?? 10;
 }
 
 interface FormatOptions {
