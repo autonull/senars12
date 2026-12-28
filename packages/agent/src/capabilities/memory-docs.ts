@@ -2,6 +2,7 @@ import type { Dirent } from 'node:fs';
 import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { adaptiveDefaults } from '@senars/config/adaptive';
+import { codePoints } from '@senars/util/text';
 
 export interface MemoryFile {
   readonly path: string;
@@ -23,9 +24,6 @@ export interface MemoryDocsOptions {
   readonly dir?: string;
   readonly maxChars?: number;
 }
-
-/** Code points, not UTF-16 code units (upstream uses `len(str)`). */
-export const codePoints = (value: string): number => Array.from(value).length;
 
 const decodeUtf8 = (bytes: Uint8Array): string =>
   new TextDecoder('utf-8', { fatal: false }).decode(bytes).trim();

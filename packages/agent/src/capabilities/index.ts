@@ -17,16 +17,15 @@ export {
   type WorkspaceExecOptions,
 } from './bridge';
 export {
-  codePoints as memoryCodePoints,
   MemoryDocs,
   type MemoryDocsOptions,
   type MemoryFile,
   type MemoryProjection,
 } from './memory-docs';
+export { codePoints } from '@senars/util/text';
 export {
   appendExperience,
   cleanupExperience,
-  codePoints,
   dumps,
   experienceOptionsFromConfig,
   REASONING_KEYS,

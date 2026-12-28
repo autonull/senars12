@@ -1,4 +1,5 @@
 import { adaptiveDefaults } from '@senars/config/adaptive';
+import { codePoints } from '@senars/util/text';
 
 export type ExperienceMessage = {
   readonly role: 'system' | 'user' | 'assistant' | 'tool';
@@ -21,9 +22,6 @@ export const experienceOptionsFromConfig = (
 ): ExperienceOptions => ({ ...adaptiveDefaults.experience, ...config });
 
 export const REASONING_KEYS = ['reasoning', 'reasoning_details', 'reasoning_content'] as const;
-
-/** Code points, never UTF-16 code units. */
-export const codePoints = (value: string): number => Array.from(value).length;
 
 /** Matches `json.dumps(..., ensure_ascii=False)` default separators. */
 export const dumps = (value: unknown): string => {

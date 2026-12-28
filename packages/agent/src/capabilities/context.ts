@@ -1,5 +1,6 @@
 import type { MemoryProjection } from './memory-docs';
-import { codePoints, dumps, type ExperienceMessage } from './experience';
+import { dumps, type ExperienceMessage } from './experience';
+import { codePoints } from '@senars/util/text';
 
 export type ContextSectionKind =
   | 'system'

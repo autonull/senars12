@@ -52,6 +52,9 @@ export const truncateBytes = (
   };
 };
 
+/** Count Unicode code points (grapheme-safe-ish), not UTF-16 code units. */
+export const codePoints = (text: string): number => Array.from(text).length;
+
 /** `items` through `format`, with a trailing count of what the limit hid. */
 export const limitList = <T>(
   items: T[],
