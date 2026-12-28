@@ -185,6 +185,19 @@ function validatorFor(schema: any): any {
   return { parse: (data: any) => data };
 }
 
+/** Config-schema name → validator, one entry per former switch case. */
+const CONFIG_VALIDATORS: ReadonlyMap<string, { parse: (data: unknown) => unknown }> = new Map([
+  ['app', validatorFor(appConfigSchema)],
+  ['bot', validatorFor(botConfigSchema)],
+  ['botProfile', validatorFor(botProfileSchema)],
+  ['lm', validatorFor(lmSchema)],
+  ['memory', validatorFor(memorySchema)],
+  ['narCore', validatorFor(narCoreSchema)],
+  ['agentOptions', validatorFor(agentOptionsSchema)],
+  ['contextOpts', validatorFor(contextOptsSchema)],
+  ['criticality', validatorFor(criticalitySchema)],
+]);
+
 class ZodValidationError extends Error {
   constructor(public errors: any[]) {
     super('Validation error');
@@ -369,19 +382,8 @@ export function createConfigRoutes(): CapabilityRoutes {
       config.post('/validate', async (c) => {
         const isolation = getTenantIsolation(c);
         const { schema, data } = z.object({ schema: z.string(), data: z.unknown() }).parse(await c.req.json());
-        let validator: { parse: (data: unknown) => unknown };
-        switch (schema) {
-          case 'app': validator = validatorFor(appConfigSchema); break;
-          case 'bot': validator = validatorFor(botConfigSchema); break;
-          case 'botProfile': validator = validatorFor(botProfileSchema); break;
-          case 'lm': validator = validatorFor(lmSchema); break;
-          case 'memory': validator = validatorFor(memorySchema); break;
-          case 'narCore': validator = validatorFor(narCoreSchema); break;
-          case 'agentOptions': validator = validatorFor(agentOptionsSchema); break;
-          case 'contextOpts': validator = validatorFor(contextOptsSchema); break;
-          case 'criticality': validator = validatorFor(criticalitySchema); break;
-          default: return c.json({ error: 'Unknown schema' }, 400);
-        }
+        const validator = CONFIG_VALIDATORS.get(schema);
+        if (!validator) return c.json({ error: 'Unknown schema' }, 400);
         try {
           const result = parseOrThrow(validator, data);
           return c.json({ valid: true, data: result, tenantId: isolation.tenantId });
