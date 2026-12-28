@@ -19,19 +19,28 @@ export function createMCPServer(config: MCPServerConfig): MCPServer {
   };
 }
 
+/** Register an item keyed by `keyOf` into `map`. */
+function registerByKey<K, M extends Map<string, K>>(
+  map: M,
+  item: K,
+  keyOf: (k: K) => string
+): void {
+  map.set(keyOf(item), item);
+}
+
 /** Register a tool. */
 export function registerTool(server: MCPServer, tool: MCPTool): void {
-  server.tools.set(tool.name, tool);
+  registerByKey(server.tools, tool, (t) => t.name);
 }
 
 /** Register a resource on server. */
 export function registerMCPResource(server: MCPServer, resource: MCPResource): void {
-  server.resources.set(resource.uri, resource);
+  registerByKey(server.resources, resource, (r) => r.uri);
 }
 
 /** Register a prompt. */
 export function registerPrompt(server: MCPServer, prompt: MCPPrompt): void {
-  server.prompts.set(prompt.name, prompt);
+  registerByKey(server.prompts, prompt, (p) => p.name);
 }
 
 /** Create task handle for long-running operation. */
