@@ -21,63 +21,48 @@ import {
 export class ReferenceInterpreter {
   /** Interpret a rule application and compute truth. */
   interpret(ruleId: RuleId, premises: Premise[], truthOp: string): TruthValue | null {
+    const unary: ReadonlyMap<string, (t: TruthValue) => TruthValue | null> = new Map([
+      ['negation', (t) => Truth.negation(t)],
+      ['conversion', (t) => Truth.conversion(t)],
+      ['structuralDeduction', (t) => Truth.structuralDeduction(t)],
+      ['structuralReduction', (t) => Truth.structuralReduction(t)],
+    ]);
+
+    const binary: ReadonlyMap<
+      string,
+      (t1: TruthValue, t2: TruthValue) => TruthValue | null
+    > = new Map([
+      ['deduction', Truth.deduction],
+      ['deductionWeak', Truth.deductionWeak],
+      ['induction', Truth.induction],
+      ['abduction', Truth.abduction],
+      ['detachment', Truth.detachment],
+      ['revision', Truth.revision],
+      ['revisionWeak', Truth.revisionWeak],
+      ['analogy', Truth.analogy],
+      ['resemblance', Truth.resemblance],
+      ['intersection', Truth.intersection],
+      ['union', Truth.union],
+    ]);
+
+    const unaryRun = unary.get(truthOp);
+    if (unaryRun) {
+      if (premises.length < 1) return null;
+      return unaryRun(premises[0]!.truth);
+    }
+
+    const binaryRun = binary.get(truthOp);
+    if (binaryRun) {
+      if (premises.length < 2) return null;
+      return binaryRun(premises[0]!.truth, premises[1]!.truth);
+    }
+
+    // N-ary operations (chain binary)
     switch (truthOp) {
-      // Unary operations
-      case 'negation':
-        return premises.length === 1 ? Truth.negation(premises[0]!.truth) : null;
-      case 'conversion':
-        return premises.length === 1 ? Truth.conversion(premises[0]!.truth) : null;
-      case 'structuralDeduction':
-        return premises.length === 1 ? Truth.structuralDeduction(premises[0]!.truth) : null;
-      case 'structuralReduction':
-        return premises.length === 1 ? Truth.structuralReduction(premises[0]!.truth) : null;
-
-      // Binary operations
-      case 'deduction':
-        return premises.length >= 2
-          ? Truth.deduction(premises[0]!.truth, premises[1]!.truth)
-          : null;
-      case 'deductionWeak':
-        return premises.length >= 2
-          ? Truth.deductionWeak(premises[0]!.truth, premises[1]!.truth)
-          : null;
-      case 'induction':
-        return premises.length >= 2
-          ? Truth.induction(premises[0]!.truth, premises[1]!.truth)
-          : null;
-      case 'abduction':
-        return premises.length >= 2
-          ? Truth.abduction(premises[0]!.truth, premises[1]!.truth)
-          : null;
-      case 'detachment':
-        return premises.length >= 2
-          ? Truth.detachment(premises[0]!.truth, premises[1]!.truth)
-          : null;
-      case 'revision':
-        return premises.length >= 2 ? Truth.revision(premises[0]!.truth, premises[1]!.truth) : null;
-      case 'revisionWeak':
-        return premises.length >= 2
-          ? Truth.revisionWeak(premises[0]!.truth, premises[1]!.truth)
-          : null;
-      case 'analogy':
-        return premises.length >= 2 ? Truth.analogy(premises[0]!.truth, premises[1]!.truth) : null;
-      case 'resemblance':
-        return premises.length >= 2
-          ? Truth.resemblance(premises[0]!.truth, premises[1]!.truth)
-          : null;
-      case 'intersection':
-        return premises.length >= 2
-          ? Truth.intersection(premises[0]!.truth, premises[1]!.truth)
-          : null;
-      case 'union':
-        return premises.length >= 2 ? Truth.union(premises[0]!.truth, premises[1]!.truth) : null;
-
-      // N-ary operations (chain binary)
       case 'conjunction':
         return this.chainBinary(premises, Truth.intersection);
       case 'disjunction':
         return this.chainBinary(premises, Truth.union);
-
       default:
         return null;
     }
