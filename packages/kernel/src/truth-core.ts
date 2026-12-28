@@ -187,7 +187,7 @@ export const Truth: {
 
   /** Subtract: clamp(f1 - f2, 0, 1), c1*c2. */
   subtract: (t1: Truth, t2: Truth): Truth =>
-    normalizeTruth(Math.max(0, Math.min(1, t1.f - t2.f)), t1.c * t2.c),
+    normalizeTruth(clamp01(t1.f - t2.f), t1.c * t2.c),
 
   /** Diff: |f1 - f2|, c1*c2. */
   diff: (t1: Truth, t2: Truth): Truth =>
