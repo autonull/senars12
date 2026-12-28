@@ -246,13 +246,7 @@ export function createLensesRoutes(): CapabilityRoutes {
       lensesRoute.post('/graph/nodes', async (c) => {
         const isolation = getTenantIsolation(c);
         const { id, type, data } = z.object({ id: z.string(), type: z.enum(['nar_concept', 'metta_atom', 'metta_skill']), data: z.record(z.string(), z.unknown()) }).parse(await c.req.json());
-        let node: GraphNodeData;
-        switch (type) {
-          case 'nar_concept': node = new SimpleGraphNode(id, 'nar_concept', data); break;
-          case 'metta_atom': node = new SimpleGraphNode(id, 'metta_atom', data); break;
-          case 'metta_skill': node = new SimpleGraphNode(id, 'metta_skill', data); break;
-          default: node = new SimpleGraphNode(id, type, data);
-        }
+        const node = new SimpleGraphNode(id, type, data);
         getGraphNodes(isolation.tenantId).set(id, node);
         return c.json({ id, node: node.toJSON(), tenantId: isolation.tenantId });
       });
