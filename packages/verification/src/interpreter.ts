@@ -17,55 +17,59 @@ import {
   verifyDerivation,
 } from './record';
 
+/** Unary truth operations — one map, four former inline cases. */
+const UNARY_TRUTH: ReadonlyMap<string, (t: TruthValue) => TruthValue | null> = new Map([
+  ['negation', Truth.negation],
+  ['conversion', Truth.conversion],
+  ['structuralDeduction', Truth.structuralDeduction],
+  ['structuralReduction', Truth.structuralReduction],
+]);
+
+/** Binary truth operations — one map, eleven former inline cases. */
+const BINARY_TRUTH: ReadonlyMap<
+  string,
+  (t1: TruthValue, t2: TruthValue) => TruthValue | null
+> = new Map([
+  ['deduction', Truth.deduction],
+  ['deductionWeak', Truth.deductionWeak],
+  ['induction', Truth.induction],
+  ['abduction', Truth.abduction],
+  ['detachment', Truth.detachment],
+  ['revision', Truth.revision],
+  ['revisionWeak', Truth.revisionWeak],
+  ['analogy', Truth.analogy],
+  ['resemblance', Truth.resemblance],
+  ['intersection', Truth.intersection],
+  ['union', Truth.union],
+]);
+
+/** N-ary truth operations (chained binary) — one map, two former switch cases. */
+const NARY_TRUTH: ReadonlyMap<string, (t1: TruthValue, t2: TruthValue) => TruthValue> = new Map([
+  ['conjunction', Truth.intersection],
+  ['disjunction', Truth.union],
+]);
+
 /** Reference interpreter for NAL truth operations. */
 export class ReferenceInterpreter {
   /** Interpret a rule application and compute truth. */
   interpret(ruleId: RuleId, premises: Premise[], truthOp: string): TruthValue | null {
-    const unary: ReadonlyMap<string, (t: TruthValue) => TruthValue | null> = new Map([
-      ['negation', (t) => Truth.negation(t)],
-      ['conversion', (t) => Truth.conversion(t)],
-      ['structuralDeduction', (t) => Truth.structuralDeduction(t)],
-      ['structuralReduction', (t) => Truth.structuralReduction(t)],
-    ]);
-
-    const binary: ReadonlyMap<
-      string,
-      (t1: TruthValue, t2: TruthValue) => TruthValue | null
-    > = new Map([
-      ['deduction', Truth.deduction],
-      ['deductionWeak', Truth.deductionWeak],
-      ['induction', Truth.induction],
-      ['abduction', Truth.abduction],
-      ['detachment', Truth.detachment],
-      ['revision', Truth.revision],
-      ['revisionWeak', Truth.revisionWeak],
-      ['analogy', Truth.analogy],
-      ['resemblance', Truth.resemblance],
-      ['intersection', Truth.intersection],
-      ['union', Truth.union],
-    ]);
-
-    const unaryRun = unary.get(truthOp);
+    const unaryRun = UNARY_TRUTH.get(truthOp);
     if (unaryRun) {
       if (premises.length < 1) return null;
       return unaryRun(premises[0]!.truth);
     }
 
-    const binaryRun = binary.get(truthOp);
+    const binaryRun = BINARY_TRUTH.get(truthOp);
     if (binaryRun) {
       if (premises.length < 2) return null;
       return binaryRun(premises[0]!.truth, premises[1]!.truth);
     }
 
     // N-ary operations (chain binary)
-    switch (truthOp) {
-      case 'conjunction':
-        return this.chainBinary(premises, Truth.intersection);
-      case 'disjunction':
-        return this.chainBinary(premises, Truth.union);
-      default:
-        return null;
-    }
+    const naryRun = NARY_TRUTH.get(truthOp);
+    if (naryRun) return this.chainBinary(premises, naryRun);
+
+    return null;
   }
 
   /** Chain a binary operation over multiple premises. */
