@@ -20,6 +20,8 @@ export interface Truth {
 }
 
 const WEAKENING_FACTOR = 10;
+/** The documented weakening squash `x / (1 + 10x)` used by induction/abduction confidences — distinct from `softSquash(x) = x/(x+1)`. */
+const weakenSquash = (x: number): number => x / (1 + WEAKENING_FACTOR * x);
 const MAX_CONFIDENCE = 0.999;
 /** Frequency multiplier on a confirmed feedback result. */
 const CONFIRM_GAIN = 1.1;
@@ -166,8 +168,8 @@ export const Truth = {
     const res = Truth.deduction(t1, t2);
     return res ? createTruth(res.f, softSquash(res.c, WEAKENING_FACTOR)) : null;
   },
-  induction: truthOps.binary((f1, f2, c1, c2) => [f2, softSquash(f2 * c1 * c2)]),
-  abduction: truthOps.binary((f1, f2, c1, c2) => [f1, softSquash(f1 * c1 * c2)]),
+  induction: truthOps.binary((f1, f2, c1, c2) => [f2, weakenSquash(f2 * c1 * c2)]),
+  abduction: truthOps.binary((f1, f2, c1, c2) => [f1, weakenSquash(f1 * c1 * c2)]),
   detachment: truthOps.binary((f1, f2, c1, c2) => [f2, f1 * c1 * c2]),
   revision: truthOps.binary((f1, f2, c1, c2) => {
     const w1 = c2w(c1),

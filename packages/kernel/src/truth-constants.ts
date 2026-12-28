@@ -49,6 +49,9 @@ export function normalizeTruth(f: number, c: number): { f: number; c: number } {
  */
 export { softSquash };
 
+/** Documented induction/abduction squash `x / (1 + 10x)` — distinct from `softSquash(x) = x/(x+1)`. */
+export const weakenSquash = (x: number): number => x / (1 + WEAKENING_FACTOR * x);
+
 // Re-export generic truth algebra functions
 export { confidenceToWeight, WEIGHT_AT_CERTAINTY, weakenConfidence, weightToConfidence };
 

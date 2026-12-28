@@ -24,6 +24,7 @@ import {
   OUTCOME_GAIN,
   WEAKENING_FACTOR,
   softSquash,
+  weakenSquash,
   weightToConfidence,
 } from '@senars/kernel/truth-constants';
 import type { Truth } from '@senars/kernel/truth';
@@ -93,12 +94,12 @@ export const BINARY_TRUTH: Readonly<
     return [n.f, n.c];
   },
   induction: (f1, f2, c1, c2) => {
-    const [f, c] = [f2, softSquash(f2 * c1 * c2)];
+    const [f, c] = [f2, weakenSquash(f2 * c1 * c2)];
     const n = normalizeTruth(f, c);
     return [n.f, n.c];
   },
   abduction: (f1, f2, c1, c2) => {
-    const [f, c] = [f1, softSquash(f1 * c1 * c2)];
+    const [f, c] = [f1, weakenSquash(f1 * c1 * c2)];
     const n = normalizeTruth(f, c);
     return [n.f, n.c];
   },

@@ -20,6 +20,7 @@ import {
   WEAKENING_FACTOR,
   weightToConfidence,
   weakenConfidence,
+  weakenSquash,
 } from './truth-constants';
 import type { Confidence, Frequency, TruthLike, TruthValue } from './types';
 
@@ -210,13 +211,13 @@ export const Truth: {
     return createTruth(res.f, softSquash(res.c, WEAKENING_FACTOR));
   },
 
-  /** Induction: (f2, softSquash(f2*c1*c2)). */
+  /** Induction: (f2, weakenSquash(f2*c1*c2)). */
   induction: (t1: Truth, t2: Truth): Truth =>
-    normalizeTruth(t2.f, softSquash(t2.f * t1.c * t2.c)),
+    normalizeTruth(t2.f, weakenSquash(t2.f * t1.c * t2.c)),
 
-  /** Abduction: (f1, softSquash(f1*c1*c2)). */
+  /** Abduction: (f1, weakenSquash(f1*c1*c2)). */
   abduction: (t1: Truth, t2: Truth): Truth =>
-    normalizeTruth(t1.f, softSquash(t1.f * t1.c * t2.c)),
+    normalizeTruth(t1.f, weakenSquash(t1.f * t1.c * t2.c)),
 
   /** Detachment: (f2, f1*c1*c2). */
   detachment: (t1: Truth, t2: Truth): Truth => normalizeTruth(t2.f, t1.f * t1.c * t2.c),

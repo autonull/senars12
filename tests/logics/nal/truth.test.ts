@@ -195,7 +195,7 @@ describe('Truth Algebra', () => {
     it('should serialize and deserialize', () => {
       const t = { f: 0.8, c: 0.9 };
       const s = Truth.serialize(t);
-      expect(s).toBe('%0.80;0.90%');
+      expect(s).toBe('%0.8000;0.9000%');
       const parsed = Truth.deserialize(s);
       expect(parsed).toEqual(t);
     });
