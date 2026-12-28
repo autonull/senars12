@@ -29,21 +29,14 @@ export const TASK_PUNCTUATION: Record<TaskType, TaskPunctuation> = {
   command: ';',
 } as const;
 
+/** Map from punctuation mark to task type — reverse of TASK_PUNCTUATION. */
+export const PUNCTUATION_TASK_TYPE: ReadonlyMap<TaskPunctuation, TaskType> = new Map(
+  Object.entries(TASK_PUNCTUATION).map(([k, v]) => [v, k]) as unknown as Array<[TaskPunctuation, TaskType]>
+);
+
 /** Infer task type from punctuation mark. */
-export const taskTypeForPunctuation = (p: string): TaskType | null => {
-  switch (p) {
-    case '.':
-      return 'belief';
-    case '!':
-      return 'goal';
-    case '?':
-      return 'question';
-    case ';':
-      return 'command';
-    default:
-      return null;
-  }
-};
+export const taskTypeForPunctuation = (p: string): TaskType | null =>
+  PUNCTUATION_TASK_TYPE.get(p as TaskPunctuation) ?? null;
 
 /** Zod schema for task type. */
 export const TaskTypeSchema = z.enum(TASK_TYPES);
