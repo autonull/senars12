@@ -43,6 +43,7 @@ export interface CoreToolServer {
 }
 
 /** Register the standard MCP protocol tools on the server. */
+
 /** Format a paginated MCP collection as a text content result. */
 function paginatedResult<T>(
   items: readonly T[],
@@ -55,6 +56,30 @@ function paginatedResult<T>(
     nextCursor: cursor + pageSize < items.length ? String(cursor + pageSize) : undefined,
   };
   return { content: [{ type: 'text', text: JSON.stringify(result) }] };
+}
+
+/** Register one paginated list tool (tools/resources/prompts/list). */
+function registerListTool(
+  server: CoreToolServer,
+  name: 'tools/list' | 'resources/list' | 'prompts/list',
+  description: string,
+  key: 'tools' | 'resources' | 'prompts',
+  items: () => readonly unknown[]
+): void {
+  server.registerTool({
+    name,
+    description,
+    inputSchema: { type: 'object', properties: { cursor: { type: 'string' } }, required: [] },
+    handler: async (args: Record<string, unknown>) => {
+      const cursor = (args.cursor ? parseInt(String(args.cursor), 10) : 0) ?? 0;
+      return paginatedResult(items(), cursor, 50, key);
+    },
+  });
+}
+
+/** Not-found result for a named MCP resource. */
+function notFound(kind: string, name: string): { content: Array<{ type: 'text'; text: string }>; isError: true } {
+  return { content: [{ type: 'text', text: `${kind} not found: ${name}` }], isError: true };
 }
 
 export function registerCoreTools(server: CoreToolServer): void {
@@ -84,18 +109,15 @@ export function registerCoreTools(server: CoreToolServer): void {
       },
     });
 
-    // List tools
-    server.registerTool({
-      name: 'tools/list',
-      description: 'List available tools',
-      inputSchema: { type: 'object', properties: { cursor: { type: 'string' } }, required: [] },
-      handler: async (args: Record<string, unknown>) => {
-        const params = args as ListToolsParams;
-        const tools = Array.from(server.server.tools.values());
-        const cursor = params.cursor ? parseInt(params.cursor, 10) : 0;
-        return paginatedResult(tools, cursor, 50, 'tools');
-      },
-    });
+    registerListTool(server, 'tools/list', 'List available tools', 'tools', () =>
+      Array.from(server.server.tools.values())
+    );
+    registerListTool(server, 'resources/list', 'List available resources', 'resources', () =>
+      Array.from(server.server.resources.values())
+    );
+    registerListTool(server, 'prompts/list', 'List available prompts', 'prompts', () =>
+      Array.from(server.server.prompts.values())
+    );
 
     // Call tool
     server.registerTool({
@@ -112,12 +134,7 @@ export function registerCoreTools(server: CoreToolServer): void {
       handler: async (args: Record<string, unknown>) => {
         const params = args as unknown as CallToolParams;
         const tool = server.server.tools.get(params.name);
-        if (!tool) {
-          return {
-            content: [{ type: 'text', text: `Tool not found: ${params.name}` }],
-            isError: true,
-          };
-        }
+        if (!tool) return notFound('Tool', params.name);
 
         // Handle long-running tools
         if (server.isLongRunningTool.bind(server)(params.name)) {
@@ -146,19 +163,6 @@ export function registerCoreTools(server: CoreToolServer): void {
       },
     });
 
-    // List resources
-    server.registerTool({
-      name: 'resources/list',
-      description: 'List available resources',
-      inputSchema: { type: 'object', properties: { cursor: { type: 'string' } }, required: [] },
-      handler: async (args: Record<string, unknown>) => {
-        const params = args as ListResourcesParams;
-        const resources = Array.from(server.server.resources.values());
-        const cursor = params.cursor ? parseInt(params.cursor, 10) : 0;
-        return paginatedResult(resources, cursor, 50, 'resources');
-      },
-    });
-
     // Read resource
     server.registerTool({
       name: 'resources/read',
@@ -167,12 +171,7 @@ export function registerCoreTools(server: CoreToolServer): void {
       handler: async (args: Record<string, unknown>) => {
         const params = args as unknown as ReadResourceParams;
         const resource = server.server.resources.get(params.uri);
-        if (!resource) {
-          return {
-            content: [{ type: 'text', text: `Resource not found: ${params.uri}` }],
-            isError: true,
-          };
-        }
+        if (!resource) return notFound('Resource', params.uri);
 
         const logRef = server.logReferences.get(params.uri);
         const result: ReadResourceResult = {
@@ -188,19 +187,6 @@ export function registerCoreTools(server: CoreToolServer): void {
       },
     });
 
-    // List prompts
-    server.registerTool({
-      name: 'prompts/list',
-      description: 'List available prompts',
-      inputSchema: { type: 'object', properties: { cursor: { type: 'string' } }, required: [] },
-      handler: async (args: Record<string, unknown>) => {
-        const params = args as unknown as ListPromptsParams;
-        const prompts = Array.from(server.server.prompts.values());
-        const cursor = params.cursor ? parseInt(params.cursor, 10) : 0;
-        return paginatedResult(prompts, cursor, 50, 'prompts');
-      },
-    });
-
     // Get prompt
     server.registerTool({
       name: 'prompts/get',
@@ -213,12 +199,7 @@ export function registerCoreTools(server: CoreToolServer): void {
       handler: async (args: Record<string, unknown>) => {
         const params = args as unknown as GetPromptParams;
         const prompt = server.server.prompts.get(params.name);
-        if (!prompt) {
-          return {
-            content: [{ type: 'text', text: `Prompt not found: ${params.name}` }],
-            isError: true,
-          };
-        }
+        if (!prompt) return notFound('Prompt', params.name);
         const result: MCPPromptResult = await prompt.handler(params.arguments ?? {});
         return { content: [{ type: 'text', text: JSON.stringify(result) }] };
       },
