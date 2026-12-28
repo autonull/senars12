@@ -47,32 +47,27 @@ export function evalCondition(cond: ConditionAST, ctx: EvalContext): boolean {
       const right = evalTermRef(cond.right, ctx);
       return left.toString() === right.toString();
     }
-    case 'is_inheritance': {
-      const term = evalTermRef(cond.term, ctx);
-      return term.op === TermOp.INHERITANCE;
-    }
-    case 'is_similarity': {
-      const term = evalTermRef(cond.term, ctx);
-      return term.op === TermOp.SIMILARITY;
-    }
-    case 'is_prediction': {
-      const term = evalTermRef(cond.term, ctx);
-      return term.op === TermOp.PREDICTION;
-    }
-    case 'is_sequential': {
-      const term = evalTermRef(cond.term, ctx);
-      return term.op === TermOp.SEQUENTIAL;
-    }
-    case 'is_concurrent': {
-      const term = evalTermRef(cond.term, ctx);
-      return term.op === TermOp.CONCURRENT;
-    }
+    case 'is_inheritance':
+    case 'is_similarity':
+    case 'is_prediction':
+    case 'is_sequential':
+    case 'is_concurrent':
     case 'is_variable': {
       const term = evalTermRef(cond.term, ctx);
-      return term.op === TermOp.VARIABLE;
+      return term.op === IS_TERM_OP.get(cond.op)!;
     }
   }
 }
+
+/** `is_<op>` condition → the `TermOp` it tests — one map, six former switch cases. */
+const IS_TERM_OP: ReadonlyMap<string, TermOp> = new Map([
+  ['is_inheritance', TermOp.INHERITANCE],
+  ['is_similarity', TermOp.SIMILARITY],
+  ['is_prediction', TermOp.PREDICTION],
+  ['is_sequential', TermOp.SEQUENTIAL],
+  ['is_concurrent', TermOp.CONCURRENT],
+  ['is_variable', TermOp.VARIABLE],
+]);
 
 /** Evaluate a term reference to a concrete term. */
 export function evalTermRef(ref: TermRef, ctx: EvalContext): Term {

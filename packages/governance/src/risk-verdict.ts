@@ -65,41 +65,40 @@ const GATE_MATRIX: Readonly<Record<RiskClass, Record<Verdict['status'], GateDeci
   },
 } as const;
 
+/** Gate decision → the verdict it builds; total over `GateDecision`, so dispatch needs no fallback. */
+const GATE_BUILD_BY_DECISION: Record<
+  GateDecision,
+  (riskClass: RiskClass, status: Verdict['status']) => RiskVerdict
+> = {
+  allow: (riskClass, status) => ({
+    decision: 'allow',
+    reason: `${riskClass} operation with ${status} verdict — allowed`,
+    requiresExplanation: false,
+  }),
+  'allow-monitored': (riskClass, status) => ({
+    decision: 'allow-monitored',
+    reason: `${riskClass} operation with ${status} verdict — allowed under monitoring`,
+    requiresExplanation: false,
+  }),
+  escalate: (riskClass, status) => ({
+    decision: 'escalate',
+    reason: `${riskClass} operation with ${status} verdict — escalated (irreversible + unknown requires explanation)`,
+    requiresExplanation: true,
+    escalationPath: 'governance/escalation',
+  }),
+  refuse: (riskClass, status) => ({
+    decision: 'refuse',
+    reason: `${riskClass} operation with ${status} verdict — refused`,
+    requiresExplanation: true,
+    escalationPath: 'governance/review',
+  }),
+};
+
 /**
  * Evaluate the risk–verdict gate for a given risk class and verdict.
  */
-export const evaluateGate = (riskClass: RiskClass, verdict: Verdict): RiskVerdict => {
-  const decision = GATE_MATRIX[riskClass][verdict.status];
-
-  switch (decision) {
-    case 'allow':
-      return {
-        decision: 'allow',
-        reason: `${riskClass} operation with ${verdict.status} verdict — allowed`,
-        requiresExplanation: false,
-      };
-    case 'allow-monitored':
-      return {
-        decision: 'allow-monitored',
-        reason: `${riskClass} operation with ${verdict.status} verdict — allowed under monitoring`,
-        requiresExplanation: false,
-      };
-    case 'escalate':
-      return {
-        decision: 'escalate',
-        reason: `${riskClass} operation with ${verdict.status} verdict — escalated (irreversible + unknown requires explanation)`,
-        requiresExplanation: true,
-        escalationPath: 'governance/escalation',
-      };
-    case 'refuse':
-      return {
-        decision: 'refuse',
-        reason: `${riskClass} operation with ${verdict.status} verdict — refused`,
-        requiresExplanation: true,
-        escalationPath: 'governance/review',
-      };
-  }
-};
+export const evaluateGate = (riskClass: RiskClass, verdict: Verdict): RiskVerdict =>
+  GATE_BUILD_BY_DECISION[GATE_MATRIX[riskClass][verdict.status]](riskClass, verdict.status);
 
 /**
  * Evaluate the gate from a capability risk and verdict.

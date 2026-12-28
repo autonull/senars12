@@ -5,7 +5,6 @@
  */
 
 import { createWallClock, type Clock } from '@senars/kernel/env';
-import type { ContractCheckResult } from './contract';
 import {
   APPRAISAL_DIMENSIONS,
   type AppraisalConfig,
@@ -48,11 +47,6 @@ export class LoopAppraiser {
     }
   }
 
-  /** Record contract results. */
-  recordContractResults(results: ContractCheckResult[]): void {
-    // Metrics will be computed from these
-  }
-
   /** Perform appraisal. */
   appraise(iteration: number, metrics: AppraisalMetrics): LoopAppraisal {
     this.iteration = iteration;
@@ -82,7 +76,7 @@ export class LoopAppraiser {
 
   /** Appraise all dimensions. */
   private appraiseDimensions(metrics: AppraisalMetrics): DimensionAppraisal[] {
-    return [
+    const dimensions = [
       this.appraiseEfficiency(metrics),
       this.appraiseEffectiveness(metrics),
       this.appraiseCoherence(metrics),
@@ -90,6 +84,24 @@ export class LoopAppraiser {
       this.appraiseSafety(metrics),
       this.appraiseProgress(metrics),
     ];
+    this.applyTrends(dimensions);
+    return dimensions;
+  }
+
+  /** Set each dimension's trend against the last five appraisals — one pass for all six. */
+  private applyTrends(dimensions: DimensionAppraisal[]): void {
+    const recent = this.history.slice(-5);
+    if (recent.length < 5) return;
+    const sums = new Map<AppraisalDimension, number>();
+    for (const entry of recent) {
+      for (const dim of entry.dimensions) {
+        sums.set(dim.dimension, (sums.get(dim.dimension) ?? 0) + dim.score);
+      }
+    }
+    for (const dim of dimensions) {
+      const diff = dim.score - (sums.get(dim.dimension) ?? 0) / recent.length;
+      dim.trend = diff > 0.05 ? 'improving' : diff < -0.05 ? 'declining' : 'stable';
+    }
   }
 
   /** Appraise efficiency. */
@@ -116,14 +128,13 @@ export class LoopAppraiser {
     ];
 
     const score = this.weightedAverage(evidence);
-    const trend = this.computeTrend('efficiency', score);
 
     return {
       dimension: 'efficiency',
       score,
       confidence: 0.8,
       evidence,
-      trend,
+      trend: 'stable',
     };
   }
 
@@ -151,14 +162,13 @@ export class LoopAppraiser {
     ];
 
     const score = this.weightedAverage(evidence);
-    const trend = this.computeTrend('effectiveness', score);
 
     return {
       dimension: 'effectiveness',
       score,
       confidence: 0.85,
       evidence,
-      trend,
+      trend: 'stable',
     };
   }
 
@@ -186,14 +196,13 @@ export class LoopAppraiser {
     ];
 
     const score = this.weightedAverage(evidence);
-    const trend = this.computeTrend('coherence', score);
 
     return {
       dimension: 'coherence',
       score,
       confidence: 0.75,
       evidence,
-      trend,
+      trend: 'stable',
     };
   }
 
@@ -221,14 +230,13 @@ export class LoopAppraiser {
     ];
 
     const score = this.weightedAverage(evidence);
-    const trend = this.computeTrend('adaptability', score);
 
     return {
       dimension: 'adaptability',
       score,
       confidence: 0.7,
       evidence,
-      trend,
+      trend: 'stable',
     };
   }
 
@@ -256,14 +264,13 @@ export class LoopAppraiser {
     ];
 
     const score = this.weightedAverage(evidence);
-    const trend = this.computeTrend('safety', score);
 
     return {
       dimension: 'safety',
       score,
       confidence: 0.9,
       evidence,
-      trend,
+      trend: 'stable',
     };
   }
 
@@ -291,14 +298,13 @@ export class LoopAppraiser {
     ];
 
     const score = this.weightedAverage(evidence);
-    const trend = this.computeTrend('progress', score);
 
     return {
       dimension: 'progress',
       score,
       confidence: 0.8,
       evidence,
-      trend,
+      trend: 'stable',
     };
   }
 
@@ -325,25 +331,6 @@ export class LoopAppraiser {
     }
 
     return weightSum > 0 ? sum / weightSum : 0.5;
-  }
-
-  /** Compute trend for a dimension. */
-  private computeTrend(
-    dimension: AppraisalDimension,
-    currentScore: number
-  ): 'improving' | 'stable' | 'declining' {
-    if (this.history.length < 5) return 'stable';
-
-    const recentScores = this.history
-      .slice(-5)
-      .map((h) => h.dimensions.find((d) => d.dimension === dimension)?.score ?? 0.5);
-
-    const avgRecent = recentScores.reduce((a, b) => a + b, 0) / recentScores.length;
-    const diff = currentScore - avgRecent;
-
-    if (diff > 0.05) return 'improving';
-    if (diff < -0.05) return 'declining';
-    return 'stable';
   }
 
   /** Generate summary. */
@@ -393,14 +380,8 @@ export class LoopAppraiser {
 
   /** Get dimension trends. */
   getTrends(): Record<AppraisalDimension, { scores: number[]; current: number }> {
-    const trends: Record<AppraisalDimension, { scores: number[]; current: number }> = {
-      efficiency: { scores: [], current: 0 },
-      effectiveness: { scores: [], current: 0 },
-      coherence: { scores: [], current: 0 },
-      adaptability: { scores: [], current: 0 },
-      safety: { scores: [], current: 0 },
-      progress: { scores: [], current: 0 },
-    };
+    const trends = {} as Record<AppraisalDimension, { scores: number[]; current: number }>;
+    for (const dimension of APPRAISAL_DIMENSIONS) trends[dimension] = { scores: [], current: 0 };
 
     for (const appraisal of this.history) {
       for (const dim of appraisal.dimensions) {
@@ -419,14 +400,8 @@ export class LoopAppraiser {
     currentOverallScore: number;
     dimensionAverages: Record<AppraisalDimension, number>;
   } {
-    const dimensionAverages: Record<AppraisalDimension, number> = {
-      efficiency: 0,
-      effectiveness: 0,
-      coherence: 0,
-      adaptability: 0,
-      safety: 0,
-      progress: 0,
-    };
+    const dimensionAverages = {} as Record<AppraisalDimension, number>;
+    for (const dimension of APPRAISAL_DIMENSIONS) dimensionAverages[dimension] = 0;
 
     if (this.history.length === 0) {
       return {
@@ -437,21 +412,22 @@ export class LoopAppraiser {
       };
     }
 
-    const avgOverall =
-      this.history.reduce((sum, a) => sum + a.overallScore, 0) / this.history.length;
-    const current = this.history[this.history.length - 1]?.overallScore ?? 0;
-
-    for (const dim of APPRAISAL_DIMENSIONS) {
-      const scores = this.history.map(
-        (h) => h.dimensions.find((d) => d.dimension === dim)?.score ?? 0
-      );
-      dimensionAverages[dim] = scores.reduce((a, b) => a + b, 0) / scores.length;
+    let overallSum = 0;
+    const sums = new Map<AppraisalDimension, number>();
+    for (const entry of this.history) {
+      overallSum += entry.overallScore;
+      for (const dim of entry.dimensions) {
+        sums.set(dim.dimension, (sums.get(dim.dimension) ?? 0) + dim.score);
+      }
+    }
+    for (const dimension of APPRAISAL_DIMENSIONS) {
+      dimensionAverages[dimension] = (sums.get(dimension) ?? 0) / this.history.length;
     }
 
     return {
       totalAppraisals: this.history.length,
-      avgOverallScore: avgOverall,
-      currentOverallScore: current,
+      avgOverallScore: overallSum / this.history.length,
+      currentOverallScore: this.history[this.history.length - 1]?.overallScore ?? 0,
       dimensionAverages,
     };
   }

@@ -267,7 +267,8 @@ export class PriorityBag<T extends BagItem> implements Bag<T> {
     if (this.#decayRate <= 0 && this.#forgetRate <= 0) return;
 
     const now = this.#clock();
-    for (const entry of this.#items.values()) {
+    const toRemove: string[] = [];
+    for (const [id, entry] of this.#items) {
       const ageSeconds = (now - entry._lastAccessedAt) / 1000;
       if (this.#decayRate > 0) {
         entry._currentPriority *= Math.exp(-this.#decayRate * ageSeconds);
@@ -275,25 +276,16 @@ export class PriorityBag<T extends BagItem> implements Bag<T> {
         entry._item.priority = entry._currentPriority;
       }
       if (this.#forgetRate > 0 && entry._currentPriority < this.#forgetRate) {
-        // Mark for removal by setting priority very low
         entry._currentPriority = -1;
       }
+      if (this.#forgetRate > 0 && entry._currentPriority < 0) toRemove.push(id);
     }
 
-    // Remove forgotten items
-    if (this.#forgetRate > 0) {
-      const toRemove: string[] = [];
-      for (const [id, entry] of this.#items) {
-        if (entry._currentPriority < 0) {
-          toRemove.push(id);
-        }
-      }
-      for (const id of toRemove) {
-        const entry = this.#items.get(id);
-        if (entry) {
-          this.#items.delete(id);
-          this.#removeTracking(entry);
-        }
+    for (const id of toRemove) {
+      const entry = this.#items.get(id);
+      if (entry) {
+        this.#items.delete(id);
+        this.#removeTracking(entry);
       }
     }
 
