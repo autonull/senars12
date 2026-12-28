@@ -186,6 +186,15 @@ function createTimePressureOverlay(params?: any): Overlay {
   return createOverlay('time-pressure', params);
 }
 
+/** Overlay type → creator, one entry per former switch case. */
+const OVERLAYS: ReadonlyMap<string, (params?: any) => Overlay> = new Map([
+  ['learning', createLearningOverlay],
+  ['maintenance', createMaintenanceOverlay],
+  ['exploration', createExplorationOverlay],
+  ['crisis', createCrisisOverlay],
+  ['time-pressure', createTimePressureOverlay],
+]);
+
 function getBuiltinOverlays(): Overlay[] {
   return [];
 }
@@ -392,15 +401,8 @@ export function createEconomyRoutes(): CapabilityRoutes {
         const state = getEconomyState(isolation.tenantId);
         if (!state) return c.json({ error: 'Economy not initialized' }, 400);
         const { type, params } = overlaySchema.parse(await c.req.json());
-        let overlay: Overlay;
-        switch (type) {
-          case 'learning': overlay = createLearningOverlay(params); break;
-          case 'maintenance': overlay = createMaintenanceOverlay(params); break;
-          case 'exploration': overlay = createExplorationOverlay(params); break;
-          case 'crisis': overlay = createCrisisOverlay(params); break;
-          case 'time-pressure': overlay = createTimePressureOverlay(params); break;
-        }
-        const newState = activateOverlay(state, overlay!);
+        const overlay = OVERLAYS.get(type)!;
+        const newState = activateOverlay(state, overlay(params));
         setEconomyState(isolation.tenantId, newState);
         return c.json({ stats: getStats(newState), tenantId: isolation.tenantId });
       });
