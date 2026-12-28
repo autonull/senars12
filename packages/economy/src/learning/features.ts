@@ -52,48 +52,35 @@ export function extractFeatures(
   return features;
 }
 
+/** A single feature extractor: task + clock → numeric value. */
+type FeatureExtractor = (task: EconomyTask, now: number) => number;
+
+/** Feature extractors keyed by name — one lookup, no switch. */
+const FEATURE_EXTRACTORS: ReadonlyMap<string, FeatureExtractor> = new Map([
+  ['truth-frequency', (t) => t.truth.f],
+  ['truth-confidence', (t) => t.truth.c],
+  ['task-weight', (t) => t.weight],
+  ['task-activation', (t) => t.activation],
+  ['task-age', (t, now) => Math.min(1, (now - t.createdAt) / 86400000)],
+  ['kind-goal', (t) => (t.kind === 'goal' ? 1 : 0)],
+  ['kind-belief', (t) => (t.kind === 'belief' ? 1 : 0)],
+  ['kind-skill', (t) => (t.kind === 'skill' ? 1 : 0)],
+  ['kind-faculty', (t) => (t.kind === 'faculty' ? 1 : 0)],
+  ['kind-rule', (t) => (t.kind === 'rule' ? 1 : 0)],
+  ['kind-plan', (t) => (t.kind === 'plan' ? 1 : 0)],
+  ['source-perception', (t) => (t.source === 'perception' ? 1 : 0)],
+  ['source-derivation', (t) => (t.source === 'derivation' ? 1 : 0)],
+  ['source-oracle', (t) => (t.source === 'oracle' ? 1 : 0)],
+  ['source-faculty', (t) => (t.source === 'faculty' ? 1 : 0)],
+  ['term-depth', (t) => computeTermDepth(t.term)],
+  ['term-width', (t) => computeTermWidth(t.term)],
+  ['term-has-variable', (t) => (hasVariable(t.term) ? 1 : 0)],
+]);
+
 /** Extract a single feature by name. */
 function extractSingleFeature(task: EconomyTask, name: string, now: number): number {
-  switch (name) {
-    case 'truth-frequency':
-      return task.truth.f;
-    case 'truth-confidence':
-      return task.truth.c;
-    case 'task-weight':
-      return task.weight;
-    case 'task-activation':
-      return task.activation;
-    case 'task-age':
-      return Math.min(1, (now - task.createdAt) / 86400000); // Normalize to days
-    case 'kind-goal':
-      return task.kind === 'goal' ? 1 : 0;
-    case 'kind-belief':
-      return task.kind === 'belief' ? 1 : 0;
-    case 'kind-skill':
-      return task.kind === 'skill' ? 1 : 0;
-    case 'kind-faculty':
-      return task.kind === 'faculty' ? 1 : 0;
-    case 'kind-rule':
-      return task.kind === 'rule' ? 1 : 0;
-    case 'kind-plan':
-      return task.kind === 'plan' ? 1 : 0;
-    case 'source-perception':
-      return task.source === 'perception' ? 1 : 0;
-    case 'source-derivation':
-      return task.source === 'derivation' ? 1 : 0;
-    case 'source-oracle':
-      return task.source === 'oracle' ? 1 : 0;
-    case 'source-faculty':
-      return task.source === 'faculty' ? 1 : 0;
-    case 'term-depth':
-      return computeTermDepth(task.term);
-    case 'term-width':
-      return computeTermWidth(task.term);
-    case 'term-has-variable':
-      return hasVariable(task.term) ? 1 : 0;
-    default:
-      return 0;
-  }
+  const extract = FEATURE_EXTRACTORS.get(name);
+  return extract ? extract(task, now) : 0;
 }
 
 /** Compute term depth (nesting level). */
