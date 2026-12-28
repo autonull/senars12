@@ -6,8 +6,7 @@ import { promises as fs } from 'fs';
 import { join } from 'path';
 import type { JudgmentResult } from '@senars/faculties/judgment';
 import { createDefaultIDGenerator, createWallClock, type Clock, type IDGenerator } from '@senars/kernel/env';
-import type { Truth } from '@senars/kernel/truth';
-import type { Task, TaskType } from '@senars/kernel/types';
+import type { Task } from '@senars/kernel/types';
 import type { ActionResult } from './types';
 import type { SelectionResult } from './select';
 
@@ -441,41 +440,6 @@ export class LoopRecorder {
   /** Record iteration. */
   async recordIteration(payload: IterationRecord['payload']): Promise<void> {
     return this.writeRecord('iteration', payload);
-  }
-
-  /** Record selection. */
-  async recordSelection(payload: SelectionRecord['payload']): Promise<void> {
-    return this.writeRecord('selection', payload);
-  }
-
-  /** Record action. */
-  async recordAction(payload: ActionRecord['payload']): Promise<void> {
-    return this.writeRecord('action', payload);
-  }
-
-  /** Record judgment. */
-  async recordJudgment(payload: JudgmentRecord['payload']): Promise<void> {
-    return this.writeRecord('judgment', payload);
-  }
-
-  /** Record oracle call. */
-  async recordOracle(payload: OracleRecord['payload']): Promise<void> {
-    return this.writeRecord('oracle', payload);
-  }
-
-  /** Record contract check. */
-  async recordContract(payload: ContractRecord['payload']): Promise<void> {
-    return this.writeRecord('contract', payload);
-  }
-
-  /** Record repair. */
-  async recordRepair(payload: RepairRecord['payload']): Promise<void> {
-    return this.writeRecord('repair', payload);
-  }
-
-  /** Record appraisal. */
-  async recordAppraisal(payload: AppraisalRecord['payload']): Promise<void> {
-    return this.writeRecord('appraisal', payload);
   }
 
   /** Get correlation ID. */

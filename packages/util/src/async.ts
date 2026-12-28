@@ -393,21 +393,21 @@ export async function readBytesBounded(
   onTruncated?: () => void
 ): Promise<string> {
   const decoder = new TextDecoder();
-  let text = '';
+  const parts: string[] = [];
   let bytes = 0;
   try {
     for await (const chunk of chunks) {
       bytes += chunk.byteLength;
-      text += decoder.decode(chunk, { stream: true });
+      parts.push(decoder.decode(chunk, { stream: true }));
       if (bytes > maxBytes) {
         onTruncated?.();
-        return `${text}\n${TRUNCATION_MARKER}`;
+        return `${parts.join('')}\n${TRUNCATION_MARKER}`;
       }
     }
   } catch {
-    return text + decoder.decode();
+    return parts.join('') + decoder.decode();
   }
-  return text + decoder.decode();
+  return parts.join('') + decoder.decode();
 }
 
 /**
