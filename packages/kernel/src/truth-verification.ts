@@ -62,6 +62,31 @@ export interface TruthTableEntry {
   result: Truth | null;
 }
 
+/** Binary truth operations keyed by name — one lookup, used instead of a switch. */
+const TRUTH_TABLE_OPS: ReadonlyMap<
+  TruthOp,
+  (t1: Truth, t2: Truth) => Truth | null
+> = new Map([
+  ['analogy', Truth.analogy],
+  ['resemblance', Truth.resemblance],
+  ['intersection', Truth.intersection],
+  ['union', Truth.union],
+  ['comparison', Truth.comparison],
+  ['contraposition', Truth.contraposition],
+  ['subtract', Truth.subtract],
+  ['diff', Truth.diff],
+  ['exemplification', Truth.exemplification],
+  ['sameness', Truth.sameness],
+  ['deduction', Truth.deduction],
+  ['deductionWeak', Truth.deductionWeak],
+  ['induction', Truth.induction],
+  ['abduction', Truth.abduction],
+  ['detachment', Truth.detachment],
+  ['revision', Truth.revision],
+  ['revisionWeak', Truth.revisionWeak],
+  ['choice', Truth.choice],
+]);
+
 /** Generate truth table for an operation. */
 export function generateTruthTable(op: TruthOp, steps = 5): TruthTableEntry[] {
   const entries: TruthTableEntry[] = [];
@@ -75,66 +100,16 @@ export function generateTruthTable(op: TruthOp, steps = 5): TruthTableEntry[] {
     { f: 0.9, c: 0.5 },
   ];
 
+  const run = TRUTH_TABLE_OPS.get(op);
+  if (!run) {
+    throw new SenarsError(`Unknown truth operation: ${op}`, 'VALIDATION_ERROR', {
+      operation: op,
+    });
+  }
+
   for (const t1 of values) {
     for (const t2 of values) {
-      let result: Truth | null = null;
-      switch (op) {
-        case 'analogy':
-          result = Truth.analogy(t1, t2);
-          break;
-        case 'resemblance':
-          result = Truth.resemblance(t1, t2);
-          break;
-        case 'intersection':
-          result = Truth.intersection(t1, t2);
-          break;
-        case 'union':
-          result = Truth.union(t1, t2);
-          break;
-        case 'comparison':
-          result = Truth.comparison(t1, t2);
-          break;
-        case 'contraposition':
-          result = Truth.contraposition(t1, t2);
-          break;
-        case 'subtract':
-          result = Truth.subtract(t1, t2);
-          break;
-        case 'diff':
-          result = Truth.diff(t1, t2);
-          break;
-        case 'exemplification':
-          result = Truth.exemplification(t1, t2);
-          break;
-        case 'sameness':
-          result = Truth.sameness(t1, t2);
-          break;
-        case 'deduction':
-          result = Truth.deduction(t1, t2);
-          break;
-        case 'deductionWeak':
-          result = Truth.deductionWeak(t1, t2);
-          break;
-        case 'induction':
-          result = Truth.induction(t1, t2);
-          break;
-        case 'abduction':
-          result = Truth.abduction(t1, t2);
-          break;
-        case 'detachment':
-          result = Truth.detachment(t1, t2);
-          break;
-        case 'revision':
-          result = Truth.revision(t1, t2);
-          break;
-        case 'revisionWeak':
-          result = Truth.revisionWeak(t1, t2);
-          break;
-        case 'choice':
-          result = Truth.choice(t1, t2);
-          break;
-      }
-      entries.push({ op, t1, t2, result });
+      entries.push({ op, t1, t2, result: run(t1, t2) });
     }
   }
 
