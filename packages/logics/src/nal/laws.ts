@@ -398,6 +398,28 @@ export function verifyLaws(
   return results;
 }
 
+/** Binary truth operations keyed by name — for OpenNARS reference vector verification. */
+const REF_VECTOR_BINARY: ReadonlyMap<
+  string,
+  (t1: TruthValue, t2: TruthValue) => TruthValue | null
+> = new Map([
+  ['deduction', Truth.deduction],
+  ['induction', Truth.induction],
+  ['abduction', Truth.abduction],
+  ['revision', Truth.revision],
+  ['analogy', Truth.analogy],
+  ['resemblance', Truth.resemblance],
+  ['intersection', Truth.intersection],
+  ['union', Truth.union],
+  ['detachment', Truth.detachment],
+]);
+
+/** Unary truth operations keyed by name — for OpenNARS reference vector verification. */
+const REF_VECTOR_UNARY: ReadonlyMap<string, (t: TruthValue) => TruthValue | null> = new Map([
+  ['negation', Truth.negation],
+  ['conversion', Truth.conversion],
+]);
+
 /** Verify against OpenNARS reference vectors. */
 export function verifyReferenceVectors(engine: typeof Truth): LawResult[] {
   const results: LawResult[] = [];
@@ -411,40 +433,17 @@ export function verifyReferenceVectors(engine: typeof Truth): LawResult[] {
     let holds = true;
 
     try {
-      switch (op) {
-        case 'deduction':
-          actual = Truth.deduction({ f: args[0]!, c: args[1]! }, { f: args[2]!, c: args[3]! });
-          break;
-        case 'induction':
-          actual = Truth.induction({ f: args[0]!, c: args[1]! }, { f: args[2]!, c: args[3]! });
-          break;
-        case 'abduction':
-          actual = Truth.abduction({ f: args[0]!, c: args[1]! }, { f: args[2]!, c: args[3]! });
-          break;
-        case 'revision':
-          actual = Truth.revision({ f: args[0]!, c: args[1]! }, { f: args[2]!, c: args[3]! });
-          break;
-        case 'analogy':
-          actual = Truth.analogy({ f: args[0]!, c: args[1]! }, { f: args[2]!, c: args[3]! });
-          break;
-        case 'resemblance':
-          actual = Truth.resemblance({ f: args[0]!, c: args[1]! }, { f: args[2]!, c: args[3]! });
-          break;
-        case 'intersection':
-          actual = Truth.intersection({ f: args[0]!, c: args[1]! }, { f: args[2]!, c: args[3]! });
-          break;
-        case 'union':
-          actual = Truth.union({ f: args[0]!, c: args[1]! }, { f: args[2]!, c: args[3]! });
-          break;
-        case 'negation':
-          actual = Truth.negation({ f: args[0]!, c: args[1]! });
-          break;
-        case 'conversion':
-          actual = Truth.conversion({ f: args[0]!, c: args[1]! });
-          break;
-        case 'detachment':
-          actual = Truth.detachment({ f: args[0]!, c: args[1]! }, { f: args[2]!, c: args[3]! });
-          break;
+      const unary = REF_VECTOR_UNARY.get(op);
+      if (unary) {
+        actual = unary({ f: args[0]!, c: args[1]! });
+      } else {
+        const binary = REF_VECTOR_BINARY.get(op);
+        if (binary) {
+          actual = binary(
+            { f: args[0]!, c: args[1]! },
+            { f: args[2]!, c: args[3]! }
+          );
+        }
       }
 
       if (actual) {
