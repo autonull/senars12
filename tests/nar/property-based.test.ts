@@ -485,12 +485,12 @@ describe('Property-Based Tests', () => {
       );
     });
 
-    it('analogy f = f1 * f2, c = c1 * c2 * f2', () => {
+    it('analogy f = f1 * f2, c = c1 * c2', () => {
       fc.assert(
         fc.property(truthArb, truthArb, (t1, t2) => {
           const a = Truth.analogy(t1, t2);
           expect(a.f).toBeCloseTo(t1.f * t2.f, 10);
-          expect(a.c).toBeCloseTo(t1.c * t2.c * t2.f, 10);
+          expect(a.c).toBeCloseTo(t1.c * t2.c, 10);
         })
       );
     });
