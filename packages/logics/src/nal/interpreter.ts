@@ -139,44 +139,44 @@ export function evalTermRef(ref: TermRef, ctx: EvalContext): Term {
   }
 }
 
+/** Binary truth operations keyed by name. */
+const TRUTH_FN_BINARY: ReadonlyMap<
+  string,
+  (t1: TruthValue, t2: TruthValue) => TruthValue | null
+> = new Map([
+  ['deduction', Truth.deduction],
+  ['induction', Truth.induction],
+  ['abduction', Truth.abduction],
+  ['revision', Truth.revision],
+  ['analogy', Truth.analogy],
+  ['resemblance', Truth.resemblance],
+  ['detachment', Truth.detachment],
+  ['comparison', Truth.analogy],
+]);
+
+/** Unary truth operations keyed by name. */
+const TRUTH_FN_UNARY: ReadonlyMap<string, (t: TruthValue) => TruthValue | null> = new Map([
+  ['negation', Truth.negation],
+  ['conversion', Truth.conversion],
+  ['structuralDeduction', Truth.structuralDeduction],
+  ['structuralReduction', Truth.structuralReduction],
+  ['reinforce', Truth.reinforce],
+  ['contradict', Truth.contradict],
+]);
+
 /** Compute truth value using the engine's Truth functions. */
 function computeTruth(truthFn: string, premises: readonly NALPremise[]): TruthValue | null {
   const getTruth = (i: number) => premises[i]?.truth;
   const t1 = getTruth(0);
   const t2 = getTruth(1);
 
-  switch (truthFn) {
-    case 'negation':
-      return t1 ? Truth.negation(t1) : null;
-    case 'conversion':
-      return t1 ? Truth.conversion(t1) : null;
-    case 'structuralDeduction':
-      return t1 ? Truth.structuralDeduction(t1) : null;
-    case 'structuralReduction':
-      return t1 ? Truth.structuralReduction(t1) : null;
-    case 'reinforce':
-      return t1 ? Truth.reinforce(t1) : null;
-    case 'contradict':
-      return t1 ? Truth.contradict(t1) : null;
-    case 'deduction':
-      return t1 && t2 ? Truth.deduction(t1, t2) : null;
-    case 'induction':
-      return t1 && t2 ? Truth.induction(t1, t2) : null;
-    case 'abduction':
-      return t1 && t2 ? Truth.abduction(t1, t2) : null;
-    case 'revision':
-      return t1 && t2 ? Truth.revision(t1, t2) : null;
-    case 'analogy':
-      return t1 && t2 ? Truth.analogy(t1, t2) : null;
-    case 'resemblance':
-      return t1 && t2 ? Truth.resemblance(t1, t2) : null;
-    case 'detachment':
-      return t1 && t2 ? Truth.detachment(t1, t2) : null;
-    case 'comparison':
-      return t1 && t2 ? Truth.analogy(t1, t2) : null;
-    default:
-      return null;
-  }
+  const unary = TRUTH_FN_UNARY.get(truthFn);
+  if (unary) return t1 ? unary(t1) : null;
+
+  const binary = TRUTH_FN_BINARY.get(truthFn);
+  if (binary) return t1 && t2 ? binary(t1, t2) : null;
+
+  return null;
 }
 
 /** Derive stamp from parent stamps. */
