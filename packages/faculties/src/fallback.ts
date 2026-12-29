@@ -261,21 +261,16 @@ export const revisionFallback: FacultyFallback = async (input): Promise<FacultyO
   const evidence = asTask(secondary!);
 
   const strategy = (context?.metadata?.revisionStrategy as string) ?? 'conservative';
-  let revisedTruth: Truth;
 
-  switch (strategy) {
-    case 'radical':
-      revisedTruth = TruthOps.revision(belief.truth, evidence.truth);
-      break;
-    case 'moderate':
-      revisedTruth = TruthOps.revisionWeak(belief.truth, evidence.truth);
-      break;
-    case 'conservative':
-    default:
-      // Keep original belief with slight adjustment
-      revisedTruth = TruthOps.damp(belief.truth, 0.95);
-      break;
-  }
+  /** Revision strategy → truth operator, one entry per former switch case. */
+  const REVISION_STRATEGIES: ReadonlyMap<string, (b: Truth, e: Truth) => Truth> = new Map([
+    ['radical', TruthOps.revision],
+    ['moderate', TruthOps.revisionWeak],
+    ['conservative', (b) => TruthOps.damp(b, 0.95)],
+  ]);
+
+  const revise = REVISION_STRATEGIES.get(strategy) ?? REVISION_STRATEGIES.get('conservative')!;
+  const revisedTruth = revise(belief.truth, evidence.truth);
 
   return {
     faculty: 'revision',
