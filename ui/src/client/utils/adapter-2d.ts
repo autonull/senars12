@@ -129,7 +129,14 @@ export function clearNodeStyles(cy: Core): void {
       const frequency = truth?.frequency ?? 0.5;
       const isContradiction = data.isContradiction === true;
 
-      const baseColor = isContradiction ? theme.colors.error : truthColor(frequency);
+      // Mnemonic: goal nodes are teleological (magenta), beliefs are truth-hued,
+      // contradictions are error-red. Color carries meaning; chrome stays gray.
+      const isGoal = data.nodeType === 'goal' || data.kind === 'goal';
+      const baseColor = isContradiction
+        ? theme.colors.error
+        : isGoal
+          ? theme.colors.accentMagenta
+          : truthColor(frequency);
       const baseSize = nodeSize(priority, count, area);
       const baseOpacity = confidenceToOpacity(confidence);
 

@@ -4,8 +4,8 @@ import { tokenizeCode } from './code-highlight';
 /** Shared token palette for `s-code` and `s-diff`; the highlight lives in the light DOM of neither. */
 export const highlightStyles = css`
   .comment { color: var(--colors-semantic-text-muted); font-style: italic; }
-  .string { color: var(--colors-semantic-accent-cyan); }
-  .number { color: var(--colors-semantic-accent-violet); }
+  .string { color: var(--colors-semantic-accent-primary); }
+  .number { color: var(--colors-semantic-accent-primary); }
   .keyword { color: var(--colors-semantic-accent-primary); }
 `;
 

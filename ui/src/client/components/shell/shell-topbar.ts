@@ -71,6 +71,7 @@ export class ShellTopbar extends LightComponent {
     return html`
       <div class="workspace-bar" data-topbar=${shell.topbar}>
         ${shell.topbar === 'full' ? html`<span class="wordmark">SeNARS</span>` : ''}
+        <a class="shell-tab" href="/apps/workspace/" title="Open the unified modeless workspace">Workspace IDE</a>
         ${
           shell.workspaceTabs
             ? html`

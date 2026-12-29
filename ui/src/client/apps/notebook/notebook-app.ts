@@ -171,10 +171,10 @@ export class NotebookSurface extends BaseComponent {
       background: var(--colors-semantic-bg-subtle);
     }
     .block[data-role='user'] {
-      border-left: 3px solid var(--colors-semantic-accent-cyan);
+      border-left: 3px solid var(--colors-semantic-accent-primary);
     }
     .block[data-role='assistant'] {
-      border-left: 3px solid var(--colors-semantic-accent-violet);
+      border-left: 3px solid var(--colors-semantic-accent-primary);
     }
     .block[data-status='streaming'] {
       opacity: 0.85;
@@ -262,7 +262,7 @@ export class NotebookSurface extends BaseComponent {
       border-radius: 6px;
     }
     .block[data-focused='true'] {
-      outline: 1px solid var(--colors-semantic-accent-cyan);
+      outline: 1px solid var(--colors-semantic-accent-primary);
     }
     .embed {
       margin-top: var(--spacing-scale-2);
@@ -410,7 +410,7 @@ export class NotebookSurface extends BaseComponent {
                 ? html`<s-empty-state
                   icon="notebook"
                   heading="Empty notebook"
-                  description="Send a message to start the semantic notebook"
+                  description="Type a belief in the composer below — for example <bird --> animal>. — and the semantic notebook fills with turns, claims and proofs."
                   size="lg"
                 ></s-empty-state>`
                 : admittedRoots(tree, cursor).map(renderNode)

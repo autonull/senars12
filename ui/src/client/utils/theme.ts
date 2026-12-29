@@ -71,6 +71,10 @@ export const theme = {
     get accentCyan() {
       return token('colors.primitive.accent-cyan');
     },
+    /** The vivid belief mnemonic (epistemic/linkage data), distinct from the neutral chrome accent. */
+    get belief() {
+      return token('colors.primitive.belief');
+    },
     get accentAmber() {
       return token('colors.primitive.accent-amber');
     },
@@ -115,6 +119,9 @@ export const theme = {
     },
     get void() {
       return token('colors.primitive.void');
+    },
+    get panel() {
+      return token('colors.primitive.panel');
     },
   },
 } as const;

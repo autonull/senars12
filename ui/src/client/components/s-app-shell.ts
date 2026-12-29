@@ -191,6 +191,14 @@ export class AppShell extends BaseComponent {
     this.composition = composition;
   };
 
+  /** The chrome's preset switcher chose another registered composition. */
+  private onPresetChange = (event: CustomEvent<Composition>): void => {
+    const composition = event.detail;
+    globalThis.history?.replaceState(null, '', compositionToSearch(composition));
+    applyGlobals(composition.globals);
+    this.composition = composition;
+  };
+
   /**
    * Mount slotted surfaces. A composition app owns its viewport (the
    * `composition-view` mounts cells), so only its panels/overlays/inline mount
@@ -239,7 +247,14 @@ export class AppShell extends BaseComponent {
         composition
           ? html`
             <div class="composition-app">
-              <app-chrome .appId=${this.appId} .appTitle=${this.app?.name ?? ''} .tagline=${this.app?.description ?? ''}>
+              <app-chrome
+                .appId=${this.appId}
+                .appTitle=${this.app?.name ?? ''}
+                .tagline=${this.app?.description ?? ''}
+                .showPresetSwitcher=${true}
+                .presetId=${composition.id}
+                @preset-change=${this.onPresetChange}
+              >
                 <composer-controls
                   slot="controls"
                   .composition=${composition}

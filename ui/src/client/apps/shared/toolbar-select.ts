@@ -23,14 +23,14 @@ export class ToolbarSelect extends LitElement {
       color: var(--colors-semantic-text-primary);
       border: 1px solid var(--colors-semantic-border-subtle);
       border-radius: 6px;
-      padding: 6px 10px;
-      font-size: 13px;
+      padding: 5px 8px;
+      font-size: 12.5px;
       font-family: inherit;
       outline: none;
-      min-width: 120px;
+      min-width: 92px;
     }
     select:focus {
-      border-color: var(--colors-semantic-accent-primary, #6ea8fe);
+      border-color: var(--colors-semantic-accent-primary);
     }
     label {
       font-size: 12px;

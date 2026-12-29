@@ -26,6 +26,39 @@ actionable outcome, never a spinner or silent drop.
   are measured and recorded, not enforced as gates during active development
   (D7). Re-enable them at a declared stabilization point.
 
+**Execution model**
+
+- **Vertical slices, not a platform build-up.** S0 builds only the harness and
+  the contracts S1 needs. Layout, graph spec, docking, persistence and CSS
+  contracts land in the slice that first uses them. Do not build all adapters
+  before a user-visible loop exists.
+- **Deletion is part of delivery.** A slice is not done until absorbed legacy
+  paths, unused dependencies and superseded tests are deleted and
+  `AGENTS.ui.md`/generated docs are updated.
+- **One owner per shared module.** Composer/projection/parser work can proceed
+  in parallel, but shared files (`s-app-shell`, `app-chrome`, layout compiler,
+  command registry, token files) have one lead per slice. Land shared contract
+  changes before parallel surface work.
+- **Touch it, fix it.** Token and primitive debt in a file is fixed when that
+  file is first edited for another reason; reserve a final sweep only for
+  cross-cutting checks (S5/S6).
+- **Spikes decide adapter details, not scope.** Small spikes validate
+  dockview+Lit reparenting, SpaceGraphJS gaps and LM-translator laziness inside
+  their slices; if a spike fails, replace the adapter behind the contract, not
+  the model or the product goal.
+
+**Non-goals for this overhaul**
+
+- No versioned external plugin API or sandbox yet (registries stay in-tree and
+  data-shaped).
+- No full screen-reader graph mirror; provide search, palette, table/text access
+  and accessible fallbacks where cheap.
+- No redirects from removed routes, no legacy shell shim, no second renderer,
+  state library or component framework.
+- No toast system, blocking onboarding, LM requirement or System One default.
+- No arbitrary-CSS editor before tokens and the core loop are stable (D5); no
+  visual-baseline gate while the design churns.
+
 ---
 
 ## 0. Baseline: reuse first, then replace
@@ -147,7 +180,30 @@ custom CSS reference.
 - Invalid or stale state falls back explicitly and reports why; one click
   restores the preset default.
 
-### 1.5 One activity and outcome model
+### 1.5 One document and turn model
+
+The Notebook is the single document. Extend its existing turn model; do not
+create a second transcript.
+
+```ts
+type DocumentEntry =
+  | { kind: 'task'; id: string; taskType: 'belief' | 'question' | 'goal'; taskId?: string; status: 'pending' | 'admitted' | 'refused' | 'error' }
+  | { kind: 'unparsed'; id: string; text: string; reason: string; template?: string; attempts: string[] }
+  | { kind: 'draft'; id: string; text: string; refs?: string[] };
+```
+
+- Admitted task entries reference the reasoning projection; their claims,
+  proofs, truth values and gate outcomes are derived from that projection, not
+  copied into the document store.
+- `unparsed` and `draft` entries are document state only and never enter
+  reasoning. `unparsed` persists/replays as a visible retryable turn.
+- A pending entry is resolved by exactly one `Outcome` (same id/correlation);
+  reload/reconnect reconciles pending entries against the engine/activity log
+  instead of leaving orphan spinners.
+- Notebook, Graph, Table and Console are projection views over the same task
+  ids; selection/highlight is shared atom state, not per-view copies.
+
+### 1.6 One activity and outcome model
 
 Every async or mutating intent returns or records an `Outcome`:
 
@@ -170,7 +226,7 @@ interface Outcome {
   history remains in Activity. No toast dependency.
 - Success is shown by the state change itself. Errors persist until resolved.
 
-### 1.6 Extension seams
+### 1.7 Extension seams
 
 Everything below is data plus an adapter, so later work adds rows rather than
 new UI paths:
@@ -187,6 +243,26 @@ new UI paths:
 
 Keep registries in-tree and data-shaped. Defer a versioned external plugin API
 until these contracts stop moving.
+
+### 1.8 Contract landing schedule
+
+Contracts arrive with the slice that first depends on them; this table is the
+single answer to "when do we build the platform piece?".
+
+| Contract | Minimal first version | Lands with |
+| --- | --- | --- |
+| Intent metadata, availability, undo policy and result | Extend existing command registry; validate arguments at the boundary | S1 |
+| `Outcome` / `$activity` | One outcome per intent, owner pane + console projection, unread marker | S1 |
+| Document entries + `unparsed` | Extend the existing turn model, no second transcript | S1 |
+| `Parser` registry + LM translator capability | Narsese bypass, deterministic parser if feasible, lazy LM translator, provenance/threshold | S1 |
+| `WorkspaceState` + address schema | Preset/globals/profile/theme; layout field added in S4 | S2 (extended S4) |
+| `GraphViewSpec` + activation/suspend | Spec, adapter interface and SpaceGraphJS gap list; full suspend in S4 | S3 |
+| `WorkspaceLayout` AST + host interface + dock metadata | Compile presets, serialise/restore, GridHost first, DockHost later | S4 |
+| Surface docking metadata | Size/min/singleton/config/role; base descriptor already exists | S4 |
+| Custom CSS profile registry | Named profile, persistence/share, safe-mode disable | S5 |
+
+If a slice needs a contract earlier, land only the field/interface that slice
+uses; extend it in place rather than pre-building later adapters.
 
 ---
 
@@ -234,35 +310,45 @@ absorbed into a Workspace surface/preset or explicitly cut with a note in
 Order is dependency- and value-driven. Each package ends in a usable,
 verifiable state; do not start a later package by introducing a parallel path.
 
-### S0 — Contracts, harness and baseline
+### S0 — Harness, inventory and the S1 contracts only
 
-**Outcome:** One canonical contract per concern, a reasoner-only harness, and
-measurement/tests that let UI work proceed safely without budget gates.
+**Outcome:** A reasoner-only harness, an approved capability disposition, and
+the minimum shared contracts needed to start the reasoning spine. No broad
+platform build-up.
 
-- [ ] Approve/complete the disposition matrix; inventory legacy imports,
-      routes, surfaces and tests; mark the behavioral invariants to preserve.
-- [ ] Implement the `WorkspaceLayout` AST, `compileComposition`, host interface
-      and layout serialiser. Compile every existing Workspace preset in tests.
-- [ ] Extend `SurfaceDescriptor` (not a new registry) with docking metadata and
-      the activation/suspend contract; add tests for reparent/remount safety.
-- [ ] Extend intent/command metadata and availability/undo declarations; audit
+**Status:** Complete. Inventory, baseline numbers and remaining work are in §9.
+
+- [x] Approve/complete the disposition matrix; inventory legacy imports,
+      routes, shells, surfaces, tests and config paths; mark the behavioral
+      invariants to preserve. (Inventory §9; deletion/absorption executes per
+      row in S2.)
+- [x] Add a documented reasoner-only dev harness (LM unset, empty `.models/`)
+      and expand `window.__testApi` with stable accessors for dispatch, activity,
+      capabilities and the parser registry. (Harness in `AGENTS.ui.md` §12;
+      test API exposes `dispatch`, `intentAvailability`, `activity`, `parsers`,
+      `capabilities`.)
+- [x] Extend intent/command metadata and availability/undo declarations; audit
       existing commands so registration is the single action definition.
-- [ ] Add the `WorkspaceState` Zod schema and make config-sync/address use it;
-      test URL/persist round-trips and invalid-state fallback.
-- [ ] Define `Outcome`/`$activity` and the surface lifecycle contract.
-- [ ] Define `Parser`/`ParserProposal`/registry and capability descriptors for
-      LM translators and System One.
-- [ ] Define `GraphViewSpec` and the SpaceGraphJS adapter boundary; inventory
-      missing capabilities (labels, overlays, keyboard/touch, LOD, turn-map).
-- [ ] Expand `window.__testApi` with stable accessors for dispatch, presets,
-      layout, activity, capabilities and parser registry. Add a documented
-      reasoner-only dev harness (LM unset, empty `.models/`).
-- [ ] Record baseline bundle/perf numbers and the current stale-test list; do
-      not enforce budget gates.
+      (`availability`, `disabledReason`, `capability`, `undo`; duplicate
+      `graph.ask-selection` registration removed; audit notes §9.)
+- [x] Define `Outcome`/`$activity` and the correlation id shared with document
+      entries. (`core/outcome.ts`, `core/document.ts`; append-only activity,
+      latest-per-id read, correlation ids on task/unparsed entries.)
+- [x] Define `Parser`/`ParserProposal`/registry and capability descriptors for
+      LM translators and System One. (`core/parser.ts`,
+      `core/lm-translator.ts`, `core/parser-channel.ts`,
+      `packages/protocol/src/parser.ts`; `lmTranslator` and `systemOne`
+      capability descriptors.)
+- [x] Record baseline bundle/perf numbers, current stale-test list and
+      measurement commands (no budget gates). (§9.)
+- [x] Do not implement layout/dock, graph-adapter or custom-CSS contracts here;
+      land them in S3/S4/S5 with their adapters. A short risk spike may validate
+      an adapter assumption, but it must not become production scaffolding.
 
-**Acceptance:** Contract unit tests pass without mocks; every preset compiles
-and round-trips; existing behavior is unchanged; each concern has one owner
-module.
+**Acceptance:** The disposition matrix is approved; contract unit tests pass
+without mocks; the harness can run and inspect the Workspace with LM unset;
+existing behavior is unchanged; no speculative layout/dock/CSS layer exists
+yet.
 
 ### S1 — Reasoning spine (primary value, current grid is enough)
 
@@ -274,37 +360,65 @@ translation works when configured and never blocks the symbolic path.
       route submissions through commands/gates; update Notebook, Graph,
       Console and Knowledge from one projection; add reconnect resync and
       debounced derived refresh. No manual refresh, no duplicate entries.
+- [ ] **Document model:** extend the existing turn model to task/unparsed/draft
+      entries (§1.5), correlate each pending entry with exactly one `Outcome`,
+      and reconcile pending entries on reload/reconnect instead of leaving
+      orphan spinners. (Partial: types, task/unparsed correlation, unparsed
+      persistence/projection and pending-task non-persistence landed; reconnect
+      reconciliation against engine/activity and draft replay remain.)
 - [ ] **Composer split:** extract input/editor, suggestions/slash commands,
       capability/mode controls and parser-status/outcome into focused modules;
       keep `senars-composer` as the thin surface. Narsese is always sent to the
       engine regardless of selected pill; punctuation picks belief/question/goal.
-- [ ] **Parser chain:** detect Narsese first; register a deterministic non-LM
+      (Partial: send path routes through parser chain/outcomes; extraction of
+      input/suggestions/mode/parser-status modules remains.)
+- [x] **Parser chain:** detect Narsese first; register a deterministic non-LM
       heuristic parser where feasible and **LM-backed translators now** behind
       the same contract. LM translators are lazy, abortable, capability-gated
       and invisible when no provider exists. Show parser id, provenance and
       confidence; auto-admit only above threshold and only through gates; offer
-      inline confirmation below threshold.
-- [ ] **`unparsed` turn:** add an explicit document turn with original text,
+      inline confirmation below threshold. (`core/parser.ts`, LM translator
+      protocol/server handler; tests `parser.test.ts`,
+      `parser-protocol.test.ts`, `composer-parser.test.ts`.)
+- [x] **`unparsed` turn:** add an explicit document turn with original text,
       failure reason, attempts and a Narsese template; one-click edit/send;
-      never enters reasoning; survives reload/replay.
+      never enters reasoning; survives reload/replay. (`core/document.ts`,
+      `unparsed` block descriptor + projection/render; localStorage persistence
+      and reload; tests `document.test.ts`, `unparsed-projection.test.ts`.)
 - [ ] **Reasoner-only gating:** remove awaited LM/embedding/provider work from
       startup, layout, search, history and inference paths; derive modes and
       controls from `$capabilities`; quiet actionable hint instead of blocking
       onboarding; offline guided demo (assert → question → proof → gate →
-      inspect → replay) reachable in one click.
+      inspect → replay) reachable in one click. (Partial: parser chain skips
+      unavailable LM translators without awaiting; guided demo is currently in
+      legacy Ask, not yet one-click in Workspace; startup/layout audit remains.)
 - [ ] **Gates and undo:** ensure inspection never mutates truth; show gate
       refusal (name, reason, remedy) in owner pane and inspector; restrict undo
-      to UI operations; add tests for retract/revise proposals.
+      to UI operations; add tests for retract/revise proposals. (Partial:
+      refusal cause/remedy recorded in outcomes and shown in composer/console;
+      inspector gate display, UI undo stack and retract/revise proposal tests
+      remain.)
 - [ ] **Outcome wiring:** every submit/ask/retract and parser outcome writes one
       `Outcome`; show it inline, in Console/Activity and as an unread marker
-      when the owner is hidden.
+      when the owner is hidden. (Partial: submit/ask/retract/revise/add-goal and
+      parser outcomes recorded, inline composer + Console Activity projection;
+      hidden-pane unread markers remain.)
+
+**Reference flow (the slice must make this real end to end):**
+`<bird --> animal>.` → Narsese bypasses the parser chain → one submit intent →
+pending document entry + pending outcome → gate admission → projection updates
+→ Notebook entry, Graph nodes/edge, Console line, Knowledge proof/gate outcome
+→ outcome resolves or refuses with cause/remedy → reload/reconnect reconciles
+the entry. The same flow with plain language goes through the chain (LM or
+fallback) or produces an `unparsed` entry.
 
 **Acceptance:** With `LM_*` unset and `.models/` empty, assert a belief, ask a
 question, read a proof, inspect a gate outcome, replay and use a preset with no
 stalled control. With an LM configured, a plain-language input shows parser
 provenance and still passes gates/confirmation. Low-confidence or unparseable
 input becomes a persistent, retryable `unparsed` turn, not a spinner. The same
-outcome shape appears in every pane.
+outcome shape appears in every pane, and no pending entry survives reload
+without a resolution or explicit retry.
 
 **Unlocks:** S2 can delete `ask` and duplicate transcripts without losing
 capability; S4 can dock a surface whose state is already atom-owned.
@@ -316,6 +430,10 @@ dispositioned; old apps, routes, shells and tests are gone.
 
 - [ ] Finish absorption per §3 using existing surfaces/presets; do not clone a
       panel to avoid adapting it.
+- [ ] Introduce the `WorkspaceState` Zod schema for preset/globals/profile/theme
+      and make `config-sync`/`workspace-address` the sole URL/persistence
+      adapter (layout field added in S4). Remove per-component URL/localStorage
+      parsing; invalid state falls back with a visible reason.
 - [ ] Move the Workspace to `/`; remove the other MPA inputs from
       `ui/vite.config.ts` and their server routes. Old URLs return 404 (D6).
 - [ ] Remove `APPS` and per-app links from chrome; chrome becomes wordmark +
@@ -336,10 +454,14 @@ gesture. `pnpm test:a11y`, behavior tests and the Workspace E2E flow pass.
 **Outcome:** SpaceGraphJS is the sole 2D/3D engine; every view renders the same
 projection through one graph-view adapter; Cytoscape and Three are gone.
 
-- [ ] Implement the `GraphViewSpec` adapter over SpaceGraphJS: nodes/edges,
-      lens/layer/filter, labels, HTML overlays, selection/focus, layouts,
-      minimap, turn-map, keyboard/touch and accessible fallback. Upstream
-      missing capabilities into `ui/spacegraphjs7`; do not wrap a second engine.
+- [ ] Land `GraphViewSpec` and the adapter interface in this slice (not during
+      S0): nodes/edges, lens/layer/filter, labels, HTML overlays,
+      selection/focus, layouts, minimap, turn-map, keyboard/touch and accessible
+      fallback. Implement it over SpaceGraphJS; upstream missing capabilities
+      into `ui/spacegraphjs7`; do not wrap a second engine.
+- [ ] Land the activation/suspender contract here and use it for graph panes:
+      the host marks active/visible; surfaces register rAF/WebGL/observer
+      suspenders. S4 adds docking visibility on the same contract.
 - [ ] Migrate current graph views (default, graph-first, 3D, minimap, popovers,
       toolbars, legend, node detail) to the adapter; consolidate duplicate
       viewport modules into one `graph-surface`.
@@ -363,6 +485,12 @@ Hidden panes suspend rendering. `pnpm typecheck` and graph behavior tests pass.
 the Workspace is customisable without losing state and degrades to tabs on
 touch.
 
+- [ ] Land the `WorkspaceLayout` AST, `compileComposition`, host interface and
+      layout serialiser in this slice (not during S0). Compile every preset and
+      test round-trip. Extend `SurfaceDescriptor` with docking metadata here.
+- [ ] Run a short dockview+Lit reparent spike before adopting the dependency:
+      prove state survives tab/reorder/float/remount. If the adapter cannot
+      preserve state, replace the adapter behind the AST—not the AST or shell.
 - [ ] Add `dockview-core`; implement `DockHost` for pane/tabs/split on the
       `WorkspaceLayout` AST. Keep `GridHost` for grid presets/previews/fallback
       and `TabHost` for coarse-pointer/mobile; all reuse the same compiler and
@@ -398,6 +526,8 @@ and every knob is data with a default, control and persistence.
 - [ ] Audit CSS for hardcoded hex, unknown `var(--…)`, decorative hue and
       ad-hoc badges. Use real token paths; route status through `s-badge`/the
       shared status primitive; use `s-icon` with labels/titles for chrome.
+      This is the final sweep: files already edited in earlier slices should
+      have had their token debt fixed on contact.
 - [ ] Add any new token to `ui/design-tokens.json`, run `pnpm build:tokens`
       from `ui/`, add light/high-contrast overrides and a contrast pair in
       `ui/tests/craft/contrast.test.ts`. Never add alias/legacy names.
@@ -408,10 +538,12 @@ and every knob is data with a default, control and persistence.
       `prefers-reduced-motion`/`data-motion`; no component logic branches on
       density.
 - [ ] Verify dark/light/auto/high-contrast; make built-in themes token-driven.
-      After tokens and the core loop are stable (D5), add arbitrary opt-in CSS
-      profiles: named profiles persisted/shared via config URL, token editor
-      with contrast hints, one-click "Disable custom CSS" safe mode and an
-      explicit note that custom CSS is outside the AA guarantee.
+      After tokens and the core loop are stable (D5), land the custom CSS
+      profile registry in this slice: named profiles persisted/shared via
+      config URL, token editor with contrast hints, one-click "Disable custom
+      CSS" safe mode and an explicit note that custom CSS is outside the AA
+      guarantee. CSS is data only: it must not create markup, script or a new
+      session, and a broken/removed profile must fall back to tokens.
 - [ ] Ensure every knob has default + control + URL/persistence through
       `WorkspaceState`: theme, density, motion, renderer, lens, layer, filter,
       preset, layout, profiles, lens design. `workspace-customize` reuses
@@ -446,7 +578,10 @@ is keyboard- and touch-operable, and is verified by behavior tests.
       subscriptions; debounce derived refreshes/resize observers; dispose
       observables/renderers; avoid object churn in graph sync/LOD. Record
       measurements before/after; do not enforce budget ceilings (D7) but keep
-      the scripts and define the stabilization point for re-enabling them.
+      the scripts. Declaration of the stabilization point: after S6 acceptance,
+      when no structural UI slice is open, re-enable budget gates before
+      release/merge freeze and record any deliberate exception with its
+      measured cost.
 - [ ] **Tests/docs/cleanup:** replace legacy app specs and app-switcher/route
       assertions with Workspace behavior specs at `/` and `?preset=`. Add
       focused tests for presets/layout round-trip, dock persistence, parser
@@ -496,7 +631,7 @@ reasoner-only pass all complete the primary loop.
 
 | Risk | Mitigation |
 | --- | --- |
-| Dockview/Lit reparenting loses DOM or resets state | Atom-owned durable state, idempotent handlers, lifecycle contract, reparent test in S0/S4; keep layout AST engine-agnostic. |
+| Dockview/Lit reparenting loses DOM or resets state | Atom-owned durable state, idempotent handlers, lifecycle contract, reparent spike at S4 start; keep layout AST engine-agnostic. |
 | Two layout models drift (grid vs dock tree) | One `WorkspaceLayout` AST and one compiler; hosts are adapters only; no new grid/dock logic in surfaces. |
 | SpaceGraphJS lacks a needed capability | GraphViewSpec makes gaps explicit; upstream into `ui/spacegraphjs7`; never add a second renderer fallback. |
 | LM translators break reasoner-only or block startup | Lazy, abortable, capability-gated adapters; Narsese bypasses the chain; test with LM unset on every critical path. |
@@ -516,7 +651,7 @@ reasoner-only pass all complete the primary loop.
 | D4 | Plain-language parsing scope | **Include LM translators now.** Implement the parser chain with LM-backed translators in this overhaul, plus honest `unparsed` and LM-off fallback. LM translators stay optional/lazy and never block Narsese or first paint. |
 | D5 | Custom CSS timing | **After tokens + core loop.** Stabilize tokens, themes and the reasoning loop first; then ship arbitrary CSS profiles with one-click disable safe mode. |
 | D6 | Legacy URLs | **Delete outright.** Old routes return 404 after disposition; no redirects. |
-| D7 | Budgets during overhaul | **Do not obey budgets during active, agile development.** Measure and record sizes/performance instead of enforcing ceilings; reinstate gates before stabilization. |
+| D7 | Budgets during overhaul | **Do not obey budgets during active, agile development.** Measure and record sizes/performance instead of enforcing ceilings; reinstate gates at the declared stabilization point. |
 | D8 | Priority when conflict | **Reasoning depth first.** Make the single-screen belief → admission → graph → proof → gate loop trustworthy before investing in docking breadth. |
 
 ---
@@ -524,12 +659,94 @@ reasoner-only pass all complete the primary loop.
 ## 8. First actions
 
 1. Complete the §3 disposition matrix and inventory legacy import/test sites.
-2. Land the S0 contracts: layout AST/hosts, surface metadata + activation,
-   intent metadata, `WorkspaceState`, `Outcome`, parser registry and
-   graph-view spec.
-3. Expand the test API and reasoner-only harness; record baseline measurements.
-4. Start S1 with the projection/event path and composer split, then wire the
-   parser chain (LM translator + LM-off fallback) and `unparsed` turn.
-5. Only after S1 acceptance: front-door cutover and legacy deletion (S2), then
-   spatial adapters (S3), docking (S4), design/customisation (S5) and hardening
-   (S6).
+2. Land the minimal S0 set: reasoner-only harness, expanded test API, intent
+   metadata, `Outcome`/`$activity`, parser registry and capability descriptors.
+   Do not pre-build layout, dock, graph-adapter or CSS contracts here.
+3. Start S1 with the projection/document path and composer split, then wire the
+   parser chain (LM translator + LM-off fallback), `unparsed` turn, gates and
+   outcome wiring. Treat the §4 "Reference flow" as the slice's integration test.
+4. After S1 acceptance: front-door cutover and legacy deletion (S2). Pick up
+   `WorkspaceState`/address there, `GraphViewSpec` + suspend in S3, the layout
+   AST + dock host in S4, and CSS profiles in S5—each with its adapter.
+5. Run token/primitives cleanup on contact throughout, then the final audit in
+   S5 and hardening/verification in S6.
+
+---
+
+## 9. Progress, inventory and remaining work
+
+**Last pass (S0 complete + S1 parser/outcome/document spine):**
+
+- Landed S0 contracts: `Outcome`/`$activity` (`core/outcome.ts`), document turn
+  model with persistence (`core/document.ts`), parser registry + Narsese /
+  deterministic heuristic parsers (`core/parser.ts`), lazy LM translator
+  (`core/lm-translator.ts`, `core/parser-channel.ts`, `packages/protocol/src/parser.ts`,
+  `ui/src/server/handlers.ts`), outcome-tracked submission
+  (`core/reasoning-submit.ts`), and intent metadata (`availability`,
+  `disabledReason`, `capability`, `undo`; `framework/intent.ts`, `core/commands.ts`).
+- Landed S1 slices: Narsese-first parser chain with threshold gating, inline
+  below-threshold confirmation, persistent retryable `unparsed` turns projected
+  as `unparsed` blocks, composer + Console outcome projection, and expanded
+  `window.__testApi` (`dispatch`, `intentAvailability`, `activity`, `parsers`,
+  `capabilities`).
+- Removed duplicate command registration (`graph.ask-selection`); added
+  capability descriptors (`lmTranslator`, `systemOne`) and zero-mock contract
+  tests for parser/protocol/outcome/document/intent/composer flows.
+- `AGENTS.ui.md` updated with the new registration points and architecture.
+
+**Legacy inventory (S2 execution target):**
+
+- Apps still present: `ui/src/client/apps/{ask,console,explore,goals,hud,lab,notebook,studio}`
+  (8) + `workspace` (new sole target) + shared helpers. Legacy root shell:
+  `ui/src/client/index.html` + `entry.ts`; legacy chrome `APPS` list in
+  `apps/shared/app-chrome.ts`, `s-app-shell`, `shell-topbar`, `app-layout`,
+  `studio/studio-state.ts`.
+- Vite MPA inputs (`ui/vite.config.ts`): `index`, `main` (ask), `hud`,
+  `spacegraph`, `ask`, `explore`, `notebook`, `goals`, `console`, `lab`,
+  `studio`, `workspace` — reduce to `index`/Workspace in S2.
+- Tests to rewrite/delete with the app deletes: legacy app specs
+  `ui/tests/scenarios/apps/{console,explore,goals,hud,lab,notebook,studio}.spec.ts`
+  and stale route/chat assertions across `ui/tests/scenarios/**/*.spec.ts`
+  (46 specs); stale visual baselines remain reference material only.
+- Config/persistence paths to consolidate in S2/S4:
+  `apps/shared/config-sync.ts`, `core/config-schema.ts` storage keys,
+  `core/store.ts` URL hydration, `ui-contract/src/core/workspace-address.ts`;
+  temporary `DOCUMENT_STORAGE_KEY` in `core/document.ts` moves under
+  `WorkspaceState` in S2/S4.
+- Invariants to preserve: reasoner-only Narsese path; gates/provenance and
+  append-only outcomes; one `$workspaceGraph` projection; atom-owned durable
+  state; presence of unparsed turns as non-reasoning document state; neutral
+  chrome/token craft gates; single action path and no dead controls.
+
+**Baseline measurements (D7: recorded, not gates):**
+
+- `pnpm typecheck`: pass.
+- `pnpm test:unit`: pass — 151 files / 1057 tests after this pass.
+- `pnpm test:design` (15), `pnpm test:a11y` (4), `pnpm test:craft` (225): pass.
+- `pnpm build` + `bundle-budget.ts`: pass — 55/56 chunks, 430.9/432.0 KiB gzip,
+  largest asset `assets/js/store.js` 46.0 KiB; `dist/client/apps/workspace/index.html`
+  2.59 kB (gzip 0.71 kB), `dist/client/index.html` 3.67 kB (gzip 1.11 kB).
+- Measurement commands: `cd ui && pnpm typecheck && pnpm test:unit &&
+  pnpm test:design && pnpm test:a11y && pnpm test:craft && pnpm build`.
+  E2E command: `cd ui && pnpm exec playwright test --config
+  tests/playwright.config.ts <spec>`; golden alias `pnpm test:e2e:golden`.
+
+**Next work (in dependency order):**
+
+1. Finish S1 remaining: split composer into input/suggestions/mode/parser-status
+   modules; add reconnect resync/debounced projection refresh + pending
+   reconciliation against engine/activity; add hidden-pane unread markers;
+   move guided offline demo into Workspace; inspector gate refusal panes and
+   UI-only undo stack/tests.
+2. S2: finish §3 absorption, land `WorkspaceState` schema + sole config-sync
+   adapter, move Workspace to `/`, remove MPA entries/routes/legacy apps/tests,
+   update docs/readme.
+3. S3: land `GraphViewSpec` + activation/suspender over SpaceGraphJS; migrate
+   graph views; remove Cytoscape/Three.
+4. S4: `WorkspaceLayout` AST/compiler/serializer + dockview `DockHost`,
+   `GridHost`, mobile `TabHost`; pop-out shared session; hidden-pane suspend.
+5. S5: token/recipe audit, density/motion/theme verification, custom CSS
+   profiles/safe mode, `workspace-customize` knobs through `WorkspaceState`.
+6. S6: accessibility/responsive/security/performance hardening, rewrite
+   Workspace E2E specs, full `pnpm verify`, final review and stabilization
+   trigger for budget gates.

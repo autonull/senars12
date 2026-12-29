@@ -43,10 +43,27 @@ export class CompositionView extends BaseComponent {
       position: relative;
       display: flex;
       flex-direction: column;
+      outline: 1px solid var(--colors-semantic-border-subtle);
+      outline-offset: -1px;
     }
     .cell > * {
       flex: 1 1 auto;
       min-height: 0;
+    }
+    /* Narrow viewports: fixed multi-column templates (an IDE rail, a preset
+       grid) crush panes to nothing. Stack every cell full-width instead and
+       let the grid scroll; each pane keeps a usable minimum height. */
+    @media (max-width: 820px) {
+      :host { overflow-y: auto; }
+      .grid {
+        height: auto;
+        min-height: 100%;
+        grid-template-columns: minmax(0, 1fr) !important;
+        grid-template-rows: none !important;
+        grid-template-areas: none !important;
+        grid-auto-rows: minmax(240px, auto);
+      }
+      .cell { grid-area: auto !important; }
     }
   `;
 

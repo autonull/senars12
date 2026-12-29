@@ -68,7 +68,7 @@ export class TimelineScrubber extends BaseComponent {
       transition: left 0.1s linear;
     }
     .playhead.prospective {
-      background: var(--colors-semantic-accent-amber);
+      background: var(--colors-primitive-accent-amber);
     }
     .prospective-zone {
       position: absolute;

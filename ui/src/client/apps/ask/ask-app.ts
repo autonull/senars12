@@ -136,7 +136,7 @@ export class AskApp extends BaseComponent {
     }
     .turn.user {
       align-self: flex-end;
-      background: var(--colors-semantic-accent-subtle, #2b3a55);
+      background: var(--colors-semantic-accent-primary-subtle);
       border: 1px solid var(--colors-semantic-border-subtle);
       border-radius: 12px 12px 2px 12px;
       padding: 8px 12px;
@@ -172,7 +172,7 @@ export class AskApp extends BaseComponent {
     .bar > span {
       display: block;
       height: 100%;
-      background: var(--colors-semantic-accent-primary, #6ea8fe);
+      background: var(--colors-semantic-accent-primary);
     }
     details.why {
       margin-top: 6px;
@@ -180,7 +180,7 @@ export class AskApp extends BaseComponent {
     }
     details.why summary {
       cursor: pointer;
-      color: var(--colors-semantic-accent-primary, #6ea8fe);
+      color: var(--colors-semantic-accent-primary);
       user-select: none;
     }
     .step {
@@ -193,7 +193,7 @@ export class AskApp extends BaseComponent {
       color: var(--colors-semantic-text-secondary);
     }
     .step .rule {
-      color: var(--colors-semantic-accent-primary, #6ea8fe);
+      color: var(--colors-semantic-accent-primary);
     }
     .pending {
       opacity: 0.5;
@@ -216,11 +216,11 @@ export class AskApp extends BaseComponent {
       outline: none;
     }
     input:focus {
-      border-color: var(--colors-semantic-accent-primary, #6ea8fe);
+      border-color: var(--colors-semantic-accent-primary);
     }
     button {
-      background: var(--colors-semantic-accent-primary, #6ea8fe);
-      color: #0b1020;
+      background: var(--colors-semantic-accent-primary);
+      color: var(--colors-semantic-text-on-accent);
       border: none;
       border-radius: 8px;
       padding: 0 16px;

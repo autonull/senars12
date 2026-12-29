@@ -147,10 +147,10 @@ export class ChatView extends SurfaceComponent {
       letter-spacing: 0.05em;
     }
     .msg-role.user {
-      color: var(--colors-semantic-accent-cyan);
+      color: var(--colors-semantic-accent-primary);
     }
     .msg-role.agent {
-      color: var(--colors-semantic-accent-violet);
+      color: var(--colors-semantic-accent-primary);
     }
     .msg-time {
       font-family: var(--typography-fontFamilies-data);
@@ -226,12 +226,12 @@ export class ChatView extends SurfaceComponent {
       color: var(--colors-semantic-accent-primary);
     }
     .action-btn.trace-btn {
-      background: var(--colors-semantic-accent-violet);
-      border-color: var(--colors-semantic-accent-violet);
+      background: var(--colors-semantic-accent-primary);
+      border-color: var(--colors-semantic-accent-primary);
       color: var(--colors-semantic-text-on-accent, #fff);
     }
     .action-btn.trace-btn:hover {
-      border-color: var(--colors-semantic-accent-violet);
+      border-color: var(--colors-semantic-accent-primary);
       color: var(--colors-semantic-text-on-accent, #fff);
       opacity: 0.85;
     }

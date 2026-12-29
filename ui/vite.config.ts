@@ -73,6 +73,7 @@ export default mergeConfig(baseConfig, {
         console: resolve(__dirname, 'src/client/apps/console/index.html'),
         lab: resolve(__dirname, 'src/client/apps/lab/index.html'),
         studio: resolve(__dirname, 'src/client/apps/studio/index.html'),
+        workspace: resolve(__dirname, 'src/client/apps/workspace/index.html'),
       },
       output: {
         manualChunks: (id) => {
@@ -161,12 +162,12 @@ export default mergeConfig(baseConfig, {
     port: 5173,
     hmr: { port: 5173 },
     proxy: {
-      '/ws': { target: 'ws://localhost:3000', ws: true },
-      '/v1': { target: 'http://localhost:3000' },
-      '/test': { target: 'http://localhost:3000' },
-      '/api': { target: 'http://localhost:3000' },
-      '/projection': { target: 'http://localhost:3000' },
-      '/health': { target: 'http://localhost:3000' },
+      '/ws': { target: 'ws://127.0.0.1:3000', ws: true },
+      '/v1': { target: 'http://127.0.0.1:3000' },
+      '/test': { target: 'http://127.0.0.1:3000' },
+      '/api': { target: 'http://127.0.0.1:3000' },
+      '/projection': { target: 'http://127.0.0.1:3000' },
+      '/health': { target: 'http://127.0.0.1:3000' },
     },
   },
 });

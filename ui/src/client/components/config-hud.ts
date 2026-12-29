@@ -175,7 +175,7 @@ export class ConfigHUD extends BaseComponent {
     }
     .config-header h3 {
       font-family: var(--typography-fontFamilies-data);
-      color: var(--colors-cognitiveLens-contradiction-primary);
+      color: var(--colors-semantic-text-secondary);
       text-transform: uppercase;
       font-size: 0.8rem;
       letter-spacing: 2px;

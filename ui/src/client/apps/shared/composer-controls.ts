@@ -53,9 +53,11 @@ const FIT_OPTIONS = [
   { value: 'fit', label: 'Fit' },
 ];
 
-/** True when a composition needs the global graph controls. */
+/** True when a composition (or a nested one) needs the global graph controls. */
 export const hasGraphSurface = (composition: Composition | undefined): boolean =>
-  !!composition?.cells.some((cell) => 'surface' in cell && GRAPH_SURFACES.has(cell.surface));
+  !!composition?.cells.some((cell) =>
+    'surface' in cell ? GRAPH_SURFACES.has(cell.surface) : hasGraphSurface(cell.composition)
+  );
 
 @customElement('composer-controls')
 export class ComposerControls extends BaseComponent {
@@ -67,7 +69,7 @@ export class ComposerControls extends BaseComponent {
       display: flex;
       align-items: center;
       gap: 10px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       font-size: 12px;
     }
     .chips {
@@ -87,25 +89,25 @@ export class ComposerControls extends BaseComponent {
       cursor: pointer;
     }
     .chip[data-on='true'] {
-      background: var(--colors-semantic-accent-cyan, #4cc9f0);
-      color: #04121a;
+      background: var(--colors-semantic-accent-primary);
+      color: var(--colors-semantic-text-on-accent);
       border-color: transparent;
     }
     .chip:hover {
-      border-color: var(--colors-semantic-accent-cyan, #4cc9f0);
+      border-color: var(--colors-semantic-accent-primary);
     }
     button.act {
-      border: 1px solid var(--colors-semantic-accent-cyan, #4cc9f0);
+      border: 1px solid var(--colors-semantic-accent-primary);
       background: transparent;
-      color: var(--colors-semantic-accent-cyan, #4cc9f0);
+      color: var(--colors-semantic-accent-primary);
       border-radius: 999px;
       padding: 4px 12px;
       font: inherit;
       cursor: pointer;
     }
     button.act:hover {
-      background: var(--colors-semantic-accent-cyan, #4cc9f0);
-      color: #04121a;
+      background: var(--colors-semantic-accent-primary);
+      color: var(--colors-semantic-text-on-accent);
     }
   `;
 
@@ -178,9 +180,17 @@ export class ComposerControls extends BaseComponent {
     if (!composition) return html`${nothing}`;
     const globals = composition.globals ?? {};
     const graph = hasGraphSurface(composition);
+    // A custom grid template overrides `layout`, so the Layout select would be
+    // a dead control; with no graph controls either, the strip renders nothing.
+    const customGrid = Boolean(composition.columns && composition.rows && composition.areas);
+    if (customGrid && !graph && !this.showActions) return html`${nothing}`;
     return html`
       <div class="controls">
-        ${this.select('Layout', composition.layout, LAYOUT_OPTIONS, this.onLayout)}
+        ${
+          customGrid
+            ? nothing
+            : this.select('Layout', composition.layout, LAYOUT_OPTIONS, this.onLayout)
+        }
         ${
           graph
             ? html`

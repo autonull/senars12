@@ -21,14 +21,20 @@ export class WorkStatus extends BaseComponent {
       background: var(--colors-semantic-bg-panel);
     }
     .badge.demo {
-      color: var(--colors-semantic-accent-amber);
-      border-color: var(--colors-semantic-accent-amber);
+      color: var(--colors-primitive-accent-amber);
+      border-color: var(--colors-primitive-accent-amber);
       background: rgba(255, 170, 0, 0.08);
     }
     button, select {
       background: none; border: none; color: inherit; cursor: pointer;
       font: inherit; padding: 2px 0;
       transition: var(--transitions-fast);
+    }
+    .badge button {
+      color: var(--colors-semantic-accent-primary);
+      font-weight: var(--typography-fontWeights-semibold);
+      text-decoration: underline;
+      text-underline-offset: 2px;
     }
     button:hover { color: var(--colors-semantic-accent-primary); }
     button:focus-visible, select:focus-visible { outline: 2px solid var(--colors-semantic-accent-primary); outline-offset: 2px; }

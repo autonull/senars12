@@ -112,8 +112,8 @@ export class ErrorBoundary extends BaseComponent {
     }
     .recoverable-badge {
       font-size: var(--typography-scale-xs);
-      color: var(--colors-semantic-success);
-      background: var(--colors-semantic-bg-success);
+      color: var(--colors-primitive-success);
+      background: var(--colors-semantic-bg-panel-hover);
       padding: 1px 6px;
       border-radius: var(--borderRadius-component-input);
     }

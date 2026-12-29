@@ -290,14 +290,3 @@ registerCommand({
   },
   available: () => $activeRenderer.get() === 'graph-2d',
 });
-
-registerCommand({
-  id: 'graph.ask-selection',
-  title: 'Ask about selection',
-  group: 'Graph',
-  keywords: 'context prompt selection composer',
-  run: () => {
-    const refs = workspaceRefs($selectedNodeIds.get());
-    if (refs.length) eventBus.emit('composer:focus', { refs });
-  },
-});

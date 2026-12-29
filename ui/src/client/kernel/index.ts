@@ -47,6 +47,21 @@ export {
 } from '../core/store';
 export { addAgentMessage, addUserMessage, applyServerMessage } from '../core/store-bindings';
 export { mountWorkspaceProjection } from '../core/workspace-bindings';
+export {
+  addUnparsedEntry,
+  discardUnparsedEntry,
+  $documentEntries,
+  unparsedEntries,
+} from '../core/document';
+export { $activity, latestOutcomes, type Outcome, outcomeFor } from '../core/outcome';
+export {
+  PARSER_CONFIDENCE_THRESHOLD,
+  type ParseResolution,
+  type ParserProposal,
+  parseInput,
+  parserDescriptors,
+} from '../core/parser';
+export { submitReasoningTask, trackControlResult } from '../core/reasoning-submit';
 export type {
   BackendCaps,
   BackendEdge,
@@ -97,6 +112,7 @@ export {
   projectChat,
   projectCognitiveEvents,
   projectDerivationRecords,
+  projectDocument,
   projectReasoning,
   projectWorkspace,
   projectWorkspaceGraph,

@@ -42,3 +42,6 @@
   and run `pnpm readme`
 
 - No backwards compatibility / legacy is necessary, since there are no users yet; full-speed ahead
+
+- **UI work**: read and follow `AGENTS.ui.md` (unified modeless Workspace, neutral chrome / semantic
+  color, SpaceGraphJS as the one spatial engine, reasoner-only first-class, verification workflow).

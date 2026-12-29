@@ -14,6 +14,7 @@ import type { ChatMessage, CognitiveEvent } from '@senars/core';
 import { taskTypeForPunctuation } from '@senars/schemas/index';
 import { linkMeta } from '../utils/link-catalog';
 import { DEFAULT_COMPOSER_MODE, decomposeForMode, isComposerMode } from './composer-modes';
+import type { DocumentEntry } from './document';
 import { isFaithfulDecomposition } from './input-decomposition';
 import { NAL_VOCABULARY } from './nars-backend';
 import { DEFAULT_PERFORMANCE_BUDGET, perfTracker } from './performance-budget';
@@ -233,6 +234,38 @@ export function projectChat(messages: readonly ChatMessage[]): WorkspaceFragment
     }
 
     return { blocks, links: deduplicateSymmetricLinks(links), roots };
+  });
+}
+
+export const unparsedId = (entryId: Ref): Ref => `unparsed:${entryId}`;
+
+/** Project document-owned turns (unparsed/draft) into the shared substrate. */
+export function projectDocument(entries: readonly DocumentEntry[]): WorkspaceFragment {
+  return perfTracker.assertProjection('projectDocument', () => {
+    const blocks: SemanticBlock[] = [];
+    const roots: Ref[] = [];
+    for (const entry of entries) {
+      if (entry.kind !== 'unparsed') continue;
+      const id = unparsedId(entry.id);
+      blocks.push({
+        id,
+        kind: 'unparsed',
+        role: 'user',
+        title: 'Unparsed input',
+        text: entry.text,
+        status: 'rejected',
+        createdAt: entry.createdAt,
+        createdBy: 'user',
+        data: {
+          reason: entry.reason,
+          template: entry.template,
+          attempts: entry.attempts,
+          entryId: entry.id,
+        },
+      });
+      roots.push(id);
+    }
+    return { blocks, links: [], roots };
   });
 }
 
@@ -585,10 +618,14 @@ export function projectWorkspace(state: {
   messages: readonly ChatMessage[];
   backends: readonly ReasoningBackend[];
   cognitiveEvents?: readonly CognitiveEvent[];
+  documentEntries?: readonly DocumentEntry[];
 }): WorkspaceGraph {
   return perfTracker.assertProjection('projectWorkspace', () => {
     const messageIds = new Set(state.messages.map((message) => message.id));
     const fragments = [projectChat(state.messages)];
+    if (state.documentEntries && state.documentEntries.length > 0) {
+      fragments.push(projectDocument(state.documentEntries));
+    }
     for (const backend of state.backends) {
       fragments.push(projectReasoning(backend, messageIds));
     }

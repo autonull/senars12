@@ -430,6 +430,62 @@ export {
 } from './store';
 export { addAgentMessage, addUserMessage, applyServerMessage } from './store-bindings';
 export {
+  addDraftEntry,
+  addTaskEntry,
+  addUnparsedEntry,
+  clearDocumentEntries,
+  discardUnparsedEntry,
+  DOCUMENT_STORAGE_KEY,
+  type DocumentEntry,
+  type DraftDocumentEntry,
+  documentEntryFor,
+  $documentEntries,
+  persistDocumentEntries,
+  readPersistedDocument,
+  reloadDocumentEntries,
+  removeDraftEntry,
+  resolveTaskEntry,
+  type TaskDocumentEntry,
+  type UnparsedDocumentEntry,
+  unparsedEntries,
+} from './document';
+export {
+  $activity,
+  clearActivity,
+  latestOutcomes,
+  newOutcomeId,
+  type Outcome,
+  type OutcomeInput,
+  type OutcomePatch,
+  type OutcomeStatus,
+  outcomeFor,
+  pendingOutcomes,
+  recordOutcome,
+  resolveOutcome,
+} from './outcome';
+export {
+  getParser,
+  getParsers,
+  lmCapabilityAvailable,
+  looksLikeNarsese,
+  PARSER_CONFIDENCE_THRESHOLD,
+  type ParseResolution,
+  type ParseStatus,
+  type Parser,
+  type ParserAttempt,
+  type ParserContext,
+  type ParserProposal,
+  type ParserProvenance,
+  type ParserTaskType,
+  parseInput,
+  parserDescriptors,
+  registerParser,
+  resetParsers,
+  templateForUnparsed,
+} from './parser';
+export { submitReasoningTask, type TrackedControlResult, trackControlResult } from './reasoning-submit';
+export { dispatch, getIntentCatalog, intentAvailability } from './intent-registry';
+export {
   defineSurface,
   SurfaceComponent,
   type SurfaceDescriptor,
@@ -565,9 +621,11 @@ export {
   projectChat,
   projectCognitiveEvents,
   projectDerivationRecords,
+  projectDocument,
   projectReasoning,
   projectWorkspace,
   resolveBlockRef,
+  unparsedId,
   type WorkspaceFragment,
 } from './workspace-projection';
 export {

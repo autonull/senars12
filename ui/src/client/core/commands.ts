@@ -5,7 +5,13 @@
  * `dispatch` from `./intent-registry.js` instead of `dispatchCommand`.
  */
 
-import { type IntentPayload, upsertIntent } from '../framework/intent';
+import {
+  type IntentAvailability,
+  type IntentPayload,
+  type IntentUndo,
+  resolveIntentAvailability,
+  upsertIntent,
+} from '../framework/intent';
 import { recordCommandUse } from './command-history';
 import { validateCommandArgs } from './command-schemas';
 import { dispatch, getIntentCatalog, type IntentDescriptor } from './intent-registry';
@@ -25,6 +31,11 @@ export interface Command {
   parse?(args: CommandArgs): CommandArgs;
   /** A command that only makes sense in some state can hide itself. */
   available?(): boolean;
+  /** Explicit availability with a user-facing disabled reason. */
+  readonly availability?: () => IntentAvailability;
+  readonly disabledReason?: string;
+  readonly capability?: string;
+  readonly undo?: IntentUndo;
   /** Keep the command dispatchable but out of the palette list (e.g. the palette itself). */
   readonly paletteHidden?: boolean;
 }
@@ -45,7 +56,7 @@ export const paletteCommands = (): Command[] =>
 export const activeCommands = (): Command[] =>
   getIntentCatalog()
     .allIntents()
-    .filter((i) => i.kind === 'command' && i.available?.() !== false) as Command[];
+    .filter((i) => i.kind === 'command' && resolveIntentAvailability(i).available) as Command[];
 
 /**
  * Run a command by id, respecting availability, and report whether it ran.
@@ -91,6 +102,10 @@ export const registerCommand = (descriptor: Command): void => {
     run: descriptor.run as (args: IntentPayload) => void,
     parse: descriptor.parse,
     available: descriptor.available,
+    availability: descriptor.availability,
+    disabledReason: descriptor.disabledReason,
+    capability: descriptor.capability,
+    undo: descriptor.undo ?? 'none',
     paletteHidden: descriptor.paletteHidden,
     keywords: descriptor.keywords,
   });

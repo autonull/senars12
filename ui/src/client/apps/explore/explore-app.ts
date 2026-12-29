@@ -1,5 +1,6 @@
-import { css, html, nothing, type TemplateResult } from 'lit';
+import { html, nothing, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
+import { graphStats, graphSurfaceStyles, graphViewport } from '../shared/graph-surface';
 import { type AppDescriptor, defineApp } from '../../framework/app';
 import { defineBundle } from '../../framework/bundle';
 import type { Composition } from '../../framework/composition';
@@ -17,66 +18,7 @@ import {
 /** The Explore app surface — mounted in the viewport. */
 @customElement('explore-surface')
 export class ExploreSurface extends BaseComponent {
-  static override styles = css`
-    :host {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-      background: var(--colors-semantic-bg-base);
-      color: var(--colors-semantic-text-primary);
-      font-family: var(--typography-fontFamilies-ui, system-ui, sans-serif);
-    }
-    .app {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-    }
-    .viewport {
-      flex: 1;
-      position: relative;
-      overflow: hidden;
-    }
-    .graph-container {
-      width: 100%;
-      height: 100%;
-    }
-    .empty {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      height: 100%;
-      color: var(--colors-semantic-text-muted);
-      text-align: center;
-      padding: 24px;
-    }
-    .empty h2 {
-      font-size: 18px;
-      font-weight: 600;
-      color: var(--colors-semantic-text-primary);
-      margin: 0 0 8px;
-    }
-    .stats {
-      display: flex;
-      gap: 24px;
-      margin-top: 16px;
-      font-size: 14px;
-    }
-    .stat {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    .stat-value {
-      font-size: 28px;
-      font-weight: 700;
-      color: var(--colors-semantic-accent-primary, #6ea8fe);
-    }
-    .stat-label {
-      font-size: 12px;
-      color: var(--colors-semantic-text-muted);
-    }
-  `;
+  static override styles = graphSurfaceStyles;
 
   @state() private projection = { nodes: new Map(), edges: new Map() };
 
@@ -93,23 +35,6 @@ export class ExploreSurface extends BaseComponent {
     this.requestUpdate();
   }
 
-  private renderGraphStats(): TemplateResult {
-    const nodeCount = this.projection.nodes.size;
-    const edgeCount = this.projection.edges.size;
-    return html`
-      <div class="stats">
-        <div class="stat">
-          <span class="stat-value">${nodeCount}</span>
-          <span class="stat-label">Nodes</span>
-        </div>
-        <div class="stat">
-          <span class="stat-value">${edgeCount}</span>
-          <span class="stat-label">Edges</span>
-        </div>
-      </div>
-    `;
-  }
-
   protected override render(): TemplateResult {
     const hasGraph = this.projection.nodes.size > 0 || this.projection.edges.size > 0;
     const graphShape = $graphShape.get();
@@ -124,18 +49,16 @@ export class ExploreSurface extends BaseComponent {
             ${
               hasGraph
                 ? html`
-                  <lazy-graph-viewport
-                    style="width:100%;height:100%"
-                    .filter=${{ mode: lens, layer, shape: graphShape }}
-                    .mode=${viewportMode}
-                  ></lazy-graph-viewport>
-                  ${this.renderGraphStats()}
+                  ${graphViewport({ mode: lens, layer, shape: graphShape }, viewportMode)}
+                  ${graphStats(this.projection.nodes.size, this.projection.edges.size)}
                 `
                 : html`
                   <div class="empty">
-                    <h2>No graph data</h2>
-                    <p>Connect to a backend to see the concept graph.</p>
-                    <p>Use Ask to add beliefs and goals.</p>
+                    <h2>No graph data yet</h2>
+                    <p>
+                      The concept graph appears here as beliefs and goals are added.
+                      Use <a href="../ask/">Ask</a> to add your first belief.
+                    </p>
                   </div>
                 `
             }

@@ -219,6 +219,69 @@ export function handleLMSwitch(
   applyLmSwitch(ctx.ws as WebSocket, msg.provider, msg.model, () => getNar(ctx), LM_PROVIDER_NAMES);
 }
 
+/**
+ * LM-backed completion of the client parser chain. Lazy-imports the formalizer
+ * so a reasoner-only boot never loads the NL stack; a missing provider is an
+ * honest refusal, not a silent hang.
+ */
+export async function handleParserTranslate(
+  ctx: ServerHandlerContext,
+  msg: { type: 'parser.translate'; requestId: string; text: string }
+): Promise<void> {
+  const ws = ctx.ws as WebSocket;
+  const respond = (payload: {
+    ok: boolean;
+    provider?: string;
+    rejection?: string;
+    message?: string;
+    candidates: Array<{
+      narsese: string;
+      taskType: 'belief' | 'question' | 'goal' | 'command';
+      confidence?: number;
+    }>;
+  }): void => {
+    if (!isOpen(ws)) return;
+    ws.send(
+      JSON.stringify({
+        type: 'parser.translate.result',
+        requestId: msg.requestId,
+        ...payload,
+      })
+    );
+  };
+
+  const lm = getNar(ctx)?.getLMClient?.();
+  if (!lm || lm.available === false) {
+    respond({
+      ok: false,
+      rejection: 'No LM provider configured; use Narsese or a deterministic pattern.',
+      candidates: [],
+    });
+    return;
+  }
+
+  try {
+    const { createFormalizer } = await import('@senars/nl/formalizer');
+    const interpretation = await createFormalizer(lm as never).nlToFormal(msg.text);
+    respond({
+      ok: interpretation.candidates.length > 0,
+      provider: interpretation.provider,
+      rejection: interpretation.rejection,
+      candidates: interpretation.candidates.map((candidate) => ({
+        narsese: candidate.narsese,
+        taskType: candidate.taskType,
+        confidence: candidate.confidence,
+      })),
+    });
+  } catch (error) {
+    respond({
+      ok: false,
+      rejection: error instanceof Error ? error.message : String(error),
+      candidates: [],
+    });
+  }
+}
+
 export async function handleReasoningSubmit(
   ctx: ServerHandlerContext,
   msg: { type: 'reasoning.submit'; term: string; mode?: string; seqId?: number }

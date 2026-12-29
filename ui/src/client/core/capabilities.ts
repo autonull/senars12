@@ -20,6 +20,16 @@ export const CAPABILITY_DEFS = defineCatalog({
     description: 'LM conversation, segmentation and artifacts',
     default: true,
   },
+  lmTranslator: {
+    label: 'LM translator',
+    description: 'LM-backed plain-language parser proposals (also allowed by Language when a provider is configured)',
+    default: false,
+  },
+  systemOne: {
+    label: 'System One',
+    description: 'Optional embedding/manifold intuition; never required for System 2 reasoning',
+    default: false,
+  },
   reasoning: {
     label: 'Reasoning',
     description: 'Beliefs, derivations, gates and provenance',

@@ -102,7 +102,7 @@ const shortLabel = (label: string, maxChars: number): string =>
 
 const CHAT_NODE_STYLE = {
   shape: 'round-rectangle',
-  'border-color': theme.colors.accentCyan,
+  'border-color': theme.colors.borderDefault,
   'border-width': 1.5,
 };
 
@@ -122,12 +122,12 @@ export class GraphViewport extends BaseComponent {
       position: relative;
       background-image: radial-gradient(
         ellipse 90% 70% at 50% 42%,
-        rgba(76, 201, 240, 0.07),
+        rgba(255, 255, 255, 0.04),
         transparent 65%
       );
     }
     #cy-container:focus-visible {
-      outline: 2px solid var(--colors-semantic-accent-cyan);
+      outline: 2px solid var(--colors-semantic-focus-ring);
       outline-offset: -2px;
     }
     .warning {
@@ -251,7 +251,9 @@ export class GraphViewport extends BaseComponent {
     this.watchWith($graphLayer, () => this.applyGraphFilter());
     this.watchWith($graphFit, () => this.settleView());
     this.watchWith($collapsedBlocks, () => {
-      if (this.cy) this.syncWorkspaceLayer(this.cy);
+      if (!this.cy) return;
+      this.syncWorkspaceLayer(this.cy);
+      this.applyGraphFilter();
     });
     this.watchFocus();
     eventBus.on('graph:layout', this.layoutHandler);
@@ -783,7 +785,7 @@ export class GraphViewport extends BaseComponent {
       {
         selector: 'edge.thread-edge',
         style: {
-          'line-color': theme.colors.accentCyan,
+          'line-color': theme.colors.belief,
           width: 2,
           'line-style': 'dotted',
           'target-arrow-shape': 'none',
@@ -803,8 +805,8 @@ export class GraphViewport extends BaseComponent {
       {
         selector: '.focused',
         style: {
-          'border-width': 3,
-          'border-color': theme.colors.accentCyan,
+          'border-width': 2,
+          'border-color': theme.colors.focusRing,
           'z-index': 999,
         },
       },
@@ -812,7 +814,7 @@ export class GraphViewport extends BaseComponent {
         selector: '.selected',
         style: {
           'border-width': 3,
-          'border-color': theme.colors.accentCyan,
+          'border-color': theme.colors.belief,
           'z-index': 998,
         },
       },
@@ -820,7 +822,7 @@ export class GraphViewport extends BaseComponent {
         selector: '.multi-selected',
         style: {
           'border-width': 2,
-          'border-color': theme.colors.accentAmber,
+          'border-color': theme.colors.accentMagenta,
           'z-index': 997,
         },
       },
@@ -828,10 +830,10 @@ export class GraphViewport extends BaseComponent {
         selector: 'node.workspace',
         style: {
           shape: 'round-rectangle',
-          'background-color': theme.colors.accentCyan,
-          'background-opacity': 0.12,
-          'border-color': theme.colors.accentCyan,
-          'border-width': 1.5,
+          'background-color': theme.colors.panel,
+          'background-opacity': 0.92,
+          'border-color': theme.colors.borderDefault,
+          'border-width': 1,
           width: WORKSPACE_RECT.width,
           height: WORKSPACE_RECT.height,
           padding: '8px',
@@ -841,19 +843,19 @@ export class GraphViewport extends BaseComponent {
       {
         selector: 'node.workspace[folded = "true"]',
         style: {
-          'border-color': theme.colors.accentAmber,
+          'border-color': theme.colors.focusRing,
           'border-width': 2,
           'border-style': 'dashed',
-          'background-opacity': 0.08,
+          'background-opacity': 0.55,
         },
       },
       {
         selector: 'edge.workspace',
         style: {
-          'line-color': theme.colors.accentCyan,
-          'target-arrow-color': theme.colors.accentCyan,
-          width: 1.5,
-          opacity: 0.45,
+          'line-color': theme.colors.borderDefault,
+          'target-arrow-color': theme.colors.borderDefault,
+          width: 1,
+          opacity: 0.35,
         },
       },
     ];
@@ -926,6 +928,9 @@ export class GraphViewport extends BaseComponent {
     );
     elements.not(shown).addClass('hidden');
     shown.removeClass('hidden');
+    // HTML bodies are DOM overlays, not Cytoscape elements: re-derive them so a
+    // node the layer just hid cannot leave its card painted on the canvas.
+    this.renderHtmlLabels();
   }
 
   private restoreViewport(vp: { x: number; y: number; zoom: number }) {
@@ -964,7 +969,7 @@ export class GraphViewport extends BaseComponent {
         } else {
           const data = {
             id: nodeId,
-            color: theme.colors.accentCyan,
+            color: theme.colors.belief,
             term: nd.term,
             nodeType: nd.nodeType,
             priority: nd.priority,
@@ -1006,8 +1011,10 @@ export class GraphViewport extends BaseComponent {
       const delta = evaluateLens();
       clearNodeStyles(cy);
       applyDelta(cy, delta);
-      this.applyGraphFilter();
+      // Workspace layer first: the filter must see the nodes it is hiding
+      // (a newly added workspace block would otherwise stay visible/overlaid).
       this.syncWorkspaceLayer(cy);
+      this.applyGraphFilter();
     });
 
     // Update multi-select styles
@@ -1047,7 +1054,7 @@ export class GraphViewport extends BaseComponent {
             const block = op.block;
             const data = {
               id: block.id,
-              color: theme.colors.accentCyan,
+              color: theme.colors.belief,
               term: block.text ?? block.title ?? block.id,
               nodeType: 'workspace',
               priority: 0.5,
@@ -1116,6 +1123,7 @@ export class GraphViewport extends BaseComponent {
         }
       }
       this.syncWorkspaceLayer(cy);
+      this.applyGraphFilter();
     });
   }
 

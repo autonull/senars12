@@ -201,7 +201,7 @@ export class SAspectPanel extends SurfaceComponent {
       font-size: var(--typography-scale-xs);
     }
     .ambient-item s-icon {
-      color: var(--colors-semantic-accent-cyan);
+      color: var(--colors-semantic-accent-primary);
     }
     .ambient-priority {
       font-family: var(--typography-fontFamilies-data);

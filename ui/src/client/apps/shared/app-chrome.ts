@@ -9,12 +9,34 @@
 import { css, html, nothing, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { BaseComponent } from '../../core/base-component';
+import { $config } from '../../core/index';
 import { type Composition, compositionFor, getCompositions } from '../../framework/composition';
 import { $connectionState } from '../../kernel/index';
 import '../../components/work-status';
-import '../../components/knowledge-panel';
+
+const THEMES = ['dark', 'light', 'auto'] as const;
+type ThemeMode = (typeof THEMES)[number];
+
+const THEME_LABELS: Record<ThemeMode, string> = {
+  dark: 'Dark',
+  light: 'Light',
+  auto: 'Auto',
+};
 
 type ConnectionState = 'connected' | 'disconnected' | 'connecting' | 'reconnecting' | 'standalone';
+
+/** The apps a user can jump to from any chrome (each is its own page). */
+const APPS = [
+  { id: 'workspace', label: 'Workspace' },
+  { id: 'ask', label: 'Ask' },
+  { id: 'console', label: 'Console' },
+  { id: 'explore', label: 'Explore' },
+  { id: 'goals', label: 'Goals' },
+  { id: 'hud', label: 'HUD' },
+  { id: 'notebook', label: 'Notebook' },
+  { id: 'lab', label: 'UI Lab' },
+  { id: 'studio', label: 'Studio' },
+] as const;
 
 @customElement('app-chrome')
 export class AppChrome extends BaseComponent {
@@ -39,7 +61,7 @@ export class AppChrome extends BaseComponent {
       letter-spacing: 0.03em;
     }
     .wordmark span {
-      color: var(--colors-semantic-accent-cyan, #4cc9f0);
+      color: var(--colors-semantic-accent-primary);
     }
     .title {
       font-weight: 600;
@@ -47,6 +69,13 @@ export class AppChrome extends BaseComponent {
     .tagline {
       font-size: 12.5px;
       color: var(--colors-semantic-text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    @media (max-width: 900px) {
+      .tagline { display: none; }
     }
     .controls {
       margin-left: auto;
@@ -56,10 +85,20 @@ export class AppChrome extends BaseComponent {
       flex-wrap: wrap;
       min-width: 0;
     }
+    .context-row {
+      flex: 1 1 100%;
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-scale-3);
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+    .context-row:empty { display: none; }
     .preset-switcher {
       position: relative;
     }
-    .preset-switcher select {
+    .preset-switcher select, .app-switcher select {
       background: var(--colors-semantic-bg-base);
       color: var(--colors-semantic-text-primary);
       border: 1px solid var(--colors-semantic-border-subtle);
@@ -73,21 +112,50 @@ export class AppChrome extends BaseComponent {
       background-repeat: no-repeat;
       background-position: right 6px center;
     }
-    .preset-switcher select:focus {
+    .preset-switcher select:focus, .app-switcher select:focus {
       outline: none;
-      border-color: var(--colors-semantic-accent-cyan, #4cc9f0);
+      border-color: var(--colors-semantic-accent-primary);
     }
-    .provider-chip {
-      min-height: 26px;
-      padding: 0 var(--spacing-scale-3);
-      border-radius: 999px;
-      font-size: var(--typography-scale-xs);
-      color: var(--colors-semantic-text-primary);
-      background: var(--colors-semantic-accent-primary-subtle);
-      border: 1px solid var(--colors-semantic-accent-primary);
+    .app-switcher, .preset-switcher { position: relative; display: inline-flex; align-items: center; gap: 4px; }
+    .selector-label {
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--colors-semantic-text-muted);
+      white-space: nowrap;
+    }
+    @media (max-width: 900px) {
+      .selector-label { display: none; }
+    }
+    .quick {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      border: 1px solid var(--colors-semantic-border-subtle);
+      border-radius: 6px;
+      padding: 1px;
+      background: var(--colors-semantic-bg-base);
+    }
+    .quick button {
+      background: transparent;
+      border: none;
+      border-radius: 5px;
+      color: var(--colors-semantic-text-secondary);
+      font: inherit;
+      font-size: 11.5px;
+      padding: 4px 8px;
       cursor: pointer;
+      line-height: 1;
     }
-    .provider-chip:hover { background: var(--colors-semantic-bg-panel-hover); }
+    .quick button:hover { color: var(--colors-semantic-text-primary); }
+    .quick button[aria-pressed='true'] {
+      background: var(--colors-semantic-accent-primary-subtle);
+      color: var(--colors-semantic-text-primary);
+    }
+    .quick button:focus-visible {
+      outline: 2px solid var(--colors-semantic-focus-ring);
+      outline-offset: 1px;
+    }
     .status {
       display: inline-flex;
       align-items: center;
@@ -117,28 +185,52 @@ export class AppChrome extends BaseComponent {
   @property({ type: String }) appTitle = '';
   @property({ type: String }) tagline = '';
   @property({ type: Boolean }) showPresetSwitcher = false;
+  /** The active preset (composition) id — the preset-switcher's selected option. */
+  @property({ type: String }) presetId = '';
 
   @state() private connectionState: ConnectionState = 'disconnected';
   @state() private compositions: readonly { id: string; name: string }[] = [];
-  #knowledgeOpened = false;
+  @state() private themeMode: ThemeMode = 'dark';
+  @state() private density: 'comfortable' | 'compact' = 'comfortable';
+  #presetsLoaded = false;
 
   override connectedCallback(): void {
     super.connectedCallback();
     this.watchWith($connectionState, (state) => (this.connectionState = state));
-    if (this.showPresetSwitcher) {
+    this.watchWith($config, (config) => {
+      this.themeMode = config.theme;
+      this.density = config.density;
+    });
+    this.refreshCompositions();
+  }
+
+  override updated(): void {
+    // Presets can register after the chrome connects (async app imports); read
+    // the registry once more after the first paint, never on every update.
+    if (!this.#presetsLoaded) {
+      this.#presetsLoaded = true;
       this.refreshCompositions();
     }
   }
 
-  override updated(): void {
-    if (this.#knowledgeOpened || this.appId !== 'explore') return;
-    const panel = this.renderRoot.querySelector('s-knowledge-panel') as
-      | { show(): void }
-      | null;
-    if (!panel) return;
-    this.#knowledgeOpened = true;
-    panel.show();
+  private onAppChange = (e: Event): void => {
+    const id = (e.target as HTMLSelectElement).value;
+    if (id && id !== this.appId) window.location.assign(`/apps/${id}/`);
+  };
+
+  /** Apply a UI config patch locally (theme/density are client-level, no server round-trip). */
+  private patchConfig(patch: Partial<{ theme: ThemeMode; density: 'comfortable' | 'compact' }>): void {
+    $config.set({ ...$config.get(), ...patch });
   }
+
+  private cycleTheme = (): void => {
+    const index = THEMES.indexOf(this.themeMode);
+    this.patchConfig({ theme: THEMES[(index + 1) % THEMES.length]! });
+  };
+
+  private toggleDensity = (): void => {
+    this.patchConfig({ density: this.density === 'compact' ? 'comfortable' : 'compact' });
+  };
 
   private refreshCompositions(): void {
     this.compositions = getCompositions().map((c) => ({ id: c.id, name: c.name }));
@@ -165,40 +257,43 @@ export class AppChrome extends BaseComponent {
         <span class="wordmark">SeNARS${this.appTitle ? html` <span>${this.appTitle}</span>` : ''}</span>
         ${this.tagline ? html`<span class="tagline">${this.tagline}</span>` : ''}
         <div class="controls">
+          <div class="app-switcher">
+            <span class="selector-label">App</span>
+            <select @change=${this.onAppChange} aria-label="Open app">
+              ${APPS.map(
+                (a) => html`<option value=${a.id} ?selected=${a.id === this.appId}>${a.label}</option>`
+              )}
+            </select>
+          </div>
           <s-work-status></s-work-status>
           ${
             this.showPresetSwitcher && this.compositions.length > 0
               ? html`
                 <div class="preset-switcher">
+                  <span class="selector-label">View</span>
                   <select @change=${this.onPresetChange} aria-label="Select preset">
                     ${this.compositions.map(
                       (c) =>
-                        html`<option value=${c.id} ?selected=${c.name === this.tagline}>${c.name}</option>`
+                        html`<option value=${c.id} ?selected=${c.id === this.presetId}>${c.name}</option>`
                     )}
                   </select>
                 </div>
               `
               : nothing
           }
-          <slot name="controls"></slot>
-          ${
-            this.appId === 'explore'
-              ? html`<button class="provider-chip" data-action="knowledge" title="Open Knowledge panel"
-                  @click=${(e: Event) => {
-                    const panel = this.renderRoot.querySelector('s-knowledge-panel') as
-                      | { show(): void }
-                      | null;
-                    panel?.show();
-                    e.stopPropagation();
-                  }}>Knowledge</button>`
-              : nothing
-          }
+          <div class="quick" role="group" aria-label="Appearance">
+            <button type="button" data-action="theme" title="Cycle theme (dark / light / auto)"
+              @click=${this.cycleTheme}>${THEME_LABELS[this.themeMode]}</button>
+            <button type="button" data-action="density"
+              aria-pressed=${this.density === 'compact'} title="Toggle density"
+              @click=${this.toggleDensity}>Compact</button>
+          </div>
           <span class="status">
             <span class="dot ${this.connectionState}"></span>${this.connectionState}
           </span>
         </div>
+        <div class="context-row"><slot name="controls"></slot></div>
       </header>
-      ${this.appId === 'explore' ? html`<s-knowledge-panel></s-knowledge-panel>` : nothing}
     `;
   }
 }

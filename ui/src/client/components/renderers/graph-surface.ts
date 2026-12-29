@@ -11,10 +11,10 @@
  * is registered by the view barrel, matching how this module references tags.
  */
 
-import { css, html } from 'lit';
+import { css, html, nothing, type TemplateResult } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import { BaseComponent } from '../../core/base-component';
-import { $graphShape, $viewportMode } from '../../core/store';
+import { $graphNodes, $graphShape, $viewportMode, $workspaceGraph } from '../../core/store';
 import { GRAPH_VIEW_SPEC } from '../views/graph-view-spec';
 import '../../spacegraph/lazy-spacegraph-viewport';
 import '../lazy-graph-viewport';
@@ -22,22 +22,65 @@ import '../lazy-graph-viewport';
 @customElement('graph-surface')
 export class GraphSurface extends BaseComponent {
   static override styles = css`
-    :host { display: flex; flex: 1; min-height: 0; }
+    :host { display: flex; flex: 1; min-height: 0; position: relative; }
     graph-viewport, lazy-graph-viewport, spacegraph-viewport, lazy-spacegraph-viewport, s-view { flex: 1; min-height: 0; }
+    .empty {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 24px;
+      text-align: center;
+      pointer-events: none;
+      color: var(--colors-semantic-text-muted);
+      font-family: var(--typography-fontFamilies-ui);
+      font-size: var(--typography-scale-sm);
+      line-height: var(--typography-lineHeights-relaxed);
+    }
+    .empty strong {
+      color: var(--colors-semantic-text-secondary);
+      font-weight: var(--typography-fontWeights-medium);
+      font-size: var(--typography-scale-base);
+    }
+    .empty code {
+      font-family: var(--typography-fontFamilies-data);
+      background: var(--colors-semantic-accent-primary-subtle);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: var(--colors-semantic-text-primary);
+    }
   `;
 
   override connectedCallback(): void {
     super.connectedCallback();
     this.watch($graphShape);
     this.watch($viewportMode);
+    this.watch($graphNodes);
+    this.watch($workspaceGraph);
   }
 
-  override render() {
-    if ($graphShape.get() === 'table') {
-      return html`<s-view budget="full" .chrome=${false} .spec=${GRAPH_VIEW_SPEC}></s-view>`;
-    }
-    if ($viewportMode.get() === '3d') return html`<lazy-spacegraph-viewport></lazy-spacegraph-viewport>`;
-    return html`<lazy-graph-viewport></lazy-graph-viewport>`;
+  protected override render(): TemplateResult {
+    const empty = $graphNodes.get().size === 0 && $workspaceGraph.get().blocks.size === 0;
+    return html`
+      ${
+        $graphShape.get() === 'table'
+          ? html`<s-view budget="full" .chrome=${false} .spec=${GRAPH_VIEW_SPEC}></s-view>`
+          : $viewportMode.get() === '3d'
+            ? html`<lazy-spacegraph-viewport></lazy-spacegraph-viewport>`
+            : html`<lazy-graph-viewport></lazy-graph-viewport>`
+      }
+      ${
+        empty
+          ? html`<div class="empty">
+              <strong>No concepts yet</strong>
+              <span>Add a belief in the composer — e.g. <code>&lt;bird --&gt; animal&gt;.</code> — and the graph draws it.</span>
+            </div>`
+          : nothing
+      }
+    `;
   }
 }
 

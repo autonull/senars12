@@ -31,6 +31,25 @@ export type IntentPayload = SignalPayload | CommandArgs;
 
 export type IntentKind = 'signal' | 'command';
 
+export interface IntentAvailability {
+  readonly available: boolean;
+  readonly reason?: string;
+}
+
+export type IntentUndo = 'ui' | 'none';
+
+/** Runtime availability plus the reason shown by disabled controls/palette. */
+export const resolveIntentAvailability = (intent: Pick<BaseIntentDescriptor, 'available' | 'availability' | 'disabledReason'>): IntentAvailability => {
+  if (intent.availability) {
+    const explicit = intent.availability();
+    if (!explicit.available) return explicit;
+  }
+  if (intent.available?.() === false) {
+    return { available: false, reason: intent.disabledReason ?? 'Unavailable in the current state' };
+  }
+  return { available: true };
+};
+
 /** Base descriptor shared by all intents. */
 export interface BaseIntentDescriptor<K extends string = string> {
   readonly id: K;
@@ -40,6 +59,10 @@ export interface BaseIntentDescriptor<K extends string = string> {
   readonly kind: IntentKind;
   readonly run: (args: IntentPayload) => void | Promise<void>;
   readonly available?: () => boolean;
+  readonly availability?: () => IntentAvailability;
+  readonly disabledReason?: string;
+  readonly capability?: string;
+  readonly undo?: IntentUndo;
   readonly parse?: (args: CommandArgs) => CommandArgs;
   readonly paletteHidden?: boolean;
   readonly keywords?: string;
@@ -75,6 +98,8 @@ export type IntentDispatch = (id: string, args?: IntentPayload) => boolean;
 export interface IntentCatalog<K extends string, D extends IntentDescriptor<K>>
   extends Catalog<Record<K, D>> {
   dispatch: IntentDispatch;
+  /** Runtime availability + disabled reason for an intent id. */
+  readonly availability: (id: string) => IntentAvailability;
   /** Palette-visible commands (not signals, not hidden, available). */
   readonly paletteIntents: () => D[];
   /** All dispatchable intents (commands + signals). */
@@ -87,14 +112,21 @@ export function defineIntentCatalog<K extends string, D extends IntentDescriptor
 ): IntentCatalog<K, D> {
   const catalog = defineCatalog(defs);
 
+  const availability = (id: string): IntentAvailability => {
+    const intent = catalog.get(id as K);
+    if (!intent) return { available: false, reason: `Unknown intent: ${id}` };
+    return resolveIntentAvailability(intent);
+  };
+
   const dispatch: IntentDispatch = (id, args = {}) => {
     const intent = catalog.get(id as K);
     if (!intent) {
       console.warn(`[intent] Unknown intent: ${id}`);
       return false;
     }
-    if (intent.available?.() === false) {
-      console.warn(`[intent] ${id} not available`);
+    const gate = resolveIntentAvailability(intent);
+    if (!gate.available) {
+      console.warn(`[intent] ${id} not available: ${gate.reason ?? 'unavailable'}`);
       return false;
     }
     try {
@@ -110,12 +142,13 @@ export function defineIntentCatalog<K extends string, D extends IntentDescriptor
   return {
     ...catalog,
     dispatch,
+    availability,
     paletteIntents: () =>
       catalog.ids
         .map((id) => catalog.get(id))
         .filter(
           (i): i is D =>
-            i !== undefined && i.kind === 'command' && !i.paletteHidden && i.available?.() !== false
+            i !== undefined && i.kind === 'command' && !i.paletteHidden && resolveIntentAvailability(i).available
         ),
     allIntents: () =>
       catalog.ids.map((id) => catalog.get(id)).filter((i): i is D => i !== undefined),
@@ -155,6 +188,10 @@ export function command<K extends string>(
   run: (args: IntentPayload) => void | Promise<void>,
   options?: {
     available?: () => boolean;
+    availability?: () => IntentAvailability;
+    disabledReason?: string;
+    capability?: string;
+    undo?: IntentUndo;
     parse?: (args: CommandArgs) => CommandArgs;
     paletteHidden?: boolean;
     keywords?: string;
@@ -170,6 +207,10 @@ export function command<K extends string>(
     kind: 'command' as const,
     run,
     available: options?.available,
+    availability: options?.availability,
+    disabledReason: options?.disabledReason,
+    capability: options?.capability,
+    undo: options?.undo ?? 'none',
     parse: options?.parse,
     paletteHidden: options?.paletteHidden,
     keywords: options?.keywords,

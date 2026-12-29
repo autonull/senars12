@@ -30,19 +30,28 @@ import {
   $webllmAvailable,
   $workspaceGraph,
   addAgentMessage,
+  addUnparsedEntry,
   addUserMessage,
   availableComposerModes,
   COMPOSER_MODE_CATALOG,
   type ComposerMode,
-  capabilityGate,
   DEFAULT_COMPOSER_MODE,
   decomposeForMode,
   eventBus,
   type InputSegment,
   narsBackend,
+  newOutcomeId,
+  type Outcome,
+  outcomeFor,
+  type ParseResolution,
+  parseInput,
+  type ParserProposal,
   providerLabel,
+  recordOutcome,
   registerCommand,
-  send,
+  resolveTaskEntry,
+  addTaskEntry,
+  submitReasoningTask,
 } from '../core/index';
 import { refreshLmStatus, switchLmProvider } from '../core/lm-transport';
 import './contradiction-badge';
@@ -235,6 +244,38 @@ export class SenarsComposer extends BaseComponent {
     .decomposition {
       display: flex; flex-wrap: wrap; gap: var(--spacing-scale-1);
     }
+    .parser-proposal {
+      display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-scale-2);
+      padding: var(--spacing-scale-2) var(--spacing-scale-3);
+      border: 1px solid var(--colors-semantic-border-default);
+      border-radius: var(--borderRadius-component-input);
+      background: var(--colors-semantic-bg-panel-solid);
+      font-size: var(--typography-scale-xs);
+      color: var(--colors-semantic-text-secondary);
+    }
+    .parser-proposal code { font-family: var(--typography-fontFamilies-data); color: var(--colors-semantic-text-primary); }
+    .parser-provenance { color: var(--colors-semantic-text-muted); }
+    .parser-proposal button, .outcome button {
+      min-height: 28px; padding: 0 var(--spacing-scale-3);
+      border: 1px solid var(--colors-semantic-border-subtle);
+      border-radius: var(--borderRadius-component-button);
+      background: transparent; color: var(--colors-semantic-accent-primary);
+      font: inherit; cursor: pointer;
+    }
+    .parser-proposal button:hover, .outcome button:hover { border-color: var(--colors-semantic-accent-primary); }
+    .outcome {
+      display: flex; flex-direction: column; gap: 2px;
+      padding: var(--spacing-scale-2) var(--spacing-scale-3);
+      border-left: 3px solid var(--colors-semantic-border-default);
+      background: var(--colors-semantic-bg-panel-solid);
+      font-size: var(--typography-scale-xs);
+      color: var(--colors-semantic-text-secondary);
+    }
+    .outcome[data-status='refused'], .outcome[data-status='error'], .outcome[data-status='unparsed'] {
+      border-left-color: var(--colors-primitive-error);
+    }
+    .outcome[data-status='ok'] { border-left-color: var(--colors-primitive-success); }
+    .outcome-cause { color: var(--colors-semantic-text-muted); }
     .segment {
       display: inline-flex; align-items: center; gap: var(--spacing-scale-1);
       max-width: 100%; padding: 1px var(--spacing-scale-2);
@@ -328,8 +369,8 @@ export class SenarsComposer extends BaseComponent {
       padding: 2px var(--spacing-scale-2); border-radius: 999px;
       font-size: var(--typography-scale-xxxs);
       color: var(--colors-semantic-text-primary);
-      background: var(--colors-semantic-accent-amber-dim, rgba(216, 166, 87, 0.16));
-      border: 1px solid var(--colors-semantic-accent-amber, #d8a657);
+      background: var(--colors-primitive-accent-amber-dim, rgba(216, 166, 87, 0.16));
+      border: 1px solid var(--colors-primitive-accent-amber);
     }
     .pending-input button {
       background: none; border: none; color: inherit; cursor: pointer; padding: 0 2px;
@@ -351,9 +392,9 @@ export class SenarsComposer extends BaseComponent {
       color: var(--colors-semantic-text-primary);
     }
     .control-mode-btn.active {
-      background: var(--colors-semantic-accent-amber);
+      background: var(--colors-primitive-accent-amber);
       color: var(--colors-semantic-bg-base);
-      border-color: var(--colors-semantic-accent-amber);
+      border-color: var(--colors-primitive-accent-amber);
     }
     .run-btn, .step-btn {
       margin-left: var(--spacing-scale-1);
@@ -379,8 +420,8 @@ export class SenarsComposer extends BaseComponent {
       display: inline-flex; align-items: center; gap: var(--spacing-scale-1);
       padding: var(--spacing-scale-1) var(--spacing-scale-2); border-radius: 999px;
       font-family: var(--typography-fontFamilies-data); font-size: var(--typography-scale-xs);
-      color: var(--colors-semantic-accent-amber);
-      border: 1px solid var(--colors-semantic-accent-amber);
+      color: var(--colors-primitive-accent-amber);
+      border: 1px solid var(--colors-primitive-accent-amber);
     }
     .palette-btn {
       background: var(--colors-semantic-bg-base);
@@ -428,6 +469,9 @@ export class SenarsComposer extends BaseComponent {
   @state() private mode: ComposerMode = DEFAULT_COMPOSER_MODE;
   @state() private contextRefs: string[] = [];
   @state() private decomposition: InputSegment[] = [];
+  @state() private pendingProposal: ParserProposal | null = null;
+  @state() private lastOutcome: Outcome | null = null;
+  @state() private parseNote: string | null = null;
   @state() private showSuggestions = false;
   @state() private suggestionIndex = -1;
   @state() private suggestions: Suggestion[] = [];
@@ -530,15 +574,21 @@ export class SenarsComposer extends BaseComponent {
     content,
     mode,
     refs,
+    submit,
   }: {
     content: string;
     mode?: string;
     refs?: string[];
+    submit?: boolean;
   }) => {
     if (!this.docked && this.hasDockedInstance()) return;
     if (content) this.textareaValue = content;
     this.applyRefsMode(refs, mode);
     this.decomposition = decomposeForMode(this.textareaValue, this.mode);
+    if (submit) {
+      void this.sendMessage();
+      return;
+    }
     if (this.docked) this.focusInput();
     else this.open();
   };
@@ -645,6 +695,37 @@ export class SenarsComposer extends BaseComponent {
                 </span>`
               )}
             </div>`
+            : ''
+        }
+        ${
+          this.pendingProposal
+            ? html`<div class="parser-proposal" data-action="parser-proposal">
+                <span class="parser-provenance">
+                  ${this.pendingProposal.provenance.parserLabel} ·
+                  ${Math.round(this.pendingProposal.confidence * 100)}%
+                </span>
+                <code>${this.pendingProposal.text}</code>
+                <button type="button" data-action="confirm-proposal" @click=${() => void this.confirmProposal()}>
+                  Admit
+                </button>
+                <button type="button" data-action="dismiss-proposal" @click=${() => (this.pendingProposal = null)}>
+                  Dismiss
+                </button>
+              </div>`
+            : ''
+        }
+        ${
+          this.parseNote
+            ? html`<div class="parser-provenance" data-action="parser-status">${this.parseNote}</div>`
+            : ''
+        }
+        ${
+          this.lastOutcome && this.lastOutcome.status !== 'pending'
+            ? html`<div class="outcome" data-action="outcome" data-status=${this.lastOutcome.status} role="status">
+                <span>${this.lastOutcome.message}</span>
+                ${this.lastOutcome.cause ? html`<span class="outcome-cause">${this.lastOutcome.cause}</span>` : ''}
+                ${this.lastOutcome.remedy ? html`<span class="outcome-cause">${this.lastOutcome.remedy}</span>` : ''}
+              </div>`
             : ''
         }
         <div class="composer-footer">
@@ -923,10 +1004,19 @@ export class SenarsComposer extends BaseComponent {
     const pending = $pendingInput.get();
     if (!pending) return;
     $pendingInput.set(null);
-    send({ type: 'chat.user', content: pending });
+    void this.processInput(pending, this.mode, this.contextRefs);
   }
 
-  private async sendMessage() {
+  private clearInput(): void {
+    this.textareaValue = '';
+    this.contextRefs = [];
+    this.decomposition = [];
+    this.composing = false;
+    this.showSuggestions = false;
+    if (!this.docked) this.isOpen = false;
+  }
+
+  private async sendMessage(): Promise<void> {
     const content = this.textareaValue.trim();
     if (!content) return;
     if ($reasoningRunning.get()) {
@@ -939,47 +1029,120 @@ export class SenarsComposer extends BaseComponent {
     if (inputHistory.length > MAX_HISTORY) inputHistory.shift();
     historyIndex = inputHistory.length;
 
-    const isStructured =
-      this.mode === 'believe' || this.mode === 'goal' || this.mode === 'question';
-    const control = capabilityGate('reasoning') ? narsBackend.control : undefined;
+    const mode = this.mode;
+    const refs = this.contextRefs;
+    this.clearInput();
+    await this.processInput(content, mode, refs);
+  }
 
-    if (isStructured && control) {
-      const segments = this.decomposition.filter(
-        (s) => s.kind === 'claim' || s.kind === 'question'
-      );
-      const controlMode =
-        this.mode === 'believe' ? 'belief' : this.mode === 'question' ? 'question' : 'goal';
-      for (const segment of segments) {
-        const result = await control.submit({ term: segment.text, mode: controlMode });
-        // A question is an ask: surface the engine's answer, when it has one.
-        if (result.answer?.answer) {
-          const { frequency, confidence } = result.answer;
-          const truth =
-            frequency !== undefined && confidence !== undefined
-              ? ` (f=${frequency.toFixed(2)}, c=${confidence.toFixed(2)})`
-              : '';
-          addAgentMessage(`${result.answer.answer}${truth}`, this.mode);
-        }
-      }
-      // A structured mode is already on the reasoning control path; sending it
-      // again as `chat.user` would double-admit it through the NL route.
-      addUserMessage(content, this.mode, this.contextRefs);
-    } else {
-      addUserMessage(content, this.mode, this.contextRefs);
-      send({ type: 'chat.user', content, mode: this.mode, contexts: this.contextRefs });
+  private async processInput(
+    content: string,
+    mode: ComposerMode,
+    refs: string[]
+  ): Promise<void> {
+    this.parseNote = 'Parsing…';
+    this.pendingProposal = null;
+    const resolution = await parseInput(content, { mode });
+    this.parseNote = null;
+
+    if (resolution.status === 'needs-confirmation' && resolution.proposal) {
+      this.pendingProposal = resolution.proposal;
+      this.textareaValue = content;
+      this.contextRefs = refs;
+      this.decomposition = decomposeForMode(content, mode);
+      return;
     }
+    if (resolution.status !== 'accepted' || !resolution.proposal) {
+      this.recordUnparsed(content, resolution);
+      return;
+    }
+    await this.submitProposal(resolution.proposal, content, refs);
+  }
 
-    this.textareaValue = '';
-    this.contextRefs = [];
-    this.decomposition = [];
-    this.composing = false;
-    this.showSuggestions = false;
-    if (!this.docked) this.isOpen = false;
+  private async confirmProposal(): Promise<void> {
+    const proposal = this.pendingProposal;
+    if (!proposal) return;
+    const original = this.textareaValue.trim() || proposal.text;
+    const refs = this.contextRefs;
+    this.pendingProposal = null;
+    this.clearInput();
+    await this.submitProposal(proposal, original, refs);
+  }
+
+  private async submitProposal(
+    proposal: ParserProposal,
+    originalText: string,
+    refs: string[]
+  ): Promise<void> {
+    const controlMode =
+      proposal.taskType === 'question' ? 'question' : proposal.taskType === 'goal' ? 'goal' : 'belief';
+    const userMode = controlMode === 'belief' ? 'believe' : controlMode;
+    const outcomeId = newOutcomeId('submit');
+    const taskEntryId = `task:${outcomeId}`;
+    addTaskEntry({
+      id: taskEntryId,
+      taskType: proposal.taskType,
+      text: proposal.text,
+      correlationId: outcomeId,
+    });
+    addUserMessage(originalText, userMode, refs);
+
+    const result = await submitReasoningTask({ term: proposal.text, mode: controlMode }, 'composer', outcomeId);
+    resolveTaskEntry(
+      taskEntryId,
+      result.ok ? 'admitted' : 'refused',
+      result.ok ? undefined : { reason: result.message, remedy: 'Inspect the refusal or retry the submission.' }
+    );
+    this.lastOutcome = outcomeFor(outcomeId) ?? null;
+    this.parseNote = `Parser: ${proposal.provenance.parserLabel} · ${Math.round(proposal.confidence * 100)}%`;
+
+    if (result.ok) {
+      if (controlMode === 'question') {
+        const answer = result.answer?.answer ?? '(no answer was derived)';
+        const { frequency, confidence } = result.answer ?? {};
+        const truth =
+          frequency !== undefined && confidence !== undefined
+            ? ` (f=${frequency.toFixed(2)}, c=${confidence.toFixed(2)})`
+            : '';
+        addAgentMessage(`${answer}${truth}`, userMode);
+      } else {
+        addAgentMessage(controlMode === 'goal' ? 'Goal accepted' : 'Belief accepted', userMode);
+      }
+      return;
+    }
+    addAgentMessage(result.message ?? 'The engine rejected that.', userMode);
+  }
+
+  private recordUnparsed(content: string, resolution: ParseResolution): void {
+    const outcomeId = newOutcomeId('unparsed');
+    const entry = addUnparsedEntry({
+      text: content,
+      reason: resolution.reason ?? 'No parser could formalize this input.',
+      attempts: resolution.attempts,
+      template: resolution.template,
+      correlationId: outcomeId,
+    });
+    this.lastOutcome = recordOutcome({
+      id: outcomeId,
+      intent: 'parser.parse',
+      status: 'unparsed',
+      pane: 'composer',
+      message: entry.reason,
+      cause: `Parser chain: ${resolution.attempts.map((attempt) => `${attempt.parserId}=${attempt.status}`).join(', ')}`,
+      remedy: entry.template
+        ? `Edit or send the suggested Narsese template: ${entry.template}`
+        : 'Use Narsese syntax or configure an LM provider.',
+      retry: 'composer.prefill',
+      correlationId: entry.id,
+    });
+    this.parseNote = `Unparsed · ${resolution.attempts.length} parser attempt(s)`;
   }
 
   private onInput(e: Event) {
     const ta = e.target as HTMLTextAreaElement;
     this.textareaValue = ta.value;
+    if (this.pendingProposal) this.pendingProposal = null;
+    this.parseNote = null;
     this.decomposition = decomposeForMode(ta.value, this.mode);
     this.autoResize(ta);
 

@@ -181,10 +181,10 @@ export class NotebookView extends SurfaceComponent {
       background: var(--colors-semantic-bg-subtle);
     }
     .block[data-role='user'] {
-      border-left: 3px solid var(--colors-semantic-accent-cyan);
+      border-left: 3px solid var(--colors-semantic-accent-primary);
     }
     .block[data-role='assistant'] {
-      border-left: 3px solid var(--colors-semantic-accent-violet);
+      border-left: 3px solid var(--colors-semantic-accent-primary);
     }
     .block[data-status='streaming'] {
       opacity: 0.85;
@@ -278,7 +278,7 @@ export class NotebookView extends SurfaceComponent {
       border-radius: 6px;
     }
     .block[data-focused='true'] {
-      outline: 1px solid var(--colors-semantic-accent-cyan);
+      outline: 1px solid var(--colors-semantic-accent-primary);
     }
     .embed {
       margin-top: var(--spacing-scale-2);
@@ -318,7 +318,7 @@ export class NotebookView extends SurfaceComponent {
     return html`<s-empty-state
       icon="notebook"
       heading="Empty notebook"
-      description="Send a message to start the semantic notebook"
+      description="Type a belief in the composer below — for example <bird --> animal>. — and the semantic notebook fills with turns, claims and proofs."
       size="lg"
     ></s-empty-state>`;
   }

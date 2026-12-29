@@ -102,6 +102,14 @@ export interface DerivationRecordData {
 /** A `chart` block carries the series dataset the view system already renders. */
 export type ChartData = SeriesDataset;
 
+/** The `unparsed` turn payload: why parsing failed and the suggested Narsese template. */
+export interface UnparsedData {
+  reason: string;
+  template?: string;
+  attempts: ReadonlyArray<{ parserId: string; status: string; reason?: string; confidence?: number }>;
+  entryId?: string;
+}
+
 /** The payload each structured block kind carries. */
 export interface BlockPayloads {
   table: TableData;
@@ -113,6 +121,7 @@ export interface BlockPayloads {
   'config-change': ConfigChangeData;
   derivation: DerivationData;
   'derivation-record': DerivationRecordData;
+  unparsed: UnparsedData;
 }
 
 export type ArtifactKind = keyof BlockPayloads;
@@ -285,6 +294,17 @@ const NORMALIZERS: { [K in ArtifactKind]: Normalizer<K> } = {
           language: optionalString(data.language),
           from: optionalString(data.from),
           to: optionalString(data.to),
+        }
+      : undefined,
+  unparsed: (data) =>
+    typeof data.reason === 'string'
+      ? {
+          reason: data.reason,
+          template: optionalString(data.template),
+          attempts: Array.isArray(data.attempts)
+            ? (data.attempts as UnparsedData['attempts'])
+            : [],
+          entryId: optionalString(data.entryId),
         }
       : undefined,
 };

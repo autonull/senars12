@@ -78,6 +78,7 @@ const SERVER_HANDLERS: Readonly<Record<string, ServerHandler>> = {
   'node.history.request': handlers.handleNodeHistoryRequest as ServerHandler,
   'lm.status.request': handlers.handleLMStatusRequest as ServerHandler,
   'lm.switch': handlers.handleLMSwitch as ServerHandler,
+  'parser.translate': handlers.handleParserTranslate as ServerHandler,
   'reasoning.submit': handlers.handleReasoningSubmit as ServerHandler,
   'reasoning.ask': handlers.handleReasoningAsk as ServerHandler,
   'reasoning.step': handlers.handleReasoningStep as ServerHandler,

@@ -137,7 +137,7 @@ export class ProviderView extends SurfaceComponent {
     }
     .provider[aria-current='true'] {
       background: var(--colors-semantic-bg-subtle);
-      outline: 1px solid var(--colors-semantic-accent-cyan);
+      outline: 1px solid var(--colors-semantic-accent-primary);
     }
     .provider:disabled {
       opacity: 0.5;

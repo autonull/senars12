@@ -17,12 +17,13 @@ import type { SurfaceDescriptor } from '../../framework/surface';
 import { projectWorkspaceGraph } from '../../kernel/domain';
 import {
   $activeLens,
+  $activity,
   $cognitiveEvents,
   $graphLayer,
   $workspaceGraph,
   BaseComponent,
   narsBackend,
-  send,
+  trackControlResult,
 } from '../../kernel/index';
 import { LENS_FACETS } from '../../utils/lens-catalog';
 
@@ -41,8 +42,8 @@ export class ConsoleSurface extends BaseComponent {
       display: flex;
       flex-direction: column;
       height: 100%;
-      background: #0b1020;
-      color: #e8e8e8;
+      background: var(--colors-semantic-bg-base);
+      color: var(--colors-semantic-text-primary);
       font-family: var(--typography-fontFamilies-data, monospace);
     }
     .app {
@@ -67,7 +68,7 @@ export class ConsoleSurface extends BaseComponent {
       word-break: break-word;
     }
     .log-entry .timestamp {
-      color: #666;
+      color: var(--colors-semantic-text-muted);
       font-size: 11px;
       min-width: 80px;
       flex-shrink: 0;
@@ -77,24 +78,24 @@ export class ConsoleSurface extends BaseComponent {
       min-width: 60px;
       flex-shrink: 0;
     }
-    .log-entry .prefix.input { color: #6ea8fe; }
-    .log-entry .prefix.output { color: #46c07a; }
-    .log-entry .prefix.event { color: #f5a623; }
-    .log-entry .prefix.error { color: #e5534b; }
-    .log-entry .prefix.info { color: #888; }
+    .log-entry .prefix.input { color: var(--colors-cognitiveLens-belief-primary); }
+    .log-entry .prefix.output { color: var(--colors-primitive-success); }
+    .log-entry .prefix.event { color: var(--colors-cognitiveLens-contradiction-primary); }
+    .log-entry .prefix.error { color: var(--colors-primitive-error); }
+    .log-entry .prefix.info { color: var(--colors-semantic-text-muted); }
     .log-entry .text { flex: 1; }
     form {
       display: flex;
       gap: 8px;
       padding: 12px 16px;
-      border-top: 1px solid #2a2a2a;
-      background: #111827;
+      border-top: 1px solid var(--colors-semantic-border-subtle);
+      background: var(--colors-semantic-bg-panel);
     }
     input {
       flex: 1;
-      background: #0b1020;
-      color: #e8e8e8;
-      border: 1px solid #2a2a2a;
+      background: var(--colors-semantic-bg-panel-solid);
+      color: var(--colors-semantic-text-primary);
+      border: 1px solid var(--colors-semantic-border-subtle);
       border-radius: 4px;
       padding: 8px 12px;
       font-size: 13px;
@@ -102,11 +103,11 @@ export class ConsoleSurface extends BaseComponent {
       outline: none;
     }
     input:focus {
-      border-color: #6ea8fe;
+      border-color: var(--colors-semantic-focus-ring);
     }
     button {
-      background: #6ea8fe;
-      color: #0b1020;
+      background: var(--colors-semantic-accent-primary);
+      color: var(--colors-semantic-text-on-accent);
       border: none;
       border-radius: 4px;
       padding: 0 16px;
@@ -121,11 +122,11 @@ export class ConsoleSurface extends BaseComponent {
     .hint {
       padding: 8px 16px;
       font-size: 11px;
-      color: #666;
-      border-top: 1px solid #2a2a2a;
+      color: var(--colors-semantic-text-muted);
+      border-top: 1px solid var(--colors-semantic-border-subtle);
     }
     .hint code {
-      background: #1a1a2e;
+      background: var(--colors-semantic-accent-primary-subtle);
       padding: 1px 4px;
       border-radius: 2px;
     }
@@ -134,10 +135,20 @@ export class ConsoleSurface extends BaseComponent {
   @state() private log: LogEntry[] = [];
   @state() private draft = '';
   @state() private showEvents = true;
+  private seenActivity = new Set<string>();
 
   override connectedCallback(): void {
     super.connectedCallback();
     this.watch($cognitiveEvents);
+    this.watchWith($activity, (entries) => {
+      for (const entry of entries) {
+        const key = `${entry.id}:${entry.status}:${entry.resolvedAt ?? entry.createdAt}`;
+        if (this.seenActivity.has(key)) continue;
+        this.seenActivity.add(key);
+        if (entry.status === 'pending') continue;
+        this.addLog(entry.status === 'ok' ? 'output' : 'error', `[${entry.intent}] ${entry.message}`);
+      }
+    });
     this.addLog('info', 'Console ready. Type Narsese or commands.');
     this.addLog('info', 'Commands: :run <n>, :step, :abort, :beliefs, :events on|off, :clear');
   }
@@ -179,7 +190,22 @@ export class ConsoleSurface extends BaseComponent {
       return;
     }
     const mode = text.endsWith('?') ? 'question' : text.endsWith('!') ? 'goal' : 'belief';
-    const result = await control.submit({ term: text, mode });
+    const intent =
+      mode === 'question'
+        ? 'reasoning.ask'
+        : mode === 'goal'
+          ? 'reasoning.add-goal'
+          : 'reasoning.submit';
+    const result = await trackControlResult(
+      intent,
+      'console',
+      () => control.submit({ term: text, mode }),
+      (r) =>
+        mode === 'question'
+          ? (r.answer?.answer ?? '(no answer was derived)')
+          : `${mode === 'goal' ? '✓ goal' : '✓ belief'} accepted`,
+      intent
+    );
     if (!result.ok) {
       this.addLog('error', result.message ?? 'Engine rejected');
       return;

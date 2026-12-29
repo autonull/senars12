@@ -183,6 +183,12 @@ export {
 } from './memory';
 export { ObjectSetMsg } from './object-patch';
 export {
+  type ParserTranslate,
+  ParserTranslateMsg,
+  type ParserTranslateResult,
+  ParserTranslateResultMsg,
+} from './parser';
+export {
   type ReasoningAbort,
   ReasoningAbortMsg,
   type ReasoningAddGoal,

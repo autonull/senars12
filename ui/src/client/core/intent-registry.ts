@@ -31,6 +31,8 @@ import { recordCommandUse } from './command-history';
 import { validateCommandArgs } from './command-schemas';
 import { availableComposerModes, type ComposerMode } from './composer-modes';
 import { eventBus } from './events';
+import { newOutcomeId, recordOutcome } from './outcome';
+import { submitReasoningTask, trackControlResult } from './reasoning-submit';
 
 import { narsBackend } from './nars-backend';
 import { PANEL_KINDS, panelDef } from './panel-defs';
@@ -43,6 +45,7 @@ import {
   $shell,
   applyShellPreset,
   atom,
+  mountTestApi,
   setCollapsed,
   setConversationLayout,
 } from './store';
@@ -176,7 +179,7 @@ const composerPrefill = signal(
   'composer:prefill',
   'Prefill composer',
   'Composer',
-  (args: { content: string; mode?: string; refs?: string[] }) => {
+  (args: { content: string; mode?: string; refs?: string[]; submit?: boolean }) => {
     eventBus.emit('composer:prefill', args);
   }
 );
@@ -230,6 +233,11 @@ const rendererCommands = (): IntentDescriptor[] =>
             const caps = renderer.capabilities();
             return !caps.requiredCapability || capabilityGate(caps.requiredCapability);
           },
+          disabledReason: renderer.capabilities().requiredCapability
+            ? `Requires the ${renderer.capabilities().requiredCapability} capability`
+            : undefined,
+          capability: renderer.capabilities().requiredCapability,
+          undo: 'ui',
           keywords: `renderer view mode ${renderer.id}`,
         }
       )
@@ -277,6 +285,8 @@ const panelCommands: IntentDescriptor[] = PANEL_KINDS.map(
 // View commands
 const viewFitCmd = command('view.fit', 'Fit view', 'View', () => eventBus.emit('graph:fit'), {
   available: () => $activeRenderer.get() === 'graph-2d',
+  disabledReason: 'Fit view is available in the 2D graph renderer',
+  undo: 'ui',
   keywords: 'graph zoom fit',
 });
 
@@ -395,6 +405,8 @@ const controlModeToggle = command(
   () => $controlMode.set(!$controlMode.get()),
   {
     available: () => capabilityGate('reasoning'),
+    disabledReason: 'Enable the Reasoning capability to expose engine controls',
+    capability: 'reasoning',
     keywords: 'control mode toggle reasoning execute',
   }
 );
@@ -424,12 +436,14 @@ const composerPrefillCmd = command(
       content: String((args as any).content ?? ''),
       mode: String((args as any).mode ?? ''),
       refs: ((args as any).refs as string[] | undefined) ?? [],
+      submit: Boolean((args as any).submit),
     }),
   {
     parse: (args: IntentPayload) => ({
       content: String((args as any).content ?? ''),
       mode: String((args as any).mode ?? ''),
       refs: ((args as any).refs as string[] | undefined) ?? [],
+      submit: Boolean((args as any).submit),
     }),
     paletteHidden: true,
   }
@@ -444,16 +458,21 @@ const reasoningSubmit = command(
   'Submit to reasoner',
   'Reasoning',
   (args: IntentPayload) =>
-    void narsBackend.control?.submit({
-      term: String((args as any).term ?? ''),
-      mode: ((args as any).mode as 'belief' | 'goal' | 'question') ?? 'belief',
-    }),
+    void submitReasoningTask(
+      {
+        term: String((args as any).term ?? ''),
+        mode: ((args as any).mode as 'belief' | 'goal' | 'question') ?? 'belief',
+      },
+      'palette'
+    ),
   {
     parse: (args: IntentPayload) => ({
       term: String((args as any).term ?? ''),
       mode: ((args as any).mode as 'belief' | 'goal' | 'question') ?? 'belief',
     }),
     available: () => reasoningAvailable() && caps().canSubmit,
+    disabledReason: 'Enable Reasoning and connect to a reasoning engine with submit capability.',
+    capability: 'reasoning',
     keywords: 'reasoning submit belief goal question nars',
   }
 );
@@ -492,14 +511,27 @@ const reasoningRun = command(
   }
 );
 
+const unavailableControl = (): Promise<{ ok: false; message: string }> =>
+  Promise.resolve({ ok: false, message: 'No reasoning engine is attached.' });
+
 const reasoningRetract = command(
   'reasoning.retract',
   'Retract belief',
   'Reasoning',
-  (args: IntentPayload) => void narsBackend.control?.retract(String((args as any).nodeId ?? '')),
+  (args: IntentPayload) => {
+    const nodeId = String((args as any).nodeId ?? '');
+    void trackControlResult(
+      'reasoning.retract',
+      'palette',
+      () => narsBackend.control?.retract(nodeId) ?? unavailableControl(),
+      `Retracted ${nodeId}`
+    );
+  },
   {
     parse: (args: IntentPayload) => ({ nodeId: String((args as any).nodeId ?? '') }),
     available: () => reasoningAvailable() && caps().canRetract,
+    disabledReason: 'Enable Reasoning and connect to an engine that supports retraction.',
+    capability: 'reasoning',
     keywords: 'reasoning retract belief remove nars',
   }
 );
@@ -508,12 +540,17 @@ const reasoningRevise = command(
   'reasoning.revise',
   'Revise belief',
   'Reasoning',
-  (args: IntentPayload) =>
-    void narsBackend.control?.revise(
-      String((args as any).nodeId ?? ''),
-      Number((args as any).frequency ?? 0),
-      Number((args as any).confidence ?? 0)
-    ),
+  (args: IntentPayload) => {
+    const nodeId = String((args as any).nodeId ?? '');
+    const frequency = Number((args as any).frequency ?? 0);
+    const confidence = Number((args as any).confidence ?? 0);
+    void trackControlResult(
+      'reasoning.revise',
+      'palette',
+      () => narsBackend.control?.revise(nodeId, frequency, confidence) ?? unavailableControl(),
+      `Revised ${nodeId} to f=${frequency.toFixed(2)} c=${confidence.toFixed(2)}`
+    );
+  },
   {
     parse: (args: IntentPayload) => ({
       nodeId: String((args as any).nodeId ?? ''),
@@ -521,6 +558,8 @@ const reasoningRevise = command(
       confidence: Number((args as any).confidence ?? 0),
     }),
     available: () => reasoningAvailable() && caps().canRevise,
+    disabledReason: 'Enable Reasoning and connect to an engine that supports revision.',
+    capability: 'reasoning',
     keywords: 'reasoning revise belief truth frequency confidence nars',
   }
 );
@@ -529,10 +568,20 @@ const reasoningAddGoal = command(
   'reasoning.add-goal',
   'Add goal',
   'Reasoning',
-  (args: IntentPayload) => void narsBackend.control?.addGoal(String((args as any).term ?? '')),
+  (args: IntentPayload) => {
+    const term = String((args as any).term ?? '');
+    void trackControlResult(
+      'reasoning.add-goal',
+      'palette',
+      () => narsBackend.control?.addGoal(term) ?? unavailableControl(),
+      `Goal accepted: ${term}`
+    );
+  },
   {
     parse: (args: IntentPayload) => ({ term: String((args as any).term ?? '') }),
     available: () => reasoningAvailable() && caps().canAddGoal,
+    disabledReason: 'Enable Reasoning and connect to an engine that accepts goals.',
+    capability: 'reasoning',
     keywords: 'reasoning add goal nars',
   }
 );
@@ -800,7 +849,7 @@ const shellCommands = (): IntentDescriptor[] =>
       `Shell: ${preset.label}`,
       'View',
       () => applyShellPreset(preset.id),
-      { keywords: `interface layout chrome ${preset.id}` }
+      { undo: 'ui', keywords: `interface layout chrome ${preset.id}` }
     )
   );
 
@@ -838,6 +887,8 @@ export function rebuildIntentCatalog(): void {
   cachedVersion = intentRegistryVersion();
 }
 
+export const intentAvailability = (id: string) => getIntentCatalog().availability(id);
+
 // ===== Unified dispatch (replaces dispatchCommand + eventBus.emit) =====
 
 let _dispatch: ((id: string, args?: IntentPayload) => boolean) | null = null;
@@ -850,6 +901,21 @@ function getDispatch(): (id: string, args?: IntentPayload) => boolean {
 }
 
 export function dispatch(id: string, args?: IntentPayload): boolean {
+  const intent = getIntentCatalog().get(id);
+  if (intent) {
+    const availability = intentAvailability(id);
+    if (!availability.available) {
+      recordOutcome({
+        id: newOutcomeId('outcome'),
+        intent: id,
+        status: 'refused',
+        message: availability.reason ?? 'Intent unavailable',
+        cause: 'intent availability gate',
+        remedy: 'Enable the required capability or open a compatible view, then retry.',
+      });
+      return false;
+    }
+  }
   return getDispatch()(id, args);
 }
 
@@ -857,3 +923,16 @@ export function dispatch(id: string, args?: IntentPayload): boolean {
 export type { IntentDescriptor } from '../framework/intent';
 
 export { DEMOS, demoQueue, demoRunning, playDemo, stopDemo };
+
+if (typeof window !== 'undefined') {
+  mountTestApi('intents', {
+    list: () => getIntentCatalog().allIntents(),
+    availability: intentAvailability,
+  });
+  const w = window as unknown as { __testApi?: Record<string, unknown> };
+  w.__testApi = {
+    ...(w.__testApi ?? {}),
+    dispatch: (id: string, args?: IntentPayload) => dispatch(id, args),
+    intentAvailability,
+  };
+}

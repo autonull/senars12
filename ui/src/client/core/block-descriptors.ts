@@ -235,6 +235,15 @@ export const BLOCK_DESCRIPTORS = defineCatalog({
     container: false,
     section: false,
   },
+  unparsed: {
+    label: 'Unparsed',
+    artifact: false,
+    navigable: true,
+    jsonPanel: false,
+    graphRenderable: true,
+    container: false,
+    section: false,
+  },
   raw: {
     label: 'Raw',
     artifact: false,

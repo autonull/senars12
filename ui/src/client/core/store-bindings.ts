@@ -14,6 +14,7 @@ import { dispatchCommand } from './commands';
 import { DEFAULT_UI_CONFIG, UiConfigSchema } from './config-schema';
 import { settleControl } from './control-channel';
 import { applyLmStatus } from './lm-provider';
+import { settleParserTranslation } from './parser-channel';
 import type { CognitiveMetricsData } from './store';
 import {
   $activeLens,
@@ -445,6 +446,10 @@ export function applyServerMessage(msg: IncomingFromServer, cy?: Core): void {
 
     case 'lm.status':
       applyLmStatus(msg.data);
+      break;
+
+    case 'parser.translate.result':
+      settleParserTranslation(msg);
       break;
 
     case 'reasoning.control.response':

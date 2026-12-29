@@ -83,12 +83,18 @@ describe('theme facade', () => {
   });
 
   it('reads numeric tokens with a fallback, and the shared truth-hue scale', () => {
-    expect(numericToken('colors.truth.hue-max')).toBe(120);
+    expect(numericToken('colors.truth.hue-max')).toBe(145);
     expect(numericToken('does.not.exist', 7)).toBe(7);
-    // Batch 21 grayscale-first: truth hue stays as coding, saturation muted.
-    expect(truthColor(0)).toBe('hsl(0, 38%, 58%)');
-    expect(truthColor(0.5)).toBe('hsl(60, 38%, 58%)');
-    expect(truthColor(1)).toBe('hsl(120, 38%, 58%)');
+    // Grayscale chrome, vivid data: the scale is derived from the tokens, not pinned.
+    const hueMin = numericToken('colors.truth.hue-min');
+    const hueMax = numericToken('colors.truth.hue-max');
+    const saturation = token('colors.truth.saturation');
+    const lightness = token('colors.truth.lightness');
+    expect(truthColor(0)).toBe(`hsl(${hueMin}, ${saturation}, ${lightness})`);
+    expect(truthColor(1)).toBe(`hsl(${hueMax}, ${saturation}, ${lightness})`);
+    expect(truthColor(0.5)).toBe(
+      `hsl(${Math.round((hueMin + hueMax) / 2)}, ${saturation}, ${lightness})`
+    );
   });
 
   it('switches theme values and the document attribute', () => {

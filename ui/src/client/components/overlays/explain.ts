@@ -129,7 +129,7 @@ export class ExplainView extends SurfaceComponent {
       text-transform: capitalize;
     }
     .levels button[aria-pressed='true'] {
-      background: var(--colors-semantic-accent-violet);
+      background: var(--colors-semantic-accent-primary);
       color: var(--colors-semantic-bg-base);
       border-color: transparent;
     }

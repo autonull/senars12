@@ -32,7 +32,7 @@ export class RunsPanel extends BaseComponent {
     .row:hover { background: var(--colors-semantic-bg-panel-hover); }
     .status { font-family: var(--typography-fontFamilies-data, monospace); }
     .muted { color: var(--colors-semantic-text-muted); }
-    .warn { color: var(--colors-semantic-accent-amber); }
+    .warn { color: var(--colors-primitive-accent-amber); }
     button {
       min-height: 26px; padding: 0 var(--spacing-scale-3);
       background: var(--colors-semantic-bg-base); color: var(--colors-semantic-text-secondary);
@@ -46,7 +46,7 @@ export class RunsPanel extends BaseComponent {
       border-color: var(--colors-semantic-accent-primary); color: var(--colors-semantic-accent-primary);
       font-weight: var(--typography-fontWeights-semibold);
     }
-    button:focus-visible { outline: 2px solid var(--colors-semantic-accent-cyan, #5ad4e6); outline-offset: 2px; }
+    button:focus-visible { outline: 2px solid var(--colors-semantic-accent-primary); outline-offset: 2px; }
   `;
 
   @state() private open = false;

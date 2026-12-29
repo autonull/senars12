@@ -10,6 +10,7 @@
  */
 
 import { initConfigChangeProducer } from './config-change-producer';
+import { $documentEntries } from './document';
 import { mettaBackend } from './metta-backend';
 import { narsBackend } from './nars-backend';
 import {
@@ -34,6 +35,7 @@ export function syncWorkspaceGraph(): WorkspaceGraph {
     messages: $chatMessages.get(),
     backends: [narsBackend, mettaBackend],
     cognitiveEvents: $cognitiveEvents.get(),
+    documentEntries: $documentEntries.get(),
   });
   next.focus = previous.focus;
   next.selection = previous.selection;
@@ -59,6 +61,7 @@ export function mountWorkspaceProjection(): () => void {
     $graphNodes.subscribe(syncWorkspaceGraph),
     $graphEdges.subscribe(syncWorkspaceGraph),
     $cognitiveEvents.subscribe(syncWorkspaceGraph),
+    $documentEntries.subscribe(syncWorkspaceGraph),
   ];
   syncWorkspaceGraph();
   return () => {

@@ -25,10 +25,10 @@ export const blockBodyStyles = css`
   .code { margin: 0; padding: var(--spacing-scale-3); border-radius: 6px; background: var(--colors-semantic-bg-base); overflow: auto; }
   .code code { font-family: var(--typography-fontFamilies-data); font-size: var(--typography-scale-xs); color: var(--colors-semantic-text-secondary); }
   .image { max-width: 100%; border-radius: 6px; }
-  .citation { color: var(--colors-semantic-accent-cyan); font-family: var(--typography-fontFamilies-data); font-size: var(--typography-scale-sm); text-decoration: none; }
+  .citation { color: var(--colors-semantic-accent-primary); font-family: var(--typography-fontFamilies-data); font-size: var(--typography-scale-sm); text-decoration: none; }
   .citation:hover { text-decoration: underline; }
   .cite-index { color: var(--colors-semantic-text-muted); }
-  .cite-ref { color: var(--colors-semantic-accent-cyan); text-decoration: none; }
+  .cite-ref { color: var(--colors-semantic-accent-primary); text-decoration: none; }
   .cite-ref:hover { text-decoration: underline; }
   .list { margin: 0; padding-left: var(--spacing-scale-4); color: var(--colors-semantic-text-primary); font-size: var(--typography-scale-base); line-height: var(--typography-lineHeights-relaxed); }
   table.data { border-collapse: collapse; width: 100%; font-size: var(--typography-scale-sm); color: var(--colors-semantic-text-primary); }
@@ -41,6 +41,12 @@ export const blockBodyStyles = css`
   .embed-live, .embed-capped { animation: lod-enter var(--transitions-fast); }
   @keyframes lod-enter { from { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .embed-live, .embed-capped { animation: none; } }
+  .unparsed { display: flex; flex-direction: column; gap: var(--spacing-scale-2); padding: var(--spacing-scale-3); border-left: 3px solid var(--colors-primitive-error); border-radius: 4px; background: var(--colors-semantic-bg-panel-solid); }
+  .unparsed-reason { color: var(--colors-semantic-text-secondary); font-size: var(--typography-scale-sm); }
+  .unparsed-template { font-family: var(--typography-fontFamilies-data); background: var(--colors-semantic-bg-base); padding: var(--spacing-scale-1) var(--spacing-scale-2); border-radius: 4px; color: var(--colors-semantic-text-primary); }
+  .unparsed-actions { display: flex; gap: var(--spacing-scale-2); flex-wrap: wrap; }
+  .unparsed-actions button { font: inherit; font-size: var(--typography-scale-xs); padding: 2px 8px; border: 1px solid var(--colors-semantic-border-subtle); border-radius: var(--borderRadius-scale-sm); background: transparent; color: var(--colors-semantic-accent-primary); cursor: pointer; }
+  .unparsed-actions button:hover { border-color: var(--colors-semantic-accent-primary); }
 `;
 
 /**
@@ -176,6 +182,26 @@ export function renderBlockBody(
   tier?: NodeTier
 ): TemplateResult | typeof nothing {
   if (block.kind === 'heading') return renderHeading(block, sources, tier);
+  if (block.kind === 'unparsed') {
+    const data = payloadOf(block.data, 'unparsed');
+    const reason = data?.reason ?? 'Input could not be parsed into a formal task.';
+    const template = data?.template;
+    return html`<div class="unparsed" data-action="unparsed-turn">
+      <div class="text">${block.text ?? ''}</div>
+      <div class="unparsed-reason">${reason}</div>
+      ${template ? html`<code class="unparsed-template">${template}</code>` : nothing}
+      ${
+        template
+          ? html`<div class="unparsed-actions">
+              <button type="button" data-action="unparsed-edit" @click=${() =>
+                eventBus.emit('composer:prefill', { content: template, mode: 'believe' })}>Edit template</button>
+              <button type="button" data-action="unparsed-send" @click=${() =>
+                eventBus.emit('composer:prefill', { content: template, mode: 'believe', submit: true })}>Send template</button>
+            </div>`
+          : nothing
+      }
+    </div>`;
+  }
   if (block.spec) return embed(block, block.spec, depth, tier);
   if (block.kind === 'image' && block.data) {
     const image = payloadOf(block.data, 'image');

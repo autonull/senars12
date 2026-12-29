@@ -79,7 +79,7 @@ export type UiSignals = {
   /** Set the composer mode from palette/command. */
   'composer:mode': { mode: string };
   /** Prefill the composer with content (e.g., from tool result). */
-  'composer:prefill': { content: string; mode?: string; refs?: string[] };
+  'composer:prefill': { content: string; mode?: string; refs?: string[]; submit?: boolean };
   /** Reset all test state. */
   'test:reset-all': void;
   /** Single engine step. */

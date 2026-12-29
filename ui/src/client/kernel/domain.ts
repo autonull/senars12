@@ -62,9 +62,11 @@ export {
   projectChat,
   projectCognitiveEvents,
   projectDerivationRecords,
+  projectDocument,
   projectReasoning,
   projectWorkspace,
   resolveBlockRef,
+  unparsedId,
 } from '../core/workspace-projection';
 export type {
   Projector,

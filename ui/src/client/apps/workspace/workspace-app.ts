@@ -1,0 +1,207 @@
+/**
+ * Workspace — the unified, modeless IDE/notebook.
+ *
+ * One persistent grid, no modes and no pages to navigate between. Every pane
+ * renders the same workspace substrate, so a keystroke in the composer is
+ * visible in the document, the graph and the inspector at once. Panes are never
+ * modal: nothing covers anything else.
+ *
+ * Like the Studio this is a registration, not a component: the shell owns
+ * chrome and grid, this module owns the arrangement data. Every arrangement is
+ * a registered composition (`?preset=<id>` addresses it), so the layout itself
+ * is user-customisable through the same registry as the Studio and the Lab:
+ *
+ *   workspace           the default IDE (document + composer + console + rail)
+ *   workspace-graph     graph-first, composer below
+ *   workspace-notebook  document + inspector, no spatial view
+ *   workspace-console   the raw engine console with the map beside it
+ *   workspace-customize config editor + capability browser (every knob)
+ */
+
+import { css, html, type TemplateResult } from 'lit';
+import { customElement } from 'lit/decorators.js';
+import { BaseComponent } from '../../core/base-component';
+import { type AppDescriptor, defineApp } from '../../framework/app';
+import { defineBundle } from '../../framework/bundle';
+import { type Composition, type Globals, registerComposition } from '../../framework/composition';
+import '../../components/composer';
+import '../../components/config-hud';
+import '../../components/config-profiles';
+import '../../components/knowledge-panel';
+import '../../components/lens-designer';
+
+/** The Knowledge inspector, docked: always open, filling its cell, no Close. */
+@customElement('knowledge-dock')
+export class KnowledgeDock extends BaseComponent {
+  static override styles = css`
+    :host { display: block; height: 100%; min-height: 0; }
+  `;
+
+  protected override render(): TemplateResult {
+    return html`<s-knowledge-panel docked></s-knowledge-panel>`;
+  }
+}
+
+/**
+ * The one composer (modes, decomposition, slash commands, LM status), docked.
+ * The Workspace's Notebook is the document; this is the single input that
+ * writes to it — no second transcript, no second input box.
+ */
+@customElement('composer-surface')
+export class ComposerSurface extends BaseComponent {
+  static override styles = css`
+    :host { display: block; height: 100%; min-height: 0; overflow: auto; }
+    senars-composer { display: block; min-height: 100%; }
+  `;
+
+  protected override render(): TemplateResult {
+    return html`<senars-composer placement="docked"></senars-composer>`;
+  }
+}
+
+// Graph pane is the concept map; the document pane is the Notebook. Layer
+// 'concepts' keeps turn/paragraph conversation chrome out of the map.
+const GLOBALS: Globals = {
+  lens: 'belief',
+  layer: 'concepts',
+  shape: 'graph',
+  mode: '2d',
+  fit: 'legible',
+  filter: 'all',
+};
+
+const DOCUMENT_COLUMN: Composition = {
+  id: 'workspace-document',
+  name: 'Document',
+  layout: 'v',
+  columns: 'minmax(0, 1fr)',
+  rows: 'minmax(0, 1fr) 168px',
+  areas: '"doc" "ask"',
+  cells: [
+    { surface: 'notebook-surface', area: 'doc' },
+    { surface: 'composer-surface', area: 'ask' },
+  ],
+  globals: GLOBALS,
+};
+
+const RIGHT_RAIL: Composition = {
+  id: 'workspace-rail',
+  name: 'Graph and Knowledge',
+  layout: 'v',
+  columns: 'minmax(0, 1fr)',
+  rows: 'minmax(0, 1fr) 320px',
+  areas: '"graph" "knowledge"',
+  cells: [
+    { surface: 'graph-surface', area: 'graph' },
+    { surface: 'knowledge-dock', area: 'knowledge' },
+  ],
+  globals: GLOBALS,
+};
+
+/** The default IDE: document | rail, console under the document. */
+const workspace: Composition = {
+  id: 'workspace',
+  name: 'Workspace',
+  layout: 'auto',
+  columns: 'minmax(0, 1fr) 420px',
+  rows: 'minmax(0, 1fr) 190px',
+  areas: '"main side" "console side"',
+  cells: [
+    { composition: DOCUMENT_COLUMN, area: 'main' },
+    { surface: 'console-surface', area: 'console' },
+    { composition: RIGHT_RAIL, area: 'side' },
+  ],
+  globals: GLOBALS,
+};
+
+/** Graph-first: the map takes the field, the composer sits beneath it. */
+const workspaceGraph: Composition = {
+  id: 'workspace-graph',
+  name: 'Graph Studio',
+  layout: 'auto',
+  columns: 'minmax(0, 1fr) 380px',
+  rows: 'minmax(0, 1fr) 168px',
+  areas: '"graph knowledge" "composer knowledge"',
+  cells: [
+    { surface: 'graph-surface', area: 'graph' },
+    { surface: 'composer-surface', area: 'composer' },
+    { surface: 'knowledge-dock', area: 'knowledge' },
+  ],
+  globals: GLOBALS,
+};
+
+/** Reading-first: the document and the inspector, no spatial view. */
+const workspaceNotebook: Composition = {
+  id: 'workspace-notebook',
+  name: 'Notebook',
+  layout: 'auto',
+  columns: 'minmax(0, 1fr) 360px',
+  rows: 'minmax(0, 1fr)',
+  areas: '"doc knowledge"',
+  cells: [
+    { composition: DOCUMENT_COLUMN, area: 'doc' },
+    { surface: 'knowledge-dock', area: 'knowledge' },
+  ],
+  globals: GLOBALS,
+};
+
+/** Engine-first: raw Narsese console with the map beside it. */
+const workspaceConsole: Composition = {
+  id: 'workspace-console',
+  name: 'Console',
+  layout: 'auto',
+  columns: 'minmax(0, 1fr) 440px',
+  rows: 'minmax(0, 1fr)',
+  areas: '"console side"',
+  cells: [
+    { surface: 'console-surface', area: 'console' },
+    { composition: RIGHT_RAIL, area: 'side' },
+  ],
+  globals: GLOBALS,
+};
+
+/** The customisation desk: every UI knob, profiles, and the lens designer. */
+const workspaceCustomize: Composition = {
+  id: 'workspace-customize',
+  name: 'Customize',
+  layout: 'auto',
+  columns: 'minmax(0, 1.2fr) minmax(0, 1fr)',
+  rows: 'minmax(0, 1fr) minmax(0, 1fr)',
+  areas: '"hud profiles" "hud lenses"',
+  cells: [
+    { surface: 'config-hud', area: 'hud' },
+    { surface: 'config-profiles', area: 'profiles' },
+    { surface: 'lens-designer', area: 'lenses' },
+  ],
+  globals: GLOBALS,
+};
+
+/** Every Workspace arrangement, in preset-menu order. */
+export const WORKSPACE_PRESETS: readonly Composition[] = [
+  workspace,
+  workspaceGraph,
+  workspaceNotebook,
+  workspaceConsole,
+  workspaceCustomize,
+];
+
+for (const preset of WORKSPACE_PRESETS) registerComposition(preset);
+
+/** Workspace app descriptor — one bundle of contributions plus the shell contract. */
+export const WORKSPACE_APP: AppDescriptor<'workspace'> = defineApp({
+  bundle: defineBundle({
+    id: 'workspace',
+    name: 'Workspace',
+    description: 'Notebook, composer, graph, knowledge and console in one modeless workspace.',
+    surfaces: {},
+  }),
+  icon: 'dashboard',
+  composition: workspace,
+  connection: {
+    url: '/ws',
+    reconnect: true,
+  },
+  capability: 'language',
+});
+
+export { workspace as workspaceComposition };

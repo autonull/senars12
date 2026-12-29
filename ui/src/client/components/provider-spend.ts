@@ -16,7 +16,7 @@ export class ProviderSpend extends BaseComponent {
       border-top: 1px solid var(--colors-semantic-border-subtle);
     }
     .muted { color: var(--colors-semantic-text-muted); }
-    .warn { color: var(--colors-semantic-accent-amber, #d8a657); }
+    .warn { color: var(--colors-primitive-accent-amber); }
   `;
 
   override connectedCallback(): void {

@@ -37,11 +37,14 @@ export class GraphToolbar extends BaseComponent {
     :host {
       display: flex;
       gap: 8px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      overflow-x: auto;
       align-items: center;
+      scrollbar-width: thin;
     }
     .toolbar-group {
       display: flex;
+      flex: 0 0 auto;
       gap: 4px;
       padding: 0 8px;
       border-left: 1px solid var(--colors-semantic-border-subtle);

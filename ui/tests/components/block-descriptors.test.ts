@@ -39,6 +39,7 @@ const FACETS = {
     'gate-decision',
     'budget',
     'error',
+    'unparsed',
   ],
   jsonPanel: ['gate-decision', 'budget', 'config-change', 'tool-call', 'tool-result'],
   container: ['turn', 'section', 'heading'],
@@ -74,6 +75,7 @@ describe('block descriptors', () => {
         'command',
         'config-change',
         'error',
+        'unparsed',
         'raw',
       ])
     );

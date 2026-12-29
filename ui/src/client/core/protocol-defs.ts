@@ -124,6 +124,8 @@ import {
   NodeHistoryMsg,
   NodeHistoryRequestMsg,
   ObjectSetMsg,
+  ParserTranslateMsg,
+  ParserTranslateResultMsg,
   ReasoningAbortMsg,
   ReasoningAddGoalMsg,
   ReasoningAdjustBudgetMsg,
@@ -276,6 +278,12 @@ export const PROTOCOL_SPECS: Readonly<Record<string, ProtocolSpec>> = {
   ),
   'lm.status.request': toServer('lm.status.request', 'LM Status Request', LMStatusRequest),
   'lm.switch': toServer('lm.switch', 'LM Switch', LMSwitchMsg),
+  'parser.translate': toServer('parser.translate', 'Parser Translate', ParserTranslateMsg),
+  'parser.translate.result': toClient(
+    'parser.translate.result',
+    'Parser Translate Result',
+    ParserTranslateResultMsg
+  ),
   'reasoning.submit': toServer('reasoning.submit', 'Reasoning Submit', ReasoningSubmitMsg),
   'reasoning.ask': toServer('reasoning.ask', 'Reasoning Ask', ReasoningAskMsg),
   'reasoning.step': toServer('reasoning.step', 'Reasoning Step', ReasoningStepMsg),

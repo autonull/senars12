@@ -98,7 +98,7 @@ export class TocView extends SurfaceComponent {
       font-size: var(--typography-scale-xs);
     }
     .filters button[aria-pressed='true'] {
-      background: var(--colors-semantic-accent-cyan);
+      background: var(--colors-semantic-accent-primary);
       color: var(--colors-semantic-bg-base);
       border-color: transparent;
     }
@@ -149,7 +149,7 @@ export class TocView extends SurfaceComponent {
     }
     .entry[aria-current='true'] {
       background: var(--colors-semantic-bg-subtle);
-      outline: 1px solid var(--colors-semantic-accent-cyan);
+      outline: 1px solid var(--colors-semantic-accent-primary);
     }
     .entry .kind {
       flex-shrink: 0;
@@ -191,7 +191,7 @@ export class TocView extends SurfaceComponent {
     .attention-tier {
       font-family: var(--typography-fontFamilies-data);
       font-size: var(--typography-scale-xs);
-      color: var(--colors-semantic-accent-cyan);
+      color: var(--colors-semantic-accent-primary);
       opacity: 0.7;
       flex-shrink: 0;
     }

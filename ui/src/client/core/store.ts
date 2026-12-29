@@ -160,6 +160,7 @@ import { getSurfaces } from './surface-registry';
 import { viewAdapters } from './view-adapter';
 import type { Shape, ViewSelection } from './view-spec';
 import { workspaceRendererIds } from './workspace-renderer';
+import { $activity, clearActivity, latestOutcomes, outcomeFor } from './outcome';
 
 export type { UiConfig };
 
@@ -959,6 +960,7 @@ export function exposeTestApi(): void {
     },
     connection: { getState: () => $connectionState.get() },
     workingMemory: { getTerms: () => $workingMemory.get() },
+    activity: { list: latestOutcomes, get: outcomeFor, clear: clearActivity },
     surfaces: { list: () => getSurfaces() },
     views: {
       adapters: () => viewAdapters(),
@@ -1008,6 +1010,7 @@ const storeAtoms = {
   aspect: $aspect,
   depth: $depth,
   time: $time,
+  activity: $activity,
 } satisfies Record<string, ReadableAtom<unknown>>;
 
 export type TestApiStorePath = keyof typeof storeAtoms;

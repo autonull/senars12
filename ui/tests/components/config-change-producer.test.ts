@@ -16,7 +16,7 @@ describe('config-change producer', () => {
     clearConfigChanges();
   });
 
-  it('records an adjustment in $configChanges and mirrors it into the live graph', () => {
+  it('records an adjustment in $configChanges without mirroring it into the live graph', () => {
     const before = $config.get();
     const density = before.density === 'compact' ? 'comfortable' : 'compact';
     $config.set({ ...before, density });
@@ -29,7 +29,25 @@ describe('config-change producer', () => {
     });
     expect(
       [...$workspaceGraph.get().blocks.values()].some((block) => block.kind === 'config-change')
-    ).toBe(true);
+    ).toBe(false);
+  });
+
+  it('formats object-valued keys as JSON, never [object Object]', () => {
+    const before = $config.get();
+    $config.set({ ...before, provider: { ...before.provider, temperature: 0.9 } });
+
+    expect($configChanges.get()).toHaveLength(1);
+    const [change] = $configChanges.get();
+    expect(change.text).not.toContain('[object Object]');
+    expect(change.data?.before).not.toContain('[object Object]');
+    expect(JSON.parse(change.data?.after ?? '{}')).toMatchObject({ temperature: 0.9 });
+  });
+
+  it('skips deep-equal object values (fresh identities from a server snapshot)', () => {
+    const before = $config.get();
+    $config.set({ ...before, provider: { ...before.provider } });
+
+    expect($configChanges.get()).toHaveLength(0);
   });
 
   it('keeps the durable trail across a graph replacement, as syncWorkspaceGraph performs', () => {

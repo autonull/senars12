@@ -49,22 +49,26 @@ export function computeHtmlLabels(cy: Core, budget: number = HTML_BODY_BUDGET): 
     { x: number; y: number; width: number; height: number; tier: 'card' | 'full' }
   >();
 
-  cy.nodes('.workspace.html-enabled').forEach((node) => {
-    const importance = Number(node.data('priority') ?? 0.5);
-    if (!showsHtmlBody(cy.zoom(), importance, true)) return;
-    const tier = getLoDTier(cy.zoom(), importance, true) as 'card' | 'full' | 'label' | 'glyph';
-    const pos = node.renderedPosition();
-    const width = node.renderedOuterWidth();
-    const height = node.renderedOuterHeight();
-    candidates.push({ id: node.id(), importance, area: width * height });
-    geometry.set(node.id(), {
-      x: pos.x - width / 2,
-      y: pos.y - height / 2,
-      width,
-      height,
-      tier: tier === 'full' ? 'full' : 'card',
+  // Hidden workspace nodes (e.g. the concepts layer) must not mount bodies on
+  // top of the canvas — an HTML overlay does not inherit Cytoscape's display.
+  cy.nodes('.workspace.html-enabled')
+    .filter((node) => !node.hasClass('hidden'))
+    .forEach((node) => {
+      const importance = Number(node.data('priority') ?? 0.5);
+      if (!showsHtmlBody(cy.zoom(), importance, true)) return;
+      const tier = getLoDTier(cy.zoom(), importance, true) as 'card' | 'full' | 'label' | 'glyph';
+      const pos = node.renderedPosition();
+      const width = node.renderedOuterWidth();
+      const height = node.renderedOuterHeight();
+      candidates.push({ id: node.id(), importance, area: width * height });
+      geometry.set(node.id(), {
+        x: pos.x - width / 2,
+        y: pos.y - height / 2,
+        width,
+        height,
+        tier: tier === 'full' ? 'full' : 'card',
+      });
     });
-  });
 
   const chosen = selectHtmlLabels(candidates, budget);
   const labels = new Map<string, HtmlLabelData>();

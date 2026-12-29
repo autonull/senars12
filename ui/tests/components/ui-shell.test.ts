@@ -114,7 +114,8 @@ describe('configurable shell rendering (P8.6)', () => {
     const el = await mount();
     const root = el.shadowRoot;
     expect(root?.querySelector('.wordmark')).not.toBeNull();
-    expect(root?.querySelectorAll('.shell-tab').length).toBe(4);
+    // The classic workspace tabs (the Workspace IDE link also carries .shell-tab).
+    expect(root?.querySelectorAll('.shell-tab[data-workspace]').length).toBe(4);
     expect(root?.querySelector('graph-toolbar')).not.toBeNull();
     expect(root?.querySelector('s-space-hud')).toBeNull();
     expect(root?.querySelector('s-unified-drawer')?.hasAttribute('hidden')).toBe(true);

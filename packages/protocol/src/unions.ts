@@ -113,6 +113,7 @@ import {
   MemoryWriteMsg,
 } from './memory';
 import { ObjectSetMsg } from './object-patch';
+import { ParserTranslateMsg, ParserTranslateResultMsg } from './parser';
 import {
   ReasoningAbortMsg,
   ReasoningAddGoalMsg,
@@ -196,6 +197,7 @@ export const IncomingFromClient = z.discriminatedUnion('type', [
   NodeHistoryRequestMsg,
   LMStatusRequest,
   LMSwitchMsg,
+  ParserTranslateMsg,
   ReasoningSubmitMsg,
   ReasoningAskMsg,
   ReasoningStepMsg,
@@ -267,6 +269,7 @@ export const IncomingFromServer = z.discriminatedUnion('type', [
   LensFieldsMsg,
   NodeHistoryMsg,
   LMStatusMsg,
+  ParserTranslateResultMsg,
   ServerError,
   UiCommandMsg,
   ReasoningControlResponse,

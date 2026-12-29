@@ -70,7 +70,7 @@ export class LabSurface extends BaseComponent {
       flex-wrap: wrap;
     }
     .wordmark { font-weight: 700; letter-spacing: 0.04em; }
-    .wordmark span { color: var(--colors-semantic-accent-cyan, #4cc9f0); }
+    .wordmark span { color: var(--colors-semantic-accent-primary); }
     .variant-name { font-weight: 600; white-space: nowrap; }
     .variant-blurb { color: var(--colors-semantic-text-muted); font-size: 12.5px; }
     nav { margin-left: auto; display: flex; gap: 6px; }
@@ -82,15 +82,15 @@ export class LabSurface extends BaseComponent {
       border: 1px solid var(--colors-semantic-border-subtle);
       border-radius: 999px;
     }
-    nav a:hover { color: var(--colors-semantic-text-primary); border-color: var(--colors-semantic-accent-cyan, #4cc9f0); }
+    nav a:hover { color: var(--colors-semantic-text-primary); border-color: var(--colors-semantic-accent-primary); }
     .index { flex: 1 1 auto; overflow: auto; padding: 22px; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; align-content: start; }
     .card {
       display: block; padding: 14px; border: 1px solid var(--colors-semantic-border-subtle);
       border-radius: 10px; background: var(--colors-semantic-bg-panel-solid); color: inherit;
       text-decoration: none; transition: border-color 0.15s, transform 0.15s;
     }
-    .card:hover { border-color: var(--colors-semantic-accent-cyan, #4cc9f0); transform: translateY(-1px); }
-    .card.accent { border-color: var(--colors-semantic-accent-cyan, #4cc9f0); }
+    .card:hover { border-color: var(--colors-semantic-accent-primary); transform: translateY(-1px); }
+    .card.accent { border-color: var(--colors-semantic-accent-primary); }
     .card h3 { margin: 0 0 6px; font-size: 14px; }
     .card p { margin: 0; font-size: 12px; line-height: 1.5; color: var(--colors-semantic-text-muted); }
     .leadv { padding: 22px 22px 0; color: var(--colors-semantic-text-muted); max-width: 800px; }

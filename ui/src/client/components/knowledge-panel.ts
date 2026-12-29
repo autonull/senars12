@@ -1,10 +1,12 @@
 import { css, html, type TemplateResult } from 'lit';
-import { customElement, state } from 'lit/decorators.js';
+import { customElement, property, state } from 'lit/decorators.js';
 import { BaseComponent } from '../core/base-component';
 import { eventBus, payloadOf, send, tracePayloadOf } from '../core/index';
 import { focus } from '../framework/coordinates';
 import { DEFAULT_VISIBLE_ROWS, visibleRows } from '../utils/virtual-list';
 import {
+  $cognitiveEvents,
+  $connectionState,
   $contextSections,
   $contextTruncations,
   $focusStack,
@@ -29,6 +31,11 @@ type Tab = 'review' | 'memory' | 'context' | 'metta' | 'notebook' | 'proofs';
 export class KnowledgePanel extends BaseComponent {
   static override styles = css`
     :host { display: block; color: var(--colors-semantic-text-primary); font-size: var(--typography-scale-sm); }
+    :host([docked]) { height: 100%; min-height: 0; overflow: hidden; }
+    :host([docked]) .panel {
+      margin: 0; height: 100%; max-height: none;
+      border: none; border-radius: 0; box-shadow: none;
+    }
     .panel {
       margin: var(--spacing-scale-4) var(--spacing-scale-5); padding: var(--spacing-scale-4);
       max-width: 760px; max-height: 60vh; overflow-y: auto; box-sizing: border-box;
@@ -63,7 +70,7 @@ export class KnowledgePanel extends BaseComponent {
     .row:hover { background: var(--colors-semantic-bg-panel-hover); }
     .id, .mono { font-family: var(--typography-fontFamilies-data, monospace); }
     .muted { color: var(--colors-semantic-text-muted); }
-    .warn { color: var(--colors-semantic-accent-amber, #d8a657); }
+    .warn { color: var(--colors-primitive-accent-amber); }
     pre, textarea {
       margin: 8px 0; padding: 8px; width: 100%; box-sizing: border-box;
       min-height: 80px; max-height: 220px; overflow: auto;
@@ -77,6 +84,9 @@ export class KnowledgePanel extends BaseComponent {
     }
     .proof-rule { color: var(--colors-semantic-accent-primary); }
   `;
+
+  /** Docked in a workspace cell: always open, fills its cell, no Close affordance. */
+  @property({ type: Boolean, reflect: true }) docked = false;
 
   @state() private open = false;
   @state() private tab: Tab = 'review';
@@ -101,6 +111,34 @@ export class KnowledgePanel extends BaseComponent {
     this.watch($artifactExport);
     this.watch($shareUrl);
     this.watch($workspaceGraph);
+    if (this.docked) {
+      this.open = true;
+      this.refresh();
+    }
+    // A docked inspector may mount before the socket opens; refresh on connect
+    // (and on reconnect) so it never sits empty beside a live workspace.
+    this.watchWith($connectionState, (state) => {
+      if (this.open && state === 'connected') this.refresh();
+    });
+    // Keep the docked inspector current as the session reasons: debounce so a
+    // burst of derivations costs one query, not one per event.
+    this.watchWith($cognitiveEvents, () => this.scheduleRefresh());
+  }
+
+  private refreshTimer: ReturnType<typeof setTimeout> | undefined;
+
+  private scheduleRefresh(): void {
+    if (!this.open || this.refreshTimer) return;
+    this.refreshTimer = setTimeout(() => {
+      this.refreshTimer = undefined;
+      if (this.open) this.refresh();
+    }, 900);
+  }
+
+  override disconnectedCallback(): void {
+    clearTimeout(this.refreshTimer);
+    this.refreshTimer = undefined;
+    super.disconnectedCallback();
   }
 
   show(): void {
@@ -167,7 +205,7 @@ export class KnowledgePanel extends BaseComponent {
           <button role="tab" data-action="tab-proofs" aria-selected=${this.tab === 'proofs'} @click=${() => this.selectTab('proofs')}>Proofs (${proofs.length})</button>
           <button role="tab" data-action="tab-notebook" aria-selected=${this.tab === 'notebook'} @click=${() => this.selectTab('notebook')}>Notebook</button>
           <button data-action="knowledge-refresh" @click=${() => this.refresh()}>Refresh</button>
-          <button data-action="knowledge-close" @click=${() => this.toggle()}>Close</button>
+          ${this.docked ? '' : html`<button data-action="knowledge-close" @click=${() => this.toggle()}>Close</button>`}
         </div>
         ${this.tab === 'review' ? html`
           <h3>Contradictions</h3>

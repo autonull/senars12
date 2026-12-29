@@ -1,8 +1,11 @@
 import { css, html, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { classMap } from 'lit/directives/class-map.js';
+import { hasIcon } from '../../utils/icon-registry';
+import './icon';
 
 type EmptySize = 'sm' | 'md' | 'lg';
+
+const ICON_SIZES: Record<EmptySize, number> = { sm: 24, md: 40, lg: 56 };
 
 @customElement('s-empty-state')
 export class SEmptyState extends LitElement {
@@ -22,16 +25,8 @@ export class SEmptyState extends LitElement {
     }
     .icon {
       color: var(--colors-semantic-text-muted);
-      opacity: 0.5;
-    }
-    .icon.sm {
-      font-size: 1.5rem;
-    }
-    .icon.md {
-      font-size: 2.5rem;
-    }
-    .icon.lg {
-      font-size: 3.5rem;
+      opacity: 0.6;
+      line-height: 0;
     }
     .title {
       color: var(--colors-semantic-text-secondary);
@@ -58,7 +53,11 @@ export class SEmptyState extends LitElement {
   override render() {
     return html`
       <div class="container">
-        ${this.icon ? html`<div class="icon ${classMap({ [this.size]: true })}">${this.icon}</div>` : ''}
+        ${
+          this.icon && hasIcon(this.icon)
+            ? html`<div class="icon"><s-icon .name=${this.icon} .size=${ICON_SIZES[this.size]}></s-icon></div>`
+            : ''
+        }
         ${this.heading ? html`<div class="title">${this.heading}</div>` : ''}
         ${this.description ? html`<div class="description">${this.description}</div>` : ''}
         <div class="action"><slot name="action"></slot></div>

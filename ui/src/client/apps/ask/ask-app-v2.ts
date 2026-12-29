@@ -18,6 +18,8 @@ import type { SurfaceDescriptor } from '../../framework/surface';
 import {
   $chatMessages,
   $cognitiveEvents,
+  addAgentMessage,
+  addUserMessage,
   BaseComponent,
   type DerivationRecordData,
   latestDerivationRecord,
@@ -111,7 +113,7 @@ export class AskSurface extends BaseComponent {
     }
     .turn.user {
       align-self: flex-end;
-      background: var(--colors-semantic-accent-subtle, #2b3a55);
+      background: var(--colors-semantic-accent-primary-subtle);
       border: 1px solid var(--colors-semantic-border-subtle);
       border-radius: 12px 12px 2px 12px;
       padding: 8px 12px;
@@ -119,6 +121,34 @@ export class AskSurface extends BaseComponent {
     }
     .turn.agent {
       align-self: flex-start;
+      padding-left: 12px;
+      border-left: 2px solid var(--colors-semantic-border-subtle);
+    }
+    .examples {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 18px;
+    }
+    .example {
+      font-family: var(--typography-fontFamilies-data, monospace);
+      font-size: 12.5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--colors-semantic-border-subtle);
+      background: var(--colors-semantic-bg-panel-solid);
+      color: var(--colors-semantic-text-secondary);
+      cursor: pointer;
+    }
+    .example:hover {
+      border-color: var(--colors-semantic-accent-primary);
+      color: var(--colors-semantic-text-primary);
+    }
+    .example:disabled { opacity: 0.5; cursor: default; }
+    .examples-note {
+      margin-top: 10px;
+      font-size: 12px;
     }
     .turn.agent.error {
       color: #e5534b;
@@ -147,7 +177,7 @@ export class AskSurface extends BaseComponent {
     .bar > span {
       display: block;
       height: 100%;
-      background: var(--colors-semantic-accent-primary, #6ea8fe);
+      background: var(--colors-semantic-accent-primary);
     }
     details.why {
       margin-top: 6px;
@@ -155,7 +185,7 @@ export class AskSurface extends BaseComponent {
     }
     details.why summary {
       cursor: pointer;
-      color: var(--colors-semantic-accent-primary, #6ea8fe);
+      color: var(--colors-semantic-accent-primary);
       user-select: none;
     }
     .step {
@@ -168,14 +198,14 @@ export class AskSurface extends BaseComponent {
       color: var(--colors-semantic-text-secondary);
     }
     .step .rule {
-      color: var(--colors-semantic-accent-primary, #6ea8fe);
+      color: var(--colors-semantic-accent-primary);
     }
     .trace-btn {
       margin-left: 8px;
       padding: 2px 8px;
       font-size: 11px;
       font-weight: 600;
-      background: var(--colors-semantic-accent-violet, #b366ff);
+      background: var(--colors-semantic-accent-primary, #b366ff);
       color: var(--colors-semantic-text-on-accent, #fff);
       border: none;
       border-radius: 4px;
@@ -209,11 +239,11 @@ export class AskSurface extends BaseComponent {
       outline: none;
     }
     input:focus {
-      border-color: var(--colors-semantic-accent-primary, #6ea8fe);
+      border-color: var(--colors-semantic-accent-primary);
     }
     button {
-      background: var(--colors-semantic-accent-primary, #6ea8fe);
-      color: #0b1020;
+      background: var(--colors-semantic-accent-primary);
+      color: var(--colors-semantic-text-on-accent);
       border: none;
       border-radius: 8px;
       padding: 0 16px;
@@ -230,6 +260,19 @@ export class AskSurface extends BaseComponent {
   @state() private turns: Turn[] = [];
   @state() private draft = '';
   private seenChatIds = new Set<string>();
+
+  /**
+   * Agent texts mirrored into `$chatMessages` by `submitStructured` (so the
+   * notebook/graph panes render them). `collectChatReplies` consumes one
+   * queued text per mirrored message instead of rendering a duplicate turn;
+   * the locally patched turn (which carries proof/confidence) stands.
+   */
+  private mirroredTexts: string[] = [];
+
+  private mirrorAgent(text: string, mode: string): void {
+    this.mirroredTexts.push(text);
+    addAgentMessage(text, mode);
+  }
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -248,9 +291,16 @@ export class AskSurface extends BaseComponent {
       .filter((m) => m.role === 'agent' && !this.seenChatIds.has(m.id));
     if (fresh.length === 0) return;
     for (const m of fresh) this.seenChatIds.add(m.id);
+    const mirrored = fresh.filter((m) => {
+      const index = this.mirroredTexts.indexOf(m.content);
+      if (index < 0) return true;
+      this.mirroredTexts.splice(index, 1);
+      return false;
+    });
+    if (mirrored.length === 0) return;
     this.turns = [
       ...this.turns.filter((t) => !t.pending),
-      ...fresh.map((m) => ({ id: m.id, role: 'agent' as const, text: m.content })),
+      ...mirrored.map((m) => ({ id: m.id, role: 'agent' as const, text: m.content })),
     ];
   }
 
@@ -281,7 +331,12 @@ export class AskSurface extends BaseComponent {
 
   private async onSubmit(event: Event): Promise<void> {
     event.preventDefault();
-    const text = this.draft.trim();
+    await this.submitText(this.draft);
+  }
+
+  /** Submit one utterance (composer or an example chip) down the right path. */
+  private async submitText(raw: string): Promise<void> {
+    const text = raw.trim();
     if (!text) return;
     this.draft = '';
     this.push({ role: 'user', text });
@@ -297,27 +352,34 @@ export class AskSurface extends BaseComponent {
   }
 
   private async submitStructured(term: string): Promise<void> {
+    const mode = modeFor(term);
+    const chatMode = mode === 'belief' ? 'believe' : mode;
+    // Mirror into the chat log first: the notebook document and graph panes
+    // project from `$chatMessages`, so a submission the log never sees is a
+    // submission those panes never show.
+    addUserMessage(term, chatMode);
     const control = narsBackend.control;
     if (!control) {
-      this.push({ role: 'agent', text: 'No reasoning engine is attached.', error: true });
+      const text = 'No reasoning engine is attached.';
+      this.mirrorAgent(text, chatMode);
+      this.push({ role: 'agent', text, error: true });
       return;
     }
-    const mode = modeFor(term);
     const pendingId = this.push({ role: 'agent', text: 'reasoning…', pending: true });
     const result = await control.submit({ term, mode });
     if (!result.ok) {
-      this.patch(pendingId, {
-        text: result.message ?? 'The engine rejected that.',
-        error: true,
-        pending: false,
-      });
+      const text = result.message ?? 'The engine rejected that.';
+      this.mirrorAgent(text, chatMode);
+      this.patch(pendingId, { text, error: true, pending: false });
       return;
     }
     if (mode === 'question') {
       const answer = result.answer;
       const derived = answer?.hasDerivation ? this.latestDerivation() : undefined;
+      const text = answer?.answer ?? '(no answer was derived)';
+      this.mirrorAgent(text, chatMode);
       this.patch(pendingId, {
-        text: answer?.answer ?? '(no answer was derived)',
+        text,
         confidence: answer?.confidence,
         frequency: answer?.frequency,
         proof: derived?.proof,
@@ -326,10 +388,9 @@ export class AskSurface extends BaseComponent {
       });
       return;
     }
-    this.patch(pendingId, {
-      text: mode === 'goal' ? '✓ goal accepted' : '✓ belief accepted',
-      pending: false,
-    });
+    const text = mode === 'goal' ? '✓ goal accepted' : '✓ belief accepted';
+    this.mirrorAgent(text, chatMode);
+    this.patch(pendingId, { text, pending: false });
   }
 
   private renderProof(proof: readonly ProofStep[], derivation?: DerivationRecordData): TemplateResult {
@@ -391,6 +452,21 @@ export class AskSurface extends BaseComponent {
     `;
   }
 
+  /** The guided first run: two beliefs, then the question they imply. */
+  private static readonly EXAMPLES = ['<bird --> animal>.', '<robin --> bird>.', '<robin --> animal>?'];
+
+  @state() private demoRunning = false;
+
+  private async runDemo(): Promise<void> {
+    if (this.demoRunning) return;
+    this.demoRunning = true;
+    try {
+      for (const line of AskSurface.EXAMPLES) await this.submitText(line);
+    } finally {
+      this.demoRunning = false;
+    }
+  }
+
   private renderEmpty(): TemplateResult {
     return html`
       <div class="empty">
@@ -400,6 +476,20 @@ export class AskSurface extends BaseComponent {
           <code><bird-->animal>.</code> and <code><bird-->animal>?</code>.
         </p>
         <p>Answers carry their confidence; open <em>Why?</em> to read the proof.</p>
+        <div class="examples">
+          <button
+            type="button"
+            class="example"
+            ?disabled=${this.demoRunning}
+            @click=${() => void this.runDemo()}
+          >
+            ${this.demoRunning ? 'running…' : '▶ run the bird → animal demo'}
+          </button>
+        </div>
+        <p class="examples-note">
+          Two beliefs (<code>&lt;robin --&gt; bird&gt;.</code>, <code>&lt;bird --&gt; animal&gt;.</code>),
+          then the question they imply — with the proof attached.
+        </p>
       </div>
     `;
   }

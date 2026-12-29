@@ -117,7 +117,7 @@ export class RelatedView extends SurfaceComponent {
       color: var(--colors-semantic-text-primary);
     }
     .dir {
-      color: var(--colors-semantic-accent-cyan);
+      color: var(--colors-semantic-accent-primary);
       font-family: var(--typography-fontFamilies-data);
     }
     .label {
@@ -128,7 +128,7 @@ export class RelatedView extends SurfaceComponent {
     .attention-tier {
       font-family: var(--typography-fontFamilies-data);
       font-size: var(--typography-scale-xs);
-      color: var(--colors-semantic-accent-cyan);
+      color: var(--colors-semantic-accent-primary);
       opacity: 0.7;
     }
     .empty {

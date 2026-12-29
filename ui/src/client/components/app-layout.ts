@@ -89,6 +89,7 @@ export class AppLayout extends BaseComponent {
       font: inherit; font-size: var(--typography-scale-xs); white-space: nowrap;
       transition: var(--transitions-fast);
     }
+    a.shell-tab { text-decoration: none; }
     .shell-tab:hover { color: var(--colors-semantic-text-primary); }
     .shell-tab[aria-selected='true'] {
       color: var(--colors-semantic-accent-primary);
