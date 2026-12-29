@@ -20,7 +20,7 @@ export const panelStyles = css`
   .btn:disabled { opacity: .5; cursor: default; }
   input, select, textarea { font: inherit; font-size: var(--text-xs); padding: var(--space-1) var(--space-2); border: 1px solid var(--colors-border); border-radius: var(--radii-sm); background: var(--colors-surface); color: var(--colors-text); }
   textarea { width: 100%; min-height: 8rem; }
-  .err { color: var(--colors-error, #d33); border: 1px solid var(--colors-border); border-radius: var(--radii-sm); padding: var(--space-2); }
+  .err { color: var(--colors-primitive-error); border: 1px solid var(--colors-border); border-radius: var(--radii-sm); padding: var(--space-2); }
   .ok { color: var(--colors-success); }
   .muted { color: var(--colors-text-muted); font-size: var(--text-xs); }
   table { border-collapse: collapse; width: 100%; font-size: var(--text-xs); }

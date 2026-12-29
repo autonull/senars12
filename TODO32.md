@@ -741,6 +741,23 @@ reasoner-only pass all complete the primary loop.
   `spatial/spacegraph-workspace`, plus desktop menu/keyboard and 390×760 tab
   degradation checks. S5 is next.
 
+**Last pass (S5 in progress — custom CSS profile registry, safe mode and token audit):**
+- Added `customCss` field to `UiConfigSchema` (`core/config-schema.ts`) and registered it as an
+  appearance config field (`core/config-catalog.ts`) so it renders in `config-hud` and flows
+  through `WorkspaceState` persistence.
+- Wired `applyCustomCss` in `core/store.ts`: applies/clears `<style id="workspace-custom-css">`
+  on mount and on every `$config` change; pop-outs already copy `#workspace-custom-css` via
+  `layout/popout-styles.ts`. `$config.subscribe` now persists via `saveConfig` (workspace-state).
+- `saveConfig` in `core/workspace-state.ts` persists `customCss` inside `config`; added
+  `tests/components/workspace-state.test.ts` coverage for schema default and save/reload round-trip.
+- "Disable custom CSS" safe-mode button added to `config-hud` header (clears `customCss` in one click).
+- Token/recipe audit: removed hardcoded hex fallbacks/values from `components/overlays/chat.ts`,
+  `components/chat-history-panel.ts`, `components/graph-minimap.ts` (now use
+  `theme.colors.accentAmber`/`borderDefault`/`void`), `components/studio/studio-api.ts`
+  (`--colors-primitive-error`). `adapter-3d.ts` kind coding is deliberate data color, left as-is.
+- `pnpm typecheck`, `test:unit` (1059 tests), `test:craft` (225), `test:design`, `test:a11y` and
+  `pnpm build` + bundle budget all pass.
+
 **Last pass (S3 complete — spatial unification on SpaceGraphJS):**
 
 - Landed `GraphViewSpec` + `GraphViewAdapter` (`core/graph-view-spec.ts`,
@@ -876,10 +893,11 @@ reasoner-only pass all complete the primary loop.
 
 **Next work (in dependency order):**
 
-1. S5 (next): token/recipe audit, density/motion/theme/high-contrast
-   verification, custom CSS profiles
-   with safe-mode disable, `workspace-customize` knobs through `WorkspaceState`
-   and disabling controls made inert by custom grid templates.
+1. S5 remainder: finish the token/recipe audit (scan remaining component CSS for hardcoded
+   hex/stale `var(--…)`), verify dark/light/auto/high-contrast + density/motion rendering in
+   `workspace-customize`, and confirm controls made inert by custom grid templates are hidden.
+   `workspace-customize` knobs (theme/density/motion/customCss/profiles/lens) already flow
+   through `WorkspaceState`.
 2. S6: accessibility/responsive/security/performance hardening, finish
    Workspace E2E rewrite (includes the stale `p8-craft` composer selector and
    the full docking/pop-out scenario coverage), full `pnpm verify`, final review

@@ -138,7 +138,7 @@ export class ChatHistoryPanel extends BaseComponent {
     .trace-btn {
       background: var(--colors-semantic-accent-primary);
       border: 1px solid var(--colors-semantic-accent-primary);
-      color: var(--colors-semantic-text-on-accent, #fff);
+      color: var(--colors-semantic-text-on-accent);
       border-radius: var(--borderRadius-component-button);
       min-height: 28px;
       padding: 0 var(--spacing-scale-2);

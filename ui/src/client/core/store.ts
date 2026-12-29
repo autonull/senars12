@@ -129,7 +129,7 @@ import {
 } from '../utils/lens-catalog';
 import { THEME_NAMES, type ThemeName, setTheme, theme } from '../utils/theme';
 import type { Density, Motion, Theme, UiConfig } from './config-schema';
-import { getWorkspaceStateIssue } from './workspace-state';
+import { getWorkspaceStateIssue, saveConfig } from './workspace-state';
 import {
   parseLocationUrlState,
   permalinkForUrlState,
@@ -789,14 +789,34 @@ if (typeof window !== 'undefined') {
     document.documentElement.setAttribute('data-motion', motion);
   };
 
+  const CUSTOM_CSS_STYLE_ID = 'workspace-custom-css';
+
+  const applyCustomCss = (css: string): void => {
+    if (typeof document === 'undefined') return;
+    let style = document.getElementById(CUSTOM_CSS_STYLE_ID) as HTMLStyleElement | null;
+    if (!css) {
+      if (style) style.remove();
+      return;
+    }
+    if (!style) {
+      style = document.createElement('style');
+      style.id = CUSTOM_CSS_STYLE_ID;
+      document.head.appendChild(style);
+    }
+    style.textContent = css;
+  };
+
   applyTheme($config.get().theme);
   applyDensity($config.get().density);
   applyMotion($config.get().motion);
+  applyCustomCss($config.get().customCss);
 
   $config.subscribe((config) => {
     applyTheme(config.theme);
     applyDensity(config.density);
     applyMotion(config.motion);
+    applyCustomCss(config.customCss);
+    saveConfig(config);
   });
 
   if (hasMatchMedia) {

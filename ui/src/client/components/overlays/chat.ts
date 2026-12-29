@@ -228,11 +228,11 @@ export class ChatView extends SurfaceComponent {
     .action-btn.trace-btn {
       background: var(--colors-semantic-accent-primary);
       border-color: var(--colors-semantic-accent-primary);
-      color: var(--colors-semantic-text-on-accent, #fff);
+      color: var(--colors-semantic-text-on-accent);
     }
     .action-btn.trace-btn:hover {
       border-color: var(--colors-semantic-accent-primary);
-      color: var(--colors-semantic-text-on-accent, #fff);
+      color: var(--colors-semantic-text-on-accent);
       opacity: 0.85;
     }
     s-view {

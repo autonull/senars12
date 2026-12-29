@@ -182,7 +182,7 @@ export class GraphMinimap extends BaseComponent {
     this.canvas.width = w;
     this.canvas.height = w;
     ctx.clearRect(0, 0, w, w);
-    ctx.fillStyle = cssToken('--colors-semantic-bg-base', '#0a0a0a');
+    ctx.fillStyle = cssToken('--colors-semantic-bg-base', theme.colors.void);
     ctx.fillRect(0, 0, w, w);
 
     ctx.strokeStyle = cssToken('--colors-semantic-border-subtle', theme.colors.borderDim);
@@ -196,8 +196,8 @@ export class GraphMinimap extends BaseComponent {
 
     for (const n of layout.nodes) {
       const selected = n.selected || n.id === selectedId;
-      ctx.fillStyle = n.contradiction ? '#ffaa00' : n.dom ? theme.colors.panelHover : theme.colors.accentCyan;
-      ctx.strokeStyle = selected ? theme.colors.accentCyan : cssToken('--colors-semantic-border-default', '#888');
+      ctx.fillStyle = n.contradiction ? theme.colors.accentAmber : n.dom ? theme.colors.panelHover : theme.colors.accentCyan;
+      ctx.strokeStyle = selected ? theme.colors.accentCyan : cssToken('--colors-semantic-border-default', theme.colors.borderDefault);
       ctx.lineWidth = selected ? 1.5 : 0.6;
       if (n.dom) {
         ctx.fillRect(n.px, n.py, n.pw, n.ph);

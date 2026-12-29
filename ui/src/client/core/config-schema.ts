@@ -142,6 +142,9 @@ export const UiConfigSchema = z.object({
   showMinimap: z.boolean().default(true),
   autoConnect: z.boolean().default(true),
   debugMode: z.boolean().default(false),
+
+  // Custom CSS (user-authored, outside the AA guarantee; one-click safe mode disables it)
+  customCss: z.string().default(''),
 });
 
 export type UiConfig = z.infer<typeof UiConfigSchema>;

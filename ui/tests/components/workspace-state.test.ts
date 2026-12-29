@@ -35,6 +35,15 @@ describe('WorkspaceState schema', () => {
     expect(state.config.theme).toBe('light');
     expect(state.config.density).toBe('compact');
     expect(state.config.motion).toBe('reduced');
+    expect(state.config.customCss).toBe('');
+  });
+  it('persists customCss through config save and reload', () => {
+    const config = { ...loadConfig(), customCss: '#workspace-custom-css { display: none; }' };
+    saveConfig(config);
+    const loaded = readWorkspaceState().state;
+    expect(loaded.config.customCss).toBe('#workspace-custom-css { display: none; }');
+    const reloaded = loadConfig();
+    expect(reloaded.customCss).toBe('#workspace-custom-css { display: none; }');
   });
 
   it('persists and reloads document, profile and appearance through one key', () => {

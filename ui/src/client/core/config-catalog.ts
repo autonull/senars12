@@ -454,6 +454,15 @@ const BUILTIN_CONFIG_FIELDS: ConfigFieldDescriptor[] = [
     category: 'appearance',
     facets: {},
   },
+  {
+    id: 'customCss',
+    label: 'Custom CSS',
+    type: 'string',
+    default: '',
+    description: 'User-authored stylesheet. Applied as <style id="workspace-custom-css">. Outside the AA guarantee; use "Disable custom CSS" safe mode to clear.',
+    category: 'appearance',
+    facets: {},
+  },
   // Interface shell (P8.6)
   {
     id: 'shellPreset',

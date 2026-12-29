@@ -376,6 +376,13 @@ export class ConfigHUD extends BaseComponent {
             >
               Profiles
             </button>
+            <button
+              class="icon-btn"
+              @click=${this.disableCustomCss}
+              title="Disable custom CSS (safe mode)"
+            >
+              <s-icon name="closeX" size="12"></s-icon>
+            </button>
             <button class="icon-btn" @click=${this.closePanel} title="Close">
               <s-icon name="closeX" size="14"></s-icon>
             </button>
@@ -476,6 +483,14 @@ export class ConfigHUD extends BaseComponent {
       send({ type: 'config.set', key: field.id, value: defaultValue });
     }
     this.requestUpdate();
+  }
+
+  private disableCustomCss() {
+    const cfg = $config.get();
+    const updated = { ...cfg, customCss: '' };
+    $config.set(updated);
+    this.dirtyFields.delete('customCss');
+    this.validationErrors.delete('customCss');
   }
 
   private toggleSection(section: string) {
