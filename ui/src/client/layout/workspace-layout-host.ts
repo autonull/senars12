@@ -1,0 +1,156 @@
+import { css, html, type TemplateResult, unsafeCSS } from 'lit';
+import { customElement, property } from 'lit/decorators.js';
+import { BaseComponent } from '../core/base-component';
+import {
+  clearPersistedLayout,
+  loadPersistedLayout,
+  savePersistedLayout,
+} from '../core/workspace-state';
+import type { Composition } from '../framework/composition';
+import {
+  compileComposition,
+  type WorkspaceLayout,
+  workspaceLayoutHasGrid,
+} from '../framework/layout';
+import { DockHost } from './dock-host';
+import { GridHost } from './grid-host';
+import type { LayoutHost, LayoutHostKind, LayoutHostOptions } from './host-base';
+import { TabHost } from './tab-host';
+import { LAYOUT_HOST_CSS } from './popout-styles';
+
+const COARSE_QUERY = '(max-width: 820px), (pointer: coarse)';
+
+const isCompactLayout = (): boolean => {
+  if (typeof window === 'undefined') return false;
+  if (typeof window.matchMedia === 'function') {
+    return window.matchMedia(COARSE_QUERY).matches;
+  }
+  return window.innerWidth > 0 && window.innerWidth <= 820;
+};
+
+/** Choose the host for an AST and viewport. */
+export const layoutHostKind = (layout: WorkspaceLayout, compact: boolean): LayoutHostKind =>
+  compact ? 'tabs' : workspaceLayoutHasGrid(layout) ? 'grid' : 'dock';
+
+const createHost = (kind: LayoutHostKind): LayoutHost =>
+  kind === 'dock' ? new DockHost() : kind === 'grid' ? new GridHost() : new TabHost();
+
+@customElement('workspace-layout-host')
+export class WorkspaceLayoutHost extends BaseComponent {
+  static override styles = [
+    unsafeCSS(LAYOUT_HOST_CSS),
+    css`
+    :host {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .workspace-layout-mount {
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .workspace-layout-mount > * {
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 0;
+    }
+  `,
+  ];
+
+  @property({ type: Object }) composition?: Composition;
+
+  private host?: LayoutHost;
+  private hostKind?: LayoutHostKind;
+  private lastComposition?: Composition;
+  private unsubscribeMedia?: () => void;
+  private readonly onResize = (): void => {
+    this.syncMode();
+  };
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    window.addEventListener('resize', this.onResize);
+    if (typeof window.matchMedia === 'function') {
+      const media = window.matchMedia(COARSE_QUERY);
+      media.addEventListener?.('change', this.onResize);
+      this.unsubscribeMedia = () => media.removeEventListener?.('change', this.onResize);
+    }
+  }
+
+  override disconnectedCallback(): void {
+    window.removeEventListener('resize', this.onResize);
+    this.unsubscribeMedia?.();
+    this.unsubscribeMedia = undefined;
+    this.disposeHost();
+    super.disconnectedCallback();
+  }
+
+  protected override updated(): void {
+    if (!this.composition) return;
+    this.mountIfNeeded(this.composition);
+  }
+
+  private syncMode(): void {
+    if (!this.composition) return;
+    this.mountIfNeeded(this.composition);
+  }
+
+  private mountIfNeeded(composition: Composition): void {
+    const layout = compileComposition(composition);
+    const compact = isCompactLayout();
+    const kind = layoutHostKind(layout, compact);
+    if (this.host && this.hostKind === kind && this.lastComposition === composition) {
+      return;
+    }
+    this.disposeHost();
+    this.lastComposition = composition;
+    this.hostKind = kind;
+    this.host = createHost(kind);
+    const mount = this.renderRoot.querySelector<HTMLElement>('.workspace-layout-mount');
+    mount?.appendChild(this.host.element);
+    const saved = kind === 'tabs' ? undefined : loadPersistedLayout(composition.id);
+    const options: LayoutHostOptions = {
+      presetId: composition.id,
+      supportsDocking: kind === 'dock' && !compact,
+      hostState: saved?.host === kind ? saved.hostState : undefined,
+      closed: saved?.closed ?? [],
+      defaultLayout: layout,
+      onLayoutChange: () => {
+        if (!this.host || this.hostKind === 'tabs') return;
+        savePersistedLayout(composition.id, {
+          ast: layout,
+          host: this.hostKind,
+          hostState: this.host.serialize(),
+          closed: [...this.host.closed()],
+        });
+      },
+      onLayoutReset: () => {
+        clearPersistedLayout(composition.id);
+      },
+    };
+    this.host.render(layout, options);
+  }
+
+  private disposeHost(): void {
+    this.host?.dispose();
+    this.host = undefined;
+    this.hostKind = undefined;
+  }
+
+  protected override render(): TemplateResult {
+    return html`<div class="workspace-layout-mount"></div>`;
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'workspace-layout-host': WorkspaceLayoutHost;
+  }
+}

@@ -1,6 +1,6 @@
 {
-  "totalGzipBytes": 378880,
-  "maxChunkGzipBytes": 154624,
-  "maxChunkRawBytes": 532480,
-  "maxChunks": 17
+  "totalGzipBytes": 461824,
+  "maxChunkGzipBytes": 166912,
+  "maxChunkRawBytes": 574464,
+  "maxChunks": 19
 }

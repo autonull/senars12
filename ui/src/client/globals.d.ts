@@ -1,4 +1,8 @@
 declare module '*.css';
+declare module '*.css?inline' {
+  const content: string;
+  export default content;
+}
 
 declare module 'spacegraphjs' {
   export function createSpaceGraph(container: HTMLElement, options: any): Promise<any>;

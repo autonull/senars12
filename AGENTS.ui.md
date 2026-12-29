@@ -232,6 +232,20 @@ The UI is an arrangement engine, not a set of pages.
     submit/ask/retract/revise/add-goal; composer and Console project outcomes.
     `window.__testApi` exposes `dispatch`, `intentAvailability`, `activity`,
     `parsers` and `capabilities` for behavior tests.
+  - Layout/docking registration points: `ui-contract/src/framework/workspace-layout.ts`
+    owns the serialisable `WorkspaceLayout` AST + `compileComposition` +
+    `parse/serializeWorkspaceLayout`; `ui/src/client/layout/` owns the hosts
+    (`DockHost` via `dockview-core`, `GridHost`, mobile `TabHost`) behind
+    `workspace-layout-host` in `s-app-shell`, with the shared surface-element
+    cache and activation wiring. `core/workspace-layout.ts` owns the one
+    `$layoutState` snapshot/controller seam and `LayoutAction` availability;
+    layout commands (`workspace.layout.*`) and the visible `s-layout-menu` use
+    the same intents as the keyboard shortcuts. Persisted live layouts live in
+    `WorkspaceState.layouts[presetId]` (`ast`, `host`, `hostState`, `closed`)
+    via `loadPersistedLayout`/`savePersistedLayout`/`clearPersistedLayout`;
+    pop-outs stay in the same JS realm/session and copy tokens/custom CSS with
+    `layout/popout-styles.ts` (`core/session-sync.ts` carries sibling-window
+    state messages via BroadcastChannel/localStorage).
   - State/URL/persistence registration points: `core/workspace-state.ts` owns
     the Zod `WorkspaceState` schema (preset, globals, appearance, profile,
     document, overlay bounds) and the single localStorage adapter;

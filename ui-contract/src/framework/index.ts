@@ -162,3 +162,19 @@ export type {
   TraceSlice,
 } from './resolver.js';
 export { aspectSlice, hasSlice, resolveFocus, workspaceResolver } from './resolver.js';
+export type {
+  GridLayout,
+  PaneLayout,
+  SplitLayout,
+  TabsLayout,
+  WorkspaceLayout,
+} from './workspace-layout.js';
+export {
+  compileComposition,
+  flattenWorkspaceLayout,
+  isWorkspaceLayout,
+  parseWorkspaceLayout,
+  serializeWorkspaceLayout,
+  workspaceLayoutHasGrid,
+  workspaceLayoutPanes,
+} from './workspace-layout.js';

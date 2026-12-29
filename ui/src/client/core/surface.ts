@@ -6,9 +6,16 @@ import { mountTestApi } from './store';
 import {
   type SurfaceDescriptor,
   type SurfaceSource,
+  surfaceFor,
   surfaceRegistry,
   surfaceTag,
 } from './surface-registry';
+
+/** The custom-element tag for a cell's surface id (falls back to the id as a tag). */
+export const cellTag = (surfaceId: string): string => {
+  const descriptor = surfaceFor(surfaceId);
+  return descriptor ? surfaceTag(descriptor) : surfaceId;
+};
 
 export type {
   SurfaceBinding,

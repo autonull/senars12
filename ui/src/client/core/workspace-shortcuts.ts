@@ -4,6 +4,7 @@
  */
 import type { Aspect } from '../framework/coordinates';
 import { dispatch, dispatchCommand } from './commands';
+import { type LayoutAction, layoutAvailability, layoutIntentId } from './workspace-layout';
 import { navigationForKey } from './navigation';
 import {
   $activeRenderer,
@@ -38,6 +39,29 @@ const ASPECT_KEYS: Record<string, Aspect> = {
 
 export function mountWorkspaceShortcuts(overlays?: OverlayManager): () => void {
   const onGlobalKey = (event: KeyboardEvent): void => {
+    if ((event.metaKey || event.ctrlKey) && event.altKey) {
+      const key = event.key.toLowerCase();
+      const combos: Record<string, LayoutAction> = {
+        arrowright: event.shiftKey ? 'reorder-right' : 'split-right',
+        arrowleft: event.shiftKey ? 'reorder-left' : 'focus-prev',
+        arrowdown: event.shiftKey ? 'tab-next' : 'split-down',
+        arrowup: event.shiftKey ? 'tab-next' : 'focus-next',
+        t: 'tab-next',
+        m: 'maximize',
+        f: 'float',
+        p: 'popout',
+        d: 'dock',
+        w: 'close',
+        o: 'reopen',
+        r: 'reset',
+      };
+      const action = combos[key];
+      if (action && layoutAvailability(action).available) {
+        event.preventDefault();
+        dispatch(layoutIntentId(action));
+        return;
+      }
+    }
     if (event.metaKey || event.ctrlKey) {
       const key = event.key.toLowerCase();
       if (key === 'k') {
@@ -58,6 +82,18 @@ export function mountWorkspaceShortcuts(overlays?: OverlayManager): () => void {
         }
       }
       return;
+    }
+    if (event.altKey && !event.metaKey && !event.ctrlKey && !isEditableTarget(event)) {
+      if (event.key === 'ArrowRight' && layoutAvailability('focus-next').available) {
+        event.preventDefault();
+        dispatch(layoutIntentId('focus-next'));
+        return;
+      }
+      if (event.key === 'ArrowLeft' && layoutAvailability('focus-prev').available) {
+        event.preventDefault();
+        dispatch(layoutIntentId('focus-prev'));
+        return;
+      }
     }
     if (event.altKey || overlays?.hasModal() || overlays?.containsFocus()) return;
     if (isEditableTarget(event)) return;

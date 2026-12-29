@@ -86,3 +86,28 @@ export function createActivationController(
     },
   };
 }
+
+/** A surface that accepts visibility hints from whichever layout host mounts it. */
+export interface SurfaceActivityTarget extends HTMLElement {
+  setSurfaceActivity?(active: boolean, visible: boolean): void;
+}
+
+/** Deliver a host visibility hint to a mounted surface through the one contract. */
+export const applySurfaceActivity = (
+  element: Element,
+  active: boolean,
+  visible: boolean
+): void => {
+  const target = element as SurfaceActivityTarget;
+  if (typeof target.setSurfaceActivity === 'function') {
+    target.setSurfaceActivity(active, visible);
+    return;
+  }
+  element.dispatchEvent(
+    new CustomEvent('surface-activity', {
+      detail: { active, visible },
+      bubbles: false,
+      composed: false,
+    })
+  );
+};

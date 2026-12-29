@@ -17,7 +17,9 @@ import {
   UiConfigSchema,
   type UiConfig,
 } from './config-schema';
+import type { WorkspaceLayout } from '../framework/layout';
 import { GRAPH_LAYER_FACETS } from './graph-layer-defs';
+import { publishSessionMessage } from './session-sync';
 
 const enumOf = <T extends string>(values: readonly T[]) =>
   z.enum(values as unknown as [T, ...T[]]);
@@ -78,6 +80,48 @@ const DraftDocumentEntrySchema = z.object({
   createdAt: z.number(),
 });
 
+export const WorkspaceLayoutSchema: z.ZodType<WorkspaceLayout> = z.lazy(() =>
+  z.discriminatedUnion('kind', [
+    z.object({
+      kind: z.literal('pane'),
+      id: z.string(),
+      surface: z.string(),
+      config: z.unknown().optional(),
+    }),
+    z.object({
+      kind: z.literal('tabs'),
+      id: z.string(),
+      active: z.string(),
+      children: z.array(WorkspaceLayoutSchema).min(1),
+    }),
+    z.object({
+      kind: z.literal('split'),
+      id: z.string(),
+      direction: z.enum(['row', 'column']),
+      sizes: z.array(z.number().finite().positive()),
+      children: z.array(WorkspaceLayoutSchema).min(1),
+    }),
+    z.object({
+      kind: z.literal('grid'),
+      id: z.string(),
+      columns: z.string(),
+      rows: z.string(),
+      areas: z.string(),
+      children: z.record(z.string(), WorkspaceLayoutSchema),
+    }),
+  ])
+);
+
+export const PersistedLayoutSchema = z.object({
+  ast: WorkspaceLayoutSchema,
+  host: z.enum(['dock', 'grid', 'tabs']).optional(),
+  hostState: z.unknown().optional(),
+  closed: z.array(z.string()).default([]),
+  updatedAt: z.number().optional(),
+});
+
+export type PersistedLayout = z.infer<typeof PersistedLayoutSchema>;
+
 export const DocumentEntrySchema = z.discriminatedUnion('kind', [
   TaskDocumentEntrySchema,
   UnparsedDocumentEntrySchema,
@@ -103,6 +147,7 @@ export const WorkspaceStateSchema = z
     profiles: z.array(ConfigProfileSchema).default([]),
     document: z.array(DocumentEntrySchema).default([]),
     overlayBounds: z.record(z.string(), OverlayBoundsSchema).default({}),
+    layouts: z.record(z.string(), PersistedLayoutSchema).default({}),
   })
   .transform((state) => {
     const config = UiConfigSchema.parse({
@@ -184,7 +229,9 @@ export function writeWorkspaceState(state: WorkspaceState): void {
   const store = storage();
   if (!store) return;
   try {
-    store.setItem(WORKSPACE_STATE_STORAGE_KEY, JSON.stringify(WorkspaceStateSchema.parse(state)));
+    const parsed = WorkspaceStateSchema.parse(state);
+    store.setItem(WORKSPACE_STATE_STORAGE_KEY, JSON.stringify(parsed));
+    publishSessionMessage('workspace-state', parsed);
   } catch {
     // Persistence is best-effort; memory remains authoritative.
   }
@@ -253,4 +300,21 @@ export function savePersistedOverlayBounds(
   overlayBounds: WorkspaceState['overlayBounds']
 ): void {
   patchWorkspaceState({ overlayBounds });
+}
+
+export function loadPersistedLayout(presetId: string): PersistedLayout | undefined {
+  return readWorkspaceState().state.layouts[presetId];
+}
+
+export function savePersistedLayout(presetId: string, layout: PersistedLayout): void {
+  const state = readWorkspaceState().state;
+  const next = { ...layout, updatedAt: layout.updatedAt ?? Date.now() };
+  writeWorkspaceState({ ...state, layouts: { ...state.layouts, [presetId]: next } });
+}
+
+export function clearPersistedLayout(presetId: string): void {
+  const state = readWorkspaceState().state;
+  if (!(presetId in state.layouts)) return;
+  const { [presetId]: _removed, ...layouts } = state.layouts;
+  writeWorkspaceState({ ...state, layouts });
 }

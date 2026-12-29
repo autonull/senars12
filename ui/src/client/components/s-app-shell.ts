@@ -27,6 +27,7 @@ import '../apps/shared/composer-controls';
 import '../core/view-host';
 import './views/index';
 import './composition-view';
+import '../layout/workspace-layout-host';
 import './composer';
 
 /** The workspace projection binds global atoms; mount it once per page, not per shell. */
@@ -56,7 +57,8 @@ export class AppShell extends BaseComponent {
       width: 100%;
       height: 100vh;
     }
-    composition-view {
+    composition-view,
+    workspace-layout-host {
       flex: 1 1 auto;
       min-height: 0;
     }
@@ -246,7 +248,7 @@ export class AppShell extends BaseComponent {
                   @composition-change=${this.onCompositionChange}
                 ></composer-controls>
               </app-chrome>
-              <composition-view .composition=${composition}></composition-view>
+              <workspace-layout-host .composition=${composition}></workspace-layout-host>
             </div>
           `
           : html`

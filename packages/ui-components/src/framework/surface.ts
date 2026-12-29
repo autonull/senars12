@@ -67,8 +67,24 @@ export interface SurfaceBase {
   readonly a11y?: SurfaceA11y;
 }
 
+/** Dockable pane metadata shared by every layout host. */
+export interface SurfaceDocking {
+  /** Only one instance of this surface may be open at a time. */
+  readonly singleton?: boolean;
+  /** Preferred initial pane size (px) or axis sizes. */
+  readonly defaultSize?: number | { readonly width?: number; readonly height?: number };
+  /** Minimum pane size (px) or axis sizes. */
+  readonly minSize?: number | { readonly width?: number; readonly height?: number };
+  /** Optional configuration schema for the pane instance. */
+  readonly configSchema?: unknown;
+  /** Semantic role (e.g. document, inspector, console, spatial). */
+  readonly role?: string;
+  /** Capabilities required or provided by this surface. */
+  readonly capabilities?: readonly string[];
+}
+
 /** The unified surface descriptor. */
-export interface SurfaceDescriptor extends SurfaceBase {
+export interface SurfaceDescriptor extends SurfaceBase, SurfaceDocking {
   /** Where this surface mounts. Defaults to 'overlay' for backward compatibility. */
   readonly placement?: Placement;
   /** Presentation options (dock, size, modal, window chrome, etc.). */

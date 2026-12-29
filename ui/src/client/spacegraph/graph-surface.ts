@@ -186,6 +186,10 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
 
   protected adapter: SpaceGraphViewAdapter | null = null;
   protected activation: ActivationController = createActivationController();
+  private hostActive = true;
+  private hostVisible = true;
+  private localVisible = true;
+  private documentVisible = true;
   protected mounted = { current: false };
   protected viewportSync: ReturnType<typeof createViewportSync> | null = null;
   protected currentSpec: GraphViewSpec | null = null;
@@ -353,7 +357,10 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
       observer.observe(host);
       this.cleanup.push(() => observer.disconnect());
     }
-    const onVisibility = (): void => this.setVisible(document.visibilityState !== 'hidden');
+    const onVisibility = (): void => {
+      this.documentVisible = document.visibilityState !== 'hidden';
+      this.applyActivationVisibility();
+    };
     document.addEventListener('visibilitychange', onVisibility);
     this.cleanup.push(() => document.removeEventListener('visibilitychange', onVisibility));
     if (this.mounted.current) {
@@ -366,11 +373,27 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
   protected onReady(): void {}
 
   protected setActive(active: boolean): void {
-    this.activation.setActive(active);
+    this.hostActive = active;
+    this.applyActivationVisibility();
   }
 
   protected setVisible(visible: boolean): void {
-    this.activation.setVisible(visible);
+    this.localVisible = visible;
+    this.applyActivationVisibility();
+  }
+
+  /** Host-driven visibility (dock tab/group/collapse/pop-out state). */
+  setSurfaceActivity(active: boolean, visible: boolean): void {
+    this.hostActive = active;
+    this.hostVisible = visible;
+    this.applyActivationVisibility();
+  }
+
+  private applyActivationVisibility(): void {
+    this.activation.setActive(this.hostActive);
+    this.activation.setVisible(
+      this.hostVisible && this.localVisible && this.documentVisible
+    );
   }
 
   get sg(): SpaceGraphViewAdapter['instance'] {

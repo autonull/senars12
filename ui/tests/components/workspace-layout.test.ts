@@ -1,0 +1,198 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import '../../src/client/apps/workspace/workspace-app';
+import { WORKSPACE_PRESETS } from '../../src/client/apps/workspace/workspace-app';
+import {
+  compileComposition,
+  type WorkspaceLayout,
+  flattenWorkspaceLayout,
+  parseWorkspaceLayout,
+  serializeWorkspaceLayout,
+  workspaceLayoutHasGrid,
+} from '../../src/client/framework/layout';
+import { DockHost } from '../../src/client/layout/dock-host';
+import { GridHost } from '../../src/client/layout/grid-host';
+import { TabHost } from '../../src/client/layout/tab-host';
+import { layoutHostKind } from '../../src/client/layout/workspace-layout-host';
+import { $layoutState, setLayoutController } from '../../src/client/core/workspace-layout';
+import { dispatch } from '../../src/client/core/intent-registry';
+import {
+  clearPersistedLayout,
+  loadPersistedLayout,
+  resetWorkspaceState,
+  savePersistedLayout,
+} from '../../src/client/core/workspace-state';
+import { copyWorkspaceChromeToPopout } from '../../src/client/layout/popout-styles';
+import { publishSessionMessage } from '../../src/client/core/session-sync';
+
+const renderHost = <T extends { element: HTMLElement; render: (...args: any[]) => void }>(
+  host: T,
+  layout: WorkspaceLayout,
+  options: Record<string, unknown> = {}
+) => {
+  document.body.appendChild(host.element);
+  host.render(layout, {
+    presetId: 'workspace',
+    supportsDocking: true,
+    ...options,
+  });
+  return host;
+};
+
+describe('WorkspaceLayout AST', () => {
+  it('compiles every preset into a serialisable round-trip AST', () => {
+    for (const preset of WORKSPACE_PRESETS) {
+      const layout = compileComposition(preset);
+      const json = serializeWorkspaceLayout(layout);
+      expect(parseWorkspaceLayout(json)).toEqual(layout);
+      const panes = flattenWorkspaceLayout(layout);
+      expect(panes.length).toBeGreaterThan(0);
+      expect(new Set(panes.map((pane) => pane.id)).size).toBe(panes.length);
+    }
+  });
+
+  it('compiles the default workspace into a split layout with the document column on the left', () => {
+    const layout = compileComposition(WORKSPACE_PRESETS[0]!);
+    expect(layout.kind).toBe('split');
+    if (layout.kind !== 'split') return;
+    expect(layout.direction).toBe('row');
+    expect(layout.children[0]?.kind).toBe('split');
+    const surfaces = flattenWorkspaceLayout(layout).map((pane) => pane.surface);
+    expect(surfaces).toContain('graph-surface');
+    expect(surfaces).toContain('notebook-surface');
+    expect(surfaces).toContain('composer-surface');
+  });
+
+  it('keeps a genuinely non-guillotine grid as a grid node', () => {
+    const layout = compileComposition(WORKSPACE_PRESETS.find((p) => p.id === 'workspace-debug')!);
+    expect(workspaceLayoutHasGrid(layout)).toBe(true);
+    expect(layout.kind).toBe('grid');
+  });
+
+  it('rejects malformed ASTs', () => {
+    expect(parseWorkspaceLayout('{"kind":"pane"}')).toBeUndefined();
+    expect(parseWorkspaceLayout('not json')).toBeUndefined();
+  });
+});
+
+describe('Layout hosts', () => {
+  afterEach(() => {
+    setLayoutController(null);
+    resetWorkspaceState();
+  });
+
+  it('DockHost mounts a preset, splits, closes and reopens with element/state survival', async () => {
+    const layout = compileComposition(WORKSPACE_PRESETS[0]!);
+    const host = renderHost(new DockHost(), layout);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(host.element.querySelectorAll('.dv-tab').length).toBeGreaterThan(0);
+    const paneId = flattenWorkspaceLayout(layout)[0]!.id;
+    const original = host.element.querySelector(`[data-pane-id="${paneId}"]`) as HTMLElement | null;
+    expect(original).not.toBeNull();
+    original!.dataset.marker = 'kept';
+
+    const active = $layoutState.get().activePaneId;
+    expect(active).toBeTruthy();
+    expect(host.run('close')).toBe(true);
+    expect(host.closed()).toContain(active!);
+    expect(host.run('reopen')).toBe(true);
+    const reopened = host.element.querySelector(`[data-pane-id="${active}"]`) as HTMLElement | null;
+    expect(reopened?.dataset.marker).toBe('kept');
+    expect(host.run('float')).toBe(true);
+    expect($layoutState.get().floating).toBe(true);
+    expect(host.run('dock')).toBe(true);
+    expect($layoutState.get().floating).toBe(false);
+    host.dispose();
+  });
+
+  it('DockHost serializes and restores its live layout, including splits', async () => {
+    const layout = compileComposition(WORKSPACE_PRESETS.find((p) => p.id === 'workspace-graph')!);
+    const first = renderHost(new DockHost(), layout);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(first.run('split-down')).toBe(true);
+    const serialized = first.serialize();
+    const closed = first.closed();
+    first.dispose();
+
+    const second = renderHost(new DockHost(), layout, { hostState: serialized, closed });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(JSON.stringify(second.serialize())).toBe(JSON.stringify(serialized));
+    second.dispose();
+  });
+
+  it('GridHost renders grid presets and supports close/reopen/focus', () => {
+    const layout = compileComposition(WORKSPACE_PRESETS.find((p) => p.id === 'workspace-debug')!);
+    const host = renderHost(new GridHost(), layout);
+    expect(host.element.querySelector('.layout-grid')).not.toBeNull();
+    expect($layoutState.get().mode).toBe('grid');
+    expect($layoutState.get().actions['split-right'].available).toBe(false);
+    const first = host.firstPaneId()!;
+    expect(host.run('focus-next')).toBe(true);
+    expect(host.run('close')).toBe(true);
+    expect(host.closed().length).toBe(1);
+    expect(host.run('reopen')).toBe(true);
+    expect(host.paneOrder()).toContain(first);
+    host.dispose();
+  });
+
+  it('TabHost flattens to tabs and cycles panes', () => {
+    const layout = compileComposition(WORKSPACE_PRESETS[0]!);
+    const host = renderHost(new TabHost(), layout, { supportsDocking: false });
+    const tabs = host.element.querySelectorAll('.workspace-tab');
+    expect(tabs.length).toBe(flattenWorkspaceLayout(layout).length);
+    expect($layoutState.get().mode).toBe('tabs');
+    const before = $layoutState.get().activePaneId;
+    expect(host.run('focus-next')).toBe(true);
+    expect($layoutState.get().activePaneId).not.toBe(before);
+    expect($layoutState.get().actions.float.available).toBe(false);
+    host.dispose();
+  });
+
+  it('dispatches layout intents through the one action path and resets to the preset default', async () => {
+    const layout = compileComposition(WORKSPACE_PRESETS.find((p) => p.id === 'workspace-graph')!);
+    const host = renderHost(new DockHost(), layout);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const before = $layoutState.get().paneCount;
+    expect(dispatch('workspace.layout.split-down')).toBe(true);
+    expect($layoutState.get().paneCount).toBe(before + 1);
+    expect(dispatch('workspace.layout.reset')).toBe(true);
+    expect($layoutState.get().paneCount).toBe(before);
+    host.dispose();
+  });
+
+  it('persists layout state per named workspace through WorkspaceState', () => {
+    const layout = compileComposition(WORKSPACE_PRESETS[0]!);
+    savePersistedLayout('workspace', {
+      ast: layout,
+      host: 'dock',
+      hostState: { grid: {}, panels: {} },
+      closed: ['pane-a'],
+    });
+    expect(loadPersistedLayout('workspace')?.closed).toEqual(['pane-a']);
+    clearPersistedLayout('workspace');
+    expect(loadPersistedLayout('workspace')).toBeUndefined();
+    publishSessionMessage('workspace-state', { preset: 'workspace' });
+    expect(localStorage.getItem('senars.workspace.session.message')).toContain('workspace');
+  });
+
+  it('copies chrome styles and custom CSS into a same-origin pop-out document', () => {
+    const custom = document.createElement('style');
+    custom.id = 'workspace-custom-css';
+    custom.textContent = ':root { --custom: 1; }';
+    document.head.appendChild(custom);
+    document.documentElement.dataset.theme = 'dark';
+    const popout = document.implementation.createHTMLDocument('popout');
+    copyWorkspaceChromeToPopout(popout);
+    expect(popout.head.querySelector('style[data-workspace-layout]')).not.toBeNull();
+    expect(popout.getElementById('workspace-custom-css')).not.toBeNull();
+    expect(popout.documentElement.dataset.theme).toBe('dark');
+    custom.remove();
+  });
+
+  it('chooses tabs on compact viewports and grid only for grid ASTs', () => {
+    const defaultLayout = compileComposition(WORKSPACE_PRESETS[0]!);
+    const gridLayout = compileComposition(WORKSPACE_PRESETS.find((p) => p.id === 'workspace-debug')!);
+    expect(layoutHostKind(defaultLayout, false)).toBe('dock');
+    expect(layoutHostKind(defaultLayout, true)).toBe('tabs');
+    expect(layoutHostKind(gridLayout, false)).toBe('grid');
+  });
+});

@@ -14,6 +14,7 @@ import { $config, $workspaceStateNotice } from '../../core/index';
 import { resetWorkspaceState } from '../../core/workspace-state';
 import { type Composition, compositionFor, getCompositions } from '../../framework/composition';
 import { $connectionState } from '../../kernel/index';
+import '../../components/layout-menu';
 import '../../components/outcome-markers';
 import '../../components/work-status';
 
@@ -181,14 +182,16 @@ export class AppChrome extends BaseComponent {
       background: var(--colors-semantic-text-muted);
     }
     .dot.connected {
-      background: #46c07a;
+      background: var(--colors-semantic-status-connected);
     }
     .dot.disconnected {
-      background: #e5534b;
+      background: var(--colors-semantic-status-disconnected);
     }
-    .dot.connecting,
+    .dot.connecting {
+      background: var(--colors-semantic-status-connecting);
+    }
     .dot.reconnecting {
-      background: #d8a657;
+      background: var(--colors-semantic-status-reconnecting);
     }
   `;
 
@@ -278,6 +281,7 @@ export class AppChrome extends BaseComponent {
         <div class="controls">
           <s-outcome-markers></s-outcome-markers>
           <s-work-status></s-work-status>
+          <s-layout-menu></s-layout-menu>
           ${
             this.showPresetSwitcher && this.compositions.length > 0
               ? html`

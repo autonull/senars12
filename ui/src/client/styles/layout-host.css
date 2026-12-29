@@ -1,0 +1,235 @@
+.workspace-layout-host {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.workspace-dock-host .workspace-dockview,
+.workspace-dock-host .dv-dockview {
+  width: 100%;
+  height: 100%;
+  --dv-background-color: var(--colors-semantic-bg-base);
+  --dv-group-view-background-color: var(--colors-semantic-bg-base);
+  --dv-tabs-and-actions-container-background-color: var(--colors-semantic-bg-panel-solid);
+  --dv-activegroup-visiblepanel-tab-background-color: var(--colors-semantic-bg-base);
+  --dv-activegroup-visiblepanel-tab-color: var(--colors-semantic-text-primary);
+  --dv-activegroup-hiddenpanel-tab-background-color: transparent;
+  --dv-activegroup-hiddenpanel-tab-color: var(--colors-semantic-text-secondary);
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--colors-semantic-bg-base);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--colors-semantic-text-primary);
+  --dv-inactivegroup-hiddenpanel-tab-background-color: transparent;
+  --dv-inactivegroup-hiddenpanel-tab-color: var(--colors-semantic-text-muted);
+  --dv-separator-border: var(--colors-semantic-border-subtle);
+  --dv-sash-color: var(--colors-semantic-border-subtle);
+  --dv-active-sash-color: var(--colors-semantic-accent-primary);
+  --dv-tab-divider-color: var(--colors-semantic-border-subtle);
+  --dv-tabs-and-actions-container-font-size: 12px;
+  --dv-tabs-and-actions-container-height: 30px;
+  --dv-tab-font-size: 12px;
+  --dv-border-radius: 0px;
+  --dv-drag-over-background-color: var(--colors-semantic-accent-primary-subtle);
+  --dv-drag-over-border-color: var(--colors-semantic-accent-primary);
+}
+
+.workspace-dock-host .dv-tabs-and-actions-container {
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.workspace-dock-host:hover .dv-tabs-and-actions-container,
+.workspace-dock-host:focus-within .dv-tabs-and-actions-container,
+.workspace-dock-host .dv-tab--dragging,
+.workspace-dock-host:has(.dv-tab--dragging) .dv-tabs-and-actions-container,
+.workspace-dock-host:has(.dv-dockview-drag) .dv-tabs-and-actions-container {
+  opacity: 1;
+}
+
+.workspace-dock-host .dv-tab .dv-default-tab-action {
+  opacity: 0;
+}
+
+.workspace-dock-host .dv-tab:hover .dv-default-tab-action,
+.workspace-dock-host .dv-tab:focus-within .dv-default-tab-action {
+  opacity: 1;
+}
+
+.workspace-dock-surface {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.workspace-dock-surface > * {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.workspace-layout-grid {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.workspace-layout-grid .layout-pane,
+.workspace-layout-grid .layout-grid-cell,
+.workspace-layout-grid .layout-split-cell,
+.workspace-layout-grid .layout-grid-tabbody {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.workspace-layout-grid .layout-pane {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  outline: 1px solid var(--colors-semantic-border-subtle);
+  outline-offset: -1px;
+}
+
+.workspace-layout-grid .layout-pane > * {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.workspace-layout-grid .layout-split {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.workspace-layout-grid .layout-split-row {
+  flex-direction: row;
+}
+
+.workspace-layout-grid .layout-split-column {
+  flex-direction: column;
+}
+
+.workspace-layout-grid .layout-split-cell {
+  flex: 1 1 0;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+
+.workspace-layout-grid .layout-grid {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.workspace-layout-grid .layout-grid-tabs {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.workspace-layout-grid .layout-grid-tabbar {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  background: var(--colors-semantic-bg-panel-solid);
+  border-bottom: 1px solid var(--colors-semantic-border-subtle);
+  overflow-x: auto;
+}
+
+.workspace-layout-grid .layout-grid-tab {
+  font: inherit;
+  font-size: 11px;
+  padding: 3px 7px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--colors-semantic-text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.workspace-layout-grid .layout-grid-tab[aria-selected='true'] {
+  background: var(--colors-semantic-accent-primary-subtle);
+  color: var(--colors-semantic-text-primary);
+}
+
+.workspace-layout-grid .layout-grid-tabbody {
+  flex: 1 1 auto;
+  display: flex;
+}
+
+.workspace-layout-grid .layout-grid-tabbody > * {
+  flex: 1 1 auto;
+}
+
+.workspace-tabs-host {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.workspace-tabs-bar {
+  display: flex;
+  gap: 2px;
+  padding: var(--spacing-scale-1);
+  background: var(--colors-semantic-bg-panel-solid);
+  border-bottom: 1px solid var(--colors-semantic-border-subtle);
+  overflow-x: auto;
+  flex: 0 0 auto;
+}
+
+.workspace-tab {
+  font: inherit;
+  font-size: 12px;
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--colors-semantic-text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  min-height: 28px;
+}
+
+.workspace-tab[aria-selected='true'] {
+  background: var(--colors-semantic-accent-primary-subtle);
+  border-color: var(--colors-semantic-border-subtle);
+  color: var(--colors-semantic-text-primary);
+}
+
+.workspace-tabs-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+
+.workspace-tab-pane {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  outline: 1px solid var(--colors-semantic-border-subtle);
+  outline-offset: -1px;
+}
+
+.workspace-tab-pane > * {
+  flex: 1 1 auto;
+  min-height: 0;
+}

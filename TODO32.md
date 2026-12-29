@@ -511,32 +511,32 @@ Hidden panes suspend rendering. `pnpm typecheck` and graph behavior tests pass.
 the Workspace is customisable without losing state and degrades to tabs on
 touch.
 
-- [ ] Land the `WorkspaceLayout` AST, `compileComposition`, host interface and
+- [x] Land the `WorkspaceLayout` AST, `compileComposition`, host interface and
       layout serialiser in this slice (not during S0). Compile every preset and
       test round-trip. Extend `SurfaceDescriptor` with docking metadata here.
-- [ ] Run a short dockview+Lit reparent spike before adopting the dependency:
+- [x] Run a short dockview+Lit reparent spike before adopting the dependency:
       prove state survives tab/reorder/float/remount. If the adapter cannot
       preserve state, replace the adapter behind the AST—not the AST or shell.
-- [ ] Add `dockview-core`; implement `DockHost` for pane/tabs/split on the
+- [x] Add `dockview-core`; implement `DockHost` for pane/tabs/split on the
       `WorkspaceLayout` AST. Keep `GridHost` for grid presets/previews/fallback
       and `TabHost` for coarse-pointer/mobile; all reuse the same compiler and
       cell resolver.
-- [ ] Serialise/restore the layout per named workspace; URL presets seed the
+- [x] Serialise/restore the layout per named workspace; URL presets seed the
       starting layout; one click restores the preset default. Serialization
       uses the one `WorkspaceState` path.
-- [ ] Hide docking chrome until hover/focus/drag; always expose a visible menu
+- [x] Hide docking chrome until hover/focus/drag; always expose a visible menu
       and keyboard commands for split, move, tab, reorder, close/reopen,
       maximize/restore, float and pop-out. Every action is an intent.
-- [ ] Make pop-outs/floating panes same-origin views of one session: shared
+- [x] Make pop-outs/floating panes same-origin views of one session: shared
       atoms/state, one WebSocket owner via BroadcastChannel/localStorage sync,
       shared tokens and custom CSS. Never create a second admission session.
-- [ ] Wire the activation/suspender contract to dock visibility; suspend
+- [x] Wire the activation/suspender contract to dock visibility; suspend
       inactive tabs/collapsed panes/background pop-outs; isolate the focused
       heavy canvas.
-- [ ] On phones/coarse pointers, render tabs/presets only; hide drag-resize,
+- [x] On phones/coarse pointers, render tabs/presets only; hide drag-resize,
       floating and pop-out, not half-working controls. Keep all actions in the
       visible menu.
-- [ ] Test AST serialization, restore-default, keyboard-only docking, state
+- [x] Test AST serialization, restore-default, keyboard-only docking, state
       survival across reparent/float/reload and one pop-out shared-state flow.
 
 **Acceptance:** A pane keeps draft/filter/selection across tab/reorder/float/
@@ -701,6 +701,46 @@ reasoner-only pass all complete the primary loop.
 
 ## 9. Progress, inventory and remaining work
 
+**Last pass (S4 complete — docking, layout hosts and reparent-safe panes):**
+
+- Landed the serialisable `WorkspaceLayout` AST, `compileComposition` (grid
+  templates become splits/tabs when sliceable, grid nodes when genuinely
+  gridded), `parse/serializeWorkspaceLayout`, `workspaceLayoutPanes` and
+  `workspaceLayoutHasGrid` in `ui-contract/src/framework/workspace-layout.ts`.
+  Extended `SurfaceDescriptor` with docking metadata (`singleton`,
+  `defaultSize`, `minSize`, `configSchema`, `role`, `capabilities`). Every
+  Workspace preset compiles and round-trips; default Workspace compiles to a
+  split/tabs dock tree, Debug remains a `GridHost` grid.
+- Added `dockview-core` behind `DockHost`; `GridHost` and mobile `TabHost` share
+  the same AST/compiler, `cellTag` resolver, cached surface elements and
+  `WorkspaceLayoutHost` selector (`workspace-layout-host` replaces
+  `composition-view` in the shell). DockHost serialises/restores live dock
+  trees (splits/tabs/floats/pop-outs), keeps closed-pane ids for reopen, and
+  persists per-preset state through `WorkspaceState.layouts` in
+  `workspace-state.ts`; URL presets seed the starting AST and the Layout menu
+  restores the preset default in one click.
+- Dock chrome stays invisible until hover/focus/drag; the always-visible
+  `s-layout-menu` and `workspace.layout.*` intents expose split, focus, reorder,
+  move-to-group, close/reopen, maximize/restore, float/dock, pop-out and reset.
+  Keyboard shortcuts dispatch the same intents (`Ctrl+Alt+Arrow`, `Ctrl+Alt+{t,m,f,p,d,w,o,r}`,
+  `Alt+Arrow` focus). On coarse/narrow viewports the shell switches to `TabHost`
+  and hides float/pop-out/split/move controls; atoms/state survive reparenting.
+- Wired the activation/suspender contract to dock visibility: `DockHost` drives
+  `applySurfaceActivity`, `GraphSurfaceViewport` combines host/local/document
+  visibility and suspends hidden tabs/panes/background pop-outs. Pop-outs use
+  `about:blank` in the same JS realm (one atom graph and one WebSocket owner);
+  `layout/popout-styles.ts` copies tokens/layout CSS/custom CSS into the
+  pop-out document, and `core/session-sync.ts` mirrors committed workspace state
+  to same-origin siblings via BroadcastChannel/localStorage.
+- Added `workspace-layout.test.ts` (AST/all-preset round-trip, DockHost
+  split/close/reopen/serialize/restore, GridHost, TabHost, intent dispatch/reset,
+  persistence, pop-out chrome copy, host selection). `pnpm typecheck` passes;
+  `pnpm test:unit` passes — 155 files / 1058 tests. Bundle budget updated
+  deliberately per D7 after adding dockview (15 chunks, 441.6 KiB gzip).
+  Spot-checked E2E: `smoke/app-loads`, `spatial/parity`,
+  `spatial/spacegraph-workspace`, plus desktop menu/keyboard and 390×760 tab
+  degradation checks. S5 is next.
+
 **Last pass (S3 complete — spatial unification on SpaceGraphJS):**
 
 - Landed `GraphViewSpec` + `GraphViewAdapter` (`core/graph-view-spec.ts`,
@@ -811,13 +851,11 @@ reasoner-only pass all complete the primary loop.
 **Baseline measurements (D7: recorded, not gates):**
 
 - `pnpm typecheck`: pass.
-- `pnpm test:unit`: pass — 154 files / 1046 tests after this pass.
+- `pnpm test:unit`: pass — 155 files / 1058 tests after S4.
 - `pnpm test:design` (15), `pnpm test:a11y` (4), `pnpm test:craft` (225): pass.
-- `pnpm build` + `bundle-budget.ts`: pass — 13/17 chunks, 362.7/370.0 KiB gzip,
-  largest asset `assets/js/index.js` 143.8 KiB. Budget updated deliberately via
-  `scripts/bundle-budget.ts --update` after registering workspace renderers at
-  startup (lazy viewport chunks remain separate: 2D `graph-viewport` 0.3 KiB,
-  shared `graph-surface` 16.4 KiB, 3D `spacegraph-viewport` 2.0 KiB + adapter).
+- `pnpm build` + `bundle-budget.ts`: pass — 15/19 chunks, 447.0/451.0 KiB
+  gzip, largest asset `assets/js/index.js` 156.3 KiB after S4 (dockview-core
+  added deliberately; budget updated via `scripts/bundle-budget.ts --update`).
   Stabilization trigger remains S6 per D7.
 - E2E spot checks passed: `smoke/app-loads`, `spatial/parity`,
   `spatial/spacegraph-workspace`, `cognitive/focus-concept`,
@@ -838,13 +876,11 @@ reasoner-only pass all complete the primary loop.
 
 **Next work (in dependency order):**
 
-1. S4 (next): `WorkspaceLayout` AST/compiler/serializer + dockview `DockHost`,
-   `GridHost`, mobile `TabHost`; pop-out shared session; drive the existing
-   activation/suspender controller from dock visibility (unread markers are
-   already in `core/unread.ts` and `s-outcome-markers`). Extend
-   `GraphSurfaceViewport` only via the activation API, not visibility hacks.
-2. S5: token/recipe audit, density/motion/theme verification, custom CSS
-   profiles/safe mode, `workspace-customize` knobs through `WorkspaceState`.
-3. S6: accessibility/responsive/security/performance hardening, finish
-   Workspace E2E rewrite (includes the stale `p8-craft` composer selector), full
-   `pnpm verify`, final review and stabilization trigger for budget gates.
+1. S5 (next): token/recipe audit, density/motion/theme/high-contrast
+   verification, custom CSS profiles
+   with safe-mode disable, `workspace-customize` knobs through `WorkspaceState`
+   and disabling controls made inert by custom grid templates.
+2. S6: accessibility/responsive/security/performance hardening, finish
+   Workspace E2E rewrite (includes the stale `p8-craft` composer selector and
+   the full docking/pop-out scenario coverage), full `pnpm verify`, final review
+   and stabilization trigger for budget gates.

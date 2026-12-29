@@ -2800,6 +2800,9 @@ importers:
       dompurify:
         specifier: 'catalog:'
         version: 3.5.1
+      dockview-core:
+        specifier: 'catalog:'
+        version: 4.13.1
       gsap:
         specifier: 'catalog:'
         version: 3.15.1
@@ -6411,6 +6414,9 @@ packages:
   diff-sequences@29.6.3:
     resolution: {integrity: sha512-EjePK1srD3P08o2j4f0ExnylqRs5B9tJjcp9t1krH2qRi8CCdsYfwe9JgSLurFBWwq4uOlipzfk5fHNvwFKr8Q==}
     engines: {node: ^14.15.0 || ^16.10.0 || >=18.0.0}
+
+  dockview-core@4.13.1:
+    resolution: {integrity: sha512-+7vR0ZEoL8CNck6NqDVUMqBT22niwBu5CMMI137dZ3c8NDc7c5Si+3dGEqQgM4lNtHBLAtvypo1C4p21J2wkiQ==}
 
   dom-accessibility-api@0.5.16:
     resolution: {integrity: sha512-X7BJ2yElsnOJ30pZF4uIIDfBEVgF4XEBxL9Bxhy6dnrm5hkzqmsWHGTiHqRiITNhMyFLyAiWndIJP7Z1NTteDg==}
@@ -11556,6 +11562,8 @@ snapshots:
   detect-node@2.1.0: {}
 
   diff-sequences@29.6.3: {}
+
+  dockview-core@4.13.1: {}
 
   dom-accessibility-api@0.5.16: {}
 

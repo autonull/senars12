@@ -11,15 +11,12 @@
 import { css, html, nothing, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { BaseComponent } from '../core/base-component';
+import { cellTag } from '../core/surface';
 import type { Cell, Composition } from '../framework/composition';
 import { areaName, cellAreaNames, layoutOf } from '../framework/layout';
 import { surfaceFor, surfaceTag } from '../framework/surface';
 
-/** The custom-element tag for a cell's surface id (falls back to the id as a tag). */
-export const cellTag = (surfaceId: string): string => {
-  const descriptor = surfaceFor(surfaceId);
-  return descriptor ? surfaceTag(descriptor) : surfaceId;
-};
+export { cellTag } from '../core/surface';
 
 @customElement('composition-view')
 export class CompositionView extends BaseComponent {
