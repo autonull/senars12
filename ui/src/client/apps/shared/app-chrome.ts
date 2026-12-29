@@ -156,6 +156,7 @@ export class AppChrome extends BaseComponent {
       font: inherit;
       font-size: 11.5px;
       padding: 4px 8px;
+      min-height: 28px;
       cursor: pointer;
       line-height: 1;
     }

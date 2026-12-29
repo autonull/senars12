@@ -52,7 +52,7 @@ export const renderComposerActions = ({
     >
       <s-icon name="history" size="12"></s-icon>
     </button>
-    <button class="send-btn" @click=${onSend} ?disabled=${!hasContent}>
+    <button class="send-btn" data-action="composer-send" @click=${onSend} ?disabled=${!hasContent}>
       <s-icon name="send" size="14"></s-icon>
       <span style="margin-left:4px">Send</span>
     </button>

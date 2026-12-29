@@ -22,10 +22,11 @@ test('P8.2 — keyboard-reachable graph contents and craft target sizes @golden'
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/focus=/);
 
-  // Interactive controls meet the 28px target floor.
+  // Interactive controls meet the 28px target floor. data-action attributes are
+  // the stable test seams; Playwright pierces open shadow roots.
   const sizes = await page.evaluate(() => {
     const find = (root: Document | ShadowRoot, selector: string): HTMLElement | null => {
-      const direct = root.querySelector<HTMLElement>(selector);
+      const direct = root.querySelector(selector);
       if (direct) return direct;
       for (const el of root.querySelectorAll('*')) {
         if (el.shadowRoot) {
@@ -35,14 +36,11 @@ test('P8.2 — keyboard-reachable graph contents and craft target sizes @golden'
       }
       return null;
     };
-    const composer = find(document, 'senars-composer')?.shadowRoot?.querySelector<HTMLElement>('.send-btn');
-    const chrome = find(document, 'app-chrome')?.shadowRoot;
-    const commands = chrome?.querySelector<HTMLElement>('button[data-action="palette"]');
-    const theme = chrome?.querySelector<HTMLElement>('button[data-action="theme"]');
+    const box = (el: HTMLElement | null) => (el ? el.offsetHeight : 0);
     return {
-      send: composer?.getBoundingClientRect().height ?? 0,
-      commands: commands?.getBoundingClientRect().height ?? 0,
-      theme: theme?.getBoundingClientRect().height ?? 0,
+      send: box(find(document, '[data-action="composer-send"]')),
+      commands: box(find(document, 'button[data-action="palette"]')),
+      theme: box(find(document, 'button[data-action="theme"]')),
     };
   });
   expect(sizes.send).toBeGreaterThanOrEqual(28);

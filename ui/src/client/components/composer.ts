@@ -338,9 +338,10 @@ export class SenarsComposer extends BaseComponent {
       font-weight: var(--typography-fontWeights-semibold); cursor: pointer;
       font-family: var(--typography-fontFamilies-ui);
       font-size: var(--typography-scale-sm);
-      border-radius: var(--borderRadius-component-button); transition: var(--transitions-fast);
-    }
-    .send-btn:hover { background: var(--colors-semantic-accent-primary-dim); }
+      border-radius: var(--borderRadius-component-button);
+      min-height: 28px;
+      transition: var(--transitions-fast);
+    }    .send-btn:hover { background: var(--colors-semantic-accent-primary-dim); }
     .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .status-row {
       display: flex; align-items: center; justify-content: space-between;
