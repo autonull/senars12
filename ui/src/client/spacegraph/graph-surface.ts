@@ -464,6 +464,8 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
       },
       setZoom: (level: number) => {
         this.sg?.setZoom(level);
+        const cur = $viewport.get();
+        $viewport.set({ ...cur, zoom: level });
       },
       getRenderedNodeSizes: () =>
         [...(this.sg?.graph.nodes.values() ?? [])]

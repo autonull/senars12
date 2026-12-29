@@ -14,10 +14,13 @@ import {
   $activeRenderer,
   $aspect,
   $graphLayer,
+  eventBus,
   setActiveRenderer,
   setAspect,
 } from '../../kernel/index';
+import { $layoutScope, $viewport, setActiveLayout } from '../../core/store';
 import { LENS_FACETS } from '../../utils/lens-catalog';
+import { layoutRegistry } from '../../utils/layout-registry';
 import './toolbar-select';
 
 export interface GraphToolbarConfig {
@@ -49,6 +52,61 @@ export class GraphToolbar extends BaseComponent {
       padding: 0 8px;
       border-left: 1px solid var(--colors-semantic-border-subtle);
     }
+    .divider {
+      width: 1px;
+      height: 18px;
+      background: var(--colors-semantic-border-subtle);
+      margin: 0 var(--spacing-scale-1);
+    }
+    .zoom-group {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .zoom-pct {
+      min-width: 32px;
+      text-align: center;
+      color: var(--colors-semantic-text-muted);
+      font-variant-numeric: tabular-nums;
+      font-size: var(--typography-scale-xs);
+      font-family: var(--typography-fontFamilies-data);
+    }
+    .layout-select {
+      background: var(--colors-semantic-bg-base);
+      border: 1px solid var(--colors-semantic-border-subtle);
+      border-radius: var(--borderRadius-component-button);
+      color: var(--colors-semantic-text-secondary);
+      font-size: var(--typography-scale-xs);
+      font-family: var(--typography-fontFamilies-data);
+      padding: 2px 6px;
+      outline: none;
+      cursor: pointer;
+      min-height: 28px;
+    }
+    .toolbar-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: none;
+      border: 1px solid transparent;
+      border-radius: var(--borderRadius-component-button);
+      color: var(--colors-semantic-text-muted);
+      font-size: var(--typography-scale-xs);
+      font-family: var(--typography-fontFamilies-data);
+      padding: var(--spacing-scale-1) var(--spacing-scale-2);
+      min-height: 28px;
+      min-width: 28px;
+      cursor: pointer;
+    }
+    .toolbar-btn.icon {
+      padding: var(--spacing-scale-1);
+      min-width: 28px;
+    }
+    .toolbar-btn:hover {
+      color: var(--colors-semantic-text-primary);
+      border-color: var(--colors-semantic-border-default);
+      background: var(--colors-semantic-bg-panel);
+    }
   `;
 
   @property({ type: Boolean }) showLens = true;
@@ -65,6 +123,11 @@ export class GraphToolbar extends BaseComponent {
   @state() private activeRenderer = 'graph-2d';
   @state() private activeFilter = 'all';
   @state() private activeAspect = 'content';
+  @state() private zoom = 1;
+
+  private get activeLayoutName(): string {
+    return layoutRegistry.getForScope($layoutScope.get());
+  }
 
   private get activeShape(): 'graph' | 'table' {
     return this.activeRenderer === 'notebook' ? 'table' : 'graph';
@@ -80,10 +143,12 @@ export class GraphToolbar extends BaseComponent {
     this.watchWith($activeRenderer, (v) => (this.activeRenderer = v));
     this.watchWith($graphLayer, (v) => (this.activeLayer = v));
     this.watchWith($aspect, (v) => (this.activeAspect = v));
+    this.watchWith($viewport, (vp) => (this.zoom = vp.zoom));
     this.activeLens = $activeLens.get();
     this.activeRenderer = $activeRenderer.get();
     this.activeLayer = $graphLayer.get();
     this.activeAspect = $aspect.get();
+    this.zoom = $viewport.get().zoom;
   }
 
   private handleLensChange = (e: CustomEvent): void => {
@@ -149,6 +214,27 @@ export class GraphToolbar extends BaseComponent {
 
   protected override render(): TemplateResult {
     return html`
+      <div class="zoom-group">
+        <button class="toolbar-btn icon" @click=${this.zoomOut} title="Zoom out" aria-label="Zoom out">−</button>
+        <span class="zoom-pct">${Math.round(this.zoom * 100)}%</span>
+        <button class="toolbar-btn icon" @click=${this.zoomIn} title="Zoom in" aria-label="Zoom in">+</button>
+        <button class="toolbar-btn" @click=${this.fitGraph} title="Fit graph to viewport">Fit</button>
+      </div>
+      <div class="divider"></div>
+      <select class="layout-select" @change=${this.selectLayout} title="Graph layout" aria-label="Graph layout"
+        .value=${this.activeLayoutName}>
+        <optgroup label="Concept">
+          ${layoutRegistry.layoutsFor('concept').map(
+            (layout) => html`<option value=${layout.id}>${layout.label}</option>`
+          )}
+        </optgroup>
+        <optgroup label="Conversation">
+          ${layoutRegistry.layoutsFor('conversation').map(
+            (layout) => html`<option value=${layout.id}>${layout.label}</option>`
+          )}
+        </optgroup>
+      </select>
+      <div class="divider"></div>
       ${
         this.showLens
           ? html`
@@ -241,4 +327,22 @@ export class GraphToolbar extends BaseComponent {
       }
     `;
   }
+
+  private zoomIn = (): void => {
+    eventBus.emit('graph:zoom-in');
+  };
+
+  private zoomOut = (): void => {
+    eventBus.emit('graph:zoom-out');
+  };
+
+  private fitGraph = (): void => {
+    eventBus.emit('graph:fit');
+  };
+
+  private selectLayout = (e: Event): void => {
+    const id = (e.target as HTMLSelectElement).value;
+    setActiveLayout(id);
+    eventBus.emit('graph:layout', id);
+  };
 }

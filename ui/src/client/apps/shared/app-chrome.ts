@@ -17,6 +17,7 @@ import { $connectionState } from '../../kernel/index';
 import '../../components/layout-menu';
 import '../../components/outcome-markers';
 import '../../components/work-status';
+import './graph-toolbar';
 
 const THEMES = ['dark', 'light', 'auto'] as const;
 type ThemeMode = (typeof THEMES)[number];
@@ -283,6 +284,7 @@ export class AppChrome extends BaseComponent {
           <s-outcome-markers></s-outcome-markers>
           <s-work-status></s-work-status>
           <s-layout-menu></s-layout-menu>
+          <graph-toolbar></graph-toolbar>
           ${
             this.showPresetSwitcher && this.compositions.length > 0
               ? html`
