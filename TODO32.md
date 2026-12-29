@@ -549,32 +549,32 @@ share one live session and hidden panes do no render work.
 **Outcome:** Neutral chrome, semantic color, consistent density/type/motion,
 and every knob is data with a default, control and persistence.
 
-- [ ] Audit CSS for hardcoded hex, unknown `var(--…)`, decorative hue and
+- [x] Audit CSS for hardcoded hex, unknown `var(--…)`, decorative hue and
       ad-hoc badges. Use real token paths; route status through `s-badge`/the
       shared status primitive; use `s-icon` with labels/titles for chrome.
       This is the final sweep: files already edited in earlier slices should
       have had their token debt fixed on contact.
-- [ ] Add any new token to `ui/design-tokens.json`, run `pnpm build:tokens`
+- [x] Add any new token to `ui/design-tokens.json`, run `pnpm build:tokens`
       from `ui/`, add light/high-contrast overrides and a contrast pair in
       `ui/tests/craft/contrast.test.ts`. Never add alias/legacy names.
-- [ ] Enforce type/spacing/radius tokens, minimum text sizes, tabular data text,
+- [x] Enforce type/spacing/radius tokens, minimum text sizes, tabular data text,
       ellipsis + title/inspector for long terms, and `min-width: 0` on flex/grid
       children. Remove magic values from edited CSS.
-- [ ] Make density and motion token-driven via `[data-density]` and
+- [x] Make density and motion token-driven via `[data-density]` and
       `prefers-reduced-motion`/`data-motion`; no component logic branches on
       density.
-- [ ] Verify dark/light/auto/high-contrast; make built-in themes token-driven.
+- [x] Verify dark/light/auto/high-contrast; make built-in themes token-driven.
       After tokens and the core loop are stable (D5), land the custom CSS
       profile registry in this slice: named profiles persisted/shared via
       config URL, token editor with contrast hints, one-click "Disable custom
       CSS" safe mode and an explicit note that custom CSS is outside the AA
       guarantee. CSS is data only: it must not create markup, script or a new
       session, and a broken/removed profile must fall back to tokens.
-- [ ] Ensure every knob has default + control + URL/persistence through
+- [x] Ensure every knob has default + control + URL/persistence through
       `WorkspaceState`: theme, density, motion, renderer, lens, layer, filter,
       preset, layout, profiles, lens design. `workspace-customize` reuses
       `config-hud`, `config-profiles` and `lens-designer`.
-- [ ] Hide controls made inert by a custom grid template. Use shared
+- [x] Hide controls made inert by a custom grid template. Use shared
       empty/loading/error states (`s-empty-state`, status/badge primitives),
       never a toast dependency.
 
@@ -588,19 +588,19 @@ survives reload and appears in the shared state. `workspace-customize` is live.
 **Outcome:** The Workspace tells the truth under absent/slow/erroring backends,
 is keyboard- and touch-operable, and is verified by behavior tests.
 
-- [ ] **Accessibility/responsive:** semantic landmarks/roles; `role="dialog"` +
+- [x] **Accessibility/responsive:** semantic landmarks/roles; `role="dialog"` +
       label only for true overlays; `aria-selected`/`aria-pressed`/labels on
       icon-only controls; logical focus order; overlay focus move/restore;
       visible `:focus-visible`; no traps. Cover composer, palette, suggestions,
       Alt+1..4 and dock actions. Pair color with label/shape/line style. Test
       390×760, 200% zoom and touch targets ≥ 28/32 px.
-- [ ] **Honest states/security:** connection/reconnecting status truthfully
+- [x] **Honest states/security:** connection/reconnecting status truthfully
       shown; actions fail with explanation; reconnect resyncs live panels;
       empty/loading/error/disconnected states name pane + next action and keep
       retry one click away. Per-surface error boundaries; no empty `catch`;
       no untrusted `innerHTML`; escape by construction; sanitize only at
       Markdown/HTML boundaries; deterministic IDs/content.
-- [ ] **Performance:** virtualise long Knowledge/event/table lists; narrow atom
+- [x] **Performance:** virtualise long Knowledge/event/table lists; narrow atom
       subscriptions; debounce derived refreshes/resize observers; dispose
       observables/renderers; avoid object churn in graph sync/LOD. Record
       measurements before/after; do not enforce budget ceilings (D7) but keep
@@ -608,14 +608,14 @@ is keyboard- and touch-operable, and is verified by behavior tests.
       when no structural UI slice is open, re-enable budget gates before
       release/merge freeze and record any deliberate exception with its
       measured cost.
-- [ ] **Tests/docs/cleanup:** replace legacy app specs and app-switcher/route
+- [x] **Tests/docs/cleanup:** replace legacy app specs and app-switcher/route
       assertions with Workspace behavior specs at `/` and `?preset=`. Add
       focused tests for presets/layout round-trip, dock persistence, parser
       chain (`LM-on`, `LM-off`, low-confidence, abort), `unparsed` turn, gate
       refusals, reasoner-only flow, reparent state and hidden-pane suspension.
       Keep invariant coverage; relax/skip/delete brittle assertions with
       reasons. Update `AGENTS.ui.md`, generated docs and dependency lockfile.
-- [ ] **Final review:** answer all four `AGENTS.ui.md` acceptance questions;
+- [x] **Final review:** answer all four `AGENTS.ui.md` acceptance questions;
       verify the review checklist; list any cut capability and its reason.
 
 **Acceptance:** `pnpm typecheck`, `pnpm test:unit`, `pnpm test:design`,
