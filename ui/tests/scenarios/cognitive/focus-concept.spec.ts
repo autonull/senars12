@@ -9,7 +9,7 @@ test('focusing a derived concept sets focus and opens its inspector @critical', 
   await testControl.loadScenario('basic-derivation');
   await waitConnected(testApi);
   await expect.poll(() => testApi.getAllNodeIds()).toContain('(robin-->animal)');
-  // Wait for the cytoscape element itself, then click (retrying through syncGraph rebuilds).
+  // Wait for the graph surface itself, then click (retrying through syncGraph rebuilds).
   await expect.poll(() => testApi.getNodeData('(robin-->animal)')).not.toBeNull();
   await expect
     .poll(async () => {

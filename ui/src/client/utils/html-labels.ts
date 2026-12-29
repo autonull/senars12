@@ -1,4 +1,3 @@
-import type { Core } from 'cytoscape';
 import { getLoDTier, HTML_BODY_BUDGET, showsHtmlBody } from './graph-scaling';
 
 export interface HtmlLabelData {
@@ -26,10 +25,22 @@ export interface HtmlLabelCandidate {
   area: number;
 }
 
+/** Rendered geometry for one candidate node. */
+export interface HtmlLabelNode {
+  id: string;
+  importance: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  visible: boolean;
+  workspace: boolean;
+}
+
 /**
  * The ids that earn an HTML body, capped at `budget` (§Move 2.2). Most important
  * first, then the largest, then by id, so a dense graph mounts a bounded number
- * of `<s-node-body>` elements and the rest fall back to their card/label tier.
+ * of workspace bodies and the rest fall back to their card/label tier.
  * Deterministic: the same graph always selects the same bodies.
  */
 export function selectHtmlLabels(
@@ -42,33 +53,35 @@ export function selectHtmlLabels(
     .map((candidate) => candidate.id);
 }
 
-export function computeHtmlLabels(cy: Core, budget: number = HTML_BODY_BUDGET): HtmlLabelBudget {
+/**
+ * Budget HTML overlays for a rendered graph scene. The adapter supplies
+ * engine-neutral geometry; visibility and LoD policy stay shared.
+ */
+export function computeHtmlLabels(
+  nodes: readonly HtmlLabelNode[],
+  zoom: number,
+  budget: number = HTML_BODY_BUDGET
+): HtmlLabelBudget {
   const candidates: HtmlLabelCandidate[] = [];
   const geometry = new Map<
     string,
     { x: number; y: number; width: number; height: number; tier: 'card' | 'full' }
   >();
 
-  // Hidden workspace nodes (e.g. the concepts layer) must not mount bodies on
-  // top of the canvas — an HTML overlay does not inherit Cytoscape's display.
-  cy.nodes('.workspace.html-enabled')
-    .filter((node) => !node.hasClass('hidden'))
-    .forEach((node) => {
-      const importance = Number(node.data('priority') ?? 0.5);
-      if (!showsHtmlBody(cy.zoom(), importance, true)) return;
-      const tier = getLoDTier(cy.zoom(), importance, true) as 'card' | 'full' | 'label' | 'glyph';
-      const pos = node.renderedPosition();
-      const width = node.renderedOuterWidth();
-      const height = node.renderedOuterHeight();
-      candidates.push({ id: node.id(), importance, area: width * height });
-      geometry.set(node.id(), {
-        x: pos.x - width / 2,
-        y: pos.y - height / 2,
-        width,
-        height,
-        tier: tier === 'full' ? 'full' : 'card',
-      });
+  for (const node of nodes) {
+    if (!node.visible || !node.workspace) continue;
+    const importance = node.importance;
+    if (!showsHtmlBody(zoom, importance, true)) continue;
+    const tier = getLoDTier(zoom, importance, true) as 'card' | 'full' | 'label' | 'glyph';
+    candidates.push({ id: node.id, importance, area: node.width * node.height });
+    geometry.set(node.id, {
+      x: node.x - node.width / 2,
+      y: node.y - node.height / 2,
+      width: node.width,
+      height: node.height,
+      tier: tier === 'full' ? 'full' : 'card',
     });
+  }
 
   const chosen = selectHtmlLabels(candidates, budget);
   const labels = new Map<string, HtmlLabelData>();

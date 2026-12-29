@@ -44,7 +44,7 @@ type WatchFn = <T>(
 
 /**
  * Shared store-subscription + lifecycle glue for every graph viewport.
- * One mind (the store) observed by many eyes (2D cytoscape, 3D spacegraph).
+ * One mind (the store) observed by many eyes (2D/3D SpaceGraph adapter).
  */
 export class GraphRenderer {
   protected mounted = false;

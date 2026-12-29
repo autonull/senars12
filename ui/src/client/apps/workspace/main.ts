@@ -5,6 +5,9 @@ import { connect, setCapability } from '../../kernel/index';
 import '../../components/notebook-surface';
 import '../../components/console-surface';
 import '../../components/renderers/graph-surface';
+import '../../components/renderers/graph';
+import '../../components/renderers/graph3d';
+import '../../components/renderers/notebook';
 
 import '../../components/s-app-shell';
 import './workspace-app';

@@ -28,7 +28,6 @@ catalog:
   "@vitest/coverage-v8": "^5.1.2"
   "chart.js": "^4.6.3"
   "chartjs-adapter-date-fns": "^3.0.0"
-  cytoscape: "^3.35.0"
 
   # Utilities
   date-fns: "^4.1.0"
@@ -50,8 +49,6 @@ catalog:
   tailwindcss: "^4.1.0"
 
   # Visualization
-  three: "^0.187.0"
-  "three-mesh-bvh": "^0.10.0"
   tsdown: "^0.23.10"
   tsx: "^4.23.16"
   typescript: "7.1.2"

@@ -1,6 +1,6 @@
 /**
- * The Graph workspace renderer adapter (§3.1). The Cytoscape viewport already
- * exists; this wires it into the `WorkspaceRenderer` contract so the
+ * The Graph workspace renderer adapter (§3.1). The SpaceGraph graph surface is
+ * the one viewport; this wires it into the `WorkspaceRenderer` contract so the
  * registry, mode switcher and shell treat Notebook and Graph uniformly.
  * Implements incremental `present`/`apply` with animation (§P2.1).
  */
@@ -22,7 +22,6 @@ import {
   setWorkspaceFocus,
   setWorkspaceSelection,
 } from '../../core/index';
-import { diffWorkspaceGraph } from '../../core/workspace-diff';
 import type {
   Ref,
   SemanticBlock,
@@ -30,7 +29,6 @@ import type {
   WorkspaceGraph,
   WorkspaceOp,
 } from '../../core/workspace-graph';
-import { applyWorkspaceOps } from '../../core/workspace-graph';
 import {
   type Cell,
   type FocusRef,
@@ -46,8 +44,7 @@ import {
 } from '../../core/workspace-renderer';
 import { focusRefId } from '../../framework/coordinates';
 import type { Channel, ChannelValue } from '../../modulation/types';
-import { applyDelta } from '../../utils/adapter-2d';
-import { getViewportInstance } from '../graph-viewport';
+import { getViewportInstance } from '../../spacegraph/active-viewport';
 import './graph-surface';
 
 const workspaceRefs = (ids: Iterable<Ref>): Ref[] => {
@@ -94,34 +91,18 @@ class GraphRenderer implements WorkspaceRenderer {
   }
 
   present(blocks: readonly SemanticBlock[], links: readonly SemanticLink[]): void {
-    const viewport = getViewportInstance();
-    if (!viewport) return;
-
-    // Build new graph from incoming blocks/links
-    const newGraph: WorkspaceGraph = {
+    $workspaceGraph.set({
       blocks: new Map(blocks.map((b) => [b.id, b])),
       links: new Map(links.map((l) => [l.id, l])),
       roots: blocks.map((b) => b.id),
       selection: new Set(),
-    };
-
-    // Diff against current graph
-    const currentGraph = $workspaceGraph.get();
-    const ops = diffWorkspaceGraph(currentGraph, newGraph);
-
-    // Apply ops with animation
-    if (ops.length > 0) {
-      viewport.applyWorkspaceOps(ops);
-    }
-
-    // Update store to new graph state
-    $workspaceGraph.set(newGraph);
+    });
   }
 
   apply(ops: readonly WorkspaceOp[]): void {
     const viewport = getViewportInstance();
     if (viewport) {
-      viewport.applyWorkspaceOps(ops);
+      viewport.applyWorkspaceOpsPublic(ops);
     }
   }
 
@@ -139,13 +120,13 @@ class GraphRenderer implements WorkspaceRenderer {
           block: item.data!,
         }));
       if (ops.length > 0) {
-        viewport.applyWorkspaceOps(ops as any);
+        viewport.applyWorkspaceOpsPublic(ops as any);
       }
     }
     if (patch.remove) {
       const ops = patch.remove.map((id) => ({ op: 'remove' as const, id }));
       if (ops.length > 0) {
-        viewport.applyWorkspaceOps(ops as any);
+        viewport.applyWorkspaceOpsPublic(ops as any);
       }
     }
 
@@ -158,10 +139,7 @@ class GraphRenderer implements WorkspaceRenderer {
         }
       }
       if (delta.size > 0) {
-        const cy = (viewport as any).cy;
-        if (cy) {
-          applyDelta(cy, delta);
-        }
+        viewport.applyChannels(delta);
       }
     }
   }

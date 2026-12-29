@@ -340,7 +340,7 @@ export function createClientProtocolCatalog(): ProtocolCatalog<any> {
         schema: spec.schema,
         handleClient:
           spec.direction === 'toClient'
-            ? (msg, cy) => applyServerMessage(msg as IncomingFromServer, cy as never)
+            ? (msg) => applyServerMessage(msg as IncomingFromServer)
             : undefined,
       }),
     ])

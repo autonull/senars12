@@ -480,25 +480,25 @@ gesture. `pnpm test:a11y`, behavior tests and the Workspace E2E flow pass.
 **Outcome:** SpaceGraphJS is the sole 2D/3D engine; every view renders the same
 projection through one graph-view adapter; Cytoscape and Three are gone.
 
-- [ ] Land `GraphViewSpec` and the adapter interface in this slice (not during
+- [x] Land `GraphViewSpec` and the adapter interface in this slice (not during
       S0): nodes/edges, lens/layer/filter, labels, HTML overlays,
       selection/focus, layouts, minimap, turn-map, keyboard/touch and accessible
       fallback. Implement it over SpaceGraphJS; upstream missing capabilities
       into `ui/spacegraphjs7`; do not wrap a second engine.
-- [ ] Land the activation/suspender contract here and use it for graph panes:
+- [x] Land the activation/suspender contract here and use it for graph panes:
       the host marks active/visible; surfaces register rAF/WebGL/observer
       suspenders. S4 adds docking visibility on the same contract.
-- [ ] Migrate current graph views (default, graph-first, 3D, minimap, popovers,
+- [x] Migrate current graph views (default, graph-first, 3D, minimap, popovers,
       toolbars, legend, node detail) to the adapter; consolidate duplicate
       viewport modules into one `graph-surface`.
-- [ ] Load 2D and 3D lazily; never import 3D into a 2D-only entry. Use the
+- [x] Load 2D and 3D lazily; never import 3D into a 2D-only entry. Use the
       activation/suspender contract so hidden graph panes stop render loops and
       at most one heavy canvas is active per focused pane.
-- [ ] Remove Cytoscape imports from `graph-viewport`, `store-bindings`,
+- [x] Remove Cytoscape imports from `graph-viewport`, `store-bindings`,
       `adapter-2d`, `html-labels`, `graph-layout`, `layout-registry`; remove
       Three from the old viewport path. Delete `cytoscape`, `three`, their types
       and obsolete renderer tests only after the last migrated view.
-- [ ] Keep layout/reparenting safe: selection, camera/lens and filters stay in
+- [x] Keep layout/reparenting safe: selection, camera/lens and filters stay in
       atoms; canvas lifecycle is create-once/dispose-on-disconnect.
 
 **Acceptance:** No Cytoscape or Three import/dependency remains. 2D and 3D show
@@ -701,7 +701,44 @@ reasoner-only pass all complete the primary loop.
 
 ## 9. Progress, inventory and remaining work
 
-**Last pass (S2 complete — single front door and legacy absorption):**
+**Last pass (S3 complete — spatial unification on SpaceGraphJS):**
+
+- Landed `GraphViewSpec` + `GraphViewAdapter` (`core/graph-view-spec.ts`,
+  `spacegraph/graph-view-adapter.ts`) and the shared state→spec projection
+  (`spacegraph/graph-view-model.ts`) covering nodes/edges, lens channels,
+  layer/filter/capability, labels, HTML workspace cards, selection/focus,
+  deterministic and SpaceGraph layouts, minimap, a11y fallback, keyboard/touch
+  capabilities. Both dimensions render the same projection; 2D uses
+  SpaceGraphJS flat orthographic depth and 3D uses its orbit depth treatment.
+- Consolidated the duplicate viewport implementations into one shared
+  `GraphSurfaceViewport` (`spacegraph/graph-surface.ts`) with thin 2D/3D tag
+  modules (`spacegraph/graph-viewport.ts`, `spacegraph/spacegraph-viewport.ts`).
+  Popovers, context menu, minimap snapshots, legend, peek/lasso, telemetry,
+  warnings, selection→inspector wiring and the full `__testApi` surface now live
+  in the one base. `spacegraph-viewport` keeps only 3D trace overlays. Semantic
+  link types map to registered SpaceGraph edge classes without adding a second
+  engine; no SpaceGraphJS core change was needed.
+- Landed the activation/suspender contract (`core/activation.ts`). Graph panes
+  mark active/visible via IntersectionObserver/document visibility and register
+  a suspender that cancels coalesced frames and pauses/resumes SpaceGraph;
+  S4 only needs to drive the same controller from dock visibility.
+- Removed `components/graph-viewport.ts`, `utils/adapter-2d.ts` and
+  `utils/graph-layout.ts`; `utils/layout-registry.ts` is engine-neutral
+  (SpaceGraph layout names, deterministic positions, `setPositions`),
+  `html-labels.ts` takes engine-neutral scene geometry, and `store-bindings`
+  no longer accepts a Cytoscape object. `graph3d.ts` lost its last Three
+  imports; workspace startup registers renderers through the lightweight
+  `spacegraph/active-viewport.ts` registry without eagerly loading a viewport.
+- Deleted `cytoscape`, `three`, `three-mesh-bvh` and their type packages from
+  `ui` and unused `packages/ui-components` manifests, removed the catalog/chunk
+  entries, and rewrote `html-labels`/`layout-registry` tests plus added
+  `graph-view-activation.test.ts`. SpaceGraphJS keeps its own internal Three
+  peer dependency; the UI package has no Cytoscape/Three import or dependency.
+- E2E selectors updated for the unified surface (`#sg-container`, engine-edge
+  ordering, a11y selector across 2D/3D). Focus→inspector now opens on node/edge
+  selection, restoring `focus-concept` and `edit-edge`.
+
+**Previous pass (S2 complete — single front door and legacy absorption):**
 
 - Moved the Workspace to `/` with one Vite HTML input (`src/client/index.html`)
   and one shell (`s-app-shell`); old app routes are 404.
@@ -774,17 +811,26 @@ reasoner-only pass all complete the primary loop.
 **Baseline measurements (D7: recorded, not gates):**
 
 - `pnpm typecheck`: pass.
-- `pnpm test:unit`: pass — 153 files / 1043 tests after this pass.
+- `pnpm test:unit`: pass — 154 files / 1046 tests after this pass.
 - `pnpm test:design` (15), `pnpm test:a11y` (4), `pnpm test:craft` (225): pass.
-- `pnpm build` + `bundle-budget.ts`: pass — 12/16 chunks, 360.5/366.0 KiB gzip,
-  largest asset `assets/js/core.js` 135.2 KiB. Budget was deliberately updated
-  via `scripts/bundle-budget.ts --update` for the single-entry Workspace build
-  (fewer, larger entry chunks; total gzip decreased); the stabilization trigger
-  remains S6 per D7.
-- E2E spot checks passed: `smoke/app-loads`, `smoke/composer-session`,
-  `golden-path/knowledge-curation-export`, conversations first-message and
-  markdown, xss-protection, resilience/long-session. Full shared E2E rewrite and
-  `pnpm verify` remain S6.
+- `pnpm build` + `bundle-budget.ts`: pass — 13/17 chunks, 362.7/370.0 KiB gzip,
+  largest asset `assets/js/index.js` 143.8 KiB. Budget updated deliberately via
+  `scripts/bundle-budget.ts --update` after registering workspace renderers at
+  startup (lazy viewport chunks remain separate: 2D `graph-viewport` 0.3 KiB,
+  shared `graph-surface` 16.4 KiB, 3D `spacegraph-viewport` 2.0 KiB + adapter).
+  Stabilization trigger remains S6 per D7.
+- E2E spot checks passed: `smoke/app-loads`, `spatial/parity`,
+  `spatial/spacegraph-workspace`, `cognitive/focus-concept`,
+  `relational/edit-edge`, `derivation/trace`; prior S2 smoke/golden/conversation/
+  xss/resilience spot checks remain. `golden-path/p8-craft` keyboard graph path
+  passes after the unified a11y selector; its final composer send-target size
+  assertion still reads 0 from a stale composer shadow selector — explicitly
+  deferred to the S6 E2E rewrite. Full shared E2E rewrite and `pnpm verify`
+  remain S6.
+- Measurement commands: `cd ui && pnpm typecheck && pnpm test:unit &&
+  pnpm test:design && pnpm test:a11y && pnpm test:craft && pnpm build`.
+  E2E command: `cd ui && pnpm exec playwright test --config
+  tests/playwright.config.ts <spec>`; golden alias `pnpm test:e2e:golden`.
 - Measurement commands: `cd ui && pnpm typecheck && pnpm test:unit &&
   pnpm test:design && pnpm test:a11y && pnpm test:craft && pnpm build`.
   E2E command: `cd ui && pnpm exec playwright test --config
@@ -792,13 +838,13 @@ reasoner-only pass all complete the primary loop.
 
 **Next work (in dependency order):**
 
-1. S3 (next): land `GraphViewSpec` + activation/suspender over SpaceGraphJS;
-   migrate graph views; remove Cytoscape/Three imports and dependencies.
-2. S4: `WorkspaceLayout` AST/compiler/serializer + dockview `DockHost`,
-   `GridHost`, mobile `TabHost`; pop-out shared session; hidden-pane suspend
-   (unread markers are already in `core/unread.ts` and `s-outcome-markers`).
-3. S5: token/recipe audit, density/motion/theme verification, custom CSS
+1. S4 (next): `WorkspaceLayout` AST/compiler/serializer + dockview `DockHost`,
+   `GridHost`, mobile `TabHost`; pop-out shared session; drive the existing
+   activation/suspender controller from dock visibility (unread markers are
+   already in `core/unread.ts` and `s-outcome-markers`). Extend
+   `GraphSurfaceViewport` only via the activation API, not visibility hacks.
+2. S5: token/recipe audit, density/motion/theme verification, custom CSS
    profiles/safe mode, `workspace-customize` knobs through `WorkspaceState`.
-4. S6: accessibility/responsive/security/performance hardening, finish
-   Workspace E2E rewrite, full `pnpm verify`, final review and stabilization
-   trigger for budget gates.
+3. S6: accessibility/responsive/security/performance hardening, finish
+   Workspace E2E rewrite (includes the stale `p8-craft` composer selector), full
+   `pnpm verify`, final review and stabilization trigger for budget gates.

@@ -1,4 +1,24 @@
 // Ambient type declarations for SpaceGraphJS (source-level import via Vite alias)
+declare module 'spacegraphjs/utils/projection' {
+  export function worldToScreen(
+    position: unknown,
+    camera: unknown,
+    canvas: { clientWidth: number; clientHeight: number }
+  ): { x: number; y: number };
+  export function projectToNdc(position: unknown, camera: unknown): { x: number; y: number };
+  export function clientToNdc(
+    clientX: number,
+    clientY: number,
+    rect: { left: number; top: number; width: number; height: number }
+  ): { x: number; y: number };
+  export function screenToWorld(
+    screen: { x: number; y: number },
+    camera: unknown,
+    canvas: { clientWidth: number; clientHeight: number },
+    depth?: number
+  ): unknown;
+}
+
 declare module 'spacegraphjs' {
   export interface SpaceGraphNode {
     id: string;

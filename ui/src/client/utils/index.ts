@@ -1,9 +1,7 @@
 // Client utils barrel export
 
-export * from './adapter-2d';
 export * from './event-catalog';
 export * from './field-catalog';
-export * from './graph-layout';
 export * from './graph-scaling';
 export * from './html-labels';
 export * from './icon-registry';

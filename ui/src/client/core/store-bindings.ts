@@ -7,7 +7,6 @@ import type {
 } from '@senars/core';
 import { generateId, makeId } from '@senars/util/id';
 import { truncate } from '@senars/util/text';
-import type { Core } from 'cytoscape';
 import { edgeKey, extractTerm } from '../../shared/index';
 import { decayAttentionField } from '../framework/attention-runtime';
 import { dispatchCommand } from './commands';
@@ -184,7 +183,7 @@ export function addAgentMessage(content: string, mode?: string): void {
 }
 
 /** Applies an incoming server message to the client state and optionally updates the graph. */
-export function applyServerMessage(msg: IncomingFromServer, cy?: Core): void {
+export function applyServerMessage(msg: IncomingFromServer): void {
   switch (msg.type) {
     case 'components.listed':
       $agentComponents.set(msg.components);
@@ -394,7 +393,7 @@ export function applyServerMessage(msg: IncomingFromServer, cy?: Core): void {
     }
 
     case 'cognitive.delta':
-      applyGraphOps(msg.ops, cy);
+      applyGraphOps(msg.ops);
       $lastSeqId.set(msg.seqId);
       if (msg.lens) $activeLens.set(msg.lens);
       if (msg.meta)
@@ -417,8 +416,7 @@ export function applyServerMessage(msg: IncomingFromServer, cy?: Core): void {
         {
           ...msg.data,
           config: convertLegacyConfig(msg.data.config),
-        },
-        cy
+        }
       );
       break;
 
@@ -490,8 +488,7 @@ function applyFullSnapshot(
     graph: { nodes: GraphNodeData[]; edges: Record<string, any>[] };
     workingMemory: (string | { id: string })[];
     config: UiConfig;
-  },
-  cy?: Core
+  }
 ): void {
   const nodes = new Map<string, GraphNodeData>(
     data.graph.nodes.map((n) => [n.id ?? makeId(), n] as [string, GraphNodeData])
@@ -507,14 +504,13 @@ function applyFullSnapshot(
   );
 }
 
-function applyGraphOps(ops: GraphOp[], cy?: Core): void {
+function applyGraphOps(ops: GraphOp[]): void {
   const nodes = new Map($graphNodes.get());
   const edges = new Map($graphEdges.get());
   for (const op of ops) {
     switch (op.action) {
       case 'add_node':
         nodes.set(op.id, op.data);
-        if (cy) cy.add({ group: 'nodes', data: op.data });
         break;
       case 'update_node': {
         const existing = nodes.get(op.id);
@@ -522,26 +518,19 @@ function applyGraphOps(ops: GraphOp[], cy?: Core): void {
           const updated = { ...existing, ...op.data } as GraphNodeData;
           nodes.set(op.id, updated);
         }
-        if (cy) {
-          const node = cy.getElementById(op.id);
-          if (node.length) node.data({ ...node.data(), ...op.data });
-        }
         break;
       }
       case 'remove_node':
         nodes.delete(op.id);
-        if (cy) cy.getElementById(op.id).remove();
         break;
       case 'add_edge': {
         if (!nodes.has(op.source) || !nodes.has(op.target)) break;
         const edgeData = { ...op.data, source: op.source, target: op.target };
         edges.set(edgeKey(op.source, op.target), edgeData);
-        if (cy) cy.add({ group: 'edges', data: edgeData });
         break;
       }
       case 'remove_edge':
         edges.delete(edgeKey(op.source, op.target));
-        if (cy) cy.edges(`[source="${op.source}"][target="${op.target}"]`).remove();
         break;
     }
   }

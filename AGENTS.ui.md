@@ -238,6 +238,15 @@ The UI is an arrangement engine, not a set of pages.
     `apps/shared/config-sync.ts` owns URL search (`?preset=`, globals, layout)
     and `core/workspace-address.ts` owns the URL hash. Invalid URL/stored state
     falls back with a visible reason and a one-click reset in `app-chrome`.
+  - Graph/spatial registration points: `core/graph-view-spec.ts` owns the
+    `GraphViewSpec`/`GraphViewAdapter` contract; `spacegraph/graph-view-model.ts`
+    projects atoms (nodes/edges, workspace blocks, lens/layer/filter, selection,
+    focus) into one spec; `spacegraph/graph-view-adapter.ts` implements it over
+    SpaceGraphJS (2D flat orthographic, 3D orbit); `spacegraph/graph-surface.ts`
+    is the one shared viewport base (`graph-viewport`/`spacegraph-viewport` are
+    thin tag wrappers); `core/activation.ts` is the active/visible
+    suspend/resume contract every heavy pane registers with. Add spatial features
+    through the spec/adapter, never by importing another engine directly.
   - Legacy app modules (`ask`, `hud`, `explore`, `goals`, `notebook`, `console`,
     `lab`, `studio`) and the old app shell/drawer were deleted in S2. Every
     capability lives in a Workspace preset/surface; do not add per-app entries.
@@ -417,14 +426,15 @@ replay the log, and use every Workspace preset without a single stalled control.
   is a 0×0 inline element — a blank canvas with no error. Centralize registration
   in the surface/entry module.
 - **One spatial engine: SpaceGraphJS for everything spatial, 2D and 3D.**
-  Cytoscape and Three.js are **deprecated** — remove their imports and
-  dependencies; never add another renderer or graphics library. SpaceGraphJS is
-  first-party (`ui/spacegraphjs7`) and covers 2D graphs, 3D/WebGL, layouts,
-  minimaps, turn-maps and interactions. If a capability is missing (label
-  budgets, HTML overlays, keyboard/touch, LOD), **add it to SpaceGraphJS** and
-  wire it through the graph view spec — that is the one place the engine grows.
-  The UI contract is a graph view spec, not a renderer API; renderer swap is an
-  adapter change and must not leak into surfaces.
+  Cytoscape and Three.js are gone from the UI source and package dependencies
+  (SpaceGraphJS keeps its own internal Three peer); never add another renderer
+  or graphics library. SpaceGraphJS is first-party (`ui/spacegraphjs7`) and
+  covers 2D graphs, 3D/WebGL, layouts, minimaps, turn-maps and interactions. If a
+  capability is missing (label budgets, HTML overlays, keyboard/touch, LOD),
+  **add it to SpaceGraphJS** and wire it through the graph view spec — that is
+  the one place the engine grows. The UI contract is a graph view spec, not a
+  renderer API; renderer swap is an adapter change and must not leak into
+  surfaces.
 - **Lazy boundaries**: heavy stacks (SpaceGraphJS WebGL/3D, WebLLM) load only
   when their mode renders. Never import 3D into a 2D-only entry.
 - **No god components.** Target < 300 lines per component module; split by
@@ -482,9 +492,9 @@ interaction beyond AA is a quality goal, not a release gate.
 
 - **Budget**: `ui/bundle-budget.json` is a gate — currently 432 KiB gzip / 56
   chunks. Raise deliberately with justification; never silently.
-- No object/churn in hot paths (`graph-viewport` sync, canvas LOD, streaming
-  projections). Prefer class toggles over per-element style writes where
-  Cytoscape permits; memoize projections; batch state updates.
+- No object/churn in hot paths (`graph-surface` sync, canvas LOD, streaming
+  projections). Prefer batched state updates and memoized projections; keep
+  hidden graph panes suspended through `core/activation.ts`.
 - Virtualize long lists (Knowledge claims, event logs, tables) with a fixed row
   height and windowed render.
 - Canvas/WebGL lifecycles: create once, diff updates, dispose on disconnect.
@@ -527,7 +537,7 @@ code and fits the lazy-load budget.
 | --------------------------- | -------------------------------------------------------- |
 | Components, SSR-safe DOM    | **Lit** (existing) — keep primitives thin, no framework churn |
 | Reactive state              | atoms in `store` (`@preact/signals` / `@tanstack/store`) |
-| Spatial 2D and 3D           | **SpaceGraphJS** (`ui/spacegraphjs7`, `spacegraphjs/*`, `@spacegraphjs/*`) — the sole graph/spatial engine for 2D **and** 3D; first-party maintained here, so missing features are upstreamed into it. Use its layouts, LOD/zoom plugins, SVG inline renderer, turn-map and a11y layer. Load lazily. **Cytoscape and Three.js are deprecated** — remove, do not wrap. |
+| Spatial 2D and 3D           | **SpaceGraphJS** (`ui/spacegraphjs7`, `spacegraphjs/*`, `@spacegraphjs/*`) — the sole graph/spatial engine for 2D **and** 3D; first-party maintained here, so missing features are upstreamed into it. Use its layouts, LOD/zoom plugins, SVG inline renderer, turn-map and a11y layer. Load lazily. **No direct Cytoscape or Three.js dependency** in UI packages — use SpaceGraphJS, do not wrap another engine. |
 | Charts / sparklines         | **Chart.js** (lazy) — series view spec                  |
 | Markdown / math / sanitize  | **marked**, **KaTeX**, **DOMPurify**, **isomorphic-dompurify** |
 | Validation at boundaries    | **Zod** (existing)                                       |
@@ -540,8 +550,8 @@ code and fits the lazy-load budget.
 
 Avoid: a second component framework, a second state library, icon fonts,
 CSS-in-JS runtime, jQuery-era plugins, anything that ships a monolithic editor
-or chart bundle unconditionally, **`cytoscape` or `three` (deprecated — remove their last
-imports and dependencies)** and any second spatial renderer, and any dependency
+or chart bundle unconditionally, **direct `cytoscape` or `three` imports/dependencies
+in UI packages** and any second spatial renderer, and any dependency
 that needs a model or network to be useful. Verify license,
 maintenance and gzip cost before adding.
 
@@ -638,7 +648,7 @@ or stale layout just to keep a presentation-coupled test green.
 - [ ] No toasts; outcomes persist inline / log / status + unread marker when hidden; undo covers UI ops only
 - [ ] Unparsed input becomes a visible, retryable `unparsed` turn (not a claim, not a spinner)
 - [ ] No legacy shell/app/route/shim retained; old capability dispositioned into Workspace or cut; obsolete tests rewritten or deleted
-- [ ] No `cytoscape` / `three` import or second spatial engine; missing spatial feature added to SpaceGraphJS
+- [x] No `cytoscape` / `three` import or second spatial engine; missing spatial feature added to SpaceGraphJS
 - [ ] Inactive/hidden panes suspend heavy rendering; pop-outs share one session
 - [ ] Dockable/reparenting-safe: state in atoms, layout serialized, keyboard path
 - [ ] Theming respects tokens by default; arbitrary CSS allowed, default never depends on it

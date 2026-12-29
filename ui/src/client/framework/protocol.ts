@@ -35,7 +35,7 @@ export interface ServerMessageDescriptor<K extends string = string>
   readonly handle: (ctx: ServerHandlerContext, msg: unknown) => void | Promise<void>;
 }
 
-/** Client message descriptor — handler receives parsed message and optional cytoscape. */
+/** Client message descriptor — handler receives parsed message and optional viewport context. */
 export interface ClientMessageDescriptor<K extends string = string>
   extends BaseMessageDescriptor<K> {
   readonly direction: 'toClient';

@@ -33,7 +33,6 @@ export const baseConfig = defineConfig({
           if (id.includes('node_modules')) {
             if (id.includes('lit')) return 'lit';
             if (id.includes('three')) return 'three';
-            if (id.includes('cytoscape')) return 'cytoscape';
             if (id.includes('gsap')) return 'gsap';
             if (id.includes('chart.js')) return 'chartjs';
             if (id.includes('marked') || id.includes('dompurify') || id.includes('katex'))

@@ -1,13 +1,11 @@
 /**
  * The one source for graph layouts and the one relayout heuristic. A layout is
- * declared once with both renderer names — the Cytoscape options factory the 2D
- * viewport runs and the SpaceGraph plugin name the 3D viewport runs — so the two
- * viewports stay in step instead of each hardcoding a name that only one of them
- * understands (the 3D `layout('cose')` no-op this replaces).
+ * declared once as a SpaceGraphJS layout name (or deterministic positions), so
+ * the 2D and 3D adapters stay in step instead of each hardcoding a different
+ * arrangement.
  */
 
 import type { Lens } from '@senars/core';
-import type { Core, LayoutOptions, NodeSingular } from 'cytoscape';
 import {
   $activeLens,
   $conversationLayout,
@@ -20,19 +18,11 @@ import {
   REASONING_LAYOUT_IDS,
   type ReasoningLayoutId,
   reasoningPositions,
-  workspaceGridPositions,
-  workspaceGridSize,
 } from '../core/index';
+import type { ConversationLayoutId } from '../core/conversation-layout';
 import { type LayoutScope, registerLayoutId } from '../core/layout-ids';
-import { densityFactor, NODE_GUTTER } from './graph-scaling';
-import { kindClusterPositions } from './kind-cluster';
+import type { WorkspaceGraph } from '../core/workspace-graph';
 import { lensMeta } from './lens-catalog';
-
-const clamp = (value: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, value));
-
-/** Glyph nodes only. The `:not(.workspace)` selector matches every element in
- * Cytoscape 3.35 (verified live: 189/189), so filter by class instead. */
-const glyphNodes = (cy: Core) => cy.nodes().not('.workspace');
 
 export type { LayoutScope };
 
@@ -43,23 +33,20 @@ export interface LayoutDefinition {
   recommendedFor?: Lens[];
   /** The substrate a layout arranges; conversation layouts are workspace-only. */
   scope?: LayoutScope;
-  /** Cytoscape (2D) options factory. */
-  getLayout: (cy: Core, opts?: Record<string, unknown>) => LayoutOptions;
-  /**
-   * Concept layouts that arrange only glyphs (N3): Cytoscape runs them on the
-   * non-workspace collection, then grid-places workspace blocks — spring
-   * equilibrium never has to clear a 192-wide rect again.
-   */
+  /** Whether workspace blocks are grid-placed rather than laid out. */
   glyphsOnly?: boolean;
-  /** SpaceGraph (3D) plugin name; null keeps the current node positions. */
+  /** SpaceGraph (3D) plugin name; null uses deterministic positions or keeps positions. */
   surface: string | null;
-  /** Extra SpaceGraph layout options merged under the call-site options (Batch 21 organic tuning). */
+  /** Extra SpaceGraph layout options merged under the call-site options. */
   surfaceOpts?: Record<string, unknown>;
+  /** Deterministic positions, used when the layout has no SpaceGraph plugin. */
+  positions?: (workspaceGraph: WorkspaceGraph) => Map<string, { x: number; y: number }>;
 }
 
-/** The subset of SpaceGraph the registry drives for 3D layouts. */
+/** The subset of SpaceGraph the registry drives. */
 export interface SurfaceApi {
   layout(name: string, opts?: Record<string, unknown>): void | Promise<void>;
+  setPositions?(positions: Record<string, [number, number, number]>): unknown;
 }
 
 const RELAYOUT_RATIO = 0.2;
@@ -108,7 +95,7 @@ class LayoutRegistryImpl {
     return this.layouts.get(layoutId)?.glyphsOnly ?? false;
   }
 
-  /** SpaceGraph plugin name for a registry layout id (null = no 3D equivalent). */
+  /** SpaceGraph plugin name for a registry layout id (null = positions/no-op). */
   surfaceFor(id: string): string | null {
     return this.layouts.get(id)?.surface ?? null;
   }
@@ -117,53 +104,20 @@ class LayoutRegistryImpl {
     return this.surfaceFor(this.getForLens(lens));
   }
 
-  /** Run a layout in the 2D (Cytoscape) renderer. */
-  runLayout(cy: Core, layoutId: string, opts?: Record<string, unknown>): void {
+  /** Run a layout in the SpaceGraph renderer. */
+  runSurface(sg: SurfaceApi, layoutId: string, opts?: Record<string, unknown>): void {
     const def = this.layouts.get(layoutId);
     if (!def) return;
-    if (def.glyphsOnly) {
-      const glyphs = glyphNodes(cy);
-      if (glyphs.length) glyphs.layout(def.getLayout(cy, opts)).run();
-      this.placeWorkspaceGrid(cy);
+    if (def.surface) {
+      void sg.layout(def.surface, { ...def.surfaceOpts, ...opts });
       return;
     }
-    // Preset layouts position workspace blocks themselves — unlock the grid.
-    cy.$('.workspace').unlock();
-    cy.layout(def.getLayout(cy, opts)).run();
-  }
-
-  /**
-   * Grid-place workspace blocks left of the glyph cloud (N3): the pure
-   * projection owns the lattice, this only anchors it. With no glyphs the grid
-   * centres on the origin (conversation-only graphs). Called after glyph-only
-   * layouts and from the viewport workspace sync (late arrivals land between
-   * relayouts) — one placement for both callers.
-   */
-  placeWorkspaceGrid(cy: Core): void {
-    const workspace = cy.$('.workspace');
-    if (!workspace.length) return;
-    const glyphs = glyphNodes(cy);
-    const grid = workspaceGridSize(workspace.length);
-    const anchor = glyphs.length
-      ? (() => {
-          const box = glyphs.boundingBox();
-          return { x: box.x1 - NODE_GUTTER - grid.width / 2, y: (box.y1 + box.y2) / 2 };
-        })()
-      : { x: 0, y: 0 };
-    const positions = workspaceGridPositions($workspaceGraph.get(), anchor);
-    workspace.forEach((node) => {
-      const pos = positions.get(node.id());
-      if (pos) node.position(pos);
-      // Locked: no Cytoscape layout (incl. a glyph-collection cose still
-      // animating from a pre-prune graph state) may scatter the grid.
-      node.lock();
-    });
-  }
-
-  /** Run a layout in the 3D (SpaceGraph) renderer. */
-  runSurface(sg: SurfaceApi, layoutId: string, opts?: Record<string, unknown>): void {
-    const name = this.surfaceFor(layoutId);
-    if (name) void sg.layout(name, { ...this.get(layoutId)?.surfaceOpts, ...opts });
+    if (def.positions && sg.setPositions) {
+      const positions = def.positions($workspaceGraph.get());
+      const record: Record<string, [number, number, number]> = {};
+      for (const [id, point] of positions) record[id] = [point.x, point.y, 0];
+      sg.setPositions(record);
+    }
   }
 
   /**
@@ -185,41 +139,9 @@ export const layoutRegistry = new LayoutRegistryImpl();
 layoutRegistry.register({
   id: 'cose',
   label: 'Cose',
-  glyphsOnly: true,
-  getLayout: (cy, opts) => {
-    // Glyph-only (N3): density and spring targets size to glyphs; workspace
-    // rects are grid-placed by runLayout, never spring-laid-out.
-    const glyphs = glyphNodes(cy);
-    const count = glyphs.length || cy.nodes().length;
-    const area = cy.width() * cy.height();
-    const density = densityFactor(count, area);
-    // Density-aware parameters: denser graphs need more repulsion, longer edges, less gravity
-    const nodeRepulsion = Math.round(10000 * density);
-    const nodeOverlap = Math.round(4000 * density);
-    // Connected centres settle near idealEdgeLength, so it must clear the
-    // widest glyph's world width plus the gutter.
-    const widest = glyphs.reduce((max, n) => Math.max(max, n.width()), 0);
-    const idealEdgeLength = Math.round(Math.max(130 * density, widest + NODE_GUTTER));
-    const gravity = clamp(0.35 / density, 0.08, 0.5);
-    const padding = Math.round(NODE_GUTTER * (1 + density * 0.5));
-    return {
-      name: 'cose',
-      animate: true,
-      animationDuration: 300,
-      fit: (opts?.fit as boolean) ?? false,
-      padding,
-      nodeRepulsion: () => nodeRepulsion,
-      nodeOverlap,
-      idealEdgeLength: () => idealEdgeLength,
-      gravity,
-      ...opts,
-    };
-  },
   surface: 'force-layout',
-  // Organic spread (Batch 21): the SG defaults (spacing 120, gravity 0.1,
-  // 50 iterations) collapse glyphs into an overlapping pile at the origin;
-  // wider spacing, near-zero gravity, and a longer hotter run let clusters
-  // settle apart like a flock instead of a heap.
+  // Organic spread (Batch 21): wider spacing, near-zero gravity, and a longer
+  // hotter run let clusters settle apart like a flock instead of a heap.
   surfaceOpts: {
     spacing: 170,
     gravity: 0.08,
@@ -233,165 +155,70 @@ layoutRegistry.register({
 layoutRegistry.register({
   id: 'concentric',
   label: 'Concentric',
-  glyphsOnly: true,
   recommendedFor: ['goal'],
-  getLayout: (cy, opts) => ({
-    name: 'concentric',
-    animate: true,
-    animationDuration: 300,
-    fit: (opts?.fit as boolean) ?? false,
-    padding: NODE_GUTTER,
-    concentric: (node: { data: (key: string) => number }) => node.data('priority') ?? 0,
-    levelWidth: () => 3,
-    ...opts,
-  }),
   surface: 'radial-layout',
 });
 
 layoutRegistry.register({
   id: 'breadthfirst',
   label: 'Breadthfirst',
-  glyphsOnly: true,
   recommendedFor: ['contradiction'],
-  getLayout: (cy, opts) => ({
-    name: 'breadthfirst',
-    animate: true,
-    animationDuration: 300,
-    fit: (opts?.fit as boolean) ?? false,
-    padding: NODE_GUTTER,
-    directed: true,
-    spacingFactor: 2.25,
-    ...opts,
-  }),
   surface: 'hierarchical-layout',
 });
 
 layoutRegistry.register({
   id: 'preset',
   label: 'Preset',
-  getLayout: (_cy, opts) => ({
-    name: 'preset',
-    positions: undefined,
-    ...opts,
-  }),
   surface: null,
 });
 
 layoutRegistry.register({
   id: 'concentric-urgency',
   label: 'Urgency',
-  glyphsOnly: true,
   recommendedFor: ['goal'],
-  getLayout: (cy, opts) => ({
-    name: 'concentric',
-    animate: true,
-    animationDuration: 300,
-    fit: (opts?.fit as boolean) ?? false,
-    padding: NODE_GUTTER,
-    concentric: (node: any) => {
-      return node.data('priority') ?? node.data('confidence') ?? 0;
-    },
-    levelWidth: () => 2,
-    ...opts,
-  }),
   surface: 'radial-layout',
 });
 
-// SpaceGraph-native layouts: 3D-first arrangements with 2D fallbacks so one
-// layout selector drives both renderers.
-for (const [id, label, surface, fallback] of [
-  ['circular', 'Circular', 'circular-layout', 'circle'],
-  ['grid', 'Grid', 'grid-layout', 'grid'],
+// SpaceGraph-native layouts with deterministic positions fallback.
+for (const [id, label, surface] of [
+  ['circular', 'Circular', 'circular-layout'],
+  ['grid', 'Grid', 'grid-layout'],
 ] as const) {
-  layoutRegistry.register({
-    id,
-    label,
-    glyphsOnly: true,
-    getLayout: (cy, opts) => ({
-      name: fallback,
-      animate: true,
-      animationDuration: 300,
-      fit: (opts?.fit as boolean) ?? false,
-      padding: NODE_GUTTER,
-      ...opts,
-    }),
-    surface,
-  });
+  layoutRegistry.register({ id, label, surface });
 }
 
 layoutRegistry.register({
   id: 'cluster',
   label: 'Cluster',
-  glyphsOnly: true,
   surface: 'cluster-layout',
   surfaceOpts: { clusterBy: 'kind' },
-  getLayout: (cy, opts) => {
-    const glyphs = glyphNodes(cy);
-    const positions = kindClusterPositions(
-      glyphs.map((node) => ({ id: node.id(), data: node.data() as Record<string, unknown> }))
-    );
-    return {
-      name: 'preset',
-      positions: (node: NodeSingular) => positions.get(node.id()) ?? node.position(),
-      animate: true,
-      animationDuration: 300,
-      fit: (opts?.fit as boolean) ?? false,
-      padding: NODE_GUTTER,
-      ...opts,
-    };
-  },
 });
 
-for (const [id, label, surface, fallback] of [
-  ['tree', 'Tree', 'tree-layout', 'breadthfirst'],
-  ['spectral', 'Spectral', 'spectral-layout', 'concentric'],
+for (const [id, label, surface] of [
+  ['tree', 'Tree', 'tree-layout'],
+  ['spectral', 'Spectral', 'spectral-layout'],
 ] as const) {
-  layoutRegistry.register({
-    id,
-    label,
-    glyphsOnly: true,
-    getLayout: (cy, opts) => ({
-      name: fallback,
-      animate: true,
-      animationDuration: 300,
-      fit: (opts?.fit as boolean) ?? false,
-      padding: NODE_GUTTER,
-      ...opts,
-    }),
-    surface,
-  });
+  layoutRegistry.register({ id, label, surface });
 }
 
 /**
  * Conversation layouts (§5.3, Phase 2.2) arrange the semantic conversation, not
  * the reasoning graph. Positions come from the pure `conversationPositions`
- * projection, so the placement is deterministic and unit-testable; the registry
- * just runs them through a `preset` layout.
+ * projection, so the placement is deterministic and unit-testable.
  */
 for (const id of CONVERSATION_LAYOUT_IDS) {
   layoutRegistry.register({
     id,
     label: CONVERSATION_LAYOUT_CATALOG[id].label,
     scope: 'conversation',
-    getLayout: (_cy, opts) => {
-      const positions = conversationPositions($workspaceGraph.get(), id);
-      return {
-        name: 'preset',
-        positions: (node: NodeSingular) => positions.get(node.id()) ?? node.position(),
-        fit: (opts?.fit as boolean) ?? true,
-        padding: 40,
-        animate: false,
-        ...opts,
-      };
-    },
     surface: null,
+    positions: (graph) => conversationPositions(graph, id as ConversationLayoutId),
   });
 }
 
 /**
  * Reasoning layouts (§3.4, Phase 3) arrange the reasoning structure: provenance
- * chains, the gate pipeline, contradictions and resource lanes. Concept-scope
- * and deterministic, via the pure `reasoningPositions` projection.
+ * chains, the gate pipeline, contradictions and resource lanes.
  */
 const REASONING_LENSES: Record<ReasoningLayoutId, Lens> = {
   'reasoning-provenance': 'belief',
@@ -405,17 +232,7 @@ for (const id of REASONING_LAYOUT_IDS) {
     id,
     label: REASONING_LAYOUT_CATALOG[id].label,
     recommendedFor: [REASONING_LENSES[id]],
-    getLayout: (_cy, opts) => {
-      const positions = reasoningPositions($workspaceGraph.get(), id);
-      return {
-        name: 'preset',
-        positions: (node: NodeSingular) => positions.get(node.id()) ?? node.position(),
-        fit: (opts?.fit as boolean) ?? true,
-        padding: 40,
-        animate: false,
-        ...opts,
-      };
-    },
     surface: null,
+    positions: (graph) => reasoningPositions(graph, id),
   });
 }

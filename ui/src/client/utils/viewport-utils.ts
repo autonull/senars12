@@ -2,7 +2,7 @@ import { $activeLens, $lensViewport, $viewport } from '../core/index';
 
 /**
  * Viewport synchronization utilities shared between 2D and 3D graph viewports.
- * Encapsulates the per-lens viewport persistence pattern used by both cytoscape and SpaceGraph.
+ * Encapsulates the per-lens viewport persistence pattern used by both 2D and 3D SpaceGraph adapters.
  */
 
 /**
@@ -47,7 +47,7 @@ export type ViewportSetter = (vp: { x: number; y: number; zoom: number }) => voi
 
 /**
  * Creates a viewport sync object with standard methods.
- * Both cytoscape and SpaceGraph implementations can use this to avoid duplication.
+ * Both 2D and 3D viewport adapters use this to avoid duplication.
  */
 export function createViewportSync(
   getRenderer: () => {

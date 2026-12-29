@@ -47,7 +47,7 @@ import {
   spaceGraphTheme,
   workspaceCardStyle,
 } from '../../spacegraph/adapter-3d';
-import { getSpaceGraphViewport } from '../../spacegraph/spacegraph-viewport';
+import { getSpaceGraphViewport } from '../../spacegraph/active-viewport';
 import { theme } from '../../utils/theme';
 
 interface SpaceGraphNodeSpec {
@@ -330,11 +330,9 @@ class Graph3DRenderer implements WorkspaceRenderer {
 
     // Restore viewport if we have saved state
     if (this.viewportState) {
-      const { Vector3 } = await import('three');
-      sg.cameraControls.setTargetSmooth(
-        new Vector3(...this.viewportState.target),
-        this.viewportState.zoom * 500,
-        0.5
+      sg.setCamera(
+        [this.viewportState.target[0], this.viewportState.target[1] + this.viewportState.zoom * 500, this.viewportState.target[2]],
+        this.viewportState.target
       );
     } else {
       sg.fitView(undefined, 0.3);
@@ -518,13 +516,7 @@ class Graph3DRenderer implements WorkspaceRenderer {
     // Fly camera to the node
     const node = sg.getNode(targetId);
     if (node) {
-      const distance = 150;
-      const { Vector3 } = await import('three');
-      sg.cameraControls.flyTo(
-        new Vector3(node.position.x, node.position.y, node.position.z),
-        distance,
-        1.0
-      );
+      sg.focusNode(targetId, 150, 1.0);
     }
   }
 

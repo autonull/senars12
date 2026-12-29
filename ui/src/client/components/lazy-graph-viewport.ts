@@ -18,7 +18,7 @@ export class LazyGraphViewport extends BaseComponent {
     super.connectedCallback();
     if (!this.loaded) {
       // @vite-chunkName: graph-viewport
-      await import(/* webpackChunkName: "graph-viewport" */ './graph-viewport');
+      await import(/* webpackChunkName: "graph-viewport" */ '../spacegraph/graph-viewport');
       this.loaded = true;
     }
   }

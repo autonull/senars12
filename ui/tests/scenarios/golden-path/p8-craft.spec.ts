@@ -14,7 +14,7 @@ test('P8.2 — keyboard-reachable graph contents and craft target sizes @golden'
 
   // Every canvas node is reachable from the keyboard mirror.
   const options = page.locator(
-    'spacegraph-viewport [role="group"][aria-label="Graph contents"] [role="option"]'
+    '[role="group"][aria-label="Graph contents"] [role="option"]'
   );
   await expect.poll(() => options.count()).toBeGreaterThan(0);
   await options.first().focus();

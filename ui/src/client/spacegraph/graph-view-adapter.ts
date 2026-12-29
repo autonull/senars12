@@ -1,0 +1,660 @@
+import { AccessibilityLayer } from 'spacegraphjs/a11y/AccessibilityLayer';
+import { SpaceGraph } from 'spacegraphjs/SpaceGraph';
+import { worldToScreen } from 'spacegraphjs/utils/projection';
+import type {
+  GraphViewAccessibility,
+  GraphViewAdapter,
+  GraphViewCapabilities,
+  GraphViewDimension,
+  GraphViewEvent,
+  GraphViewEventListener,
+  GraphViewMinimapSnapshot,
+  GraphViewScreenNode,
+  GraphViewSpec,
+  GraphViewViewport,
+} from '../core/graph-view-spec';
+import type { Delta } from '../modulation/types';
+import { layoutRegistry } from '../utils/layout-registry';
+import { theme } from '../utils/theme';
+import {
+  applyDelta,
+  applyFocusOverlay,
+  checkUnsupportedChannels,
+  clearNodeStyles,
+  focusNeighborhood,
+  glyphNodeType,
+  grayEdgeData,
+  spaceGraphTheme,
+  workspaceNodeSpec,
+} from './adapter-3d';
+import { edgePairCounts, edgePairKey, edgeRenderSpec } from './edge-bundling';
+
+const FIT_INSETS = { top: 56, right: 24, bottom: 24, left: 24 };
+const GEOMETRY_STYLE = {
+  workspace: { width: 192, height: 64 },
+  glyph: { width: 28, height: 20 },
+} as const;
+
+type SpaceGraphInstance = InstanceType<typeof SpaceGraph>;
+
+const isOverlayId = (id: string): boolean =>
+  id.startsWith('trace:') || id.startsWith('telemetry:');
+
+const SPACEGRAPH_EDGE_TYPES = new Set([
+  'Edge',
+  'CurvedEdge',
+  'BundledEdge',
+  'DottedEdge',
+  'AnimatedEdge',
+  'DynamicThicknessEdge',
+  'FlowEdge',
+  'FluxEdge',
+  'InterGraphEdge',
+  'LabeledEdge',
+  'TaperedEdge',
+  'Wire',
+]);
+
+const rendererEdgeType = (type: string | undefined): string => {
+  if (type === 'derivation') return 'CurvedEdge';
+  if (type && SPACEGRAPH_EDGE_TYPES.has(type)) return type;
+  return 'Edge';
+};
+
+export class SpaceGraphViewAdapter implements GraphViewAdapter {
+  readonly capabilities: GraphViewCapabilities;
+
+  private sg: SpaceGraphInstance | null = null;
+  private host: HTMLElement | null = null;
+  private a11y: AccessibilityLayer | null = null;
+  private a11yHost: HTMLElement | null = null;
+  private readonly listeners = new Set<GraphViewEventListener>();
+  private readonly unsubs: (() => void)[] = [];
+  private readonly workspaceSignatures = new Map<string, string>();
+  private lastSpec: GraphViewSpec | null = null;
+  private suspended = false;
+  private disposed = false;
+  private lastUnsupported: string[] = [];
+
+  constructor(private readonly dimension: GraphViewDimension) {
+    this.capabilities = {
+      dimension,
+      labels: true,
+      htmlOverlays: true,
+      minimap: true,
+      turnMap: true,
+      layouts: true,
+      keyboard: true,
+      touch: true,
+      accessibleFallback: true,
+    };
+  }
+
+  get instance(): SpaceGraphInstance | null {
+    return this.sg;
+  }
+
+  get unsupportedChannels(): readonly string[] {
+    return this.lastUnsupported;
+  }
+
+  async mount(host: HTMLElement): Promise<void> {
+    if (this.disposed || this.sg) return;
+    this.host = host;
+    const sg = await SpaceGraph.create(
+      host,
+      { nodes: [], edges: [] },
+      {
+        render: { depth: this.dimension === '3d' ? 'orbit' : 'flat' },
+        theme: spaceGraphTheme(),
+        keyboard: 'container',
+        reducedMotion: undefined,
+      }
+    );
+    if (this.disposed) {
+      sg.dispose();
+      return;
+    }
+    this.sg = sg;
+    this.bindAccessibility(sg, host);
+    this.bindPlugins(sg);
+    if (this.lastSpec) this.update(this.lastSpec);
+    sg.render();
+  }
+
+  private bindPlugins(sg: SpaceGraphInstance): void {
+    void import('spacegraphjs/plugins/LODPlugin')
+      .then((mod) => {
+        if (!this.sg || this.disposed) return;
+        const LODPluginClass = mod.LODPlugin;
+        const lod = new LODPluginClass({
+          maxDistance: 3000,
+          transitionRange: 500,
+          maxVisibleExtent: 5000,
+          extentTransitionRange: 1000,
+        });
+        return sg.pluginManager.use(lod);
+      })
+      .catch(() => {});
+  }
+
+  private bindAccessibility(sg: SpaceGraphInstance, host: HTMLElement): void {
+    const a11yHost = document.createElement('div');
+    a11yHost.className = 'graph-a11y';
+    host.appendChild(a11yHost);
+    this.a11yHost = a11yHost;
+    this.a11y = new AccessibilityLayer(a11yHost, {
+      label: 'Graph contents',
+      edgeLabel: 'Graph connections',
+      onSelect: (id) => this.emit({ type: 'node-click', id }),
+      onEscape: () => this.emit({ type: 'background-click' }),
+    });
+    const nodeEvent = (data: { id?: string; node?: { id: string }; originalEvent?: MouseEvent }) => {
+      const id = data.id ?? data.node?.id;
+      if (!id) return;
+      this.emit({ type: 'node-click', id, shiftKey: data.originalEvent?.shiftKey });
+    };
+    this.unsubs.push(sg.watch('node:click', nodeEvent));
+    this.unsubs.push(
+      sg.watch('edge:click', (data: { id?: string; edge?: { id: string } }) => {
+        const id = data.id ?? data.edge?.id;
+        if (!id) return;
+        const edge = sg.getEdge(id) as any;
+        const source = String(edge?.source?.id ?? edge?.source ?? '');
+        const target = String(edge?.target?.id ?? edge?.target ?? '');
+        this.emit({ type: 'edge-click', id, source, target });
+      })
+    );
+    this.unsubs.push(sg.watch('background:click', () => this.emit({ type: 'background-click' })));
+    this.unsubs.push(
+      sg.watch('node:dblclick', (data: { node?: { id: string }; id?: string }) => {
+        const id = data.node?.id ?? data.id;
+        if (id) this.emit({ type: 'node-dblclick', id });
+      })
+    );
+    this.unsubs.push(
+      sg.watch('edge:dblclick', (data: { edge?: { id: string; source?: any; target?: any } }) => {
+        const edge = data.edge;
+        if (!edge?.id) return;
+        this.emit({
+          type: 'edge-dblclick',
+          id: edge.id,
+          source: String(edge.source?.id ?? edge.source ?? ''),
+          target: String(edge.target?.id ?? edge.target ?? ''),
+        });
+      })
+    );
+    this.unsubs.push(
+      sg.watch('node:contextmenu', (data: { node?: { id: string }; event?: MouseEvent }) => {
+        const id = data.node?.id;
+        if (!id) return;
+        const point = this.pointerPoint(data.event);
+        this.emit({ type: 'node-contextmenu', id, ...point });
+      })
+    );
+    this.unsubs.push(
+      sg.watch(
+        'edge:contextmenu',
+        (data: { edge?: { id: string; source?: any; target?: any }; event?: MouseEvent }) => {
+          const edge = data.edge;
+          if (!edge?.id) return;
+          const point = this.pointerPoint(data.event);
+          this.emit({
+            type: 'edge-contextmenu',
+            id: edge.id,
+            source: String(edge.source?.id ?? edge.source ?? ''),
+            target: String(edge.target?.id ?? edge.target ?? ''),
+            ...point,
+          });
+        }
+      )
+    );
+    this.unsubs.push(
+      sg.watch('node:pointerenter', (data: { node?: { id: string }; event?: MouseEvent }) => {
+        const id = data.node?.id;
+        if (id) this.emit({ type: 'node-hover', id, entered: true, ...this.pointerPoint(data.event) });
+      })
+    );
+    this.unsubs.push(
+      sg.watch('node:pointerleave', (data: { node?: { id: string } }) => {
+        const id = data.node?.id;
+        if (id) this.emit({ type: 'node-hover', id, entered: false });
+      })
+    );
+    this.unsubs.push(
+      sg.watch(
+        'edge:pointerenter',
+        (data: { edge?: { id: string; source?: any; target?: any }; event?: MouseEvent }) => {
+          const edge = data.edge;
+          if (!edge?.id) return;
+          this.emit({
+            type: 'edge-hover',
+            id: edge.id,
+            source: String(edge.source?.id ?? edge.source ?? ''),
+            target: String(edge.target?.id ?? edge.target ?? ''),
+            entered: true,
+            ...this.pointerPoint(data.event),
+          });
+        }
+      )
+    );
+    this.unsubs.push(
+      sg.watch('edge:pointerleave', (data: { edge?: { id: string; source?: any; target?: any } }) => {
+        const edge = data.edge;
+        if (!edge?.id) return;
+        this.emit({
+          type: 'edge-hover',
+          id: edge.id,
+          source: String(edge.source?.id ?? edge.source ?? ''),
+          target: String(edge.target?.id ?? edge.target ?? ''),
+          entered: false,
+        });
+      })
+    );
+  }
+
+  private pointerPoint(event?: MouseEvent): { x: number; y: number } {
+    if (!event || !this.host) return { x: 0, y: 0 };
+    const rect = this.host.getBoundingClientRect();
+    return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+  }
+
+  private emit(event: GraphViewEvent): void {
+    for (const listener of this.listeners) listener(event);
+  }
+
+  subscribe(listener: GraphViewEventListener): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  update(spec: GraphViewSpec): void {
+    this.lastSpec = spec;
+    if (!this.sg || this.suspended || this.disposed) return;
+    this.applySpec(this.sg, spec);
+  }
+
+  private applySpec(sg: SpaceGraphInstance, spec: GraphViewSpec): void {
+    const desiredNodes = new Map(spec.nodes.map((node) => [node.id, node]));
+    const desiredEdges = new Map(spec.edges.map((edge) => [edge.id, edge]));
+    const currentNodeIds = new Set<string>(sg.graph.nodes.keys() as Iterable<string>);
+    const currentEdgeIds = new Set<string>(sg.graph.edges.keys() as Iterable<string>);
+    const engineNodes = spec.nodes.filter((node) => !node.workspace);
+
+    for (const id of currentNodeIds) {
+      if (isOverlayId(id)) continue;
+      if (!desiredNodes.has(id)) sg.removeNode(id);
+    }
+
+    const glyphType = glyphNodeType(engineNodes.length);
+    for (const node of engineNodes) {
+      const existing = sg.getNode(node.id) as any;
+      const kind = node.kind ?? 'concept';
+      if (existing) {
+        sg.update({
+          nodes: [
+            {
+              id: node.id,
+              label: node.label,
+              data: {
+                ...(node.data ?? {}),
+                label: node.label,
+                priority: node.priority,
+                confidence: node.confidence,
+                isContradiction: node.isContradiction,
+                kind,
+              },
+            },
+          ],
+        });
+        continue;
+      }
+      const data: Record<string, unknown> = {
+        ...(node.data ?? {}),
+        color: theme.colors.textSecondary,
+        priority: node.priority,
+        confidence: node.confidence,
+        isContradiction: node.isContradiction,
+        label: node.label,
+        html: (node.data as Record<string, unknown> | undefined)?.html,
+        kind,
+        shape: 'sphere',
+        geometryFamily: 'sphere',
+        size: 56,
+      };
+      sg.addNode({
+        id: node.id,
+        type: glyphType,
+        label: node.label,
+        position: node.position ? [...node.position] as [number, number, number] : [0, 0, 0],
+        data,
+      });
+    }
+
+    for (const [id, node] of [...sg.graph.nodes]) {
+      if ((node as any).data?.workspace === true && !desiredNodes.has(id)) sg.removeNode(id);
+    }
+
+    for (const node of spec.nodes) {
+      if (!node.workspace) continue;
+      const position: [number, number, number] = node.position
+        ? [node.position[0], node.position[1], node.position[2]]
+        : [0, 0, 0];
+      const existing = sg.getNode(node.id) as any;
+      const signature = `${node.label}|${node.kind ?? 'raw'}`;
+      if (existing && this.workspaceSignatures.get(node.id) === signature) {
+        if (existing.object?.position) {
+          sg.update({ nodes: [{ id: node.id, position }] });
+        }
+        continue;
+      }
+      if (existing) sg.removeNode(node.id);
+      const specNode = workspaceNodeSpec(
+        {
+          id: node.id,
+          label: node.label,
+          term: node.term ?? node.label,
+          nodeType: 'workspace',
+          kind: node.kind ?? 'raw',
+          role: node.role ?? 'system',
+          status: node.status,
+        },
+        position
+      );
+      sg.addNode(specNode);
+      this.workspaceSignatures.set(node.id, signature);
+    }
+    for (const id of [...this.workspaceSignatures.keys()]) {
+      if (!desiredNodes.has(id)) this.workspaceSignatures.delete(id);
+    }
+
+    const desiredEngineEdges = spec.edges.filter((edge) => !edge.workspace);
+    const pairCounts = edgePairCounts(
+      desiredEngineEdges.map((edge) => ({
+        id: edge.id,
+        source: edge.source,
+        target: edge.target,
+        type: edge.type,
+      }))
+    );
+    for (const id of currentEdgeIds) {
+      if (isOverlayId(id)) continue;
+      if (!desiredEdges.has(id)) sg.removeEdge(id);
+    }
+    for (const [id, edge] of [...sg.graph.edges]) {
+      if ((edge as any).data?.workspace === true && !desiredEdges.has(id)) sg.removeEdge(id);
+    }
+    for (const edge of spec.edges) {
+      if (currentEdgeIds.has(edge.id)) continue;
+      if (edge.workspace) {
+        sg.addEdge({
+          id: edge.id,
+          source: edge.source,
+          target: edge.target,
+          type: 'CurvedEdge',
+          data: grayEdgeData({
+            ...(edge.data ?? {}),
+            label: edge.label,
+            workspace: true,
+          }),
+        });
+        continue;
+      }
+      const specEdge = edgeRenderSpec(
+        {
+          id: edge.id,
+          source: edge.source,
+          target: edge.target,
+          type: edge.type,
+          data: edge.data as Record<string, unknown> | undefined,
+        },
+        pairCounts.get(edgePairKey(edge.source, edge.target)) ?? 1
+      );
+      sg.addEdge({
+        id: edge.id,
+        source: edge.source,
+        target: edge.target,
+        type: rendererEdgeType(specEdge.type),
+        data: { ...(edge.data ?? {}), ...specEdge.data },
+      });
+    }
+
+    for (const node of spec.nodes) {
+      const live = sg.getNode(node.id) as any;
+      if (!live) continue;
+      const visible = node.visible !== false;
+      if (live.object) live.object.visible = visible;
+      if (live.domElement) live.domElement.style.display = visible ? '' : 'none';
+    }
+    for (const edge of spec.edges) {
+      const live = sg.getEdge(edge.id) as any;
+      if (!live) continue;
+      const visible = edge.visible !== false;
+      if (live.object) live.object.visible = visible;
+    }
+
+    clearNodeStyles(sg);
+    const isEdge = (id: string) => desiredEdges.has(id);
+    this.lastUnsupported = checkUnsupportedChannels(spec.delta ?? new Map(), isEdge);
+    if (spec.delta) {
+      applyDelta(
+        {
+          getNode: sg.getNode.bind(sg),
+          getEdge: sg.getEdge.bind(sg),
+          updatePosition: (id, position) => {
+            const node = sg.getNode(id);
+            if (node) sg.update({ nodes: [{ id, position }] });
+          },
+        },
+        spec.delta
+      );
+    }
+    const focusId = spec.focusId ?? null;
+    applyFocusOverlay(sg, focusId, focusNeighborhood(focusId ?? '', spec.edges));
+
+    sg.selection.clear();
+    for (const id of spec.selection) sg.select(id);
+    this.updateAccessibility(spec);
+    sg.requestFrame?.();
+  }
+
+  private updateAccessibility(spec: GraphViewSpec): void {
+    if (!this.a11y) return;
+    this.a11y.setItems(
+      spec.nodes.map((node) => ({
+        id: node.id,
+        label: node.label,
+        kind: node.kind ?? node.nodeType ?? '',
+        status: node.isContradiction ? 'contradiction' : node.status,
+      }))
+    );
+    this.a11y.setEdges(
+      spec.edges.map((edge) => ({
+        id: edge.id,
+        source: edge.source,
+        target: edge.target,
+        label: `${edge.source} to ${edge.target}`,
+      }))
+    );
+    this.a11y.setSelected([...spec.selection]);
+  }
+
+  applyChannels(delta: Delta): void {
+    if (!this.sg || this.suspended || this.disposed) return;
+    applyDelta(
+      {
+        getNode: this.sg.getNode.bind(this.sg),
+        getEdge: this.sg.getEdge.bind(this.sg),
+        updatePosition: (id, position) => {
+          const node = this.sg?.getNode(id);
+          if (node) this.sg?.update({ nodes: [{ id, position }] });
+        },
+      },
+      delta
+    );
+    this.sg.requestFrame?.();
+  }
+
+  focus(id: string | null): void {
+    if (!id || !this.sg) return;
+    this.sg.focusNode(id, 100, this.dimension === '3d' ? 0.4 : 0.3);
+  }
+
+  centerOn(id: string | null): void {
+    this.focus(id);
+  }
+
+  fit(_policy: string): void {
+    if (!this.sg) return;
+    this.sg.fitView(
+      undefined,
+      0.3,
+      undefined,
+      this.dimension === '3d' ? { insets: FIT_INSETS } : undefined
+    );
+  }
+
+  runLayout(layoutId: string, options?: Record<string, unknown>): void {
+    if (!this.sg) return;
+    layoutRegistry.runSurface(this.sg, layoutId, options);
+  }
+
+  getViewport(): GraphViewViewport {
+    const viewport = this.sg?.viewport;
+    const center = viewport?.center ?? [0, 0, 0];
+    return { x: Number(center[0] ?? 0), y: Number(center[1] ?? 0), zoom: Number(viewport?.zoom ?? 1) };
+  }
+
+  setViewport(viewport: GraphViewViewport): void {
+    if (!this.sg) return;
+    this.sg.flyToViewport({ zoom: viewport.zoom, center: [viewport.x, viewport.y, 0] }, 0);
+  }
+
+  minimapSnapshot(): GraphViewMinimapSnapshot {
+    const sg = this.sg as any;
+    if (!sg) return { nodes: [], edges: [], center: { x: 0, y: 0 }, extent: { width: 600, height: 600 } };
+    const extent = sg.renderer?.getWorldExtent?.() ?? { width: 600, height: 600 };
+    const center = sg.cameraControls?.target ?? { x: 0, y: 0, z: 0 };
+    const selected = new Set(this.lastSpec?.selection ?? []);
+    const nodes = [...(sg.graph.nodes.values() as Iterable<any>)].map((node) => {
+      const p = node.object?.position ?? node.position;
+      const workspace = node.data?.workspace === true || Boolean(node.domElement);
+      return {
+        id: String(node.id),
+        x: Number(p?.x ?? 0),
+        y: Number(p?.y ?? 0),
+        width: Number(node.data?.width ?? (workspace ? GEOMETRY_STYLE.workspace.width : GEOMETRY_STYLE.glyph.width)),
+        height: Number(node.data?.height ?? (workspace ? GEOMETRY_STYLE.workspace.height : GEOMETRY_STYLE.glyph.height)),
+        dom: workspace,
+        selected: selected.has(String(node.id)),
+        contradiction: Boolean(node.data?.isContradiction ?? node.data?.contradiction),
+      };
+    });
+    const edges = [...(sg.graph.edges.values() as Iterable<any>)]
+      .map((edge) => ({
+        source: typeof edge.source === 'string' ? edge.source : String(edge.source?.id ?? ''),
+        target: typeof edge.target === 'string' ? edge.target : String(edge.target?.id ?? ''),
+      }))
+      .filter((edge) => edge.source && edge.target);
+    return {
+      nodes,
+      edges,
+      center: { x: Number(center.x ?? 0), y: Number(center.y ?? 0) },
+      extent: { width: Math.max(extent.width, 1), height: Math.max(extent.height, 1) },
+    };
+  }
+
+  screenNodes(): readonly GraphViewScreenNode[] {
+    const sg = this.sg as any;
+    const host = this.host;
+    if (!sg || !host) return [];
+    const rect = host.getBoundingClientRect();
+    const canvas = { clientWidth: rect.width, clientHeight: rect.height };
+    const selected = new Set(this.lastSpec?.selection ?? []);
+    const out: GraphViewScreenNode[] = [];
+    for (const node of sg.graph.nodes.values() as Iterable<any>) {
+      const el = node.domElement as HTMLElement | undefined;
+      let x: number;
+      let y: number;
+      let w: number;
+      let h: number;
+      if (el) {
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height) continue;
+        x = r.left - rect.left + r.width / 2;
+        y = r.top - rect.top + r.height / 2;
+        w = r.width;
+        h = r.height;
+      } else {
+        const position = node.object?.position ?? node.position;
+        if (!position) continue;
+        const screen = worldToScreen(position, sg.camera, canvas);
+        x = screen.x;
+        y = screen.y;
+        if (x < -100 || x > rect.width + 100 || y < -100 || y > rect.height + 100) continue;
+        w = GEOMETRY_STYLE.glyph.width;
+        h = GEOMETRY_STYLE.glyph.height;
+      }
+      out.push({
+        id: String(node.id),
+        label: String(node.data?.label ?? node.label ?? node.id),
+        x,
+        y,
+        w,
+        h,
+        selected: selected.has(String(node.id)),
+        contradiction: Boolean(node.data?.isContradiction ?? node.data?.contradiction),
+      });
+    }
+    return out;
+  }
+
+  accessibility(): GraphViewAccessibility {
+    const spec = this.lastSpec;
+    return {
+      label: 'Graph contents',
+      edgeLabel: 'Graph connections',
+      items: (spec?.nodes ?? []).map((node) => ({
+        id: node.id,
+        label: node.label,
+        kind: node.kind ?? node.nodeType,
+        status: node.isContradiction ? 'contradiction' : node.status,
+      })),
+      edges: (spec?.edges ?? []).map((edge) => ({
+        id: edge.id,
+        source: edge.source,
+        target: edge.target,
+        label: `${edge.source} to ${edge.target}`,
+      })),
+      selected: spec?.selection ?? [],
+    };
+  }
+
+  suspend(): void {
+    if (this.suspended || this.disposed) return;
+    this.suspended = true;
+    this.sg?.pause();
+  }
+
+  resume(): void {
+    if (!this.suspended || this.disposed) return;
+    this.suspended = false;
+    this.sg?.resume();
+    if (this.sg && this.lastSpec) this.applySpec(this.sg, this.lastSpec);
+  }
+
+  dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
+    for (const unsub of this.unsubs.splice(0)) unsub();
+    this.listeners.clear();
+    this.a11y?.dispose();
+    this.a11y = null;
+    this.a11yHost?.remove();
+    this.a11yHost = null;
+    this.sg?.dispose();
+    this.sg = null;
+    this.host = null;
+    this.workspaceSignatures.clear();
+  }
+}

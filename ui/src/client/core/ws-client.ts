@@ -82,7 +82,7 @@ export function connect(): void {
         console.error('[WS] Malformed message dropped:', validation.error, ev.data);
         return;
       }
-      // Dispatch to handler (includes cytoscape if available)
+      // Dispatch to the protocol handler
       catalog.handleClient(json);
     }
   };

@@ -64,7 +64,7 @@ for (const cell of VISUAL_CELLS) {
 
     const settle = async (layout?: string) => {
       // Ready when the active renderer has data: the graph renderer exposes a
-      // cytoscape count, the notebook/3D renderers only the shared store.
+      // graph surface count, the notebook/3D renderers only the shared store.
       await page.waitForFunction(
         () => {
           const api = (window as Record<string, unknown>).__testApi as {

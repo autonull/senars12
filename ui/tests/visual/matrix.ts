@@ -789,7 +789,7 @@ const appPage = (id: string, title: string, explain: string, preset: string): Vi
  * The curated visual matrix. Cells are data: the spec renders each through the
  * real boot path, `surface` keys the §P1 coverage contract (see
  * `visual-coverage.test.ts`), and layouts are forced deterministic because
- * cytoscape `cose` seeds positions from `Math.random`.
+ * force layouts seed positions from `Math.random`.
  *
  * Base cells are generated from the surface registry (see `generate-visual-cells.ts`);
  * hand-curated cells below override/extend by `id`.

@@ -61,7 +61,7 @@ test.describe('Relational Gate: edit edge', () => {
     await expect(drawer).toBeVisible({ timeout: 3000 });
 
     // Click background to clear selection
-    await page.locator('graph-viewport #cy-container').click({ position: { x: 10, y: 10 } });
+    await page.locator('graph-viewport #sg-container').click({ position: { x: 10, y: 10 } });
 
     // Verify edge selection is cleared (client maps null store values to '')
     const selectedEdgeId = await testApi.getStoreState('selectedEdgeId');

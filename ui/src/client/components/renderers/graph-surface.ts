@@ -5,8 +5,8 @@
  * graph is — the same discipline that keeps panels out of the shell.
  *
  * Both viewport branches render lazy elements (imported here so every host
- * registers them): `lazy-graph-viewport` pulls the real `graph-viewport` on
- * connect (2D), `lazy-spacegraph-viewport` pulls the 3D/WebGPU stack on
+ * registers them): `lazy-graph-viewport` pulls the real 2D SpaceGraph
+ * adapter on connect, `lazy-spacegraph-viewport` pulls the 3D stack on
  * connect (3D) — neither heavy stack loads until its mode renders. `s-view`
  * is registered by the view barrel, matching how this module references tags.
  */
