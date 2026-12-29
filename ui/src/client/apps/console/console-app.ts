@@ -8,6 +8,7 @@
 import { type DerivationRecord, mintCognitiveEvent } from '@senars/schemas/index';
 import { css, html, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
+import { observePaneVisibility } from '../../components/pane-visibility';
 import { FILTER_FACETS } from '../../core/filter-facets';
 import { GRAPH_LAYER_FACETS } from '../../core/graph-layer-defs';
 import { type AppDescriptor, defineApp } from '../../framework/app';
@@ -136,9 +137,11 @@ export class ConsoleSurface extends BaseComponent {
   @state() private draft = '';
   @state() private showEvents = true;
   private seenActivity = new Set<string>();
+  #stopVisibility?: () => void;
 
   override connectedCallback(): void {
     super.connectedCallback();
+    this.#stopVisibility = observePaneVisibility(this, 'console');
     this.watch($cognitiveEvents);
     this.watchWith($activity, (entries) => {
       for (const entry of entries) {
@@ -146,11 +149,21 @@ export class ConsoleSurface extends BaseComponent {
         if (this.seenActivity.has(key)) continue;
         this.seenActivity.add(key);
         if (entry.status === 'pending') continue;
-        this.addLog(entry.status === 'ok' ? 'output' : 'error', `[${entry.intent}] ${entry.message}`);
+        const detail = [entry.cause, entry.remedy].filter(Boolean).join(' · ');
+        this.addLog(
+          entry.status === 'ok' ? 'output' : 'error',
+          `[${entry.intent}] ${entry.message}${detail ? ` — ${detail}` : ''}`
+        );
       }
     });
     this.addLog('info', 'Console ready. Type Narsese or commands.');
     this.addLog('info', 'Commands: :run <n>, :step, :abort, :beliefs, :events on|off, :clear');
+  }
+
+  override disconnectedCallback(): void {
+    this.#stopVisibility?.();
+    this.#stopVisibility = undefined;
+    super.disconnectedCallback();
   }
 
   private addLog(type: LogEntry['type'], text: string): void {

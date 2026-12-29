@@ -1,10 +1,18 @@
 import { css, html, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { BaseComponent } from '../core/base-component';
-import { eventBus, payloadOf, send, tracePayloadOf } from '../core/index';
-import { focus } from '../framework/coordinates';
-import { DEFAULT_VISIBLE_ROWS, visibleRows } from '../utils/virtual-list';
 import {
+  $activity,
+  eventBus,
+  latestOutcomes,
+  payloadOf,
+  send,
+  tracePayloadOf,
+} from '../core/index';
+import {
+  $artifactContent,
+  $artifactExport,
+  $artifacts,
   $cognitiveEvents,
   $connectionState,
   $contextSections,
@@ -18,12 +26,12 @@ import {
   $memoryContent,
   $memoryFiles,
   $mettaResult,
-  $artifacts,
-  $artifactContent,
-  $artifactExport,
   $shareUrl,
   $workspaceGraph,
 } from '../core/store';
+import { focus } from '../framework/coordinates';
+import { DEFAULT_VISIBLE_ROWS, visibleRows } from '../utils/virtual-list';
+import { observePaneVisibility } from './pane-visibility';
 
 type Tab = 'review' | 'memory' | 'context' | 'metta' | 'notebook' | 'proofs';
 
@@ -93,9 +101,13 @@ export class KnowledgePanel extends BaseComponent {
   @state() private draft = '';
   @state() private mettaDraft = '';
   @state() private shownAudit = DEFAULT_VISIBLE_ROWS;
+  #stopVisibility?: () => void;
+  #resyncUnsub?: () => void;
 
   override connectedCallback(): void {
     super.connectedCallback();
+    this.watch($activity);
+    this.#stopVisibility = observePaneVisibility(this, 'knowledge');
     this.watch($knowledgeContradictions);
     this.watch($knowledgeClaim);
     this.watch($knowledgeClaims);
@@ -123,6 +135,7 @@ export class KnowledgePanel extends BaseComponent {
     // Keep the docked inspector current as the session reasons: debounce so a
     // burst of derivations costs one query, not one per event.
     this.watchWith($cognitiveEvents, () => this.scheduleRefresh());
+    this.#resyncUnsub = eventBus.on('workspace:resync', () => this.scheduleRefresh());
   }
 
   private refreshTimer: ReturnType<typeof setTimeout> | undefined;
@@ -138,6 +151,10 @@ export class KnowledgePanel extends BaseComponent {
   override disconnectedCallback(): void {
     clearTimeout(this.refreshTimer);
     this.refreshTimer = undefined;
+    this.#stopVisibility?.();
+    this.#stopVisibility = undefined;
+    this.#resyncUnsub?.();
+    this.#resyncUnsub = undefined;
     super.disconnectedCallback();
   }
 
@@ -194,6 +211,9 @@ export class KnowledgePanel extends BaseComponent {
         return record ? [{ block, record }] : [];
       })
       .sort((a, b) => b.record.timestamp - a.record.timestamp);
+    const refusals = latestOutcomes().filter(
+      (outcome) => outcome.status === 'refused' || outcome.status === 'error'
+    );
     return html`
       <div class="panel" data-action="knowledge-panel">
         <div class="toolbar">
@@ -204,20 +224,42 @@ export class KnowledgePanel extends BaseComponent {
           <button role="tab" data-action="tab-metta" aria-selected=${this.tab === 'metta'} @click=${() => this.selectTab('metta')}>MeTTa</button>
           <button role="tab" data-action="tab-proofs" aria-selected=${this.tab === 'proofs'} @click=${() => this.selectTab('proofs')}>Proofs (${proofs.length})</button>
           <button role="tab" data-action="tab-notebook" aria-selected=${this.tab === 'notebook'} @click=${() => this.selectTab('notebook')}>Notebook</button>
-          <button data-action="knowledge-refresh" @click=${() => this.refresh()}>Refresh</button>
           ${this.docked ? '' : html`<button data-action="knowledge-close" @click=${() => this.toggle()}>Close</button>`}
         </div>
-        ${this.tab === 'review' ? html`
+        ${
+          this.tab === 'review'
+            ? html`
+          <h3>Gate refusals</h3>
+          ${
+            refusals.length === 0
+              ? html`<p class="muted">No refused or errored outcomes.</p>`
+              : refusals.map(
+                  (
+                    outcome
+                  ) => html`<div class="row" data-action="gate-refusal" data-outcome-id=${outcome.id}>
+                    <span class="warn">${outcome.intent}</span>
+                    <span>${outcome.message}</span>
+                    ${outcome.cause ? html`<span class="muted">Cause: ${outcome.cause}</span>` : ''}
+                    ${outcome.remedy ? html`<span class="muted">Remedy: ${outcome.remedy}</span>` : ''}
+                  </div>`
+                )
+          }
           <h3>Contradictions</h3>
           ${contradictions.length === 0 ? html`<p class="muted">No contradiction candidates.</p>` : ''}
-          ${claims.length ? html`<h3>Claims</h3>
-            ${claims.map((c) => html`<div class="row" data-claim=${c.term}>
+          ${
+            claims.length
+              ? html`<h3>Claims</h3>
+            ${claims.map(
+              (c) => html`<div class="row" data-claim=${c.term}>
               <button data-action="inspect-claim" @click=${() => {
                 $focusStack.set(focus.concept(c.term));
                 send({ type: 'knowledge.claim', term: c.term });
               }}>${c.term}</button>
               <span class="mono">${c.truth ? `f=${c.truth.f.toFixed(2)} c=${c.truth.c.toFixed(2)}` : 'no truth'}</span>
-            </div>`)}` : ''}
+            </div>`
+            )}`
+              : ''
+          }
           ${contradictions.map(
             (c) => html`<div class="row" data-contradiction=${c.term}>
               <button data-action="inspect-claim" @click=${() => {
@@ -227,7 +269,9 @@ export class KnowledgePanel extends BaseComponent {
               <span class="muted">${c.reason}</span>
             </div>`
           )}
-          ${claim ? html`
+          ${
+            claim
+              ? html`
             <h3>Claim inspector</h3>
             <div data-action="claim-detail">
               <div class="id">${claim.term}</div>
@@ -243,31 +287,41 @@ export class KnowledgePanel extends BaseComponent {
                 <button data-action="claim-promote" @click=${() => send({ type: 'knowledge.act', term: claim.term, action: 'promote', frequency: 1, confidence: 0.9 })}>Promote</button>
               </div>
             </div>
-          ` : ''}
+          `
+              : ''
+          }
           <h3>Audit</h3>
           ${audit.length === 0 ? html`<p class="muted">No curation actions recorded.</p>` : ''}
           ${(() => {
             const slice = visibleRows([...audit].reverse(), this.shownAudit);
             return html`${slice.items.map(
-            (entry) => html`<div class="row" data-action="audit-row" data-audit-id=${entry.id}>
+              (entry) => html`<div class="row" data-action="audit-row" data-audit-id=${entry.id}>
               <span class="status">${entry.action}</span>
               <span class="id">${entry.term}</span>
               ${entry.detail ? html`<span class="warn">${entry.detail}</span>` : ''}
-              ${entry.undone
-                ? entry.undoable
-                  ? html`<span class="muted">undone</span><button data-action="audit-redo" @click=${() => send({ type: 'knowledge.redo', id: entry.id })}>Redo</button>`
-                  : html`<span class="muted">undone</span>`
-                : entry.undoable
-                  ? html`<button data-action="audit-undo" @click=${() => send({ type: 'knowledge.undo', id: entry.id })}>Undo</button>`
-                  : ''}
+              ${
+                entry.undone
+                  ? entry.undoable
+                    ? html`<span class="muted">undone</span><button data-action="audit-redo" @click=${() => send({ type: 'knowledge.redo', id: entry.id })}>Redo</button>`
+                    : html`<span class="muted">undone</span>`
+                  : entry.undoable
+                    ? html`<button data-action="audit-undo" @click=${() => send({ type: 'knowledge.undo', id: entry.id })}>Undo</button>`
+                    : ''
+              }
             </div>`
-          )}
-          ${slice.hidden > 0
-            ? html`<button data-action="audit-more" @click=${() => (this.shownAudit = slice.next)}>Show ${slice.hidden} more</button>`
-            : ''}`;
+            )}
+          ${
+            slice.hidden > 0
+              ? html`<button data-action="audit-more" @click=${() => (this.shownAudit = slice.next)}>Show ${slice.hidden} more</button>`
+              : ''
+          }`;
           })()}
-        ` : ''}
-        ${this.tab === 'memory' ? html`
+        `
+            : ''
+        }
+        ${
+          this.tab === 'memory'
+            ? html`
           <h3>Memory documents ${budget.maxChars ? `(${budget.usedChars ?? 0}/${budget.maxChars} chars)` : ''}</h3>
           ${budget.overflow ? html`<p class="warn" data-action="memory-overflow">Budget exceeded — projection includes paths only.</p>` : ''}
           ${files.length === 0 ? html`<p class="muted">No memory documents.</p>` : ''}
@@ -277,16 +331,30 @@ export class KnowledgePanel extends BaseComponent {
               <span class="muted">${f.chars} chars</span>
             </div>`
           )}
-          ${content ? html`
+          ${
+            content
+              ? html`
             <textarea data-action="memory-editor" .value=${this.draft || content.content}
-              @input=${(e: Event) => { this.draft = (e.target as HTMLTextAreaElement).value; }}></textarea>
+              @input=${(e: Event) => {
+                this.draft = (e.target as HTMLTextAreaElement).value;
+              }}></textarea>
             <button data-action="save-memory" @click=${() => {
-              send({ type: 'memory.write', path: content.path, content: this.draft || content.content });
+              send({
+                type: 'memory.write',
+                path: content.path,
+                content: this.draft || content.content,
+              });
               this.draft = '';
             }}>Save ${content.path}</button>
-          ` : html`<p class="muted">Select a document to edit.</p>`}
-        ` : ''}
-        ${this.tab === 'context' ? html`
+          `
+              : html`<p class="muted">Select a document to edit.</p>`
+          }
+        `
+            : ''
+        }
+        ${
+          this.tab === 'context'
+            ? html`
           <h3>What is in the prompt</h3>
           ${truncations.length ? html`<p class="warn" data-action="context-truncations">Truncated: ${truncations.join(', ')}</p>` : ''}
           ${sections.length === 0 ? html`<p class="muted">No context preview available.</p>` : ''}
@@ -296,21 +364,34 @@ export class KnowledgePanel extends BaseComponent {
               <pre>${s.content}</pre>
             </div>`
           )}
-        ` : ''}
-        ${this.tab === 'metta' ? html`
+        `
+            : ''
+        }
+        ${
+          this.tab === 'metta'
+            ? html`
           <h3>MeTTa space</h3>
           <div class="toolbar">
             <input aria-label="MeTTa query" data-action="metta-input" placeholder="Filter atoms or evaluate (+ 2 2)"
-              .value=${this.mettaDraft} @input=${(e: Event) => { this.mettaDraft = (e.target as HTMLInputElement).value; }}
-              @keydown=${(e: KeyboardEvent) => { if (e.key === 'Enter') send({ type: 'knowledge.metta.query', query: this.mettaDraft }); }} />
+              .value=${this.mettaDraft} @input=${(e: Event) => {
+                this.mettaDraft = (e.target as HTMLInputElement).value;
+              }}
+              @keydown=${(e: KeyboardEvent) => {
+                if (e.key === 'Enter')
+                  send({ type: 'knowledge.metta.query', query: this.mettaDraft });
+              }} />
             <button data-action="metta-query" @click=${() => send({ type: 'knowledge.metta.query', query: this.mettaDraft })}>Query</button>
           </div>
           ${metta?.error ? html`<p class="warn" data-action="metta-error">${metta.error}</p>` : ''}
           ${metta?.result ? html`<pre data-action="metta-result">${metta.result}</pre>` : ''}
           ${metta?.atoms.length === 0 && !metta.result ? html`<p class="muted">No matching atoms.</p>` : ''}
           ${metta?.atoms.map((atom) => html`<div class="row mono" data-metta-atom=${atom}>${atom}</div>`) ?? ''}
-        ` : ''}
-        ${this.tab === 'proofs' ? html`
+        `
+            : ''
+        }
+        ${
+          this.tab === 'proofs'
+            ? html`
           <h3>Derivation proofs</h3>
           ${proofs.length === 0 ? html`<p class="muted">No derivations recorded yet.</p>` : ''}
           ${proofs.map(
@@ -338,14 +419,20 @@ export class KnowledgePanel extends BaseComponent {
               </details>
             </div>`
           )}
-        ` : ''}
-        ${this.tab === 'notebook' ? html`
+        `
+            : ''
+        }
+        ${
+          this.tab === 'notebook'
+            ? html`
           <h3>Notebook &amp; export</h3>
           ${artifactList.length === 0 ? html`<p class="muted">No artifacts available.</p>` : ''}
-          ${artifactList.map((a) => html`<div class="row" data-artifact=${a.id}>
+          ${artifactList.map(
+            (a) => html`<div class="row" data-artifact=${a.id}>
             <button data-action="read-artifact" @click=${() => send({ type: 'artifacts.read', id: a.id })}>${a.title}</button>
             <span class="muted">${a.format}${a.size !== undefined ? ` · ${a.size} chars` : ''}</span>
-          </div>`)}
+          </div>`
+          )}
           <div class="toolbar">
             <button data-action="export-markdown" @click=${() => send({ type: 'artifacts.export', format: 'markdown' })}>Export Markdown</button>
             <button data-action="export-mermaid" @click=${() => send({ type: 'artifacts.export', format: 'mermaid' })}>Export Mermaid</button>
@@ -353,7 +440,9 @@ export class KnowledgePanel extends BaseComponent {
             <button data-action="create-share" @click=${() => send({ type: 'share.create', title: 'Notebook brief' })}>Share link</button>
           </div>
           ${artifact ? html`<pre data-action="artifact-content">${artifact.content}</pre>` : ''}
-          ${exported ? html`
+          ${
+            exported
+              ? html`
             <h4>${exported.filename}</h4>
             <pre data-action="artifact-export">${exported.content}</pre>
             <button data-action="download-export" @click=${() => {
@@ -364,12 +453,20 @@ export class KnowledgePanel extends BaseComponent {
               link.click();
               URL.revokeObjectURL(link.href);
             }}>Download</button>
-          ` : ''}
-          ${share ? html`<div class="row" data-action="share-url">
+          `
+              : ''
+          }
+          ${
+            share
+              ? html`<div class="row" data-action="share-url">
             <span class="mono">${share}</span>
             <button data-action="copy-share" @click=${() => void navigator.clipboard?.writeText(share)}>Copy</button>
-          </div>` : ''}
-        ` : ''}
+          </div>`
+              : ''
+          }
+        `
+            : ''
+        }
       </div>
     `;
   }

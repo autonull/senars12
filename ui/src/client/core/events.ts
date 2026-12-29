@@ -82,6 +82,8 @@ export type UiSignals = {
   'composer:prefill': { content: string; mode?: string; refs?: string[]; submit?: boolean };
   /** Reset all test state. */
   'test:reset-all': void;
+  /** Workspace state resynced after reconnect or an explicit refresh. */
+  'workspace:resync': void;
   /** Single engine step. */
   'test:step': void;
   /** Fit view (alias for graph:fit). */

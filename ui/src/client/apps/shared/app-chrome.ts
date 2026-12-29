@@ -12,6 +12,7 @@ import { BaseComponent } from '../../core/base-component';
 import { $config } from '../../core/index';
 import { type Composition, compositionFor, getCompositions } from '../../framework/composition';
 import { $connectionState } from '../../kernel/index';
+import '../../components/outcome-markers';
 import '../../components/work-status';
 
 const THEMES = ['dark', 'light', 'auto'] as const;
@@ -219,7 +220,9 @@ export class AppChrome extends BaseComponent {
   };
 
   /** Apply a UI config patch locally (theme/density are client-level, no server round-trip). */
-  private patchConfig(patch: Partial<{ theme: ThemeMode; density: 'comfortable' | 'compact' }>): void {
+  private patchConfig(
+    patch: Partial<{ theme: ThemeMode; density: 'comfortable' | 'compact' }>
+  ): void {
     $config.set({ ...$config.get(), ...patch });
   }
 
@@ -257,11 +260,13 @@ export class AppChrome extends BaseComponent {
         <span class="wordmark">SeNARS${this.appTitle ? html` <span>${this.appTitle}</span>` : ''}</span>
         ${this.tagline ? html`<span class="tagline">${this.tagline}</span>` : ''}
         <div class="controls">
+          <s-outcome-markers></s-outcome-markers>
           <div class="app-switcher">
             <span class="selector-label">App</span>
             <select @change=${this.onAppChange} aria-label="Open app">
               ${APPS.map(
-                (a) => html`<option value=${a.id} ?selected=${a.id === this.appId}>${a.label}</option>`
+                (a) =>
+                  html`<option value=${a.id} ?selected=${a.id === this.appId}>${a.label}</option>`
               )}
             </select>
           </div>

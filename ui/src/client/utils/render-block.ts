@@ -13,6 +13,7 @@ import { css, html, nothing, type TemplateResult } from 'lit';
 import { artifactViewSpec } from '../core/artifacts';
 import { payloadOf, type TableData } from '../core/block-payload';
 import { resolveSource, type Source } from '../core/citations';
+import { discardEntryWithUndo } from '../core/document';
 import { eventBus } from '../core/events';
 import { tokenizeInline } from '../core/inline-text';
 import type { ViewSpec } from '../core/view-spec';
@@ -186,17 +187,37 @@ export function renderBlockBody(
     const data = payloadOf(block.data, 'unparsed');
     const reason = data?.reason ?? 'Input could not be parsed into a formal task.';
     const template = data?.template;
+    const entryId = data?.entryId;
     return html`<div class="unparsed" data-action="unparsed-turn">
       <div class="text">${block.text ?? ''}</div>
       <div class="unparsed-reason">${reason}</div>
       ${template ? html`<code class="unparsed-template">${template}</code>` : nothing}
       ${
-        template
+        template || entryId
           ? html`<div class="unparsed-actions">
-              <button type="button" data-action="unparsed-edit" @click=${() =>
-                eventBus.emit('composer:prefill', { content: template, mode: 'believe' })}>Edit template</button>
-              <button type="button" data-action="unparsed-send" @click=${() =>
-                eventBus.emit('composer:prefill', { content: template, mode: 'believe', submit: true })}>Send template</button>
+              ${
+                template
+                  ? html`
+                    <button type="button" data-action="unparsed-edit" @click=${() =>
+                      eventBus.emit('composer:prefill', {
+                        content: template,
+                        mode: 'believe',
+                      })}>Edit template</button>
+                    <button type="button" data-action="unparsed-send" @click=${() =>
+                      eventBus.emit('composer:prefill', {
+                        content: template,
+                        mode: 'believe',
+                        submit: true,
+                      })}>Send template</button>
+                  `
+                  : nothing
+              }
+              ${
+                entryId
+                  ? html`<button type="button" data-action="unparsed-discard" @click=${() =>
+                      discardEntryWithUndo(entryId)}>Dismiss</button>`
+                  : nothing
+              }
             </div>`
           : nothing
       }

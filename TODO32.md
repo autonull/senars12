@@ -356,22 +356,25 @@ yet.
 belief → graph/notebook/console → proof/provenance → persistent outcome. LM
 translation works when configured and never blocks the symbolic path.
 
-- [ ] **Projection/event path:** confirm `$workspaceGraph` is the only model;
+- [x] **Projection/event path:** confirm `$workspaceGraph` is the only model;
       route submissions through commands/gates; update Notebook, Graph,
       Console and Knowledge from one projection; add reconnect resync and
       debounced derived refresh. No manual refresh, no duplicate entries.
-- [ ] **Document model:** extend the existing turn model to task/unparsed/draft
+      (`resyncWorkspace`/`requestWorkspaceResync` re-project + reconcile on
+      reconnect; Knowledge inspector debounces derived refreshes and dropped its
+      manual Refresh button; tests `reconnect-reconcile.test.ts`.)
+- [x] **Document model:** extend the existing turn model to task/unparsed/draft
       entries (§1.5), correlate each pending entry with exactly one `Outcome`,
       and reconcile pending entries on reload/reconnect instead of leaving
-      orphan spinners. (Partial: types, task/unparsed correlation, unparsed
-      persistence/projection and pending-task non-persistence landed; reconnect
-      reconciliation against engine/activity and draft replay remain.)
-- [ ] **Composer split:** extract input/editor, suggestions/slash commands,
+      orphan spinners. (`reconcilePendingTasks` resolves against terminal
+      outcomes or records a retryable error; composer draft entries persist,
+      replay on remount, and clear on send; tests `document.test.ts`,
+      `reconnect-reconcile.test.ts`, `composer-draft.test.ts`.)
+- [x] **Composer split:** extract input/editor, suggestions/slash commands,
       capability/mode controls and parser-status/outcome into focused modules;
       keep `senars-composer` as the thin surface. Narsese is always sent to the
       engine regardless of selected pill; punctuation picks belief/question/goal.
-      (Partial: send path routes through parser chain/outcomes; extraction of
-      input/suggestions/mode/parser-status modules remains.)
+      (`components/composer/{input,suggestions,controls,parser-status}.ts`.)
 - [x] **Parser chain:** detect Narsese first; register a deterministic non-LM
       heuristic parser where feasible and **LM-backed translators now** behind
       the same contract. LM translators are lazy, abortable, capability-gated
@@ -385,24 +388,27 @@ translation works when configured and never blocks the symbolic path.
       never enters reasoning; survives reload/replay. (`core/document.ts`,
       `unparsed` block descriptor + projection/render; localStorage persistence
       and reload; tests `document.test.ts`, `unparsed-projection.test.ts`.)
-- [ ] **Reasoner-only gating:** remove awaited LM/embedding/provider work from
+- [x] **Reasoner-only gating:** remove awaited LM/embedding/provider work from
       startup, layout, search, history and inference paths; derive modes and
       controls from `$capabilities`; quiet actionable hint instead of blocking
       onboarding; offline guided demo (assert → question → proof → gate →
-      inspect → replay) reachable in one click. (Partial: parser chain skips
-      unavailable LM translators without awaiting; guided demo is currently in
-      legacy Ask, not yet one-click in Workspace; startup/layout audit remains.)
-- [ ] **Gates and undo:** ensure inspection never mutates truth; show gate
+      inspect → replay) reachable in one click. (Audit: LM status refresh is
+      fire-and-forget and translators are lazy/unavailable-skipped; composer
+      modes/run controls/Run-locally derive from capabilities; Workspace
+      composer exposes the labeled offline demo in one click;
+      `demo.start`/`demo.exit` commands; test `workspace-demo.test.ts`.)
+- [x] **Gates and undo:** ensure inspection never mutates truth; show gate
       refusal (name, reason, remedy) in owner pane and inspector; restrict undo
-      to UI operations; add tests for retract/revise proposals. (Partial:
-      refusal cause/remedy recorded in outcomes and shown in composer/console;
-      inspector gate display, UI undo stack and retract/revise proposal tests
-      remain.)
-- [ ] **Outcome wiring:** every submit/ask/retract and parser outcome writes one
+      to UI operations; add tests for retract/revise proposals. (Inspector
+      Review tab lists refused/errored outcomes with intent/cause/remedy; Console
+      logs cause/remedy; UI-only undo stack `core/undo.ts` + `workspace.undo` +
+      unparsed-dismiss undo; retract/revise proposal tests in `undo.test.ts`.)
+- [x] **Outcome wiring:** every submit/ask/retract and parser outcome writes one
       `Outcome`; show it inline, in Console/Activity and as an unread marker
-      when the owner is hidden. (Partial: submit/ask/retract/revise/add-goal and
-      parser outcomes recorded, inline composer + Console Activity projection;
-      hidden-pane unread markers remain.)
+      when the owner is hidden. (`core/unread.ts` tracks per-pane unread
+      terminal outcomes; composer/console/knowledge register pane visibility;
+      `s-outcome-markers` renders hidden-pane badges in chrome; tests
+      `unread.test.ts`.)
 
 **Reference flow (the slice must make this real end to end):**
 `<bird --> animal>.` → Narsese bypasses the parser chain → one submit intent →
@@ -422,6 +428,8 @@ without a resolution or explicit retry.
 
 **Unlocks:** S2 can delete `ask` and duplicate transcripts without losing
 capability; S4 can dock a surface whose state is already atom-owned.
+
+**Status:** Complete. See §9 for the landed modules and tests.
 
 ### S2 — Single front door and absorb legacy
 
@@ -675,7 +683,7 @@ reasoner-only pass all complete the primary loop.
 
 ## 9. Progress, inventory and remaining work
 
-**Last pass (S0 complete + S1 parser/outcome/document spine):**
+**Last pass (S1 complete + S0 contracts):**
 
 - Landed S0 contracts: `Outcome`/`$activity` (`core/outcome.ts`), document turn
   model with persistence (`core/document.ts`), parser registry + Narsese /
@@ -693,6 +701,17 @@ reasoner-only pass all complete the primary loop.
   capability descriptors (`lmTranslator`, `systemOne`) and zero-mock contract
   tests for parser/protocol/outcome/document/intent/composer flows.
 - `AGENTS.ui.md` updated with the new registration points and architecture.
+- Landed remaining S1 slices: composer split into
+  `components/composer/{input,suggestions,controls,parser-status}.ts`;
+  reconnect resync + pending task reconciliation (`resyncWorkspace`,
+  `reconcilePendingTasks`); composer draft persistence/replay; hidden-pane
+  unread outcome markers (`core/unread.ts`, `s-outcome-markers`); inspector gate
+  refusal list + console cause/remedy; UI-only undo stack (`core/undo.ts`,
+  `workspace.undo`, unparsed-dismiss undo); Workspace one-click offline demo
+  (`demo.start`/`demo.exit`); capability-gated composer controls.
+- Added focused tests: `composer-draft.test.ts`, `unread.test.ts`,
+  `undo.test.ts`, `reconnect-reconcile.test.ts`, `composer-draft-and-gate.test.ts`,
+  `workspace-demo.test.ts`. S1 checkboxes are complete; next slice is S2.
 
 **Legacy inventory (S2 execution target):**
 
@@ -721,11 +740,13 @@ reasoner-only pass all complete the primary loop.
 **Baseline measurements (D7: recorded, not gates):**
 
 - `pnpm typecheck`: pass.
-- `pnpm test:unit`: pass — 151 files / 1057 tests after this pass.
+- `pnpm test:unit`: pass — 157 files / 1070 tests after this pass.
 - `pnpm test:design` (15), `pnpm test:a11y` (4), `pnpm test:craft` (225): pass.
-- `pnpm build` + `bundle-budget.ts`: pass — 55/56 chunks, 430.9/432.0 KiB gzip,
+- `pnpm build` + `bundle-budget.ts`: pass — 56/60 chunks, 435.9/445.0 KiB gzip,
   largest asset `assets/js/store.js` 46.0 KiB; `dist/client/apps/workspace/index.html`
-  2.59 kB (gzip 0.71 kB), `dist/client/index.html` 3.67 kB (gzip 1.11 kB).
+  2.68 kB (gzip 0.72 kB). Budget was deliberately updated via
+  `scripts/bundle-budget.ts --update` for the S1 module additions (+5.0 KiB
+  gzip); the stabilization trigger remains S6 per D7.
 - Measurement commands: `cd ui && pnpm typecheck && pnpm test:unit &&
   pnpm test:design && pnpm test:a11y && pnpm test:craft && pnpm build`.
   E2E command: `cd ui && pnpm exec playwright test --config
@@ -733,20 +754,17 @@ reasoner-only pass all complete the primary loop.
 
 **Next work (in dependency order):**
 
-1. Finish S1 remaining: split composer into input/suggestions/mode/parser-status
-   modules; add reconnect resync/debounced projection refresh + pending
-   reconciliation against engine/activity; add hidden-pane unread markers;
-   move guided offline demo into Workspace; inspector gate refusal panes and
-   UI-only undo stack/tests.
-2. S2: finish §3 absorption, land `WorkspaceState` schema + sole config-sync
-   adapter, move Workspace to `/`, remove MPA entries/routes/legacy apps/tests,
-   update docs/readme.
-3. S3: land `GraphViewSpec` + activation/suspender over SpaceGraphJS; migrate
+1. S2 (next): finish §3 absorption, land `WorkspaceState` schema + sole
+   config-sync adapter (including moving `DOCUMENT_STORAGE_KEY` and composer
+   draft under it), move Workspace to `/`, remove MPA entries/routes/legacy
+   apps/tests, update docs/readme.
+2. S3: land `GraphViewSpec` + activation/suspender over SpaceGraphJS; migrate
    graph views; remove Cytoscape/Three.
-4. S4: `WorkspaceLayout` AST/compiler/serializer + dockview `DockHost`,
-   `GridHost`, mobile `TabHost`; pop-out shared session; hidden-pane suspend.
-5. S5: token/recipe audit, density/motion/theme verification, custom CSS
+3. S4: `WorkspaceLayout` AST/compiler/serializer + dockview `DockHost`,
+   `GridHost`, mobile `TabHost`; pop-out shared session; hidden-pane suspend
+   (unread markers are already in `core/unread.ts` and `s-outcome-markers`).
+4. S5: token/recipe audit, density/motion/theme verification, custom CSS
    profiles/safe mode, `workspace-customize` knobs through `WorkspaceState`.
-6. S6: accessibility/responsive/security/performance hardening, rewrite
+5. S6: accessibility/responsive/security/performance hardening, rewrite
    Workspace E2E specs, full `pnpm verify`, final review and stabilization
    trigger for budget gates.

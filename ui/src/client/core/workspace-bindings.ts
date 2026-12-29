@@ -9,14 +9,17 @@
  * re-projections because it is not event-sourced.
  */
 
+import { coalesce } from './coalesce';
 import { initConfigChangeProducer } from './config-change-producer';
-import { $documentEntries } from './document';
+import { $documentEntries, reconcilePendingTasks } from './document';
+import { eventBus } from './events';
 import { mettaBackend } from './metta-backend';
 import { narsBackend } from './nars-backend';
 import {
   $chatMessages,
   $cognitiveEvents,
   $config,
+  $connectionState,
   $graphEdges,
   $graphNodes,
   $workspaceGraph,
@@ -44,6 +47,22 @@ export function syncWorkspaceGraph(): WorkspaceGraph {
   return next;
 }
 
+/**
+ * Reconnect/refresh reconciliation: re-project the graph, resolve pending task
+ * entries against the outcome log, and tell derived panels to refresh.
+ */
+export function resyncWorkspace(): WorkspaceGraph {
+  syncWorkspaceGraph();
+  reconcilePendingTasks();
+  eventBus.emit('workspace:resync');
+  return $workspaceGraph.get();
+}
+
+const scheduledResync = coalesce(resyncWorkspace);
+
+/** Coalesce a reconnect/refresh burst into one repaint-aligned resync. */
+export const requestWorkspaceResync = (): void => scheduledResync.schedule();
+
 /** Keep `$workspaceGraph` in sync with chat and the engine graph; returns an unsubscribe. */
 export function mountWorkspaceProjection(): () => void {
   // Initialize built-in tools; approval is intrinsic to the registry.
@@ -56,15 +75,24 @@ export function mountWorkspaceProjection(): () => void {
     configUnsub();
   });
 
+  let previousConnection = $connectionState.get();
+  const connectionUnsub = $connectionState.subscribe(() => {
+    const next = $connectionState.get();
+    if (next === 'connected' && previousConnection !== 'connected') resyncWorkspace();
+    previousConnection = next;
+  });
+
   const unsubscribers = [
     $chatMessages.subscribe(syncWorkspaceGraph),
     $graphNodes.subscribe(syncWorkspaceGraph),
     $graphEdges.subscribe(syncWorkspaceGraph),
     $cognitiveEvents.subscribe(syncWorkspaceGraph),
     $documentEntries.subscribe(syncWorkspaceGraph),
+    connectionUnsub,
   ];
   syncWorkspaceGraph();
   return () => {
+    scheduledResync.cancel();
     for (const unsubscribe of unsubscribers) unsubscribe();
   };
 }

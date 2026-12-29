@@ -434,21 +434,44 @@ export {
   addTaskEntry,
   addUnparsedEntry,
   clearDocumentEntries,
+  COMPOSER_DRAFT_ID,
+  discardEntryWithUndo,
   discardUnparsedEntry,
   DOCUMENT_STORAGE_KEY,
   type DocumentEntry,
   type DraftDocumentEntry,
+  draftEntryFor,
   documentEntryFor,
   $documentEntries,
   persistDocumentEntries,
   readPersistedDocument,
+  reconcilePendingTasks,
   reloadDocumentEntries,
   removeDraftEntry,
   resolveTaskEntry,
+  restoreDocumentEntry,
+  saveDraftEntry,
   type TaskDocumentEntry,
   type UnparsedDocumentEntry,
   unparsedEntries,
 } from './document';
+export {
+  $unreadByPane,
+  isPaneVisible,
+  markPaneRead,
+  resetUnread,
+  setPaneVisible,
+  unreadCountFor,
+  unreadOutcomes,
+} from './unread';
+export {
+  clearUiUndo,
+  recordUiUndo,
+  $uiUndoDepth,
+  uiUndoLabels,
+  undoLastUi,
+  type UiUndoEntry,
+} from './undo';
 export {
   $activity,
   clearActivity,
@@ -590,6 +613,8 @@ export {
 export {
   initConfigChangeProducer,
   mountWorkspaceProjection,
+  requestWorkspaceResync,
+  resyncWorkspace,
   syncWorkspaceGraph,
 } from './workspace-bindings';
 export { diffWorkspaceGraph } from './workspace-diff';

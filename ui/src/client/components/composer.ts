@@ -11,12 +11,17 @@
  */
 
 import { unique } from '@senars/util/collections';
-import { css, html } from 'lit';
+import { css, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import { classMap } from 'lit/directives/class-map.js';
 import { estimateTokens } from '../../shared/index';
 import { BaseComponent } from '../core/base-component';
 import { dispatchCommand } from '../core/commands';
+import {
+  COMPOSER_DRAFT_ID,
+  draftEntryFor,
+  removeDraftEntry,
+  saveDraftEntry,
+} from '../core/document';
 import {
   $capabilities,
   $connectionState,
@@ -30,11 +35,13 @@ import {
   $webllmAvailable,
   $workspaceGraph,
   addAgentMessage,
+  addTaskEntry,
   addUnparsedEntry,
   addUserMessage,
   availableComposerModes,
   COMPOSER_MODE_CATALOG,
   type ComposerMode,
+  capabilityGate,
   DEFAULT_COMPOSER_MODE,
   decomposeForMode,
   eventBus,
@@ -44,35 +51,27 @@ import {
   type Outcome,
   outcomeFor,
   type ParseResolution,
-  parseInput,
   type ParserProposal,
+  parseInput,
   providerLabel,
   recordOutcome,
   registerCommand,
   resolveTaskEntry,
-  addTaskEntry,
   submitReasoningTask,
 } from '../core/index';
 import { refreshLmStatus, switchLmProvider } from '../core/lm-transport';
+import { renderComposerActions, renderModeControls, renderRunControls } from './composer/controls';
+import { renderInputEditor } from './composer/input';
+import { renderOutcome, renderParserProposal, renderParserStatus } from './composer/parser-status';
+import { applySuggestionToText, type Suggestion, suggestionsFor } from './composer/suggestions';
+import { observePaneVisibility } from './pane-visibility';
 import './contradiction-badge';
+import './outcome-markers';
 import './primitives/icon';
 
 export type ComposerPlacement = 'docked' | 'floating';
 
 const MAX_HISTORY = 50;
-const SLASH_COMMANDS = [
-  { id: '/lens', label: '/lens belief|goal|contradiction — Switch cognitive lens' },
-  { id: '/focus', label: '/focus <term> — Focus on a concept' },
-  { id: '/config', label: '/config <key> <value> — Set a config value' },
-  { id: '/clear', label: '/clear — Clear chat history' },
-  { id: '/help', label: '/help — Show available commands' },
-];
-
-interface Suggestion {
-  id: string;
-  label: string;
-  type: 'slash' | 'mention';
-}
 
 const inputHistory: string[] = [];
 let historyIndex = -1;
@@ -481,6 +480,7 @@ export class SenarsComposer extends BaseComponent {
   @state() private webllmAvailable = false;
 
   #unsubs: Array<() => void> = [];
+  #stopVisibility?: () => void;
   #dragStart = { x: 0, y: 0 };
   #positionStart = { x: 0, y: 0 };
 
@@ -500,6 +500,15 @@ export class SenarsComposer extends BaseComponent {
     super.connectedCallback();
     this.watch($graphNodes);
     this.watch($workspaceGraph);
+    this.#stopVisibility = observePaneVisibility(this, 'composer');
+    if (this.docked) {
+      const draft = draftEntryFor(COMPOSER_DRAFT_ID);
+      if (draft && draft.text && !this.textareaValue) {
+        this.textareaValue = draft.text;
+        this.contextRefs = [...(draft.refs ?? [])];
+        this.decomposition = decomposeForMode(draft.text, this.mode);
+      }
+    }
     if (this.docked) {
       this.watch($connectionState);
       this.watch($controlMode);
@@ -533,6 +542,8 @@ export class SenarsComposer extends BaseComponent {
   override disconnectedCallback() {
     for (const unsubscribe of this.#unsubs) unsubscribe();
     this.#unsubs = [];
+    this.#stopVisibility?.();
+    this.#stopVisibility = undefined;
     window.removeEventListener('mousemove', this.#onDragMove);
     window.removeEventListener('mouseup', this.#onDragEnd);
     super.disconnectedCallback();
@@ -589,6 +600,7 @@ export class SenarsComposer extends BaseComponent {
       void this.sendMessage();
       return;
     }
+    this.persistDraft();
     if (this.docked) this.focusInput();
     else this.open();
   };
@@ -634,131 +646,71 @@ export class SenarsComposer extends BaseComponent {
     const hasContent = !!this.textareaValue.trim();
     const canHistoryUp = inputHistory.length > 0;
     const graph = $workspaceGraph.get();
-    const contexts = this.contextRefs.map((id) => ({ id, block: graph.blocks.get(id) }));
+    const contexts = this.contextRefs.map((id) => ({
+      id,
+      title: graph.blocks.get(id)?.title ?? graph.blocks.get(id)?.text ?? id,
+    }));
 
-    const inputBlock = html`
-      <div class="input-wrapper">
-        ${
-          this.showSuggestions
-            ? html`
-          <div class="suggestions">
-            ${this.suggestions.map(
-              (s, i) => html`
-              <div class="suggestion ${classMap({ selected: i === this.suggestionIndex })}"
-                @mousedown=${() => this.applySuggestion(s)}
-                @mouseenter=${() => (this.suggestionIndex = i)}>
-                <span class="suggestion-type">${s.type}</span>
-                <span>${s.label}</span>
-              </div>`
-            )}
-          </div>`
-            : ''
-        }
-        ${
-          contexts.length
-            ? html`<div class="contexts">
-            <span class="context-label">↳ Context</span>
-            ${contexts.map(
-              ({ id, block }) => html`<span class="context">
-                <span class="context-title">${block?.title ?? block?.text ?? id}</span>
-                <button
-                  class="context-clear"
-                  title="Remove context"
-                  @click=${() => (this.contextRefs = this.contextRefs.filter((ref) => ref !== id))}
-                >×</button>
-              </span>`
-            )}
-          </div>`
-            : ''
-        }
-        <textarea
-          class="chat-input"
-          placeholder=${COMPOSER_MODE_CATALOG[this.mode]?.hint}
-          .value=${this.textareaValue}
-          @keydown=${this.onKeyDown}
-          @focus=${() => (this.composing = true)}
-          @blur=${() => {
-            this.composing = false;
-            setTimeout(() => {
-              this.showSuggestions = false;
-            }, 200);
-          }}
-          @input=${this.onInput}
-        ></textarea>
-        ${
-          this.decomposition.length > 1 ||
-          (this.decomposition[0] !== undefined && this.decomposition[0].kind !== 'claim')
-            ? html`<div class="decomposition" aria-label="Extracted input structure">
-              ${this.decomposition.map(
-                (segment) => html`<span class="segment" data-kind=${segment.kind}>
-                  <span class="segment-kind">${segment.kind}</span>${segment.text}
-                </span>`
-              )}
-            </div>`
-            : ''
-        }
-        ${
-          this.pendingProposal
-            ? html`<div class="parser-proposal" data-action="parser-proposal">
-                <span class="parser-provenance">
-                  ${this.pendingProposal.provenance.parserLabel} ·
-                  ${Math.round(this.pendingProposal.confidence * 100)}%
-                </span>
-                <code>${this.pendingProposal.text}</code>
-                <button type="button" data-action="confirm-proposal" @click=${() => void this.confirmProposal()}>
-                  Admit
-                </button>
-                <button type="button" data-action="dismiss-proposal" @click=${() => (this.pendingProposal = null)}>
-                  Dismiss
-                </button>
-              </div>`
-            : ''
-        }
-        ${
-          this.parseNote
-            ? html`<div class="parser-provenance" data-action="parser-status">${this.parseNote}</div>`
-            : ''
-        }
-        ${
-          this.lastOutcome && this.lastOutcome.status !== 'pending'
-            ? html`<div class="outcome" data-action="outcome" data-status=${this.lastOutcome.status} role="status">
-                <span>${this.lastOutcome.message}</span>
-                ${this.lastOutcome.cause ? html`<span class="outcome-cause">${this.lastOutcome.cause}</span>` : ''}
-                ${this.lastOutcome.remedy ? html`<span class="outcome-cause">${this.lastOutcome.remedy}</span>` : ''}
-              </div>`
-            : ''
-        }
-        <div class="composer-footer">
-          <div class="modes" role="group" aria-label="Composer mode">
-            ${availableComposerModes($capabilities.get()).map(
-              (mode) => html`<button
-                data-mode=${mode.id}
-                aria-pressed=${this.mode === mode.id}
-                @click=${() => this.setMode(mode.id as ComposerMode)}
-              >${mode.label}</button>`
-            )}
-          </div>
-          <span class="token-count">~${tokens}/4096 tokens</span>
-        </div>
+    const inputBlock = renderInputEditor({
+      textareaValue: this.textareaValue,
+      placeholder: COMPOSER_MODE_CATALOG[this.mode]?.hint ?? '',
+      showSuggestions: this.showSuggestions,
+      suggestions: this.suggestions,
+      suggestionIndex: this.suggestionIndex,
+      contexts,
+      decomposition: this.decomposition,
+      onInput: (event) => this.onInput(event),
+      onKeyDown: (event) => this.onKeyDown(event),
+      onFocus: () => (this.composing = true),
+      onBlur: () => {
+        this.composing = false;
+        setTimeout(() => {
+          this.showSuggestions = false;
+        }, 200);
+      },
+      onApplySuggestion: (suggestion) => this.applySuggestion(suggestion),
+      onHoverSuggestion: (index) => (this.suggestionIndex = index),
+      onRemoveContext: (id) => {
+        this.contextRefs = this.contextRefs.filter((ref) => ref !== id);
+        this.persistDraft();
+      },
+    });
+
+    const parserStatus = html`
+      ${
+        this.pendingProposal
+          ? renderParserProposal({
+              proposal: this.pendingProposal,
+              onConfirm: () => void this.confirmProposal(),
+              onDismiss: () => (this.pendingProposal = null),
+            })
+          : nothing
+      }
+      ${renderParserStatus(this.parseNote)} ${renderOutcome(this.lastOutcome)}
+    `;
+
+    const footer = html`
+      <div class="composer-footer">
+        ${renderModeControls({
+          modes: availableComposerModes($capabilities.get()),
+          activeMode: this.mode,
+          onSelect: (mode) => this.setMode(mode as ComposerMode),
+        })}
+        <span class="token-count">~${tokens}/4096 tokens</span>
       </div>
     `;
 
-    const actions = html`
-      <div class="actions">
-        <button class="action-btn" @click=${() => {
-          if (canHistoryUp) {
-            historyIndex = Math.max(0, historyIndex - 1);
-            this.textareaValue = inputHistory[historyIndex] ?? '';
-          }
-        }} ?disabled=${!canHistoryUp} title="History">
-          <s-icon name="history" size="12"></s-icon>
-        </button>
-        <button class="send-btn" @click=${this.sendMessage} ?disabled=${!hasContent}>
-          <s-icon name="send" size="14"></s-icon>
-          <span style="margin-left:4px">Send</span>
-        </button>
-      </div>
-    `;
+    const actions = renderComposerActions({
+      hasContent,
+      canHistoryUp,
+      onHistory: () => {
+        if (!canHistoryUp) return;
+        historyIndex = Math.max(0, historyIndex - 1);
+        this.textareaValue = inputHistory[historyIndex] ?? '';
+        this.persistDraft();
+      },
+      onSend: () => void this.sendMessage(),
+    });
 
     if (!this.docked) {
       return html`
@@ -772,8 +724,7 @@ export class SenarsComposer extends BaseComponent {
               <s-icon name="closeX" size="14"></s-icon>
             </button>
           </div>
-          ${inputBlock}
-          ${actions}
+          ${inputBlock} ${parserStatus} ${footer} ${actions}
         </div>
       `;
     }
@@ -786,7 +737,9 @@ export class SenarsComposer extends BaseComponent {
     const provider = $lmProvider.get();
     const modelConfigured = provider.available && provider.id !== 'unknown';
     const isWebLLM = provider.id === 'webllm';
-    const showRunLocally = this.webllmAvailable && !$webllmActive.get() && !isWebLLM;
+    const reasoningEnabled = capabilityGate('reasoning');
+    const lmEnabled = capabilityGate('language') || capabilityGate('lmTranslator');
+    const showRunLocally = lmEnabled && this.webllmAvailable && !$webllmActive.get() && !isWebLLM;
     const runLocallyBtn = showRunLocally
       ? html`
           <button
@@ -800,10 +753,7 @@ export class SenarsComposer extends BaseComponent {
 
     return html`
       <div class="bar">
-        <div class="composer-row">
-          ${inputBlock}
-          ${actions}
-        </div>
+        <div class="composer-row">${inputBlock} ${parserStatus} ${footer} ${actions}</div>
         <div class="status-row">
           <div class="status-cluster">
             <div class="status-item">
@@ -826,60 +776,14 @@ export class SenarsComposer extends BaseComponent {
                 title=${controlMode ? 'Control mode: ON (click to disable)' : 'Control mode: OFF (click to enable)'}>
                 <s-icon name="controlMode" size="12"></s-icon>
               </button>
-              ${
-                controlMode
-                  ? html`
-                    ${
-                      narsBackend.caps.canRun
-                        ? html`<button
-                          class="run-btn"
-                          ?disabled=${reasoningRunning}
-                          @click=${() => dispatchCommand('reasoning.run')}
-                          title="Run the reasoner"
-                        >
-                          <s-icon name="play" size="12"></s-icon>
-                          <span style="margin-left:4px">Run</span>
-                        </button>`
-                        : ''
-                    }
-                    ${
-                      narsBackend.caps.canStep
-                        ? html`<button
-                          class="step-btn"
-                          @click=${() => dispatchCommand('reasoning.step')}
-                          title="Step one reasoning cycle"
-                        >
-                          <s-icon name="stepForward" size="12"></s-icon>
-                          <span style="margin-left:4px">Step</span>
-                        </button>`
-                        : ''
-                    }
-                    ${
-                      reasoningRunning
-                        ? html`<button
-                          class="abort-btn"
-                          @click=${() => dispatchCommand('reasoning.abort')}
-                          title="Abort reasoning run"
-                        >
-                          <s-icon name="abort" size="12"></s-icon>
-                          <span style="margin-left:4px">Abort</span>
-                        </button>`
-                        : ''
-                    }
-                    ${
-                      terminations.length
-                        ? html`<span
-                          class="run-termination"
-                          title=${terminations.map((t) => `${t.scope}: ${t.reason}`).join(' · ')}
-                        >
-                          <s-icon name="warning" size="10"></s-icon>
-                          ${terminations[0]?.scope}
-                        </span>`
-                        : ''
-                    }
-                  `
-                  : ''
-              }
+              ${renderRunControls({
+                controlMode: controlMode && reasoningEnabled,
+                canRun: narsBackend.caps.canRun,
+                canStep: narsBackend.caps.canStep,
+                reasoningRunning,
+                terminations,
+                onDispatch: (intent) => dispatchCommand(intent),
+              })}
             </div>
             <contradiction-badge class="contradiction-badge-host"></contradiction-badge>
             <s-icon name="lens" size="14"></s-icon>
@@ -893,6 +797,11 @@ export class SenarsComposer extends BaseComponent {
               : ''
           }
           <div class="status-cluster">
+            <s-outcome-markers></s-outcome-markers>
+            <button class="palette-btn" data-action="offline-demo" @click=${() => dispatchCommand('demo.start')} title="Run the labeled offline demo">
+              <s-icon name="play" size="12"></s-icon>
+              <span>Demo</span>
+            </button>
             <button class="palette-btn" @click=${() => dispatchCommand('overlay.palette')} title="Command palette (⌘K)">
               <s-icon name="palette" size="14"></s-icon>
             </button>
@@ -946,53 +855,27 @@ export class SenarsComposer extends BaseComponent {
     const cursor =
       (this.shadowRoot?.querySelector('textarea') as HTMLTextAreaElement)?.selectionStart ??
       text.length;
-    const before = text.slice(0, cursor);
-
-    const slashMatch = before.match(/(^|\s)(\/\w*)$/);
-    const slashPrefix = slashMatch?.[2];
-    if (slashPrefix) {
-      const query = slashPrefix.toLowerCase();
-      return SLASH_COMMANDS.filter((c) => c.id.startsWith(query)).map((c) => ({
-        id: c.id,
-        label: c.label,
-        type: 'slash' as const,
-      }));
-    }
-
-    const atMatch = before.match(/(^|\s)(@\w*)$/);
-    const atPrefix = atMatch?.[2];
-    if (atPrefix) {
-      const query = atPrefix.slice(1).toLowerCase();
-      const nodes = $graphNodes.get();
-      return [...nodes.entries()]
-        .filter(
-          ([_, n]) =>
-            n && (n.label?.toLowerCase().includes(query) || n.term?.toLowerCase().includes(query))
-        )
-        .slice(0, 10)
-        .map(([id, n]) => ({ id, label: n.term ?? n.label ?? id, type: 'mention' as const }));
-    }
-
-    return [];
+    return suggestionsFor(text, cursor, $graphNodes.get());
   }
 
   private applySuggestion(sug: Suggestion) {
     const ta = this.shadowRoot?.querySelector('textarea') as HTMLTextAreaElement;
     const cursor = ta?.selectionStart ?? this.textareaValue.length;
-    const before = this.textareaValue.slice(0, cursor);
-    const prefix =
-      sug.type === 'slash'
-        ? before.replace(/\/\w*$/, sug.id)
-        : before.replace(/@\w*$/, `@${sug.label} `);
-    this.textareaValue = prefix + this.textareaValue.slice(cursor);
+    this.textareaValue = applySuggestionToText(this.textareaValue, cursor, sug);
     this.showSuggestions = false;
     this.suggestions = [];
+    this.persistDraft();
     requestAnimationFrame(() => {
       if (ta) {
         ta.focus();
         this.autoResize(ta);
       }
     });
+  }
+
+  private persistDraft(): void {
+    if (!this.docked) return;
+    saveDraftEntry(COMPOSER_DRAFT_ID, this.textareaValue, this.contextRefs);
   }
 
   private setMode(mode: ComposerMode) {
@@ -1013,6 +896,7 @@ export class SenarsComposer extends BaseComponent {
     this.decomposition = [];
     this.composing = false;
     this.showSuggestions = false;
+    if (this.docked) removeDraftEntry(COMPOSER_DRAFT_ID);
     if (!this.docked) this.isOpen = false;
   }
 
@@ -1035,11 +919,7 @@ export class SenarsComposer extends BaseComponent {
     await this.processInput(content, mode, refs);
   }
 
-  private async processInput(
-    content: string,
-    mode: ComposerMode,
-    refs: string[]
-  ): Promise<void> {
+  private async processInput(content: string, mode: ComposerMode, refs: string[]): Promise<void> {
     this.parseNote = 'Parsing…';
     this.pendingProposal = null;
     const resolution = await parseInput(content, { mode });
@@ -1075,7 +955,11 @@ export class SenarsComposer extends BaseComponent {
     refs: string[]
   ): Promise<void> {
     const controlMode =
-      proposal.taskType === 'question' ? 'question' : proposal.taskType === 'goal' ? 'goal' : 'belief';
+      proposal.taskType === 'question'
+        ? 'question'
+        : proposal.taskType === 'goal'
+          ? 'goal'
+          : 'belief';
     const userMode = controlMode === 'belief' ? 'believe' : controlMode;
     const outcomeId = newOutcomeId('submit');
     const taskEntryId = `task:${outcomeId}`;
@@ -1087,11 +971,17 @@ export class SenarsComposer extends BaseComponent {
     });
     addUserMessage(originalText, userMode, refs);
 
-    const result = await submitReasoningTask({ term: proposal.text, mode: controlMode }, 'composer', outcomeId);
+    const result = await submitReasoningTask(
+      { term: proposal.text, mode: controlMode },
+      'composer',
+      outcomeId
+    );
     resolveTaskEntry(
       taskEntryId,
       result.ok ? 'admitted' : 'refused',
-      result.ok ? undefined : { reason: result.message, remedy: 'Inspect the refusal or retry the submission.' }
+      result.ok
+        ? undefined
+        : { reason: result.message, remedy: 'Inspect the refusal or retry the submission.' }
     );
     this.lastOutcome = outcomeFor(outcomeId) ?? null;
     this.parseNote = `Parser: ${proposal.provenance.parserLabel} · ${Math.round(proposal.confidence * 100)}%`;
@@ -1150,6 +1040,7 @@ export class SenarsComposer extends BaseComponent {
     this.showSuggestions = suggestions.length > 0;
     this.suggestions = suggestions;
     this.suggestionIndex = -1;
+    this.persistDraft();
   }
 
   private onKeyDown(e: KeyboardEvent) {
@@ -1258,6 +1149,3 @@ registerCommand({
     composer?.close();
   },
 });
-
-
-

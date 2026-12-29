@@ -30,12 +30,12 @@ import { $capabilities, capabilityGate } from './capabilities';
 import { recordCommandUse } from './command-history';
 import { validateCommandArgs } from './command-schemas';
 import { availableComposerModes, type ComposerMode } from './composer-modes';
+import { exitOfflineDemo, startOfflineDemo } from './demo';
 import { eventBus } from './events';
-import { newOutcomeId, recordOutcome } from './outcome';
-import { submitReasoningTask, trackControlResult } from './reasoning-submit';
-
 import { narsBackend } from './nars-backend';
+import { newOutcomeId, recordOutcome } from './outcome';
 import { PANEL_KINDS, panelDef } from './panel-defs';
+import { submitReasoningTask, trackControlResult } from './reasoning-submit';
 import { foldableSections, sectionTree } from './sections';
 import {
   $config,
@@ -50,6 +50,7 @@ import {
   setConversationLayout,
 } from './store';
 import { SHELL_PRESETS } from './ui-shell';
+import { $uiUndoDepth, undoLastUi } from './undo';
 import { workspaceRenderers } from './workspace-renderer';
 
 // ===== Signal Intents (fire-and-forget, no palette entry) =====
@@ -306,23 +307,38 @@ const viewMinimap = command(
   }
 );
 
-const viewPeek = command('view.peek', 'Toggle hover magnifier', 'View', () =>
-  eventBus.emit('graph:peek-toggle'), {
-  available: () => $activeRenderer.get() === 'graph-3d',
-  keywords: 'graph magnifier lens peek',
-});
+const viewPeek = command(
+  'view.peek',
+  'Toggle hover magnifier',
+  'View',
+  () => eventBus.emit('graph:peek-toggle'),
+  {
+    available: () => $activeRenderer.get() === 'graph-3d',
+    keywords: 'graph magnifier lens peek',
+  }
+);
 
-const viewLasso = command('view.lasso', 'Toggle lasso select', 'View', () =>
-  eventBus.emit('graph:lasso-toggle'), {
-  available: () => $activeRenderer.get() === 'graph-3d',
-  keywords: 'graph lasso select scope',
-});
+const viewLasso = command(
+  'view.lasso',
+  'Toggle lasso select',
+  'View',
+  () => eventBus.emit('graph:lasso-toggle'),
+  {
+    available: () => $activeRenderer.get() === 'graph-3d',
+    keywords: 'graph lasso select scope',
+  }
+);
 
-const viewTelemetry = command('view.telemetry', 'Toggle live telemetry overlay', 'View', () =>
-  eventBus.emit('graph:telemetry-toggle'), {
-  available: () => $activeRenderer.get() === 'graph-3d',
-  keywords: 'graph telemetry metrics chart meter process flow',
-});
+const viewTelemetry = command(
+  'view.telemetry',
+  'Toggle live telemetry overlay',
+  'View',
+  () => eventBus.emit('graph:telemetry-toggle'),
+  {
+    available: () => $activeRenderer.get() === 'graph-3d',
+    keywords: 'graph telemetry metrics chart meter process flow',
+  }
+);
 
 const overlayPinToggleCmd = command(
   'overlay.pin',
@@ -766,6 +782,30 @@ const demoList = command(
   }
 );
 
+const demoStart = command('demo.start', 'Start offline demo', 'Demos', () => startOfflineDemo(), {
+  available: () => true,
+  keywords: 'demo offline guided bird animal proof',
+});
+
+const demoExit = command('demo.exit', 'Exit offline demo', 'Demos', () => exitOfflineDemo(), {
+  available: () => true,
+  keywords: 'demo offline exit setup provider',
+});
+
+const workspaceUndo = command(
+  'workspace.undo',
+  'Undo UI action',
+  'View',
+  () => {
+    undoLastUi();
+  },
+  {
+    available: () => $uiUndoDepth.get() > 0,
+    disabledReason: 'Nothing to undo.',
+    keywords: 'undo ui layout editor draft selection',
+  }
+);
+
 // ===== Build the intent catalog =====
 
 // Collect all static intents
@@ -821,6 +861,9 @@ const staticIntents: Record<string, IntentDescriptor> = {
   [demoPlay.id]: demoPlay,
   [demoStop.id]: demoStop,
   [demoList.id]: demoList,
+  [demoStart.id]: demoStart,
+  [demoExit.id]: demoExit,
+  [workspaceUndo.id]: workspaceUndo,
 };
 
 const drawerCommands = (): IntentDescriptor[] =>

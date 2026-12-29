@@ -5,7 +5,9 @@
  * retryable turn instead of silently dropping it.
  */
 import { atom } from '../kernel/state';
+import { type Outcome, type OutcomeStatus, outcomeFor } from './outcome';
 import type { ParserAttempt, ParserTaskType } from './parser';
+import { recordUiUndo } from './undo';
 
 export interface TaskDocumentEntry {
   readonly kind: 'task';
@@ -41,6 +43,7 @@ export interface DraftDocumentEntry {
 export type DocumentEntry = TaskDocumentEntry | UnparsedDocumentEntry | DraftDocumentEntry;
 
 export const DOCUMENT_STORAGE_KEY = 'senars.workspace.document.v1';
+export const COMPOSER_DRAFT_ID = 'composer-draft';
 
 export const $documentEntries = atom<readonly DocumentEntry[]>([]);
 
@@ -54,7 +57,8 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 const isPersistableEntry = (value: unknown): value is DocumentEntry => {
   if (!isRecord(value) || typeof value.id !== 'string') return false;
-  if (value.kind === 'unparsed') return typeof value.text === 'string' && typeof value.reason === 'string';
+  if (value.kind === 'unparsed')
+    return typeof value.text === 'string' && typeof value.reason === 'string';
   if (value.kind === 'draft') return typeof value.text === 'string';
   if (value.kind === 'task') return typeof value.text === 'string' && value.status !== 'pending';
   return false;
@@ -62,7 +66,12 @@ const isPersistableEntry = (value: unknown): value is DocumentEntry => {
 
 const normalizeLoadedEntry = (entry: DocumentEntry): DocumentEntry => {
   if (entry.kind === 'task' && entry.status === 'pending') {
-    return { ...entry, status: 'error', reason: 'Reloaded before the engine answered.', remedy: 'Retry the submission.' };
+    return {
+      ...entry,
+      status: 'error',
+      reason: 'Reloaded before the engine answered.',
+      remedy: 'Retry the submission.',
+    };
   }
   return entry;
 };
@@ -89,7 +98,9 @@ export const readPersistedDocument = (): DocumentEntry[] => {
   }
 };
 
-export const persistDocumentEntries = (entries: readonly DocumentEntry[] = $documentEntries.get()): void => {
+export const persistDocumentEntries = (
+  entries: readonly DocumentEntry[] = $documentEntries.get()
+): void => {
   const store = storage();
   if (!store) return;
   try {
@@ -155,8 +166,85 @@ export const addDraftEntry = (text: string, refs?: readonly string[]): DraftDocu
   return entry;
 };
 
+export const saveDraftEntry = (
+  id: string,
+  text: string,
+  refs?: readonly string[]
+): DraftDocumentEntry | undefined => {
+  if (!text) {
+    removeDraftEntry(id);
+    return undefined;
+  }
+  const existing = documentEntryFor(id);
+  const entry: DraftDocumentEntry = {
+    kind: 'draft',
+    id,
+    text,
+    refs,
+    createdAt: existing?.kind === 'draft' ? existing.createdAt : Date.now(),
+  };
+  commit([...$documentEntries.get().filter((item) => item.id !== id), entry]);
+  return entry;
+};
+
+export const draftEntryFor = (id: string): DraftDocumentEntry | undefined => {
+  const entry = documentEntryFor(id);
+  return entry?.kind === 'draft' ? entry : undefined;
+};
+
 export const removeDraftEntry = (id: string): void => {
-  commit($documentEntries.get().filter((entry) => entry.id !== id));
+  const entries = $documentEntries.get();
+  if (!entries.some((entry) => entry.id === id)) return;
+  commit(entries.filter((entry) => entry.id !== id));
+};
+
+export const restoreDocumentEntry = (entry: DocumentEntry): void => {
+  commit([...$documentEntries.get().filter((item) => item.id !== entry.id), entry]);
+};
+
+export const discardEntryWithUndo = (id: string): void => {
+  const entry = documentEntryFor(id);
+  if (!entry) return;
+  commit($documentEntries.get().filter((item) => item.id !== id));
+  recordUiUndo(`Discard ${entry.kind} turn`, () => restoreDocumentEntry(entry));
+};
+
+const taskStatusForOutcome = (status: OutcomeStatus): TaskDocumentEntry['status'] =>
+  status === 'ok'
+    ? 'admitted'
+    : status === 'refused' || status === 'unparsed'
+      ? 'refused'
+      : 'error';
+
+/**
+ * Resolve pending task entries against the correlated outcome log. Reloaded or
+ * reconnected pending entries either adopt their recorded outcome or fail loudly
+ * with a retryable remedy so nothing is left as an orphan spinner.
+ */
+export const reconcilePendingTasks = (
+  lookupOutcome: (id: string) => Outcome | undefined = outcomeFor,
+  options: { readonly markUnknownError?: boolean } = {}
+): number => {
+  const { markUnknownError = true } = options;
+  let resolved = 0;
+  for (const entry of [...$documentEntries.get()]) {
+    if (entry.kind !== 'task' || entry.status !== 'pending') continue;
+    const outcome = entry.correlationId ? lookupOutcome(entry.correlationId) : undefined;
+    if (outcome && outcome.status !== 'pending') {
+      resolveTaskEntry(entry.id, taskStatusForOutcome(outcome.status), {
+        reason: outcome.message,
+        remedy: outcome.remedy ?? 'Inspect the outcome and retry if needed.',
+      });
+      resolved += 1;
+    } else if (!outcome && markUnknownError) {
+      resolveTaskEntry(entry.id, 'error', {
+        reason: 'No outcome was recorded before the connection was lost.',
+        remedy: 'Retry the submission.',
+      });
+      resolved += 1;
+    }
+  }
+  return resolved;
 };
 
 export const addTaskEntry = (input: {
@@ -192,7 +280,9 @@ export const resolveTaskEntry = (
 };
 
 export const unparsedEntries = (): UnparsedDocumentEntry[] =>
-  $documentEntries.get().filter((entry): entry is UnparsedDocumentEntry => entry.kind === 'unparsed');
+  $documentEntries
+    .get()
+    .filter((entry): entry is UnparsedDocumentEntry => entry.kind === 'unparsed');
 
 export const clearDocumentEntries = (): void => {
   commit([]);
