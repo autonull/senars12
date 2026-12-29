@@ -1,563 +1,535 @@
-# TODO32.md — Workspace UI Overhaul to `AGENTS.ui.md`
+# TODO32.md — One Workspace: UI Overhaul to `AGENTS.ui.md`
 
-**Goal:** Turn the current multi-app, CSS-grid, Cytoscape/Three UI into the
-single modeless **Workspace at `/`** described by `AGENTS.ui.md`: one shell, one
-composer, one projected state, one spatial engine (SpaceGraphJS), full docking,
-reasoner-only as the default, and honest outcomes for every operation.
+**Goal:** Make the Workspace the product: one modeless shell at `/`, one
+composer, one projected state, one spatial engine, one layout model, one action
+path, and a truthful reasoner-only first run. Every capability is visible and
+live on the same substrate; customisation is data, not a second UI.
 
-**Baseline:** The tree already has registered Workspace compositions
-(`ui/src/client/apps/workspace/workspace-app.ts`), shared shell/chrome
-(`s-app-shell`, `app-chrome`), token generation, and a reasoner-capable kernel
-path. It still has parallel apps and Vite entries (`ask`, `hud`, `explore`,
-`notebook`, `goals`, `console`, `lab`, `studio`), a per-app switcher in
-`app-chrome`, no docking host, no parser chain or `unparsed` turn, and live
-Cytoscape and Three imports (`components/graph-viewport.ts`,
-`spacegraph/spacegraph-viewport.ts`). Treat this plan as target work, not a
-claim that any item is already done.
+**Success statement:** A first-time user can type `<bird --> animal>.` with no
+LM configured and see it admitted, drawn, proved, logged and inspectable on one
+screen. An expert can reach every knob, dock or preset without leaving that
+screen. A missing backend, missing model or failed parse produces a persistent,
+actionable outcome, never a spinner or silent drop.
 
-**Rules:** No backwards compatibility or dual maintenance. When a legacy path
-is replaced, delete its code, entry, dependency and stale tests in the same
-slice. Keep only the invariants listed in `AGENTS.ui.md` §12. No time estimates
-in this plan; order work by dependency and risk.
+**Rules**
 
----
-
-## 0. Target shape
-
-```
-/                         Workspace (the only shell)
-  app-chrome              neutral chrome: wordmark, View/preset, status, commands
-  workspace-dock-host     dock tree from current composition + saved layout
-    notebook-surface      document: claims, questions, goals, unparsed turns
-    composer-surface      the one input
-    console-surface       event/command log
-    graph-surface         SpaceGraphJS 2D/3D adapter
-    knowledge-dock        claims, proofs, provenance, gate refusals
-    config-hud            every knob
-    config-profiles       config/theme/CSS profiles
-    lens-designer         lens data
-```
-
-- `/` is the Workspace. No second front door. Legacy app capabilities are
-  dispositioned into presets/surfaces or deliberately cut.
-- State lives in atoms/stores. Surfaces are projections; docking, tabbing,
-  floating and pop-outs must not reset them.
-- `?preset=<id>` chooses a registered starting arrangement. A serialized dock
-  tree is the user's live arrangement and can be restored to the preset default.
-- The critical path works with no LM, no `.models/`, no embeddings and no
-  network. Narsese always reasons.
+- Hard cut over to Workspace at `/`. No legacy tier, redirect farm or second
+  shell. Capabilities are absorption-checked into a preset/surface or cut with a
+  recorded reason; old code, routes, tests and dependencies are deleted.
+- One canonical model per concern (§1). Adapters may differ; sources of truth do
+  not.
+- All state that must survive reparenting lives in atoms/stores. Surfaces are
+  projections.
+- The reasoner is the product. LM translators and System One are optional,
+  lazy, capability-gated extensions.
+- No time estimates in this plan. Budgets (bundle, chunk, component-LOC targets)
+  are measured and recorded, not enforced as gates during active development
+  (D7). Re-enable them at a declared stabilization point.
 
 ---
 
-## 1. P0 — Establish one front door and the surface contract
+## 0. Baseline: reuse first, then replace
 
-### 1.1 Cut over to Workspace at `/`
+The tree already has most of the primitives. Extend them instead of creating
+parallel contracts.
 
-- [ ] Make `/` serve the Workspace entry. Keep `/apps/workspace/` only if the
-      dev server needs an explicit Vite path; it must render the exact same
-      shell, not a second app.
-- [ ] Remove the other MPA inputs from `ui/vite.config.ts` (`ask`, `hud`,
-      `explore`, `notebook`, `goals`, `console`, `lab`, `studio`) once their
-      capabilities are dispositioned below.
-- [ ] Remove the `APPS` switcher and per-app links from
-      `ui/src/client/apps/shared/app-chrome.ts`. Chrome switches **View/preset**,
-      not products.
-- [ ] Update server route tests (`tests/unit/server/routes/studio.test.ts` and
-      siblings) to the Workspace contract; delete route tests for removed apps.
+### 0.1 Building blocks to keep and extend
 
-**Disposition matrix (complete before deleting any entry):**
+| Existing module | Target role |
+| --- | --- |
+| `packages/ui-components/src/framework/surface.ts`, `ui/src/client/core/surface-registry.ts` | The one surface descriptor and registry. Extend placement/presentation metadata; do not add a second registry. |
+| `ui-contract/src/framework/composition.ts`, `ui/src/client/framework/layout.ts` | Preset authoring data and grid compilation. Compile presets into the one runtime layout AST (§1.1). |
+| `ui/src/client/core/commands.ts`, `core/intent-registry.ts` | The one action path. Palette, keyboard, toolbar, tests and agent control dispatch the same intents (§1.3). |
+| `ui/src/client/core/events.ts` | Typed `EventBus` for transient view signals only; never the source of truth for committed state. |
+| `ui/src/client/core/store.ts`, `core/workspace-bindings.ts`, kernel projection | Atoms and `$workspaceGraph` projections. One projection, many surfaces. |
+| `ui/src/client/core/config-sync.ts`, `core/workspace-address.ts` | URL/preset/global control serialisation. Replace ad hoc URL parsing with one schema (§1.4). |
+| `ui/src/client/core/capabilities.ts` | `$capabilities` and capability descriptors; derive LM/System One/parser availability here. |
+| `ui/src/client/core/overlay-host.ts`, `core/overlay-wiring.ts` | Keep overlays for palette, destructive confirm and true pickers only. Delete the drawer-as-pane path. |
+| `ui/src/client/components/s-app-shell.ts`, `apps/shared/app-chrome.ts`, `components/composition-view.ts` | Evolve into the Workspace shell, chrome and layout hosts. Reuse cell resolution (`cellTag`, `surfaceFor`). |
+| `components/graph-surface.ts` / `apps/shared/graph-surface.ts`, `apps/shared/workspace-graph-projector.ts`, `ui/spacegraphjs7` | One graph surface and one SpaceGraphJS adapter; reuse minimap, turn-map, toolbar, legend and projection. |
+| `components/config-hud.ts`, `config-profiles.ts`, `lens-designer.ts` | Reuse as docked surfaces in `workspace-customize`; do not keep standalone HUD apps. |
+| `ui/design-tokens.json`, `pnpm build:tokens`, `primitives/` (`s-badge`, `s-empty-state`, `s-icon`, `s-spinner`, `s-tooltip`) | Tokens, status, empty/error and icon primitives. Extend the shared primitives rather than forking CSS. |
 
-| Legacy entry | Disposition in Workspace | Action |
-| --- | --- | --- |
-| `workspace` | Default composition | Keep as the only shell; move to `/` |
-| `notebook` | `workspace-notebook` / Notebook surface | Ensure feature parity, then delete app entry |
-| `console` | `workspace-console` / Console surface | Ensure feature parity, then delete app entry |
-| `studio` | Workspace presets + `workspace-customize` | Move any missing capability into a cell/preset; delete `studio-app` and `presets` module registration |
-| `lab` | Presets and composition testing | Keep only reusable composition logic/tests; delete Lab entry and any Lab-only query DSL if superseded |
-| `explore` | Graph/Knowledge presets | Move unique filtering/inspection controls into `graph-toolbar` / `knowledge-dock`; delete entry |
-| `goals` | Goal lens + Notebook/Knowledge filter | Move goal views into the shared projection/lens; delete entry |
-| `ask` | Composer + Notebook | Delete `ask-app-v2` and transcript duplicate; no second composer |
-| `hud` | `config-hud` in `workspace-customize` | Keep the surface, delete the standalone entry |
-| `notebook`, `console`, `studio`, `lab` shared modules | Shared surfaces | Delete only app-specific shells; preserve surfaces used by Workspace |
+### 0.2 Known gaps
 
-- [ ] Delete obsolete app directories, imports, tests and docs in the same
-      change as each disposition. Do not leave a redirect farm or a
-      compatibility shell.
-- [ ] Confirm every capability cut is recorded in `AGENTS.ui.md` (or a linked
-      disposition note) with a reason.
-
-**Acceptance:** Running the dev server exposes one UI at `/`; the repository has
-one Vite HTML entry and no `APPS` array. A full-text search finds no imports of
-deleted app modules.
-
-### 1.2 Make surfaces registration-driven and self-contained
-
-- [ ] Define the surface contract in `ui-contract`: id, tag, placement,
-      capabilities, config schema. Register surfaces as data; the dock host
-      resolves ids to tags through the registry.
-- [ ] Use wrappers for dock cells (`composer-surface`, `knowledge-dock`,
-      `graph-surface`, `notebook-surface`, `console-surface`) and never raw
-      tags in compositions.
-- [ ] Remove page headers/close buttons from surfaces. Chrome belongs to the
-      shell.
-- [ ] Audit every surface for component-local state that would die on
-      reparenting. Move durable fields (selection, filters, scroll anchor,
-      draft text, expanded nodes, query) into atoms/stores. Keep only ephemeral
-      DOM state local.
-- [ ] Centralize custom-element registration in each surface module so an
-      unupgraded tag cannot render as a 0×0 blank (`lazy-graph-viewport` rule).
-
-**Acceptance:** Every composition cell resolves through the registry; moving a
-surface between two hosts preserves its state. No surface renders its own
-page-level header.
-
-### 1.3 Close split-brain shell paths
-
-- [ ] Identify every legacy shell/drawer/dock component used only by the old
-      apps (`workspace-host`, `panel-dock`, `unified-drawer`, `app-layout`,
-      legacy overlay shells) and either fold its capability into the Workspace
-      shell or delete it.
-- [ ] Ensure overlays are limited to the allowed cases (destructive confirm,
-      command palette, file/picker, true transient focus). Remove panes that
-      hide the thing being inspected behind a modal/drawer.
-- [ ] Update `AGENTS.ui.md` §4 paths and commands if the shell module names or
-      dev entry change.
-
-**Acceptance:** One shell module owns chrome, composition mounting, docking and
-overlay slots. No component outside it renders an app header.
+- Nine MPA entries in `ui/vite.config.ts` and an `APPS` switcher in
+  `app-chrome.ts`; `/` is not yet the Workspace.
+- `composition-view` is a static CSS grid; there is no dock host, layout
+  serialisation, reparent-safe lifecycle or hidden-pane suspension.
+- `components/graph-viewport.ts` still imports Cytoscape; the old spacegraph
+  viewport imports Three. SpaceGraphJS exists but is not the sole engine.
+- `components/composer.ts` is a monolith; there is no parser-chain registry or
+  `unparsed` turn.
+- No uniform activity/outcome record; no declared lifecycle contract for
+  hidden panes; no arbitrary-CSS profile path.
+- Legacy apps (`ask`, `hud`, `explore`, `goals`, `notebook`, `console`, `lab`,
+  `studio`) still carry separate shells and tests.
 
 ---
 
-## 2. P1 — Make the reasoner loop work end-to-end before adding layout breadth
+## 1. Target architecture: one model, several adapters
 
-The first acceptance question in `AGENTS.ui.md` is the priority: type a belief
-and see it admitted, drawn and proved on one screen. Docking and themes do not
-compensate for a missing or dishonest loop.
+### 1.1 One layout model
 
-### 2.1 One projection and one live event path
-
-- [ ] Confirm `$workspaceGraph` (and its projections) is the single model for
-      Notebook, Graph, Table, 3D and Console. Remove any second graph/transcript
-      store.
-- [ ] Route every submission through commands/gates, then update projections
-      once. A submission must appear in Notebook, Graph, Console and Knowledge
-      without a manual refresh and without duplicate entries.
-- [ ] Make connection/stream subscriptions resync on connect/reconnect and
-      debounce derived refreshes (Knowledge ≥ 900 ms). Hidden panes receive the
-      state but do not render.
-- [ ] Add an activity/outcome record per mutating operation so a hidden pane's
-      completion is marked unread and remains visible in the Activity/Console
-      history. Do not use toasts.
-- [ ] Verify gate refusals persist inline in the owning pane and in the
-      inspector with cause and remedy.
-
-**Acceptance:** One typed Narsese belief appears once in each live projection,
-with a derivation/proof where the engine provides one and a recorded gate
-outcome. Killing and restoring the backend leaves no stale spinner.
-
-### 2.2 Decompose the composer and offer one input route
-
-Current `components/composer.ts` is over 1,000 lines and mixes input, modes,
-decomposition, slash commands and LM status. Split it by responsibility before
-adding parser behavior:
-
-- [ ] Extract an input/editor element (text, selections, submit key handling).
-- [ ] Extract suggestion/palette behavior and slash commands.
-- [ ] Extract capability/mode controls derived from `$capabilities`.
-- [ ] Extract parser-chain status/provenance and the pending/unparsed outcome.
-- [ ] Keep the public `senars-composer` surface thin; it composes the pieces.
-- [ ] Remove any route where the selected mode/pill changes what Narsese does.
-      Narsese syntax always routes to the engine; punctuation selects
-      belief/question/goal.
-
-**Acceptance:** The composer module is under the component size target, no mode
-branch bypasses Narsese, and no LM probe blocks first paint or submit.
-
-### 2.3 Add the modular parser chain
-
-Define a small registry contract (in-tree registry; no external plugin API):
+`Composition` remains preset authoring data. It compiles to a serialisable
+runtime `WorkspaceLayout` AST used by every renderer:
 
 ```ts
-interface ParserProposal {
-  formal: string;            // Narsese task text
-  parserId: string;
-  capabilities: string[];
-  confidence: number;        // 0..1
-  provenance: string;        // human-readable source/rationale
-}
-interface Parser {
+type WorkspaceLayout =
+  | { kind: 'pane'; id: string; surface: string; config?: unknown }
+  | { kind: 'tabs'; id: string; active: string; children: WorkspaceLayout[] }
+  | { kind: 'split'; id: string; direction: 'row' | 'column'; sizes: number[]; children: WorkspaceLayout[] }
+  | { kind: 'grid'; id: string; columns: string; rows: string; areas: string; children: Record<string, WorkspaceLayout> };
+```
+
+- `compileComposition(composition)` produces the AST; presets stay readable
+  data (`columns`, `rows`, `areas`) without becoming a second runtime model.
+- Hosts implement the same interface: `DockHost` (dockview for pane/tabs/split),
+  `GridHost` (grid nodes, preset previews, fallback) and mobile `TabHost`
+  (flattens to tabs/presets). All use `cellTag`/`surfaceFor`; no host duplicates
+  surface resolution.
+- One serializer round-trips the AST; one `restoreDefault()` recompiles the
+  preset. URL presets address the starting AST; saved layout state holds the
+  user's live AST.
+- Globals (lens, layer, filter, shape, mode, fit) are state, not layout. One
+  AST change applies to all hosts.
+
+**Why:** prevents the dock tree and CSS-grid system becoming two drifting layout
+models, and gives mobile tabs, previews and tests one thing to render.
+
+### 1.2 One surface contract and one activation protocol
+
+Reuse `SurfaceDescriptor`; do not create a parallel Workspace surface type.
+
+- Extend metadata: `placement: 'panel'` means dockable pane; add `singleton`,
+  `defaultSize`, `minSize`, `configSchema`, `role`, `capabilities` and icon/label
+  where missing. One registry resolves id → descriptor → tag.
+- Surfaces own content, never page chrome or close buttons. The shell owns tabs,
+  chrome, docking controls and frame outlines.
+- Add one lifecycle/activation contract: the host marks a surface
+  `active`/`visible`; surfaces register suspend/resume callbacks for rAF, WebGL,
+  observers and polling. Use one shared frame/observer implementation, not
+  per-surface visibility hacks.
+- Durable surface state (draft, filter, selection, scroll anchor, expanded
+  nodes, query) lives in atoms keyed by surface/pane id. Ephemeral DOM state may
+  stay local. Mount/unmount and reparenting must be cheap and idempotent.
+
+### 1.3 One action path
+
+Every mutation and control is an intent dispatched through `dispatch()`.
+
+- Extend command/intent metadata: `label`, `icon`, `capability`, availability
+  predicate + disabled reason, `keys`, `group`, `undo` (`'ui'` or `'none'`), and
+  result metadata. The command palette, keyboard map, toolbar buttons, agent
+  control and tests derive from this one registry.
+- Epistemic changes (assert, revise, retract, weaken) are proposals through the
+  gates. Commands record provenance and refusal reasons; surfaces never edit
+  committed truth directly.
+- UI-only actions (layout, selection, draft, theme, density, profiles) may be
+  undoable. Committed cognitive writes are never UI-undoable.
+- No dead controls: unavailable commands render disabled with their declared
+  reason, or are omitted when a layout template makes them inert. The shell
+  dispatches commands; it does not reimplement their logic.
+
+**Why:** one place to add a capability, one keyboard/palette path, one test seam,
+and one way for `uiControl` agents to operate the Workspace.
+
+### 1.4 One address and persistence model
+
+Define a Zod-validated `WorkspaceState` covering: selected preset, globals,
+runtime layout AST, named layout, active profile, theme/density/motion, and
+custom CSS reference.
+
+- One serializer writes/reads URL-visible state (`?preset=`, globals, profile
+  where shareable) and persisted state (layout, theme, panel state).
+- `config-sync`/`workspace-address` become the only URL/persistence adapters;
+  remove per-component `localStorage` and query parsing.
+- Invalid or stale state falls back explicitly and reports why; one click
+  restores the preset default.
+
+### 1.5 One activity and outcome model
+
+Every async or mutating intent returns or records an `Outcome`:
+
+```ts
+interface Outcome {
   id: string;
-  capabilities: string[];
-  parse(input: string): Promise<ParserProposal | null>; // must be abortable
+  intent: string;
+  status: 'pending' | 'ok' | 'refused' | 'error' | 'unparsed';
+  pane?: string;
+  message: string;
+  cause?: string;
+  remedy?: string;
+  retry?: string; // intent id
 }
 ```
 
-- [ ] Narsese is detected first and never goes through the chain.
-- [ ] Register parsers as data: include LM translators now, alongside a
-      deterministic non-LM heuristic/grammar parser where feasible.
-- [ ] Register at least one LM-backed translator behind the same contract. It
-      must be optional, lazy, abortable and invisible when no model/provider is
-      configured; never let it block Narsese or first paint.
-- [ ] Show the winning parser and provenance inline, including which LM parser
-      proposed the formal form. Admit automatically only above the configured
-      confidence threshold and only through the gates.
-- [ ] Below threshold or with no parser, emit the `unparsed` turn (§2.4); never
-      spin indefinitely. Allow inline confirmation with one-click edit/send.
-- [ ] Keep chain execution abortable and independent from startup. An absent
-      LM parser is not an error state for Narsese.
-- [ ] Add tests with fake/local parsers as real objects (no mocks): accept,
-      reject, low-confidence, LM-on, LM-off and timeout/abort paths.
-- [ ] Verify the same input through the LM translator and through the no-LM
-      fallback: both produce the same document outcome shape and show their
-      different provenance.
+- `$activity` is append-only per session and projects into Console/Activity.
+- The owning pane shows inline pending/error/refusal with cause + remedy.
+- When the owner is hidden, its tab/pane gets an unread/outcome marker; the
+  history remains in Activity. No toast dependency.
+- Success is shown by the state change itself. Errors persist until resolved.
 
-**Acceptance:** Typing `<bird --> animal>.` works with LM unset. With an LM
-configured, a plain-language input can be translated, shows its parser
-provenance, and still requires gate admission/confirmation. With LM unset,
-plain language produces a visible, retryable `unparsed` turn quickly, with a
-Narsese template the user can send.
+### 1.6 Extension seams
 
-### 2.4 Model and render the `unparsed` turn
+Everything below is data plus an adapter, so later work adds rows rather than
+new UI paths:
 
-- [ ] Add an explicit turn/entry type for unparsed input in the document model:
-      original text, failure reason, parser attempts, suggested formal template.
-- [ ] Render it distinctly from claims/questions/goals; it must not enter the
-      reasoning projection or appear as a belief.
-- [ ] Provide one-click edit and send; preserve the original attempt for audit.
-- [ ] Cover persistence/reload and history replay without turning it into a
-      pending task.
+- **Surfaces/presets:** register a descriptor and a composition/layout.
+- **Parsers:** register a `Parser` (id, capabilities, confidence, provenance,
+  abortable `parse`). LM, heuristic and future non-LM parsers share one contract.
+- **Themes/CSS:** token sets and named custom-CSS profiles resolve through one
+  registry.
+- **Spatial views:** add capabilities to SpaceGraphJS and the graph-view adapter,
+  never a new renderer in a surface.
+- **Commands:** register an intent; it appears in palette/keyboard/agent paths
+  as declared.
 
-**Acceptance:** An unparsed input survives reload as a visible turn, is not in
-the belief graph, and can be corrected and resent.
-
-### 2.5 Make reasoner-only truthful and visible
-
-- [ ] Derive all modes/controls from `$capabilities`; remove hardcoded LM
-      assumptions from startup and surfaces.
-- [ ] Audit the critical path (startup, graph layout, search, history, config,
-      symbolic inference) for awaited LM/embedding/provider calls and remove
-      them.
-- [ ] Put LM-dependent affordances behind a quiet capability gate with a
-      one-line reason and a symbolic escape hatch. Do not show a blocking
-      onboarding modal or dominant "no model" banner.
-- [ ] Add a guided offline demo (assert belief → question → proof → gate →
-      inspect → replay) reachable in one click when no model is configured.
-- [ ] Verify all Workspace presets with `LM_*` unset and `.models/` empty.
-
-**Acceptance:** The §6 acceptance scenario passes with no stalled or hidden
-required control. System One absence changes only what it proposes.
-
-### 2.6 Keep epistemic authority at the gates
-
-- [ ] Confirm every UI proposal (assert, revise, retract, delete, weaken)
-      goes through a command/gate with provenance; inspection controls must not
-      edit committed truth values.
-- [ ] Show refusals with gate name, reason and remedy in the inspector and
-      owning pane.
-- [ ] Restrict "Undo" to UI operations (layout, drafts, selection, config,
-      theme). Do not offer undo for committed cognitive writes; expose
-      retract/revise proposals and checkpoint/temporal navigation instead.
-
-**Acceptance:** A direct inspection edit cannot mutate committed truth. Undo
-never reverses an admitted belief.
+Keep registries in-tree and data-shaped. Defer a versioned external plugin API
+until these contracts stop moving.
 
 ---
 
-## 3. P1 — Replace Cytoscape and Three with SpaceGraphJS
+## 2. Consolidation map: repurpose or delete
 
-`components/graph-viewport.ts` imports Cytoscape and
-`spacegraph/spacegraph-viewport.ts` imports Three. `AGENTS.ui.md` requires one
-spatial engine for 2D and 3D.
+| Concern | Keep / repurpose | Delete / retire |
+| --- | --- | --- |
+| App shell | `s-app-shell` becomes the Workspace shell: one chrome, one layout host, one overlay slot, connection, pop-out coordination. | Separate per-app shells, `workspace-host`/`panel-dock` paths not used by Workspace, generic app-switcher framing. |
+| Chrome | `app-chrome` evolves into Workspace chrome: wordmark, View/preset, status, theme/density, command entry. | `APPS` switcher and per-app header/toolbar duplication. |
+| Layout | `composition-view` cell resolution becomes `GridHost`/preview; `Composition` compiles to `WorkspaceLayout`; dockview adapter implements pane/tabs/split. | Any second layout engine or grid-specific docking logic. |
+| Surfaces | One `SurfaceDescriptor` registry; panel/overlay metadata lives on it. Reuse existing primitives. | Duplicate panel/overlay/surface registries and per-component frames. |
+| Overlays | `overlay-host`/`overlay-wiring` for palette, destructive confirmation and pickers only. | Drawer/unified-drawer as a home for primary panes; modal onboarding. |
+| Actions | `dispatch`/intents for all mutations and controls; `eventBus` only for transient view signals such as pan-to. | Inline mutation handlers, per-surface command copies, duplicated shortcut maps. |
+| Composer | One thin `senars-composer` over an extracted input/suggestion/capability/parser-status split. | `ask-app-v2`, floating composer duplicate, second transcript, mode routes that bypass Narsese. |
+| Spatial | One `graph-surface` + SpaceGraphJS adapter; reuse projector, minimap, turn-map, legend, toolbar, selection. | Cytoscape/Three imports and dependencies; duplicate 2D/3D viewports and renderers. |
+| Inspector/Knowledge | `knowledge-dock` + `knowledge-panel` as the single inspector; show claims, proofs, provenance, gate refusals. | Target/model-specific edit back doors. |
+| Config | `config-hud`, `config-profiles`, `lens-designer` as `workspace-customize` cells; one `WorkspaceState` serializer. | Standalone HUD entry and duplicated config persistence. |
+| Tests | Command/atom/test-API behavior tests and a few Workspace E2E flows. | Legacy app specs, app-switcher/route assertions, stale visual baselines as gates. |
 
-- [ ] Define the graph-view spec (nodes, edges, lens/layer/filter, labels,
-      selection, focus, LOD, interaction callbacks, a11y fallback) in the UI
-      contract. Surfaces must depend on this spec, not renderer APIs.
-- [ ] Build one SpaceGraphJS adapter that implements the spec for 2D and 3D,
-      including layouts, minimap, turn-map, labels, HTML overlays, keyboard and
-      touch, and label budgets.
-- [ ] Upstream genuinely missing capabilities into `ui/spacegraphjs7`; do not
-      add a second wrapper/renderer in a surface.
-- [ ] Migrate all current graph views (default, graph studio, 3D, minimap,
-      popovers, toolbars, legend, selection, node detail) to the adapter.
-- [ ] Make the 2D entry import only the 2D/lazy path; load 3D/WebGL chunks only
-      when a 3D view renders.
+---
+
+## 3. Capability disposition matrix
+
+Complete this matrix before deleting each legacy entry. A capability is either
+absorbed into a Workspace surface/preset or explicitly cut with a note in
+`AGENTS.ui.md`.
+
+| Legacy entry | Workspace destination | Disposition |
+| --- | --- | --- |
+| `workspace` | The only shell at `/` | Keep; becomes the sole front door |
+| `notebook` | `notebook-surface` + `workspace-notebook` | Absorb; verify parity, then delete entry |
+| `console` | `console-surface` + `workspace-console` | Absorb; verify parity, then delete entry |
+| `studio` | Workspace presets + `workspace-customize` | Move missing knobs/capabilities into cells/presets; delete app entry and Studio preset registration |
+| `lab` | Composition tests + reusable preset/compose data | Keep reusable logic/tests; delete Lab entry and superseded query/layout paths |
+| `explore` | Graph/Knowledge presets and filters | Move unique filtering/inspection into `graph-toolbar`/`knowledge-dock`; delete entry |
+| `goals` | Goal lens + Notebook/Knowledge filtering | Move goal views into shared projection/lens; delete entry |
+| `ask` | Composer + Notebook | Delete duplicate app, composer and transcript; no second input |
+| `hud` | `config-hud` inside `workspace-customize` | Reuse surface; delete standalone entry |
+| Old shared shells/routes | Workspace shell and `/` | Delete old routes; return 404; no redirect farm |
+
+---
+
+## 4. Work packages
+
+Order is dependency- and value-driven. Each package ends in a usable,
+verifiable state; do not start a later package by introducing a parallel path.
+
+### S0 — Contracts, harness and baseline
+
+**Outcome:** One canonical contract per concern, a reasoner-only harness, and
+measurement/tests that let UI work proceed safely without budget gates.
+
+- [ ] Approve/complete the disposition matrix; inventory legacy imports,
+      routes, surfaces and tests; mark the behavioral invariants to preserve.
+- [ ] Implement the `WorkspaceLayout` AST, `compileComposition`, host interface
+      and layout serialiser. Compile every existing Workspace preset in tests.
+- [ ] Extend `SurfaceDescriptor` (not a new registry) with docking metadata and
+      the activation/suspend contract; add tests for reparent/remount safety.
+- [ ] Extend intent/command metadata and availability/undo declarations; audit
+      existing commands so registration is the single action definition.
+- [ ] Add the `WorkspaceState` Zod schema and make config-sync/address use it;
+      test URL/persist round-trips and invalid-state fallback.
+- [ ] Define `Outcome`/`$activity` and the surface lifecycle contract.
+- [ ] Define `Parser`/`ParserProposal`/registry and capability descriptors for
+      LM translators and System One.
+- [ ] Define `GraphViewSpec` and the SpaceGraphJS adapter boundary; inventory
+      missing capabilities (labels, overlays, keyboard/touch, LOD, turn-map).
+- [ ] Expand `window.__testApi` with stable accessors for dispatch, presets,
+      layout, activity, capabilities and parser registry. Add a documented
+      reasoner-only dev harness (LM unset, empty `.models/`).
+- [ ] Record baseline bundle/perf numbers and the current stale-test list; do
+      not enforce budget gates.
+
+**Acceptance:** Contract unit tests pass without mocks; every preset compiles
+and round-trips; existing behavior is unchanged; each concern has one owner
+module.
+
+### S1 — Reasoning spine (primary value, current grid is enough)
+
+**Outcome:** The one-screen loop works reasoner-only: input → gate → admitted
+belief → graph/notebook/console → proof/provenance → persistent outcome. LM
+translation works when configured and never blocks the symbolic path.
+
+- [ ] **Projection/event path:** confirm `$workspaceGraph` is the only model;
+      route submissions through commands/gates; update Notebook, Graph,
+      Console and Knowledge from one projection; add reconnect resync and
+      debounced derived refresh. No manual refresh, no duplicate entries.
+- [ ] **Composer split:** extract input/editor, suggestions/slash commands,
+      capability/mode controls and parser-status/outcome into focused modules;
+      keep `senars-composer` as the thin surface. Narsese is always sent to the
+      engine regardless of selected pill; punctuation picks belief/question/goal.
+- [ ] **Parser chain:** detect Narsese first; register a deterministic non-LM
+      heuristic parser where feasible and **LM-backed translators now** behind
+      the same contract. LM translators are lazy, abortable, capability-gated
+      and invisible when no provider exists. Show parser id, provenance and
+      confidence; auto-admit only above threshold and only through gates; offer
+      inline confirmation below threshold.
+- [ ] **`unparsed` turn:** add an explicit document turn with original text,
+      failure reason, attempts and a Narsese template; one-click edit/send;
+      never enters reasoning; survives reload/replay.
+- [ ] **Reasoner-only gating:** remove awaited LM/embedding/provider work from
+      startup, layout, search, history and inference paths; derive modes and
+      controls from `$capabilities`; quiet actionable hint instead of blocking
+      onboarding; offline guided demo (assert → question → proof → gate →
+      inspect → replay) reachable in one click.
+- [ ] **Gates and undo:** ensure inspection never mutates truth; show gate
+      refusal (name, reason, remedy) in owner pane and inspector; restrict undo
+      to UI operations; add tests for retract/revise proposals.
+- [ ] **Outcome wiring:** every submit/ask/retract and parser outcome writes one
+      `Outcome`; show it inline, in Console/Activity and as an unread marker
+      when the owner is hidden.
+
+**Acceptance:** With `LM_*` unset and `.models/` empty, assert a belief, ask a
+question, read a proof, inspect a gate outcome, replay and use a preset with no
+stalled control. With an LM configured, a plain-language input shows parser
+provenance and still passes gates/confirmation. Low-confidence or unparseable
+input becomes a persistent, retryable `unparsed` turn, not a spinner. The same
+outcome shape appears in every pane.
+
+**Unlocks:** S2 can delete `ask` and duplicate transcripts without losing
+capability; S4 can dock a surface whose state is already atom-owned.
+
+### S2 — Single front door and absorb legacy
+
+**Outcome:** `/` is the only Workspace entry; all legacy capabilities are
+dispositioned; old apps, routes, shells and tests are gone.
+
+- [ ] Finish absorption per §3 using existing surfaces/presets; do not clone a
+      panel to avoid adapting it.
+- [ ] Move the Workspace to `/`; remove the other MPA inputs from
+      `ui/vite.config.ts` and their server routes. Old URLs return 404 (D6).
+- [ ] Remove `APPS` and per-app links from chrome; chrome becomes wordmark +
+      Workspace + View/preset + connection status + commands/theme controls.
+- [ ] Delete legacy apps (`ask`, `hud`, `explore`, `goals`, `notebook`,
+      `console`, `lab`, `studio`), old shells/drawers only they use, and unused
+      packages. Remove their E2E/unit/route tests in the same change.
+- [ ] Rewrite shared tests and docs against Workspace at `/`; update
+      `AGENTS.ui.md` registration points, paths and commands; regenerate docs
+      via `pnpm readme` where needed.
+
+**Acceptance:** One Vite HTML entry; one `s-app-shell`; search finds no import
+of a deleted app or legacy route. Every View preset is reachable in one
+gesture. `pnpm test:a11y`, behavior tests and the Workspace E2E flow pass.
+
+### S3 — Spatial unification on SpaceGraphJS
+
+**Outcome:** SpaceGraphJS is the sole 2D/3D engine; every view renders the same
+projection through one graph-view adapter; Cytoscape and Three are gone.
+
+- [ ] Implement the `GraphViewSpec` adapter over SpaceGraphJS: nodes/edges,
+      lens/layer/filter, labels, HTML overlays, selection/focus, layouts,
+      minimap, turn-map, keyboard/touch and accessible fallback. Upstream
+      missing capabilities into `ui/spacegraphjs7`; do not wrap a second engine.
+- [ ] Migrate current graph views (default, graph-first, 3D, minimap, popovers,
+      toolbars, legend, node detail) to the adapter; consolidate duplicate
+      viewport modules into one `graph-surface`.
+- [ ] Load 2D and 3D lazily; never import 3D into a 2D-only entry. Use the
+      activation/suspender contract so hidden graph panes stop render loops and
+      at most one heavy canvas is active per focused pane.
 - [ ] Remove Cytoscape imports from `graph-viewport`, `store-bindings`,
       `adapter-2d`, `html-labels`, `graph-layout`, `layout-registry`; remove
-      Three from the old viewport path.
-- [ ] Delete `cytoscape`, `three` and their types from `ui/package.json` and
-      the lockfile after the last import is gone. Remove obsolete renderer
-      tests.
-- [ ] Ensure canvas lifecycle: create once, diff updates, dispose on
-      disconnect, and suspend selection/layout loops for hidden panes.
+      Three from the old viewport path. Delete `cytoscape`, `three`, their types
+      and obsolete renderer tests only after the last migrated view.
+- [ ] Keep layout/reparenting safe: selection, camera/lens and filters stay in
+      atoms; canvas lifecycle is create-once/dispose-on-disconnect.
 
-**Acceptance:** No `cytoscape`/`three` import or dependency remains. 2D and 3D
-views render the same projection through SpaceGraphJS. No 3D chunk loads in a
-2D-only session. Hidden graph panes do not run render loops.
+**Acceptance:** No Cytoscape or Three import/dependency remains. 2D and 3D show
+the same state and lens semantics. No 3D chunk loads in a 2D-only session.
+Hidden panes suspend rendering. `pnpm typecheck` and graph behavior tests pass.
 
----
+### S4 — Docking, layout hosts and reparent-safe panes
 
-## 4. P1 — Full docking host with reparenting-safe surfaces
+**Outcome:** Full docking comes from `dockview-core` behind the layout adapter;
+the Workspace is customisable without losing state and degrades to tabs on
+touch.
 
-Decision recorded: use `dockview-core`, wrapped in a Lit host, behind a
-data-driven surface tree. Implement after the core reasoning loop (§2) and
-spatial unification (§3).
+- [ ] Add `dockview-core`; implement `DockHost` for pane/tabs/split on the
+      `WorkspaceLayout` AST. Keep `GridHost` for grid presets/previews/fallback
+      and `TabHost` for coarse-pointer/mobile; all reuse the same compiler and
+      cell resolver.
+- [ ] Serialise/restore the layout per named workspace; URL presets seed the
+      starting layout; one click restores the preset default. Serialization
+      uses the one `WorkspaceState` path.
+- [ ] Hide docking chrome until hover/focus/drag; always expose a visible menu
+      and keyboard commands for split, move, tab, reorder, close/reopen,
+      maximize/restore, float and pop-out. Every action is an intent.
+- [ ] Make pop-outs/floating panes same-origin views of one session: shared
+      atoms/state, one WebSocket owner via BroadcastChannel/localStorage sync,
+      shared tokens and custom CSS. Never create a second admission session.
+- [ ] Wire the activation/suspender contract to dock visibility; suspend
+      inactive tabs/collapsed panes/background pop-outs; isolate the focused
+      heavy canvas.
+- [ ] On phones/coarse pointers, render tabs/presets only; hide drag-resize,
+      floating and pop-out, not half-working controls. Keep all actions in the
+      visible menu.
+- [ ] Test AST serialization, restore-default, keyboard-only docking, state
+      survival across reparent/float/reload and one pop-out shared-state flow.
 
-- [ ] Wrap the chosen docking library in one Lit host (`workspace-dock-host`);
-      keep the surface tree as data so the engine can be swapped.
-- [ ] Model layout as data: dock tree, splits, tabs, floats, sizes. Serialize
-      per named workspace and restore on reload. The URL preset addresses the
-      starting arrangement; "Restore default" returns to it.
-- [ ] Build every cell from registered surface descriptors; closing/reopening a
-      pane re-mounts a fresh shell over the same atom state.
-- [ ] Hide docking chrome by default; reveal on hover/focus/drag. Provide
-      always-visible menu and keyboard paths for split, move, close, focus
-      next/previous, maximize/restore, float and pop-out. Hover is never the
-      only route.
-- [ ] Keep state alive across tab/reorder/float/pop-out: audit every surface
-      owner for component-local durable state and move it to atoms/stores.
-- [ ] Floating panes and pop-outs share one session (same state, live updates,
-      single WebSocket owner via BroadcastChannel/localStorage sync, shared
-      tokens/CSS). Never admit twice or open a second independent session.
-- [ ] Suspend heavy work in inactive tabs, collapsed panes and background
-      pop-outs; resume on reveal. At most one active heavy canvas per focused
-      pane.
-- [ ] Graceful degradation on phones/coarse pointers: use tab/preset switching;
-      hide drag-resize, floating and pop-out; keep all actions in a visible
-      menu. Never expose a half-working drag target.
-- [ ] Add unit tests for dock-tree serialization, restore-default and hidden
-      state; add E2E for split/move/close/focus keyboard paths and one
-      pop-out/shared-state flow.
+**Acceptance:** A pane keeps draft/filter/selection across tab/reorder/float/
+reload. Every dock action is reachable by keyboard and visible menu. At
+390×760 docking becomes tab/preset switching with no dead targets. Pop-outs
+share one live session and hidden panes do no render work.
 
-**Acceptance:** A pane survives tabbing, reordering, floating and reload with
-its draft/filter/selection intact. Keyboard-only users can perform every dock
-action. At 390×760, docking degrades to tabs/presets with no dead targets.
+### S5 — Design system, theming and full customisation
 
----
+**Outcome:** Neutral chrome, semantic color, consistent density/type/motion,
+and every knob is data with a default, control and persistence.
 
-## 5. P2 — Chrome, design system, theming and customization
+- [ ] Audit CSS for hardcoded hex, unknown `var(--…)`, decorative hue and
+      ad-hoc badges. Use real token paths; route status through `s-badge`/the
+      shared status primitive; use `s-icon` with labels/titles for chrome.
+- [ ] Add any new token to `ui/design-tokens.json`, run `pnpm build:tokens`
+      from `ui/`, add light/high-contrast overrides and a contrast pair in
+      `ui/tests/craft/contrast.test.ts`. Never add alias/legacy names.
+- [ ] Enforce type/spacing/radius tokens, minimum text sizes, tabular data text,
+      ellipsis + title/inspector for long terms, and `min-width: 0` on flex/grid
+      children. Remove magic values from edited CSS.
+- [ ] Make density and motion token-driven via `[data-density]` and
+      `prefers-reduced-motion`/`data-motion`; no component logic branches on
+      density.
+- [ ] Verify dark/light/auto/high-contrast; make built-in themes token-driven.
+      After tokens and the core loop are stable (D5), add arbitrary opt-in CSS
+      profiles: named profiles persisted/shared via config URL, token editor
+      with contrast hints, one-click "Disable custom CSS" safe mode and an
+      explicit note that custom CSS is outside the AA guarantee.
+- [ ] Ensure every knob has default + control + URL/persistence through
+      `WorkspaceState`: theme, density, motion, renderer, lens, layer, filter,
+      preset, layout, profiles, lens design. `workspace-customize` reuses
+      `config-hud`, `config-profiles` and `lens-designer`.
+- [ ] Hide controls made inert by a custom grid template. Use shared
+      empty/loading/error states (`s-empty-state`, status/badge primitives),
+      never a toast dependency.
 
-### 5.1 Neutral chrome and semantic color
+**Acceptance:** No component hex or stale token references; dark/light/auto/
+high-contrast and compact pass review and craft/contrast tests. A fresh profile
+works with no custom CSS; invalid CSS is disabled in one click; every knob
+survives reload and appears in the shared state. `workspace-customize` is live.
 
-- [ ] Audit all component CSS for hardcoded hex colors, unknown `var(--…)`
-      tokens and decorative hue. Replace with the real token paths in
-      `AGENTS.ui.md` §2.1.
-- [ ] Make all status badges/dots use the shared primitive and
-      `colors.semantic.status-*`; add any missing status variant centrally.
-- [ ] Replace ad hoc icons with `s-icon`; decorative icons muted, interactive
-      icons brighter on hover; icon-only controls need title + aria-label.
-- [ ] Enforce emphasis: one primary action per region; destructive actions
-      quiet until confirmation; data/number text uses the data font and
-      tabular numerals.
-- [ ] When a token changes: update `ui/design-tokens.json`, run
-      `pnpm build:tokens` from `ui/`, add light/high-contrast overrides and a
-      contrast pair in `ui/tests/craft/contrast.test.ts`.
+### S6 — Hardening, performance and completion
 
-**Acceptance:** No hardcoded component hex or stale token reference remains.
-Dark, light, auto and high-contrast render with meaningful color only.
+**Outcome:** The Workspace tells the truth under absent/slow/erroring backends,
+is keyboard- and touch-operable, and is verified by behavior tests.
 
-### 5.2 Typography, spacing, density and motion
+- [ ] **Accessibility/responsive:** semantic landmarks/roles; `role="dialog"` +
+      label only for true overlays; `aria-selected`/`aria-pressed`/labels on
+      icon-only controls; logical focus order; overlay focus move/restore;
+      visible `:focus-visible`; no traps. Cover composer, palette, suggestions,
+      Alt+1..4 and dock actions. Pair color with label/shape/line style. Test
+      390×760, 200% zoom and touch targets ≥ 28/32 px.
+- [ ] **Honest states/security:** connection/reconnecting status truthfully
+      shown; actions fail with explanation; reconnect resyncs live panels;
+      empty/loading/error/disconnected states name pane + next action and keep
+      retry one click away. Per-surface error boundaries; no empty `catch`;
+      no untrusted `innerHTML`; escape by construction; sanitize only at
+      Markdown/HTML boundaries; deterministic IDs/content.
+- [ ] **Performance:** virtualise long Knowledge/event/table lists; narrow atom
+      subscriptions; debounce derived refreshes/resize observers; dispose
+      observables/renderers; avoid object churn in graph sync/LOD. Record
+      measurements before/after; do not enforce budget ceilings (D7) but keep
+      the scripts and define the stabilization point for re-enabling them.
+- [ ] **Tests/docs/cleanup:** replace legacy app specs and app-switcher/route
+      assertions with Workspace behavior specs at `/` and `?preset=`. Add
+      focused tests for presets/layout round-trip, dock persistence, parser
+      chain (`LM-on`, `LM-off`, low-confidence, abort), `unparsed` turn, gate
+      refusals, reasoner-only flow, reparent state and hidden-pane suspension.
+      Keep invariant coverage; relax/skip/delete brittle assertions with
+      reasons. Update `AGENTS.ui.md`, generated docs and dependency lockfile.
+- [ ] **Final review:** answer all four `AGENTS.ui.md` acceptance questions;
+      verify the review checklist; list any cut capability and its reason.
 
-- [ ] Remove magic pixel values from new/edited component CSS; use type,
-      spacing and radius tokens. Keep composition track sizing in presets.
-- [ ] Apply density through `[data-density]` and tokens; no component logic
-      branches on density.
-- [ ] Enforce minimum text sizes, line heights, ellipsis + title/inspector for
-      long terms, and `min-width: 0` on flex/grid children.
-- [ ] Honor `prefers-reduced-motion` and `data-motion="reduced"`; state changes
-      120–200 ms, no animation for data layout.
-
-**Acceptance:** Design contract tests (`pnpm test:design`) and a manual
-dark/light/compact pass show no clipped text or density-driven layout branches.
-
-### 5.3 Customization is data with sane defaults
-
-- [ ] Ensure every user-changeable knob has a default, a visible control and
-      URL/persistence: theme, density, motion, renderer, lens, layer, filter,
-      preset, dock tree, config profiles, lens design.
-- [ ] Make theme tokens editable through the curated token editor with contrast
-      hints, and support arbitrary opt-in CSS profiles persisted per profile and
-      shareable via config URL.
-- [ ] Provide a one-click "Disable custom CSS" safe mode and state honestly
-      that custom CSS is outside the AA guarantee.
-- [ ] Ensure the default experience never depends on custom CSS.
-- [ ] Keep `workspace-customize` as the "every knob" preset and verify each
-      control is live and persisted.
-
-**Acceptance:** A fresh profile is usable with no custom CSS. Changing a knob
-survives reload and appears in the URL/config. Invalid CSS can be disabled in
-one action.
-
----
-
-## 6. P2 — Responsive, accessible, battle-ready
-
-### 6.1 Accessibility and responsive behavior
-
-- [ ] Add semantic landmarks, `role="dialog"` + label for true overlays,
-      `aria-selected` on tabs, `aria-pressed` on toggles and labels on
-      icon-only controls.
-- [ ] Verify focus order follows visual order; overlays move focus in and
-      restore it on close; visible `:focus-visible` everywhere; no traps.
-- [ ] Implement keyboard paths: composer send/newline, Esc, suggestion arrows,
-      ⌘K palette, Alt+1..4 sections, full dock controls.
-- [ ] Do not encode meaning by color alone: pair with label/shape/line style.
-- [ ] Test at 390×760 and 200% zoom: content and flow remain operable (composer,
-      inspector, graph, presets), controls wrap/scroll, never clip.
-- [ ] Verify touch targets ≥ 28/32 px and that coarse-pointer layout never
-      offers unavailable drag/float/pop-out controls.
-
-**Acceptance:** `pnpm test:a11y` and `pnpm test:craft` pass; keyboard-only and
-narrow-screen passes complete the primary reasoning loop.
-
-### 6.2 Honest states and persistence
-
-- [ ] Use shared primitives for empty, loading, error and disconnected states.
-      Empty states name the pane, say what will appear and give the next
-      action; errors name cause + remedy with one-click retry.
-- [ ] Show connection/reconnecting truthfully via the shared status primitive;
-      fail actions with an explanation; resync live panels on reconnect.
-- [ ] Ensure no dead controls: compute/disable/hide; disabled controls explain
-      themselves. Drop controls made inert by custom layout templates.
-- [ ] Add per-surface error boundaries; a failing pane must not take down the
-      Workspace; no empty `catch`.
-- [ ] Avoid untrusted `innerHTML`; escape text by construction; sanitize only at
-      explicit Markdown/HTML boundaries.
-- [ ] Keep deterministic rendering (no random ids in content, seeded demos,
-      stable `data-action`/role selectors).
-- [ ] Persist theme/density/config and panel state; mirror layout choice in the
-      URL and restore on reload.
-
-**Acceptance:** Backend absent, slow, empty and erroring all produce explicit
-states with remedies; no operation ends in a silent spinner or disappearing
-toast.
+**Acceptance:** `pnpm typecheck`, `pnpm test:unit`, `pnpm test:design`,
+`pnpm test:a11y`, `pnpm test:craft`, `pnpm build`, the Workspace E2E specs and
+`pnpm verify` pass (or every skipped/failing item has an explicit reason).
+A keyboard-only pass, narrow/touch pass, dark/light/compact pass and
+reasoner-only pass all complete the primary loop.
 
 ---
 
-## 7. P2 — Performance, hidden-pane cost and measurement
+## 5. Verification strategy
 
-Decision recorded: do not treat size/performance budgets (including
-`ui/bundle-budget.json` and component-size targets) as hard gates while the UI
-is under active, agile development. Measure and record the numbers, keep the
-structural rules that prevent accidental coupling, and reinstate the budget
-gates before stabilization. Do not delete the measurement scripts.
-
-- [ ] Record measured bundle/chunk sizes and render costs in each relevant
-      change, but do not block the overhaul on the current budget ceilings.
-- [ ] Keep lazy boundaries where they preserve correctness and startup
-      behavior, not merely to satisfy a number: never import 3D into a 2D-only
-      entry, and do not load WebLLM/charts/editors until their mode renders.
-- [ ] Virtualize long Knowledge claims, event logs and tables with a fixed row
-      height.
-- [ ] Narrow atom subscriptions so high-frequency updates do not re-render
-      full surfaces; debounce derived refreshes; avoid object churn in graph
-      sync/LOD paths.
-- [ ] Debounce resize observers; remove layout thrash in scroll/resize
-      handlers; dispose renderers and observers on disconnect.
-- [ ] Measure before/after with Playwright/PerfMonitor/perf marks and record
-      the result in the change summary.
-
-**Acceptance:** `pnpm build` completes and its measured sizes are recorded;
-inactive panes run no render loops; long lists do not mount every row. Budget
-ceilings are reported, not enforced, until the stabilization pass.
+- **Contract tests (unit):** layout compile/serialize/restore, surface
+  descriptor validation, intent availability/disabled reasons/undo policy,
+  `WorkspaceState` schema round-trip, parser precedence/provenance/threshold,
+  activity outcomes. Use real objects and local fake parser objects; no mocks.
+- **Integration tests:** dispatch intent → gate/admission → projection update →
+  outcome/activity → console/inspector projection. Test LM-off and LM-on as
+  capability configurations, never process-global probes.
+- **E2E (Workspace at `/`):**
+  1. reasoner-only first run: belief → admitted → graph → proof → gate outcome;
+  2. plain language with LM off becomes retryable `unparsed`, not a spinner;
+  3. plain language with LM on shows parser provenance and requires gate/confirm;
+  4. gate refusal persists in owner pane + inspector;
+  5. preset switch, layout restore, keyboard-only dock move/split/close/focus;
+  6. pop-out shares state with one session;
+  7. dark/light/compact/390 px and custom-CSS disable path.
+- **Gates retained:** `test:design`, `test:a11y`, `test:craft` and contrast
+  pairs; reasoning/gates/provenance, reasoner-only, atoms and token discipline
+  are invariants. Visual baselines are stale reference material, not an oracle.
+- **Test API:** stable `data-action`/roles/accessible names plus the expanded
+  `window.__testApi` (dispatch, state, layout, activity, capabilities, parsers).
+  No tests coupled to CSS classes, exact counts of growing registries or
+  animation timing.
 
 ---
 
-## 8. P2 — Tests, docs and legacy removal
+## 6. Risks and mitigations
 
-- [ ] Replace legacy app E2E specs (`tests/scenarios/apps/lab.spec.ts`,
-      `studio.spec.ts`, others) with Workspace behavior specs targeting `/` and
-      `?preset=`.
-- [ ] Rewrite tests that assert the old app switcher, route farm or panel
-      layout to assert user-visible Workspace outcomes instead.
-- [ ] Treat `ui/tests/visual/baselines` as stale, not an oracle; do not wire a
-      visual gate unless the design stabilizes.
-- [ ] Add focused tests for: preset registry/order, dock-tree persistence,
-      parser chain/unparsed turn, reasoner-only flows, gate refusal display,
-      reparent state preservation and hidden-pane suspension.
-- [ ] Keep invariant coverage: reasoning/gates/provenance, reasoner-only,
-      state atoms, tokens/contrast and accessibility contract.
-- [ ] In every change summary list tests relaxed, skipped with reason, or
-      deleted, and name what still covers the behavior.
-- [ ] Update `AGENTS.ui.md` for any changed registration point, shell path,
-      command or token. Update `docs/readme/*` and run `pnpm readme` if generated
-      docs change.
-- [ ] Remove now-unused dependencies from `ui/package.json` when their last
-      import disappears (`cytoscape`, `three`, old editor/renderer packages).
-
-**Acceptance:** `pnpm verify` passes (or every skipped/failing item has an
-explicit, linked reason). No test exists only to keep a deleted shell alive.
+| Risk | Mitigation |
+| --- | --- |
+| Dockview/Lit reparenting loses DOM or resets state | Atom-owned durable state, idempotent handlers, lifecycle contract, reparent test in S0/S4; keep layout AST engine-agnostic. |
+| Two layout models drift (grid vs dock tree) | One `WorkspaceLayout` AST and one compiler; hosts are adapters only; no new grid/dock logic in surfaces. |
+| SpaceGraphJS lacks a needed capability | GraphViewSpec makes gaps explicit; upstream into `ui/spacegraphjs7`; never add a second renderer fallback. |
+| LM translators break reasoner-only or block startup | Lazy, abortable, capability-gated adapters; Narsese bypasses the chain; test with LM unset on every critical path. |
+| Legacy deletion removes a capability | Complete §3 matrix and parity check before deleting each entry; record cuts in the guide. |
+| Measurement disappears while budgets are deferred | Always record baseline/after numbers and keep scripts; define the stabilization trigger for re-enabling gates. |
+| Scope sprawl across shell, spatial, docking and theming | Ordered work packages; reasoning spine first; each package ends with an acceptance pass and deletions. |
 
 ---
 
-## 9. Definition of done
-
-A change is done only when all four `AGENTS.ui.md` acceptance questions are
-answered yes, and:
-
-- [ ] `/` is the Workspace; no legacy app entry, shell or redirect farm remains.
-- [ ] The core loop works reasoner-only: belief → admitted → graphed → proved
-      → gate outcome visible in inspector and console.
-- [ ] Plain-language input is parsed through the chain or becomes an honest,
-      retryable `unparsed` turn; never a spinner or silent drop.
-- [ ] One spatial engine (SpaceGraphJS); no Cytoscape or Three import remains.
-- [ ] Docking works with keyboard and menu, serializes, restores, and degrades
-      cleanly on touch widths; surfaces survive reparenting.
-- [ ] Chrome is neutral, color is semantic, tokens regenerate cleanly; dark,
-      light, auto and high-contrast pass contrast checks.
-- [ ] Custom CSS is opt-in and revocable; defaults never depend on it.
-- [ ] Empty/loading/error/disconnected states are honest and actionable.
-- [ ] Hidden panes cost no render loop; measured size/performance numbers are
-      recorded for the stabilization pass (budget gates not enforced during
-      active development).
-- [ ] Stale tests were relaxed, skipped with reason, or deleted; real
-      invariants remain green.
-
-**Required verification (from `ui/` unless noted):**
-
-```bash
-pnpm typecheck
-pnpm test:unit
-pnpm test:design
-pnpm test:a11y
-pnpm test:craft          # mandatory for any token/color change
-pnpm build               # token generation + build; record sizes, budget gate deferred
-pnpm exec playwright test --config tests/playwright.config.ts <workspace-spec>
-pnpm verify              # full gate when practical
-```
-
----
-
-## 10. Recorded decisions
-
-All decisions below are settled. Keep this table updated if a later decision
-overrides one; do not silently drift from it.
+## 7. Recorded decisions
 
 | # | Decision | Owner's call |
 | --- | --- | --- |
-| D1 | Legacy app cutover | **Hard cutover.** Move Workspace to `/`, disposition every legacy app into a preset/surface or cut it, and delete each app as its capability moves. No redirect farm or temporary routes. |
-| D2 | Docking engine | **`dockview-core`, wrapped in Lit.** Build the data-driven `workspace-dock-host` after the core reasoning loop and spatial unification. |
-| D3 | Cytoscape/Three → SpaceGraphJS | **Adapter-first, then delete.** Define the graph-view spec, migrate views one by one through SpaceGraphJS, and remove old engines in the same slice as the last migrated view. |
-| D4 | Plain-language parsing scope | **Include LM translators now.** Implement the parser chain contract with LM-backed translators in this overhaul, plus the honest `unparsed` path and LM-off fallback. LM translators stay optional/lazy and never block Narsese or first paint. |
+| D1 | Legacy app cutover | **Hard cutover.** Move Workspace to `/`, disposition every legacy app per §3, and delete each app as its capability moves. No redirect farm or temp routes. |
+| D2 | Docking engine | **`dockview-core`, wrapped in Lit.** Build the data-driven dock host after the core reasoning loop and spatial unification. |
+| D3 | Cytoscape/Three → SpaceGraphJS | **Adapter-first, then delete.** Define GraphViewSpec, migrate views through SpaceGraphJS, remove old engines in the same slice as the last migrated view. |
+| D4 | Plain-language parsing scope | **Include LM translators now.** Implement the parser chain with LM-backed translators in this overhaul, plus honest `unparsed` and LM-off fallback. LM translators stay optional/lazy and never block Narsese or first paint. |
 | D5 | Custom CSS timing | **After tokens + core loop.** Stabilize tokens, themes and the reasoning loop first; then ship arbitrary CSS profiles with one-click disable safe mode. |
 | D6 | Legacy URLs | **Delete outright.** Old routes return 404 after disposition; no redirects. |
-| D7 | Budgets during overhaul | **Do not obey budgets during active, agile development.** Measure and record sizes/performance instead of enforcing budget ceilings; reinstate gates before stabilization. |
+| D7 | Budgets during overhaul | **Do not obey budgets during active, agile development.** Measure and record sizes/performance instead of enforcing ceilings; reinstate gates before stabilization. |
 | D8 | Priority when conflict | **Reasoning depth first.** Make the single-screen belief → admission → graph → proof → gate loop trustworthy before investing in docking breadth. |
 
-## 11. Suggested slice order
+---
 
-1. **Slice A — Contract + audit:** surface contract, capability disposition
-   matrix, shell/split-brain audit, test inventory. No UI deletion until the
-   matrix is approved.
-2. **Slice B — Front door:** move Workspace to `/`, remove app switcher/MPA
-   entries, delete disposed apps and stale route tests; update docs.
-3. **Slice C — Core loop:** projection/event path, composer decomposition,
-   parser chain + `unparsed`, capability gating, gate/refusal UI, UI-only undo.
-4. **Slice D — Spatial engine:** graph-view spec + SpaceGraphJS adapter +
-   migrate all graph views + remove Cytoscape/Three.
-5. **Slice E — Docking:** dock host, serialization, keyboard/menu, pop-outs,
-   hidden-pane suspension, mobile degradation.
-6. **Slice F — Design/customization:** token audit, chrome/status primitives,
-   density/motion, themes, custom CSS profiles, `workspace-customize`.
-7. **Slice G — Hardening:** responsive/a11y pass, honest states, error
-   boundaries, performance/virtualization and recorded size measurements.
-8. **Slice H — Final test/docs cleanup and full gate.**
+## 8. First actions
+
+1. Complete the §3 disposition matrix and inventory legacy import/test sites.
+2. Land the S0 contracts: layout AST/hosts, surface metadata + activation,
+   intent metadata, `WorkspaceState`, `Outcome`, parser registry and
+   graph-view spec.
+3. Expand the test API and reasoner-only harness; record baseline measurements.
+4. Start S1 with the projection/event path and composer split, then wire the
+   parser chain (LM translator + LM-off fallback) and `unparsed` turn.
+5. Only after S1 acceptance: front-door cutover and legacy deletion (S2), then
+   spatial adapters (S3), docking (S4), design/customisation (S5) and hardening
+   (S6).
