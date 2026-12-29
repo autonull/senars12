@@ -10,23 +10,20 @@ import {
   type ConfigProfile,
   exportConfig,
   importConfig,
-  loadActiveProfile,
-  loadProfiles,
-  saveActiveProfile,
-  saveProfiles,
 } from '../core/config-schema';
 import {
   $config,
   BaseComponent,
+  loadActiveProfile,
   loadConfig,
+  loadProfiles,
+  saveActiveProfile,
   saveConfig,
+  saveProfiles,
   send,
   type UiConfig,
   UiConfigSchema,
 } from '../core/index';
-
-const STORAGE_KEY = 'senars:profiles';
-const ACTIVE_KEY = 'senars:activeProfile';
 
 @customElement('config-profiles')
 export class ConfigProfiles extends BaseComponent {

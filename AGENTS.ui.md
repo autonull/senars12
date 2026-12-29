@@ -213,9 +213,9 @@ The UI is an arrangement engine, not a set of pages.
     for flexible cells and explicit px rails for side panes (current defaults:
     content column flexible, rail 360–440 px, composer ~168 px, console ~190 px);
     keep those values in the preset definition, not in component CSS.
-  - Dev recipe: `http://localhost:5173/apps/workspace/?preset=workspace-graph`
-    (`/apps/workspace/` is a Vite MPA input in `ui/vite.config.ts`; the target
-    landing `/` is the Workspace).
+  - Dev recipe: `http://localhost:5173/?preset=workspace-graph` (`/` is the
+    single Workspace entry and the only Vite HTML input in `ui/vite.config.ts`;
+    legacy `/apps/*` URLs are 404).
   - Parser chain registration points: `ui/src/client/core/parser.ts` owns
     `Parser`/`ParserProposal`/registry and the Narsese + deterministic heuristic
     parsers; `ui/src/client/core/lm-translator.ts` + `core/parser-channel.ts`
@@ -232,15 +232,22 @@ The UI is an arrangement engine, not a set of pages.
     submit/ask/retract/revise/add-goal; composer and Console project outcomes.
     `window.__testApi` exposes `dispatch`, `intentAvailability`, `activity`,
     `parsers` and `capabilities` for behavior tests.
-  - Other preset modules (Studio/Lab) still register into the same global
-    registry in the current tree; do not depend on them or on import order —
-    they are being consolidated per the zero-legacy rule.
+  - State/URL/persistence registration points: `core/workspace-state.ts` owns
+    the Zod `WorkspaceState` schema (preset, globals, appearance, profile,
+    document, overlay bounds) and the single localStorage adapter;
+    `apps/shared/config-sync.ts` owns URL search (`?preset=`, globals, layout)
+    and `core/workspace-address.ts` owns the URL hash. Invalid URL/stored state
+    falls back with a visible reason and a one-click reset in `app-chrome`.
+  - Legacy app modules (`ask`, `hud`, `explore`, `goals`, `notebook`, `console`,
+    `lab`, `studio`) and the old app shell/drawer were deleted in S2. Every
+    capability lives in a Workspace preset/surface; do not add per-app entries.
 - **Presets are first-class starting points**: `workspace` (default IDE:
   document+composer, console, graph+knowledge), `workspace-graph`,
   `workspace-notebook`, `workspace-console`, `workspace-customize` (every
-  knob). Studio/Lab/Explore/Goals surfaces are consolidated as presets of the
-  Workspace, not parallel products. New capability ⇒ add a cell/preset, not a
-  mode.
+  knob), `workspace-graph-3d`, `workspace-instrument`, `workspace-debug`,
+  `workspace-authoring`. Studio/Lab/Explore/Goals capabilities are absorbed as
+  Workspace presets/cells, not parallel products. New capability ⇒ add a
+  cell/preset, not a mode.
 - **Full docking without clutter (best-in-class layout)**. Users can split,
   resize, drag tabs, reorder groups, float a pane, pop out a window,
   maximize/restore and close/reopen panes. Requirements:
@@ -547,9 +554,9 @@ maintenance and gzip cost before adding.
    - backend: `pnpm senars serve http --port 3000 --host 127.0.0.1 --profile device`
      (no LM; `--host 127.0.0.1` matches the dev proxy in `ui/vite.config.ts`,
      which targets IPv4 `127.0.0.1:3000`).
-   - UI: `cd ui && pnpm dev` → `http://localhost:5173/apps/workspace/`
+   - UI: `cd ui && pnpm dev` → `http://localhost:5173/`
      (production: `cd ui && pnpm build`; `senars serve http` serves the built
-     client on `:3000`; the target landing `/` is the Workspace).
+     client on `:3000`; `/` is the only Workspace entry).
 2. **Sketch the default state and the full-state** before coding. Decide which
    surface/preset it belongs to and what it replaces (no new path unless proven).
 3. **Tokens first**: if you need a new visual value, add it to
@@ -566,7 +573,7 @@ maintenance and gzip cost before adding.
 6. **Test** (from `ui/` unless noted):
    - focused: `pnpm exec vitest run tests/<path>.test.ts`
    - `pnpm typecheck`
-   - `pnpm test:unit` (full unit suite; currently ~151 files / ~1057 tests)
+   - `pnpm test:unit` (full unit suite; currently ~153 files / ~1040 tests)
    - `pnpm test:design` (design scale / focus / legibility contract,
      `tests/design/design.test.ts`) and `pnpm test:a11y` (surface labels/roles,
      `tests/design/a11y.test.ts`)

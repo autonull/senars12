@@ -28,7 +28,7 @@ export interface OverlayWindowOptions {
   readonly resizable?: boolean;
   /** Enable minimize to badge. */
   readonly minimize?: boolean;
-  /** Persist position/size/pinned state to sessionStorage. */
+  /** Persist position/size/pinned state through WorkspaceState. */
   readonly persist?: boolean;
   /** First-open dock (anchor + size); persisted bounds win once they exist. */
   readonly defaultBounds?: {

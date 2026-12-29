@@ -135,19 +135,11 @@ type RequestMiddleware = (
   next: (err?: unknown) => void
 ) => void;
 
-/** Frozen production fallback: serve the built client straight off disk. */
+/** Frozen production fallback: serve the built client straight off disk; old routes are 404. */
 async function serveBuiltClient(req: IncomingMessage, res: ServerResponse): Promise<void> {
   if (await serveStatic(req, res)) return;
-  try {
-    const html = await readFile(resolve(DIST_DIR, 'index.html'));
-    res.writeHead(200, { 'Content-Type': 'text/html' });
-    res.end(html);
-  } catch {
-    res.writeHead(404);
-    res.end(
-      'Not found — build the client (`pnpm build:client`) or run without NODE_ENV=production'
-    );
-  }
+  res.writeHead(404, { 'Content-Type': 'text/plain' });
+  res.end('Not found');
 }
 
 /**

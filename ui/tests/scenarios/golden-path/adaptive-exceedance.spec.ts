@@ -1,5 +1,5 @@
 import { expect, test } from '../../framework/fixtures/senars-app';
-import { openPanels, sendMessage, waitConnected, waitConnectedDirect } from '../../framework/utils/interactions';
+import { sendMessage, waitConnected, waitConnectedDirect } from '../../framework/utils/interactions';
 
 /**
  * F3 + F11 + F12: multi-step approvals, steering, abort, learning proposals,
@@ -14,7 +14,6 @@ test('F3 — adaptive approvals, steering, learning and delegation @golden', asy
   await testControl.resetAll();
   await waitConnected(testApi);
   try {
-    await openPanels(page, ['chat']);
     await waitConnectedDirect(page);
     await page.locator('s-work-status [data-action="agent-select"]').selectOption('adaptive');
     await sendMessage(page, 'F3 mission');

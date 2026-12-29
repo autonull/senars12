@@ -1,8 +1,8 @@
+import { WORKSPACE_STATE_STORAGE_KEY } from '../../src/client/core/workspace-state';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   addTaskEntry,
   clearDocumentEntries,
-  DOCUMENT_STORAGE_KEY,
   documentEntryFor,
   reconcilePendingTasks,
 } from '../../src/client/core/document';
@@ -13,7 +13,7 @@ import { mountWorkspaceProjection } from '../../src/client/core/workspace-bindin
 beforeEach(() => {
   clearActivity();
   clearDocumentEntries();
-  localStorage.removeItem(DOCUMENT_STORAGE_KEY);
+  localStorage.removeItem(WORKSPACE_STATE_STORAGE_KEY);
   $connectionState.set('disconnected');
   $workspaceGraph.set(emptyWorkspaceGraph());
 });
@@ -21,7 +21,7 @@ beforeEach(() => {
 afterEach(() => {
   clearActivity();
   clearDocumentEntries();
-  localStorage.removeItem(DOCUMENT_STORAGE_KEY);
+  localStorage.removeItem(WORKSPACE_STATE_STORAGE_KEY);
   $connectionState.set('disconnected');
   $workspaceGraph.set(emptyWorkspaceGraph());
 });

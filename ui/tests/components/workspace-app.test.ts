@@ -44,6 +44,10 @@ describe('workspace app (unified modeless IDE)', () => {
       'workspace-notebook',
       'workspace-console',
       'workspace-customize',
+      'workspace-graph-3d',
+      'workspace-instrument',
+      'workspace-debug',
+      'workspace-authoring',
     ]);
   });
 

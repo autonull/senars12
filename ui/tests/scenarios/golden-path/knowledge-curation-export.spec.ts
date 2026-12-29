@@ -2,11 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '../../framework/fixtures/senars-app';
 import { waitConnected } from '../../framework/utils/interactions';
 
-const openKnowledge = async (page: Page) => {
-  await page.locator('s-work-status [data-action="panels"]').click();
-  await page.locator('s-unified-drawer [role="tab"]', { hasText: 'Knowledge' }).click();
-  return page.locator('s-unified-drawer s-knowledge-panel');
-};
+const openKnowledge = async (page: Page) => page.locator('knowledge-dock s-knowledge-panel');
 
 /**
  * F5 + F10: curation with audit/undo, MeTTa browse, notebook export and share.

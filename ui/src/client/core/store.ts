@@ -128,15 +128,14 @@ import {
   PRIMARY_LENSES,
 } from '../utils/lens-catalog';
 import { THEME_NAMES, type ThemeName, setTheme, theme } from '../utils/theme';
+import type { Density, Motion, Theme, UiConfig } from './config-schema';
+import { getWorkspaceStateIssue } from './workspace-state';
 import {
-  DEFAULT_UI_CONFIG,
-  type Density,
-  loadConfig,
-  type Motion,
-  saveConfig,
-  type Theme,
-  type UiConfig,
-} from './config-schema';
+  parseLocationUrlState,
+  permalinkForUrlState,
+  type UrlState,
+  writeLocationUrlState,
+} from './workspace-address';
 import { CONVERSATION_LAYOUT_IDS } from './conversation-layout';
 import {
   DRAWER_SECTIONS,
@@ -585,31 +584,9 @@ export function evaluateLens(): Delta {
   return evaluate(items, lens, $view.get());
 }
 
-export interface UrlState {
-  lens: Lens;
-  renderer?: string;
-  layer?: GraphLayer;
-  layout?: string;
-  scope?: LayoutScope;
-  focus?: string;
-  page?: string;
-  demo?: boolean;
-  depth?: number;
-  folded?: string[];
-  viewport?: { x: number; y: number; zoom: number };
-  search?: string;
-  panels?: string[];
-  drawer?: DrawerSection;
-  drawerTab?: DrawerTab;
-  theme?: Theme;
-  density?: Density;
-  motion?: Motion;
-  defaultRenderer?: string;
-  defaultLens?: Lens;
-  shell?: ShellPresetId;
-}
-
+export type { UrlState };
 export const $urlState = atom<UrlState>({ lens: 'belief' });
+export const $workspaceStateNotice = atom<string | null>(null);
 
 /** Normalized interface shell config derived from `$config`. */
 export const $shell = derived($config, (config) =>
@@ -624,108 +601,13 @@ export function applyShellPreset(id: ShellPresetId): void {
 if (typeof window !== 'undefined') hydrateFromUrl();
 
 const syncUrl = debounce((state: UrlState) => {
-  const hash = serializeHash(state);
-  const current = window.location.hash.replace(/^#/, '');
-  if (hash !== current) {
-    window.history.replaceState(null, '', `#${hash}`);
-  }
+  writeLocationUrlState(state);
 }, 300);
 
-function parseHash(): Partial<UrlState> {
-  const hash = window.location.hash.replace(/^#/, '');
-  if (!hash) return {};
-  const params = new URLSearchParams(hash);
-  const state: Partial<UrlState> = {};
-  const lens = params.get('lens') as Lens | null;
-  if (lens && ['belief', 'goal', 'contradiction'].includes(lens)) state.lens = lens;
-  const renderer = params.get('renderer');
-  if (renderer) state.renderer = renderer;
-  const layer = params.get('layer');
-  if (layer && (GRAPH_LAYERS as readonly string[]).includes(layer))
-    state.layer = layer as GraphLayer;
-  const layout = params.get('layout');
-  if (layout) state.layout = layout;
-  const scope = params.get('scope');
-  if (scope === 'concept' || scope === 'conversation') state.scope = scope;
-  const focus = params.get('focus');
-  if (focus) state.focus = focus;
-  const page = params.get('page');
-  if (page) state.page = page;
-  state.demo = params.get('demo') === '1';
-  const depth = params.get('depth');
-  if (depth && Number.isFinite(Number(depth))) state.depth = Number(depth);
-  const vp = params.get('viewport');
-  if (vp) {
-    const parts = vp.split(',').map(Number);
-    const x = parts[0],
-      y = parts[1],
-      z = parts[2];
-    if (
-      typeof x === 'number' &&
-      typeof y === 'number' &&
-      typeof z === 'number' &&
-      !isNaN(x) &&
-      !isNaN(y) &&
-      !isNaN(z)
-    ) {
-      state.viewport = { x, y, zoom: z };
-    }
-  }
-  const search = params.get('search');
-  if (search) state.search = search;
-  const panels = params.get('panels');
-  if (panels) state.panels = panels.split(',');
-  const drawer = params.get('drawer') as DrawerSection | null;
-  if (drawer && DRAWER_SECTIONS.includes(drawer)) state.drawer = drawer;
-  const drawerTab = params.get('drawerTab') as DrawerTab | null;
-  if (drawerTab && DRAWER_TABS.includes(drawerTab)) state.drawerTab = drawerTab;
-  const folded = params.get('folded');
-  if (folded) state.folded = folded.split(',').filter(Boolean);
-  const theme = params.get('theme');
-  if (theme && ['dark', 'light', 'auto'].includes(theme)) state.theme = theme as Theme;
-  const density = params.get('density');
-  if (density && ['comfortable', 'compact'].includes(density)) state.density = density as Density;
-  const motion = params.get('motion');
-  if (motion && ['reduced', 'normal'].includes(motion)) state.motion = motion as Motion;
-  const defaultRenderer = params.get('defaultRenderer');
-  if (defaultRenderer) state.defaultRenderer = defaultRenderer;
-  const defaultLens = params.get('defaultLens') as Lens | null;
-  if (defaultLens && ['belief', 'goal', 'contradiction'].includes(defaultLens))
-    state.defaultLens = defaultLens;
-  const shell = params.get('shell');
-  if (isShellPreset(shell)) state.shell = shell;
-  return state;
-}
-
-function serializeHash(state: UrlState): string {
-  const params = new URLSearchParams();
-  params.set('lens', state.lens);
-  if (state.renderer) params.set('renderer', state.renderer);
-  if (state.layer && state.layer !== 'both') params.set('layer', state.layer);
-  if (state.layout) params.set('layout', state.layout);
-  if (state.scope && state.scope !== 'concept') params.set('scope', state.scope);
-  if (state.focus) params.set('focus', state.focus);
-  if (state.page) params.set('page', state.page);
-  if (state.demo) params.set('demo', '1');
-  if (state.depth) params.set('depth', String(state.depth));
-  if (state.viewport)
-    params.set('viewport', `${state.viewport.x},${state.viewport.y},${state.viewport.zoom}`);
-  if (state.search) params.set('search', state.search);
-  if (state.panels?.length) params.set('panels', state.panels.join(','));
-  if (state.drawer) params.set('drawer', state.drawer);
-  if (state.drawerTab) params.set('drawerTab', state.drawerTab);
-  if (state.folded?.length) params.set('folded', state.folded.join(','));
-  if (state.theme) params.set('theme', state.theme);
-  if (state.density) params.set('density', state.density);
-  if (state.motion) params.set('motion', state.motion);
-  if (state.defaultRenderer) params.set('defaultRenderer', state.defaultRenderer);
-  if (state.defaultLens) params.set('defaultLens', state.defaultLens);
-  if (state.shell && state.shell !== 'unified') params.set('shell', state.shell);
-  return params.toString();
-}
-
 export function hydrateFromUrl() {
-  const parsed = parseHash();
+  const parsedResult = parseLocationUrlState();
+  const parsed = parsedResult.state;
+  $workspaceStateNotice.set(parsedResult.reason ?? getWorkspaceStateIssue());
   if (parsed.renderer && !workspaceRendererIds().includes(parsed.renderer)) {
     // Back-compat: map old renderer ids to canonical ones
     const legacyMap: Record<string, string> = {
@@ -864,9 +746,7 @@ eventBus.on('drawer:state', ({ section, tab }) => {
 
 /** Full-state permalink: focus, layout, camera center/zoom and drawer section. */
 export function currentPermalink(): string {
-  if (typeof window === 'undefined') return '';
-  const hash = serializeHash({ ...$urlState.get(), viewport: $viewport.get() });
-  return `${window.location.origin}${window.location.pathname}${window.location.search}#${hash}`;
+  return permalinkForUrlState({ ...$urlState.get(), viewport: $viewport.get() });
 }
 
 export async function copyPermalink(): Promise<boolean> {

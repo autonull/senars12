@@ -1,8 +1,7 @@
 import { expect, test } from '../../framework/fixtures/senars-app';
-import { openPanels, waitConnected } from '../../framework/utils/interactions';
+import { waitConnected } from '../../framework/utils/interactions';
 
 test('agent markdown is rendered and sanitized @critical', async ({ page, testApi }) => {
-  await openPanels(page, ['chat']);
   await testApi.ensureReady();
   await waitConnected(testApi);
 
@@ -25,7 +24,7 @@ test('agent markdown is rendered and sanitized @critical', async ({ page, testAp
     ]);
   });
 
-  const body = page.locator('chat-history-panel .msg-body.agent');
+  const body = page.locator('notebook-surface');
   await expect(body.locator('strong')).toHaveText('bold');
   await expect(body.locator('code')).toHaveText('code');
   await expect(body.locator('script')).toHaveCount(0);

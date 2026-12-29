@@ -436,22 +436,40 @@ capability; S4 can dock a surface whose state is already atom-owned.
 **Outcome:** `/` is the only Workspace entry; all legacy capabilities are
 dispositioned; old apps, routes, shells and tests are gone.
 
-- [ ] Finish absorption per §3 using existing surfaces/presets; do not clone a
-      panel to avoid adapting it.
-- [ ] Introduce the `WorkspaceState` Zod schema for preset/globals/profile/theme
+- [x] Finish absorption per §3 using existing surfaces/presets; do not clone a
+      panel to avoid adapting it. (Notebook/Console moved to
+      `components/{notebook,console}-surface.ts`; Studio instrument/debug/
+      authoring surfaces absorbed as Workspace presets; Lab compose logic kept
+      as `framework/composition-space.ts`.)
+- [x] Introduce the `WorkspaceState` Zod schema for preset/globals/profile/theme
       and make `config-sync`/`workspace-address` the sole URL/persistence
       adapter (layout field added in S4). Remove per-component URL/localStorage
       parsing; invalid state falls back with a visible reason.
-- [ ] Move the Workspace to `/`; remove the other MPA inputs from
+      (`core/workspace-state.ts` owns schema + persistence for config/profiles/
+      document/overlay bounds; `config-sync` owns search, `workspace-address`
+      owns hash; `app-chrome` shows a dismiss/reset notice.)
+- [x] Move the Workspace to `/`; remove the other MPA inputs from
       `ui/vite.config.ts` and their server routes. Old URLs return 404 (D6).
-- [ ] Remove `APPS` and per-app links from chrome; chrome becomes wordmark +
+      (Only `src/client/index.html` remains an input; server fallback returns
+      404 instead of rewriting unknown paths to `index.html`.)
+- [x] Remove `APPS` and per-app links from chrome; chrome becomes wordmark +
       Workspace + View/preset + connection status + commands/theme controls.
-- [ ] Delete legacy apps (`ask`, `hud`, `explore`, `goals`, `notebook`,
+- [x] Delete legacy apps (`ask`, `hud`, `explore`, `goals`, `notebook`,
       `console`, `lab`, `studio`), old shells/drawers only they use, and unused
       packages. Remove their E2E/unit/route tests in the same change.
-- [ ] Rewrite shared tests and docs against Workspace at `/`; update
+      (Deleted legacy app dirs, `app-layout`, `unified-drawer`, `shell/*`,
+      `workspace-host`, `panel-dock`, `first-run-tour`, `space-hud`,
+      `studio-state`, old entries, and the legacy app/shell specs; global
+      shortcuts + live announcer moved to `core/workspace-shortcuts.ts` and
+      `s-app-shell`.)
+- [x] Rewrite shared tests and docs against Workspace at `/`; update
       `AGENTS.ui.md` registration points, paths and commands; regenerate docs
       via `pnpm readme` where needed.
+      (Updated smoke/golden/visual shared specs to Workspace routes/surfaces,
+      removed stale app specs and old shell assertions; S6 continues the full
+      Workspace E2E consolidation.)
+
+**Status:** Complete. See §9 for landed modules, deletions and measurements.
 
 **Acceptance:** One Vite HTML entry; one `s-app-shell`; search finds no import
 of a deleted app or legacy route. Every View preset is reachable in one
@@ -683,7 +701,27 @@ reasoner-only pass all complete the primary loop.
 
 ## 9. Progress, inventory and remaining work
 
-**Last pass (S1 complete + S0 contracts):**
+**Last pass (S2 complete — single front door and legacy absorption):**
+
+- Moved the Workspace to `/` with one Vite HTML input (`src/client/index.html`)
+  and one shell (`s-app-shell`); old app routes are 404.
+- Landed `WorkspaceState` (`core/workspace-state.ts`) and the sole URL/persistence
+  adapters (`apps/shared/config-sync.ts`, `core/workspace-address.ts`); moved
+  config, profiles, active profile, document turns (including composer draft)
+  and overlay bounds under one storage key with visible fallback reason and
+  reset. Removed per-component URL/localStorage/sessionStorage parsing.
+- Absorbed legacy surfaces/presets: moved `notebook-surface` and
+  `console-surface` to `components/`; added Workspace presets for Studio's
+  graph-3d/instrument/debug/authoring compositions; kept Lab compose helpers as
+  `framework/composition-space.ts`. Deleted legacy apps, old shells/drawers,
+  legacy app tests and stale route/shell assertions; moved global keyboard
+  shortcuts and live announcements to the Workspace shell.
+- Updated `AGENTS.ui.md` registration points, dev URL and preset list; updated
+  shared smoke/golden/visual specs to Workspace surfaces and `/` routes.
+- Added `workspace-state.test.ts` for schema round-trip, fallback reason,
+  document persistence and URL adapter round-trip.
+
+**Previous pass (S1 complete + S0 contracts):**
 
 - Landed S0 contracts: `Outcome`/`$activity` (`core/outcome.ts`), document turn
   model with persistence (`core/document.ts`), parser registry + Narsese /
@@ -713,40 +751,40 @@ reasoner-only pass all complete the primary loop.
   `undo.test.ts`, `reconnect-reconcile.test.ts`, `composer-draft-and-gate.test.ts`,
   `workspace-demo.test.ts`. S1 checkboxes are complete; next slice is S2.
 
-**Legacy inventory (S2 execution target):**
+**Legacy disposition result (S2 complete):**
 
-- Apps still present: `ui/src/client/apps/{ask,console,explore,goals,hud,lab,notebook,studio}`
-  (8) + `workspace` (new sole target) + shared helpers. Legacy root shell:
-  `ui/src/client/index.html` + `entry.ts`; legacy chrome `APPS` list in
-  `apps/shared/app-chrome.ts`, `s-app-shell`, `shell-topbar`, `app-layout`,
-  `studio/studio-state.ts`.
-- Vite MPA inputs (`ui/vite.config.ts`): `index`, `main` (ask), `hud`,
-  `spacegraph`, `ask`, `explore`, `notebook`, `goals`, `console`, `lab`,
-  `studio`, `workspace` — reduce to `index`/Workspace in S2.
-- Tests to rewrite/delete with the app deletes: legacy app specs
-  `ui/tests/scenarios/apps/{console,explore,goals,hud,lab,notebook,studio}.spec.ts`
-  and stale route/chat assertions across `ui/tests/scenarios/**/*.spec.ts`
-  (46 specs); stale visual baselines remain reference material only.
-- Config/persistence paths to consolidate in S2/S4:
-  `apps/shared/config-sync.ts`, `core/config-schema.ts` storage keys,
-  `core/store.ts` URL hydration, `ui-contract/src/core/workspace-address.ts`;
-  temporary `DOCUMENT_STORAGE_KEY` in `core/document.ts` moves under
-  `WorkspaceState` in S2/S4.
-- Invariants to preserve: reasoner-only Narsese path; gates/provenance and
+- Removed `ui/src/client/apps/{ask,console,explore,goals,hud,lab,notebook,studio}`
+  and old shells/drawers (`app-layout`, `unified-drawer`, `components/shell/*`,
+  `workspace-host`, `panel-dock`, `first-run-tour`, `space-hud`,
+  `studio-state`, `entry.ts`, `entry-standalone.ts`, spacegraph MPA entry).
+  Remaining app modules: `apps/workspace` (shell registration) and
+  `apps/shared` (chrome, controls, URL sync, graph helpers).
+- Vite has one HTML input (`src/client/index.html`); the server serves only
+  existing dist files (unknown/legacy URLs are 404). `workspace-state.test.ts`
+  covers schema/persistence/URL fallback.
+- Config/persistence now lives only in `core/workspace-state.ts` (storage),
+  `apps/shared/config-sync.ts` (search) and `core/workspace-address.ts` (hash).
+  Compose parameter-space helpers live in `framework/composition-space.ts`.
+- Invariants preserved: reasoner-only Narsese path; gates/provenance and
   append-only outcomes; one `$workspaceGraph` projection; atom-owned durable
   state; presence of unparsed turns as non-reasoning document state; neutral
-  chrome/token craft gates; single action path and no dead controls.
+  chrome/token craft gates; single action path and no dead controls; global
+  keyboard shortcuts and live announcements restored on `s-app-shell`.
 
 **Baseline measurements (D7: recorded, not gates):**
 
 - `pnpm typecheck`: pass.
-- `pnpm test:unit`: pass — 157 files / 1070 tests after this pass.
+- `pnpm test:unit`: pass — 153 files / 1043 tests after this pass.
 - `pnpm test:design` (15), `pnpm test:a11y` (4), `pnpm test:craft` (225): pass.
-- `pnpm build` + `bundle-budget.ts`: pass — 56/60 chunks, 435.9/445.0 KiB gzip,
-  largest asset `assets/js/store.js` 46.0 KiB; `dist/client/apps/workspace/index.html`
-  2.68 kB (gzip 0.72 kB). Budget was deliberately updated via
-  `scripts/bundle-budget.ts --update` for the S1 module additions (+5.0 KiB
-  gzip); the stabilization trigger remains S6 per D7.
+- `pnpm build` + `bundle-budget.ts`: pass — 12/16 chunks, 360.5/366.0 KiB gzip,
+  largest asset `assets/js/core.js` 135.2 KiB. Budget was deliberately updated
+  via `scripts/bundle-budget.ts --update` for the single-entry Workspace build
+  (fewer, larger entry chunks; total gzip decreased); the stabilization trigger
+  remains S6 per D7.
+- E2E spot checks passed: `smoke/app-loads`, `smoke/composer-session`,
+  `golden-path/knowledge-curation-export`, conversations first-message and
+  markdown, xss-protection, resilience/long-session. Full shared E2E rewrite and
+  `pnpm verify` remain S6.
 - Measurement commands: `cd ui && pnpm typecheck && pnpm test:unit &&
   pnpm test:design && pnpm test:a11y && pnpm test:craft && pnpm build`.
   E2E command: `cd ui && pnpm exec playwright test --config
@@ -754,17 +792,13 @@ reasoner-only pass all complete the primary loop.
 
 **Next work (in dependency order):**
 
-1. S2 (next): finish §3 absorption, land `WorkspaceState` schema + sole
-   config-sync adapter (including moving `DOCUMENT_STORAGE_KEY` and composer
-   draft under it), move Workspace to `/`, remove MPA entries/routes/legacy
-   apps/tests, update docs/readme.
-2. S3: land `GraphViewSpec` + activation/suspender over SpaceGraphJS; migrate
-   graph views; remove Cytoscape/Three.
-3. S4: `WorkspaceLayout` AST/compiler/serializer + dockview `DockHost`,
+1. S3 (next): land `GraphViewSpec` + activation/suspender over SpaceGraphJS;
+   migrate graph views; remove Cytoscape/Three imports and dependencies.
+2. S4: `WorkspaceLayout` AST/compiler/serializer + dockview `DockHost`,
    `GridHost`, mobile `TabHost`; pop-out shared session; hidden-pane suspend
    (unread markers are already in `core/unread.ts` and `s-outcome-markers`).
-4. S5: token/recipe audit, density/motion/theme verification, custom CSS
+3. S5: token/recipe audit, density/motion/theme verification, custom CSS
    profiles/safe mode, `workspace-customize` knobs through `WorkspaceState`.
-5. S6: accessibility/responsive/security/performance hardening, rewrite
-   Workspace E2E specs, full `pnpm verify`, final review and stabilization
+4. S6: accessibility/responsive/security/performance hardening, finish
+   Workspace E2E rewrite, full `pnpm verify`, final review and stabilization
    trigger for budget gates.

@@ -1,6 +1,6 @@
 /**
  * The keyboard-shortcuts help overlay (I5). One surface lists every global
- * shortcut the app-layout and palette handlers answer, grouped by scope, so
+ * shortcut the Workspace shell and palette handlers answer, grouped by scope, so
  * the palette's one-line footer can stay short and this stays authoritative.
  */
 

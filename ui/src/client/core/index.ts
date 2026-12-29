@@ -87,11 +87,9 @@ export {
   isComposerMode,
 } from './composer-modes';
 export {
-  ACTIVE_PROFILE_KEY,
   applyProfile,
   BUILTIN_PROFILES,
   type BudgetConfig,
-  CONFIG_STORAGE_KEY,
   type ConfigProfile,
   ConfigProfileSchema,
   DEFAULT_UI_CONFIG,
@@ -99,21 +97,22 @@ export {
   exportConfig,
   importConfig,
   type LayoutConfig,
-  loadActiveProfile,
-  loadConfig,
-  loadProfiles,
   type Motion,
   type NarsConfig,
   type PanelConfig,
-  PROFILES_STORAGE_KEY,
   type ProviderConfig,
-  saveActiveProfile,
-  saveConfig,
-  saveProfiles,
   type Theme,
   type UiConfig,
   UiConfigSchema,
 } from './config-schema';
+export {
+  loadActiveProfile,
+  loadConfig,
+  loadProfiles,
+  saveActiveProfile,
+  saveConfig,
+  saveProfiles,
+} from './workspace-state';
 export type {
   AccessibleContribution,
   BoundContribution,
@@ -382,6 +381,7 @@ export {
   $webllmModel,
   $workingMemory,
   $workspaceGraph,
+  $workspaceStateNotice,
   // UI.17 attention runtime
   applyShellPreset,
   attendFocus,
@@ -437,7 +437,6 @@ export {
   COMPOSER_DRAFT_ID,
   discardEntryWithUndo,
   discardUnparsedEntry,
-  DOCUMENT_STORAGE_KEY,
   type DocumentEntry,
   type DraftDocumentEntry,
   draftEntryFor,
@@ -610,6 +609,21 @@ export {
   encodeAddress,
   type WorkspaceAddress,
 } from './workspace-address';
+export {
+  clearWorkspaceStateIssue,
+  DEFAULT_WORKSPACE_GLOBALS,
+  DEFAULT_WORKSPACE_STATE,
+  DocumentEntrySchema,
+  getWorkspaceStateIssue,
+  patchWorkspaceState,
+  readWorkspaceState,
+  resetWorkspaceState,
+  WORKSPACE_STATE_STORAGE_KEY,
+  WorkspaceGlobalsSchema,
+  type WorkspaceState,
+  WorkspaceStateSchema,
+  writeWorkspaceState,
+} from './workspace-state';
 export {
   initConfigChangeProducer,
   mountWorkspaceProjection,

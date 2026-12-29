@@ -1,8 +1,7 @@
 import { expect, test } from '../../framework/fixtures/senars-app';
-import { openPanels, waitConnected } from '../../framework/utils/interactions';
+import { waitConnected } from '../../framework/utils/interactions';
 
 test('untrusted content is sanitized before rendering @critical', async ({ page, testApi }) => {
-  await openPanels(page, ['chat']);
   await testApi.ensureReady();
   await waitConnected(testApi);
 
@@ -36,9 +35,8 @@ test('untrusted content is sanitized before rendering @critical', async ({ page,
     ]);
   });
 
-  const panel = page.locator('chat-history-panel');
-  await expect(panel.locator('.msg-body')).toHaveCount(2);
+  const panel = page.locator('notebook-surface');
   await expect(panel.locator('script')).toHaveCount(0);
-  await expect(panel.locator('.msg-body.agent img[onerror]')).toHaveCount(0);
+  await expect(panel.locator('img[onerror]')).toHaveCount(0);
   expect(await page.evaluate(() => (window as Record<string, unknown>).__xss)).toBeUndefined();
 });

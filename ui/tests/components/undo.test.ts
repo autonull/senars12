@@ -1,10 +1,10 @@
+import { WORKSPACE_STATE_STORAGE_KEY } from '../../src/client/core/workspace-state';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { setCapability } from '../../src/client/core/capabilities';
 import {
   addUnparsedEntry,
   clearDocumentEntries,
   discardEntryWithUndo,
-  DOCUMENT_STORAGE_KEY,
   documentEntryFor,
   unparsedEntries,
 } from '../../src/client/core/document';
@@ -18,7 +18,7 @@ beforeEach(() => {
   clearActivity();
   clearUiUndo();
   clearDocumentEntries();
-  localStorage.removeItem(DOCUMENT_STORAGE_KEY);
+  localStorage.removeItem(WORKSPACE_STATE_STORAGE_KEY);
   setCapability('reasoning', false);
 });
 
@@ -26,7 +26,7 @@ afterEach(() => {
   clearActivity();
   clearUiUndo();
   clearDocumentEntries();
-  localStorage.removeItem(DOCUMENT_STORAGE_KEY);
+  localStorage.removeItem(WORKSPACE_STATE_STORAGE_KEY);
   setCapability('reasoning', false);
 });
 

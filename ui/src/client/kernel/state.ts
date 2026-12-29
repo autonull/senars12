@@ -28,7 +28,8 @@ import type {
 export type { GraphNodeData };
 
 import type { BlockKind } from '../core/block-descriptors';
-import { DEFAULT_UI_CONFIG, loadConfig, saveConfig, type UiConfig } from '../core/config-schema';
+import { DEFAULT_UI_CONFIG, type UiConfig } from '../core/config-schema';
+import { loadConfig, saveConfig } from '../core/workspace-state';
 import type { SemanticBlock } from '../core/workspace-graph';
 import { attendFocus, tierOf, tierToZoom } from '../framework/attention-runtime';
 import {

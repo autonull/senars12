@@ -1,10 +1,10 @@
+import { WORKSPACE_STATE_STORAGE_KEY } from '../../src/client/core/workspace-state';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import '../../src/client/components/composer';
 import {
   $documentEntries,
   clearDocumentEntries,
   COMPOSER_DRAFT_ID,
-  DOCUMENT_STORAGE_KEY,
   draftEntryFor,
 } from '../../src/client/core/document';
 
@@ -31,13 +31,13 @@ const type = async (el: ComposerEl, value: string): Promise<void> => {
 
 beforeEach(() => {
   clearDocumentEntries();
-  localStorage.removeItem(DOCUMENT_STORAGE_KEY);
+  localStorage.removeItem(WORKSPACE_STATE_STORAGE_KEY);
 });
 
 afterEach(() => {
   document.body.innerHTML = '';
   clearDocumentEntries();
-  localStorage.removeItem(DOCUMENT_STORAGE_KEY);
+  localStorage.removeItem(WORKSPACE_STATE_STORAGE_KEY);
 });
 
 describe('composer draft replay', () => {

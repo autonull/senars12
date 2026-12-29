@@ -15,7 +15,7 @@ import {
   specToVariant,
   WIDGETS,
   widgetById,
-} from '../../src/client/apps/lab/compose';
+} from '../../src/client/framework/composition-space';
 
 const AREA_LETTERS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'];
 const areaNames = (areas: string): Set<string> =>
@@ -73,7 +73,8 @@ describe('lab layout templates', () => {
 
 describe('spec → variant', () => {
   it('places each widget tag in its own area, in order', () => {
-    const s = spec({ widgets: ['chat', 'graph', 'notebook'] });
+    const s = spec({ widgets: ['composer', 'graph', 'notebook'] });
+    expect(widgetById('composer')?.tag).toBe('composer-surface');
     const variant = specToVariant(s);
     expect(Object.keys(variant.regions)).toEqual(AREA_LETTERS.slice(0, 3));
     s.widgets.forEach((id, i) => {
@@ -88,7 +89,7 @@ describe('spec → variant', () => {
     const variant = specToVariant(spec({ mode: '3d', shape: 'table' }));
     expect(variant.mode).toBe('3d');
     expect(variant.shape).toBe('table');
-    expect(variant.name).toBe('Chat · Graph');
+    expect(variant.name).toBe('Composer · Graph');
     expect(variant.id).toBe('compose');
   });
 
@@ -103,7 +104,7 @@ describe('spec ⇄ URL', () => {
   it('round-trips a full spec through the search string', () => {
     const original = spec({
       layout: 'grid',
-      widgets: ['graph', 'goals', 'toc'],
+      widgets: ['graph', 'console', 'toc'],
       mode: '3d',
       shape: 'table',
       lens: 'temporal',

@@ -1,20 +1,17 @@
 /**
- * Notebook — the semantic notebook app.
+ * Notebook — the semantic notebook surface.
  *
  * A conversation surface rendering the section model as vertically sequenced
- * pages. Demonstrates the Notebook renderer as a standalone app.
+ * pages.
  */
 import { css, html, nothing, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import { blockDescriptor } from '../../core/block-descriptors';
-import { collectSources } from '../../core/citations';
-import { $embeddedViews, embeddedViewMeta, embeddedViewSpec } from '../../core/embedded-views';
-import { breadcrumb } from '../../core/navigation';
-import { admittedRoots, isAdmitted, type SectionNode, sectionTree } from '../../core/sections';
-import { type AppDescriptor, defineApp } from '../../framework/app';
-import { defineBundle } from '../../framework/bundle';
-import type { Composition } from '../../framework/composition';
-import type { SurfaceDescriptor } from '../../framework/surface';
+import { blockDescriptor } from '../core/block-descriptors';
+import { collectSources } from '../core/citations';
+import { $embeddedViews, embeddedViewMeta, embeddedViewSpec } from '../core/embedded-views';
+import { breadcrumb } from '../core/navigation';
+import { admittedRoots, isAdmitted, type SectionNode, sectionTree } from '../core/sections';
+import { registerSurface } from '../framework/surface';
 import {
   $collapsedBlocks,
   $workspaceGraph,
@@ -24,11 +21,11 @@ import {
   send,
   setWorkspaceFocus,
   toggleCollapsed,
-} from '../../kernel/index';
-import { blockBodyStyles, renderBlockBody } from '../../utils/render-block';
-import '../../components/primitives/empty-state';
-import type { BlockKind } from '../../core/block-descriptors';
-import type { Source } from '../../core/citations';
+} from '../kernel/index';
+import { blockBodyStyles, renderBlockBody } from '../utils/render-block';
+import './primitives/empty-state';
+import type { BlockKind } from '../core/block-descriptors';
+import type { Source } from '../core/citations';
 
 const isSection = (block: { kind: string }): boolean =>
   blockDescriptor(block.kind as BlockKind).section;
@@ -428,56 +425,11 @@ declare global {
   }
 }
 
-/** Notebook app surfaces — just the viewport surface. */
-const notebookSurfaces: SurfaceDescriptor[] = [
-  {
-    id: 'notebook-surface',
-    label: 'Notebook',
-    title: 'Semantic Notebook',
-    icon: 'notebook',
-    placement: 'viewport',
-    tag: 'notebook-surface',
-  },
-];
-
-/** Notebook's default composition — one content cell; the shell supplies the chrome. */
-const notebookComposition: Composition = {
-  id: 'notebook',
-  name: 'Notebook',
-  layout: 'auto',
-  cells: [{ surface: 'notebook-surface' }],
-  globals: {
-    lens: 'belief',
-    layer: 'both',
-    shape: 'graph',
-    mode: '2d',
-    fit: 'legible',
-    filter: 'all',
-  },
-};
-
-/** Notebook app descriptor — one bundle of contributions plus the shell contract. */
-export const NOTEBOOK_APP: AppDescriptor<'notebook'> = defineApp({
-  bundle: defineBundle({
-    id: 'notebook',
-    name: 'Notebook',
-    description:
-      'Semantic conversation surface — vertically sequenced pages with folding sections.',
-    surfaces: {
-      viewport: notebookSurfaces,
-    },
-  }),
+registerSurface({
+  id: 'notebook-surface',
+  label: 'Notebook',
+  title: 'Semantic Notebook',
   icon: 'notebook',
-  composition: notebookComposition,
-  defaultLens: 'belief',
-  defaultGraphLayer: 'both',
-  defaultCapabilityFilter: 'all',
-  connection: {
-    url: '/ws',
-    reconnect: true,
-  },
-  capability: 'language',
+  placement: 'viewport',
+  tag: 'notebook-surface',
 });
-
-/** The Notebook app id for registration and routing. */
-export const NOTEBOOK_APP_ID = NOTEBOOK_APP.id;

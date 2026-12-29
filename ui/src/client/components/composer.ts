@@ -1144,7 +1144,7 @@ registerCommand({
   group: 'Compose',
   keywords: 'composer close dismiss',
   run: () => {
-    const root = document.querySelector('app-layout')?.shadowRoot ?? document;
+    const root = document.querySelector('s-app-shell')?.shadowRoot ?? document;
     const composer = root.querySelector<SenarsComposer>('senars-composer[placement="floating"]');
     composer?.close();
   },

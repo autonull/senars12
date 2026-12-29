@@ -8,9 +8,21 @@
  * named points in it. New widgets/layouts are data, not code.
  */
 
-import type { LayoutId } from '../../framework/composition';
-import { AREA_LETTERS, layoutTemplate } from '../../framework/layout';
-import type { Variant } from './variants';
+import type { LayoutId } from './composition';
+import { AREA_LETTERS, layoutTemplate } from './layout';
+
+/** A composed preset point: grid template plus the surfaces mounted per region. */
+export interface Variant {
+  readonly id: string;
+  readonly name: string;
+  readonly blurb: string;
+  readonly columns: string;
+  readonly rows: string;
+  readonly areas: string;
+  readonly regions: Readonly<Record<string, readonly string[]>>;
+  readonly mode?: '2d' | '3d';
+  readonly shape?: 'graph' | 'table';
+}
 
 export type { LayoutId };
 export { layoutTemplate };
@@ -23,13 +35,10 @@ export interface Widget {
 }
 
 export const WIDGETS: readonly Widget[] = [
-  { id: 'chat', label: 'Chat', tag: 'ask-surface', group: 'projection' },
+  { id: 'composer', label: 'Composer', tag: 'composer-surface', group: 'projection' },
   { id: 'graph', label: 'Graph', tag: 'graph-surface', group: 'projection' },
   { id: 'notebook', label: 'Notebook', tag: 'notebook-surface', group: 'projection' },
   { id: 'console', label: 'Console', tag: 'console-surface', group: 'projection' },
-  { id: 'goals', label: 'Goals', tag: 'goals-surface', group: 'projection' },
-  { id: 'explore', label: 'Explore', tag: 'explore-surface', group: 'projection' },
-  { id: 'hud', label: 'HUD', tag: 'hud-surface', group: 'projection' },
   { id: 'inspector', label: 'Inspector', tag: 'node-detail-drawer', group: 'chrome' },
   { id: 'metrics', label: 'Metrics', tag: 'cognitive-metrics', group: 'chrome' },
   { id: 'telemetry', label: 'Telemetry', tag: 'telemetry-panel', group: 'chrome' },
@@ -78,7 +87,7 @@ export interface Spec {
 
 export const DEFAULT_SPEC: Spec = {
   layout: 'auto',
-  widgets: ['chat', 'graph'],
+  widgets: ['composer', 'graph'],
   mode: '2d',
   shape: 'graph',
   lens: 'belief',

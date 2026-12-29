@@ -740,12 +740,8 @@ const seedGoals: VisualCell['prepare'] = async ({ page }) => {
   await page.waitForTimeout(300);
 };
 
-/**
- * A Lab composition, addressed by `?v=<id>` on the `/apps/lab/` entry. Lab and
- * Studio render the same surfaces the ask shell does, composed by name — so a
- * cell here proves a *composition*, not one surface.
- */
-const labPreset = (
+/** A composed Workspace preset addressed by `?preset=<id>`. */
+const workspacePreset = (
   id: string,
   title: string,
   explain: string,
@@ -753,30 +749,41 @@ const labPreset = (
   mask?: string[]
 ): VisualCell => ({
   id,
-  group: 'Lab',
+  group: 'Workspace',
   title,
   explain,
-  hash: `apps/lab/?v=${preset}`,
+  hash: `?preset=${preset}`,
   ...(mask ? { mask } : {}),
 });
 
-/** A Studio composition, addressed by `?preset=<id>` on `/apps/studio/`. */
-const studioPreset = (id: string, title: string, explain: string, preset: string): VisualCell => ({
-  id,
-  group: 'Studio',
-  title,
-  explain,
-  hash: `apps/studio/?preset=${preset}`,
-});
+const labPreset = (
+  id: string,
+  title: string,
+  explain: string,
+  preset: string,
+  mask?: string[]
+): VisualCell => {
+  const map: Record<string, string> = {
+    'chat-graph': 'workspace-graph',
+    triple: 'workspace',
+    'console-graph': 'workspace-console',
+    'notebook-graph': 'workspace-notebook',
+  };
+  return workspacePreset(id, title, explain, map[preset] ?? 'workspace', mask);
+};
 
-/** A standalone app entry: one surface taken on its own, at its own URL. */
-const appPage = (id: string, title: string, explain: string, path: string): VisualCell => ({
-  id,
-  group: 'Apps',
-  title,
-  explain,
-  hash: path,
-});
+const studioPreset = (id: string, title: string, explain: string, preset: string): VisualCell => {
+  const map: Record<string, string> = {
+    'graph-3d': 'workspace-graph-3d',
+    instrument: 'workspace-instrument',
+    'debug-desk': 'workspace-debug',
+    authoring: 'workspace-authoring',
+  };
+  return workspacePreset(id, title, explain, map[preset] ?? 'workspace');
+};
+
+const appPage = (id: string, title: string, explain: string, preset: string): VisualCell =>
+  workspacePreset(id, title, explain, preset);
 
 /**
  * The curated visual matrix. Cells are data: the spec renders each through the
@@ -1356,10 +1363,8 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     },
   },
 
-  // ── Composed apps. The Lab and Studio mount *named compositions* of the same
-  //    surfaces the ask shell uses (`/apps/lab/?v=<id>`, `/apps/studio/?preset=<id>`),
-  //    and the standalone apps are single surfaces taken on their own. One
-  //    substrate, many projections, addressed as pages.
+  // ── Composed Workspace presets: one substrate, many projections, addressed
+  //    through `?preset=<id>` on the single Workspace entry.
   labPreset(
     'lab-triple',
     'Chat · graph · notebook',
@@ -1481,21 +1486,21 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     'app-console',
     'Console',
     'The REPL mirror of the bot — type Narsese, watch concepts update.',
-    'apps/console/'
+    'workspace-console'
   ),
   {
     id: 'app-goals',
     group: 'Apps',
     title: 'Goals',
     explain: 'The teleological workspace — objectives and the reasoning that serves them.',
-    hash: 'apps/goals/',
+    hash: '?preset=workspace&lens=goal',
     prepare: seedGoals,
   },
   appPage(
     'app-notebook',
     'Notebook',
     'The same blocks as a document — headings, claims and derivations.',
-    'apps/notebook/'
+    'workspace-notebook'
   ),
   {
     id: 'adaptive-knowledge-curation',
@@ -1507,14 +1512,12 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     hash: '#panels=none&renderer=graph-2d',
     prepare: async ({ page, settle }) => {
       await settle();
-      await page.locator('s-work-status [data-action="panels"]').click();
-      await page.locator('s-unified-drawer [role="tab"]', { hasText: 'Knowledge' }).click();
-      await page.locator('s-unified-drawer s-knowledge-panel [data-claim]').first().waitFor();
+      await page.locator('knowledge-dock s-knowledge-panel [data-claim]').first().waitFor();
       await page
-        .locator('s-unified-drawer s-knowledge-panel [data-claim] [data-action="inspect-claim"]')
+        .locator('knowledge-dock s-knowledge-panel [data-claim] [data-action="inspect-claim"]')
         .first()
         .click();
-      await page.locator('s-unified-drawer s-knowledge-panel [data-action="claim-detail"]').waitFor();
+      await page.locator('knowledge-dock s-knowledge-panel [data-action="claim-detail"]').waitFor();
     },
   },
 ];

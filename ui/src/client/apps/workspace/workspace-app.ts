@@ -29,6 +29,17 @@ import '../../components/config-hud';
 import '../../components/config-profiles';
 import '../../components/knowledge-panel';
 import '../../components/lens-designer';
+import '../../components/aspect-panel';
+import '../../components/studio/capability-browser';
+import '../../components/studio/checkpoint-browser';
+import '../../components/studio/config-editor';
+import '../../components/studio/economy-panel';
+import '../../components/studio/focus-bags';
+import '../../components/studio/kernel-panel';
+import '../../components/studio/trace-replay';
+import '../../components/instrument/cycle-controls';
+import '../../components/instrument/gate-inspector';
+import '../../components/instrument/trace-viewer';
 
 /** The Knowledge inspector, docked: always open, filling its cell, no Close. */
 @customElement('knowledge-dock')
@@ -176,6 +187,54 @@ const workspaceCustomize: Composition = {
   globals: GLOBALS,
 };
 
+/** 3D spatial preset: the same projection through the 3D viewport. */
+const workspaceGraph3d: Composition = {
+  id: 'workspace-graph-3d',
+  name: 'Graph 3D',
+  layout: 'auto',
+  cells: [{ surface: 'graph-surface' }],
+  globals: { ...GLOBALS, layer: 'concepts', mode: '3d', fit: 'fit' },
+};
+
+/** Reasoning instrument bench: graph plus cycle, trace and gate inspectors. */
+const workspaceInstrument: Composition = {
+  id: 'workspace-instrument',
+  name: 'Instrument',
+  layout: 'rail',
+  cells: [
+    { surface: 'graph-surface', area: 'main' },
+    { surface: 's-cycle-controls', area: 'rail' },
+    { surface: 's-trace-viewer', area: 'rail' },
+    { surface: 's-gate-inspector', area: 'rail' },
+    { surface: 's-aspect-panel', area: 'rail' },
+  ],
+  globals: { ...GLOBALS, layer: 'concepts' },
+};
+
+/** Debugging desk: replay, checkpoints, economy, kernel and focus views. */
+const workspaceDebug: Composition = {
+  id: 'workspace-debug',
+  name: 'Debug',
+  layout: 'grid',
+  cells: [
+    { surface: 's-trace-replay' },
+    { surface: 's-checkpoint-browser' },
+    { surface: 's-economy-panel' },
+    { surface: 's-kernel-panel' },
+    { surface: 's-focus-bags' },
+  ],
+  globals: GLOBALS,
+};
+
+/** Authoring desk: config editor plus capability browser. */
+const workspaceAuthoring: Composition = {
+  id: 'workspace-authoring',
+  name: 'Authoring',
+  layout: 'h',
+  cells: [{ surface: 's-config-editor' }, { surface: 's-capability-browser' }],
+  globals: GLOBALS,
+};
+
 /** Every Workspace arrangement, in preset-menu order. */
 export const WORKSPACE_PRESETS: readonly Composition[] = [
   workspace,
@@ -183,6 +242,10 @@ export const WORKSPACE_PRESETS: readonly Composition[] = [
   workspaceNotebook,
   workspaceConsole,
   workspaceCustomize,
+  workspaceGraph3d,
+  workspaceInstrument,
+  workspaceDebug,
+  workspaceAuthoring,
 ];
 
 for (const preset of WORKSPACE_PRESETS) registerComposition(preset);

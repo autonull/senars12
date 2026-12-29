@@ -1,5 +1,5 @@
 /**
- * Console — the system console app.
+ * Console — the system console surface.
  *
  * A raw terminal-style interface for direct engine interaction, debugging,
  * and low-level inspection.
@@ -8,14 +8,11 @@
 import { type DerivationRecord, mintCognitiveEvent } from '@senars/schemas/index';
 import { css, html, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import { observePaneVisibility } from '../../components/pane-visibility';
-import { FILTER_FACETS } from '../../core/filter-facets';
-import { GRAPH_LAYER_FACETS } from '../../core/graph-layer-defs';
-import { type AppDescriptor, defineApp } from '../../framework/app';
-import { defineBundle } from '../../framework/bundle';
-import type { Composition } from '../../framework/composition';
-import type { SurfaceDescriptor } from '../../framework/surface';
-import { projectWorkspaceGraph } from '../../kernel/domain';
+import { observePaneVisibility } from './pane-visibility';
+import { FILTER_FACETS } from '../core/filter-facets';
+import { GRAPH_LAYER_FACETS } from '../core/graph-layer-defs';
+import { registerSurface } from '../framework/surface';
+import { projectWorkspaceGraph } from '../kernel/domain';
 import {
   $activeLens,
   $activity,
@@ -25,8 +22,8 @@ import {
   BaseComponent,
   narsBackend,
   trackControlResult,
-} from '../../kernel/index';
-import { LENS_FACETS } from '../../utils/lens-catalog';
+} from '../kernel/index';
+import { LENS_FACETS } from '../utils/lens-catalog';
 
 type LogEntry = {
   id: string;
@@ -35,7 +32,7 @@ type LogEntry = {
   timestamp: number;
 };
 
-/** The Console app surface — mounted in the viewport. */
+/** The Console surface — mounted in a Workspace cell. */
 @customElement('console-surface')
 export class ConsoleSurface extends BaseComponent {
   static override styles = css`
@@ -216,7 +213,7 @@ export class ConsoleSurface extends BaseComponent {
       (r) =>
         mode === 'question'
           ? (r.answer?.answer ?? '(no answer was derived)')
-          : `${mode === 'goal' ? '✓ goal' : '✓ belief'} accepted`,
+          : `${mode === 'goal' ? 'goal' : 'belief'} accepted`,
       intent
     );
     if (!result.ok) {
@@ -230,7 +227,7 @@ export class ConsoleSurface extends BaseComponent {
       );
       if (result.answer.hasDerivation) this.addLog('event', 'Derivation recorded');
     } else {
-      this.addLog('output', `${mode === 'goal' ? '✓ goal' : '✓ belief'} accepted`);
+      this.addLog('output', `${mode === 'goal' ? 'goal' : 'belief'} accepted`);
     }
   }
 
@@ -322,55 +319,11 @@ declare global {
   }
 }
 
-/** Console app surfaces — viewport surface. */
-const consoleSurfaces: SurfaceDescriptor[] = [
-  {
-    id: 'console-surface',
-    label: 'Console',
-    title: 'System Console',
-    icon: 'terminal',
-    placement: 'viewport',
-    tag: 'console-surface',
-  },
-];
-
-/** Console's default composition — one content cell; the shell supplies the chrome. */
-const consoleComposition: Composition = {
-  id: 'console',
-  name: 'Console',
-  layout: 'auto',
-  cells: [{ surface: 'console-surface' }],
-  globals: {
-    lens: 'belief',
-    layer: 'both',
-    shape: 'graph',
-    mode: '2d',
-    fit: 'legible',
-    filter: 'all',
-  },
-};
-
-/** Console app descriptor — one bundle of contributions plus the shell contract. */
-export const CONSOLE_APP: AppDescriptor<'console'> = defineApp({
-  bundle: defineBundle({
-    id: 'console',
-    name: 'Console',
-    description: 'Raw engine interface — direct Narsese input, cycle control, belief inspection.',
-    surfaces: {
-      viewport: consoleSurfaces,
-    },
-  }),
+registerSurface({
+  id: 'console-surface',
+  label: 'Console',
+  title: 'System Console',
   icon: 'terminal',
-  composition: consoleComposition,
-  defaultLens: 'belief',
-  defaultGraphLayer: 'both',
-  defaultCapabilityFilter: 'all',
-  connection: {
-    url: '/ws',
-    reconnect: true,
-  },
-  capability: 'language',
+  placement: 'viewport',
+  tag: 'console-surface',
 });
-
-/** The Console app id for registration and routing. */
-export const CONSOLE_APP_ID = CONSOLE_APP.id;

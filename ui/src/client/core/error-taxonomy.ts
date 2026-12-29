@@ -110,9 +110,10 @@ export class ConfigError extends UiError {
       {
         label: 'Reset to Defaults',
         action: () =>
-          import('../core/config-schema').then(({ DEFAULT_UI_CONFIG, saveConfig }) =>
-            saveConfig(DEFAULT_UI_CONFIG)
-          ),
+          Promise.all([
+            import('../core/config-schema'),
+            import('../core/workspace-state'),
+          ]).then(([{ DEFAULT_UI_CONFIG }, { saveConfig }]) => saveConfig(DEFAULT_UI_CONFIG)),
         variant: 'primary',
       },
       {
@@ -414,10 +415,11 @@ export class StorageError extends UiError {
     return [
       {
         label: 'Clear Storage',
-        action: () => {
-          localStorage.clear();
-          window.location.reload();
-        },
+        action: () =>
+          import('./workspace-state').then(({ resetWorkspaceState }) => {
+            resetWorkspaceState();
+            window.location.reload();
+          }),
         variant: 'destructive',
       },
       { label: 'Reload', action: () => window.location.reload(), variant: 'secondary' },

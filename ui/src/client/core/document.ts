@@ -8,6 +8,7 @@ import { atom } from '../kernel/state';
 import { type Outcome, type OutcomeStatus, outcomeFor } from './outcome';
 import type { ParserAttempt, ParserTaskType } from './parser';
 import { recordUiUndo } from './undo';
+import { loadPersistedDocument, savePersistedDocument } from './workspace-state';
 
 export interface TaskDocumentEntry {
   readonly kind: 'task';
@@ -42,7 +43,6 @@ export interface DraftDocumentEntry {
 
 export type DocumentEntry = TaskDocumentEntry | UnparsedDocumentEntry | DraftDocumentEntry;
 
-export const DOCUMENT_STORAGE_KEY = 'senars.workspace.document.v1';
 export const COMPOSER_DRAFT_ID = 'composer-draft';
 
 export const $documentEntries = atom<readonly DocumentEntry[]>([]);
@@ -76,42 +76,19 @@ const normalizeLoadedEntry = (entry: DocumentEntry): DocumentEntry => {
   return entry;
 };
 
-const storage = (): Storage | undefined => {
-  try {
-    return typeof localStorage !== 'undefined' ? localStorage : undefined;
-  } catch {
-    return undefined;
-  }
-};
-
-export const readPersistedDocument = (): DocumentEntry[] => {
-  const store = storage();
-  if (!store) return [];
-  try {
-    const raw = store.getItem(DOCUMENT_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter(isPersistableEntry).map(normalizeLoadedEntry);
-  } catch {
-    return [];
-  }
-};
+export const readPersistedDocument = (): DocumentEntry[] =>
+  loadPersistedDocument()
+    .filter(isPersistableEntry)
+    .map(normalizeLoadedEntry) as DocumentEntry[];
 
 export const persistDocumentEntries = (
   entries: readonly DocumentEntry[] = $documentEntries.get()
 ): void => {
-  const store = storage();
-  if (!store) return;
-  try {
-    const serializable = entries.filter(
-      (entry) => !(entry.kind === 'task' && entry.status === 'pending')
-    );
-    if (serializable.length === 0) store.removeItem(DOCUMENT_STORAGE_KEY);
-    else store.setItem(DOCUMENT_STORAGE_KEY, JSON.stringify(serializable));
-  } catch {
-    // Persistence is best-effort; the in-memory document remains authoritative.
-  }
+  const serializable = entries.filter(
+    (entry) => !(entry.kind === 'task' && entry.status === 'pending')
+  );
+  // Persistence is best-effort; the in-memory document remains authoritative.
+  savePersistedDocument(serializable as never);
 };
 
 const commit = (entries: readonly DocumentEntry[]): readonly DocumentEntry[] => {

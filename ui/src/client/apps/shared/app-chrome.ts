@@ -9,7 +9,9 @@
 import { css, html, nothing, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { BaseComponent } from '../../core/base-component';
-import { $config } from '../../core/index';
+import { dispatchCommand } from '../../core/commands';
+import { $config, $workspaceStateNotice } from '../../core/index';
+import { resetWorkspaceState } from '../../core/workspace-state';
 import { type Composition, compositionFor, getCompositions } from '../../framework/composition';
 import { $connectionState } from '../../kernel/index';
 import '../../components/outcome-markers';
@@ -25,19 +27,6 @@ const THEME_LABELS: Record<ThemeMode, string> = {
 };
 
 type ConnectionState = 'connected' | 'disconnected' | 'connecting' | 'reconnecting' | 'standalone';
-
-/** The apps a user can jump to from any chrome (each is its own page). */
-const APPS = [
-  { id: 'workspace', label: 'Workspace' },
-  { id: 'ask', label: 'Ask' },
-  { id: 'console', label: 'Console' },
-  { id: 'explore', label: 'Explore' },
-  { id: 'goals', label: 'Goals' },
-  { id: 'hud', label: 'HUD' },
-  { id: 'notebook', label: 'Notebook' },
-  { id: 'lab', label: 'UI Lab' },
-  { id: 'studio', label: 'Studio' },
-] as const;
 
 @customElement('app-chrome')
 export class AppChrome extends BaseComponent {
@@ -99,7 +88,7 @@ export class AppChrome extends BaseComponent {
     .preset-switcher {
       position: relative;
     }
-    .preset-switcher select, .app-switcher select {
+    .preset-switcher select {
       background: var(--colors-semantic-bg-base);
       color: var(--colors-semantic-text-primary);
       border: 1px solid var(--colors-semantic-border-subtle);
@@ -113,11 +102,32 @@ export class AppChrome extends BaseComponent {
       background-repeat: no-repeat;
       background-position: right 6px center;
     }
-    .preset-switcher select:focus, .app-switcher select:focus {
+    .preset-switcher select:focus {
       outline: none;
       border-color: var(--colors-semantic-accent-primary);
     }
-    .app-switcher, .preset-switcher { position: relative; display: inline-flex; align-items: center; gap: 4px; }
+    .preset-switcher { position: relative; display: inline-flex; align-items: center; gap: 4px; }
+    .state-notice {
+      flex: 1 1 100%;
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-scale-2);
+      padding: var(--spacing-scale-1) var(--spacing-scale-3);
+      border-radius: 6px;
+      background: var(--colors-semantic-accent-primary-subtle);
+      color: var(--colors-semantic-text-primary);
+      font-size: 12px;
+    }
+    .state-notice button {
+      margin-left: auto;
+      background: var(--colors-semantic-bg-base);
+      color: var(--colors-semantic-text-primary);
+      border: 1px solid var(--colors-semantic-border-subtle);
+      border-radius: 5px;
+      font: inherit;
+      padding: 2px 8px;
+      cursor: pointer;
+    }
     .selector-label {
       font-size: 10px;
       letter-spacing: 0.06em;
@@ -193,6 +203,7 @@ export class AppChrome extends BaseComponent {
   @state() private compositions: readonly { id: string; name: string }[] = [];
   @state() private themeMode: ThemeMode = 'dark';
   @state() private density: 'comfortable' | 'compact' = 'comfortable';
+  @state() private stateNotice: string | null = null;
   #presetsLoaded = false;
 
   override connectedCallback(): void {
@@ -202,6 +213,7 @@ export class AppChrome extends BaseComponent {
       this.themeMode = config.theme;
       this.density = config.density;
     });
+    this.watchWith($workspaceStateNotice, (notice) => (this.stateNotice = notice));
     this.refreshCompositions();
   }
 
@@ -213,11 +225,6 @@ export class AppChrome extends BaseComponent {
       this.refreshCompositions();
     }
   }
-
-  private onAppChange = (e: Event): void => {
-    const id = (e.target as HTMLSelectElement).value;
-    if (id && id !== this.appId) window.location.assign(`/apps/${id}/`);
-  };
 
   /** Apply a UI config patch locally (theme/density are client-level, no server round-trip). */
   private patchConfig(
@@ -233,6 +240,15 @@ export class AppChrome extends BaseComponent {
 
   private toggleDensity = (): void => {
     this.patchConfig({ density: this.density === 'compact' ? 'comfortable' : 'compact' });
+  };
+
+  private openPalette = (): void => {
+    void dispatchCommand('overlay.palette');
+  };
+
+  private restoreDefaults = (): void => {
+    resetWorkspaceState();
+    window.location.assign('/');
   };
 
   private refreshCompositions(): void {
@@ -261,15 +277,6 @@ export class AppChrome extends BaseComponent {
         ${this.tagline ? html`<span class="tagline">${this.tagline}</span>` : ''}
         <div class="controls">
           <s-outcome-markers></s-outcome-markers>
-          <div class="app-switcher">
-            <span class="selector-label">App</span>
-            <select @change=${this.onAppChange} aria-label="Open app">
-              ${APPS.map(
-                (a) =>
-                  html`<option value=${a.id} ?selected=${a.id === this.appId}>${a.label}</option>`
-              )}
-            </select>
-          </div>
           <s-work-status></s-work-status>
           ${
             this.showPresetSwitcher && this.compositions.length > 0
@@ -287,6 +294,8 @@ export class AppChrome extends BaseComponent {
               : nothing
           }
           <div class="quick" role="group" aria-label="Appearance">
+            <button type="button" data-action="palette" title="Open command palette (⌘K)"
+              @click=${this.openPalette}>Commands</button>
             <button type="button" data-action="theme" title="Cycle theme (dark / light / auto)"
               @click=${this.cycleTheme}>${THEME_LABELS[this.themeMode]}</button>
             <button type="button" data-action="density"
@@ -298,6 +307,17 @@ export class AppChrome extends BaseComponent {
           </span>
         </div>
         <div class="context-row"><slot name="controls"></slot></div>
+        ${
+          this.stateNotice
+            ? html`
+              <div class="state-notice" role="status">
+                <span>${this.stateNotice}</span>
+                <button type="button" data-action="reset-workspace-state"
+                  @click=${this.restoreDefaults}>Reset workspace</button>
+              </div>
+            `
+            : nothing
+        }
       </header>
     `;
   }

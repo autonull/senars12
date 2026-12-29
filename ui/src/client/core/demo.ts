@@ -1,5 +1,6 @@
 import { dispatchCommand } from './commands';
 import { $demoMode } from './store';
+import { setLocationHashParam } from './workspace-address';
 import { addAgentMessage, addUserMessage } from './store-bindings';
 import { $focusStack, setWorkspaceFocus } from '../kernel/state';
 import { focus } from '../framework/coordinates';
@@ -10,12 +11,7 @@ export const DEMO_ANSWER =
 export const DEMO_REF = 'robin --> bird';
 
 const setDemoHashFlag = (enabled: boolean): void => {
-  if (typeof location === 'undefined') return;
-  const params = new URLSearchParams(location.hash.replace(/^#/, ''));
-  if (enabled) params.set('demo', '1');
-  else params.delete('demo');
-  const hash = params.toString();
-  history.replaceState(null, '', `${location.pathname}${location.search}${hash ? `#${hash}` : ''}`);
+  setLocationHashParam('demo', enabled ? '1' : null);
 };
 
 /** Labeled offline demo: scripted answer + Why? provenance, no credentials. */

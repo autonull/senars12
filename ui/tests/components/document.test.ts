@@ -5,22 +5,22 @@ import {
   addUnparsedEntry,
   clearDocumentEntries,
   discardUnparsedEntry,
-  DOCUMENT_STORAGE_KEY,
   documentEntryFor,
   readPersistedDocument,
   reloadDocumentEntries,
   resolveTaskEntry,
   unparsedEntries,
 } from '../../src/client/core/document';
+import { WORKSPACE_STATE_STORAGE_KEY } from '../../src/client/core/workspace-state';
 
 beforeEach(() => {
   clearDocumentEntries();
-  localStorage.removeItem(DOCUMENT_STORAGE_KEY);
+  localStorage.removeItem(WORKSPACE_STATE_STORAGE_KEY);
 });
 
 afterEach(() => {
   clearDocumentEntries();
-  localStorage.removeItem(DOCUMENT_STORAGE_KEY);
+  localStorage.removeItem(WORKSPACE_STATE_STORAGE_KEY);
 });
 
 describe('document turn model', () => {
@@ -35,8 +35,8 @@ describe('document turn model', () => {
     expect(unparsedEntries()).toHaveLength(1);
     expect(documentEntryFor(entry.id)?.kind).toBe('unparsed');
 
-    const stored = JSON.parse(localStorage.getItem(DOCUMENT_STORAGE_KEY) ?? '[]');
-    expect(stored[0]).toMatchObject({ kind: 'unparsed', text: 'hello there', correlationId: 'out-1' });
+    const stored = JSON.parse(localStorage.getItem(WORKSPACE_STATE_STORAGE_KEY) ?? '{}');
+    expect(stored.document[0]).toMatchObject({ kind: 'unparsed', text: 'hello there', correlationId: 'out-1' });
 
     $documentEntries.set([]);
     expect(readPersistedDocument()).toHaveLength(1);
@@ -56,7 +56,7 @@ describe('document turn model', () => {
     });
     discardUnparsedEntry(entry.id);
     expect(unparsedEntries()).toHaveLength(0);
-    expect(localStorage.getItem(DOCUMENT_STORAGE_KEY)).toBeNull();
+    expect(JSON.parse(localStorage.getItem(WORKSPACE_STATE_STORAGE_KEY) ?? '{}').document ?? []).toHaveLength(0);
   });
 
   it('does not persist a pending task and resolves it to a terminal status', () => {

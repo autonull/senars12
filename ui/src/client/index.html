@@ -3,15 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <title>SeNARS Cognitive HUD</title>
+    <title>SeNARS — Workspace</title>
     <link href="./styles/theme.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.0/styles/atom-one-dark.min.css"
-          rel="stylesheet">
 </head>
 <body>
-<div id="status-bar"
-     style="position:fixed;top:0;left:0;right:0;height:2px;z-index:100;transition:background 0.3s, box-shadow 0.3s;"></div>
-<app-layout></app-layout>
+<s-app-shell app-id="workspace" auto-connect></s-app-shell>
 
 <!-- Expose test API synchronously BEFORE module loads for Playwright tests -->
 <script>
@@ -21,6 +17,6 @@
     };
 </script>
 
-<script type="module" src="./entry.ts"></script>
+<script type="module" src="./apps/workspace/main.ts"></script>
 </body>
 </html>

@@ -56,8 +56,6 @@ const ALLOWLIST: readonly AllowlistEntry[] = [
   { file: 'packages/lm/src/system-one/training-seam.ts', includes: 'TODO: training backend not implemented', reason: 'loud refusal message of the stub backend' },
   { file: 'packages/lm/src/system-one/training-seam.ts', includes: 'TODO: real TypeScript generative training', reason: 'loud refusal: generative sft/dpo deferred behind exit-to-Python gate; TF reward backend is the real path' },
   { file: 'packages/bin/src/lib/tune-runner.ts', includes: 'SIMULATED', reason: 'explicit self-label on synthetic metrics output, never disguised as measurement' },
-  { file: 'ui/src/client/apps/ask/ask-app.ts', includes: 'drops the placeholder', reason: 'pending chat message replaced when the answer lands' },
-  { file: 'ui/src/client/apps/ask/ask-app-v2.ts', includes: 'drops the placeholder', reason: 'pending chat message replaced when the answer lands' },
   { file: 'ui/src/client/components/aspect-panel.ts', includes: 'show a placeholder', reason: 'honest empty-state copy: ambient layer renders in the graph background' },
   { file: 'ui/src/client/components/split-panel.ts', includes: 'Placeholder — the split view logic', reason: 'panel self-labels as unbuilt in its rendered copy' },
   { file: 'ui/src/client/core/composer-modes.ts', includes: 'shapes the placeholder', reason: 'composer placeholder-text vocabulary' },

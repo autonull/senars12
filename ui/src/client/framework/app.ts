@@ -51,7 +51,7 @@ export interface ConnectionConfig {
 
 /** App descriptor — the runtime data that defines an app. */
 export interface AppDescriptor<K extends string = string> {
-  /** Stable app id — used in URL path `/apps/<id>/`. */
+  /** Stable app id — resolved by the single Workspace shell. */
   readonly id: K;
   /** Human-readable app name. */
   readonly name: string;

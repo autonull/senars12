@@ -7,10 +7,16 @@
 
 import { css, html, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import { applyGlobals, compositionFromUrl, compositionToSearch } from '../apps/shared/config-sync';
+import {
+  applyGlobals,
+  compositionFromLocation,
+  syncCompositionToLocation,
+} from '../apps/shared/config-sync';
 import { BaseComponent } from '../core/base-component';
-import { hydrateFromUrl } from '../core/store';
+import { $workspaceStateNotice, hydrateFromUrl } from '../core/store';
+import { mountLiveAnnouncer } from '../core/live-announcer';
 import { mountOverlayWiring } from '../core/overlay-wiring';
+import { mountWorkspaceShortcuts } from '../core/workspace-shortcuts';
 import './overlays/index';
 import { APP_SHELL_TAG, type AppDescriptor, appFor, type ConnectionConfig } from '../framework/app';
 import type { Composition } from '../framework/composition';
@@ -21,6 +27,7 @@ import '../apps/shared/composer-controls';
 import '../core/view-host';
 import './views/index';
 import './composition-view';
+import './composer';
 
 /** The workspace projection binds global atoms; mount it once per page, not per shell. */
 let workspaceProjectionMounted = false;
@@ -35,13 +42,6 @@ export class AppShell extends BaseComponent {
       color: var(--colors-semantic-text-primary);
       container-type: inline-size;
       container-name: app;
-    }
-    @container app (max-width: 760px) {
-      .panels { position: fixed; }
-      .panel-dock.left, .panel-dock.right {
-        max-width: 100vw;
-        bottom: 0;
-      }
     }
     .viewport {
       width: 100%;
@@ -65,30 +65,6 @@ export class AppShell extends BaseComponent {
       inset: 0;
       pointer-events: none;
       z-index: 10;
-    }
-    .panel-dock {
-      pointer-events: auto;
-    }
-    .panel-dock.left {
-      left: 0;
-      top: 0;
-      bottom: 0;
-      display: flex;
-      flex-direction: column;
-    }
-    .panel-dock.right {
-      right: 0;
-      top: 0;
-      bottom: 0;
-      display: flex;
-      flex-direction: column;
-    }
-    .panel-dock.bottom {
-      bottom: 0;
-      left: 0;
-      right: 0;
-      display: flex;
-      flex-direction: row;
     }
     .overlays {
       position: fixed;
@@ -131,6 +107,8 @@ export class AppShell extends BaseComponent {
   @state() private app: AppDescriptor | undefined;
   @state() private composition: Composition | undefined;
   #wiring?: ReturnType<typeof mountOverlayWiring>;
+  #disposeShortcuts?: () => void;
+  #disposeLiveAnnouncer?: () => void;
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -140,12 +118,18 @@ export class AppShell extends BaseComponent {
     }
     hydrateFromUrl();
     this.#wiring ??= mountOverlayWiring();
+    this.#disposeShortcuts ??= mountWorkspaceShortcuts(this.#wiring.host.manager);
+    this.#disposeLiveAnnouncer ??= mountLiveAnnouncer();
     globalThis.addEventListener?.('popstate', this.resolveComposition);
     this.resolveAppWithRetry();
   }
 
   override disconnectedCallback(): void {
     globalThis.removeEventListener?.('popstate', this.resolveComposition);
+    this.#disposeShortcuts?.();
+    this.#disposeShortcuts = undefined;
+    this.#disposeLiveAnnouncer?.();
+    this.#disposeLiveAnnouncer = undefined;
     this.#wiring?.dispose();
     this.#wiring = undefined;
     this.disconnectApp();
@@ -178,15 +162,16 @@ export class AppShell extends BaseComponent {
   private resolveComposition = (): void => {
     const base = this.app?.composition;
     if (!base) return;
-    const params = new URLSearchParams(globalThis.location?.search ?? '');
-    this.composition = compositionFromUrl(params, base);
+    const result = compositionFromLocation(base);
+    this.composition = result.composition;
+    if (result.reason) $workspaceStateNotice.set(result.reason);
     applyGlobals(this.composition?.globals);
   };
 
   /** A control changed the composition: reflect it in the URL, atoms and view. */
   private onCompositionChange = (event: CustomEvent<Composition>): void => {
     const composition = event.detail;
-    globalThis.history?.replaceState(null, '', compositionToSearch(composition));
+    syncCompositionToLocation(composition);
     applyGlobals(composition.globals);
     this.composition = composition;
   };
@@ -194,7 +179,7 @@ export class AppShell extends BaseComponent {
   /** The chrome's preset switcher chose another registered composition. */
   private onPresetChange = (event: CustomEvent<Composition>): void => {
     const composition = event.detail;
-    globalThis.history?.replaceState(null, '', compositionToSearch(composition));
+    syncCompositionToLocation(composition);
     applyGlobals(composition.globals);
     this.composition = composition;
   };
@@ -271,13 +256,11 @@ export class AppShell extends BaseComponent {
       }
       <div class="panels">
         <slot name="panel"></slot>
-        <div class="panel-dock left"></div>
-        <div class="panel-dock right"></div>
-        <div class="panel-dock bottom"></div>
       </div>
       <div class="overlays">
         <slot name="overlay"></slot>
       </div>
+      <senars-composer placement="floating"></senars-composer>
       <slot name="inline" class="inline"></slot>
     `;
   }

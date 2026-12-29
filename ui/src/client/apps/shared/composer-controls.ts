@@ -4,7 +4,7 @@
  * Renders only the controls relevant to the surfaces present: layout always, the
  * global graph controls iff the composition contains a graph surface. Emits a
  * new `Composition` on every change (`composition-change`); it never mutates the
- * URL or atoms itself, so the same strip drives the Studio and the Lab.
+ * URL or atoms itself; the Workspace shell owns URL/persistence.
  */
 
 import { css, html, nothing, type TemplateResult } from 'lit';
@@ -25,12 +25,7 @@ export interface ComposerSurface {
 }
 
 /** Surfaces whose presence turns on the global graph controls. */
-const GRAPH_SURFACES = new Set([
-  'graph-surface',
-  'explore-surface',
-  'goals-surface',
-  'hud-surface',
-]);
+const GRAPH_SURFACES = new Set(['graph-surface']);
 
 const labels = (defs: { ids: readonly string[]; get(id: string): { label: string } | undefined }) =>
   defs.ids.map((id) => ({ value: id, label: defs.get(id)?.label ?? id }));

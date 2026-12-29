@@ -1,6 +1,7 @@
+import { WORKSPACE_STATE_STORAGE_KEY } from '../../src/client/core/workspace-state';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import '../../src/client/components/composer';
-import { clearDocumentEntries, DOCUMENT_STORAGE_KEY } from '../../src/client/core/document';
+import { clearDocumentEntries } from '../../src/client/core/document';
 import { DEMO_ANSWER, DEMO_QUESTION, exitOfflineDemo } from '../../src/client/core/demo';
 import { $chatMessages, $demoMode } from '../../src/client/core/store';
 
@@ -10,14 +11,14 @@ beforeEach(() => {
   $chatMessages.set([]);
   $demoMode.set(false);
   clearDocumentEntries();
-  localStorage.removeItem(DOCUMENT_STORAGE_KEY);
+  localStorage.removeItem(WORKSPACE_STATE_STORAGE_KEY);
 });
 
 afterEach(() => {
   $chatMessages.set([]);
   $demoMode.set(false);
   clearDocumentEntries();
-  localStorage.removeItem(DOCUMENT_STORAGE_KEY);
+  localStorage.removeItem(WORKSPACE_STATE_STORAGE_KEY);
   document.body.innerHTML = '';
 });
 

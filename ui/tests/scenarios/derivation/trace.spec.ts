@@ -29,7 +29,7 @@ test('derivation trace renders a labelled proof DAG and keeps it across graph sy
   testApi,
 }) => {
   test.setTimeout(60_000);
-  await page.goto('/apps/studio/?preset=chat-graph&mode=3d');
+  await page.goto('/?preset=workspace-graph-3d');
   await testApi.ensureReady();
   await testApi.waitForComponentApi('spacegraph');
 

@@ -154,9 +154,9 @@ async function main(): Promise<void> {
 
   const addr = server.address();
   console.log(`AGENT_SERVER_READY port=${addr.port}`);
-  const studioUrl = `http://localhost:${addr.port}/apps/studio/?preset=chat-graph`;
-  console.log(`Studio (Chat ⇄ Graph): ${studioUrl}`);
-  if (process.argv.includes('--open')) openBrowser(studioUrl);
+  const workspaceUrl = `http://localhost:${addr.port}/`;
+  console.log(`Workspace: ${workspaceUrl}`);
+  if (process.argv.includes('--open')) openBrowser(workspaceUrl);
 
   process.on('SIGINT', async () => {
     await server.close();

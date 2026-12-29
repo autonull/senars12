@@ -12,7 +12,7 @@ import {
   $agentStatus,
 } from '../../src/client/core/store';
 import { PROTOCOL_SPECS } from '../../src/client/core/protocol-defs';
-import '../../src/client/components/unified-drawer';
+import '../../src/client/components/runs-panel';
 import '../../src/client/components/work-status';
 import { createServerProtocolCatalog } from '../../src/server/protocol-server';
 
@@ -65,28 +65,25 @@ describe('P4 adaptive runs surface', () => {
     $agentApprovals.set([{ id: 'ap-1', action: 'exec', payload: 'node -e', risk: 'high', createdAt: 1 }]);
     const host = document.createElement('div');
     document.body.appendChild(host);
-    const drawer = document.createElement('s-unified-drawer');
-    host.appendChild(drawer);
-    await (drawer as unknown as { updateComplete: Promise<boolean> }).updateComplete;
-    (drawer as unknown as { open(section: 'agent', tab: 'runs'): void }).open('agent', 'runs');
-    await (drawer as unknown as { updateComplete: Promise<boolean> }).updateComplete;
-    const panel = drawer.shadowRoot?.querySelector('s-runs-panel') as
-      | { show(tab: 'runs' | 'approvals' | 'activity'): void; updateComplete: Promise<boolean> }
-      | null;
-    expect(panel).toBeTruthy();
-    await panel!.updateComplete;
-    const shadow = panel as unknown as HTMLElement;
-    const text = shadow.shadowRoot?.textContent ?? '';
+    const panel = document.createElement('s-runs-panel') as HTMLElement & {
+      show(tab: 'runs' | 'approvals' | 'activity'): void;
+      updateComplete: Promise<boolean>;
+    };
+    host.appendChild(panel);
+    await panel.updateComplete;
+    panel.show('runs');
+    await panel.updateComplete;
+    const text = panel.shadowRoot?.textContent ?? '';
     expect(text).toContain('Mission');
     expect(text).toContain('pending: steer');
     expect(text).toContain('uncertain side effects');
-    expect(shadow.shadowRoot?.querySelector('[data-action="run-steer"]')).toBeTruthy();
-    expect(shadow.shadowRoot?.querySelector('[data-action="run-abort"]')).toBeTruthy();
+    expect(panel.shadowRoot?.querySelector('[data-action="run-steer"]')).toBeTruthy();
+    expect(panel.shadowRoot?.querySelector('[data-action="run-abort"]')).toBeTruthy();
 
-    panel!.show('approvals');
-    await panel!.updateComplete;
-    expect(shadow.shadowRoot?.textContent).toContain('exec');
-    expect(shadow.shadowRoot?.querySelector('[data-action="approval-allow"]')).toBeTruthy();
+    panel.show('approvals');
+    await panel.updateComplete;
+    expect(panel.shadowRoot?.textContent).toContain('exec');
+    expect(panel.shadowRoot?.querySelector('[data-action="approval-allow"]')).toBeTruthy();
     host.remove();
   });
 

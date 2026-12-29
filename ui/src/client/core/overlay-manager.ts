@@ -11,11 +11,12 @@
  *
  * Window management (§overlay-windows): tracks bounds (position/size), handles
  * drag/resize from overlay-header, minimize/maximize, cascade/tile, and
- * sessionStorage persistence.
+ * WorkspaceState persistence.
  */
 
 import { Announcer } from './announcer';
 import { FocusTrap } from './focus-trap';
+import { loadPersistedOverlayBounds, savePersistedOverlayBounds } from './workspace-state';
 
 export interface OverlayBounds {
   x: number;
@@ -64,28 +65,17 @@ interface OpenOverlay extends OverlayEntry {
 const BASE_Z = 1000;
 /** Overlays are spaced two apart so the scrim has a layer to sit in beneath a modal. */
 const Z_STRIDE = 2;
-const STORAGE_KEY = 'senars:overlay-bounds';
 const DEFAULT_WIDTH = 400;
 const DEFAULT_HEIGHT = 300;
 const MIN_WIDTH = 200;
 const MIN_HEIGHT = 150;
 
-function loadBounds(): Record<string, OverlayBounds> {
-  try {
-    const stored = sessionStorage.getItem(STORAGE_KEY);
-    return stored ? JSON.parse(stored) : {};
-  } catch {
-    return {};
-  }
-}
+const loadBounds = (): Record<string, OverlayBounds> =>
+  loadPersistedOverlayBounds() as Record<string, OverlayBounds>;
 
-function saveBounds(bounds: Record<string, OverlayBounds>): void {
-  try {
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(bounds));
-  } catch {
-    // Ignore quota/access errors
-  }
-}
+const saveBounds = (bounds: Record<string, OverlayBounds>): void => {
+  savePersistedOverlayBounds(bounds);
+};
 
 export class OverlayManager {
   readonly #doc?: Document;

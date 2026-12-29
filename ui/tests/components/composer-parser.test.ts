@@ -1,9 +1,9 @@
+import { WORKSPACE_STATE_STORAGE_KEY } from '../../src/client/core/workspace-state';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import '../../src/client/components/composer';
 import { setCapability } from '../../src/client/core/capabilities';
 import {
   clearDocumentEntries,
-  DOCUMENT_STORAGE_KEY,
   $documentEntries,
 } from '../../src/client/core/document';
 import { clearActivity, latestOutcomes } from '../../src/client/core/outcome';
@@ -38,7 +38,7 @@ const settle = async (el: ComposerEl): Promise<void> => {
 beforeEach(() => {
   clearActivity();
   clearDocumentEntries();
-  localStorage.removeItem(DOCUMENT_STORAGE_KEY);
+  localStorage.removeItem(WORKSPACE_STATE_STORAGE_KEY);
   $chatMessages.set([]);
   setCapability('reasoning', false);
 });
@@ -47,7 +47,7 @@ afterEach(() => {
   document.body.innerHTML = '';
   clearActivity();
   clearDocumentEntries();
-  localStorage.removeItem(DOCUMENT_STORAGE_KEY);
+  localStorage.removeItem(WORKSPACE_STATE_STORAGE_KEY);
   setCapability('reasoning', false);
 });
 

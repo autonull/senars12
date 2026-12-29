@@ -1,7 +1,8 @@
+import { WORKSPACE_STATE_STORAGE_KEY } from '../../src/client/core/workspace-state';
 import type { ChatMessage } from '@senars/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { payloadOf } from '../../src/client/core/block-payload';
-import { clearDocumentEntries, DOCUMENT_STORAGE_KEY } from '../../src/client/core/document';
+import { clearDocumentEntries } from '../../src/client/core/document';
 import { projectWorkspace, unparsedId } from '../../src/client/core/workspace-projection';
 
 const message = (over: Partial<ChatMessage> & Pick<ChatMessage, 'id' | 'role'>): ChatMessage => ({
@@ -17,12 +18,12 @@ const message = (over: Partial<ChatMessage> & Pick<ChatMessage, 'id' | 'role'>):
 
 beforeEach(() => {
   clearDocumentEntries();
-  localStorage.removeItem(DOCUMENT_STORAGE_KEY);
+  localStorage.removeItem(WORKSPACE_STATE_STORAGE_KEY);
 });
 
 afterEach(() => {
   clearDocumentEntries();
-  localStorage.removeItem(DOCUMENT_STORAGE_KEY);
+  localStorage.removeItem(WORKSPACE_STATE_STORAGE_KEY);
 });
 
 describe('document projection', () => {

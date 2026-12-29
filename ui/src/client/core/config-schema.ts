@@ -1,6 +1,6 @@
 /**
  * Unified UI Config Schema (§C.1).
- * Single Zod schema driving Settings, URL, localStorage persistence, and Profiles.
+ * Single Zod schema driving Settings, URL, WorkspaceState persistence, and Profiles.
  */
 
 import { lmResilienceDefaults, lmResilienceSchema } from '@senars/config';
@@ -204,67 +204,6 @@ export const BUILTIN_PROFILES: ConfigProfile[] = [
     builtin: true,
   },
 ];
-
-/** Storage keys. */
-export const CONFIG_STORAGE_KEY = 'senars:ui-config';
-export const PROFILES_STORAGE_KEY = 'senars:profiles';
-export const ACTIVE_PROFILE_KEY = 'senars:activeProfile';
-
-/** Load config from localStorage. */
-export function loadConfig(): UiConfig {
-  try {
-    const raw = localStorage.getItem(CONFIG_STORAGE_KEY);
-    if (!raw) return DEFAULT_UI_CONFIG;
-    const parsed = JSON.parse(raw);
-    return UiConfigSchema.parse(parsed);
-  } catch {
-    return DEFAULT_UI_CONFIG;
-  }
-}
-
-/** Save config to localStorage. */
-export function saveConfig(config: UiConfig): void {
-  try {
-    localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(config));
-  } catch {
-    // Ignore storage errors (private browsing, quota exceeded)
-  }
-}
-
-/** Load profiles from localStorage. */
-export function loadProfiles(): ConfigProfile[] {
-  try {
-    const raw = localStorage.getItem(PROFILES_STORAGE_KEY);
-    const custom: ConfigProfile[] = raw ? JSON.parse(raw) : [];
-    return [...BUILTIN_PROFILES, ...custom.filter((p) => !p.builtin)];
-  } catch {
-    return [...BUILTIN_PROFILES];
-  }
-}
-
-/** Save profiles to localStorage. */
-export function saveProfiles(profiles: ConfigProfile[]): void {
-  try {
-    const custom = profiles.filter((p) => !p.builtin);
-    localStorage.setItem(PROFILES_STORAGE_KEY, JSON.stringify(custom));
-  } catch {
-    // Ignore storage errors
-  }
-}
-
-/** Load active profile name. */
-export function loadActiveProfile(): string {
-  return localStorage.getItem(ACTIVE_PROFILE_KEY) ?? 'Default';
-}
-
-/** Save active profile name. */
-export function saveActiveProfile(name: string): void {
-  try {
-    localStorage.setItem(ACTIVE_PROFILE_KEY, name);
-  } catch {
-    // Ignore storage errors
-  }
-}
 
 /** Apply a profile to config. */
 export function applyProfile(config: UiConfig, profile: ConfigProfile): UiConfig {

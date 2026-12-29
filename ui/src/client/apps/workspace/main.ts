@@ -2,8 +2,8 @@ import '../../styles/theme.css';
 import { connect, setCapability } from '../../kernel/index';
 
 // The surfaces the workspace grid mounts (each self-registers on import).
-import '../notebook/notebook-app';
-import '../console/console-app';
+import '../../components/notebook-surface';
+import '../../components/console-surface';
 import '../../components/renderers/graph-surface';
 
 import '../../components/s-app-shell';

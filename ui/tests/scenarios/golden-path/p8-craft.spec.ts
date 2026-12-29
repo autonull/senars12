@@ -24,22 +24,28 @@ test('P8.2 — keyboard-reachable graph contents and craft target sizes @golden'
 
   // Interactive controls meet the 28px target floor.
   const sizes = await page.evaluate(() => {
-    const shell = document.querySelector('app-layout')?.shadowRoot;
-    const docked = shell
-      ?.querySelector('senars-composer[placement="docked"]')
-      ?.shadowRoot;
-    const composer = docked?.querySelector<HTMLElement>('.send-btn');
-    const hud = shell
-      ?.querySelector('s-space-hud')
-      ?.shadowRoot?.querySelector<HTMLElement>('button[data-action="focus-back"]');
-    const palette = docked?.querySelector<HTMLElement>('.palette-btn');
+    const find = (root: Document | ShadowRoot, selector: string): HTMLElement | null => {
+      const direct = root.querySelector<HTMLElement>(selector);
+      if (direct) return direct;
+      for (const el of root.querySelectorAll('*')) {
+        if (el.shadowRoot) {
+          const found = find(el.shadowRoot, selector);
+          if (found) return found;
+        }
+      }
+      return null;
+    };
+    const composer = find(document, 'senars-composer')?.shadowRoot?.querySelector<HTMLElement>('.send-btn');
+    const chrome = find(document, 'app-chrome')?.shadowRoot;
+    const commands = chrome?.querySelector<HTMLElement>('button[data-action="palette"]');
+    const theme = chrome?.querySelector<HTMLElement>('button[data-action="theme"]');
     return {
       send: composer?.getBoundingClientRect().height ?? 0,
-      hud: hud?.getBoundingClientRect().height ?? 0,
-      palette: palette?.getBoundingClientRect().height ?? 0,
+      commands: commands?.getBoundingClientRect().height ?? 0,
+      theme: theme?.getBoundingClientRect().height ?? 0,
     };
   });
   expect(sizes.send).toBeGreaterThanOrEqual(28);
-  expect(sizes.hud).toBeGreaterThanOrEqual(28);
-  expect(sizes.palette).toBeGreaterThanOrEqual(28);
+  expect(sizes.commands).toBeGreaterThanOrEqual(28);
+  expect(sizes.theme).toBeGreaterThanOrEqual(28);
 });
