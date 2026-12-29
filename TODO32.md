@@ -880,37 +880,53 @@ reasoner-only pass all complete the primary loop.
 **Baseline measurements (D7: recorded, not gates):**
 
 - `pnpm typecheck`: pass.
-- `pnpm test:unit`: pass — 155 files / 1058 tests after S4.
+- `pnpm test:unit`: pass — 155 files / 1059 tests after S5.
 - `pnpm test:design` (15), `pnpm test:a11y` (4), `pnpm test:craft` (225): pass.
-- `pnpm build` + `bundle-budget.ts`: pass — 15/19 chunks, 447.0/451.0 KiB
-  gzip, largest asset `assets/js/index.js` 156.3 KiB after S4 (dockview-core
-  added deliberately; budget updated via `scripts/bundle-budget.ts --update`).
-  Stabilization trigger remains S6 per D7.
-- E2E spot checks passed: `smoke/app-loads`, `spatial/parity`,
-  `spatial/spacegraph-workspace`, `cognitive/focus-concept`,
-  `relational/edit-edge`, `derivation/trace`; prior S2 smoke/golden/conversation/
-  xss/resilience spot checks remain. `golden-path/p8-craft` keyboard graph path
-  passes after the unified a11y selector; its final composer send-target size
-  assertion still reads 0 from a stale composer shadow selector — explicitly
-  deferred to the S6 E2E rewrite. Full shared E2E rewrite and `pnpm verify`
-  remain S6.
-- Measurement commands: `cd ui && pnpm typecheck && pnpm test:unit &&
-  pnpm test:design && pnpm test:a11y && pnpm test:craft && pnpm build`.
-  E2E command: `cd ui && pnpm exec playwright test --config
-  tests/playwright.config.ts <spec>`; golden alias `pnpm test:e2e:golden`.
+- `pnpm build` + `bundle-budget.ts`: pass — 15 chunks, 441.6 KiB gzip
+  (dockview-core added deliberately per D7; budget updated via
+  `scripts/bundle-budget.ts --update`). Stabilization trigger remains S6.
+- E2E: `smoke/app-loads`, `spatial/parity`, `spatial/spacegraph-workspace`,
+  `cognitive/focus-concept`, `relational/edit-edge`, `derivation/trace`,
+  `golden-path/p8-craft` (composer send-target now reads ≥28px), and the new
+  `spatial/docking.spec.ts` (6 tests, `@golden`: dock menu actions, split,
+  close/reopen/reset, float/dock, pop-out, narrow/tab degradation). Golden
+  suite: 11 passed, 1 skipped (`adaptive-exceedance.spec.ts` — requires the
+  scripted Adaptive server, unavailable in the current E2E environment).
 - Measurement commands: `cd ui && pnpm typecheck && pnpm test:unit &&
   pnpm test:design && pnpm test:a11y && pnpm test:craft && pnpm build`.
   E2E command: `cd ui && pnpm exec playwright test --config
   tests/playwright.config.ts <spec>`; golden alias `pnpm test:e2e:golden`.
 
-**Next work (in dependency order):**
+**S6 status (in progress):**
 
-1. S6: accessibility/responsive/security/performance hardening
-   (keyboard focus, ARIA, `data-density`/`data-motion` rendering, no empty `catch`,
-   no untrusted `innerHTML`, virtualised long lists, narrow atom subscriptions),
-   finish Workspace E2E rewrite (docking/pop-out scenario coverage; `p8-craft`
-   composer selector already fixed), full `pnpm verify`, final review and
-   stabilization trigger for budget gates.
-   - `adaptive-exceedance.spec.ts` is skipped with reason: requires the scripted
-     Adaptive server to process messages; not available in the current E2E
-     environment. Re-enable once wired into the test harness.
+- [x] E2E rewrite — docking/pop-out scenario coverage:
+      `ui/tests/scenarios/spatial/docking.spec.ts` (6 tests, `@golden`). Covers
+      desktop dock menu actions, split via menu, close/reopen/reset round trip,
+      float/dock toggle, pop-out opens a same-origin view of the one session, and
+      narrow/touch (390×760) degrading to tabs with no dock targets. The
+      `p8-craft` composer send-target assertion (≥28px) now passes.
+- [ ] Accessibility/responsive hardening: ARIA labels on icon controls, logical
+      focus order, overlay focus move/restore, visible `:focus-visible`, no traps;
+      pair color with label/shape/line style; 390×760, 200% zoom, touch targets
+      ≥ 28/32 px. (Composer send and chrome quick buttons already raised to the
+      28px floor.)
+- [ ] Honest states/security: truthful connection/reconnecting status, actions
+      fail with explanation, per-surface error boundaries, empty/loading/error/
+      disconnected states with one-click retry, no empty `catch`, no untrusted
+      `innerHTML`, escape by construction, deterministic IDs/content.
+- [ ] Performance: virtualise long Knowledge/event/table lists, narrow atom
+      subscriptions, debounce derived refreshes/resize observers, dispose
+      observables/renderers; record before/after measurements (budgets deferred
+      per D7, scripts kept).
+- [ ] Tests/docs/cleanup: focused tests for parser chain (LM-on/LM-off/low-
+      confidence/abort), `unparsed` turn, gate refusals, reasoner-only flow,
+      reparent state and hidden-pane suspension; update `AGENTS.ui.md`, regenerate
+      docs (`pnpm readme`), sync the lockfile.
+- [ ] Final review: answer the four `AGENTS.ui.md` acceptance questions, verify
+      the review checklist, list any cut capability and its reason.
+- [ ] Stabilization trigger: after S6 acceptance and no open structural UI slice,
+      re-enable budget gates before release/merge freeze and record deliberate
+      exceptions with measured cost (D7).
+
+**Next work (in dependency order):** work through the remaining S6 items above,
+then declare the S6 acceptance point and re-enable budget gates.
