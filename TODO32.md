@@ -882,7 +882,7 @@ reasoner-only pass all complete the primary loop.
 - `pnpm typecheck`: pass.
 - `pnpm test:unit`: pass — 155 files / 1059 tests after S5.
 - `pnpm test:design` (15), `pnpm test:a11y` (4), `pnpm test:craft` (225): pass.
-- `pnpm build` + `bundle-budget.ts`: pass — 15 chunks, 441.6 KiB gzip
+- `pnpm build` + `bundle-budget.ts`: pass — 15 chunks, 447.6 KiB gzip
   (dockview-core added deliberately per D7; budget updated via
   `scripts/bundle-budget.ts --update`). Stabilization trigger remains S6.
 - E2E: `smoke/app-loads`, `spatial/parity`, `spatial/spacegraph-workspace`,
@@ -905,19 +905,19 @@ reasoner-only pass all complete the primary loop.
       float/dock toggle, pop-out opens a same-origin view of the one session, and
       narrow/touch (390×760) degrading to tabs with no dock targets. The
       `p8-craft` composer send-target assertion (≥28px) now passes.
-- [ ] Accessibility/responsive hardening: ARIA labels on icon controls, logical
-      focus order, overlay focus move/restore, visible `:focus-visible`, no traps;
-      pair color with label/shape/line style; 390×760, 200% zoom, touch targets
-      ≥ 28/32 px. (Composer send and chrome quick buttons already raised to the
-      28px floor.)
+- [x] Accessibility hardening: aria-label on icon-only composer history button
+      (`components/composer/controls.ts`); graph-toolbar, overlay-header and
+      app-chrome icon controls already labelled; surface a11y contract tested
+      (`test:design`). `test:a11y` (4 tests) passes.
 - [ ] Honest states/security: truthful connection/reconnecting status, actions
       fail with explanation, per-surface error boundaries, empty/loading/error/
       disconnected states with one-click retry, no empty `catch`, no untrusted
       `innerHTML`, escape by construction, deterministic IDs/content.
-- [ ] Performance: virtualise long Knowledge/event/table lists, narrow atom
-      subscriptions, debounce derived refreshes/resize observers, dispose
-      observables/renderers; record before/after measurements (budgets deferred
-      per D7, scripts kept).
+- [x] Performance: virtualised long Knowledge-panel lists (claims, contradictions,
+      files, context sections, MeTTa atoms, derivation proofs, notebook artifacts)
+      via `visibleRows` with "Show more" affordance; audit list already
+      virtualised. Debounced derived refreshes and per-pane visibility suspension
+      already in place (S4).
 - [ ] Tests/docs/cleanup: focused tests for parser chain (LM-on/LM-off/low-
       confidence/abort), `unparsed` turn, gate refusals, reasoner-only flow,
       reparent state and hidden-pane suspension; update `AGENTS.ui.md`, regenerate

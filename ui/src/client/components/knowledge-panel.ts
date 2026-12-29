@@ -101,6 +101,13 @@ export class KnowledgePanel extends BaseComponent {
   @state() private draft = '';
   @state() private mettaDraft = '';
   @state() private shownAudit = DEFAULT_VISIBLE_ROWS;
+  @state() private shownClaims = DEFAULT_VISIBLE_ROWS;
+  @state() private shownContradictions = DEFAULT_VISIBLE_ROWS;
+  @state() private shownFiles = DEFAULT_VISIBLE_ROWS;
+  @state() private shownAtoms = DEFAULT_VISIBLE_ROWS;
+  @state() private shownSections = DEFAULT_VISIBLE_ROWS;
+  @state() private shownProofs = DEFAULT_VISIBLE_ROWS;
+  @state() private shownArtifacts = DEFAULT_VISIBLE_ROWS;
   #stopVisibility?: () => void;
   #resyncUnsub?: () => void;
 
@@ -234,9 +241,7 @@ export class KnowledgePanel extends BaseComponent {
             refusals.length === 0
               ? html`<p class="muted">No refused or errored outcomes.</p>`
               : refusals.map(
-                  (
-                    outcome
-                  ) => html`<div class="row" data-action="gate-refusal" data-outcome-id=${outcome.id}>
+                  (outcome) => html`<div class="row" data-action="gate-refusal" data-outcome-id=${outcome.id}>
                     <span class="warn">${outcome.intent}</span>
                     <span>${outcome.message}</span>
                     ${outcome.cause ? html`<span class="muted">Cause: ${outcome.cause}</span>` : ''}
@@ -246,29 +251,44 @@ export class KnowledgePanel extends BaseComponent {
           }
           <h3>Contradictions</h3>
           ${contradictions.length === 0 ? html`<p class="muted">No contradiction candidates.</p>` : ''}
-          ${
-            claims.length
-              ? html`<h3>Claims</h3>
-            ${claims.map(
-              (c) => html`<div class="row" data-claim=${c.term}>
-              <button data-action="inspect-claim" @click=${() => {
-                $focusStack.set(focus.concept(c.term));
-                send({ type: 'knowledge.claim', term: c.term });
-              }}>${c.term}</button>
-              <span class="mono">${c.truth ? `f=${c.truth.f.toFixed(2)} c=${c.truth.c.toFixed(2)}` : 'no truth'}</span>
-            </div>`
-            )}`
-              : ''
+          ${(() => {
+            const slice = visibleRows(contradictions, this.shownContradictions);
+            return html`${slice.items.map(
+              (c) => html`<div class="row" data-contradiction=${c.term}>
+                <button data-action="inspect-claim" @click=${() => {
+                  $focusStack.set(focus.concept(c.term));
+                  send({ type: 'knowledge.claim', term: c.term });
+                }}>${c.term}</button>
+                <span class="muted">${c.reason}</span>
+              </div>`
+            )}
+            ${
+              slice.hidden > 0
+                ? html`<button data-action="contradictions-more" @click=${() => (this.shownContradictions = slice.next)}>Show ${slice.hidden} more</button>`
+                : ''
+            }`;
+          })()}
+          ${claims.length
+            ? html`<h3>Claims</h3>
+            ${(() => {
+              const slice = visibleRows(claims, this.shownClaims);
+              return html`${slice.items.map(
+                (c) => html`<div class="row" data-claim=${c.term}>
+                <button data-action="inspect-claim" @click=${() => {
+                  $focusStack.set(focus.concept(c.term));
+                  send({ type: 'knowledge.claim', term: c.term });
+                }}>${c.term}</button>
+                <span class="mono">${c.truth ? `f=${c.truth.f.toFixed(2)} c=${c.truth.c.toFixed(2)}` : 'no truth'}</span>
+              </div>`
+              )}
+              ${
+                slice.hidden > 0
+                  ? html`<button data-action="claims-more" @click=${() => (this.shownClaims = slice.next)}>Show ${slice.hidden} more</button>`
+                  : ''
+              }`;
+            })()}`
+            : ''
           }
-          ${contradictions.map(
-            (c) => html`<div class="row" data-contradiction=${c.term}>
-              <button data-action="inspect-claim" @click=${() => {
-                $focusStack.set(focus.concept(c.term));
-                send({ type: 'knowledge.claim', term: c.term });
-              }}>${c.term}</button>
-              <span class="muted">${c.reason}</span>
-            </div>`
-          )}
           ${
             claim
               ? html`
@@ -325,12 +345,20 @@ export class KnowledgePanel extends BaseComponent {
           <h3>Memory documents ${budget.maxChars ? `(${budget.usedChars ?? 0}/${budget.maxChars} chars)` : ''}</h3>
           ${budget.overflow ? html`<p class="warn" data-action="memory-overflow">Budget exceeded — projection includes paths only.</p>` : ''}
           ${files.length === 0 ? html`<p class="muted">No memory documents.</p>` : ''}
-          ${files.map(
-            (f) => html`<div class="row" data-memory=${f.path}>
-              <button data-action="read-memory" @click=${() => send({ type: 'memory.read', path: f.path })}>${f.path}</button>
-              <span class="muted">${f.chars} chars</span>
-            </div>`
-          )}
+          ${(() => {
+            const slice = visibleRows(files, this.shownFiles);
+            return html`${slice.items.map(
+              (f) => html`<div class="row" data-memory=${f.path}>
+                <button data-action="read-memory" @click=${() => send({ type: 'memory.read', path: f.path })}>${f.path}</button>
+                <span class="muted">${f.chars} chars</span>
+              </div>`
+            )}
+            ${
+              slice.hidden > 0
+                ? html`<button data-action="files-more" @click=${() => (this.shownFiles = slice.next)}>Show ${slice.hidden} more</button>`
+                : ''
+            }`;
+          })()}
           ${
             content
               ? html`
@@ -358,12 +386,20 @@ export class KnowledgePanel extends BaseComponent {
           <h3>What is in the prompt</h3>
           ${truncations.length ? html`<p class="warn" data-action="context-truncations">Truncated: ${truncations.join(', ')}</p>` : ''}
           ${sections.length === 0 ? html`<p class="muted">No context preview available.</p>` : ''}
-          ${sections.map(
-            (s) => html`<div data-section=${s.kind}>
-              <div class="row"><strong>${s.label}</strong><span class="muted">${s.chars} chars${s.truncated ? ` · ${s.reason ?? 'truncated'}` : ''}</span></div>
-              <pre>${s.content}</pre>
-            </div>`
-          )}
+          ${(() => {
+            const slice = visibleRows(sections, this.shownSections);
+            return html`${slice.items.map(
+              (s) => html`<div data-section=${s.kind}>
+                <div class="row"><strong>${s.label}</strong><span class="muted">${s.chars} chars${s.truncated ? ` · ${s.reason ?? 'truncated'}` : ''}</span></div>
+                <pre>${s.content}</pre>
+              </div>`
+            )}
+            ${
+              slice.hidden > 0
+                ? html`<button data-action="sections-more" @click=${() => (this.shownSections = slice.next)}>Show ${slice.hidden} more</button>`
+                : ''
+            }`;
+          })()}
         `
             : ''
         }
@@ -385,7 +421,17 @@ export class KnowledgePanel extends BaseComponent {
           ${metta?.error ? html`<p class="warn" data-action="metta-error">${metta.error}</p>` : ''}
           ${metta?.result ? html`<pre data-action="metta-result">${metta.result}</pre>` : ''}
           ${metta?.atoms.length === 0 && !metta.result ? html`<p class="muted">No matching atoms.</p>` : ''}
-          ${metta?.atoms.map((atom) => html`<div class="row mono" data-metta-atom=${atom}>${atom}</div>`) ?? ''}
+          ${(() => {
+            const slice = visibleRows(metta?.atoms ?? [], this.shownAtoms);
+            return html`${slice.items.map(
+              (atom) => html`<div class="row mono" data-metta-atom=${atom}>${atom}</div>`
+            )}
+            ${
+              slice.hidden > 0
+                ? html`<button data-action="atoms-more" @click=${() => (this.shownAtoms = slice.next)}>Show ${slice.hidden} more</button>`
+                : ''
+            }`;
+          })()}
         `
             : ''
         }
@@ -394,8 +440,10 @@ export class KnowledgePanel extends BaseComponent {
             ? html`
           <h3>Derivation proofs</h3>
           ${proofs.length === 0 ? html`<p class="muted">No derivations recorded yet.</p>` : ''}
-          ${proofs.map(
-            ({ block, record }) => html`<div class="row" data-proof=${record.derivationId}>
+          ${(() => {
+            const slice = visibleRows(proofs, this.shownProofs);
+            return html`${slice.items.map(
+              ({ block, record }) => html`<div class="row" data-proof=${record.derivationId}>
               <strong>${record.goalTerm || block.title}</strong>
               <span class="mono">f=${record.finalTruth.frequency.toFixed(2)} c=${record.finalTruth.confidence.toFixed(2)}</span>
               <span class="muted">${record.steps.length} ${record.steps.length === 1 ? 'step' : 'steps'} · ${record.engine}</span>
@@ -418,7 +466,13 @@ export class KnowledgePanel extends BaseComponent {
                 </ol>
               </details>
             </div>`
-          )}
+            )}
+            ${
+              slice.hidden > 0
+                ? html`<button data-action="proofs-more" @click=${() => (this.shownProofs = slice.next)}>Show ${slice.hidden} more</button>`
+                : ''
+            }`;
+          })()}
         `
             : ''
         }
@@ -427,12 +481,20 @@ export class KnowledgePanel extends BaseComponent {
             ? html`
           <h3>Notebook &amp; export</h3>
           ${artifactList.length === 0 ? html`<p class="muted">No artifacts available.</p>` : ''}
-          ${artifactList.map(
-            (a) => html`<div class="row" data-artifact=${a.id}>
-            <button data-action="read-artifact" @click=${() => send({ type: 'artifacts.read', id: a.id })}>${a.title}</button>
-            <span class="muted">${a.format}${a.size !== undefined ? ` · ${a.size} chars` : ''}</span>
-          </div>`
-          )}
+          ${(() => {
+            const slice = visibleRows(artifactList, this.shownArtifacts);
+            return html`${slice.items.map(
+              (a) => html`<div class="row" data-artifact=${a.id}>
+              <button data-action="read-artifact" @click=${() => send({ type: 'artifacts.read', id: a.id })}>${a.title}</button>
+              <span class="muted">${a.format}${a.size !== undefined ? ` · ${a.size} chars` : ''}</span>
+            </div>`
+            )}
+            ${
+              slice.hidden > 0
+                ? html`<button data-action="artifacts-more" @click=${() => (this.shownArtifacts = slice.next)}>Show ${slice.hidden} more</button>`
+                : ''
+            }`;
+          })()}
           <div class="toolbar">
             <button data-action="export-markdown" @click=${() => send({ type: 'artifacts.export', format: 'markdown' })}>Export Markdown</button>
             <button data-action="export-mermaid" @click=${() => send({ type: 'artifacts.export', format: 'mermaid' })}>Export Mermaid</button>

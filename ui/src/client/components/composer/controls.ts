@@ -48,6 +48,7 @@ export const renderComposerActions = ({
       class="action-btn"
       @click=${onHistory}
       ?disabled=${!canHistoryUp}
+      aria-label="History"
       title="History"
     >
       <s-icon name="history" size="12"></s-icon>
