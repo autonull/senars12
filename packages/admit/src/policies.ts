@@ -33,6 +33,14 @@ export type {
   TrialState,
 } from './policy-types';
 export { POLICY_ACTIONS, POLICY_SCOPES } from './policy-types';
+
+/** Trial metric name → accessor over artifact metrics, one entry per former switch case. */
+const METRIC_ACCESSORS: ReadonlyMap<string, (m: any) => number> = new Map([
+  ['successRate', (m) => m.successRate],
+  ['avgUtility', (m) => m.avgUtility],
+  ['confidenceTrend', (m) => m.confidenceTrend],
+]);
+
 /** Policy engine. */
 export class AdmissionPolicyEngine {
   private facultyPolicies: Map<string, FacultyPolicy> = new Map();
@@ -235,19 +243,7 @@ export class AdmissionPolicyEngine {
     }
 
     // Get metric value
-    let metricValue = 0;
-    switch (trialConfig.metric) {
-      case 'successRate':
-        metricValue = artifact.metrics.successRate;
-        break;
-      case 'avgUtility':
-        metricValue = artifact.metrics.avgUtility;
-        break;
-      case 'confidenceTrend': {
-        metricValue = artifact.metrics.confidenceTrend;
-        break;
-      }
-    }
+    const metricValue = METRIC_ACCESSORS.get(trialConfig.metric)?.(artifact.metrics) ?? 0;
 
     if (isControl) {
       trial.controlSamples++;
