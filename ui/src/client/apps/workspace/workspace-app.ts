@@ -206,8 +206,18 @@ const workspaceMultiGraph: Composition = {
   rows: 'minmax(0, 1fr)',
   areas: '"graph-a graph-b"',
   cells: [
-    { surface: 'graph-surface', area: 'graph-a', viewId: 'graph-view-1' },
-    { surface: 'graph-surface', area: 'graph-b', viewId: 'graph-view-2' },
+    {
+      surface: 'graph-surface',
+      area: 'graph-a',
+      viewId: 'graph-view-1',
+      view: { layer: 'both', lens: 'belief', layout: 'breadthfirst' },
+    },
+    {
+      surface: 'graph-surface',
+      area: 'graph-b',
+      viewId: 'graph-view-2',
+      view: { layer: 'concepts', lens: 'belief', layout: 'grid' },
+    },
   ],
   globals: GLOBALS,
 };

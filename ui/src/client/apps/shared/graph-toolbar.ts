@@ -43,11 +43,12 @@ export class GraphToolbar extends BaseComponent {
   static override styles = css`
     :host {
       display: flex;
-      gap: 8px;
-      flex-wrap: nowrap;
-      overflow-x: auto;
+      gap: 6px 8px;
+      /* Narrow panes wrap to a second row instead of clipping controls
+         behind horizontal scroll (twin-graph panes are half-width). */
+      flex-wrap: wrap;
       align-items: center;
-      scrollbar-width: thin;
+      padding: 2px 0;
     }
     .toolbar-group {
       display: flex;
@@ -133,8 +134,18 @@ export class GraphToolbar extends BaseComponent {
   @state() private activeAspect = 'content';
   @state() private zoom = 1;
 
+  @state() private scopedLayout = 'breadthfirst';
+
   private get activeLayoutName(): string {
-    return this.scope ? this.scope.layout.get() : layoutRegistry.getForScope($layoutScope.get());
+    return this.scope ? this.scopedLayout : layoutRegistry.getForScope($layoutScope.get());
+  }
+
+  protected override updated(): void {
+    // `.value=` binds before <option>s exist on first render, leaving the
+    // select on its first option; re-sync once options are in the DOM.
+    const select = this.shadowRoot?.querySelector<HTMLSelectElement>('.layout-select');
+    if (select && select.value !== this.activeLayoutName)
+      select.value = this.activeLayoutName;
   }
 
   private get activeRenderer(): string {
@@ -161,8 +172,9 @@ export class GraphToolbar extends BaseComponent {
     this.watchWith(s.shape, (v) => (this.activeShape = v));
     this.watchWith(s.mode, (v) => (this.activeMode = v));
     this.watchWith(s.layout, (v) => {
-      // Layout name changed externally; no local state to update beyond render
+      this.scopedLayout = v;
     });
+    this.scopedLayout = s.layout.get();
     this.activeLens = s.lens.get();
     this.activeLayer = s.layer.get();
     this.activeFilter = s.filter.get() ?? 'all';

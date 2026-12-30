@@ -1488,12 +1488,53 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     'The REPL mirror of the bot — type Narsese, watch concepts update.',
     'workspace-console'
   ),
-  appPage(
-    'workspace-multi-graph',
-    'Twin graph',
-    'Two independent graph views over one substrate — each pane owns its zoom, lens, layout and selection.',
-    'workspace-multi-graph'
-  ),
+  {
+    ...appPage(
+      'workspace-multi-graph',
+      'Twin graph',
+      'Two independent graph views over one substrate — each pane owns its zoom, lens, layout and selection.',
+      'workspace-multi-graph'
+    ),
+    // settle() forces breadthfirst on the last-mounted viewport; re-apply
+    // pane 2's authored grid layout so the seeded independence shows.
+    prepare: async (ctx) => {
+      await ctx.page.waitForTimeout(1000);
+      await ctx.page.evaluate(() => {
+        const walk = (root: ParentNode): void => {
+          for (const el of root.querySelectorAll('*')) {
+            if (el.tagName === 'GRAPH-VIEWPORT') {
+              const vp = el as unknown as {
+                viewId?: string;
+                scope?: { layout: { set(v: string): void } };
+                spec?: { nodes?: Array<{ id: string; visible?: boolean }> };
+                adapter?: {
+                  runLayout?: (n: string, o?: unknown) => void;
+                  fit?: (p: string, ids?: readonly string[]) => void;
+                };
+              };
+              if (vp.viewId === 'graph-view-1') {
+                // Refit after the hierarchical layout animation settles:
+                // the mount-time fit frames pre-layout positions.
+                vp.adapter?.fit?.('legible');
+              }
+              if (vp.viewId === 'graph-view-2') {
+                vp.scope?.layout.set('grid');
+                vp.adapter?.runLayout?.('grid', { animate: false });
+                // Frame visible nodes only, after positions settle: the
+                // default fit includes hidden layers and shrinks the graph.
+                const ids = (vp.spec?.nodes ?? [])
+                  .filter((n) => n.visible !== false)
+                  .map((n) => n.id);
+                vp.adapter?.fit?.('legible', ids.length > 0 ? ids : undefined);
+              }
+            }
+            if (el.shadowRoot) walk(el.shadowRoot);
+          }
+        };
+        walk(document);
+      });
+    },
+  },
   {
     id: 'app-goals',
     group: 'Apps',

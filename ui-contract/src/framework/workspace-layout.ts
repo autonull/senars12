@@ -3,7 +3,7 @@
  * Compositions remain authoring data; `compileComposition` turns them into
  * pane/tabs/split/grid nodes with stable ids.
  */
-import type { Cell, Composition } from './composition.js';
+import type { Cell, Composition, ViewSeed } from './composition.js';
 import { cellAreaNames, layoutOf } from './layout.js';
 
 export interface PaneLayout {
@@ -13,6 +13,8 @@ export interface PaneLayout {
   readonly config?: unknown;
   /** Per-view scope id carried from the composition cell (`view-id` on the surface). */
   readonly viewId?: string;
+  /** Initial scope seed carried from the composition cell. */
+  readonly view?: ViewSeed;
 }
 
 export interface TabsLayout {
@@ -149,6 +151,7 @@ const compileCell = (cell: Cell, area: string, context: CompileContext): Workspa
       id,
       surface: cell.surface,
       ...(cell.viewId ? { viewId: cell.viewId } : {}),
+      ...(cell.view ? { view: cell.view } : {}),
     };
   }
   return compileCompositionNode(cell.composition, context, `${context.scope}/${area}`);

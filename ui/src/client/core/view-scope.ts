@@ -8,6 +8,10 @@
  */
 import { atom, type Writable, type Readable } from '../kernel/state';
 import type { FocusRef } from '../framework/coordinates';
+import type { ViewSeed } from '@senars/ui-contract/framework';
+
+/** Initial values applied to a scope when it is first created (authored per-cell data). */
+export type { ViewSeed };
 
 export interface ViewportState {
   x: number;
@@ -72,11 +76,21 @@ export function createViewScope(): ViewScope {
 /** Registry of view scopes by view-id. */
 const viewScopes = new Map<string, ViewScope>();
 
-/** Get or create a scope for the given view-id. */
-export function getViewScope(viewId: string): ViewScope {
+/** Get or create a scope for the given view-id. A seed applies only at creation. */
+export function getViewScope(viewId: string, seed?: ViewSeed): ViewScope {
   let scope = viewScopes.get(viewId);
   if (!scope) {
     scope = createViewScope();
+    if (seed) {
+      if (seed.lens !== undefined) scope.lens.set(seed.lens);
+      if (seed.layer !== undefined) scope.layer.set(seed.layer);
+      if (seed.layout !== undefined) scope.layout.set(seed.layout);
+      if (seed.aspect !== undefined) scope.aspect.set(seed.aspect);
+      if (seed.filter !== undefined) scope.filter.set(seed.filter);
+      if (seed.capabilityFilter !== undefined) scope.capabilityFilter.set(seed.capabilityFilter);
+      if (seed.shape === 'graph' || seed.shape === 'table') scope.shape.set(seed.shape);
+      if (seed.mode === '2d' || seed.mode === '3d') scope.mode.set(seed.mode);
+    }
     viewScopes.set(viewId, scope);
   }
   return scope;

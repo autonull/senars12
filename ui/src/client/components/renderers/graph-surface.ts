@@ -17,7 +17,7 @@ import { css, html, nothing, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { BaseComponent } from '../../core/base-component';
 import { $graphNodes, $graphShape, $viewportMode, $workspaceGraph } from '../../core/store';
-import { getViewScope, type ViewScope } from '../../core/view-scope';
+import { getViewScope, type ViewScope, type ViewSeed } from '../../core/view-scope';
 import { GRAPH_VIEW_SPEC } from '../views/graph-view-spec';
 import '../../spacegraph/lazy-spacegraph-viewport';
 import '../lazy-graph-viewport';
@@ -67,13 +67,15 @@ export class GraphSurface extends BaseComponent {
     }
   `;
   @property({ type: String, attribute: 'view-id' }) viewId?: string;
+  /** Initial scope seed authored by the composition cell (hosts set before connect). */
+  @property({ attribute: false }) viewSeed?: ViewSeed;
 
   private scope?: ViewScope;
 
   override connectedCallback(): void {
     super.connectedCallback();
     if (this.viewId) {
-      this.scope = getViewScope(this.viewId);
+      this.scope = getViewScope(this.viewId, this.viewSeed);
       this.watch(this.scope.shape);
       this.watch(this.scope.mode);
     } else {

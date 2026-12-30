@@ -41,6 +41,22 @@ describe('view scope isolation', () => {
     expect(two.selectedNodeIds.get().size).toBe(0);
   });
 
+  it('applies a seed only at creation', () => {
+    const seeded = getViewScope('graph-view-test', {
+      lens: 'goal',
+      layer: 'concepts',
+      layout: 'concentric',
+      mode: '3d',
+    });
+    expect(seeded.lens.get()).toBe('goal');
+    expect(seeded.layer.get()).toBe('concepts');
+    expect(seeded.layout.get()).toBe('concentric');
+    expect(seeded.mode.get()).toBe('3d');
+
+    seeded.lens.set('belief');
+    expect(getViewScope('graph-view-test', { lens: 'temporal' }).lens.get()).toBe('belief');
+  });
+
   it('recreates a fresh scope after disposal', () => {
     const scope = getViewScope('graph-view-test');
     scope.lens.set('temporal');
@@ -73,6 +89,10 @@ describe('workspace-multi-graph preset', () => {
     expect(flattenWorkspaceLayout(roundTripped!).map((p) => p.viewId)).toEqual([
       'graph-view-1',
       'graph-view-2',
+    ]);
+    expect(flattenWorkspaceLayout(roundTripped!).map((p) => p.view?.layout)).toEqual([
+      'breadthfirst',
+      'grid',
     ]);
   });
 });

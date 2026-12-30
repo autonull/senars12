@@ -9,7 +9,7 @@ import {
   themeDark,
 } from 'dockview-core';
 import type { LayoutAction } from '../core/workspace-layout';
-import type { PaneLayout, WorkspaceLayout } from '../framework/layout';
+import type { PaneLayout, ViewSeed, WorkspaceLayout } from '../framework/layout';
 import { copyWorkspaceChromeToPopout } from './popout-styles';
 import { BaseLayoutHost, type LayoutHostOptions } from './host-base';
 
@@ -27,6 +27,7 @@ interface PaneMeta {
   readonly title: string;
   readonly config?: unknown;
   readonly viewId?: string;
+  readonly view?: ViewSeed;
 }
 
 const surfaceTitle = (surface: string): string =>
@@ -45,6 +46,7 @@ const collectPaneMeta = (layout: WorkspaceLayout, out: Map<string, PaneMeta> = n
         title: surfaceTitle(node.surface),
         config: node.config,
         viewId: node.viewId,
+        view: node.view,
       });
     } else if (node.kind === 'grid') {
       Object.values(node.children).forEach(visit);
@@ -98,6 +100,7 @@ const buildDockview = (layout: WorkspaceLayout): DockBuild => {
           surface: node.surface,
           config: node.config,
           viewId: node.viewId,
+          view: node.view,
         },
       };
       const groupId = nextGroupId();
@@ -122,6 +125,7 @@ const buildDockview = (layout: WorkspaceLayout): DockBuild => {
             surface: child.surface,
             config: child.config,
             viewId: child.viewId,
+            view: child.view,
           },
         };
         views.push(child.id);
@@ -258,6 +262,7 @@ export class DockHost extends BaseLayoutHost {
               surface: pane.surface,
               config: pane.config,
               viewId: pane.viewId,
+              view: pane.view,
             },
           });
         }
@@ -303,12 +308,14 @@ export class DockHost extends BaseLayoutHost {
           surface?: string;
           config?: unknown;
           viewId?: string;
+          view?: PaneMeta['view'];
         };
         const id = panelParams.paneId ?? panelId;
         const meta = host.paneMeta.get(id);
         const surface = panelParams.surface ?? meta?.surface;
         if (!surface) return;
         const viewId = panelParams.viewId ?? meta?.viewId;
+        const view = panelParams.view ?? meta?.view;
         if (!meta) {
           host.paneMeta.set(id, {
             id,
@@ -316,6 +323,7 @@ export class DockHost extends BaseLayoutHost {
             title: surfaceTitle(surface),
             config: panelParams.config,
             viewId,
+            view,
           });
         }
         const element = host.paneElement({
@@ -324,6 +332,7 @@ export class DockHost extends BaseLayoutHost {
           surface,
           config: panelParams.config,
           viewId,
+          view,
         });
         if (wrapper.firstElementChild !== element) wrapper.replaceChildren(element);
       },
@@ -511,6 +520,7 @@ export class DockHost extends BaseLayoutHost {
           surface: meta.surface,
           config: meta.config,
           viewId: meta.viewId,
+          view: meta.view,
         },
       });
       this.notify();
@@ -549,6 +559,7 @@ export class DockHost extends BaseLayoutHost {
           surface: meta.surface,
           config: meta.config,
           viewId: meta.viewId,
+          view: meta.view,
         },
         position: {
           referencePanel: panel.id,

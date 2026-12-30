@@ -504,12 +504,12 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
     this.focus(id);
   }
 
-  fit(_policy: string): void {
+  fit(_policy: string, ids?: readonly string[]): void {
     if (!this.sg) return;
     this.sg.fitView(
       undefined,
       0.3,
-      undefined,
+      ids && ids.length > 0 ? ids : undefined,
       this.dimension === '3d' ? { insets: FIT_INSETS } : undefined
     );
   }

@@ -40,7 +40,7 @@ export {
   type FacetsOf,
   type KeyOf,
 } from './catalog.js';
-export type { Cell, Composition, Globals, LayoutId } from './composition.js';
+export type { Cell, Composition, Globals, LayoutId, ViewSeed } from './composition.js';
 export {
   cellSurface,
   compositionFor,

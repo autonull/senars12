@@ -49,6 +49,18 @@ export interface Globals {
   readonly filter?: string;
 }
 
+/** Initial per-view state a graph cell seeds its scope with (applied once, at scope creation). */
+export interface ViewSeed {
+  readonly lens?: string;
+  readonly layer?: string;
+  readonly layout?: string;
+  readonly mode?: string;
+  readonly shape?: string;
+  readonly aspect?: string;
+  readonly filter?: string;
+  readonly capabilityFilter?: string;
+}
+
 /** One slot in a composition: a surface id, or a nested composition. */
 export type Cell =
   | {
@@ -60,6 +72,8 @@ export type Cell =
        * Absent means the shared global scope.
        */
       readonly viewId?: string;
+      /** Starting lens/layer/layout/… for this cell's graph scope (`viewId` required). */
+      readonly view?: ViewSeed;
     }
   | { readonly composition: Composition; readonly area?: string };
 

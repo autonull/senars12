@@ -91,6 +91,7 @@ export class CompositionView extends BaseComponent {
     if ('surface' in cell) {
       const element = document.createElement(cellTag(cell.surface));
       if (cell.viewId) (element as HTMLElement & { viewId?: string }).viewId = cell.viewId;
+      if (cell.view) (element as HTMLElement & { viewSeed?: unknown }).viewSeed = cell.view;
       return element;
     }
     const nested = document.createElement('composition-view') as CompositionView;

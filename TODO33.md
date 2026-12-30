@@ -9,9 +9,11 @@ its own viewport state.
 views side by side; `view-id` is wired authoring-data → layout AST → every host. Two plumbing
 bugs found and fixed on the way (see §9): Lit `?view-id=` boolean bindings never set the
 `viewId` property, and the scoped toolbar's global `graph:layout` emit re-laid-out every pane.
-Verification: typecheck clean; 1065 unit tests; design 15; a11y 4; craft 225; E2E golden
+Verification: typecheck clean; 1066 unit tests; design 15; a11y 4; craft 225; E2E golden
 12 passed + 1 skipped (pre-existing); 90 visual baselines in `gallery/baselines/chromium/`
-(new `workspace-multi-graph` cell verified deterministic across two runs).
+(all regenerated from current code after the toolbar wrap/select-sync changes and verified
+deterministic by a full compare pass: 90 passed, 1 pre-existing legibility failure).
+Baselines were visually inspected (full-page + 2× toolbar crops) — see §9 lessons.
 
 ## 1. What's done
 
@@ -38,6 +40,9 @@ Verification: typecheck clean; 1065 unit tests; design 15; a11y 4; craft 225; E2
 | 3D `spacegraph-viewport` registers keyed by `viewId` like 2D; base viewport restores scoped camera on mount | Done | `ui/src/client/spacegraph/spacegraph-viewport.ts`, `ui/src/client/spacegraph/graph-surface.ts` |
 | E2E twin-pane independence (lens, layout, zoom, selection) + unit scope/compile/attribute tests | Done | `ui/tests/scenarios/golden-path/multi-graph.spec.ts`, `ui/tests/components/view-scope.test.ts` |
 | `AGENTS.ui.md` multi-view registration points | Done | `AGENTS.ui.md` |
+| Per-cell `view` seed (initial lens/layer/layout/… applied once at scope creation); twin preset seeds pane 1 `both/breadthfirst`, pane 2 `concepts/grid` | Done | `ui-contract` `ViewSeed`, `core/view-scope.ts`, hosts + dock carry `view` like `viewId` |
+| Graph toolbar wraps in narrow panes instead of clipping controls behind horizontal scroll; layout select re-syncs after options mount (was stuck showing first option) | Done | `ui/src/client/apps/shared/graph-toolbar.ts` |
+| Adapter `fit(policy, ids?)` — optional visible-id framing (used by the twin visual cell for pane 2; default framing unchanged) | Done | `ui/src/client/spacegraph/graph-view-adapter.ts` |
 
 ## 2. Gaps — all closed in S7
 
@@ -161,7 +166,7 @@ Done in S7 — reference implementation is the `workspace-multi-graph` preset. G
 - [x] Add multi-view preset cells to visual-coverage matrix → `workspace-multi-graph` appPage cell
 
 ### S8 — Polish (done)
-- [x] Run full §9 verification: typecheck ✓, unit 156 files / 1065 ✓, design 15 ✓, a11y 4 ✓,
+- [x] Run full §9 verification: typecheck ✓, unit 156 files / 1066 ✓, design 15 ✓, a11y 4 ✓,
       craft 225 ✓, E2E golden 12 passed + 1 skipped (pre-existing) ✓, visual 90 passed +
       1 failed (pre-existing legibility.spec.ts "cy zoom" reference, outside acceptance) ✓
 - [x] Update AGENTS.ui.md with multi-view registration points
@@ -234,6 +239,15 @@ VISUAL_PIXEL=1 pnpm exec playwright test --config tests/visual/playwright.config
 - **E2E zoom assertions need settle time:** both panes fit/write their scoped cameras on
   mount, so snapshot baseline state only after the zoom pair is stable — otherwise mount-time
   camera writes look like cross-pane interference.
+- **Verify baseline PNGs by absolute path + mtime/md5, not by eye alone:**
+  `--update-snapshots` only writes *missing* files, and a relative `rm` from the wrong cwd
+  silently no-ops — you can end up comparing/reading a stale PNG for several runs while the
+  code changed underneath. Delete with absolute paths and confirm mtime after regen.
+- **Id-based `fitView(ids)` framing excludes HTML-body (workspace card) bounds** — it frames
+  sphere nodes beautifully but pushed breadthfirst cards off-camera. Use it only where the
+  rendered nodes are engine spheres (twin pane 2), never as the default fit.
+- **Screenshot claims need a crop-level check:** downscaled full-page PNGs hide select text
+  and clipping. Crop toolbar regions at 2× (PIL) before declaring a baseline good.
 
 ---
-**Next session starts here:** TODO33 is complete — S7/S8 shipped. Remaining optional polish: seeded per-pane initial lens/layout via cell data (today both scopes start at defaults and diverge through their toolbars), and split-pane (`dock-host` split action) currently shares the source pane's `viewId` (linked views) by design.
+**Next session starts here:** TODO33 is complete — S7/S8 shipped, including per-cell `view` seeds and the wrapping toolbar. Remaining optional polish: split-pane (`dock-host` split action) shares the source pane's `viewId` (linked views) by design; pane 1's breadthfirst framing keeps the engine-standard fit (id-based fit excludes HTML-body bounds).
