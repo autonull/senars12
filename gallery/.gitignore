@@ -1,0 +1,3 @@
+# SeNARS gallery — keep committed baselines + index, ignore transient reports
+/verification/visual-report.json
+/verification/coverage.json

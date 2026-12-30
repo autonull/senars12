@@ -4,14 +4,15 @@ const isCI = !!process.env.CI;
 
 /**
  * Visual-regression config: one deterministic capture per matrix cell, committed
- * baselines under `tests/visual/baselines/<project>/`. Separate from the
- * behavioural E2E config so `test:e2e` stays fast and `test:visual` owns its
- * snapshot contract. Serial (one shared server) because a cell loads a scenario.
+ * baselines under `gallery/verification/baselines/<project>/` — the unified
+ * screenshot gallery. Separate from the behavioural E2E config so `test:e2e`
+ * stays fast and `test:visual` owns its snapshot contract. Serial (one shared
+ * server) because a cell loads a scenario.
  */
 export default defineConfig({
   testDir: '.',
   outputDir: './.artifacts',
-  snapshotPathTemplate: '{testDir}/baselines/{projectName}/{arg}-{platform}{ext}',
+  snapshotPathTemplate: '../../../gallery/verification/baselines/{projectName}/{arg}-{platform}{ext}',
   fullyParallel: false,
   forbidOnly: isCI,
   retries: 0,
