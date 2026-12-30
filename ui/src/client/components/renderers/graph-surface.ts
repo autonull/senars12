@@ -35,12 +35,6 @@ export class GraphSurface extends BaseComponent {
       flex: 0 0 auto;
       z-index: 1;
     }
-    .viewport {
-      flex: 1;
-      min-height: 0;
-      position: relative;
-      overflow: hidden;
-    }
     graph-viewport, lazy-graph-viewport, spacegraph-viewport, lazy-spacegraph-viewport, s-view { flex: 1; min-height: 0; }
     .empty {
       position: absolute;
@@ -90,7 +84,7 @@ export class GraphSurface extends BaseComponent {
           : html`<lazy-graph-viewport .viewId=${this.viewId}></lazy-graph-viewport>`;
     return html`
       <graph-toolbar ?view-id=${this.viewId}></graph-toolbar>
-      <div class="viewport">${viewport}</div>
+      ${viewport}
       ${
         empty
           ? html`<div class="empty">
