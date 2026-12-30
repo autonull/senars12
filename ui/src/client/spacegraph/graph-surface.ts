@@ -250,23 +250,38 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
       this.scope = getViewScope(this.viewId);
     }
 
-    for (const source of [
+    // Watch scoped atoms when viewId is set, else global atoms.
+    const watchSources: Array<{ subscribe(fn: () => void): () => void; get(): unknown }> = [
       $graphNodes,
       $graphEdges,
       $workspaceGraph,
-      $graphFilter,
-      $capabilityFilter,
-      $graphLayer,
       $collapsedBlocks,
-      $selectedNodeIds,
-      $selectedNodeId,
-      $selectedEdgeId,
-      $focus,
-      $activeLens,
-      $layoutScope,
-      $conversationLayout,
-      $lensLayout,
-    ] as const) {
+      $graphMeta,
+    ];
+    if (this.scope) {
+      watchSources.push(
+        this.scope.filter,
+        this.scope.capabilityFilter,
+        this.scope.layer,
+        this.scope.selectedNodeIds,
+        this.scope.selectedNodeId,
+        this.scope.selectedEdgeId,
+        this.scope.focus,
+        this.scope.lens,
+      );
+    } else {
+      watchSources.push(
+        $graphFilter,
+        $capabilityFilter,
+        $graphLayer,
+        $selectedNodeIds,
+        $selectedNodeId,
+        $selectedEdgeId,
+        $focus,
+        $activeLens,
+      );
+    }
+    for (const source of watchSources) {
       this.watchWith(source as any, () => this.syncFrame.schedule());
     }
     this.watchWith($graphFit, (policy) => {
@@ -574,8 +589,8 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
             </div>`
           : ''
       }
-      <graph-minimap></graph-minimap>
-      ${this.legendOpen ? html`<graph-legend></graph-legend>` : ''}
+      <graph-minimap ?view-id=${this.viewId}></graph-minimap>
+      ${this.legendOpen ? html`<graph-legend ?view-id=${this.viewId}></graph-legend>` : ''}
     `;
   }
 
@@ -622,9 +637,15 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
       this.toggleMultiSelect(id);
       return;
     }
-    $selectedNodeId.set(id);
-    setWorkspaceSelection([id]);
-    setWorkspaceFocus(id);
+    if (this.scope) {
+      this.scope.selectedNodeId.set(id);
+      this.scope.selectedNodeIds.set(new Set([id]));
+      this.scope.focus.set(focus.concept(id));
+    } else {
+      $selectedNodeId.set(id);
+      setWorkspaceSelection([id]);
+      setWorkspaceFocus(id);
+    }
     if (!$workspaceGraph.get().blocks.has(id)) {
       $focusStack.set(focus.concept(id));
     }
@@ -637,17 +658,29 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
   }
 
   private selectEdge(key: string, source: string, target: string): void {
-    $selectedEdgeId.set(`${source}->${target}`);
-    $selectedNodeId.set(null);
-    setWorkspaceSelection([]);
+    if (this.scope) {
+      this.scope.selectedEdgeId.set(`${source}->${target}`);
+      this.scope.selectedNodeId.set(null);
+    } else {
+      $selectedEdgeId.set(`${source}->${target}`);
+      $selectedNodeId.set(null);
+      setWorkspaceSelection([]);
+    }
     eventBus.emit('overlay:open', { id: 'inspector', ref: source });
     void key;
   }
 
   private clearSelection(): void {
-    $selectedNodeId.set(null);
-    $selectedEdgeId.set(null);
-    setWorkspaceSelection([]);
+    if (this.scope) {
+      this.scope.selectedNodeId.set(null);
+      this.scope.selectedEdgeId.set(null);
+      this.scope.selectedNodeIds.set(new Set());
+      this.scope.focus.set(null);
+    } else {
+      $selectedNodeId.set(null);
+      $selectedEdgeId.set(null);
+      setWorkspaceSelection([]);
+    }
     eventBus.emit('overlay:close', { id: 'inspector' });
     this.closeContextMenu();
   }
@@ -660,7 +693,11 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
         toggleCollapsed(id);
         return;
       }
-      setWorkspaceFocus(id);
+      if (this.scope) {
+        this.scope.focus.set(focus.concept(id));
+      } else {
+        setWorkspaceFocus(id);
+      }
       eventBus.emit('overlay:open', { id: 'explain', ref: id });
       return;
     }
@@ -670,13 +707,21 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
   }
 
   private setFocus(id: string): void {
-    setWorkspaceFocus(id);
+    if (this.scope) {
+      this.scope.focus.set(focus.concept(id));
+    } else {
+      setWorkspaceFocus(id);
+    }
   }
 
   private openNodeContextMenu(id: string, x: number, y: number): void {
     const node = this.nodeById(id);
     if (node?.workspace) {
-      setWorkspaceFocus(id);
+      if (this.scope) {
+        this.scope.focus.set(focus.concept(id));
+      } else {
+        setWorkspaceFocus(id);
+      }
       eventBus.emit('overlay:open', { id: 'block-menu', ref: id });
       return;
     }
@@ -759,12 +804,21 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
   }
 
   private toggleMultiSelect(id: string): void {
-    const selected = new Set($selectedNodeIds.get());
-    if (selected.has(id)) selected.delete(id);
-    else selected.add(id);
-    setWorkspaceSelection(selected);
-    if (selected.size === 1) $selectedNodeId.set([...selected][0] ?? null);
-    else if (selected.size === 0) $selectedNodeId.set(null);
+    if (this.scope) {
+      const selected = new Set(this.scope.selectedNodeIds.get());
+      if (selected.has(id)) selected.delete(id);
+      else selected.add(id);
+      this.scope.selectedNodeIds.set(selected);
+      if (selected.size === 1) this.scope.selectedNodeId.set([...selected][0] ?? null);
+      else if (selected.size === 0) this.scope.selectedNodeId.set(null);
+    } else {
+      const selected = new Set($selectedNodeIds.get());
+      if (selected.has(id)) selected.delete(id);
+      else selected.add(id);
+      setWorkspaceSelection(selected);
+      if (selected.size === 1) $selectedNodeId.set([...selected][0] ?? null);
+      else if (selected.size === 0) $selectedNodeId.set(null);
+    }
   }
 
   private layoutHandler = (layoutName: string): void => {

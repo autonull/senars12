@@ -1,7 +1,8 @@
 import type { Lens } from '@senars/core';
 import { css, html } from 'lit';
-import { customElement, state } from 'lit/decorators.js';
+import { customElement, property, state } from 'lit/decorators.js';
 import { $activeLens, $graphNodes, BaseComponent, send } from '../core/index';
+import { getViewScope, type ViewScope } from '../core/view-scope';
 import { type LensEntry, PRIMARY_LENSES } from '../utils/lens-catalog';
 
 @customElement('lens-controller')
@@ -101,11 +102,21 @@ export class LensController extends BaseComponent {
   @state() private activePopover: string | null = null;
   @state() private nodeCounts: Record<string, number> = {};
   @state() private applicableLenses: LensEntry[] = [];
+  @property({ type: String }) viewId?: string;
+  private scope?: ViewScope;
   private popoverTimer: ReturnType<typeof setTimeout> | null = null;
 
   override connectedCallback() {
     super.connectedCallback();
-    this.watch($activeLens);
+    if (this.viewId) {
+      this.scope = getViewScope(this.viewId);
+      this.watchWith(this.scope.lens, () => {
+        this.updateApplicableLenses();
+        this.requestUpdate();
+      });
+    } else {
+      this.watch($activeLens);
+    }
     this.watchWith($graphNodes, () => {
       this.updateApplicableLenses();
       this.updateNodeCounts();
@@ -115,7 +126,7 @@ export class LensController extends BaseComponent {
   }
 
   override render() {
-    const activeLens = $activeLens.get();
+    const activeLens = this.scope ? this.scope.lens.get() : $activeLens.get();
     const lenses = this.applicableLenses;
     if (lenses.length === 0) return html``;
     return html`

@@ -7,6 +7,7 @@
  * remain shared — only the view-specific state is scoped.
  */
 import { atom, type Writable, type Readable } from '../kernel/state';
+import type { FocusRef } from '../framework/coordinates';
 
 export interface ViewportState {
   x: number;
@@ -29,6 +30,8 @@ export interface ViewScope {
   layer: Writable<string>;
   /** Graph filter (all/contradiction/etc.) — independent per graph view. */
   filter: Writable<string | null>;
+  /** Graph capability filter — independent per graph view. */
+  capabilityFilter: Writable<string>;
   /** Graph aspect (content/structure/etc.) — independent per graph view. */
   aspect: Writable<string>;
   /** Graph shape (graph/table) — independent per graph view. */
@@ -41,6 +44,10 @@ export interface ViewScope {
   selectedNodeIds: Writable<Set<string>>;
   /** Single focused node id — independent per graph view. */
   selectedNodeId: Writable<string | null>;
+  /** Selected edge key — independent per graph view. */
+  selectedEdgeId: Writable<string | null>;
+  /** Focused node/ref id — independent per graph view. */
+  focus: Writable<FocusRef | null>;
 }
 
 /** Create a fresh view scope with default values. */
@@ -50,12 +57,15 @@ export function createViewScope(): ViewScope {
     lens: atom<string>('belief'),
     layer: atom<string>('both'),
     filter: atom<string | null>(null),
+    capabilityFilter: atom<string>('all'),
     aspect: atom<string>('content'),
     shape: atom<GraphShape>('graph'),
     mode: atom<GraphMode>('2d'),
     layout: atom<string>('breadthfirst'),
     selectedNodeIds: atom<Set<string>>(new Set()),
     selectedNodeId: atom<string | null>(null),
+    selectedEdgeId: atom<string | null>(null),
+    focus: atom<FocusRef | null>(null),
   };
 }
 

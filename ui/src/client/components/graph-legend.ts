@@ -1,7 +1,8 @@
 import { css, html } from 'lit';
-import { customElement } from 'lit/decorators.js';
+import { customElement, property } from 'lit/decorators.js';
 import type { BuiltinLens, ModulationSpec } from '../../shared/lens-schema';
 import { $activeLens, BaseComponent, eventBus } from '../core/index';
+import { getViewScope, type ViewScope } from '../core/view-scope';
 import { LENS_CATALOG, type LensEntry } from '../utils/lens-catalog';
 import { theme } from '../utils/theme';
 
@@ -99,14 +100,20 @@ export class GraphLegend extends BaseComponent {
       margin: var(--spacing-scale-2) 0;
     }
   `;
-
+  @property({ type: String }) viewId?: string;
+  private scope?: ViewScope;
   override connectedCallback() {
     super.connectedCallback();
-    this.watch($activeLens);
+    if (this.viewId) {
+      this.scope = getViewScope(this.viewId);
+      this.watchWith(this.scope.lens, () => this.requestUpdate());
+    } else {
+      this.watch($activeLens);
+    }
   }
 
   override render() {
-    const lensId = $activeLens.get() as BuiltinLens;
+    const lensId = this.scope ? this.scope.lens.get() : $activeLens.get();
     const lens = LENS_CATALOG[lensId];
 
     if (!lens) return html``;

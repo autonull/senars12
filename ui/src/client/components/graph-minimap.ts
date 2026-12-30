@@ -1,6 +1,7 @@
 import { css, html } from 'lit';
-import { customElement, state } from 'lit/decorators.js';
+import { customElement, property, state } from 'lit/decorators.js';
 import { $graphEdges, $graphNodes, $selectedNodeId, $shell, $viewport, BaseComponent, eventBus } from '../core/index';
+import { getViewScope, type ViewScope } from '../core/view-scope';
 import {
   buildMinimapLayout,
   minimapNodeAt,
@@ -69,12 +70,14 @@ export class GraphMinimap extends BaseComponent {
     canvas:active { cursor: grabbing; }
   `;
   @state() private visible = false;
+  @property({ type: String }) viewId?: string;
   private canvas: HTMLCanvasElement | null = null;
   private ctx: CanvasRenderingContext2D | null = null;
   private snapshot: MinimapSnapshot | null = null;
   private layout: MinimapLayout | null = null;
   private dragging = false;
   private dragNodeId: string | null = null;
+  private scope?: ViewScope;
   #lastMinimapMode: string | undefined;
 
   private readonly toggleVisible = (): void => {
@@ -89,10 +92,16 @@ export class GraphMinimap extends BaseComponent {
 
   override connectedCallback() {
     super.connectedCallback();
+    if (this.viewId) {
+      this.scope = getViewScope(this.viewId);
+      this.watchWith(this.scope.viewport, () => this.scheduleDraw());
+      this.watchWith(this.scope.selectedNodeId, () => this.scheduleDraw());
+    } else {
+      this.watchWith($viewport, () => this.scheduleDraw());
+      this.watchWith($selectedNodeId, () => this.scheduleDraw());
+    }
     this.watchWith($graphNodes, () => this.scheduleDraw());
     this.watchWith($graphEdges, () => this.scheduleDraw());
-    this.watchWith($viewport, () => this.scheduleDraw());
-    this.watchWith($selectedNodeId, () => this.scheduleDraw());
     this.watchWith($shell, (shell) => {
       if (this.#lastMinimapMode === shell.minimap) return;
       this.#lastMinimapMode = shell.minimap;
@@ -153,7 +162,7 @@ export class GraphMinimap extends BaseComponent {
   private legacySnapshot(): MinimapSnapshot {
     const nodes = $graphNodes.get();
     const edges = $graphEdges.get();
-    const vp = $viewport.get();
+    const vp = this.scope ? this.scope.viewport.get() : $viewport.get();
     const center = { x: vp.x, y: vp.y };
     const extent = { width: 600 / Math.max(vp.zoom, 0.05), height: 600 / Math.max(vp.zoom, 0.05) };
     return {
@@ -163,7 +172,7 @@ export class GraphMinimap extends BaseComponent {
         y: n.layout?.y ?? hashPosition(`${id}:y`),
         width: 24,
         height: 24,
-        selected: $selectedNodeId.get() === id,
+        selected: (this.scope ? this.scope.selectedNodeId.get() : $selectedNodeId.get()) === id,
         contradiction: n.isContradiction,
       })),
       edges: [...edges].map(([, e]) => ({ source: e.source, target: e.target })),
@@ -178,7 +187,7 @@ export class GraphMinimap extends BaseComponent {
     const ctx = this.ctx;
     const w = MINIMAP_SIZE;
     const layout = this.layout;
-    const selectedId = $selectedNodeId.get();
+    const selectedId = this.scope ? this.scope.selectedNodeId.get() : $selectedNodeId.get();
     this.canvas.width = w;
     this.canvas.height = w;
     ctx.clearRect(0, 0, w, w);
