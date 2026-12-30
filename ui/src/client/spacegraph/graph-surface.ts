@@ -38,7 +38,7 @@ import {
   setWorkspaceSelection,
   toggleCollapsed,
 } from '../core/index';
-import { getViewportScope, type ViewportScope, type ViewportState } from '../core/viewport-scope';
+import { getViewScope, type ViewScope, type ViewportState } from '../core/view-scope';
 import {
   createActivationController,
   type ActivationController,
@@ -198,7 +198,7 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
   protected userInteracted = false;
   protected prevNodeCount = 0;
   protected telemetry = false;
-  private scope?: ViewportScope;
+  private scope?: ViewScope;
   private cleanup: (() => void)[] = [];
   private focusedRef?: string;
   private popoverTimer: ReturnType<typeof setTimeout> | null = null;
@@ -247,7 +247,7 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
 
     // Resolve scoped viewport state when viewId is set (multiple independent graph views).
     if (this.viewId) {
-      this.scope = getViewportScope(this.viewId);
+      this.scope = getViewScope(this.viewId);
     }
 
     for (const source of [
@@ -472,7 +472,8 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
         $graphEdges.set(edges);
       },
       setLayout: (name: string, opts: { fit?: boolean } = {}) => {
-        setActiveLayout(name);
+        if (this.scope) this.scope.layout.set(name);
+        else setActiveLayout(name);
         this.adapter?.runLayout(name, { fit: opts.fit ?? true, animate: false });
         if (opts.fit) this.adapter?.fit($graphFit.get());
       },
@@ -767,6 +768,7 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
   }
 
   private layoutHandler = (layoutName: string): void => {
+    if (this.scope) this.scope.layout.set(layoutName);
     this.adapter?.runLayout(layoutName, { animate: true, duration: 1.0 });
   };
 
@@ -899,7 +901,7 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
   protected applySync(): void {
     if (!this.adapter) return;
     if (this.activation.visibility.running === false) return;
-    const spec = buildGraphViewSpec(this.dimension, this.apiNamespace);
+    const spec = buildGraphViewSpec(this.dimension, this.apiNamespace, this.scope);
     this.currentSpec = spec;
     this.adapter.update(spec);
     const unsupported = this.adapter.unsupportedChannels;

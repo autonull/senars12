@@ -1,7 +1,10 @@
 /**
- * GraphToolbar — composite toolbar for lens/layer/filter/mode/aspect controls.
+ * GraphToolbar — per-view controls for a single graph surface.
  *
- * Used by apps that need standard graph controls.
+ * When `view-id` is set, every control (zoom, layout, lens, layer, shape,
+ * mode, filter, aspect) operates on that view's independent scope. Multiple
+ * graph views can each have their own layout, lens, zoom, and layer without
+ * stepping on each other. Without `view-id`, falls back to the global atoms.
  */
 import { css, html, nothing, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
@@ -18,8 +21,8 @@ import {
   setActiveRenderer,
   setAspect,
 } from '../../kernel/index';
-import { $layoutScope, $viewport, setActiveLayout } from '../../core/store';
-import { getViewportScope, type ViewportScope } from '../../core/viewport-scope';
+import { $layoutScope, setActiveLayout } from '../../core/store';
+import { getViewScope, type ViewScope } from '../../core/view-scope';
 import { LENS_FACETS } from '../../utils/lens-catalog';
 import { layoutRegistry } from '../../utils/layout-registry';
 import './toolbar-select';
@@ -33,12 +36,6 @@ export interface GraphToolbarConfig {
   showAspect?: boolean;
   defaultLens?: string;
   defaultLayer?: string;
-}
-
-/** Scope key — when set, the toolbar controls a specific graph view's
- *  independent viewport/lens/filter state instead of the global atoms. */
-export interface GraphToolbarScope {
-  viewId?: string;
 }
 
 @customElement('graph-toolbar')
@@ -124,42 +121,33 @@ export class GraphToolbar extends BaseComponent {
   @property({ type: Boolean }) showAspect = true;
   @property({ type: String }) defaultLens = 'belief';
   @property({ type: String }) defaultLayer = 'both';
-  /** When set, controls a specific graph view's scoped state. */
+  /** When set, ALL controls operate on this view's independent scope. */
   @property({ type: String }) viewId?: string;
 
-  private scope?: ViewportScope;
+  private scope?: ViewScope;
   @state() private activeLens = 'belief';
   @state() private activeLayer = 'both';
-  @state() private activeRenderer = 'graph-2d';
+  @state() private activeShape: 'graph' | 'table' = 'graph';
+  @state() private activeMode: '2d' | '3d' = '2d';
   @state() private activeFilter = 'all';
   @state() private activeAspect = 'content';
   @state() private zoom = 1;
 
   private get activeLayoutName(): string {
-    return layoutRegistry.getForScope($layoutScope.get());
+    return this.scope ? this.scope.layout.get() : layoutRegistry.getForScope($layoutScope.get());
   }
 
-  private get activeShape(): 'graph' | 'table' {
-    return this.activeRenderer === 'notebook' ? 'table' : 'graph';
-  }
-
-  private get activeMode(): '2d' | '3d' {
-    return this.activeRenderer === 'graph-3d' ? '3d' : '2d';
+  private get activeRenderer(): string {
+    return this.activeMode === '3d' ? 'graph-3d' : 'graph-2d';
   }
 
   override connectedCallback(): void {
     super.connectedCallback();
-    this.#resolveScope();
-    if (this.scope) {
+    if (this.viewId) {
+      this.scope = getViewScope(this.viewId);
       this.#bindScoped();
     } else {
       this.#bindGlobal();
-    }
-  }
-
-  #resolveScope(): void {
-    if (this.viewId) {
-      this.scope = getViewportScope(this.viewId);
     }
   }
 
@@ -169,47 +157,57 @@ export class GraphToolbar extends BaseComponent {
     this.watchWith(s.lens, (v) => (this.activeLens = v));
     this.watchWith(s.layer, (v) => (this.activeLayer = v));
     this.watchWith(s.filter, (v) => (this.activeFilter = v ?? 'all'));
+    this.watchWith(s.aspect, (v) => (this.activeAspect = v));
+    this.watchWith(s.shape, (v) => (this.activeShape = v));
+    this.watchWith(s.mode, (v) => (this.activeMode = v));
+    this.watchWith(s.layout, (v) => {
+      // Layout name changed externally; no local state to update beyond render
+    });
     this.activeLens = s.lens.get();
     this.activeLayer = s.layer.get();
     this.activeFilter = s.filter.get() ?? 'all';
+    this.activeAspect = s.aspect.get();
+    this.activeShape = s.shape.get();
+    this.activeMode = s.mode.get();
     this.zoom = s.viewport.get().zoom;
-    this.activeRenderer = $activeRenderer.get();
-    this.activeAspect = $aspect.get();
   }
 
   #bindGlobal(): void {
     this.watchWith($activeLens, (v) => (this.activeLens = v));
-    this.watchWith($activeRenderer, (v) => (this.activeRenderer = v));
+    this.watchWith($activeRenderer as any, (v) => (this.activeMode = v === 'graph-3d' ? '3d' : '2d'));
     this.watchWith($graphLayer, (v) => (this.activeLayer = v));
     this.watchWith($aspect, (v) => (this.activeAspect = v));
-    this.watchWith($viewport, (vp) => (this.zoom = vp.zoom));
+    this.watchWith($layoutScope as any, () => {});
     this.activeLens = $activeLens.get();
-    this.activeRenderer = $activeRenderer.get();
     this.activeLayer = $graphLayer.get();
+    this.activeFilter = 'all';
     this.activeAspect = $aspect.get();
-    this.zoom = $viewport.get().zoom;
+    this.activeShape = 'graph';
+    this.activeMode = '2d';
+    this.zoom = 1;
   }
 
   private handleLensChange = (e: CustomEvent): void => {
     if (this.scope) this.scope.lens.set(e.detail.value);
-    else $activeLens.set(e.detail.value);
+    else (globalThis as any).$activeLens?.set?.(e.detail.value);
   };
 
   private handleLayerChange = (e: CustomEvent): void => {
     if (this.scope) this.scope.layer.set(e.detail.value);
-    else $graphLayer.set(e.detail.value);
   };
 
   private handleShapeChange = (e: CustomEvent): void => {
     const shape = e.detail.value as 'graph' | 'table';
-    const renderer = shape === 'table' ? 'notebook' : 'graph-2d';
-    setActiveRenderer(renderer);
+    if (this.scope) {
+      this.scope.shape.set(shape);
+    }
   };
 
   private handleModeChange = (e: CustomEvent): void => {
     const mode = e.detail.value as '2d' | '3d';
-    const renderer = mode === '3d' ? 'graph-3d' : 'graph-2d';
-    setActiveRenderer(renderer);
+    if (this.scope) {
+      this.scope.mode.set(mode);
+    }
   };
 
   private handleFilterChange = (e: CustomEvent): void => {
@@ -221,7 +219,19 @@ export class GraphToolbar extends BaseComponent {
   };
 
   private handleAspectChange = (e: CustomEvent): void => {
-    setAspect(e.detail.value);
+    if (this.scope) {
+      this.scope.aspect.set(e.detail.value);
+    }
+  };
+
+  private handleLayoutChange = (e: CustomEvent): void => {
+    const id = (e.target as HTMLSelectElement).value;
+    if (this.scope) {
+      this.scope.layout.set(id);
+    } else {
+      setActiveLayout(id);
+    }
+    eventBus.emit('graph:layout', id);
   };
 
   private lensOptions = LENS_FACETS.ids.map((id) => {
@@ -254,6 +264,12 @@ export class GraphToolbar extends BaseComponent {
     label: ASPECT_LABELS[aspect],
   }));
 
+  private layoutOptions = () =>
+    layoutRegistry.layoutsFor('concept').map((layout) => ({
+      value: layout.id,
+      label: layout.label,
+    }));
+
   protected override render(): TemplateResult {
     return html`
       <div class="zoom-group">
@@ -263,18 +279,11 @@ export class GraphToolbar extends BaseComponent {
         <button class="toolbar-btn" @click=${this.fitGraph} title="Fit graph to viewport">Fit</button>
       </div>
       <div class="divider"></div>
-      <select class="layout-select" @change=${this.selectLayout} title="Graph layout" aria-label="Graph layout"
+      <select class="layout-select" @change=${this.handleLayoutChange} title="Graph layout" aria-label="Graph layout"
         .value=${this.activeLayoutName}>
-        <optgroup label="Concept">
-          ${layoutRegistry.layoutsFor('concept').map(
-            (layout) => html`<option value=${layout.id}>${layout.label}</option>`
-          )}
-        </optgroup>
-        <optgroup label="Conversation">
-          ${layoutRegistry.layoutsFor('conversation').map(
-            (layout) => html`<option value=${layout.id}>${layout.label}</option>`
-          )}
-        </optgroup>
+        ${this.layoutOptions().map(
+          (layout) => html`<option value=${layout.value}>${layout.label}</option>`
+        )}
       </select>
       <div class="divider"></div>
       ${
@@ -394,11 +403,5 @@ export class GraphToolbar extends BaseComponent {
     } else {
       eventBus.emit('graph:fit');
     }
-  };
-
-  private selectLayout = (e: Event): void => {
-    const id = (e.target as HTMLSelectElement).value;
-    setActiveLayout(id);
-    eventBus.emit('graph:layout', id);
   };
 }

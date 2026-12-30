@@ -17,6 +17,7 @@ import {
   workspaceGridAnchor,
   workspaceGridPositions,
 } from '../core/index';
+import { getViewScope, type ViewScope } from '../core/view-scope';
 import type { GraphViewDimension, GraphViewEdge, GraphViewNode, GraphViewSpec } from '../core/graph-view-spec';
 import { focusRefId } from '../framework/coordinates';
 import { layoutRegistry } from '../utils/layout-registry';
@@ -44,11 +45,15 @@ const foldedHidden = (
   return hidden;
 };
 
-export function buildGraphViewSpec(dimension: GraphViewDimension, id: string): GraphViewSpec {
-  const layer = $graphLayer.get();
-  const filter = $graphFilter.get();
+export function buildGraphViewSpec(
+  dimension: GraphViewDimension,
+  id: string,
+  scope?: ViewScope
+): GraphViewSpec {
+  const layer = scope?.layer.get() ?? $graphLayer.get();
+  const filter = scope?.filter.get() ?? $graphFilter.get();
   const capabilityFilter = $capabilityFilter.get();
-  const delta = evaluateLens();
+  const delta = evaluateLens(scope?.lens.get());
   const engineNodes = $graphNodes.get();
   const engineEdges = $graphEdges.get();
   const workspace = projectWorkspaceGraph($workspaceGraph.get());
@@ -154,8 +159,8 @@ export function buildGraphViewSpec(dimension: GraphViewDimension, id: string): G
     });
   }
 
-  const selection = new Set<string>($selectedNodeIds.get());
-  const primary = $selectedNodeId.get();
+  const selection = scope ? new Set(scope.selectedNodeIds.get()) : new Set<string>($selectedNodeIds.get());
+  const primary = scope ? scope.selectedNodeId.get() : $selectedNodeId.get();
   if (primary) selection.add(primary);
 
   return {
@@ -163,13 +168,13 @@ export function buildGraphViewSpec(dimension: GraphViewDimension, id: string): G
     dimension,
     nodes,
     edges,
-    lens: $activeLens.get(),
+    lens: scope?.lens.get() ?? $activeLens.get(),
     layer,
     filter: filter ?? 'all',
     capabilityFilter,
     selection: [...selection],
     focusId: focusRefId($focus.get()) ?? null,
-    layout: layoutRegistry.getForScope($layoutScope.get()),
+    layout: scope ? scope.layout.get() : layoutRegistry.getForScope($layoutScope.get()),
     labels: {
       maxChars: 30,
       htmlBudget: HTML_BODY_BUDGET,

@@ -556,12 +556,12 @@ export function getLensSpec(id: string): LensSpec | undefined {
   return $lensRegistry.get().get(id) ?? builtinLensSpec(id);
 }
 
-export function getActiveLensModulation(): Modulation {
-  const lensId = $activeLens.get();
-  if (isBuiltinLens(lensId)) {
-    return LENS_MODULATION_MAP[lensId] ?? beliefLens();
+export function getActiveLensModulation(lensId?: string): Modulation {
+  const id = lensId ?? $activeLens.get();
+  if (isBuiltinLens(id)) {
+    return LENS_MODULATION_MAP[id] ?? beliefLens();
   }
-  const spec = $lensRegistry.get().get(lensId);
+  const spec = $lensRegistry.get().get(id);
   if (spec) {
     return compileLensSpec(spec);
   }
@@ -570,13 +570,13 @@ export function getActiveLensModulation(): Modulation {
 
 const LENS_MODULATION_MAP: Partial<Record<BuiltinLens, Modulation>> = builtinLensModulations();
 
-export function evaluateLens(): Delta {
+export function evaluateLens(lensId?: string): Delta {
   const items = getItems();
-  const lensId = $activeLens.get();
-  const baseMod = getActiveLensModulation();
+  const resolvedLensId = lensId ?? $activeLens.get();
+  const baseMod = getActiveLensModulation(resolvedLensId);
   const mod = timeGate(baseMod);
   const lens: ModulationLens = {
-    id: lensId,
+    id: resolvedLensId,
     label: '',
     description: '',
     modulation: mod,
