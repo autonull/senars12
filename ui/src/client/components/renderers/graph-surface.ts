@@ -80,7 +80,7 @@ export class GraphSurface extends BaseComponent {
       $graphShape.get() === 'table'
         ? html`<s-view budget="full" .chrome=${false} .spec=${GRAPH_VIEW_SPEC}></s-view>`
         : $viewportMode.get() === '3d'
-          ? html`<lazy-spacegraph-viewport></lazy-spacegraph-viewport>`
+          ? html`<lazy-spacegraph-viewport .viewId=${this.viewId}></lazy-spacegraph-viewport>`
           : html`<lazy-graph-viewport .viewId=${this.viewId}></lazy-graph-viewport>`;
     return html`
       <graph-toolbar ?view-id=${this.viewId}></graph-toolbar>

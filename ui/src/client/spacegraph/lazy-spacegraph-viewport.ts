@@ -11,6 +11,7 @@ export class LazySpaceGraphViewport extends BaseComponent {
 
   @property({ attribute: false }) filter?: { mode?: string; layer?: string; shape?: string };
   @property() mode?: string;
+  @property({ type: String }) viewId?: string;
 
   @state() private loaded = false;
 
@@ -27,7 +28,7 @@ export class LazySpaceGraphViewport extends BaseComponent {
     if (!this.loaded) {
       return html`<div class="placeholder">Loading 3D graph…</div>`;
     }
-    return html`<spacegraph-viewport style="width:100%;height:100%" .filter=${this.filter} .mode=${this.mode}></spacegraph-viewport>`;
+    return html`<spacegraph-viewport style="width:100%;height:100%" .filter=${this.filter} .mode=${this.mode} .viewId=${this.viewId}></spacegraph-viewport>`;
   }
 }
 
