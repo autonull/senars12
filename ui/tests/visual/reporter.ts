@@ -47,7 +47,7 @@ export default class VisualReporter implements Reporter {
     if (!VISUAL_CELL_IDS.has(id)) return;
     const def = CELL_BY_ID.get(id);
     const project = test.parent.project()?.name ?? 'chromium';
-    const baseline = join(this.rootDir, '../../../gallery/verification/baselines', project, `${id}-${process.platform}.png`);
+    const baseline = join(this.rootDir, '../../../gallery/baselines', project, `${id}-${process.platform}.png`);
     const artifact = (kind: 'actual' | 'diff') =>
       result.attachments.find((a) => a.path?.endsWith(`-${kind}.png`))?.path;
 

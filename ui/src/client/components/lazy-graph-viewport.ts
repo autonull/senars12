@@ -11,6 +11,7 @@ export class LazyGraphViewport extends BaseComponent {
 
   @property({ attribute: false }) filter?: { mode?: string; layer?: string; shape?: string };
   @property() mode?: string;
+  @property({ type: String }) viewId?: string;
 
   @state() private loaded = false;
 
@@ -27,7 +28,7 @@ export class LazyGraphViewport extends BaseComponent {
     if (!this.loaded) {
       return html`<div class="placeholder">Loading 2D graph…</div>`;
     }
-    return html`<graph-viewport style="width:100%;height:100%" .filter=${this.filter} .mode=${this.mode}></graph-viewport>`;
+    return html`<graph-viewport style="width:100%;height:100%" .filter=${this.filter} .mode=${this.mode} .viewId=${this.viewId}></graph-viewport>`;
   }
 }
 

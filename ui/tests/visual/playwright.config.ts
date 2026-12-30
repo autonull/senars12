@@ -12,7 +12,7 @@ const isCI = !!process.env.CI;
 export default defineConfig({
   testDir: '.',
   outputDir: './.artifacts',
-  snapshotPathTemplate: '../../../gallery/verification/baselines/{projectName}/{arg}-{platform}{ext}',
+  snapshotPathTemplate: '../../../gallery/baselines/{projectName}/{arg}-{platform}{ext}',
   fullyParallel: false,
   forbidOnly: isCI,
   retries: 0,

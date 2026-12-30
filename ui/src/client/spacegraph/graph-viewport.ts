@@ -1,4 +1,4 @@
-import { customElement } from 'lit/decorators.js';
+import { customElement, property } from 'lit/decorators.js';
 import { registerViewportInstance } from './active-viewport';
 import { GraphSurfaceViewport } from './graph-surface';
 
@@ -11,7 +11,7 @@ export class GraphViewport extends GraphSurfaceViewport {
   #unregister?: () => void;
 
   protected override onRegistered(): void {
-    this.#unregister = registerViewportInstance(this);
+    this.#unregister = registerViewportInstance(this, this.viewId ?? 'default');
   }
 
   protected override onUnregistered(): void {

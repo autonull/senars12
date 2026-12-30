@@ -19,6 +19,7 @@ import {
   setAspect,
 } from '../../kernel/index';
 import { $layoutScope, $viewport, setActiveLayout } from '../../core/store';
+import { getViewportScope, type ViewportScope } from '../../core/viewport-scope';
 import { LENS_FACETS } from '../../utils/lens-catalog';
 import { layoutRegistry } from '../../utils/layout-registry';
 import './toolbar-select';
@@ -32,6 +33,12 @@ export interface GraphToolbarConfig {
   showAspect?: boolean;
   defaultLens?: string;
   defaultLayer?: string;
+}
+
+/** Scope key — when set, the toolbar controls a specific graph view's
+ *  independent viewport/lens/filter state instead of the global atoms. */
+export interface GraphToolbarScope {
+  viewId?: string;
 }
 
 @customElement('graph-toolbar')
@@ -117,7 +124,10 @@ export class GraphToolbar extends BaseComponent {
   @property({ type: Boolean }) showAspect = true;
   @property({ type: String }) defaultLens = 'belief';
   @property({ type: String }) defaultLayer = 'both';
+  /** When set, controls a specific graph view's scoped state. */
+  @property({ type: String }) viewId?: string;
 
+  private scope?: ViewportScope;
   @state() private activeLens = 'belief';
   @state() private activeLayer = 'both';
   @state() private activeRenderer = 'graph-2d';
@@ -139,6 +149,35 @@ export class GraphToolbar extends BaseComponent {
 
   override connectedCallback(): void {
     super.connectedCallback();
+    this.#resolveScope();
+    if (this.scope) {
+      this.#bindScoped();
+    } else {
+      this.#bindGlobal();
+    }
+  }
+
+  #resolveScope(): void {
+    if (this.viewId) {
+      this.scope = getViewportScope(this.viewId);
+    }
+  }
+
+  #bindScoped(): void {
+    const s = this.scope!;
+    this.watchWith(s.viewport, (vp) => (this.zoom = vp.zoom));
+    this.watchWith(s.lens, (v) => (this.activeLens = v));
+    this.watchWith(s.layer, (v) => (this.activeLayer = v));
+    this.watchWith(s.filter, (v) => (this.activeFilter = v ?? 'all'));
+    this.activeLens = s.lens.get();
+    this.activeLayer = s.layer.get();
+    this.activeFilter = s.filter.get() ?? 'all';
+    this.zoom = s.viewport.get().zoom;
+    this.activeRenderer = $activeRenderer.get();
+    this.activeAspect = $aspect.get();
+  }
+
+  #bindGlobal(): void {
     this.watchWith($activeLens, (v) => (this.activeLens = v));
     this.watchWith($activeRenderer, (v) => (this.activeRenderer = v));
     this.watchWith($graphLayer, (v) => (this.activeLayer = v));
@@ -152,11 +191,13 @@ export class GraphToolbar extends BaseComponent {
   }
 
   private handleLensChange = (e: CustomEvent): void => {
-    $activeLens.set(e.detail.value);
+    if (this.scope) this.scope.lens.set(e.detail.value);
+    else $activeLens.set(e.detail.value);
   };
 
   private handleLayerChange = (e: CustomEvent): void => {
-    $graphLayer.set(e.detail.value);
+    if (this.scope) this.scope.layer.set(e.detail.value);
+    else $graphLayer.set(e.detail.value);
   };
 
   private handleShapeChange = (e: CustomEvent): void => {
@@ -173,6 +214,7 @@ export class GraphToolbar extends BaseComponent {
 
   private handleFilterChange = (e: CustomEvent): void => {
     this.activeFilter = e.detail.value;
+    if (this.scope) this.scope.filter.set(e.detail.value);
     this.dispatchEvent(
       new CustomEvent('filter-change', { detail: { value: e.detail.value }, bubbles: true })
     );
@@ -329,15 +371,29 @@ export class GraphToolbar extends BaseComponent {
   }
 
   private zoomIn = (): void => {
-    eventBus.emit('graph:zoom-in');
+    if (this.scope) {
+      const vp = this.scope.viewport.get();
+      this.scope.viewport.set({ ...vp, zoom: Math.min(vp.zoom * 1.5, 4) });
+    } else {
+      eventBus.emit('graph:zoom-in');
+    }
   };
 
   private zoomOut = (): void => {
-    eventBus.emit('graph:zoom-out');
+    if (this.scope) {
+      const vp = this.scope.viewport.get();
+      this.scope.viewport.set({ ...vp, zoom: Math.max(vp.zoom / 1.5, 0.1) });
+    } else {
+      eventBus.emit('graph:zoom-out');
+    }
   };
 
   private fitGraph = (): void => {
-    eventBus.emit('graph:fit');
+    if (this.scope) {
+      this.scope.viewport.set({ x: 0, y: 0, zoom: 1 });
+    } else {
+      eventBus.emit('graph:fit');
+    }
   };
 
   private selectLayout = (e: Event): void => {

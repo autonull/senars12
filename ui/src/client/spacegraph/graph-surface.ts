@@ -38,6 +38,7 @@ import {
   setWorkspaceSelection,
   toggleCollapsed,
 } from '../core/index';
+import { getViewportScope, type ViewportScope, type ViewportState } from '../core/viewport-scope';
 import {
   createActivationController,
   type ActivationController,
@@ -180,6 +181,7 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
   `;
 
   @property({ type: Number }) embedDepth = 0;
+  @property({ type: String }) viewId?: string;
 
   protected abstract readonly dimension: GraphViewDimension;
   protected abstract readonly apiNamespace: 'graph' | 'spacegraph';
@@ -196,6 +198,7 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
   protected userInteracted = false;
   protected prevNodeCount = 0;
   protected telemetry = false;
+  private scope?: ViewportScope;
   private cleanup: (() => void)[] = [];
   private focusedRef?: string;
   private popoverTimer: ReturnType<typeof setTimeout> | null = null;
@@ -242,6 +245,11 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
     });
     this.viewportSync = createViewportSync(() => this.adapter?.instance ?? null, this.mounted, true);
 
+    // Resolve scoped viewport state when viewId is set (multiple independent graph views).
+    if (this.viewId) {
+      this.scope = getViewportScope(this.viewId);
+    }
+
     for (const source of [
       $graphNodes,
       $graphEdges,
@@ -264,14 +272,24 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
     this.watchWith($graphFit, (policy) => {
       if (this.mounted.current) this.adapter?.fit(policy ?? 'legible');
     });
-    this.watchWith($viewport, (vp) => {
-      if (!this.mounted.current) this.viewportSync?.restoreViewport(vp);
-    });
+    // Watch scoped viewport when viewId is set, else global $viewport.
+    if (this.scope) {
+      const scopeViewport = this.scope.viewport;
+      this.watchWith(scopeViewport, (vp: ViewportState) => {
+        if (!this.mounted.current) this.viewportSync?.restoreViewport(vp);
+      });
+    } else {
+      this.watchWith($viewport, (vp) => {
+        if (!this.mounted.current) this.viewportSync?.restoreViewport(vp);
+      });
+    }
 
     eventBus.on('graph:layout', this.layoutHandler);
-    eventBus.on('graph:zoom-in', this.zoomIn);
-    eventBus.on('graph:zoom-out', this.zoomOut);
-    eventBus.on('graph:fit', this.fitGraph);
+    if (!this.scope) {
+      eventBus.on('graph:zoom-in', this.zoomIn);
+      eventBus.on('graph:zoom-out', this.zoomOut);
+      eventBus.on('graph:fit', this.fitGraph);
+    }
     eventBus.on('graph:search', this.searchGraph);
     eventBus.on('graph:pan-to', this.panTo);
     eventBus.on('graph:legend-toggle', this.toggleLegend);
@@ -281,9 +299,6 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
     eventBus.on('theme:change', this.onThemeChange);
     this.cleanup.push(
       () => eventBus.off('graph:layout', this.layoutHandler),
-      () => eventBus.off('graph:zoom-in', this.zoomIn),
-      () => eventBus.off('graph:zoom-out', this.zoomOut),
-      () => eventBus.off('graph:fit', this.fitGraph),
       () => eventBus.off('graph:search', this.searchGraph),
       () => eventBus.off('graph:pan-to', this.panTo),
       () => eventBus.off('graph:legend-toggle', this.toggleLegend),
@@ -292,6 +307,13 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
       () => eventBus.off('graph:telemetry-toggle', this.toggleTelemetry),
       () => eventBus.off('theme:change', this.onThemeChange)
     );
+    if (!this.scope) {
+      this.cleanup.push(
+        () => eventBus.off('graph:zoom-in', this.zoomIn),
+        () => eventBus.off('graph:zoom-out', this.zoomOut),
+        () => eventBus.off('graph:fit', this.fitGraph)
+      );
+    }
 
     this.mountApi();
     this.onRegistered();
@@ -464,8 +486,13 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
       },
       setZoom: (level: number) => {
         this.sg?.setZoom(level);
-        const cur = $viewport.get();
-        $viewport.set({ ...cur, zoom: level });
+        if (this.scope) {
+          const cur = this.scope.viewport.get();
+          this.scope.viewport.set({ ...cur, zoom: level });
+        } else {
+          const cur = $viewport.get();
+          $viewport.set({ ...cur, zoom: level });
+        }
       },
       getRenderedNodeSizes: () =>
         [...(this.sg?.graph.nodes.values() ?? [])]
@@ -745,16 +772,27 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
 
   private zoomIn = (): void => {
     this.sg?.zoomBy?.(1.3);
+    this.#syncScopedViewport();
   };
 
   private zoomOut = (): void => {
     this.sg?.zoomBy?.(1 / 1.3);
+    this.#syncScopedViewport();
   };
 
   private fitGraph = (): void => {
     this.userInteracted = true;
     this.adapter?.fit($graphFit.get());
+    this.#syncScopedViewport();
   };
+
+  /** After a camera change, persist the new viewport to the scoped state. */
+  #syncScopedViewport(): void {
+    if (!this.scope) return;
+    const vp = this.adapter?.getViewport();
+    if (!vp) return;
+    this.scope.viewport.set({ x: vp.x, y: vp.y, zoom: vp.zoom });
+  }
 
   private panTo = ({ x, y }: { x: number; y: number }): void => {
     this.sg?.center(x, y, 0);
@@ -843,10 +881,14 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
 
   private onCameraChange = (camera: { center: [number, number, number]; zoom: number }): void => {
     const vp = { x: camera.center[0], y: camera.center[1], zoom: camera.zoom };
-    $viewport.set(vp);
-    persistViewport(() => vp);
-    const lens = $activeLens.get();
-    $lensViewport.set({ ...$lensViewport.get(), [lens]: vp });
+    if (this.scope) {
+      this.scope.viewport.set(vp);
+    } else {
+      $viewport.set(vp);
+      persistViewport(() => vp);
+      const lens = $activeLens.get();
+      $lensViewport.set({ ...$lensViewport.get(), [lens]: vp });
+    }
     this.minimapFrame.schedule();
   };
 

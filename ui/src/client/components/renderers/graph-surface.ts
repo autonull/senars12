@@ -9,17 +9,18 @@
  * adapter on connect, `lazy-spacegraph-viewport` pulls the 3D stack on
  * connect (3D) — neither heavy stack loads until its mode renders. `s-view`
  * is registered by the view barrel, matching how this module references tags.
+ *
+ * When `view-id` is set, this surface owns an independent viewport scope so
+ * multiple graph views can each have their own zoom/pan/lens/filter state.
  */
-
 import { css, html, nothing, type TemplateResult } from 'lit';
-import { customElement } from 'lit/decorators.js';
+import { customElement, property } from 'lit/decorators.js';
 import { BaseComponent } from '../../core/base-component';
 import { $graphNodes, $graphShape, $viewportMode, $workspaceGraph } from '../../core/store';
 import { GRAPH_VIEW_SPEC } from '../views/graph-view-spec';
 import '../../spacegraph/lazy-spacegraph-viewport';
 import '../lazy-graph-viewport';
 import '../../apps/shared/graph-toolbar';
-
 @customElement('graph-surface')
 export class GraphSurface extends BaseComponent {
   static override styles = css`
@@ -70,6 +71,7 @@ export class GraphSurface extends BaseComponent {
       color: var(--colors-semantic-text-primary);
     }
   `;
+  @property({ type: String }) viewId?: string;
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -78,7 +80,6 @@ export class GraphSurface extends BaseComponent {
     this.watch($graphNodes);
     this.watch($workspaceGraph);
   }
-
   protected override render(): TemplateResult {
     const empty = $graphNodes.get().size === 0 && $workspaceGraph.get().blocks.size === 0;
     const viewport =
@@ -86,9 +87,9 @@ export class GraphSurface extends BaseComponent {
         ? html`<s-view budget="full" .chrome=${false} .spec=${GRAPH_VIEW_SPEC}></s-view>`
         : $viewportMode.get() === '3d'
           ? html`<lazy-spacegraph-viewport></lazy-spacegraph-viewport>`
-          : html`<lazy-graph-viewport></lazy-graph-viewport>`;
+          : html`<lazy-graph-viewport .viewId=${this.viewId}></lazy-graph-viewport>`;
     return html`
-      <graph-toolbar></graph-toolbar>
+      <graph-toolbar ?view-id=${this.viewId}></graph-toolbar>
       <div class="viewport">${viewport}</div>
       ${
         empty
@@ -101,7 +102,6 @@ export class GraphSurface extends BaseComponent {
     `;
   }
 }
-
 declare global {
   interface HTMLElementTagNameMap {
     'graph-surface': GraphSurface;
