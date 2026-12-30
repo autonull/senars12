@@ -26,6 +26,7 @@ interface PaneMeta {
   readonly surface: string;
   readonly title: string;
   readonly config?: unknown;
+  readonly viewId?: string;
 }
 
 const surfaceTitle = (surface: string): string =>
@@ -43,6 +44,7 @@ const collectPaneMeta = (layout: WorkspaceLayout, out: Map<string, PaneMeta> = n
         surface: node.surface,
         title: surfaceTitle(node.surface),
         config: node.config,
+        viewId: node.viewId,
       });
     } else if (node.kind === 'grid') {
       Object.values(node.children).forEach(visit);
@@ -91,7 +93,12 @@ const buildDockview = (layout: WorkspaceLayout): DockBuild => {
         id: node.id,
         contentComponent: 'workspace-surface',
         title: meta.title,
-        params: { paneId: node.id, surface: node.surface, config: node.config },
+        params: {
+          paneId: node.id,
+          surface: node.surface,
+          config: node.config,
+          viewId: node.viewId,
+        },
       };
       const groupId = nextGroupId();
       activeGroup ??= groupId;
@@ -110,7 +117,12 @@ const buildDockview = (layout: WorkspaceLayout): DockBuild => {
           id: child.id,
           contentComponent: 'workspace-surface',
           title: surfaceTitle(child.surface),
-          params: { paneId: child.id, surface: child.surface, config: child.config },
+          params: {
+            paneId: child.id,
+            surface: child.surface,
+            config: child.config,
+            viewId: child.viewId,
+          },
         };
         views.push(child.id);
       }
@@ -241,7 +253,12 @@ export class DockHost extends BaseLayoutHost {
             id: pane.id,
             component: 'workspace-surface',
             title: pane.title,
-            params: { paneId: pane.id, surface: pane.surface, config: pane.config },
+            params: {
+              paneId: pane.id,
+              surface: pane.surface,
+              config: pane.config,
+              viewId: pane.viewId,
+            },
           });
         }
       }
@@ -285,20 +302,29 @@ export class DockHost extends BaseLayoutHost {
           paneId?: string;
           surface?: string;
           config?: unknown;
+          viewId?: string;
         };
         const id = panelParams.paneId ?? panelId;
         const meta = host.paneMeta.get(id);
         const surface = panelParams.surface ?? meta?.surface;
         if (!surface) return;
+        const viewId = panelParams.viewId ?? meta?.viewId;
         if (!meta) {
           host.paneMeta.set(id, {
             id,
             surface,
             title: surfaceTitle(surface),
             config: panelParams.config,
+            viewId,
           });
         }
-        const element = host.paneElement({ kind: 'pane', id, surface, config: panelParams.config });
+        const element = host.paneElement({
+          kind: 'pane',
+          id,
+          surface,
+          config: panelParams.config,
+          viewId,
+        });
         if (wrapper.firstElementChild !== element) wrapper.replaceChildren(element);
       },
       dispose() {
@@ -480,7 +506,12 @@ export class DockHost extends BaseLayoutHost {
         id: meta.id,
         component: 'workspace-surface',
         title: meta.title,
-        params: { paneId: meta.id, surface: meta.surface, config: meta.config },
+        params: {
+          paneId: meta.id,
+          surface: meta.surface,
+          config: meta.config,
+          viewId: meta.viewId,
+        },
       });
       this.notify();
       return true;
@@ -513,7 +544,12 @@ export class DockHost extends BaseLayoutHost {
         id,
         component: 'workspace-surface',
         title: meta.title,
-        params: { paneId: id, surface: meta.surface, config: meta.config },
+        params: {
+          paneId: id,
+          surface: meta.surface,
+          config: meta.config,
+          viewId: meta.viewId,
+        },
         position: {
           referencePanel: panel.id,
           direction: action === 'split-right' ? 'right' : 'down',

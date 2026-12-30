@@ -16,6 +16,7 @@
  *   workspace-notebook  document + inspector, no spatial view
  *   workspace-console   the raw engine console with the map beside it
  *   workspace-customize config editor + capability browser (every knob)
+ *   workspace-multi-graph two independent scoped graph views side by side
  */
 
 import { css, html, type TemplateResult } from 'lit';
@@ -196,6 +197,21 @@ const workspaceGraph3d: Composition = {
   globals: { ...GLOBALS, layer: 'concepts', mode: '3d', fit: 'fit' },
 };
 
+/** Twin graphs: two scoped graph surfaces over the same substrate — each pane owns its viewport, lens, layout and selection. */
+const workspaceMultiGraph: Composition = {
+  id: 'workspace-multi-graph',
+  name: 'Twin Graph',
+  layout: 'auto',
+  columns: 'minmax(0, 1fr) minmax(0, 1fr)',
+  rows: 'minmax(0, 1fr)',
+  areas: '"graph-a graph-b"',
+  cells: [
+    { surface: 'graph-surface', area: 'graph-a', viewId: 'graph-view-1' },
+    { surface: 'graph-surface', area: 'graph-b', viewId: 'graph-view-2' },
+  ],
+  globals: GLOBALS,
+};
+
 /** Reasoning instrument bench: graph plus cycle, trace and gate inspectors. */
 const workspaceInstrument: Composition = {
   id: 'workspace-instrument',
@@ -243,6 +259,7 @@ export const WORKSPACE_PRESETS: readonly Composition[] = [
   workspaceConsole,
   workspaceCustomize,
   workspaceGraph3d,
+  workspaceMultiGraph,
   workspaceInstrument,
   workspaceDebug,
   workspaceAuthoring,

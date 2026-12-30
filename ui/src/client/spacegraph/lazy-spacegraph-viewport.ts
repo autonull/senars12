@@ -11,7 +11,7 @@ export class LazySpaceGraphViewport extends BaseComponent {
 
   @property({ attribute: false }) filter?: { mode?: string; layer?: string; shape?: string };
   @property() mode?: string;
-  @property({ type: String }) viewId?: string;
+  @property({ type: String, attribute: 'view-id' }) viewId?: string;
 
   @state() private loaded = false;
 

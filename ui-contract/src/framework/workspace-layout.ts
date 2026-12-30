@@ -11,6 +11,8 @@ export interface PaneLayout {
   readonly id: string;
   readonly surface: string;
   readonly config?: unknown;
+  /** Per-view scope id carried from the composition cell (`view-id` on the surface). */
+  readonly viewId?: string;
 }
 
 export interface TabsLayout {
@@ -142,7 +144,12 @@ const uniqueId = (context: CompileContext, base: string): string => {
 const compileCell = (cell: Cell, area: string, context: CompileContext): WorkspaceLayout => {
   if ('surface' in cell) {
     const id = uniqueId(context, `${context.scope}/${area}:${cell.surface}`);
-    return { kind: 'pane', id, surface: cell.surface };
+    return {
+      kind: 'pane',
+      id,
+      surface: cell.surface,
+      ...(cell.viewId ? { viewId: cell.viewId } : {}),
+    };
   }
   return compileCompositionNode(cell.composition, context, `${context.scope}/${area}`);
 };

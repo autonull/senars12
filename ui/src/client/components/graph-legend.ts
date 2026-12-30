@@ -100,7 +100,7 @@ export class GraphLegend extends BaseComponent {
       margin: var(--spacing-scale-2) 0;
     }
   `;
-  @property({ type: String }) viewId?: string;
+  @property({ type: String, attribute: 'view-id' }) viewId?: string;
   private scope?: ViewScope;
   override connectedCallback() {
     super.connectedCallback();

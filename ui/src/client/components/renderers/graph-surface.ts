@@ -17,6 +17,7 @@ import { css, html, nothing, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { BaseComponent } from '../../core/base-component';
 import { $graphNodes, $graphShape, $viewportMode, $workspaceGraph } from '../../core/store';
+import { getViewScope, type ViewScope } from '../../core/view-scope';
 import { GRAPH_VIEW_SPEC } from '../views/graph-view-spec';
 import '../../spacegraph/lazy-spacegraph-viewport';
 import '../lazy-graph-viewport';
@@ -65,25 +66,35 @@ export class GraphSurface extends BaseComponent {
       color: var(--colors-semantic-text-primary);
     }
   `;
-  @property({ type: String }) viewId?: string;
+  @property({ type: String, attribute: 'view-id' }) viewId?: string;
+
+  private scope?: ViewScope;
 
   override connectedCallback(): void {
     super.connectedCallback();
-    this.watch($graphShape);
-    this.watch($viewportMode);
+    if (this.viewId) {
+      this.scope = getViewScope(this.viewId);
+      this.watch(this.scope.shape);
+      this.watch(this.scope.mode);
+    } else {
+      this.watch($graphShape);
+      this.watch($viewportMode);
+    }
     this.watch($graphNodes);
     this.watch($workspaceGraph);
   }
   protected override render(): TemplateResult {
     const empty = $graphNodes.get().size === 0 && $workspaceGraph.get().blocks.size === 0;
+    const shape = this.scope ? this.scope.shape.get() : $graphShape.get();
+    const mode = this.scope ? this.scope.mode.get() : $viewportMode.get();
     const viewport =
-      $graphShape.get() === 'table'
+      shape === 'table'
         ? html`<s-view budget="full" .chrome=${false} .spec=${GRAPH_VIEW_SPEC}></s-view>`
-        : $viewportMode.get() === '3d'
+        : mode === '3d'
           ? html`<lazy-spacegraph-viewport .viewId=${this.viewId}></lazy-spacegraph-viewport>`
           : html`<lazy-graph-viewport .viewId=${this.viewId}></lazy-graph-viewport>`;
     return html`
-      <graph-toolbar ?view-id=${this.viewId}></graph-toolbar>
+      <graph-toolbar .viewId=${this.viewId}></graph-toolbar>
       ${viewport}
       ${
         empty

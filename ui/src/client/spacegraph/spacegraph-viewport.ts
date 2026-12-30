@@ -6,12 +6,16 @@ import {
   type TraceGraph,
   type TracePayload,
 } from '../core/trace-graph';
-import { setActiveSpaceGraphViewport } from './active-viewport';
+import {
+  getSpaceGraphViewport,
+  registerViewportInstance,
+  setActiveSpaceGraphViewport,
+} from './active-viewport';
 import { GraphSurfaceViewport } from './graph-surface';
 
 const MAX_TRACE_OVERLAYS = 2;
 
-export { getSpaceGraphViewport } from './active-viewport';
+export { getSpaceGraphViewport };
 
 @customElement('spacegraph-viewport')
 export class SpaceGraphViewport extends GraphSurfaceViewport {
@@ -19,14 +23,18 @@ export class SpaceGraphViewport extends GraphSurfaceViewport {
   protected readonly apiNamespace = 'spacegraph' as const;
   private traceOverlays: TraceGraph[] = [];
   private traceGeneration = 0;
+  #unregister?: () => void;
 
   protected override onRegistered(): void {
-    setActiveSpaceGraphViewport(this);
+    this.#unregister = registerViewportInstance(this, this.viewId ?? 'default');
+    if (!this.viewId) setActiveSpaceGraphViewport(this);
     eventBus.on('derivation:trace', this.traceDerivation);
   }
 
   protected override onUnregistered(): void {
-    setActiveSpaceGraphViewport(null);
+    this.#unregister?.();
+    this.#unregister = undefined;
+    if (getSpaceGraphViewport() === this) setActiveSpaceGraphViewport(null);
     eventBus.off('derivation:trace', this.traceDerivation);
     this.traceOverlays = [];
   }

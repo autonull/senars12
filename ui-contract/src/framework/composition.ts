@@ -51,7 +51,16 @@ export interface Globals {
 
 /** One slot in a composition: a surface id, or a nested composition. */
 export type Cell =
-  | { readonly surface: string; readonly area?: string }
+  | {
+      readonly surface: string;
+      readonly area?: string;
+      /**
+       * Per-view scope id for graph surfaces (see `view-scope.ts`): cells with
+       * distinct ids own independent viewport/lens/layout/selection state.
+       * Absent means the shared global scope.
+       */
+      readonly viewId?: string;
+    }
   | { readonly composition: Composition; readonly area?: string };
 
 /** A named arrangement of cells under global controls. */

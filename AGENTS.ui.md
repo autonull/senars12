@@ -261,13 +261,25 @@ The UI is an arrangement engine, not a set of pages.
     thin tag wrappers); `core/activation.ts` is the active/visible
     suspend/resume contract every heavy pane registers with. Add spatial features
     through the spec/adapter, never by importing another engine directly.
+  - Multi-view graph registration points: a composition cell may carry
+    `viewId` (`ui-contract` `Cell` → `PaneLayout` → `BaseLayoutHost.paneElement`
+    / `CompositionView`); hosts set it as the surface's `viewId` property
+    (`view-id` attribute). `core/view-scope.ts` owns the per-view atoms
+    (viewport, lens, layer, filter, aspect, shape, mode, layout, selection,
+    focus); `graph-surface`/`graph-toolbar`/`graph-minimap`/`graph-legend`/
+    `lens-controller` and both viewports (2D + 3D, keyed in
+    `spacegraph/active-viewport.ts`) read/write the scope only when `view-id`
+    is set, else the global atoms. Data atoms stay shared. Two `graph-surface`
+    cells with distinct `viewId`s (preset `workspace-multi-graph`) are fully
+    independent views of the same substrate.
   - Legacy app modules (`ask`, `hud`, `explore`, `goals`, `notebook`, `console`,
     `lab`, `studio`) and the old app shell/drawer were deleted in S2. Every
     capability lives in a Workspace preset/surface; do not add per-app entries.
 - **Presets are first-class starting points**: `workspace` (default IDE:
   document+composer, console, graph+knowledge), `workspace-graph`,
   `workspace-notebook`, `workspace-console`, `workspace-customize` (every
-  knob), `workspace-graph-3d`, `workspace-instrument`, `workspace-debug`,
+  knob), `workspace-graph-3d`, `workspace-multi-graph` (twin independent
+  graph views), `workspace-instrument`, `workspace-debug`,
   `workspace-authoring`. Studio/Lab/Explore/Goals capabilities are absorbed as
   Workspace presets/cells, not parallel products. New capability ⇒ add a
   cell/preset, not a mode.

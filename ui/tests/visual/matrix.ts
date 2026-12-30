@@ -1488,6 +1488,12 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     'The REPL mirror of the bot — type Narsese, watch concepts update.',
     'workspace-console'
   ),
+  appPage(
+    'workspace-multi-graph',
+    'Twin graph',
+    'Two independent graph views over one substrate — each pane owns its zoom, lens, layout and selection.',
+    'workspace-multi-graph'
+  ),
   {
     id: 'app-goals',
     group: 'Apps',

@@ -95,6 +95,10 @@ export abstract class BaseLayoutHost implements LayoutHost, WorkspaceLayoutContr
     const element = document.createElement(cellTag(pane.surface));
     element.dataset.paneId = pane.id;
     element.dataset.surface = pane.surface;
+    if (pane.viewId) {
+      element.dataset.viewId = pane.viewId;
+      (element as HTMLElement & { viewId?: string }).viewId = pane.viewId;
+    }
     element.style.display = 'block';
     element.style.width = '100%';
     element.style.height = '100%';

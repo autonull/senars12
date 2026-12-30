@@ -122,7 +122,7 @@ export class GraphToolbar extends BaseComponent {
   @property({ type: String }) defaultLens = 'belief';
   @property({ type: String }) defaultLayer = 'both';
   /** When set, ALL controls operate on this view's independent scope. */
-  @property({ type: String }) viewId?: string;
+  @property({ type: String, attribute: 'view-id' }) viewId?: string;
 
   private scope?: ViewScope;
   @state() private activeLens = 'belief';
@@ -227,11 +227,13 @@ export class GraphToolbar extends BaseComponent {
   private handleLayoutChange = (e: CustomEvent): void => {
     const id = (e.target as HTMLSelectElement).value;
     if (this.scope) {
+      // Scoped: only this view's scope changes (its viewport watches it);
+      // emitting the global event would re-layout every other pane.
       this.scope.layout.set(id);
     } else {
       setActiveLayout(id);
+      eventBus.emit('graph:layout', id);
     }
-    eventBus.emit('graph:layout', id);
   };
 
   private lensOptions = LENS_FACETS.ids.map((id) => {

@@ -181,7 +181,7 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
   `;
 
   @property({ type: Number }) embedDepth = 0;
-  @property({ type: String }) viewId?: string;
+  @property({ type: String, attribute: 'view-id' }) viewId?: string;
 
   protected abstract readonly dimension: GraphViewDimension;
   protected abstract readonly apiNamespace: 'graph' | 'spacegraph';
@@ -401,7 +401,7 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
     document.addEventListener('visibilitychange', onVisibility);
     this.cleanup.push(() => document.removeEventListener('visibilitychange', onVisibility));
     if (this.mounted.current) {
-      this.viewportSync?.restoreViewport($viewport.get());
+      this.viewportSync?.restoreViewport(this.scope?.viewport.get() ?? $viewport.get());
     }
     this.syncFrame.schedule();
     this.onReady();
@@ -589,8 +589,8 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
             </div>`
           : ''
       }
-      <graph-minimap ?view-id=${this.viewId}></graph-minimap>
-      ${this.legendOpen ? html`<graph-legend ?view-id=${this.viewId}></graph-legend>` : ''}
+      <graph-minimap .viewId=${this.viewId}></graph-minimap>
+      ${this.legendOpen ? html`<graph-legend .viewId=${this.viewId}></graph-legend>` : ''}
     `;
   }
 

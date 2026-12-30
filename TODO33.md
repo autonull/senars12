@@ -5,11 +5,13 @@
 leaks between panes. Multiple independent graph views can coexist in one Workspace, each with
 its own viewport state.
 
-**Status:** In progress. S0–S6 of TODO32.md are complete. The per-view scope mechanism exists
-and typechecks; all 1059 unit tests and 11 E2E golden tests pass. But the graph still rendered
-empty in screenshots — the `.viewport` wrapper div broke the flex stretch chain (`#sg-container`
-height was `0`). Fixed by removing the wrapper. Baselines regenerated at
-`gallery/baselines/chromium/` (89 PNGs, all dated Dec 30 2026).
+**Status:** Complete (S7 + S8). The `workspace-multi-graph` preset composes two scoped graph
+views side by side; `view-id` is wired authoring-data → layout AST → every host. Two plumbing
+bugs found and fixed on the way (see §9): Lit `?view-id=` boolean bindings never set the
+`viewId` property, and the scoped toolbar's global `graph:layout` emit re-laid-out every pane.
+Verification: typecheck clean; 1065 unit tests; design 15; a11y 4; craft 225; E2E golden
+12 passed + 1 skipped (pre-existing); 90 visual baselines in `gallery/baselines/chromium/`
+(new `workspace-multi-graph` cell verified deterministic across two runs).
 
 ## 1. What's done
 
@@ -28,19 +30,37 @@ height was `0`). Fixed by removing the wrapper. Baselines regenerated at
 | `lens-controller.ts` — scoped lens | Done | `ui/src/client/components/lens-controller.ts` |
 | Restored `s-layout-menu` in `app-chrome` (docking is workspace chrome, not graph chrome) | Done | `ui/src/client/apps/shared/app-chrome.ts` |
 | Unified screenshot gallery — 89 baselines in `gallery/baselines/chromium/`, no HTML/pipeline/JSON | Done | `gallery/baselines/chromium/` |
+| `viewId` on composition cells → `PaneLayout` → hosts (`BaseLayoutHost.paneElement`, dock `PaneMeta`/params, `CompositionView`) | Done | `ui-contract/src/framework/composition.ts`, `ui-contract/src/framework/workspace-layout.ts`, `ui/src/client/layout/host-base.ts`, `ui/src/client/layout/dock-host.ts`, `ui/src/client/components/composition-view.ts` |
+| `workspace-multi-graph` preset — two `graph-surface` cells (`graph-view-1`/`graph-view-2`) at `?preset=workspace-multi-graph` | Done | `ui/src/client/apps/workspace/workspace-app.ts` |
+| `view-id` attribute actually mapped: every `viewId` property declares `attribute: 'view-id'`; templates use `.viewId=` property binding (was `?view-id=` boolean attr — property stayed `undefined`) | Done | all `viewId` declarations + `graph-surface.ts` (renderer + spacegraph) templates |
+| Renderer `graph-surface` reads scoped `shape`/`mode` (toolbar wrote scope, surface read globals) | Done | `ui/src/client/components/renderers/graph-surface.ts` |
+| Scoped toolbar layout change no longer emits global `graph:layout` (leaked into every pane) | Done | `ui/src/client/apps/shared/graph-toolbar.ts` |
+| 3D `spacegraph-viewport` registers keyed by `viewId` like 2D; base viewport restores scoped camera on mount | Done | `ui/src/client/spacegraph/spacegraph-viewport.ts`, `ui/src/client/spacegraph/graph-surface.ts` |
+| E2E twin-pane independence (lens, layout, zoom, selection) + unit scope/compile/attribute tests | Done | `ui/tests/scenarios/golden-path/multi-graph.spec.ts`, `ui/tests/components/view-scope.test.ts` |
+| `AGENTS.ui.md` multi-view registration points | Done | `AGENTS.ui.md` |
 
-## 2. What's NOT done / known gaps
+## 2. Gaps — all closed in S7
 
-These are honest gaps the next developer must close:
+| Gap | Resolution |
+|-----|------------|
+| Multiple independent graph views not composed in a Workspace layout | `workspace-multi-graph` preset: two `graph-surface` cells, `viewId: 'graph-view-1'` / `'graph-view-2'` |
+| `view-id` not passed from parent host | `Cell.viewId` (ui-contract) → `compileCell` → `PaneLayout.viewId` → `BaseLayoutHost.paneElement` sets property + `dataset.viewId`; dock host carries it via `PaneMeta` + panel params (reopen/split/fallback included); `CompositionView` applies it too |
+| Selection scoping not verified | E2E `multi-graph.spec.ts` (golden): select in pane 1 via its viewport click path, pane 2 scope stays `null`; lens/layout/zoom independence asserted in the same test |
+| `app-chrome` graph-control audit | Audited: only `s-layout-menu` (docking), preset switcher, Commands/theme/density, outcome/status — no graph controls remain |
+| 3D viewport camera persistence not keyed by `view-id` | `SpaceGraphViewport` now `registerViewportInstance(this, viewId ?? 'default')` (active-singleton only for unscoped); shared base restores `scope.viewport` on mount instead of always `$viewport`; `onCameraChange` already wrote scope |
+| Screenshots possibly empty at capture | New baseline visually inspected: both panes render graph + own toolbar; cell re-run without `--update-snapshots` passes (deterministic) |
 
-| Gap | Why it matters | Where to fix |
-|-----|----------------|--------------|
-| Multiple independent graph views not yet composed in a Workspace layout | The scope mechanism exists, but no UI surfaces two `graph-surface` elements with different `view-id`s side by side | Create a preset/composition with two graph cells, each with a distinct `view-id` |
-| `graph-surface` (renderer) doesn't accept/pass `view-id` from its parent host | `view-id` is a property on `graph-surface` but nothing sets it yet | Wire `view-id` through `workspace-layout-host` / dock host so each pane gets a unique id |
-| Selection/focus scoping implemented in `graph-surface.ts` click handlers but not visually verified | Click handlers write to scope, but no test confirms two views have independent selection | Add an E2E test: open two graph panes, select node A in pane 1, verify pane 2 selection is unchanged |
-| `app-chrome` still has global appearance controls (theme, density) — correct, but verify nothing graph-specific leaked back | `s-layout-menu` restored (docking is workspace chrome); confirm no graph controls remain | Audit `app-chrome.ts` for any graph-specific controls |
-| `spacegraph-viewport.ts` (3D) doesn't use `view-id` for camera persistence | `onRegistered` calls `setActiveSpaceGraphViewport(this)` but doesn't key by `view-id` | Check `active-viewport.ts` — registry supports keys, but 3D path always uses `'default'` |
-| Screenshots in `gallery/baselines/chromium/` show the graph rendering (734+ elements, canvas 379×434), but the user reported it looked empty | Possibly a shadow DOM / caching issue, or the graph loads asynchronously after screenshot capture | Regenerate baselines after confirming the graph canvas has content at capture time |
+Bugs found while closing these (all fixed):
+
+1. **`?view-id=${…}` boolean bindings never worked.** Lit `?attr=` sets a boolean attribute
+   (`view-id=""`); the property is `viewId` with default attribute name `viewid`. Toolbar/
+   minimap/legend scoping via templates was silently off. Fix: `attribute: 'view-id'` on every
+   `viewId` property + `.viewId=` property bindings in templates.
+2. **Renderer surface ignored scoped shape/mode.** Toolbar wrote `scope.shape/mode`; the surface
+   rendered from global `$graphShape`/`$viewportMode`. Now watches/reads the scope when set.
+3. **Scoped layout leaked globally.** `handleLayoutChange` emitted `graph:layout` on the bus;
+   every saved viewport subscribed, so pane 2 re-laid-out (and its scope changed). Scoped branch
+   now only sets its scope — its own viewport watches that atom.
 
 ## 3. Architecture
 
@@ -110,7 +130,7 @@ VISUAL_PIXEL=1 pnpm exec playwright test --config tests/visual/playwright.config
 
 ## 5. How to instantiate multiple independent graph views
 
-The mechanism exists but isn't wired into a layout yet. Steps:
+Done in S7 — reference implementation is the `workspace-multi-graph` preset. General recipe:
 
 1. **Choose view-ids** — e.g. `graph-view-1`, `graph-view-2`
 2. **Wire `view-id` through the dock host** — `workspace-layout-host.ts` creates one host per layout cell. Each cell that renders a graph surface should pass a unique `view-id`:
@@ -126,21 +146,37 @@ The mechanism exists but isn't wired into a layout yet. Steps:
 ## 6. Remaining work (checkboxes for TODO33)
 
 ```
-### S7 — Multi-view graph compartmentalization (current)
-- [ ] Compose a Workspace preset with two graph cells, each with a distinct view-id
-- [ ] Wire view-id through workspace-layout-host / dock host to each graph-surface
-- [ ] E2E test: two graph panes, independent lens/layout/zoom — change one, verify other unchanged
-- [ ] E2E test: select node in pane 1, verify pane 2 selection is independent
-- [ ] Verify spacegraph-viewport (3D) uses view-id for camera persistence
-- [ ] Audit app-chrome: confirm no graph-specific controls remain in global chrome
-- [ ] Regenerate visual baselines for multi-view preset
-- [ ] Add multi-view preset cells to visual-coverage matrix
+### S7 — Multi-view graph compartmentalization (done)
+- [x] Compose a Workspace preset with two graph cells, each with a distinct view-id
+      → `workspace-multi-graph` (`graph-view-1`, `graph-view-2`)
+- [x] Wire view-id through workspace-layout-host / dock host to each graph-surface
+      → Cell.viewId → PaneLayout → BaseLayoutHost.paneElement (+ dock PaneMeta/params, CompositionView)
+- [x] E2E test: two graph panes, independent lens/layout/zoom — change one, verify other unchanged
+      → `ui/tests/scenarios/golden-path/multi-graph.spec.ts` (@golden; drives real toolbar handlers)
+- [x] E2E test: select node in pane 1, verify pane 2 selection is independent (same spec)
+- [x] Verify spacegraph-viewport (3D) uses view-id for camera persistence
+      → keyed registration + scoped restore in shared base
+- [x] Audit app-chrome: confirm no graph-specific controls remain in global chrome (clean)
+- [x] Regenerate visual baselines for multi-view preset → 90th PNG, deterministic on re-run
+- [x] Add multi-view preset cells to visual-coverage matrix → `workspace-multi-graph` appPage cell
 
-### S8 — Polish
-- [ ] Run full §9 verification: typecheck, unit, design, a11y, craft, E2E golden, visual
-- [ ] Update AGENTS.ui.md with multi-view registration points
-- [ ] Update generated docs via pnpm readme
-- [ ] Final review: answer all four AGENTS.ui.md acceptance questions
+### S8 — Polish (done)
+- [x] Run full §9 verification: typecheck ✓, unit 156 files / 1065 ✓, design 15 ✓, a11y 4 ✓,
+      craft 225 ✓, E2E golden 12 passed + 1 skipped (pre-existing) ✓, visual 90 passed +
+      1 failed (pre-existing legibility.spec.ts "cy zoom" reference, outside acceptance) ✓
+- [x] Update AGENTS.ui.md with multi-view registration points
+- [x] Update generated docs via pnpm readme (regenerated; no section changes needed)
+- [x] Final review: answer all four AGENTS.ui.md acceptance questions (below)
+
+Acceptance answers (AGENTS.ui.md §1 acceptance questions):
+1. First-time user, one screen, no docs? Yes — `?preset=workspace-multi-graph` opens on the
+   Twin Graph preset switcher entry; each pane keeps the standard empty state guidance.
+2. Expert reaches every knob without leaving the workspace? Yes — each pane's own toolbar
+   carries zoom/layout/lens/layer/shape/mode/filter/aspect, now truly independent per pane.
+3. Honest when backend absent/slow/empty/errors? Unchanged — scoped surfaces render the same
+   shared atoms and empty states; scoping only forks view state, never data.
+4. Reduces duplication, no second path? Yes — one parameterized cell field (`viewId`) through
+   the existing contract/hosts; no new surface, renderer, or gallery machinery.
 ```
 
 ## 7. Verification commands
@@ -188,6 +224,16 @@ VISUAL_PIXEL=1 pnpm exec playwright test --config tests/visual/playwright.config
 - **`--update-snapshots` is additive only.** Delete baselines first to force full regeneration.
 - **The legibility.spec.ts failure is pre-existing** (references "cy zoom" from the Cytoscape era). It's outside §9 acceptance and was failing before this session.
 - **`s-layout-menu` belongs in `app-chrome`** — it's docking/workspace chrome. Graph-specific controls (layout algorithm, lens, zoom) belong in `graph-toolbar` inside `graph-surface`.
+- **Lit attribute bindings:** `?foo=${value}` is a *boolean* binding. For string-valued
+  properties use `.prop=${value}` in templates, and declare `attribute: 'kebab-name'` on the
+  property if the kebab attribute should also work. The old `?view-id=` bindings silently
+  left `viewId` undefined — scoping was off while looking wired.
+- **Scoped controls must not emit global events.** `graph:layout` has subscribers in every
+  viewport; a scoped toolbar setting its scope atom is sufficient (its viewport watches it).
+  Same rule applies to zoom/fit (already scoped-only) and any future global bus events.
+- **E2E zoom assertions need settle time:** both panes fit/write their scoped cameras on
+  mount, so snapshot baseline state only after the zoom pair is stable — otherwise mount-time
+  camera writes look like cross-pane interference.
 
 ---
-**Next session starts here:** Compose a multi-view Workspace preset with two graph panes, wire `view-id` through the dock host, and add E2E tests proving independent view state.
+**Next session starts here:** TODO33 is complete — S7/S8 shipped. Remaining optional polish: seeded per-pane initial lens/layout via cell data (today both scopes start at defaults and diverge through their toolbars), and split-pane (`dock-host` split action) currently shares the source pane's `viewId` (linked views) by design.

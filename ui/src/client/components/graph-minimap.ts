@@ -70,7 +70,7 @@ export class GraphMinimap extends BaseComponent {
     canvas:active { cursor: grabbing; }
   `;
   @state() private visible = false;
-  @property({ type: String }) viewId?: string;
+  @property({ type: String, attribute: 'view-id' }) viewId?: string;
   private canvas: HTMLCanvasElement | null = null;
   private ctx: CanvasRenderingContext2D | null = null;
   private snapshot: MinimapSnapshot | null = null;

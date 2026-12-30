@@ -102,7 +102,7 @@ export class LensController extends BaseComponent {
   @state() private activePopover: string | null = null;
   @state() private nodeCounts: Record<string, number> = {};
   @state() private applicableLenses: LensEntry[] = [];
-  @property({ type: String }) viewId?: string;
+  @property({ type: String, attribute: 'view-id' }) viewId?: string;
   private scope?: ViewScope;
   private popoverTimer: ReturnType<typeof setTimeout> | null = null;
 
