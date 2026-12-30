@@ -18,11 +18,28 @@ import { $graphNodes, $graphShape, $viewportMode, $workspaceGraph } from '../../
 import { GRAPH_VIEW_SPEC } from '../views/graph-view-spec';
 import '../../spacegraph/lazy-spacegraph-viewport';
 import '../lazy-graph-viewport';
+import '../../apps/shared/graph-toolbar';
 
 @customElement('graph-surface')
 export class GraphSurface extends BaseComponent {
   static override styles = css`
-    :host { display: flex; flex: 1; min-height: 0; position: relative; }
+    :host {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      position: relative;
+    }
+    graph-toolbar {
+      flex: 0 0 auto;
+      z-index: 1;
+    }
+    .viewport {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+    }
     graph-viewport, lazy-graph-viewport, spacegraph-viewport, lazy-spacegraph-viewport, s-view { flex: 1; min-height: 0; }
     .empty {
       position: absolute;
@@ -64,14 +81,15 @@ export class GraphSurface extends BaseComponent {
 
   protected override render(): TemplateResult {
     const empty = $graphNodes.get().size === 0 && $workspaceGraph.get().blocks.size === 0;
+    const viewport =
+      $graphShape.get() === 'table'
+        ? html`<s-view budget="full" .chrome=${false} .spec=${GRAPH_VIEW_SPEC}></s-view>`
+        : $viewportMode.get() === '3d'
+          ? html`<lazy-spacegraph-viewport></lazy-spacegraph-viewport>`
+          : html`<lazy-graph-viewport></lazy-graph-viewport>`;
     return html`
-      ${
-        $graphShape.get() === 'table'
-          ? html`<s-view budget="full" .chrome=${false} .spec=${GRAPH_VIEW_SPEC}></s-view>`
-          : $viewportMode.get() === '3d'
-            ? html`<lazy-spacegraph-viewport></lazy-spacegraph-viewport>`
-            : html`<lazy-graph-viewport></lazy-graph-viewport>`
-      }
+      <graph-toolbar></graph-toolbar>
+      <div class="viewport">${viewport}</div>
       ${
         empty
           ? html`<div class="empty">
