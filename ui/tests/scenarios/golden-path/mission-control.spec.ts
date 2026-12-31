@@ -15,8 +15,9 @@ test('mission control: floating composer admits a belief into the graph @golden'
 
   await expect(page.locator('s-status-rail')).toBeVisible();
   await expect(page.locator('s-status-rail')).toContainText('Cycles');
-  await expect(page.locator('s-glyph-rail button')).toHaveCount(5);
-  await expect(page.locator('s-glyph-rail')).toContainText('Belief');
+  await expect(page.locator('s-glyph-rail [data-rail-toggle]')).toBeVisible();
+  await page.locator('s-glyph-rail [data-rail-toggle]').click();
+  await expect(page.locator('s-glyph-rail [data-lens="belief"]')).toHaveAttribute('aria-checked', 'true');
 
   const composer = page.locator('senars-composer[placement="floating"]');
   await expect(composer.locator('textarea')).toBeVisible();

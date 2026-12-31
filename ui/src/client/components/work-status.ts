@@ -5,7 +5,8 @@ import { dispatchCommand } from '../core/commands';
 import { $graphNodes, $workspaceGraph, send } from '../core/index';
 import { exitOfflineDemo } from '../core/demo';
 import { eventBus } from '../core/events';
-import { $lmProvider } from '../core/lm-provider';
+import { $lmProvider, providerLabel } from '../core/lm-provider';
+import { SIcon } from './primitives/index';
 import { $agentActivity, $agentApprovals, $agentBackends, $agentPending, $agentRuns, $agentStatus, $demoMode } from '../core/store';
 
 @customElement('s-work-status')
@@ -36,6 +37,7 @@ export class WorkStatus extends BaseComponent {
       text-decoration: underline;
       text-underline-offset: 2px;
     }
+    .badge button[data-action='choose-model'] { text-decoration: none; display: inline-flex; padding: 0; }
     button:hover { color: var(--colors-semantic-accent-primary); }
     button:focus-visible, select:focus-visible { outline: 2px solid var(--colors-semantic-accent-primary); outline-offset: 2px; }
     .controls { gap: var(--spacing-scale-1); padding: 0 var(--spacing-scale-2); }
@@ -92,14 +94,11 @@ export class WorkStatus extends BaseComponent {
               Offline demo · scripted
               <button data-action="demo-exit" @click=${exitOfflineDemo}>Exit to setup</button>
             </span>`
-          : !configured
-            ? $graphNodes.get().size > 0 || $workspaceGraph.get().blocks.size > 0
-              ? html`<span class="badge" data-action="no-model">
-                  No model configured
-                  <button data-action="choose-model" @click=${() => dispatchCommand('overlay.provider')}>Choose a model</button>
-                </span>`
-              : ''
-            : ''
+          : html`<span class="badge" data-action="model-badge" title="Language model">
+              Model: ${configured ? (provider.model ?? providerLabel(provider.id)) : 'None'}
+              <button data-action="choose-model" aria-label="Choose a model" title="Choose a model"
+                @click=${() => dispatchCommand('overlay.provider')}><s-icon name="settings" size="12"></s-icon></button>
+            </span>`
       }
       ${backends.length > 1 ? html`
         <span class="badge">

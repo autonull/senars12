@@ -52,7 +52,6 @@ export class AppChrome extends BaseComponent {
       font-weight: 600;
     }
     .controls {
-      margin-left: auto;
       display: flex;
       align-items: center;
       gap: var(--spacing-scale-3);
@@ -156,6 +155,7 @@ export class AppChrome extends BaseComponent {
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      margin-left: auto;
       font-size: 12px;
       color: var(--colors-semantic-text-muted);
     }

@@ -125,6 +125,19 @@ blocked, and why?* If a widget answers none of those, it doesn't ship.
 - **Screenshots:** all baselines regenerated and compare-verified after the
   chrome changes.
 
+**Progress (2026-12-31, session 4 — progressive disclosure, owner feedback):**
+- **Glyph rail → popup toggle:** the 64px labeled rail is now a 44px rail with
+  one toggle button (active-lens glyph); lens options (glyph+label radio) and
+  inspect/compose actions live in a popup card (outside-click/Esc closes).
+  Selection drives global lens + mission-graph scope. Wide screenshot shows
+  only the slim rail.
+- **Header:** controls left-aligned (connection status pinned right — no dead
+  left space). Model badge consolidated to `Model: None/<label>` + gear icon
+  button opening the model chooser (was "No model configured" + text button).
+- **Trace strip:** Stage/Find row hidden while backend unavailable (one quiet
+  line only).
+- **Screenshots:** regenerated + compare-verified after chrome/rail changes.
+
 ## 1. Current state (baseline this plan builds on)
 
 | Asset | State |

@@ -155,12 +155,12 @@ const workspaceMissionControl: Composition = {
   purpose: 'operate',
   glyphId: 'mission',
   layout: 'auto',
-  columns: '64px minmax(0, 1fr) 340px',
+  columns: '44px minmax(0, 1fr) 340px',
   rows: '40px minmax(0, 1fr) 132px 128px',
-  // Pinwheel (non-guillotine) arrangement: no full cut exists, so the layout
-  // compiler emits a grid AST and the grid host renders these exact tracks —
-  // the separable version compiled to dock splits whose pane minimums
-  // distorted the 40px status strip and the graph area.
+  // Pinwheel (non-guillotine) arrangement → grid AST with exact tracks (dock
+  // splits distort these proportions). The 44px rail holds one popup toggle
+  // (lens + inspect/compose inside the popup); the composer cell is the
+  // floating composer's reserved area (the composer itself is fixed).
   areas: '"status status inspector" "rail main inspector" "rail composer inspector" "rail timeline timeline"',
   cells: [
     { surface: 's-status-rail', area: 'status' },
@@ -171,9 +171,6 @@ const workspaceMissionControl: Composition = {
       viewId: 'mission-graph',
       view: { layer: 'concepts', lens: 'belief', layout: 'breadthfirst' },
     },
-    // Floating composer: fixed-positioned by the composer itself; the row is
-    // its reserved dock so the layout compiler keeps the cell (overlapping
-    // areas are deduped by the compiler).
     { surface: 'mission-composer', area: 'composer' },
     { surface: 'knowledge-dock', area: 'inspector' },
     { surface: 's-trace-replay', area: 'timeline' },

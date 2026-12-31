@@ -107,7 +107,7 @@ export class STraceReplay extends SurfaceComponent {
               ? html`<div class="err">${this.error}</div>`
               : nothing
         }
-        <div class="row">
+        ${this.unavailable && this.events.length === 0 ? nothing : html`<div class="row">
           <label>Stage
             <select @change=${(e: Event) => { this.stage = (e.target as HTMLSelectElement).value; void this.refresh(); }}>
               <option value="">all</option>
@@ -116,7 +116,7 @@ export class STraceReplay extends SurfaceComponent {
           </label>
           <input placeholder="find in trace" .value=${this.query} @input=${(e: Event) => (this.query = (e.target as HTMLInputElement).value)} />
           <button class="btn" @click=${() => void this.search()}>Find</button>
-        </div>
+        </div>`}
         ${this.events.length === 0
           ? this.unavailable
             ? nothing

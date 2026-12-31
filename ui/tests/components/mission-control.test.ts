@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import '../../src/client/apps/workspace/workspace-app';
 import { $activeLens } from '../../src/client/core/store';
+import { getViewScope } from '../../src/client/core/view-scope';
 import { glyphText } from '../../src/client/utils/glyph-registry';
 
 const mount = async (tag: string): Promise<HTMLElement> => {
@@ -14,6 +15,7 @@ describe('mission control surfaces (TODO34 P1)', () => {
   afterEach(() => {
     document.body.innerHTML = '';
     $activeLens.set('belief');
+    getViewScope('mission-graph').lens.set('belief');
   });
 
   it('status rail shows computed values and an honest unknown budget', async () => {
@@ -26,21 +28,20 @@ describe('mission control surfaces (TODO34 P1)', () => {
     expect(text).toContain(`${glyphText('contradiction')}`);
   });
 
-  it('glyph rail jumps lenses and reflects the active lens', async () => {
+  it('glyph rail popup drives global + mission scope lens and closes', async () => {
     const rail = await mount('s-glyph-rail');
-    const buttons = [...(rail.shadowRoot?.querySelectorAll('button') ?? [])];
-    expect(buttons.map((b) => b.textContent?.trim())).toEqual(
-      expect.arrayContaining([
-        expect.stringContaining(`${glyphText('belief')}Belief`),
-        expect.stringContaining(`${glyphText('goal')}Goal`),
-        expect.stringContaining(`${glyphText('contradiction')}Contradiction`),
-        expect.stringContaining(`${glyphText('compose')}Compose`),
-      ])
-    );
-    const goal = buttons.find((b) => b.getAttribute('title') === 'Goal lens');
-    goal?.click();
-    expect($activeLens.get()).toBe('goal');
+    const toggle = rail.shadowRoot?.querySelector('[data-rail-toggle]') as HTMLElement;
+    expect(toggle).toBeTruthy();
+    toggle.click();
     await (rail as unknown as { updateComplete: Promise<unknown> }).updateComplete;
-    expect(goal?.getAttribute('aria-pressed')).toBe('true');
+    const options = [...(rail.shadowRoot?.querySelectorAll('[data-lens]') ?? [])];
+    expect(options.map((b) => b.getAttribute('data-lens'))).toEqual(['belief', 'goal', 'contradiction']);
+    const goal = rail.shadowRoot?.querySelector('[data-lens="goal"]') as HTMLElement;
+    expect(goal.getAttribute('aria-checked')).toBe('false');
+    goal.click();
+    expect($activeLens.get()).toBe('goal');
+    expect(getViewScope('mission-graph').lens.get()).toBe('goal');
+    await (rail as unknown as { updateComplete: Promise<unknown> }).updateComplete;
+    expect(rail.shadowRoot?.querySelector('.popup')).toBeNull();
   });
 });
