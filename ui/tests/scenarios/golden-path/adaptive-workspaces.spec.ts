@@ -12,9 +12,11 @@ test('first-run offline demo attaches Why? and shares focus across workspaces @g
   await page.goto('/?preset=workspace');
   await waitConnected(testApi);
 
-  const demoButton = page.getByRole('button', { name: 'Try offline demo' });
-  await expect(demoButton).toBeVisible();
-  await demoButton.click();
+  // The demo is entered via its command (palette), not a chrome button.
+  await page.locator('button[data-action="palette"]').click();
+  await expect(page.locator('s-palette')).toBeVisible();
+  await page.locator('s-palette input').fill('Start offline demo');
+  await page.locator('s-palette .command', { hasText: 'Start offline demo' }).click();
 
   await expect(page.locator('s-work-status [data-action="demo-badge"]')).toContainText(
     'Offline demo · scripted'

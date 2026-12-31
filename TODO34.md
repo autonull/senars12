@@ -108,6 +108,23 @@ blocked, and why?* If a widget answers none of those, it doesn't ship.
   grouping, per-purpose empty states, copy-link with per-pane state;
   (5) P5 motion/share cards; (6) P6 final full verification.
 
+**Progress (2026-12-31, session 3 — chrome consolidation, owner feedback):**
+- **Trace Replay error noise gone:** `s-trace-replay` renders one quiet
+  ◌-muted "Trace backend unavailable" line when the backend never answered
+  (full error in `title`), red banner only once data had loaded. Mission
+  timeline row raised 92px → 128px so the strip is not clipped.
+- **Branding removed:** app-chrome wordmark + tagline deleted (properties and
+  shell bindings removed); header is controls only.
+- **Globals row consolidated:** `composer-controls` no longer renders the
+  Lens/Layer/Renderer/Fit/Filter strip for custom-grid presets — the per-pane
+  scoped graph toolbars (TODO33) own that state; global selects remain for
+  live-composed (non-custom-grid) arrangements.
+- **Demo button removed from chrome:** work-status no-model badge keeps only
+  "Choose a model"; offline demo entry points are the provider overlay and
+  the `demo.start` palette command (golden spec updated to the palette path).
+- **Screenshots:** all baselines regenerated and compare-verified after the
+  chrome changes.
+
 ## 1. Current state (baseline this plan builds on)
 
 | Asset | State |

@@ -6,6 +6,7 @@
 import { html, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { defineSurface, SurfaceComponent } from '../../core/surface';
+import { glyphText } from '../../utils/glyph-registry';
 import { api, clampIndex, errorMessage, jsonText, panelStyles, qs } from './studio-api';
 
 interface TraceEvent {
@@ -31,6 +32,8 @@ export class STraceReplay extends SurfaceComponent {
   @state() private query = '';
   @state() private hits: unknown = null;
   @state() private error = '';
+  /** Backend never answered: render one quiet ◌ line, not a red error banner. */
+  @state() private unavailable = false;
   @state() private loaded = false;
 
   override connectedCallback(): void {
@@ -54,9 +57,12 @@ export class STraceReplay extends SurfaceComponent {
   private async call<T>(run: () => Promise<T>): Promise<T | undefined> {
     try {
       this.error = '';
-      return await run();
+      const result = await run();
+      this.unavailable = false;
+      return result;
     } catch (e) {
       this.error = errorMessage(e);
+      if (!this.loaded) this.unavailable = true;
       return undefined;
     }
   }
@@ -94,7 +100,13 @@ export class STraceReplay extends SurfaceComponent {
         <button class="btn" @click=${() => void this.seed()}>Seed sample</button>
       </div>
       <div class="body">
-        ${this.error ? html`<div class="err">${this.error}</div>` : nothing}
+        ${
+          this.unavailable && this.events.length === 0
+            ? html`<p class="muted" title=${this.error}>${glyphText('unknown')} Trace backend unavailable — seed a sample or connect the server.</p>`
+            : this.error
+              ? html`<div class="err">${this.error}</div>`
+              : nothing
+        }
         <div class="row">
           <label>Stage
             <select @change=${(e: Event) => { this.stage = (e.target as HTMLSelectElement).value; void this.refresh(); }}>
@@ -106,7 +118,9 @@ export class STraceReplay extends SurfaceComponent {
           <button class="btn" @click=${() => void this.search()}>Find</button>
         </div>
         ${this.events.length === 0
-          ? html`<p class="muted">No trace events. Seed a sample trace or run cycles first.</p>`
+          ? this.unavailable
+            ? nothing
+            : html`<p class="muted">No trace events. Seed a sample trace or run cycles first.</p>`
           : html`
               <div class="row">
                 <button class="btn" @click=${() => this.step(-1)} ?disabled=${this.index <= 0}>◀ Prev</button>

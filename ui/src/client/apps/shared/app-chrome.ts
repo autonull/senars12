@@ -1,7 +1,7 @@
 /**
  * AppChrome — the one header every app shares.
  *
- * The shell owns chrome: a wordmark, the app title, live connection status,
+ * The shell owns chrome: live connection status,
  * a preset switcher for compositions, and a `controls` slot for contextual
  * toolbars. Surfaces never draw a header again.
  */
@@ -48,26 +48,8 @@ export class AppChrome extends BaseComponent {
       min-height: 44px;
       box-sizing: border-box;
     }
-    .wordmark {
-      font-weight: 700;
-      letter-spacing: 0.03em;
-    }
-    .wordmark span {
-      color: var(--colors-semantic-accent-primary);
-    }
     .title {
       font-weight: 600;
-    }
-    .tagline {
-      font-size: 12.5px;
-      color: var(--colors-semantic-text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      min-width: 0;
-    }
-    @media (max-width: 900px) {
-      .tagline { display: none; }
     }
     .controls {
       margin-left: auto;
@@ -198,8 +180,6 @@ export class AppChrome extends BaseComponent {
   `;
 
   @property({ type: String }) appId = '';
-  @property({ type: String }) appTitle = '';
-  @property({ type: String }) tagline = '';
   @property({ type: Boolean }) showPresetSwitcher = false;
   /** The active preset (composition) id — the preset-switcher's selected option. */
   @property({ type: String }) presetId = '';
@@ -299,8 +279,6 @@ export class AppChrome extends BaseComponent {
   protected override render(): TemplateResult {
     return html`
       <header>
-        <span class="wordmark">SeNARS${this.appTitle ? html` <span>${this.appTitle}</span>` : ''}</span>
-        ${this.tagline ? html`<span class="tagline">${this.tagline}</span>` : ''}
         <div class="controls">
           <s-outcome-markers></s-outcome-markers>
           <s-work-status></s-work-status>

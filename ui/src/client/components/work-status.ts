@@ -3,7 +3,7 @@ import { customElement } from 'lit/decorators.js';
 import { BaseComponent } from '../core/base-component';
 import { dispatchCommand } from '../core/commands';
 import { $graphNodes, $workspaceGraph, send } from '../core/index';
-import { exitOfflineDemo, startOfflineDemo } from '../core/demo';
+import { exitOfflineDemo } from '../core/demo';
 import { eventBus } from '../core/events';
 import { $lmProvider } from '../core/lm-provider';
 import { $agentActivity, $agentApprovals, $agentBackends, $agentPending, $agentRuns, $agentStatus, $demoMode } from '../core/store';
@@ -96,7 +96,6 @@ export class WorkStatus extends BaseComponent {
             ? $graphNodes.get().size > 0 || $workspaceGraph.get().blocks.size > 0
               ? html`<span class="badge" data-action="no-model">
                   No model configured
-                  <button data-action="try-demo" @click=${startOfflineDemo}>Try offline demo</button>
                   <button data-action="choose-model" @click=${() => dispatchCommand('overlay.provider')}>Choose a model</button>
                 </span>`
               : ''

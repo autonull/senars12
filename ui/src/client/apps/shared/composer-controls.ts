@@ -187,7 +187,11 @@ export class ComposerControls extends BaseComponent {
             : this.select('Layout', composition.layout, LAYOUT_OPTIONS, this.onLayout)
         }
         ${
-          graph
+          // Curated custom-grid presets own graph state per pane (TODO33
+          // scoped toolbars); the global selects would be a second, divergent
+          // control path for the same state — render them only where the
+          // arrangement itself is composed live here.
+          graph && !customGrid
             ? html`
               ${this.select('Lens', globals.lens ?? 'belief', LENS_OPTIONS, (e) =>
                 this.setGlobals({ lens: e.detail.value })

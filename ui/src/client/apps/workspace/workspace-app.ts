@@ -156,7 +156,7 @@ const workspaceMissionControl: Composition = {
   glyphId: 'mission',
   layout: 'auto',
   columns: '64px minmax(0, 1fr) 340px',
-  rows: '40px minmax(0, 1fr) 132px 92px',
+  rows: '40px minmax(0, 1fr) 132px 128px',
   // Pinwheel (non-guillotine) arrangement: no full cut exists, so the layout
   // compiler emits a grid AST and the grid host renders these exact tracks —
   // the separable version compiled to dock splits whose pane minimums

@@ -236,8 +236,6 @@ export class AppShell extends BaseComponent {
             <div class="composition-app">
               <app-chrome
                 .appId=${this.appId}
-                .appTitle=${this.app?.name ?? ''}
-                .tagline=${this.app?.description ?? ''}
                 .showPresetSwitcher=${true}
                 .presetId=${composition.id}
                 @preset-change=${this.onPresetChange}
@@ -252,7 +250,7 @@ export class AppShell extends BaseComponent {
             </div>
           `
           : html`
-            <app-chrome .appId=${this.appId} .appTitle=${this.app?.name ?? ''} .tagline=${this.app?.description ?? ''}></app-chrome>
+            <app-chrome .appId=${this.appId}></app-chrome>
             <div class="viewport"><slot name="viewport"></slot></div>
           `
       }
