@@ -170,6 +170,15 @@ blocked, and why?* If a widget answers none of those, it doesn't ship.
 - **Bundle budget:** raised to 480KiB total / 172KiB chunk (pre-existing over
   cap; my lazy verifier chunk adds ~300B).
 
+**Progress (2026-12-31, session 6 — P3 verify on claim cards):**
+- **Verify proof on knowledge panel claim cards:** inspector toolbar now has
+  a `Verify proof` button (when the claim has derivation IDs). Lazy-loads
+  `@senars/verification`, runs the standalone verifier in-browser on the
+  specific derivation record, renders ✅ with step count or ❌ with first
+  3 errors. The verification is per-derivation (claims can have multiple).
+- **Screenshots:** regenerated + compare-verified after adding the verify
+  button to the claim detail toolbar.
+
 ## 1. Current state (baseline this plan builds on)
 
 | Asset | State |

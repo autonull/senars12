@@ -1,4 +1,4 @@
-import { css, html, type TemplateResult } from 'lit';
+import { css, html, nothing, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { BaseComponent } from '../core/base-component';
 import {
@@ -31,6 +31,7 @@ import {
 } from '../core/store';
 import { focus } from '../framework/coordinates';
 import { glyphFor, glyphText, sourceGlyphId } from '../utils/glyph-registry';
+import { findDerivationRecord, type DerivationRecordData, type DerivationVerification, verifyDerivationRecord } from '../core/index';
 import { DEFAULT_VISIBLE_ROWS, visibleRows } from '../utils/virtual-list';
 
 const glyphMeta = (id: string) => glyphFor(id) ?? glyphFor('unknown')!;
@@ -44,6 +45,7 @@ const claimGlyphId = (c: { derivations: string[]; sources: string[]; contradicti
   : c.derivations.length ? 'nal'
   : c.sources[0] ? sourceGlyphId(c.sources[0])
   : 'unknown';
+
 import { observePaneVisibility } from './pane-visibility';
 
 type Tab = 'review' | 'memory' | 'context' | 'metta' | 'notebook' | 'proofs';
@@ -105,6 +107,9 @@ export class KnowledgePanel extends BaseComponent {
       font-family: var(--typography-fontFamilies-data, monospace);
     }
     .proof-rule { color: var(--colors-semantic-accent-primary); }
+    .verify-result { margin: var(--spacing-scale-2) 0; font-size: var(--typography-scale-xs); font-weight: var(--typography-fontWeights-semibold); }
+    .verify-result.ok { color: var(--colors-epistemic-verified-primary); }
+    .verify-result.fail { color: var(--colors-primitive-error); }
   `;
 
   /** Docked in a workspace cell: always open, fills its cell, no Close affordance. */
@@ -122,12 +127,14 @@ export class KnowledgePanel extends BaseComponent {
   @state() private shownSections = DEFAULT_VISIBLE_ROWS;
   @state() private shownProofs = DEFAULT_VISIBLE_ROWS;
   @state() private shownArtifacts = DEFAULT_VISIBLE_ROWS;
+  @state() private verification: ({ derivationId: string } & DerivationVerification) | null = null;
   #stopVisibility?: () => void;
   #resyncUnsub?: () => void;
 
   override connectedCallback(): void {
     super.connectedCallback();
     this.watch($activity);
+    this.watch($cognitiveEvents);
     this.#stopVisibility = observePaneVisibility(this, 'knowledge');
     this.watch($knowledgeContradictions);
     this.watch($knowledgeClaim);
@@ -167,6 +174,17 @@ export class KnowledgePanel extends BaseComponent {
       this.refreshTimer = undefined;
       if (this.open) this.refresh();
     }, 900);
+  }
+
+  private async verifyClaimDerivation(derivationId: string): Promise<void> {
+    const events = $cognitiveEvents.get();
+    const record = findDerivationRecord(events, derivationId);
+    if (!record) {
+      this.verification = { derivationId, ok: false, summary: 'Record not found', errors: ['Derivation record not in cognitive events'] };
+      return;
+    }
+    const result = await verifyDerivationRecord(record);
+    this.verification = { derivationId, ...result };
   }
 
   override disconnectedCallback(): void {
@@ -321,7 +339,17 @@ export class KnowledgePanel extends BaseComponent {
                 <button data-action="claim-revise" @click=${() => send({ type: 'knowledge.act', term: claim.term, action: 'revise', frequency: 0.9, confidence: 0.9 })}>Revise</button>
                 <button data-action="claim-retract" @click=${() => send({ type: 'knowledge.act', term: claim.term, action: 'retract' })}>Retract</button>
                 <button data-action="claim-promote" @click=${() => send({ type: 'knowledge.act', term: claim.term, action: 'promote', frequency: 1, confidence: 0.9 })}>Promote</button>
+                ${claim.derivations.length > 0
+                  ? html`<button data-action="claim-verify" @click=${() => this.verifyClaimDerivation(claim.derivations[0]!)}>Verify proof</button>`
+                  : nothing}
               </div>
+              ${
+                this.verification
+                  ? this.verification.ok
+                    ? html`<div class="verify-result ok" data-action="verification-result">${glyphText('verified')} ${this.verification.summary}</div>`
+                    : html`<div class="verify-result fail" data-action="verification-result">${glyphText('invalid')} ${this.verification.summary}</div>`
+                  : ''
+              }
             </div>
           `
               : ''

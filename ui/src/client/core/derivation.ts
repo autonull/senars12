@@ -58,6 +58,23 @@ export async function verifyDerivationRecord(
   };
 }
 
+/**
+ * Find a derivation record by its derivationId in the cognitive event ring.
+ * Scans backwards (newest first) so the most recent record for that ID wins.
+ */
+export function findDerivationRecord(
+  events: readonly CognitiveEvent[],
+  derivationId: string
+): DerivationRecordData | undefined {
+  for (let index = events.length - 1; index >= 0; index -= 1) {
+    const event = events[index];
+    if (event?.type !== 'derivation.record') continue;
+    const record = derivationRecordFromPayload(event.payload);
+    if (record?.derivationId === derivationId) return record;
+  }
+  return undefined;
+}
+
 /** Attach the latest proof only when it arrived after the latest user turn. */
 export function currentDerivationRecord(
   events: readonly CognitiveEvent[],

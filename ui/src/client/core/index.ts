@@ -47,6 +47,7 @@ export {
   latestDerivationRecord,
   tracePayloadOf,
   verifyDerivationRecord,
+  findDerivationRecord,
 } from './derivation';
 export { type Coalesced, coalesce } from './coalesce';
 export {
