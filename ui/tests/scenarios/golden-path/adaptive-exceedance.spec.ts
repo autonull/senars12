@@ -22,6 +22,7 @@ test.skip('F3 — adaptive approvals, steering, learning and delegation @golden'
     await page.locator('s-work-status [data-action="agent-select"]').selectOption('adaptive');
     await sendMessage(page, 'F3 mission');
 
+    await page.locator('s-work-status [data-action="agent-menu"]').click();
     await page.locator('s-work-status [data-action="approvals"]').click();
     const panel = page.locator('s-runs-panel');
     await expect(panel.locator('[data-action="approval-allow"]').first()).toBeVisible({ timeout: 20_000 });

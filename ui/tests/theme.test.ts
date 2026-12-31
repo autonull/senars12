@@ -11,6 +11,7 @@ import {
   theme,
   token,
   truthColor,
+  unknownTruthColor,
 } from '../src/client/utils/theme';
 import { flattenTokens, resolveTheme, type TokenTree } from '../src/client/utils/token-utils.js';
 
@@ -95,6 +96,12 @@ describe('theme facade', () => {
     expect(truthColor(0.5)).toBe(
       `hsl(${Math.round((hueMin + hueMax) / 2)}, ${saturation}, ${lightness})`
     );
+  });
+
+  it('renders unknown truth as the epistemic unknown token, never a truth hue', () => {
+    expect(unknownTruthColor()).toBe(token('colors.epistemic.unknown.primary'));
+    expect(unknownTruthColor()).not.toBe(truthColor(0));
+    expect(unknownTruthColor()).not.toBe(truthColor(0.5));
   });
 
   it('switches theme values and the document attribute', () => {

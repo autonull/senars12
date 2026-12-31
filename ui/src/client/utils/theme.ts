@@ -39,6 +39,14 @@ export function numericToken(path: string, fallback = 0): number {
  * adapter, the modulation compiler and the node drawer so the three cannot drift
  * and all three track the active theme.
  */
+/**
+ * Color for items with no truth value (unknown/abstained) — the epistemic
+ * unknown token, never a truth hue: unknown must not render as f=0.5 or f=0.
+ */
+export function unknownTruthColor(): string {
+  return token('colors.epistemic.unknown.primary', '#a8a8a8');
+}
+
 export function truthColor(frequency: number): string {
   const hueMin = numericToken('colors.truth.hue-min');
   const hueMax = numericToken('colors.truth.hue-max', 120);

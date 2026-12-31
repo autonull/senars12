@@ -40,13 +40,32 @@ export class WorkStatus extends BaseComponent {
     .badge button[data-action='choose-model'] { text-decoration: none; display: inline-flex; padding: 0; }
     button:hover { color: var(--colors-semantic-accent-primary); }
     button:focus-visible, select:focus-visible { outline: 2px solid var(--colors-semantic-accent-primary); outline-offset: 2px; }
-    .controls { gap: var(--spacing-scale-1); padding: 0 var(--spacing-scale-2); }
-    .controls button { padding: 0 var(--spacing-scale-2); }
-    .controls button.primary {
+    details { position: relative; }
+    summary {
+      list-style: none; cursor: pointer; user-select: none;
+      display: inline-flex; align-items: center; gap: var(--spacing-scale-1);
       color: var(--colors-semantic-accent-primary);
       font-weight: var(--typography-fontWeights-semibold);
     }
-    .sep { width: 1px; height: 14px; background: var(--colors-semantic-border-subtle); }
+    summary::-webkit-details-marker { display: none; }
+    summary:focus-visible { outline: 2px solid var(--colors-semantic-accent-primary); outline-offset: 2px; }
+    summary .count { color: var(--colors-primitive-accent-amber); }
+    .menu {
+      position: absolute; right: 0; top: calc(100% + 4px); z-index: 200;
+      min-width: 180px; padding: var(--spacing-scale-1);
+      display: flex; flex-direction: column; gap: var(--spacing-scale-1);
+      border: 1px solid var(--colors-semantic-border-subtle);
+      border-radius: var(--borderRadius-component-panel);
+      background: var(--colors-semantic-bg-panel-solid);
+      box-shadow: var(--shadows-panel);
+    }
+    .menu button {
+      text-align: left; padding: var(--spacing-scale-1) var(--spacing-scale-2);
+      border-radius: var(--borderRadius-component-input);
+      color: var(--colors-semantic-text-primary); text-decoration: none;
+      font-weight: var(--typography-fontWeights-normal);
+    }
+    .menu button:hover, .menu button:focus-visible { background: var(--colors-semantic-accent-primary-subtle); }
     @media (max-width: 640px) {
       .badge { min-height: 24px; padding: 0 var(--spacing-scale-2); }
     }
@@ -72,6 +91,8 @@ export class WorkStatus extends BaseComponent {
     event?: Event
   ): void {
     eventBus.emit('drawer:open', { section, tab });
+    const details = (event?.target as HTMLElement | undefined)?.closest?.('details');
+    if (details) details.open = false;
     event?.stopPropagation();
   }
 
@@ -111,12 +132,18 @@ export class WorkStatus extends BaseComponent {
       ${agentState && agentState !== 'idle' ? html`<span class="badge" data-action="agent-state">${agentState}</span>` : ''}
       ${resilience?.usedBackup ? html`<span class="badge demo" data-action="backup-used">Backup used: ${resilience.lastBackupReason ?? 'fallback'}</span>` : resilience?.backupConfigured ? html`<span class="badge" data-action="backup-ready">Backup ready</span>` : ''}
       ${pending ? html`<span class="badge demo" data-action="pending">Pending (${pending})</span>` : ''}
-      <span class="badge controls">
-        <button class="primary" data-action="panels" @click=${(e: Event) => this.openDrawer('chat', undefined, e)}>Panels</button>
-        <span class="sep" aria-hidden="true"></span>
-        <button data-action="runs" @click=${(e: Event) => this.openDrawer('agent', 'runs', e)}>Runs (${runs.length})</button>
-        <button data-action="approvals" @click=${(e: Event) => this.openDrawer('agent', 'approvals', e)}>Approvals (${approvals})</button>
-        <button data-action="activity" @click=${(e: Event) => this.openDrawer('agent', 'activity', e)}>Activity (${activity.length})</button>
+      <span class="badge">
+        <details>
+          <summary data-action="agent-menu" aria-label="Agent menu" title="Panels, runs, approvals and activity">
+            Agent${approvals ? html` <span class="count">(${approvals})</span>` : ''}
+          </summary>
+          <div class="menu" role="menu">
+            <button data-action="panels" @click=${(e: Event) => this.openDrawer('chat', undefined, e)}>Panels</button>
+            <button data-action="runs" @click=${(e: Event) => this.openDrawer('agent', 'runs', e)}>Runs (${runs.length})</button>
+            <button data-action="approvals" @click=${(e: Event) => this.openDrawer('agent', 'approvals', e)}>Approvals (${approvals})</button>
+            <button data-action="activity" @click=${(e: Event) => this.openDrawer('agent', 'activity', e)}>Activity (${activity.length})</button>
+          </div>
+        </details>
       </span>
     `;
   }

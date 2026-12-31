@@ -13,6 +13,7 @@ import { dispatchCommand } from '../../core/commands';
 import { $config, $workspaceStateNotice } from '../../core/index';
 import { resetWorkspaceState } from '../../core/workspace-state';
 import { type Composition, compositionFor, getCompositions } from '../../framework/composition';
+import { compileComposition } from '../../framework/layout';
 import { glyphFor, glyphText } from '../../utils/glyph-registry';
 import { $connectionState } from '../../kernel/index';
 import '../../components/layout-menu';
@@ -277,17 +278,21 @@ export class AppChrome extends BaseComponent {
   };
 
   protected override render(): TemplateResult {
+    // Grid compositions render through the grid host: dock/tab layout actions
+    // do not apply, so the Layout menu (a second arrangement control next to
+    // the preset switcher) is hidden there.
+    const preset = this.presetId ? compositionFor(this.presetId) : undefined;
+    const presetIsGrid = preset ? compileComposition(preset).kind === 'grid' : false;
     return html`
       <header>
         <div class="controls">
           <s-outcome-markers></s-outcome-markers>
           <s-work-status></s-work-status>
-          <s-layout-menu></s-layout-menu>
+          ${presetIsGrid ? nothing : html`<s-layout-menu></s-layout-menu>`}
           ${
             this.showPresetSwitcher && this.compositions.length > 0
               ? html`
                 <div class="preset-switcher">
-                  <span class="selector-label">View</span>
                   <select @change=${this.onPresetChange} aria-label="Select preset">
                     ${this.presetOptions()}
                   </select>

@@ -1,7 +1,7 @@
 import { clamp } from '@senars/util/numeric';
 import { builtinLensSpecs } from '../../shared/lens-schema';
 import type { ScaleMapId } from '../utils/lens-catalog';
-import { truthColor } from '../utils/theme';
+import { truthColor, unknownTruthColor } from '../utils/theme';
 import { channel, field, konst, union, when } from './operators';
 import type { ChannelValue, Item, Modulation, View } from './types';
 
@@ -19,10 +19,18 @@ export type ModulationSpec =
   | { op: 'when'; predicate: string; child: ModulationSpec }
   | { op: 'union'; children: ModulationSpec[] };
 
+const finiteOr = (v: unknown, fallback: number): number =>
+  typeof v === 'number' && Number.isFinite(v) ? v : fallback;
+
 const SCALE_MAP_NAMES = {
-  'truth-to-color': (v: unknown) => truthColor((v as { frequency?: number })?.frequency ?? 0.5),
-  'priority-to-size': (v: unknown) => clamp((v as number) * 50 + 10, 10, 60),
-  'confidence-to-opacity': (v: unknown) => 0.3 + 0.7 * (v as number),
+  // No truth value → epistemic unknown color. Unknown is never rendered as a
+  // mid-scale (0.5) or false (0) truth hue (TODO34 honesty rules).
+  'truth-to-color': (v: unknown) => {
+    const f = (v as { frequency?: number } | undefined)?.frequency;
+    return f === undefined || !Number.isFinite(f) ? unknownTruthColor() : truthColor(f);
+  },
+  'priority-to-size': (v: unknown) => clamp(finiteOr(v, 0) * 50 + 10, 10, 60),
+  'confidence-to-opacity': (v: unknown) => 0.3 + 0.7 * clamp(finiteOr(v, 0), 0, 1),
   'time-to-depth': (v: unknown) => {
     const t = v as number;
     return t !== undefined ? t / 1000 : 0;

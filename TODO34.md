@@ -138,6 +138,21 @@ blocked, and why?* If a widget answers none of those, it doesn't ship.
   line only).
 - **Screenshots:** regenerated + compare-verified after chrome/rail changes.
 
+**Progress (2026-12-31, session 5 — chrome consolidation + encoding honesty):**
+- Preset switcher: visible `VIEW` label removed (aria-label remains).
+  Layout menu hidden on grid compositions (dock/tab actions don't apply;
+  preset switcher is the one arrangement control there).
+- `s-work-status`: Panels/Runs/Approvals/Activity collapsed into one
+  `Agent` details-menu (counts inside; approvals count stays visible on the
+  summary when >0). Menu items keep their `data-action` seams.
+- **Encoding honesty fix (P2):** truth-less graph items no longer render as
+  f=0.5 — `truth-to-color` returns the epistemic unknown token
+  (`unknownTruthColor()` in theme.ts); missing confidence fogs to the 0.3
+  opacity floor instead of NaN; priority size guards non-finite input.
+  Dashed-stroke for unknown still to add (needs a `truthUnknown` predicate
+  in the shared lens spec).
+- **Screenshots:** regenerated + compare-verified.
+
 ## 1. Current state (baseline this plan builds on)
 
 | Asset | State |

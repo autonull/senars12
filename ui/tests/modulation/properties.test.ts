@@ -1,6 +1,7 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { compile } from '../../src/client/modulation/compile';
+import { unknownTruthColor } from '../../src/client/utils/theme';
 import { diffDelta, evaluate } from '../../src/client/modulation/evaluate';
 import { getMemoCache, resetMemoCache } from '../../src/client/modulation/memo';
 import {
@@ -239,6 +240,37 @@ describe('compile', () => {
     const color = delta.get('n')?.color;
     expect(typeof color).toBe('string');
     expect(color).toMatch(/^hsl\(/);
+  });
+
+  it('renders truth-less items as epistemic unknown, never f=0.5', () => {
+    const mod = compile({
+      id: 'truth-color',
+      label: 'Truth color',
+      description: '',
+      modulation: {
+        op: 'channel',
+        channel: 'color',
+        child: { op: 'field', field: 'truth', map: 'truth-to-color' },
+      },
+    });
+    const item: Item = { id: 'n', priority: 0.5, confidence: 0.9, nodeType: 'concept' };
+    expect(evaluateModulation(mod, item, defaultView).get('n')?.color).toBe(unknownTruthColor());
+  });
+
+  it('fogs missing confidence to the opacity floor instead of NaN', () => {
+    const mod = compile({
+      id: 'conf-opacity',
+      label: 'Confidence opacity',
+      description: '',
+      modulation: {
+        op: 'channel',
+        channel: 'opacity',
+        child: { op: 'field', field: 'confidence', map: 'confidence-to-opacity' },
+      },
+    });
+    const item: Item = { id: 'n', priority: 0.5, nodeType: 'concept' } as Item;
+    const opacity = evaluateModulation(mod, item, defaultView).get('n')?.opacity;
+    expect(opacity).toBe(0.3);
   });
 });
 
