@@ -3,6 +3,7 @@ import { customElement, property } from 'lit/decorators.js';
 import type { BuiltinLens, ModulationSpec } from '../../shared/lens-schema';
 import { $activeLens, BaseComponent, eventBus } from '../core/index';
 import { getViewScope, type ViewScope } from '../core/view-scope';
+import { glyphFor, glyphText } from '../utils/glyph-registry';
 import { LENS_CATALOG, type LensEntry } from '../utils/lens-catalog';
 import { theme } from '../utils/theme';
 
@@ -66,6 +67,13 @@ export class GraphLegend extends BaseComponent {
     .legend-swatch.rect {
       border-radius: 3px;
     }
+    .legend-swatch.hollow {
+      background: transparent;
+      border: 1px dashed var(--colors-epistemic-unknown-primary);
+    }
+    .legend-glyph {
+      width: 16px; text-align: center; flex-shrink: 0; line-height: 1;
+    }
     .legend-label {
       color: var(--colors-semantic-text-secondary);
       flex: 1;
@@ -121,7 +129,7 @@ export class GraphLegend extends BaseComponent {
     return html`
       <div class="legend">
         <div class="legend-header">
-          <span class="legend-title">Legend: ${lens.label}</span>
+          <span class="legend-title">${glyphText(lensId) ? `${glyphText(lensId)} ` : ''}Legend: ${lens.label}</span>
           <button class="legend-close" @click=${() => eventBus.emit('graph:legend-toggle')} aria-label="Close legend">×</button>
         </div>
 
@@ -199,13 +207,29 @@ export class GraphLegend extends BaseComponent {
           rows.push(html`
             <div class="legend-row">
               <div class="legend-swatch" style="background:${color}"></div>
-              <span class="legend-label">Contradiction</span>
+              <span class="legend-label">${glyphText('contradiction')} Contradiction</span>
             </div>`);
         }
       }
     }
 
-    if (rows.length === 0) return html``;
+    // Epistemic key (TODO34 P2): glyph/hollow encodings that hold in every
+    // lens, so the legend is the visual-language key card, not just scales.
+    const glyphRow = (id: string) => {
+      const meta = glyphFor(id);
+      return meta
+        ? html`<div class="legend-row">
+            <span class="legend-glyph" style="color:var(--${meta.hue.replace(/\./g, '-')})" aria-hidden="true">${meta.glyph}</span>
+            <span class="legend-label">${meta.label}</span>
+          </div>`
+        : html``;
+    };
+    rows.push(glyphRow('belief'), glyphRow('goal'), glyphRow('question'));
+    rows.push(html`
+      <div class="legend-row">
+        <div class="legend-swatch hollow"></div>
+        <span class="legend-label">${glyphText('unknown')} Unknown / abstained (never false)</span>
+      </div>`);
 
     return html`
       ${rows.map((row, i) => html`${i > 0 ? html`<div class="legend-divider"></div>` : ''}${row}`)}

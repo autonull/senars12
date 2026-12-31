@@ -48,7 +48,16 @@ import {
   tierOf,
 } from '../../framework/index';
 import type { Channel } from '../../modulation/types';
+import { blockGlyphId, glyphFor } from '../../utils/glyph-registry';
 import { blockBodyStyles, renderBlockBody } from '../../utils/render-block';
+
+/** Epistemic-kind glyph prefix for block headers (TODO34 P0); structural kinds stay plain. */
+function kindGlyph(kind: string): TemplateResult {
+  const meta = glyphFor(blockGlyphId(kind) ?? '');
+  return meta
+    ? html`<span class="kind-glyph" style="color:var(--${meta.hue.replace(/\./g, '-')})" aria-hidden="true">${meta.glyph} </span>`
+    : html``;
+}
 import '../primitives/empty-state';
 
 const isSection = (block: SemanticBlock): boolean => blockDescriptor(block.kind).section;
@@ -100,7 +109,7 @@ function renderBlock(
       @click=${() => setWorkspaceFocus(block.id)}
     >
       <header class="block-head">
-        <span class="kind">${blockDescriptor(block.kind).label}</span>
+        <span class="kind">${kindGlyph(block.kind)}${blockDescriptor(block.kind).label}</span>
         ${
           block.title && !isSection(block) && block.title !== blockDescriptor(block.kind).label
             ? html`<span class="title">${block.title}</span>`
@@ -212,6 +221,7 @@ export class NotebookView extends SurfaceComponent {
       letter-spacing: 0.06em;
       color: var(--colors-semantic-text-muted);
     }
+    .kind-glyph { text-transform: none; letter-spacing: 0; }
     .title {
       color: var(--colors-semantic-text-secondary);
       font-weight: var(--typography-fontWeights-medium);

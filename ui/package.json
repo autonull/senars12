@@ -59,7 +59,7 @@
     "test:craft": "vitest run tests/craft",
     "test:design": "vitest run tests/design",
     "verify": "pnpm typecheck && pnpm test:unit && pnpm test:design && pnpm test:craft && pnpm test:e2e:golden && pnpm test:visual && pnpm ui:gallery",
-    "ui:gallery": "node ../../gallery/pipeline/build-gallery.mjs",
+    "ui:gallery": "echo 'gallery: image-only baselines in gallery/baselines/chromium'",
     "generate:visual-cells": "tsx scripts/generate-visual-cells.ts",
     "generate:visual-cells:check": "tsx scripts/generate-visual-cells.ts --check"
   },

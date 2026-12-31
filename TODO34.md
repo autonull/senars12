@@ -73,6 +73,41 @@ blocked, and why?* If a widget answers none of those, it doesn't ship.
   (4) P3 claim cards + verify action; (5) P5 motion/share; (6) P6 full
   verification incl. broad visual refresh.
 
+**Progress (2026-12-31, session 2):**
+- **P0 glyph-tagging complete:** palette group glyphs (registry-mapped groups,
+  unmapped stay plain), notebook block-header glyphs for epistemic kinds only
+  (`blockGlyphId` in the registry), knowledge claim cards — provenance glyph
+  per claim/source (`sourceGlyphId`: unrecognized sources render ◌ unknown,
+  never guessed), ⚡ contradiction rows, truth chips with ◌ no-truth state.
+- **P1 completed except admission-candidate expansion:** mission-control
+  golden E2E (`mission-control.spec.ts`) proves the Q1 flow (floating composer
+  admits `<robin --> bird>.` onto the graph at `/`); narrow cell
+  `app-mission-control-narrow` added. Fixed en route: the floating composer
+  was silently dropped (layout compiler dedupes overlapping grid areas, and
+  the open() query hit light DOM instead of the shadow root) — it now has its
+  own row and actually opens bottom-center. The separable grid compiled to
+  dock splits whose pane minimums distorted proportions, so the arrangement
+  is now a pinwheel (non-guillotine) grid: exact tracks via the grid host,
+  verified in the regenerated `app-mission-control` screenshot.
+- **P2 slice:** graph legend is now an epistemic key card (kind glyphs
+  🐦🎯❓, hollow ◌ unknown/abstained row, ⚡ contradiction label, lens glyph
+  in the legend title).
+- **Verified green:** typecheck; unit 1157; design 15; a11y 4; craft 312;
+  golden incl. new mission-control spec.
+- **Screenshots:** all baselines regenerated (deleted by absolute path, then
+  `--update-snapshots`), pinwheel-affected cells re-regenerated and
+  compare-verified. (`pnpm ui:gallery` was already stale — pipeline removed
+  in e655e44c2; script now echoes the image-only gallery location.)
+- **Next, in order:** (1) P1 admission moment polish inside the floating
+  composer (formalization candidates + ambiguity flags + gate-verdict chip);
+  (2) P2 node-encoding audit (hollow unknown nodes), gate inbox surface,
+  charts (drives/calibration/revision sparklines — needs client atoms, none
+  exist yet), counterfactual ablation, evidence braid, minimap heat;
+  (3) P3 claim-card rollout to chat/notebook + in-browser verify action
+  (✅ only from `verifyRecord`) + reaction affordances; (4) P4 palette
+  grouping, per-purpose empty states, copy-link with per-pane state;
+  (5) P5 motion/share cards; (6) P6 final full verification.
+
 ## 1. Current state (baseline this plan builds on)
 
 | Asset | State |
@@ -141,7 +176,7 @@ navigates away.
       hierarchy tokens, tabular numerals for truth/counters, mono reserved for Narsese +
       values, sentence-case labels. Wordmark becomes plain text (or glyph+text); the
       canvas is the brand.
-- [ ] Apply glyphs to the *already-built* surfaces: preset switcher, palette results, *(2026-12-31: preset switcher + mission status rail done; palette results, notebook block gutter and knowledge queue still to glyph-tag — knowledge `sources[]` are free-form strings needing a source vocabulary map first, palette groups have no clean kind mapping yet)*
+- [x] Apply glyphs to the *already-built* surfaces: preset switcher, palette results,
       notebook block gutter, knowledge queue, status dots → glyph+color badges.
 - Verify: `test:design` + new `glyph-registry`/`token-contrast` tests; baselines for
   affected cells regenerated (absolute paths, mtime-checked — TODO33 lesson).
@@ -159,7 +194,7 @@ navigates away.
       time-travel via existing replay/checkpoint machinery; play/pause/step.
 - [x] Shell migration: `/` defaults to mission control; old `workspace` preset remains
       one palette command away (`?preset=workspace`), zero capability removed.
-- Verify: new golden E2E (type belief in floating composer → admitted, drawn, proved — *(2026-12-31: visual cell `app-mission-control` generated + compare-passing; the mission-control golden Q1 flow is NOT yet written — existing golden specs that assumed the old default now address `?preset=workspace` explicitly)*
+- Verify: new golden E2E (type belief in floating composer → admitted, drawn, proved —
   the acceptance Q1 flow in the new shell); visual cells for mission control (wide/narrow).
 
 ### P2 — Data-visualization language
@@ -279,10 +314,9 @@ pnpm verify             # full gate
 - Share-card format (PNG only vs PNG+SVG+Narsese sidecar) — PNG first.
 
 ---
-**Next session starts here:** Finish P0 remaining glyph-tagging (palette
-results, notebook gutter, knowledge queue — first map free-form knowledge
-`sources[]` to registry source kinds), then the P1 admission moment inside the
-floating composer (formalization candidates + ambiguity flags + gate verdict)
-with its golden Q1 E2E. Everything builds on the shipped registry/tokens/rails;
-judge every addition by the north-star test: *does it help someone tell what is
+**Next session starts here:** P1 admission-moment polish in the floating
+composer (formalization candidates with ambiguity flags + gate verdict), then
+P2 (node-encoding audit, gate inbox, charts). The registry, token v2, status
+rail and mission-control default are shipped and screenshot-verified; judge
+every addition by the north-star test: *does it help someone tell what is
 true, how well it is known, and why — or is it theater?*

@@ -30,7 +30,20 @@ import {
   $workspaceGraph,
 } from '../core/store';
 import { focus } from '../framework/coordinates';
+import { glyphFor, glyphText, sourceGlyphId } from '../utils/glyph-registry';
 import { DEFAULT_VISIBLE_ROWS, visibleRows } from '../utils/virtual-list';
+
+const glyphMeta = (id: string) => glyphFor(id) ?? glyphFor('unknown')!;
+const glyphSpan = (id: string, title: string) => {
+  const meta = glyphMeta(id);
+  return html`<span class="glyph" style="color:var(--${meta.hue.replace(/\./g, '-')})" title=${title} aria-hidden="true">${meta.glyph}</span>`;
+};
+/** Provenance glyph for a claim row: contradiction > derivation > first source > unknown. */
+const claimGlyphId = (c: { derivations: string[]; sources: string[]; contradictions: string[] }): string =>
+  c.contradictions.length ? 'contradiction'
+  : c.derivations.length ? 'nal'
+  : c.sources[0] ? sourceGlyphId(c.sources[0])
+  : 'unknown';
 import { observePaneVisibility } from './pane-visibility';
 
 type Tab = 'review' | 'memory' | 'context' | 'metta' | 'notebook' | 'proofs';
@@ -79,6 +92,7 @@ export class KnowledgePanel extends BaseComponent {
     .id, .mono { font-family: var(--typography-fontFamilies-data, monospace); }
     .muted { color: var(--colors-semantic-text-muted); }
     .warn { color: var(--colors-primitive-accent-amber); }
+    .glyph { flex: none; }
     pre, textarea {
       margin: 8px 0; padding: 8px; width: 100%; box-sizing: border-box;
       min-height: 80px; max-height: 220px; overflow: auto;
@@ -255,6 +269,7 @@ export class KnowledgePanel extends BaseComponent {
             const slice = visibleRows(contradictions, this.shownContradictions);
             return html`${slice.items.map(
               (c) => html`<div class="row" data-contradiction=${c.term}>
+                ${glyphSpan('contradiction', 'Contradiction')}
                 <button data-action="inspect-claim" @click=${() => {
                   $focusStack.set(focus.concept(c.term));
                   send({ type: 'knowledge.claim', term: c.term });
@@ -274,11 +289,12 @@ export class KnowledgePanel extends BaseComponent {
               const slice = visibleRows(claims, this.shownClaims);
               return html`${slice.items.map(
                 (c) => html`<div class="row" data-claim=${c.term}>
+                ${glyphSpan(claimGlyphId(c), glyphMeta(claimGlyphId(c)).label)}
                 <button data-action="inspect-claim" @click=${() => {
                   $focusStack.set(focus.concept(c.term));
                   send({ type: 'knowledge.claim', term: c.term });
                 }}>${c.term}</button>
-                <span class="mono">${c.truth ? `f=${c.truth.f.toFixed(2)} c=${c.truth.c.toFixed(2)}` : 'no truth'}</span>
+                <span class="mono">${c.truth ? `f=${c.truth.f.toFixed(2)} c=${c.truth.c.toFixed(2)}` : `${glyphText('unknown')} no truth`}</span>
               </div>`
               )}
               ${
@@ -295,11 +311,11 @@ export class KnowledgePanel extends BaseComponent {
             <h3>Claim inspector</h3>
             <div data-action="claim-detail">
               <div class="id">${claim.term}</div>
-              <div class="mono">${claim.truth ? `f=${claim.truth.f.toFixed(2)} c=${claim.truth.c.toFixed(2)}` : 'no truth'} · ${claim.evidenceCount} evidence</div>
-              <div class="muted">Sources: ${claim.sources.join(', ') || 'none'}</div>
-              <div class="muted">Derivations: ${claim.derivations.join(', ') || 'none'}</div>
+              <div class="mono">${claim.truth ? `f=${claim.truth.f.toFixed(2)} c=${claim.truth.c.toFixed(2)}` : `${glyphText('unknown')} no truth`} · ${claim.evidenceCount} evidence</div>
+              <div class="muted">Sources: ${claim.sources.length ? claim.sources.map((src, i) => html`${i > 0 ? ', ' : ''}${glyphSpan(sourceGlyphId(src), glyphMeta(sourceGlyphId(src)).label)} ${src}`) : 'none'}</div>
+              <div class="muted">${glyphSpan('nal', 'Derivations')} Derivations: ${claim.derivations.join(', ') || 'none'}</div>
               <div class="muted">Related: ${claim.related.join(', ') || 'none'}</div>
-              ${claim.contradictions.length ? html`<div class="warn">Contradicts: ${claim.contradictions.join(', ')}</div>` : ''}
+              ${claim.contradictions.length ? html`<div class="warn">${glyphSpan('contradiction', 'Contradiction')} Contradicts: ${claim.contradictions.join(', ')}</div>` : ''}
               <div class="toolbar">
                 <button data-action="claim-ask" @click=${() => send({ type: 'knowledge.act', term: claim.term, action: 'ask' })}>Ask</button>
                 <button data-action="claim-revise" @click=${() => send({ type: 'knowledge.act', term: claim.term, action: 'revise', frequency: 0.9, confidence: 0.9 })}>Revise</button>

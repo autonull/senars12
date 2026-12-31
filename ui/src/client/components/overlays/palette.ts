@@ -14,6 +14,25 @@ import { type Command, dispatchCommand, paletteCommands } from '../../core/comma
 import { eventBus } from '../../core/events';
 import { $activeRenderer } from '../../core/store';
 import { defineSurface, SurfaceComponent } from '../../core/surface';
+import { glyphFor } from '../../utils/glyph-registry';
+
+/** Group header glyphs from the registry (TODO34 P0); unmapped groups stay plain. */
+const GROUP_GLYPHS: Readonly<Record<string, string>> = {
+  Recent: 'history',
+  Compose: 'compose',
+  Graph: 'graph',
+  instrument: 'instrument',
+  view: 'inspect',
+  Views: 'inspect',
+  projection: 'explore',
+};
+
+const groupGlyph = (group: string) => {
+  const meta = glyphFor(GROUP_GLYPHS[group] ?? '');
+  return meta
+    ? html`<span class="group-glyph" style="color:var(--${meta.hue.replace(/\./g, '-')})" aria-hidden="true">${meta.glyph} </span>`
+    : '';
+};
 
 interface Row {
   readonly command: Command;
@@ -68,6 +87,7 @@ export class PaletteView extends SurfaceComponent {
       font-size: var(--typography-scale-xs);
       color: var(--colors-semantic-text-muted);
     }
+    .group-glyph { text-transform: none; letter-spacing: 0; }
     .command {
       display: block;
       width: 100%;
@@ -139,7 +159,7 @@ export class PaletteView extends SurfaceComponent {
             ? html`<ul id="palette-list" role="listbox" aria-label="Commands">
                 ${[...groups].map(
                   ([group, groupRows]) => html`
-                    <li class="group" role="presentation">${group}</li>
+                    <li class="group" role="presentation">${groupGlyph(group)}${group}</li>
                     ${groupRows.map((row) => this.commandRow(row))}
                   `
                 )}

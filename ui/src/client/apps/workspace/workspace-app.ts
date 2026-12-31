@@ -91,12 +91,12 @@ export class MissionComposer extends BaseComponent {
   override connectedCallback(): void {
     super.connectedCallback();
     void this.updateComplete.then(() => {
-      const composer = this.querySelector('senars-composer') as unknown as
+      const composer = this.shadowRoot?.querySelector('senars-composer') as unknown as
         | { open?: (position: { x: number; y: number }) => void }
         | null;
       composer?.open?.({
         x: Math.max(8, (window.innerWidth - 900) / 2),
-        y: Math.max(8, window.innerHeight - 280),
+        y: Math.max(8, window.innerHeight - 360),
       });
     });
   }
@@ -156,8 +156,12 @@ const workspaceMissionControl: Composition = {
   glyphId: 'mission',
   layout: 'auto',
   columns: '64px minmax(0, 1fr) 340px',
-  rows: '40px minmax(0, 1fr) 92px',
-  areas: '"status status status" "rail main inspector" "timeline timeline timeline"',
+  rows: '40px minmax(0, 1fr) 132px 92px',
+  // Pinwheel (non-guillotine) arrangement: no full cut exists, so the layout
+  // compiler emits a grid AST and the grid host renders these exact tracks —
+  // the separable version compiled to dock splits whose pane minimums
+  // distorted the 40px status strip and the graph area.
+  areas: '"status status inspector" "rail main inspector" "rail composer inspector" "rail timeline timeline"',
   cells: [
     { surface: 's-status-rail', area: 'status' },
     { surface: 's-glyph-rail', area: 'rail' },
@@ -167,8 +171,10 @@ const workspaceMissionControl: Composition = {
       viewId: 'mission-graph',
       view: { layer: 'concepts', lens: 'belief', layout: 'breadthfirst' },
     },
-    // Floating composer: fixed-positioned by the composer itself over `main`.
-    { surface: 'mission-composer', area: 'main' },
+    // Floating composer: fixed-positioned by the composer itself; the row is
+    // its reserved dock so the layout compiler keeps the cell (overlapping
+    // areas are deduped by the compiler).
+    { surface: 'mission-composer', area: 'composer' },
     { surface: 'knowledge-dock', area: 'inspector' },
     { surface: 's-trace-replay', area: 'timeline' },
   ],

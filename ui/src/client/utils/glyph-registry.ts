@@ -74,3 +74,36 @@ export const glyphFor = (id: string): GlyphEntry | undefined =>
 
 /** The glyph character for an id, or '' when unregistered (never invent one). */
 export const glyphText = (id: string): string => glyphFor(id)?.glyph ?? '';
+
+/**
+ * Map a free-form provenance source string (knowledge `sources[]`, server
+ * vocabularies) to a registry source glyph id. Unrecognized sources resolve
+ * to `unknown` (◌) — provenance we cannot name is shown as unknown, never
+ * guessed (TODO34 honesty rules).
+ */
+export const sourceGlyphId = (source: string): string => {
+  const s = source.toLowerCase();
+  if (/nal|deriv|infer|deduc/.test(s)) return 'nal';
+  if (/lm|model|llm|gpt/.test(s)) return 'lm';
+  if (/human|user|person/.test(s)) return 'human';
+  if (/peer|agent/.test(s)) return 'peer';
+  if (/percept|sens|inbox|world|observ/.test(s)) return 'perceived';
+  return 'unknown';
+};
+
+/**
+ * Map a notebook block kind to a registry glyph id, or undefined when the
+ * kind carries no epistemic-kind meaning (structural blocks stay glyph-free
+ * rather than borrowing a wrong meaning).
+ */
+const BLOCK_GLYPHS: Readonly<Record<string, string>> = {
+  claim: 'belief',
+  goal: 'goal',
+  question: 'question',
+  derivation: 'nal',
+  'derivation-record': 'nal',
+  budget: 'budget',
+  unparsed: 'unknown',
+};
+
+export const blockGlyphId = (kind: string): string | undefined => BLOCK_GLYPHS[kind];

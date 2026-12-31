@@ -1496,6 +1496,15 @@ const HAND_CURATED_CELLS: VisualCell[] = [
   ),
   {
     ...appPage(
+      'app-mission-control-narrow',
+      'Mission Control — narrow',
+      'Mission Control at a phone width: the docking shell compact mode, graph still the room.',
+      'workspace-mission-control'
+    ),
+    viewport: { width: 390, height: 844 },
+  },
+  {
+    ...appPage(
       'workspace-multi-graph',
       'Twin graph',
       'Two independent graph views over one substrate — each pane owns its zoom, lens, layout and selection.',

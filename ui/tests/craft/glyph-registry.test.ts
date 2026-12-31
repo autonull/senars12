@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { THEME_NAMES, TOKENS } from '../../src/client/styles/tokens.generated';
-import { GLYPHS, glyphFor, glyphText } from '../../src/client/utils/glyph-registry';
+import {
+  blockGlyphId,
+  GLYPHS,
+  glyphFor,
+  glyphText,
+  sourceGlyphId,
+} from '../../src/client/utils/glyph-registry';
 
 const REQUIRED_IDS = [
   'belief', 'goal', 'question', 'contradiction', 'nal', 'lm', 'perceived', 'human', 'peer',
@@ -41,6 +47,29 @@ describe('craft: glyph registry', () => {
       expect(CATEGORIES.has(g.category), g.id).toBe(true);
       expect(g.glyph, g.id).not.toMatch(/[0-9%]/);
     }
+  });
+
+  it('maps free-form provenance sources to source glyphs, unknown when unrecognized', () => {
+    expect(sourceGlyphId('nal-derivation:42')).toBe('nal');
+    expect(sourceGlyphId('LM proposal')).toBe('lm');
+    expect(sourceGlyphId('human-authored')).toBe('human');
+    expect(sourceGlyphId('peer:node-7')).toBe('peer');
+    expect(sourceGlyphId('perception:sensor')).toBe('perceived');
+    expect(sourceGlyphId('some-unregistered-feed')).toBe('unknown');
+    for (const id of ['nal', 'lm', 'human', 'peer', 'perceived', 'unknown']) {
+      expect(glyphFor(sourceGlyphId(id)), id).toBeDefined();
+    }
+  });
+
+  it('maps only epistemic notebook block kinds to glyphs', () => {
+    expect(blockGlyphId('claim')).toBe('belief');
+    expect(blockGlyphId('goal')).toBe('goal');
+    expect(blockGlyphId('question')).toBe('question');
+    expect(blockGlyphId('derivation')).toBe('nal');
+    expect(blockGlyphId('budget')).toBe('budget');
+    expect(blockGlyphId('unparsed')).toBe('unknown');
+    expect(blockGlyphId('heading')).toBeUndefined();
+    expect(blockGlyphId('paragraph')).toBeUndefined();
   });
 
   it('resolves aliases to their canonical entry and nothing for unknown ids', () => {

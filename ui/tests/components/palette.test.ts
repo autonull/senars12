@@ -92,7 +92,8 @@ describe('command palette', () => {
     dispatchCommand('overlay.events');
     dispatchCommand('renderer.graph-3d');
     const el = await mount();
-    expect(el.shadowRoot?.querySelector('.group')?.textContent).toBe('Recent');
+    // Group headers carry their registry glyph (TODO34 P0): 🕘 Recent.
+    expect(el.shadowRoot?.querySelector('.group')?.textContent).toContain('Recent');
     expect(ids(el).slice(0, 2)).toEqual(['renderer.graph-3d', 'overlay.events']);
   });
 });
