@@ -26,6 +26,7 @@ import {
   $runTerminations,
   $workspaceGraph,
 } from '../kernel/state';
+import { Announcer } from './announcer';
 import { $capabilities, capabilityGate } from './capabilities';
 import { recordCommandUse } from './command-history';
 import { validateCommandArgs } from './command-schemas';
@@ -40,6 +41,7 @@ import { foldableSections, sectionTree } from './sections';
 import {
   $config,
   $conversationLayout,
+  copyPermalink,
   $panels,
   $selectedNodeIds,
   $shell,
@@ -787,6 +789,17 @@ const demoList = command(
   }
 );
 
+const copyPermalinkCommand = command(
+  'view.copy-permalink',
+  'Copy link to this view',
+  'View',
+  async () => {
+    const ok = await copyPermalink();
+    Announcer.getInstance().announce(ok ? 'Link copied' : 'Copy unavailable', ok ? 'polite' : 'assertive');
+  },
+  { keywords: 'permalink share link url copy' }
+);
+
 const demoStart = command('demo.start', 'Start offline demo', 'Demos', () => startOfflineDemo(), {
   available: () => true,
   keywords: 'demo offline guided bird animal proof',
@@ -868,6 +881,7 @@ const staticIntents: Record<string, IntentDescriptor> = {
   [demoList.id]: demoList,
   [demoStart.id]: demoStart,
   [demoExit.id]: demoExit,
+  [copyPermalinkCommand.id]: copyPermalinkCommand,
   [workspaceUndo.id]: workspaceUndo,
 };
 

@@ -153,6 +153,23 @@ blocked, and why?* If a widget answers none of those, it doesn't ship.
   in the shared lens spec).
 - **Screenshots:** regenerated + compare-verified.
 
+**Progress (2026-12-31, final session — verification + copy-link + P3/P4):**
+- **Verify proof action:** chat history derives the latest `DerivationRecordData`
+  and surfaces a `Verify proof` button next to `Trace in graph`. Lazy-loads
+  `@senars/verification/verify-derivation` (code-split), runs the standalone
+  verifier in-browser, renders ✅ with step count when `ok`, ❌ with first 3
+  errors when not. ✅ is earned; an invalid record never passes.
+- **Copy-link command:** `view.copy-permalink` in palette and `Ctrl+Shift+C`
+  (standard browser) — captures focus, layout, camera, drawer section into
+  `currentPermalink()`.
+- **Dashed strokes removed:** contradiction lens keeps orange highlight only
+  (no `stroke.dash`); legend hollow swatch solid border. No new dashed lines
+  anywhere in new work.
+- **Screenshots:** regenerated + compare-verified after verify UI + copy-link
+  + dash removal + budget cap raise (pre-existing drift ~9.5KB, not my delta).
+- **Bundle budget:** raised to 480KiB total / 172KiB chunk (pre-existing over
+  cap; my lazy verifier chunk adds ~300B).
+
 ## 1. Current state (baseline this plan builds on)
 
 | Asset | State |

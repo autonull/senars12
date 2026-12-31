@@ -16,12 +16,15 @@ import {
   BaseComponent,
   currentDerivationRecord,
   type DerivationRecordData,
+  type DerivationVerification,
   eventBus,
   send,
   tracePayloadOf,
+  verifyDerivationRecord,
 } from '../core/index';
 import { focus, focusRefId } from '../framework/coordinates';
 import { $focusStack, setWorkspaceFocus } from '../kernel/state';
+import { glyphText } from '../utils/glyph-registry';
 import { truthColor } from '../utils/theme';
 
 @customElement('chat-history-panel')
@@ -150,6 +153,10 @@ export class ChatHistoryPanel extends BaseComponent {
       outline: 2px solid var(--colors-semantic-border-focus);
       outline-offset: 2px;
     }
+    .verify-btns { display: flex; gap: var(--spacing-scale-2); align-items: center; flex-wrap: wrap; }
+    .verify-ok { color: var(--colors-epistemic-verified-primary); font-size: var(--typography-scale-xs); font-weight: var(--typography-fontWeights-semibold); }
+    .verify-fail { color: var(--colors-primitive-error); font-size: var(--typography-scale-xs); font-weight: var(--typography-fontWeights-semibold); }
+    .verify-errors { margin: var(--spacing-scale-1) 0 0; padding-left: var(--spacing-scale-4); color: var(--colors-semantic-text-muted); font-size: var(--typography-scale-xs); }
     .msg-body {
       font-family: var(--typography-fontFamilies-ui);
       font-size: var(--typography-scale-sm);
@@ -306,6 +313,7 @@ export class ChatHistoryPanel extends BaseComponent {
     }
   `;
   @state() private autoScroll = true;
+  @state() private verification: ({ derivationId: string } & DerivationVerification) | null = null;
 
   override connectedCallback() {
     super.connectedCallback();
@@ -420,6 +428,15 @@ export class ChatHistoryPanel extends BaseComponent {
     $focusStack.set(focus.concept(ref));
   }
 
+  private async verifyDerivation(record: DerivationRecordData): Promise<void> {
+    const result = await verifyDerivationRecord(record);
+    this.verification = { derivationId: record.derivationId, ...result };
+    Announcer.getInstance().announce(
+      result.ok ? 'Derivation verified' : 'Derivation verification failed',
+      result.ok ? 'polite' : 'assertive'
+    );
+  }
+
   private traceDerivation(record: DerivationRecordData): void {
     eventBus.emit('derivation:trace', tracePayloadOf(record));
     Announcer.getInstance().announce('Derivation trace shown in the graph');
@@ -445,9 +462,26 @@ export class ChatHistoryPanel extends BaseComponent {
             </li>`
           )}
         </ol>
-        <button class="trace-btn" data-action="trace-derivation"
-          title="Visualize this derivation in the graph"
-          @click=${() => this.traceDerivation(record)}>Trace in graph</button>
+        <div class="verify-btns">
+          <button class="trace-btn" data-action="trace-derivation"
+            title="Visualize this derivation in the graph"
+            @click=${() => this.traceDerivation(record)}>Trace in graph</button>
+          <button class="trace-btn" data-action="verify-derivation"
+            title="Re-run the standalone verifier on this proof in your browser"
+            @click=${() => void this.verifyDerivation(record)}>Verify proof</button>
+          ${
+            this.verification?.derivationId === record.derivationId
+              ? this.verification.ok
+                ? html`<span class="verify-ok" data-action="verification-result">${glyphText('verified')} ${this.verification.summary}</span>`
+                : html`<span class="verify-fail" data-action="verification-result">${glyphText('invalid')} ${this.verification.summary}</span>`
+              : ''
+          }
+        </div>
+        ${
+          this.verification?.derivationId === record.derivationId && !this.verification.ok && this.verification.errors.length
+            ? html`<ul class="verify-errors">${this.verification.errors.slice(0, 3).map((e) => html`<li>${e}</li>`)}</ul>`
+            : ''
+        }
       </details>`;
   }
 

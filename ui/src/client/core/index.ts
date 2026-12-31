@@ -43,8 +43,10 @@ export {
   currentDerivationRecord,
   type DerivationRecordData,
   type DerivationStepData,
+  type DerivationVerification,
   latestDerivationRecord,
   tracePayloadOf,
+  verifyDerivationRecord,
 } from './derivation';
 export { type Coalesced, coalesce } from './coalesce';
 export {

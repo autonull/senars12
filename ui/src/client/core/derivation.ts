@@ -1,6 +1,7 @@
 /** Shared derivation-record lookup for chat and overlay surfaces. */
 
 import type { CognitiveEvent } from '@senars/core';
+import type { DerivationRecord } from '@senars/schemas/derivation-records';
 import {
   type DerivationRecordData,
   type DerivationStepData,
@@ -29,6 +30,33 @@ export const tracePayloadOf = (record: DerivationRecordData): TracePayload => ({
   goalTerm: record.goalTerm,
   finalTruth: record.finalTruth,
 });
+
+/** Honest in-browser verification outcome (TODO34 P3): ✅ only from the verifier. */
+export interface DerivationVerification {
+  readonly ok: boolean;
+  readonly summary: string;
+  readonly errors: readonly string[];
+}
+
+/**
+ * Re-run the standalone derivation verifier in-browser over a projected
+ * record. The verifier is loaded lazily (code-split) so its schema graph
+ * stays out of the initial bundle. Shape failures are reported as findings,
+ * never thrown — an invalid record is a ❌ with reasons, not a crash.
+ */
+export async function verifyDerivationRecord(
+  record: DerivationRecordData
+): Promise<DerivationVerification> {
+  const { verifyRecord } = await import('@senars/verification/verify-derivation');
+  const result = verifyRecord(record as unknown as DerivationRecord);
+  return {
+    ok: result.ok,
+    summary: result.ok
+      ? `Verified · ${result.truthVerified} step${result.truthVerified === 1 ? '' : 's'} re-derived${result.truthSkipped ? ` · ${result.truthSkipped} skipped` : ''}`
+      : 'Verification failed',
+    errors: result.errors,
+  };
+}
 
 /** Attach the latest proof only when it arrived after the latest user turn. */
 export function currentDerivationRecord(

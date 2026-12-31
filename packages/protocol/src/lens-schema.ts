@@ -104,7 +104,7 @@ export function builtinLensSpecs(): LensSpec[] {
     {
       id: 'contradiction',
       label: 'Conflicts',
-      description: 'Where beliefs conflict — highlight with orange and dashed stroke',
+      description: 'Where beliefs conflict — highlight with orange',
       requires: ['truth-revision'],
       modulation: {
         op: 'union',
@@ -113,11 +113,6 @@ export function builtinLensSpecs(): LensSpec[] {
             op: 'when',
             predicate: 'isContradiction',
             child: { op: 'channel', channel: 'color', child: { op: 'const', value: '#ffaa00' } },
-          },
-          {
-            op: 'when',
-            predicate: 'isContradiction',
-            child: { op: 'channel', channel: 'stroke.dash', child: { op: 'const', value: '4 2' } },
           },
         ],
       },

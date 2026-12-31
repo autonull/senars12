@@ -69,7 +69,7 @@ export class GraphLegend extends BaseComponent {
     }
     .legend-swatch.hollow {
       background: transparent;
-      border: 1px dashed var(--colors-epistemic-unknown-primary);
+      border: 1px solid var(--colors-epistemic-unknown-primary);
     }
     .legend-glyph {
       width: 16px; text-align: center; flex-shrink: 0; line-height: 1;

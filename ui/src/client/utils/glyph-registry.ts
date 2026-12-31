@@ -36,6 +36,7 @@ export const GLYPHS: readonly GlyphEntry[] = [
   // Earned / epistemic status
   entry({ id: 'contradiction', glyph: '⚡', label: 'Contradiction', hue: 'colors.cognitiveLens.contradiction.primary', category: 'status' }),
   entry({ id: 'verified', glyph: '✅', label: 'Verified', hue: 'colors.epistemic.verified.primary', category: 'status' }),
+  entry({ id: 'invalid', glyph: '❌', label: 'Verification failed', hue: 'colors.primitive.error', category: 'status' }),
   entry({ id: 'unknown', glyph: '◌', label: 'Unknown / abstained', hue: 'colors.epistemic.unknown.primary', category: 'status' }),
   entry({ id: 'cycles', glyph: '🧠', label: 'Reasoning cycles', hue: 'colors.surfaceKind.notebook.primary', category: 'status' }),
   entry({ id: 'budget', glyph: '💰', label: 'Budget', hue: 'colors.primitive.warning', category: 'status' }),
