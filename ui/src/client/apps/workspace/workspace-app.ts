@@ -11,7 +11,10 @@
  * a registered composition (`?preset=<id>` addresses it), so the layout itself
  * is user-customisable through the same registry as the Studio and the Lab:
  *
- *   workspace           the default IDE (document + composer + console + rail)
+ *   workspace-mission-control  the default screen (TODO34 P1): status rail,
+ *                              full-bleed graph, floating composer, inspector,
+ *                              glyph rail and timeline scrubber
+ *   workspace           the document IDE (document + composer + console + rail)
  *   workspace-graph     graph-first, composer below
  *   workspace-notebook  document + inspector, no spatial view
  *   workspace-console   the raw engine console with the map beside it
@@ -38,6 +41,8 @@ import '../../components/studio/economy-panel';
 import '../../components/studio/focus-bags';
 import '../../components/studio/kernel-panel';
 import '../../components/studio/trace-replay';
+import '../../components/glyph-rail';
+import '../../components/status-rail';
 import '../../components/instrument/cycle-controls';
 import '../../components/instrument/gate-inspector';
 import '../../components/instrument/trace-viewer';
@@ -68,6 +73,36 @@ export class ComposerSurface extends BaseComponent {
 
   protected override render(): TemplateResult {
     return html`<senars-composer placement="docked"></senars-composer>`;
+  }
+}
+
+/**
+ * Mission-control composer: the one composer in floating placement,
+ * bottom-center over the graph. Opened on mount at the viewport bottom;
+ * drag to move (the composer's own positioning). No docked instance exists
+ * in this preset, so the floating instance is the live one.
+ */
+@customElement('mission-composer')
+export class MissionComposer extends BaseComponent {
+  static override styles = css`
+    :host { display: block; height: 100%; min-height: 0; }
+  `;
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    void this.updateComplete.then(() => {
+      const composer = this.querySelector('senars-composer') as unknown as
+        | { open?: (position: { x: number; y: number }) => void }
+        | null;
+      composer?.open?.({
+        x: Math.max(8, (window.innerWidth - 900) / 2),
+        y: Math.max(8, window.innerHeight - 280),
+      });
+    });
+  }
+
+  protected override render(): TemplateResult {
+    return html`<senars-composer placement="floating"></senars-composer>`;
   }
 }
 
@@ -111,9 +146,40 @@ const RIGHT_RAIL: Composition = {
 };
 
 /** The default IDE: document | rail, console under the document. */
+/** Mission Control (TODO34 P1): the new default screen at `/` — status rail
+ * over a full-bleed graph, floating composer, glyph rail, inspector drawer
+ * (knowledge dock) and the trace-replay timeline scrubber along the bottom. */
+const workspaceMissionControl: Composition = {
+  id: 'workspace-mission-control',
+  name: 'Mission Control',
+  purpose: 'operate',
+  glyphId: 'mission',
+  layout: 'auto',
+  columns: '64px minmax(0, 1fr) 340px',
+  rows: '40px minmax(0, 1fr) 92px',
+  areas: '"status status status" "rail main inspector" "timeline timeline timeline"',
+  cells: [
+    { surface: 's-status-rail', area: 'status' },
+    { surface: 's-glyph-rail', area: 'rail' },
+    {
+      surface: 'graph-surface',
+      area: 'main',
+      viewId: 'mission-graph',
+      view: { layer: 'concepts', lens: 'belief', layout: 'breadthfirst' },
+    },
+    // Floating composer: fixed-positioned by the composer itself over `main`.
+    { surface: 'mission-composer', area: 'main' },
+    { surface: 'knowledge-dock', area: 'inspector' },
+    { surface: 's-trace-replay', area: 'timeline' },
+  ],
+  globals: GLOBALS,
+};
+
 const workspace: Composition = {
   id: 'workspace',
   name: 'Workspace',
+  purpose: 'read-write',
+  glyphId: 'notebook',
   layout: 'auto',
   columns: 'minmax(0, 1fr) 420px',
   rows: 'minmax(0, 1fr) 190px',
@@ -130,6 +196,8 @@ const workspace: Composition = {
 const workspaceGraph: Composition = {
   id: 'workspace-graph',
   name: 'Graph Studio',
+  purpose: 'explore',
+  glyphId: 'graph',
   layout: 'auto',
   columns: 'minmax(0, 1fr) 380px',
   rows: 'minmax(0, 1fr) 168px',
@@ -146,6 +214,8 @@ const workspaceGraph: Composition = {
 const workspaceNotebook: Composition = {
   id: 'workspace-notebook',
   name: 'Notebook',
+  purpose: 'read-write',
+  glyphId: 'notebook',
   layout: 'auto',
   columns: 'minmax(0, 1fr) 360px',
   rows: 'minmax(0, 1fr)',
@@ -161,6 +231,8 @@ const workspaceNotebook: Composition = {
 const workspaceConsole: Composition = {
   id: 'workspace-console',
   name: 'Console',
+  purpose: 'operate',
+  glyphId: 'console',
   layout: 'auto',
   columns: 'minmax(0, 1fr) 440px',
   rows: 'minmax(0, 1fr)',
@@ -176,6 +248,8 @@ const workspaceConsole: Composition = {
 const workspaceCustomize: Composition = {
   id: 'workspace-customize',
   name: 'Customize',
+  purpose: 'configure',
+  glyphId: 'configure',
   layout: 'auto',
   columns: 'minmax(0, 1.2fr) minmax(0, 1fr)',
   rows: 'minmax(0, 1fr) minmax(0, 1fr)',
@@ -192,6 +266,8 @@ const workspaceCustomize: Composition = {
 const workspaceGraph3d: Composition = {
   id: 'workspace-graph-3d',
   name: 'Graph 3D',
+  purpose: 'explore',
+  glyphId: 'graph',
   layout: 'auto',
   cells: [{ surface: 'graph-surface' }],
   globals: { ...GLOBALS, layer: 'concepts', mode: '3d', fit: 'fit' },
@@ -201,6 +277,8 @@ const workspaceGraph3d: Composition = {
 const workspaceMultiGraph: Composition = {
   id: 'workspace-multi-graph',
   name: 'Twin Graph',
+  purpose: 'explore',
+  glyphId: 'graph',
   layout: 'auto',
   columns: 'minmax(0, 1fr) minmax(0, 1fr)',
   rows: 'minmax(0, 1fr)',
@@ -226,6 +304,8 @@ const workspaceMultiGraph: Composition = {
 const workspaceInstrument: Composition = {
   id: 'workspace-instrument',
   name: 'Instrument',
+  purpose: 'inspect',
+  glyphId: 'instrument',
   layout: 'rail',
   cells: [
     { surface: 'graph-surface', area: 'main' },
@@ -241,6 +321,8 @@ const workspaceInstrument: Composition = {
 const workspaceDebug: Composition = {
   id: 'workspace-debug',
   name: 'Debug',
+  purpose: 'inspect',
+  glyphId: 'instrument',
   layout: 'grid',
   cells: [
     { surface: 's-trace-replay' },
@@ -256,6 +338,8 @@ const workspaceDebug: Composition = {
 const workspaceAuthoring: Composition = {
   id: 'workspace-authoring',
   name: 'Authoring',
+  purpose: 'configure',
+  glyphId: 'configure',
   layout: 'h',
   cells: [{ surface: 's-config-editor' }, { surface: 's-capability-browser' }],
   globals: GLOBALS,
@@ -263,6 +347,7 @@ const workspaceAuthoring: Composition = {
 
 /** Every Workspace arrangement, in preset-menu order. */
 export const WORKSPACE_PRESETS: readonly Composition[] = [
+  workspaceMissionControl,
   workspace,
   workspaceGraph,
   workspaceNotebook,
@@ -286,7 +371,7 @@ export const WORKSPACE_APP: AppDescriptor<'workspace'> = defineApp({
     surfaces: {},
   }),
   icon: 'dashboard',
-  composition: workspace,
+  composition: workspaceMissionControl,
   connection: {
     url: '/ws',
     reconnect: true,
@@ -294,4 +379,4 @@ export const WORKSPACE_APP: AppDescriptor<'workspace'> = defineApp({
   capability: 'language',
 });
 
-export { workspace as workspaceComposition };
+export { workspace as workspaceComposition, workspaceMissionControl };

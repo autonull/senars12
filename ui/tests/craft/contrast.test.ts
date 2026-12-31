@@ -191,6 +191,31 @@ const CONTRAST_PAIRS: Array<{
     minRatio: 3,
     level: 'AA-large',
   },
+  // TODO34 P0 token v2: surface-kind, provenance-source and epistemic hues
+  // are text/icon carriers (badges, glyph labels) — AA-large on the base.
+  ...(
+    [
+      'colors.surfaceKind.graph.primary',
+      'colors.surfaceKind.notebook.primary',
+      'colors.surfaceKind.knowledge.primary',
+      'colors.surfaceKind.console.primary',
+      'colors.surfaceKind.config.primary',
+      'colors.source.lm.primary',
+      'colors.source.nal.primary',
+      'colors.source.perceived.primary',
+      'colors.source.human.primary',
+      'colors.source.peer.primary',
+      'colors.epistemic.unknown.primary',
+      'colors.epistemic.abstained.primary',
+      'colors.epistemic.verified.primary',
+    ] as const
+  ).map((fg) => ({
+    name: `${fg} on base`,
+    fg,
+    bg: 'colors.semantic.bg-base',
+    minRatio: 3,
+    level: 'AA-large' as const,
+  })),
 ];
 
 describe('craft: contrast', () => {

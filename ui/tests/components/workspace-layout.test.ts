@@ -51,7 +51,7 @@ describe('WorkspaceLayout AST', () => {
   });
 
   it('compiles the default workspace into a split layout with the document column on the left', () => {
-    const layout = compileComposition(WORKSPACE_PRESETS[0]!);
+    const layout = compileComposition(WORKSPACE_PRESETS.find((p) => p.id === 'workspace')!);
     expect(layout.kind).toBe('split');
     if (layout.kind !== 'split') return;
     expect(layout.direction).toBe('row');
@@ -81,7 +81,7 @@ describe('Layout hosts', () => {
   });
 
   it('DockHost mounts a preset, splits, closes and reopens with element/state survival', async () => {
-    const layout = compileComposition(WORKSPACE_PRESETS[0]!);
+    const layout = compileComposition(WORKSPACE_PRESETS.find((p) => p.id === 'workspace')!);
     const host = renderHost(new DockHost(), layout);
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(host.element.querySelectorAll('.dv-tab').length).toBeGreaterThan(0);
@@ -135,7 +135,7 @@ describe('Layout hosts', () => {
   });
 
   it('TabHost flattens to tabs and cycles panes', () => {
-    const layout = compileComposition(WORKSPACE_PRESETS[0]!);
+    const layout = compileComposition(WORKSPACE_PRESETS.find((p) => p.id === 'workspace')!);
     const host = renderHost(new TabHost(), layout, { supportsDocking: false });
     const tabs = host.element.querySelectorAll('.workspace-tab');
     expect(tabs.length).toBe(flattenWorkspaceLayout(layout).length);
@@ -160,7 +160,7 @@ describe('Layout hosts', () => {
   });
 
   it('persists layout state per named workspace through WorkspaceState', () => {
-    const layout = compileComposition(WORKSPACE_PRESETS[0]!);
+    const layout = compileComposition(WORKSPACE_PRESETS.find((p) => p.id === 'workspace')!);
     savePersistedLayout('workspace', {
       ast: layout,
       host: 'dock',
@@ -189,7 +189,7 @@ describe('Layout hosts', () => {
   });
 
   it('chooses tabs on compact viewports and grid only for grid ASTs', () => {
-    const defaultLayout = compileComposition(WORKSPACE_PRESETS[0]!);
+    const defaultLayout = compileComposition(WORKSPACE_PRESETS.find((p) => p.id === 'workspace')!);
     const gridLayout = compileComposition(WORKSPACE_PRESETS.find((p) => p.id === 'workspace-debug')!);
     expect(layoutHostKind(defaultLayout, false)).toBe('dock');
     expect(layoutHostKind(defaultLayout, true)).toBe('tabs');

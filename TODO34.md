@@ -49,6 +49,30 @@ blocked, and why?* If a widget answers none of those, it doesn't ship.
 - **Presets: organized by purpose, count flexible.** Different arrangements for different
   jobs (operate, read/write, explore, inspect, configure) — not a fixed number.
 
+**Progress (2026-12-31, this session):**
+- **P0 shipped:** `AGENTS.ui.md` §2 amended (encoding-saturated color + honesty
+  rules; §2.2 now registry-only glyphs). Token v2: `colors.surfaceKind.*`,
+  `colors.source.*`, `colors.epistemic.*` with light parity
+  (`pnpm build:tokens`), `typography.numericFeatures` +
+  `typography.letterSpacing.label`. Glyph registry at
+  `ui/src/client/utils/glyph-registry.ts` (28 entries + `derivation`/`drives`
+  aliases) gated by `tests/craft/glyph-registry.test.ts` and the new contrast
+  pairs in `tests/craft/contrast.test.ts`.
+- **P1 shipped (preset + rails):** `workspace-mission-control` is the default
+  (`DEFAULT_PRESET`, app composition); `s-status-rail` and `s-glyph-rail`
+  components; floating composer via existing `placement="floating"` opened on
+  mount; visual cell `app-mission-control` baseline generated and passing.
+- **P4 switcher shipped:** purpose optgroups + glyph-prefixed preset options.
+- **Verified green:** typecheck; unit 1155; design 15; a11y 4; craft 310;
+  golden (2 default-dependent specs updated to `?preset=workspace`, pass);
+  visual `app-mission-control` + spot-check `app-notebook` pass.
+- **Next, in order:** (1) finish P0 glyph-tagging (palette results, notebook
+  gutter, knowledge queue — needs a `sources[]` to provenance-kind map);
+  (2) P1 admission moment inside the floating composer + mission-control
+  golden E2E + narrow cell; (3) P2 encodings/legend/charts/gate inbox;
+  (4) P3 claim cards + verify action; (5) P5 motion/share; (6) P6 full
+  verification incl. broad visual refresh.
+
 ## 1. Current state (baseline this plan builds on)
 
 | Asset | State |
@@ -99,43 +123,43 @@ navigates away.
 ## 3. Phases
 
 ### P0 — Foundations: tokens, glyphs, type (no layout change)
-- [ ] **Amend `AGENTS.ui.md` §2**: replace neutral-chrome doctrine with *encoding-saturated
+- [x] **Amend `AGENTS.ui.md` §2**: replace neutral-chrome doctrine with *encoding-saturated
       color* — hue is identity for surface-kinds/lenses/status and carries quantity in
       data; one-meaning-per-color, redundant encoding (never color alone), and contrast
       gates remain hard rules. Add the honesty rules: no unearned badges, unknown ≠ false
       (hollow ◌ state required wherever truth is shown), uncalibrated systems self-label.
       (Doctrine first, code second.)
-- [ ] **Token v2** (`design-tokens.json`): per-surface-kind accent hues (graph/notebook/
+- [x] **Token v2** (`design-tokens.json`): per-surface-kind accent hues (graph/notebook/
       knowledge/console/config), full truth/lens/status scales, light+dark parity.
       Contrast-checked by test (existing design suite + new token contrast gate).
-- [ ] **Glyph registry as data** (one table, tested): kind → emoji + hue + label —
+- [x] **Glyph registry as data** (one table, tested): kind → emoji + hue + label —
       🐦 belief, 🎯 goal, ❓ question, ⚡ contradiction, 🧮 derivation, 🤖 LM proposal,
       📥 perception, 👤 human, 👥 peer, 🕘 history, ✅ verified, 🔍 inspect, ✍️ compose,
       🎛️ configure, 📚 knowledge, 🖥️ console/op, 🧪 test, 🗂️ memory, 💾 checkpoint,
       🧠 drives/status, 💰 budget. Every surface consumes the registry; no ad-hoc emoji.
-- [ ] **Typography cleanup (no display face)**: classic stack refinement — weight/size
+- [x] **Typography cleanup (no display face)**: classic stack refinement — weight/size
       hierarchy tokens, tabular numerals for truth/counters, mono reserved for Narsese +
       values, sentence-case labels. Wordmark becomes plain text (or glyph+text); the
       canvas is the brand.
-- [ ] Apply glyphs to the *already-built* surfaces: preset switcher, palette results,
+- [ ] Apply glyphs to the *already-built* surfaces: preset switcher, palette results, *(2026-12-31: preset switcher + mission status rail done; palette results, notebook block gutter and knowledge queue still to glyph-tag — knowledge `sources[]` are free-form strings needing a source vocabulary map first, palette groups have no clean kind mapping yet)*
       notebook block gutter, knowledge queue, status dots → glyph+color badges.
 - Verify: `test:design` + new `glyph-registry`/`token-contrast` tests; baselines for
   affected cells regenerated (absolute paths, mtime-checked — TODO33 lesson).
 
 ### P1 — Mission Control: the new default screen
-- [ ] New default preset `workspace-mission-control` at `/`: full-bleed scoped graph,
+- [ ] New default preset `workspace-mission-control` at `/`: full-bleed scoped graph, *(2026-12-31: preset shipped as the default — status rail, glyph rail, scoped full-bleed graph, floating composer opened on mount, knowledge inspector, trace-replay timeline row. Remaining inside this bullet: composer-internal expansion into formalization candidates with ambiguity flags (the admission moment), narrow-viewport cell)*
       floating composer (bottom-center, expands on focus into formalization candidates
       with ambiguity flags — the admission moment, center-stage), top status rail
       (connection, cycles, budget gauges, ⚡ count, pane count), left glyph rail
       (🐦 🎯 ⚡ ❓ 🕘 👤 …jump-to-kind/lens), right inspector drawer, bottom timeline scrubber.
-- [ ] Status rail is one component over live atoms: `$connectionState`, cycle count,
+- [ ] Status rail is one component over live atoms: `$connectionState`, cycle count, *(2026-12-31: shipped as `s-status-rail` over $connectionState/$cycleCount/$agentBudget/$memoryBudget/$cognitiveMetrics/$knowledgeContradictions, glyph+label badges, budget shows the unknown glyph until a source reports. Remaining: folding the chrome `s-work-status` into it — chrome is shared with non-mission apps, so this needs a chrome-level decision)*
       budget spend per dimension (`BUDGET_RESOURCES`), contradiction count, LM spend.
       Existing `s-work-status`/`s-outcome-markers` fold into it — no second status path.
-- [ ] Timeline scrubber surface: event-log-backed (cycle index), drives focus + graph
+- [ ] Timeline scrubber surface: event-log-backed (cycle index), drives focus + graph *(2026-12-31: bottom row currently mounts the existing `s-trace-replay` surface; a cycle-accurate event-log cursor scrubber is still to build — see open question below)*
       time-travel via existing replay/checkpoint machinery; play/pause/step.
-- [ ] Shell migration: `/` defaults to mission control; old `workspace` preset remains
+- [x] Shell migration: `/` defaults to mission control; old `workspace` preset remains
       one palette command away (`?preset=workspace`), zero capability removed.
-- Verify: new golden E2E (type belief in floating composer → admitted, drawn, proved —
+- Verify: new golden E2E (type belief in floating composer → admitted, drawn, proved — *(2026-12-31: visual cell `app-mission-control` generated + compare-passing; the mission-control golden Q1 flow is NOT yet written — existing golden specs that assumed the old default now address `?preset=workspace` explicitly)*
   the acceptance Q1 flow in the new shell); visual cells for mission control (wide/narrow).
 
 ### P2 — Data-visualization language
@@ -177,13 +201,13 @@ navigates away.
 - Verify: golden E2E (ask → Why? → trace → verify badge); craft tests for claim cards.
 
 ### P4 — Purpose presets (curation, not removal)
-- [ ] Group presets by job in the switcher + palette, glyph-first:
+- [ ] Group presets by job in the switcher + palette, glyph-first: *(2026-12-31: switcher done — `Composition.purpose`/`glyphId` (ui-contract) + optgroups/glyph prefixes in app-chrome, all 11 workspace presets tagged. Remaining: palette grouping)*
       🚀 **Operate** (mission control) · 📖 **Read/Write** (notebook+composer+knowledge) ·
       🕸️ **Explore** (single graph / twin graph / graph-3d) · 🔬 **Inspect** (instrument,
       debug, authoring) · 🎛️ **Configure** (customize). Every current preset reachable
       in ≤2 gestures; switcher shows purpose groups, not a flat 10-item list.
 - [ ] Per-purpose empty states that teach the job (one primary action, glyph-led).
-- [ ] Shareable purpose URLs (`?preset=…` unchanged) + copy-link preserving
+- [ ] Shareable purpose URLs (`?preset=…` unchanged) + copy-link preserving *(URLs unchanged and working; copy-link preserving focus/camera/lens/layout per pane still to build — note scoped graph views do not yet sync `focus=` to the URL, see p8-craft golden spec)*
       focus/camera/lens/layout per pane (builds on scoped view state).
 - Verify: preset-switch golden flows; workspace-app preset tests updated.
 
@@ -255,8 +279,10 @@ pnpm verify             # full gate
 - Share-card format (PNG only vs PNG+SVG+Narsese sidecar) — PNG first.
 
 ---
-**Next session starts here:** P0 — amend `AGENTS.ui.md` §2 (encoding-saturated color +
-honesty rules), ship token v2 + the glyph registry with contrast tests, and glyph-tag the
-existing surfaces. Everything else builds on the registry; no phase jumps ahead of it.
-Judge every later addition by the north-star test: *does it help someone tell what is
+**Next session starts here:** Finish P0 remaining glyph-tagging (palette
+results, notebook gutter, knowledge queue — first map free-form knowledge
+`sources[]` to registry source kinds), then the P1 admission moment inside the
+floating composer (formalization candidates + ambiguity flags + gate verdict)
+with its golden Q1 E2E. Everything builds on the shipped registry/tokens/rails;
+judge every addition by the north-star test: *does it help someone tell what is
 true, how well it is known, and why — or is it theater?*

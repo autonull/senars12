@@ -13,6 +13,7 @@ import { dispatchCommand } from '../../core/commands';
 import { $config, $workspaceStateNotice } from '../../core/index';
 import { resetWorkspaceState } from '../../core/workspace-state';
 import { type Composition, compositionFor, getCompositions } from '../../framework/composition';
+import { glyphFor, glyphText } from '../../utils/glyph-registry';
 import { $connectionState } from '../../kernel/index';
 import '../../components/layout-menu';
 import '../../components/outcome-markers';
@@ -204,7 +205,7 @@ export class AppChrome extends BaseComponent {
   @property({ type: String }) presetId = '';
 
   @state() private connectionState: ConnectionState = 'disconnected';
-  @state() private compositions: readonly { id: string; name: string }[] = [];
+  @state() private compositions: readonly Composition[] = [];
   @state() private themeMode: ThemeMode = 'dark';
   @state() private density: 'comfortable' | 'compact' = 'comfortable';
   @state() private stateNotice: string | null = null;
@@ -256,7 +257,28 @@ export class AppChrome extends BaseComponent {
   };
 
   private refreshCompositions(): void {
-    this.compositions = getCompositions().map((c) => ({ id: c.id, name: c.name }));
+    this.compositions = getCompositions();
+  }
+
+  /** Preset options: glyph-prefixed, grouped by purpose (optgroup) when any preset declares one. */
+  private presetOptions(): TemplateResult[] {
+    const option = (c: Composition): TemplateResult => {
+      const glyph = c.glyphId ? glyphText(c.glyphId) : '';
+      return html`<option value=${c.id} ?selected=${c.id === this.presetId}>${glyph ? `${glyph} ` : ''}${c.name}</option>`;
+    };
+    if (!this.compositions.some((c) => c.purpose)) return this.compositions.map(option);
+    const groups = new Map<string, Composition[]>();
+    for (const c of this.compositions) {
+      const key = c.purpose ?? '';
+      groups.set(key, [...(groups.get(key) ?? []), c]);
+    }
+    return [...groups].map(([purpose, items]) => {
+      const meta = purpose ? glyphFor(purpose) : undefined;
+      const label = meta ? `${meta.glyph} ${meta.label}` : purpose;
+      return label
+        ? html`<optgroup label=${label}>${items.map(option)}</optgroup>`
+        : html`${items.map(option)}`;
+    });
   }
 
   private onPresetChange = (e: Event): void => {
@@ -289,10 +311,7 @@ export class AppChrome extends BaseComponent {
                 <div class="preset-switcher">
                   <span class="selector-label">View</span>
                   <select @change=${this.onPresetChange} aria-label="Select preset">
-                    ${this.compositions.map(
-                      (c) =>
-                        html`<option value=${c.id} ?selected=${c.id === this.presetId}>${c.name}</option>`
-                    )}
+                    ${this.presetOptions()}
                   </select>
                 </div>
               `

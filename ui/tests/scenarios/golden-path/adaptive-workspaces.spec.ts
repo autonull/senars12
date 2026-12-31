@@ -7,6 +7,10 @@ test('first-run offline demo attaches Why? and shares focus across workspaces @g
 }) => {
   test.setTimeout(90_000);
   await waitConnected(testApi);
+  // The demo attaches Why? in the Notebook, which lives in the `workspace`
+  // preset; `/` now defaults to Mission Control (TODO34 P1).
+  await page.goto('/?preset=workspace');
+  await waitConnected(testApi);
 
   const demoButton = page.getByRole('button', { name: 'Try offline demo' });
   await expect(demoButton).toBeVisible();

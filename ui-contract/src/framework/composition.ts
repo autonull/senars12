@@ -81,6 +81,10 @@ export type Cell =
 export interface Composition {
   readonly id: string;
   readonly name: string;
+  /** Purpose group id for the preset switcher (TODO34 P4; glyph-registry purpose ids). */
+  readonly purpose?: string;
+  /** Glyph registry id prefixing this preset in the switcher (never rendered alone). */
+  readonly glyphId?: string;
   readonly cells: readonly Cell[];
   readonly layout: LayoutId;
   readonly globals?: Globals;

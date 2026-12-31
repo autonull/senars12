@@ -9,7 +9,9 @@ test('P8.2 — keyboard-reachable graph contents and craft target sizes @golden'
   test.setTimeout(90_000);
   await testControl.resetAll();
   await waitConnected(testApi);
-  await page.goto('/');
+  // `/` defaults to Mission Control (TODO34 P1), whose scoped graph view does
+  // not sync focus into the URL; the global workspace graph still does.
+  await page.goto('/?preset=workspace');
   await waitConnectedDirect(page);
 
   // Every canvas node is reachable from the keyboard mirror.

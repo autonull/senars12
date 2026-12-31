@@ -31,7 +31,7 @@ import {
 import { LENS_FACETS } from '../../utils/lens-catalog';
 
 /** The preset a fallback shell opens on when the URL names none. */
-export const DEFAULT_PRESET = 'workspace';
+export const DEFAULT_PRESET = 'workspace-mission-control';
 
 const SHAPES = ['graph', 'table'] as const;
 const FITS = ['legible', 'fit'] as const;

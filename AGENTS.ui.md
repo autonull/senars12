@@ -73,9 +73,23 @@ If any answer is "no", the work is not done.
 
 ## 2. Form follows function — color, iconography, emphasis
 
-**Chrome is neutral. Color carries meaning.** Backgrounds, panels, borders and
-generic controls are pure grays (dark and light themes). Hue is spent only where
-it encodes data or identity, so a single glance reads state.
+**Encoding-saturated color** (TODO34; replaces the older neutral-chrome rule).
+Backgrounds, panels, borders and generic controls stay gray, but hue is spent
+generously wherever it encodes: surface-kind (`colors.surfaceKind.*`), lens,
+provenance source (`colors.source.*`), epistemic state
+(`colors.epistemic.*`), and quantity in data (truth hue, confidence opacity).
+Every pixel either encodes information or stays quiet — expressive color is
+allowed *because* it is meaningful, never as decoration. Honesty rules are
+hard:
+
+- **No badge without earning it.** ✅ verified means the standalone verifier
+  actually re-ran the proof; ⚡ means a live contradiction exists in scope;
+  💰 bars are real spend. If it cannot be computed, it is not displayed.
+- **Unknown ≠ false.** A hollow ◌ glyph (registry id `unknown`) is the required
+  state wherever truth is shown but not known; abstained systems say
+  "uncalibrated" instead of dressing up a number.
+- **Never color alone.** Hue always pairs with glyph, label, or shape
+  (redundant encoding); glyphs carry kind/source only, never magnitude.
 
 ### 2.1 Palette contract
 
@@ -95,6 +109,9 @@ exist: an unknown `var(--…)` with no fallback makes the CSS declaration invali
 | ------------------------------ | ------------------------------------------------------------------------------- | ----------------------------------------------- |
 | Surface / chrome               | `colors.semantic.bg-*`, `colors.semantic.border-*`, `colors.primitive.void*`, `colors.primitive.panel*` | gray backgrounds, panels, dividers, inputs      |
 | Generic accent / emphasis      | `colors.semantic.accent-primary` (`-dim`, `-subtle`)                            | neutral near-white; focus-adjacent chrome       |
+| Surface kind                   | `colors.surfaceKind.{graph,notebook,knowledge,console,config}` (`primary`/`dim`/`subtle`/`bg`) | preset/pane identity in switcher, rails, empty states |
+| Provenance source              | `colors.source.{lm,nal,perceived,human,peer}` | claim provenance badges (who/what produced it)  |
+| Epistemic state                | `colors.epistemic.{unknown,abstained,verified}` | hollow ◌ unknown/abstain; ✅ verified (earned only) |
 | Belief / epistemic / linkage   | `colors.cognitiveLens.belief.*`, `colors.primitive.belief*` | belief nodes, citation links, thread edges      |
 | Goal / teleological            | `colors.cognitiveLens.goal.*`, `colors.primitive.accent-magenta*`               | goal nodes, goal lens UI                        |
 | Contradiction / caution        | `colors.cognitiveLens.contradiction.*`, `colors.primitive.accent-amber*`        | contradictions, unsaved/dirty indicators        |
@@ -107,9 +124,11 @@ Rules:
 
 - **One meaning, one color.** A color that appears in a legend must appear on
   the canvas with the same meaning and nowhere decorative.
-- **Never color for decoration.** If removing the color loses no information,
-  it should be gray. Headings, form headings, chrome icons, dividers stay
-  neutral.
+- **Color must encode.** Saturation/opacity carry quantity (confidence),
+  hue carries identity (kind/source/status), size carries priority. If removing
+  a hue loses no information it should be gray — but identity hues on
+  surface-kinds, lenses, sources and status are information, not decoration,
+  and are expected (TODO34). Headings and dividers stay neutral.
 - **Vivid is allowed in data.** Truth-hue nodes, lens colors, contradiction
   badges, status dots, charts — saturated and consistent.
 - **Status is one palette, one primitive.** Connection/run status uses
@@ -149,9 +168,14 @@ Rules:
 - Icons never stand alone without a label unless the meaning is universal and
   has a `title` + `aria-label` (close, settings, run, search). When in doubt,
   icon + label.
-- Emoji are allowed only inside content (artifact text, user data) and as
-  graph/3D node glyphs when their meaning is part of a legend. Do not use emoji
-  as UI chrome.
+- Mnemonic glyphs (emoji) are chrome *only* through the glyph registry
+  (`ui/src/client/utils/glyph-registry.ts`, gated by
+  `tests/craft/glyph-registry.test.ts` + the emoji lint): one table of
+  kind/source/status/action/purpose glyphs, each with a label and a hue token.
+  A glyph not in the registry does not ship; components never hardcode emoji.
+  Glyph + label + color always travel together (platform emoji rendering
+  varies), and glyphs never carry magnitude — quantities stay numeric.
+  Emoji in user/artifact content is, as before, content, not chrome.
 - Status uses the one status palette and the shared badge/dot primitive; do not
   introduce a new "green" or fork per-component badge styles.
 
@@ -162,7 +186,9 @@ Rules:
 3. One primary action per region (the composer's send, the form's submit).
 4. Destructive actions are quiet until confirmed (red only on hover/confirm).
 5. Numeric/data text uses the data font (`typography-fontFamilies-data`) and
-   tabular numerals where alignment matters (truth values, counts, tokens).
+   tabular numerals (`--typography-numericFeatures`) where alignment matters
+   (truth values, counts, tokens); section labels use
+   `--typography-letterSpacing-label`.
 
 ---
 

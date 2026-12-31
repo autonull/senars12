@@ -29,7 +29,43 @@
       "info": "#5aa9ff",
       "belief": "#5aa9ff",
       "belief-dim": "#3d7fc4",
-      "belief-subtle": "rgba(90, 169, 255, 0.12)"
+      "belief-subtle": "rgba(90, 169, 255, 0.12)",
+      "kind-graph": "#2dd4bf",
+      "kind-graph-dim": "#14b8a6",
+      "kind-graph-subtle": "rgba(45, 212, 191, 0.12)",
+      "kind-notebook": "#a78bfa",
+      "kind-notebook-dim": "#8b5cf6",
+      "kind-notebook-subtle": "rgba(167, 139, 250, 0.12)",
+      "kind-knowledge": "#5aa9ff",
+      "kind-knowledge-dim": "#3d7fc4",
+      "kind-knowledge-subtle": "rgba(90, 169, 255, 0.12)",
+      "kind-console": "#3fd68f",
+      "kind-console-dim": "#22b573",
+      "kind-console-subtle": "rgba(63, 214, 143, 0.10)",
+      "kind-config": "#fb923c",
+      "kind-config-dim": "#ea580c",
+      "kind-config-subtle": "rgba(251, 146, 60, 0.12)",
+      "source-lm": "#a78bfa",
+      "source-lm-dim": "#8b5cf6",
+      "source-lm-subtle": "rgba(167, 139, 250, 0.12)",
+      "source-nal": "#2dd4bf",
+      "source-nal-dim": "#14b8a6",
+      "source-nal-subtle": "rgba(45, 212, 191, 0.12)",
+      "source-perceived": "#3fd68f",
+      "source-perceived-dim": "#22b573",
+      "source-perceived-subtle": "rgba(63, 214, 143, 0.10)",
+      "source-human": "#5aa9ff",
+      "source-human-dim": "#3d7fc4",
+      "source-human-subtle": "rgba(90, 169, 255, 0.12)",
+      "source-peer": "#ff5da2",
+      "source-peer-dim": "#d63d82",
+      "source-peer-subtle": "rgba(255, 93, 162, 0.12)",
+      "epistemic-unknown": "#a8a8a8",
+      "epistemic-unknown-dim": "#717171",
+      "epistemic-unknown-subtle": "rgba(168, 168, 168, 0.12)",
+      "epistemic-abstain": "#9c9c9c",
+      "epistemic-abstain-dim": "#717171",
+      "epistemic-abstain-subtle": "rgba(156, 156, 156, 0.18)"
     },
     "semantic": {
       "bg-base": "{colors.primitive.void}",
@@ -52,7 +88,46 @@
       "focus-ring": "{colors.primitive.focus-ring}",
       "accent-primary": "{colors.primitive.accent-cyan}",
       "accent-primary-dim": "{colors.primitive.accent-cyan-dim}",
-      "accent-primary-subtle": "{colors.primitive.accent-cyan-subtle}"
+      "accent-primary-subtle": "{colors.primitive.accent-cyan-subtle}",
+      "kind-graph": "{colors.primitive.kind-graph}",
+      "kind-graph-dim": "{colors.primitive.kind-graph-dim}",
+      "kind-graph-subtle": "{colors.primitive.kind-graph-subtle}",
+      "kind-notebook": "{colors.primitive.kind-notebook}",
+      "kind-notebook-dim": "{colors.primitive.kind-notebook-dim}",
+      "kind-notebook-subtle": "{colors.primitive.kind-notebook-subtle}",
+      "kind-knowledge": "{colors.primitive.kind-knowledge}",
+      "kind-knowledge-dim": "{colors.primitive.kind-knowledge-dim}",
+      "kind-knowledge-subtle": "{colors.primitive.kind-knowledge-subtle}",
+      "kind-console": "{colors.primitive.kind-console}",
+      "kind-console-dim": "{colors.primitive.kind-console-dim}",
+      "kind-console-subtle": "{colors.primitive.kind-console-subtle}",
+      "kind-config": "{colors.primitive.kind-config}",
+      "kind-config-dim": "{colors.primitive.kind-config-dim}",
+      "kind-config-subtle": "{colors.primitive.kind-config-subtle}",
+      "source-lm": "{colors.primitive.source-lm}",
+      "source-lm-dim": "{colors.primitive.source-lm-dim}",
+      "source-lm-subtle": "{colors.primitive.source-lm-subtle}",
+      "source-nal": "{colors.primitive.source-nal}",
+      "source-nal-dim": "{colors.primitive.source-nal-dim}",
+      "source-nal-subtle": "{colors.primitive.source-nal-subtle}",
+      "source-perceived": "{colors.primitive.source-perceived}",
+      "source-perceived-dim": "{colors.primitive.source-perceived-dim}",
+      "source-perceived-subtle": "{colors.primitive.source-perceived-subtle}",
+      "source-human": "{colors.primitive.source-human}",
+      "source-human-dim": "{colors.primitive.source-human-dim}",
+      "source-human-subtle": "{colors.primitive.source-human-subtle}",
+      "source-peer": "{colors.primitive.source-peer}",
+      "source-peer-dim": "{colors.primitive.source-peer-dim}",
+      "source-peer-subtle": "{colors.primitive.source-peer-subtle}",
+      "epistemic-unknown": "{colors.primitive.epistemic-unknown}",
+      "epistemic-unknown-dim": "{colors.primitive.epistemic-unknown-dim}",
+      "epistemic-unknown-subtle": "{colors.primitive.epistemic-unknown-subtle}",
+      "epistemic-abstained": "{colors.primitive.epistemic-abstain}",
+      "epistemic-abstained-dim": "{colors.primitive.epistemic-abstain-dim}",
+      "epistemic-abstained-subtle": "{colors.primitive.epistemic-abstain-subtle}",
+      "epistemic-verified": "{colors.primitive.success}",
+      "epistemic-verified-dim": "{colors.primitive.success}",
+      "epistemic-verified-subtle": "rgba(63, 214, 143, 0.12)"
     },
     "cognitiveLens": {
       "belief": {
@@ -106,6 +181,82 @@
       "fit-padding": "32",
       "node-gutter": "16",
       "html-body-budget": "24"
+    },
+    "surfaceKind": {
+      "graph": {
+        "primary": "{colors.semantic.kind-graph}",
+        "dim": "{colors.semantic.kind-graph-dim}",
+        "subtle": "{colors.semantic.kind-graph-subtle}",
+        "bg": "{colors.semantic.kind-graph-subtle}"
+      },
+      "notebook": {
+        "primary": "{colors.semantic.kind-notebook}",
+        "dim": "{colors.semantic.kind-notebook-dim}",
+        "subtle": "{colors.semantic.kind-notebook-subtle}",
+        "bg": "{colors.semantic.kind-notebook-subtle}"
+      },
+      "knowledge": {
+        "primary": "{colors.semantic.kind-knowledge}",
+        "dim": "{colors.semantic.kind-knowledge-dim}",
+        "subtle": "{colors.semantic.kind-knowledge-subtle}",
+        "bg": "{colors.semantic.kind-knowledge-subtle}"
+      },
+      "console": {
+        "primary": "{colors.semantic.kind-console}",
+        "dim": "{colors.semantic.kind-console-dim}",
+        "subtle": "{colors.semantic.kind-console-subtle}",
+        "bg": "{colors.semantic.kind-console-subtle}"
+      },
+      "config": {
+        "primary": "{colors.semantic.kind-config}",
+        "dim": "{colors.semantic.kind-config-dim}",
+        "subtle": "{colors.semantic.kind-config-subtle}",
+        "bg": "{colors.semantic.kind-config-subtle}"
+      }
+    },
+    "source": {
+      "lm": {
+        "primary": "{colors.semantic.source-lm}",
+        "dim": "{colors.semantic.source-lm-dim}",
+        "subtle": "{colors.semantic.source-lm-subtle}"
+      },
+      "nal": {
+        "primary": "{colors.semantic.source-nal}",
+        "dim": "{colors.semantic.source-nal-dim}",
+        "subtle": "{colors.semantic.source-nal-subtle}"
+      },
+      "perceived": {
+        "primary": "{colors.semantic.source-perceived}",
+        "dim": "{colors.semantic.source-perceived-dim}",
+        "subtle": "{colors.semantic.source-perceived-subtle}"
+      },
+      "human": {
+        "primary": "{colors.semantic.source-human}",
+        "dim": "{colors.semantic.source-human-dim}",
+        "subtle": "{colors.semantic.source-human-subtle}"
+      },
+      "peer": {
+        "primary": "{colors.semantic.source-peer}",
+        "dim": "{colors.semantic.source-peer-dim}",
+        "subtle": "{colors.semantic.source-peer-subtle}"
+      }
+    },
+    "epistemic": {
+      "unknown": {
+        "primary": "{colors.semantic.epistemic-unknown}",
+        "dim": "{colors.semantic.epistemic-unknown-dim}",
+        "subtle": "{colors.semantic.epistemic-unknown-subtle}"
+      },
+      "abstained": {
+        "primary": "{colors.semantic.epistemic-abstained}",
+        "dim": "{colors.semantic.epistemic-abstained-dim}",
+        "subtle": "{colors.semantic.epistemic-abstained-subtle}"
+      },
+      "verified": {
+        "primary": "{colors.semantic.epistemic-verified}",
+        "dim": "{colors.semantic.epistemic-verified-dim}",
+        "subtle": "{colors.semantic.epistemic-verified-subtle}"
+      }
     }
   },
   "spacing": {
@@ -159,6 +310,10 @@
       "medium": "500",
       "semibold": "600",
       "bold": "700"
+    },
+    "numericFeatures": "tabular-nums",
+    "letterSpacing": {
+      "label": "0.04em"
     }
   },
   "motion": {
@@ -263,7 +418,43 @@
           "info": "#0055aa",
           "belief": "#0067d9",
           "belief-dim": "#004c9e",
-          "belief-subtle": "rgba(0, 103, 217, 0.10)"
+          "belief-subtle": "rgba(0, 103, 217, 0.10)",
+          "kind-graph": "#0f766e",
+          "kind-graph-dim": "#115e59",
+          "kind-graph-subtle": "rgba(15, 118, 110, 0.12)",
+          "kind-notebook": "#6d28d9",
+          "kind-notebook-dim": "#5b21b6",
+          "kind-notebook-subtle": "rgba(109, 40, 217, 0.10)",
+          "kind-knowledge": "#0067d9",
+          "kind-knowledge-dim": "#004c9e",
+          "kind-knowledge-subtle": "rgba(0, 103, 217, 0.10)",
+          "kind-console": "#00794d",
+          "kind-console-dim": "#005c3a",
+          "kind-console-subtle": "rgba(0, 121, 77, 0.10)",
+          "kind-config": "#c2410c",
+          "kind-config-dim": "#9a3412",
+          "kind-config-subtle": "rgba(194, 65, 12, 0.10)",
+          "source-lm": "#6d28d9",
+          "source-lm-dim": "#5b21b6",
+          "source-lm-subtle": "rgba(109, 40, 217, 0.10)",
+          "source-nal": "#0f766e",
+          "source-nal-dim": "#115e59",
+          "source-nal-subtle": "rgba(15, 118, 110, 0.12)",
+          "source-perceived": "#00794d",
+          "source-perceived-dim": "#005c3a",
+          "source-perceived-subtle": "rgba(0, 121, 77, 0.10)",
+          "source-human": "#0067d9",
+          "source-human-dim": "#004c9e",
+          "source-human-subtle": "rgba(0, 103, 217, 0.10)",
+          "source-peer": "#be185d",
+          "source-peer-dim": "#9d174d",
+          "source-peer-subtle": "rgba(190, 24, 93, 0.10)",
+          "epistemic-unknown": "#5f6368",
+          "epistemic-unknown-dim": "#444444",
+          "epistemic-unknown-subtle": "rgba(95, 99, 104, 0.10)",
+          "epistemic-abstain": "#6b6f74",
+          "epistemic-abstain-dim": "#4d5155",
+          "epistemic-abstain-subtle": "rgba(107, 111, 116, 0.14)"
         },
         "cognitiveLens": {
           "goal": {
@@ -274,6 +465,9 @@
             "subtle": "rgba(179, 107, 0, 0.12)",
             "bg": "rgba(179, 107, 0, 0.12)"
           }
+        },
+        "semantic": {
+          "epistemic-verified-subtle": "rgba(0, 121, 77, 0.10)"
         }
       }
     },

@@ -1488,6 +1488,12 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     'The REPL mirror of the bot — type Narsese, watch concepts update.',
     'workspace-console'
   ),
+  appPage(
+    'app-mission-control',
+    'Mission Control',
+    'The default screen: status rail, glyph rail, full-bleed graph, floating composer, inspector and timeline scrubber.',
+    'workspace-mission-control'
+  ),
   {
     ...appPage(
       'workspace-multi-graph',
