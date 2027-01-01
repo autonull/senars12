@@ -65,7 +65,8 @@ describe('P1 capability map surface and generated product map', () => {
     const total = CAPABILITY_STATUSES.reduce((sum, status) => sum + capabilityMap.summary[status], 0);
     expect(total).toBe(capabilityMap.entries.length);
     expect(capabilityMap.entries.find((entry) => entry.id === 'oracle.engine.z3')?.status).toBe('UI-wired');
-    expect(capabilityMap.entries.find((entry) => entry.id === 'game.snake')?.status).toBe('CLI-only');
+    expect(capabilityMap.entries.find((entry) => entry.id === 'game.snake')?.status).toBe('UI-wired');
+    expect(capabilityMap.entries.find((entry) => entry.id === 'game.conversation')?.status).toBe('CLI-only');
     expect(capabilityMap.entries.find((entry) => entry.id === 'oracle.engine.custom')?.status).toBe('missing probe');
   });
 

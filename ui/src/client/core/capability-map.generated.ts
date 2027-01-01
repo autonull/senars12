@@ -3,9 +3,9 @@ import type { CapabilityMap } from './capability-map-types';
 export const CAPABILITY_MAP: CapabilityMap = {
   "generatedBy": "scripts/capability-map.ts — DO NOT EDIT (regenerate: pnpm capability:map)",
   "summary": {
-    "UI-wired": 23,
-    "protocol-ready": 101,
-    "CLI-only": 30,
+    "UI-wired": 36,
+    "protocol-ready": 100,
+    "CLI-only": 18,
     "missing probe": 1
   },
   "categories": [
@@ -269,10 +269,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "governance",
       "owner": "faculty-engine",
       "behavior": "Enforces policies, constraints, and safety boundaries",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Loop/decision inspector plus governance budget and delegation surfaces inspect state read-only; writes stay behind gates."
       },
       "dependsOn": [
         "oracle.engine.custom"
@@ -825,10 +825,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "games",
       "owner": "game-engine",
       "behavior": "Slide tiles to merge equals; illegal (no-op) moves end the episode",
-      "status": "CLI-only",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "CLI-only; no Workspace protocol or surface yet."
+        "available": true,
+        "reason": "Arcade workbench lists and runs this game deterministically over arcade.* protocol."
       },
       "dependsOn": [],
       "tests": [
@@ -845,10 +845,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "games",
       "owner": "game-engine",
       "behavior": "Answer a+b / a−b by picking a candidate: +1 correct, 0 wrong",
-      "status": "CLI-only",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "CLI-only; no Workspace protocol or surface yet."
+        "available": true,
+        "reason": "Arcade workbench lists and runs this game deterministically over arcade.* protocol."
       },
       "dependsOn": [],
       "tests": [
@@ -865,10 +865,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "games",
       "owner": "game-engine",
       "behavior": "Multi-armed bandit, Bernoulli rewards with known arm means",
-      "status": "CLI-only",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "CLI-only; no Workspace protocol or surface yet."
+        "available": true,
+        "reason": "Arcade workbench lists and runs this game deterministically over arcade.* protocol."
       },
       "dependsOn": [],
       "tests": [
@@ -885,10 +885,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "games",
       "owner": "game-engine",
       "behavior": "Catch falling targets with the paddle: +1 catch, −1 miss",
-      "status": "CLI-only",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "CLI-only; no Workspace protocol or surface yet."
+        "available": true,
+        "reason": "Arcade workbench lists and runs this game deterministically over arcade.* protocol."
       },
       "dependsOn": [],
       "tests": [
@@ -908,7 +908,7 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "status": "CLI-only",
       "availability": {
         "available": false,
-        "reason": "CLI-only; no Workspace protocol or surface yet."
+        "reason": "Not in the browser-safe arcade registry; requires a live NAR/system-one runtime."
       },
       "dependsOn": [],
       "tests": [
@@ -925,10 +925,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "games",
       "owner": "game-engine",
       "behavior": "Grid maze to the goal (+1); each non-goal step costs −0.01",
-      "status": "CLI-only",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "CLI-only; no Workspace protocol or surface yet."
+        "available": true,
+        "reason": "Arcade workbench lists and runs this game deterministically over arcade.* protocol."
       },
       "dependsOn": [],
       "tests": [
@@ -948,7 +948,7 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "status": "CLI-only",
       "availability": {
         "available": false,
-        "reason": "CLI-only; no Workspace protocol or surface yet."
+        "reason": "Not in the browser-safe arcade registry; requires a live NAR/system-one runtime."
       },
       "dependsOn": [],
       "tests": [
@@ -965,10 +965,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "games",
       "owner": "game-engine",
       "behavior": "Cognitive operations over conversation eval tasks",
-      "status": "CLI-only",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "CLI-only; no Workspace protocol or surface yet."
+        "available": true,
+        "reason": "Arcade workbench lists and runs this game deterministically over arcade.* protocol."
       },
       "dependsOn": [],
       "tests": [
@@ -985,10 +985,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "games",
       "owner": "game-engine",
       "behavior": "Cognitive operations over research eval tasks",
-      "status": "CLI-only",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "CLI-only; no Workspace protocol or surface yet."
+        "available": true,
+        "reason": "Arcade workbench lists and runs this game deterministically over arcade.* protocol."
       },
       "dependsOn": [],
       "tests": [
@@ -1005,10 +1005,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "games",
       "owner": "game-engine",
       "behavior": "Cognitive operations over tool-use eval tasks",
-      "status": "CLI-only",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "CLI-only; no Workspace protocol or surface yet."
+        "available": true,
+        "reason": "Arcade workbench lists and runs this game deterministically over arcade.* protocol."
       },
       "dependsOn": [],
       "tests": [
@@ -1025,10 +1025,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "games",
       "owner": "game-engine",
       "behavior": "Repeated rock-paper-scissors vs a rotating deterministic opponent",
-      "status": "CLI-only",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "CLI-only; no Workspace protocol or surface yet."
+        "available": true,
+        "reason": "Arcade workbench lists and runs this game deterministically over arcade.* protocol."
       },
       "dependsOn": [],
       "tests": [
@@ -1045,10 +1045,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "games",
       "owner": "game-engine",
       "behavior": "Snake on a bounded grid eats apples; body/wall hits end the episode",
-      "status": "CLI-only",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "CLI-only; no Workspace protocol or surface yet."
+        "available": true,
+        "reason": "Arcade workbench lists and runs this game deterministically over arcade.* protocol."
       },
       "dependsOn": [],
       "tests": [
@@ -1065,10 +1065,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "games",
       "owner": "game-engine",
       "behavior": "Tetris placements (hard drop); clear lines score, topping out ends the episode",
-      "status": "CLI-only",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "CLI-only; no Workspace protocol or surface yet."
+        "available": true,
+        "reason": "Arcade workbench lists and runs this game deterministically over arcade.* protocol."
       },
       "dependsOn": [],
       "tests": [
@@ -1085,10 +1085,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "games",
       "owner": "game-engine",
       "behavior": "X vs a built-in opponent; +1 win, 0 draw, −1 loss",
-      "status": "CLI-only",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "CLI-only; no Workspace protocol or surface yet."
+        "available": true,
+        "reason": "Arcade workbench lists and runs this game deterministically over arcade.* protocol."
       },
       "dependsOn": [],
       "tests": [
@@ -3147,10 +3147,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "id": "faculty.governance",
       "name": "governance",
       "category": "governance",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Loop/decision inspector plus governance budget and delegation surfaces inspect state read-only; writes stay behind gates."
       },
       "oracleOperations": [
         "engine.custom"

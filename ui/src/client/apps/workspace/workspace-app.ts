@@ -36,6 +36,7 @@ import '../../components/instrument/derivation-hierarchy';
 import '../../components/instrument/drive-inspector';
 import '../../components/instrument/evidence-braid';
 import '../../components/instrument/gate-inspector';
+import '../../components/instrument/lazy-arcade-workbench';
 import '../../components/instrument/lazy-logic-workbench';
 import '../../components/instrument/lazy-oracle-inspector';
 import '../../components/instrument/lazy-systems-panels';
@@ -445,6 +446,17 @@ const workspaceCapabilities: Composition = {
   globals: GLOBALS,
 };
 
+/** Arcade bench: deterministic seeded games, scorecard and cognitive explanations. */
+const workspaceArcade: Composition = {
+  id: 'workspace-arcade',
+  name: 'Arcade',
+  purpose: 'explore',
+  glyphId: 'mission',
+  layout: 'auto',
+  cells: [{ surface: 'lazy-arcade-workbench' }],
+  globals: GLOBALS,
+};
+
 /** Systems bench: read-only autonomy, self, learning, RLFP and loop/decision inspectors. */
 const workspaceSystems: Composition = {
   id: 'workspace-systems',
@@ -470,6 +482,7 @@ export const WORKSPACE_PRESETS: readonly Composition[] = [
   workspaceNotebook,
   workspaceConsole,
   workspaceLogic,
+  workspaceArcade,
   workspaceCapabilities,
   workspaceSystems,
   workspaceKnowledge,

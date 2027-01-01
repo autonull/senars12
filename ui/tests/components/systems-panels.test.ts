@@ -3,6 +3,8 @@ import '../../src/client/components/instrument/systems-panels';
 import '../../src/client/components/instrument/lazy-systems-panels';
 import { applyServerMessage } from '../../src/client/core/store-bindings';
 import {
+  $agentBudget,
+  $agentDelegations,
   $autonomyStatus,
   $knowledgeAudit,
   $learningStatus,
@@ -191,6 +193,8 @@ describe('P2 systems inspector panels', () => {
     $learningStatus.set(null);
     $rlfpStatus.set(null);
     $loopStatus.set(null);
+    $agentBudget.set(null);
+    $agentDelegations.set([]);
     $knowledgeAudit.set([]);
   });
 
@@ -294,6 +298,57 @@ describe('P2 systems inspector panels', () => {
     expect(el.shadowRoot?.querySelector('[data-contract="budget-positive"]')?.textContent).toContain('Budget must remain positive');
     expect(el.shadowRoot?.querySelector('[data-call-site="authorize.admission-order"]')?.textContent).toContain('decision-derivations');
     expect(el.shadowRoot?.querySelector('[data-action="loop-records-reason"]')?.textContent).toContain('No live loop record store');
+    expect(el.shadowRoot?.querySelector('[data-action="loop-governance-budget-reason"]')?.textContent).toContain('No governance budget');
+    expect(el.shadowRoot?.querySelector('[data-action="loop-delegation-reason"]')?.textContent).toContain('peer cooperation');
+    expect(el.shadowRoot?.querySelector('[data-action="loop-economy-reason"]')?.textContent).toContain('Economy');
+    host.remove();
+  });
+
+  it('inspects governance budget, decisions and delegations read-only', async () => {
+    const { host, el } = await mount('s-loop-panel');
+    applyServerMessage({ type: 'loop.statusListed', status: loopStatus });
+    await el.updateComplete;
+    frames.length = 0;
+    (el.shadowRoot?.querySelector('[data-action="loop-governance-budget"]') as HTMLButtonElement).click();
+    (el.shadowRoot?.querySelector('[data-action="loop-governance-decisions"]') as HTMLButtonElement).click();
+    (el.shadowRoot?.querySelector('[data-action="loop-delegations"]') as HTMLButtonElement).click();
+    expect(frames).toContainEqual({ type: 'governance.budget' });
+    expect(frames).toContainEqual({ type: 'governance.decisions' });
+    expect(frames).toContainEqual({ type: 'delegation.list' });
+
+    applyServerMessage({
+      type: 'governance.budgeted',
+      runId: 'run-1',
+      budget: { maxSteps: 10, maxTokens: 1000, usedSteps: 4, usedTokens: 250, pressure: 0.25 },
+      decisions: [{ at: 1, runId: 'run-1', kind: 'budget.warn', reason: 'token pressure high' }],
+    });
+    applyServerMessage({
+      type: 'delegation.listed',
+      delegations: [
+        {
+          plan: {
+            parentId: 'p1',
+            childId: 'c1',
+            role: 'researcher',
+            task: 'inspect sources',
+            depth: 1,
+            maxSteps: 5,
+            instruction: 'read only',
+          },
+          status: 'running',
+        },
+      ],
+    });
+    await el.updateComplete;
+    expect(el.shadowRoot?.querySelector('[data-action="loop-governance-budget-snapshot"]')?.textContent).toContain(
+      '250/1000'
+    );
+    expect(el.shadowRoot?.querySelector('[data-action="loop-governance-decision"]')?.textContent).toContain(
+      'token pressure high'
+    );
+    expect(el.shadowRoot?.querySelector('[data-action="loop-delegation-row"]')?.textContent).toContain(
+      'inspect sources'
+    );
     host.remove();
   });
 

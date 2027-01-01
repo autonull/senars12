@@ -12,6 +12,7 @@ import {
   type ProtocolCatalog,
   type ServerHandlerContext,
 } from '../client/framework/protocol';
+import * as arcadeHandlers from './arcade-handlers';
 import * as artifactHandlers from './artifact-handlers';
 import * as componentHandlers from './component-handlers';
 import * as connectionHandlers from './connection-handlers';
@@ -27,6 +28,8 @@ import * as runsHandlers from './runs-handlers';
 type ServerHandler = (ctx: ServerHandlerContext, msg: unknown) => void | Promise<void>;
 
 const SERVER_HANDLERS: Readonly<Record<string, ServerHandler>> = {
+  'arcade.catalog': arcadeHandlers.handleArcadeCatalog as ServerHandler,
+  'arcade.run': arcadeHandlers.handleArcadeRun as ServerHandler,
   'artifacts.list': artifactHandlers.handleArtifactsList as ServerHandler,
   'artifacts.read': artifactHandlers.handleArtifactsRead as ServerHandler,
   'artifacts.export': artifactHandlers.handleArtifactsExport as ServerHandler,

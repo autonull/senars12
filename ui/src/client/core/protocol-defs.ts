@@ -10,6 +10,10 @@
  */
 
 import {
+  ArcadeCatalogListedMsg,
+  ArcadeCatalogMsg,
+  ArcadeResultMsg,
+  ArcadeRunMsg,
   ArtifactsContentMsg,
   ArtifactsExportedMsg,
   ArtifactsExportMsg,
@@ -245,6 +249,10 @@ export const PROTOCOL_SPECS: Readonly<Record<string, ProtocolSpec>> = {
   'knowledge.redone': toClient('knowledge.redone', 'Knowledge Action Redone', KnowledgeRedoneMsg),
   'knowledge.metta.query': toServer('knowledge.metta.query', 'Query MeTTa Space', KnowledgeMettaQueryMsg),
   'knowledge.mettaResult': toClient('knowledge.mettaResult', 'MeTTa Result', KnowledgeMettaResultMsg),
+  'arcade.catalog': toServer('arcade.catalog', 'Arcade Catalog', ArcadeCatalogMsg),
+  'arcade.catalogListed': toClient('arcade.catalogListed', 'Arcade Catalog Listed', ArcadeCatalogListedMsg),
+  'arcade.run': toServer('arcade.run', 'Arcade Run', ArcadeRunMsg),
+  'arcade.result': toClient('arcade.result', 'Arcade Result', ArcadeResultMsg),
   'logic.engines': toServer('logic.engines', 'Logic Engines', LogicEnginesMsg),
   'logic.enginesListed': toClient('logic.enginesListed', 'Logic Engines Listed', LogicEnginesListedMsg),
   'logic.prove': toServer('logic.prove', 'Logic Prove', LogicProveMsg),

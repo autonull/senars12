@@ -51,7 +51,22 @@ interface SlashParity {
   reason?: string;
 }
 
+const ARCADE_WIRED_GAMES = new Set<string>([
+  'game.snake',
+  'game.tetris',
+  'game.2048',
+  'game.tictactoe',
+  'game.gridworld',
+  'game.bandit',
+  'game.catch',
+  'game.arithmetic',
+  'game.rps',
+  'game.reasoning:conversation',
+  'game.reasoning:tool-use',
+  'game.reasoning:research',
+]);
 const UI_WIRED_IDS = new Set<string>([
+  'faculty.governance',
   'faculty.inference',
   'oracle.lm.generateText',
   'oracle.lm.stream',
@@ -61,7 +76,7 @@ const UI_WIRED_IDS = new Set<string>([
   'oracle.engine.tau-prolog',
   'oracle.engine.metta',
 ]);
-const CLI_ONLY_PREFIXES = ['game.', 'rl.', 'analyzer.'];
+const CLI_ONLY_PREFIXES = ['rl.', 'analyzer.'];
 const CLI_ONLY_IDS = new Set<string>([
   'transport.cli',
   'transport.irc',
@@ -81,6 +96,14 @@ const statusFor = (entry: ManifestEntry): { status: CapabilityStatus; reason?: s
   }
   if (entry.id === 'mining.schema-induction') {
     return { status: 'UI-wired', reason: 'Learning inspector reads induced schemas and mining candidates from the live runtime.' };
+  }
+  if (entry.id.startsWith('game.')) {
+    return ARCADE_WIRED_GAMES.has(entry.id)
+      ? { status: 'UI-wired', reason: 'Arcade workbench lists and runs this game deterministically over arcade.* protocol.' }
+      : { status: 'CLI-only', reason: 'Not in the browser-safe arcade registry; requires a live NAR/system-one runtime.' };
+  }
+  if (entry.id === 'faculty.governance') {
+    return { status: 'UI-wired', reason: 'Loop/decision inspector plus governance budget and delegation surfaces inspect state read-only; writes stay behind gates.' };
   }
   if (UI_WIRED_IDS.has(entry.id) || entry.id.startsWith('memory.')) {
     if (entry.id.startsWith('memory.')) {

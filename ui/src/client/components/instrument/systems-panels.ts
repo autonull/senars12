@@ -14,6 +14,7 @@ import {
   $selfStatus,
   send,
 } from '../../core/index';
+import { $agentBudget, $agentDelegations } from '../../core/store';
 import { defineSurface, SurfaceComponent } from '../../core/surface';
 import { panelStyles } from '../studio/studio-api';
 import '../primitives/empty-state';
@@ -468,6 +469,8 @@ export class SLoopPanel extends SystemsPanelBase {
   protected heading = 'Loop & decision';
   protected watchStatus(): void {
     this.watch($loopStatus);
+    this.watch($agentBudget);
+    this.watch($agentDelegations);
   }
 
   protected override renderBody(): TemplateResult {
@@ -477,6 +480,8 @@ export class SLoopPanel extends SystemsPanelBase {
       return html`${this.renderHead('unavailable')}
         ${availabilityEmpty(status.availability, 'Loop inspection unavailable')}`;
     }
+    const budget = $agentBudget.get();
+    const delegations = $agentDelegations.get();
     return html`
       ${this.renderHead(`cycle ${status.cycle} · ${status.contracts.items.length} contracts · ${status.callSites.items.length} call sites`)}
       <div class="body">
@@ -523,6 +528,40 @@ export class SLoopPanel extends SystemsPanelBase {
               </div>`
             )}
           </div>
+        </section>
+        <section aria-label="Coordination governance and economy">
+          <h4>Coordination (read-only)</h4>
+          <div class="row">
+            <button class="btn" data-action="loop-governance-budget" @click=${() => send({ type: 'governance.budget' })}>Read budget</button>
+            <button class="btn" data-action="loop-governance-decisions" @click=${() => send({ type: 'governance.decisions' })}>Read decisions</button>
+            <button class="btn" data-action="loop-delegations" @click=${() => send({ type: 'delegation.list' })}>List delegations</button>
+          </div>
+          ${budget
+            ? html`<div class="card" data-action="loop-governance-budget-snapshot">
+                <span class="muted">run ${budget.runId || '—'} · tokens ${budget.budget.usedTokens}/${budget.budget.maxTokens} · steps ${budget.budget.usedSteps}/${budget.budget.maxSteps} · pressure ${budget.budget.pressure.toFixed(2)}</span>
+                ${budget.decisions.length
+                  ? html`<div class="scroll list">
+                      ${[...budget.decisions].reverse().slice(0, 12).map(
+                        (decision) => html`<div class="row-card" data-action="loop-governance-decision" data-kind=${decision.kind}>
+                          <span class="muted">${decision.kind} · run ${decision.runId}</span>
+                          <span>${decision.reason}</span>
+                        </div>`
+                      )}
+                    </div>`
+                  : html`<span class="muted" data-action="loop-governance-decisions-empty">No budget decisions recorded.</span>`}
+              </div>`
+            : html`<span class="muted" data-action="loop-governance-budget-reason">No governance budget snapshot loaded (adaptive backend governance surface).</span>`}
+          ${delegations.length
+            ? html`<div class="scroll list">
+                ${delegations.map(
+                  (entry) => html`<div class="row-card" data-action="loop-delegation-row" data-child-id=${entry.plan.childId}>
+                    <span>${entry.plan.role}: ${entry.plan.task}</span>
+                    <span class="muted">child ${entry.plan.childId} · depth ${entry.plan.depth} · max steps ${entry.plan.maxSteps} · ${entry.status}</span>
+                  </div>`
+                )}
+              </div>`
+            : html`<span class="muted" data-action="loop-delegation-reason">No delegated runs loaded; peer cooperation delegation has no attached Workspace registry.</span>`}
+          <span class="muted" data-action="loop-economy-reason">Economy scheduler state is inspected read-only in the Studio Economy panel (Debug preset); no runtime economy snapshot is attached here.</span>
         </section>
       </div>`;
   }

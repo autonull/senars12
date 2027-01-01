@@ -60,6 +60,14 @@ export {
 } from './registries';
 export type { GameSpec } from './registry';
 export { createArcadeRegistry, GameRegistry, UnknownGameError } from './registry';
+export {
+  game2048HeuristicAction,
+  HEURISTIC_GAMES,
+  heuristicForGame,
+  snakeHeuristicAction,
+  tetrisHeuristicPlacement,
+  ticTacToeHeuristicAction,
+} from './heuristics';
 export { renderGame } from './render';
 export {
   AMBIGUITY_REDUCTION_REWARD,

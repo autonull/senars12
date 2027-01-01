@@ -112,6 +112,7 @@ import {
   MemoryWrittenMsg,
   MemoryWriteMsg,
 } from './memory';
+import { ArcadeCatalogListedMsg, ArcadeCatalogMsg, ArcadeResultMsg, ArcadeRunMsg } from './arcade';
 import {
   LogicCheckMsg,
   LogicConvertMsg,
@@ -196,6 +197,8 @@ export const IncomingFromClient = z.discriminatedUnion('type', [
   KnowledgeUndoMsg,
   KnowledgeRedoMsg,
   KnowledgeMettaQueryMsg,
+  ArcadeCatalogMsg,
+  ArcadeRunMsg,
   LogicEnginesMsg,
   LogicProveMsg,
   LogicModelMsg,
@@ -276,6 +279,8 @@ export const IncomingFromServer = z.discriminatedUnion('type', [
   KnowledgeUndoneMsg,
   KnowledgeRedoneMsg,
   KnowledgeMettaResultMsg,
+  ArcadeCatalogListedMsg,
+  ArcadeResultMsg,
   LogicEnginesListedMsg,
   LogicResultMsg,
   OracleEnginesListedMsg,

@@ -59,6 +59,8 @@ export type UiSignals = {
   'graph:legend-toggle': void;
   /** Select a logic workbench operation (palette/composer entry). */
   'logic:select': { operation: string };
+  /** Select an Arcade game/arm (palette/composer entry). */
+  'arcade:select': { game?: string; arm?: string };
   /** Open/close a registered overlay through the shell's one overlay host. */
   'overlay:open': { id: string; ref?: string; anchor?: HTMLElement };
   'overlay:close': { id?: string };

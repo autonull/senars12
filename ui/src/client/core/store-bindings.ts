@@ -54,6 +54,9 @@ import {
   $memoryContent,
   $memoryFiles,
   $mettaResult,
+  $arcadeCatalog,
+  $arcadeHistory,
+  $arcadeResult,
   $logicEngines,
   $logicHistory,
   $logicResult,
@@ -265,6 +268,19 @@ export function applyServerMessage(msg: IncomingFromServer): void {
         unavailable: msg.unavailable,
       });
       break;
+
+    case 'arcade.catalogListed':
+      $arcadeCatalog.set({ games: msg.games, arms: msg.arms });
+      break;
+
+    case 'arcade.result': {
+      $arcadeResult.set(msg);
+      const rest = msg.id
+        ? $arcadeHistory.get().filter((item) => item.id !== msg.id)
+        : $arcadeHistory.get();
+      $arcadeHistory.set([msg, ...rest].slice(0, 30));
+      break;
+    }
 
     case 'logic.enginesListed':
       $logicEngines.set(msg.engines);

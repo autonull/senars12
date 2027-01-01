@@ -1,5 +1,8 @@
 import type { ChatMessage, CognitiveEvent, GraphNodeData } from '@senars/core';
 import type {
+  ArcadeArm,
+  ArcadeGame,
+  ArcadeResultFrame,
   ArtifactFormat,
   ArtifactFrame,
   AgentActivityEntry,
@@ -175,6 +178,9 @@ export const $mettaResult = atom<{
   space?: string;
   unavailable?: boolean;
 } | null>(null);
+export const $arcadeCatalog = atom<{ games: ArcadeGame[]; arms: ArcadeArm[] }>({ games: [], arms: [] });
+export const $arcadeResult = atom<ArcadeResultFrame | null>(null);
+export const $arcadeHistory = atom<ArcadeResultFrame[]>([]);
 export const $logicEngines = atom<LogicEngineHealth[]>([]);
 export const $logicResult = atom<LogicResultFrame | null>(null);
 export const $logicHistory = atom<LogicResultFrame[]>([]);

@@ -1,3 +1,4 @@
+export { SArcadeWorkbench } from './arcade-workbench';
 export { SCycleControls } from './cycle-controls';
 export { SCounterfactualPanel } from './counterfactual-panel';
 export { SDerivationHierarchy } from './derivation-hierarchy';

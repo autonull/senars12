@@ -294,6 +294,51 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
 - Next: P3 browser-safe Arcade surface (lazy-load game workbench) or P4 graph
   hierarchical derivation layout / per-purpose empty states.
 
+### Session 5 — P3 complete
+- Arcade protocol/service:
+  - `packages/protocol/src/arcade.ts` defines `arcade.catalog|run` +
+    `arcade.catalogListed|result` schemas: games, honest arm availability,
+    bounded episodes (≤5, ≤300 steps), board frames, scorecard, and a typed
+    cognitive block (veto stats/justifications, proposals, schema advisories,
+    panel decisions).
+  - `ui/src/server/arcade-service.ts` reuses `createArcadeRegistry`/`renderGame`
+    from `@senars/game`; random/heuristic arms run deterministic seeded episodes,
+    manifold/LM arms report explicit unavailable reasons, and `nal` runs a
+    reasoner-only `GameFocus` with `EpsilonGreedyReflex`, seeded `Focus` RNG,
+    rule seeding, veto justifications, action proposals and promoted schemas.
+  - Shared heuristics moved into `packages/game/src/heuristics.ts` and exported
+    from `@senars/game`; existing `tests/nar/rl/baselines/*` helpers re-export
+    them (one implementation). `GameFocus` now forwards `focusOptions.rng` to
+    `Focus` so seeded cognitive runs are reproducible.
+- `s-arcade-workbench` (lazy `lazy-arcade-workbench`) provides catalog-driven
+  game/arm selection, seed/episode/step bounds, scorecard cards, episode/frame
+  scrubber with text-board renderer, cognitive explanation panels and history.
+  Added `workspace-arcade` preset. UI is lazy-loaded; no new spatial engine.
+- Coordination audit: existing loop/decision panel, Studio Economy panel and
+  Runs delegation/governance budget surfaces already covered most pieces. Added
+  read-only governance budget/decisions + delegation list inspection and honest
+  economy/peer-cooperation availability reasons to `s-loop-panel`.
+- Capability map: arcade-backed `game.*` entries are `UI-wired`; conversation and
+  meta-game entries stay honestly `CLI-only` (live NAR/system-one runtime);
+  `faculty.governance` is `UI-wired` via loop/coordination read-only surfaces.
+- Bundle budget raised 549.0 → 555.0 KiB with rationale (552.97 KiB observed;
+  lazy arcade chunk + protocol schemas/atoms/bindings + coordination controls).
+- Tests added: `ui/tests/server/arcade-service.test.ts` (catalog honesty,
+  deterministic episodes/scorecard, heuristic baselines + unsupported errors,
+  cognitive explanation, protocol directions/handlers, real WS round-trip) and
+  `ui/tests/components/arcade-workbench.test.ts` (catalog/availability, run
+  request fields, board/frames/episodes/scorecard, cognitive panels, structured
+  errors, lazy mount); extended workspaces/capability/systems-panel tests.
+- Verification green: UI `pnpm typecheck`, `pnpm test:unit` (176 files / 1266
+  tests), `pnpm test:design` (17), `pnpm test:a11y` (4), `pnpm test:craft`
+  (314), `pnpm generate:visual-cells:check`, `pnpm build` (553.0 / 555.0 KiB).
+  Root `pnpm typecheck`, `pnpm capability:map:check`,
+  `pnpm capability:inventory:check`, `pnpm capability:gate`, and targeted
+  game-registry/arcade tests (40 tests) green.
+- Next: P4 reasoning UX and polish leftovers (hierarchical graph derivation
+  layout, per-purpose empty states, phone pass, visual bookkeeping) unless a
+  stabilization task is requested.
+
 ---
 
 ## 3. Phases
@@ -376,14 +421,14 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
   no fabricated statistics when a subsystem is not configured.
 
 ### P3 — Games / Arcade and broader capability surfaces
-- [ ] Browser-safe Arcade surface: game catalog, board renderer (text/grid or
+- [x] Browser-safe Arcade surface: game catalog, board renderer (text/grid or
   view shapes — reuse existing view adapters where possible), deterministic
   seeded episode runner, arm selector (heuristic/manifold/LM optional), scorecard.
-- [ ] Cognitive-mode explanation: NAL veto justifications (`GameFocus`), action
+- [x] Cognitive-mode explanation: NAL veto justifications (`GameFocus`), action
   proposals, schema-induction advisories per episode; keep reasoner-only path.
-- [ ] Surface loop/cooperation/economy/governance pieces that remain CLI-only
+- [x] Surface loop/cooperation/economy/governance pieces that remain CLI-only
   after the capability audit, prioritising read-only inspection before actions.
-- [ ] Respect lazy-loading and no-heavy-eager-imports; no new spatial engine.
+- [x] Respect lazy-loading and no-heavy-eager-imports; no new spatial engine.
 
 ### P4 — Reasoning UX and polish leftovers
 - [ ] Add hierarchical derivation layout to graph layouts: top-down premises →
@@ -401,11 +446,12 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
 - [x] Keep semantic verification green: `pnpm typecheck`, `pnpm test:unit`,
   `pnpm test:design`, `pnpm test:a11y`, `pnpm test:craft`, protocol/server parity
   tests, `pnpm generate:visual-cells:check`, `pnpm build` (bundle budget).
-- [ ] Lazy-load logic/oracle/game workbenches (logic + oracle done; game remains,
-  tracked in P3); raise `ui/bundle-budget.json` only deliberately with a
-  rationale in the same change (TODO38 P0 raised total cap 520.0 → 524.0 KiB;
-  P1 raised it to 549.0 KiB for oracle inspector/capability map data and
-  slash parity, with rationale).
+- [x] Lazy-load logic/oracle/game workbenches (logic + oracle + arcade done);
+  raise `ui/bundle-budget.json` only deliberately with a rationale in the same
+  change (TODO38 P0 raised total cap 520.0 → 524.0 KiB; P1 raised it to 549.0
+  KiB for oracle inspector/capability map data and slash parity; P3 raised it
+  to 555.0 KiB for the lazy arcade workbench chunk + arcade protocol/atoms +
+  loop coordination read-only controls, with rationale).
 - [ ] **No compare while actively developing/experimenting with the UI** — visual
   compare/baseline update is an explicit later stabilization task, never a
   routine gate.
@@ -422,11 +468,12 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
 | Oracle engines + specs | `packages/oracles/src/engines/*`, `packages/oracles/src/OracleSpec.ts`, `packages/oracles/src/oracle.ts` |
 | Protocol/server seam | `packages/protocol/src/*`, `ui/src/server/protocol-server.ts`, `ui/src/server/*-handlers.ts`, `ui/src/server/backends/registry.ts`, `packages/server/src/*` |
 | Client state/protocol bindings | `ui/src/client/core/protocol-defs.ts`, `store-bindings.ts`, `kernel/state.ts`, `core/store.ts` |
-| New UI surfaces/presets | `ui/src/client/components/instrument/*` (`logic-workbench.ts`, `lazy-logic-workbench.ts`, `systems-panels.ts`, `lazy-systems-panels.ts`), `core/logic-commands.ts`, `components/studio/*`, `components/knowledge/metta.ts`, `apps/workspace/workspace-app.ts` |
+| New UI surfaces/presets | `ui/src/client/components/instrument/*` (`logic-workbench.ts`, `lazy-logic-workbench.ts`, `systems-panels.ts`, `lazy-systems-panels.ts`, `arcade-workbench.ts`, `lazy-arcade-workbench.ts`), `core/logic-commands.ts`, `components/studio/*`, `components/knowledge/metta.ts`, `apps/workspace/workspace-app.ts` |
+| Arcade protocol/service | `packages/protocol/src/arcade.ts`, `ui/src/server/arcade-service.ts`, `ui/src/server/arcade-handlers.ts`, `packages/game/src/heuristics.ts`, `tests/nar/rl/baselines/*` |
 | Logic workbench service/protocol | `ui/src/server/logic-service.ts`, `ui/src/server/logic-handlers.ts`, `packages/protocol/src/logic.ts` |
 | Systems inspection service/protocol | `ui/src/server/systems-service.ts`, `ui/src/server/systems-handlers.ts`, `packages/protocol/src/systems.ts` |
 | Capability map/inventory | `capability-manifest.json`, `docs/capability-inventory.json`, `scripts/capability-inventory.ts`, `packages/server/src/capabilities.ts`, `components/studio/capability-browser.ts` |
-| Autonomy/self/learning/RLFP/games | `packages/autonomy/src/*`, `packages/self/src/*`, `packages/learning/src/*`, `packages/mining/src/*`, `packages/rlfp/src/*`, `packages/rl/src/*`, `packages/game/src/*`, `packages/games/src/*`, `packages/loop/src/*` |
+| Autonomy/self/learning/RLFP/games | `packages/autonomy/src/*`, `packages/self/src/*`, `packages/learning/src/*`, `packages/mining/src/*`, `packages/rlfp/src/*`, `packages/rl/src/*`, `packages/game/src/*`, `packages/game/src/heuristics.ts`, `packages/games/src/*`, `packages/loop/src/*` |
 | Graph/polish leftovers | `ui/src/client/utils/layout-registry.ts`, `core/reasoning-layout.ts`, `components/instrument/derivation-hierarchy.ts`, `spacegraph/graph-view-model.ts`, `components/views/*` |
 | Tests / visual bookkeeping | `ui/tests/components/*`, `ui/tests/server/*`, `ui/tests/visual/matrix.ts`, `tests/visual/generated-cells.ts`, `tests/components/visual-coverage.test.ts`, `tests/design/*`, `tests/craft/*` |
 

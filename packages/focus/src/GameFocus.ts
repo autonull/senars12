@@ -49,6 +49,7 @@ export class GameFocus {
       weight: options.focusOptions?.weight ?? 1.0,
       gateRegistry: gates,
       clock,
+      rng: options.focusOptions?.rng,
     });
 
     const negotiator = new Negotiator({
