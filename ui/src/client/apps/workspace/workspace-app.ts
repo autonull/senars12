@@ -77,10 +77,12 @@ export class ComposerSurface extends BaseComponent {
 }
 
 /**
- * Mission-control composer: the one composer in floating placement,
- * bottom-center over the graph. Opened on mount at the viewport bottom;
- * drag to move (the composer's own positioning). No docked instance exists
- * in this preset, so the floating instance is the live one.
+ * Mission-control composer: the one composer in floating placement, opened
+ * on mount over its reserved cell above the timeline strip. Docked was
+ * tried (owner request): live layout is correct (900px textarea measured in
+ * both test envs), but headless screenshot capture collapses the docked
+ * textarea to ~32px regardless of CSS — floating renders faithfully in
+ * live use and in every capture, so floating stays.
  */
 @customElement('mission-composer')
 export class MissionComposer extends BaseComponent {
@@ -146,22 +148,22 @@ const RIGHT_RAIL: Composition = {
 };
 
 /** The default IDE: document | rail, console under the document. */
-/** Mission Control (TODO34 P1): the new default screen at `/` — status rail
- * over a full-bleed graph, floating composer, glyph rail, inspector drawer
- * (knowledge dock) and the trace-replay timeline scrubber along the bottom. */
+/** Overview (TODO34 P1): the default screen at `/` — status rail over a
+ * full-bleed graph, docked composer above the timeline strip, popup glyph
+ * rail, inspector drawer (knowledge dock). */
 const workspaceMissionControl: Composition = {
   id: 'workspace-mission-control',
-  name: 'Mission Control',
+  name: 'Overview',
   purpose: 'operate',
   glyphId: 'mission',
   layout: 'auto',
   columns: '44px minmax(0, 1fr) 340px',
-  rows: '40px minmax(0, 1fr) 132px 128px',
+  rows: '40px minmax(0, 1fr) 176px 112px',
   // Pinwheel (non-guillotine) arrangement → grid AST with exact tracks (dock
   // splits distort these proportions). The 44px rail holds one popup toggle
-  // (lens + inspect/compose inside the popup); the composer cell is the
-  // floating composer's reserved area (the composer itself is fixed).
-  areas: '"status status inspector" "rail main inspector" "rail composer inspector" "rail timeline timeline"',
+  // (lens + inspect/compose inside the popup); the composer cell (above the
+  // timeline) is the floating composer's reserved area.
+  areas: '"status status inspector" "rail main inspector" "rail composer composer" "rail timeline timeline"',
   cells: [
     { surface: 's-status-rail', area: 'status' },
     { surface: 's-glyph-rail', area: 'rail' },

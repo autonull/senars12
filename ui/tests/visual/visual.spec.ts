@@ -157,6 +157,7 @@ for (const cell of VISUAL_CELLS) {
         mask: (cell.mask ?? []).map((selector) => page.locator(selector)),
         maskColor: '#12141a',
       });
+
     }
   });
 }

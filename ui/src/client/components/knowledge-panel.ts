@@ -32,7 +32,20 @@ import {
 import { focus } from '../framework/coordinates';
 import { glyphFor, glyphText, sourceGlyphId } from '../utils/glyph-registry';
 import { findDerivationRecord, type DerivationRecordData, type DerivationVerification, verifyDerivationRecord } from '../core/index';
+import { truthColor, unknownTruthColor } from '../utils/theme';
 import { DEFAULT_VISIBLE_ROWS, visibleRows } from '../utils/virtual-list';
+
+/** Audit action → left-bar token (retract=error, promote=success, revise=warning, ask=info, undo/redo=unknown). */
+const AUDIT_BAR: Readonly<Record<string, string>> = {
+  retract: 'colors.primitive.error',
+  promote: 'colors.primitive.success',
+  revise: 'colors.primitive.warning',
+  ask: 'colors.primitive.info',
+  undo: 'colors.epistemic.unknown.primary',
+  redo: 'colors.epistemic.unknown.primary',
+};
+const auditBarVar = (action: string): string =>
+  `var(--${(AUDIT_BAR[action] ?? 'colors.semantic.border-default').replace(/\./g, '-')})`;
 
 const glyphMeta = (id: string) => glyphFor(id) ?? glyphFor('unknown')!;
 const glyphSpan = (id: string, title: string) => {
@@ -95,6 +108,10 @@ export class KnowledgePanel extends BaseComponent {
     .muted { color: var(--colors-semantic-text-muted); }
     .warn { color: var(--colors-primitive-accent-amber); }
     .glyph { flex: none; }
+    .bar {
+      width: 3px; align-self: stretch; flex: none; border-radius: 2px;
+      background: var(--bar, var(--colors-semantic-border-default));
+    }
     pre, textarea {
       margin: 8px 0; padding: 8px; width: 100%; box-sizing: border-box;
       min-height: 80px; max-height: 220px; overflow: auto;
@@ -287,6 +304,7 @@ export class KnowledgePanel extends BaseComponent {
             const slice = visibleRows(contradictions, this.shownContradictions);
             return html`${slice.items.map(
               (c) => html`<div class="row" data-contradiction=${c.term}>
+                <span class="bar" style="--bar:var(--colors-cognitiveLens-contradiction-primary)" title="Contradiction" aria-hidden="true"></span>
                 ${glyphSpan('contradiction', 'Contradiction')}
                 <button data-action="inspect-claim" @click=${() => {
                   $focusStack.set(focus.concept(c.term));
@@ -307,6 +325,9 @@ export class KnowledgePanel extends BaseComponent {
               const slice = visibleRows(claims, this.shownClaims);
               return html`${slice.items.map(
                 (c) => html`<div class="row" data-claim=${c.term}>
+                <span class="bar" aria-hidden="true"
+                  style="--bar:${c.truth ? truthColor(c.truth.f) : unknownTruthColor()};opacity:${c.truth ? (0.35 + 0.65 * c.truth.c).toFixed(2) : '0.6'}"
+                  title=${c.truth ? `f=${c.truth.f.toFixed(2)} c=${c.truth.c.toFixed(2)}` : 'No truth value'}></span>
                 ${glyphSpan(claimGlyphId(c), glyphMeta(claimGlyphId(c)).label)}
                 <button data-action="inspect-claim" @click=${() => {
                   $focusStack.set(focus.concept(c.term));
@@ -360,6 +381,7 @@ export class KnowledgePanel extends BaseComponent {
             const slice = visibleRows([...audit].reverse(), this.shownAudit);
             return html`${slice.items.map(
               (entry) => html`<div class="row" data-action="audit-row" data-audit-id=${entry.id}>
+              <span class="bar" style="--bar:${auditBarVar(entry.action)}" title=${entry.action} aria-hidden="true"></span>
               <span class="status">${entry.action}</span>
               <span class="id">${entry.term}</span>
               ${entry.detail ? html`<span class="warn">${entry.detail}</span>` : ''}

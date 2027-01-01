@@ -163,7 +163,9 @@ export class SenarsComposer extends BaseComponent {
       position: relative;
     }
     .composer-row .input-wrapper {
-      flex: 1; min-width: 0;
+      /* Own line: with basis 0% the input collapses against the nowrap mode
+         pills in narrow/wide containers alike (mission docked cell). */
+      flex: 1 1 100%; min-width: 0;
     }
     textarea {
       background: var(--colors-semantic-bg-base);
@@ -176,7 +178,9 @@ export class SenarsComposer extends BaseComponent {
       border-radius: var(--borderRadius-component-input);
       resize: none;
       outline: none;
-      transition: var(--transitions-fast);
+      /* No transition at all: auto-grow height sets would lag, and headless
+         screenshot capture froze transitional widths into visual baselines. */
+      transition: none;
       min-height: 44px;
       max-height: 200px;
       overflow-y: auto;

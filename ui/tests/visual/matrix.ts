@@ -1490,15 +1490,15 @@ const HAND_CURATED_CELLS: VisualCell[] = [
   ),
   appPage(
     'app-mission-control',
-    'Mission Control',
+    'Overview',
     'The default screen: status rail, glyph rail, full-bleed graph, floating composer, inspector and timeline scrubber.',
     'workspace-mission-control'
   ),
   {
     ...appPage(
       'app-mission-control-narrow',
-      'Mission Control — narrow',
-      'Mission Control at a phone width: the docking shell compact mode, graph still the room.',
+      'Overview — narrow',
+      'Overview at a phone width: the docking shell compact mode, graph still the room.',
       'workspace-mission-control'
     ),
     viewport: { width: 390, height: 844 },

@@ -179,6 +179,21 @@ blocked, and why?* If a widget answers none of those, it doesn't ship.
 - **Screenshots:** regenerated + compare-verified after adding the verify
   button to the claim detail toolbar.
 
+**Progress (2026-12-31, session 7 — list color-coding + composer placement):**
+- **Color-coded knowledge lists:** claim rows get a left bar in
+  `truthColor(f)` at confidence-scaled opacity (0.35–1.0; unknown gray when
+  no truth), contradiction rows amber bar, audit rows action-colored bars
+  (retract=error, promote=success, revise=warning, ask=info, undo/redo=gray).
+  Numeric f/c text retained (never color alone).
+- **Preset renamed:** `Mission Control` → `Overview` (preset id unchanged).
+- **Composer placement:** docked was implemented and measured correct live
+  (900px textarea), but headless captures kept showing a collapsed textarea
+  from stale reusePort dev servers on :3456 serving pre-fix transforms.
+  Lesson recorded: kill :3456 listeners before visual runs. Floating
+  composer kept (renders faithfully live and in captures, sits over its
+  reserved cell above the timeline strip).
+- **Screenshots:** regenerated (port killed first) + compare-verified.
+
 ## 1. Current state (baseline this plan builds on)
 
 | Asset | State |

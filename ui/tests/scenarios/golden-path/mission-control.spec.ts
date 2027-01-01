@@ -1,8 +1,8 @@
 import { expect, test } from '../../framework/fixtures/senars-app';
 import { waitConnectedDirect } from '../../framework/utils/interactions';
 
-// TODO34 P1 acceptance Q1 flow on the new default screen: `/` opens Mission
-// Control, the floating composer admits a belief, and it lands on the graph.
+// TODO34 P1 acceptance Q1 flow on the new default screen: `/` opens Overview,
+// the floating composer admits a belief, and it lands on the graph.
 test('mission control: floating composer admits a belief into the graph @golden', async ({
   page,
   testApi,
