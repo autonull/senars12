@@ -1,9 +1,11 @@
 /**
- * Glyph rail (TODO34 P1, revised) — a slim 44px toggle rail: one button
- * showing the active lens glyph opens a popup card with labeled lens options
- * plus inspect/compose actions. Progressive disclosure: the controls occupy
- * zero canvas space until summoned, and the column is activity-bar slim.
- * Lens selection drives both the global lens and the mission graph scope.
+ * Glyph rail (TODO34 P1, revised; TODO35 P2) — a slim 44px toggle rail: one
+ * button showing the active lens glyph opens a popup card with a read-only
+ * lens echo plus inspect/compose actions. Lens has a single owner — the
+ * graph pane toolbar — so the rail never writes lens state; it only mirrors
+ * the mission graph scope's current value. The 44px column stays (TODO35
+ * §2.5 decision): deleting it forces the pinwheel into dock splits and
+ * distorts the Overview proportions.
  */
 import { css, html, nothing, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
@@ -14,8 +16,6 @@ import { getViewScope, type ViewScope } from '../core/view-scope';
 import { glyphFor } from '../utils/glyph-registry';
 
 const hueVar = (token: string): string => `var(--${token.replace(/\./g, '-')})`;
-
-const LENSES = ['belief', 'goal', 'contradiction'] as const;
 
 @customElement('s-glyph-rail')
 export class GlyphRail extends BaseComponent {
@@ -65,6 +65,9 @@ export class GlyphRail extends BaseComponent {
       font-weight: var(--typography-fontWeights-semibold);
     }
     .opt .glyph { font-size: var(--typography-scale-base); line-height: 1; }
+    .opt.echo { cursor: default; border-left-color: var(--rail-hue, transparent); }
+    .opt.echo:hover { background: none; }
+    .opt .hint { margin-left: auto; color: var(--colors-semantic-text-muted); font-size: var(--typography-scale-xs); }
     .sep { height: 1px; background: var(--colors-semantic-border-subtle); margin: var(--spacing-scale-1) 0; }
   `;
 
@@ -98,19 +101,15 @@ export class GlyphRail extends BaseComponent {
     return this.scope?.lens.get() ?? $activeLens.get();
   }
 
-  private selectLens(id: (typeof LENSES)[number]): void {
-    $activeLens.set(id);
-    this.scope?.lens.set(id);
-    this.open = false;
-  }
-
-  private lensOption(id: (typeof LENSES)[number]): TemplateResult {
-    const meta = glyphFor(id);
+  /** Read-only echo of the owning toolbar's lens — never a writer. */
+  private lensEcho(): TemplateResult {
+    const meta = glyphFor(this.activeLens);
     if (!meta) return html``;
-    return html`<button type="button" role="radio" aria-checked=${this.activeLens === id} data-lens=${id}
-      class="opt" style="--rail-hue:${hueVar(meta.hue)}" @click=${() => this.selectLens(id)}>
+    return html`<div class="opt echo" data-active-lens=${this.activeLens} role="note"
+      style="--rail-hue:${hueVar(meta.hue)}">
       <span class="glyph" style="color:${hueVar(meta.hue)}" aria-hidden="true">${meta.glyph}</span><span>${meta.label}</span>
-    </button>`;
+      <span class="hint">graph toolbar</span>
+    </div>`;
   }
 
   private actionOption(id: string, run: () => void): TemplateResult {
@@ -128,17 +127,15 @@ export class GlyphRail extends BaseComponent {
     const activeMeta = glyphFor(this.activeLens);
     return html`
       <button type="button" class="toggle" data-rail-toggle aria-haspopup="dialog" aria-expanded=${this.open}
-        aria-label="Lens and actions" title="Lens and actions"
+        aria-label="Actions" title=${activeMeta ? `Lens: ${activeMeta.label} (set in the graph toolbar) — actions` : 'Actions'}
         style="--rail-hue:${activeMeta ? hueVar(activeMeta.hue) : ''}"
         @click=${() => (this.open = !this.open)}>
         <span aria-hidden="true">${activeMeta?.glyph ?? ''}</span>
       </button>
       ${
         this.open
-          ? html`<div class="popup" role="dialog" aria-label="Lens and actions">
-              <div role="radiogroup" aria-label="Lens">
-                ${LENSES.map((lens) => this.lensOption(lens))}
-              </div>
+          ? html`<div class="popup" role="dialog" aria-label="Actions">
+              ${this.lensEcho()}
               <span class="sep" aria-hidden="true"></span>
               ${this.actionOption('inspect', () => eventBus.emit('drawer:open', { section: 'knowledge' }))}
               ${this.actionOption('compose', () => eventBus.emit('composer:focus', {}))}

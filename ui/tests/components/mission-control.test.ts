@@ -28,19 +28,22 @@ describe('mission control surfaces (TODO34 P1)', () => {
     expect(text).toContain(`${glyphText('contradiction')}`);
   });
 
-  it('glyph rail popup drives global + mission scope lens and closes', async () => {
+  it('glyph rail popup echoes the toolbar-owned lens and never writes it (TODO35 P2)', async () => {
     const rail = await mount('s-glyph-rail');
     const toggle = rail.shadowRoot?.querySelector('[data-rail-toggle]') as HTMLElement;
     expect(toggle).toBeTruthy();
     toggle.click();
     await (rail as unknown as { updateComplete: Promise<unknown> }).updateComplete;
-    const options = [...(rail.shadowRoot?.querySelectorAll('[data-lens]') ?? [])];
-    expect(options.map((b) => b.getAttribute('data-lens'))).toEqual(['belief', 'goal', 'contradiction']);
-    const goal = rail.shadowRoot?.querySelector('[data-lens="goal"]') as HTMLElement;
-    expect(goal.getAttribute('aria-checked')).toBe('false');
-    goal.click();
-    expect($activeLens.get()).toBe('goal');
-    expect(getViewScope('mission-graph').lens.get()).toBe('goal');
+    // Single owner: no lens radio writers in the rail — only a read-only echo.
+    expect(rail.shadowRoot?.querySelectorAll('[data-lens]')).toHaveLength(0);
+    const echo = rail.shadowRoot?.querySelector('[data-active-lens="belief"]');
+    expect(echo).toBeTruthy();
+    expect(echo?.textContent).toContain('graph toolbar');
+    // Echo tracks the mission scope when the pane toolbar (owner) changes it.
+    getViewScope('mission-graph').lens.set('goal');
+    await (rail as unknown as { updateComplete: Promise<unknown> }).updateComplete;
+    expect(rail.shadowRoot?.querySelector('[data-active-lens="goal"]')).toBeTruthy();
+    toggle.click();
     await (rail as unknown as { updateComplete: Promise<unknown> }).updateComplete;
     expect(rail.shadowRoot?.querySelector('.popup')).toBeNull();
   });

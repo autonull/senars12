@@ -3,7 +3,7 @@
  * step prev/next (and slider), filter by stage, search; seed a sample trace
  * when the server has none.
  */
-import { html, nothing } from 'lit';
+import { css, html, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { defineSurface, SurfaceComponent } from '../../core/surface';
 import { glyphText } from '../../utils/glyph-registry';
@@ -24,7 +24,21 @@ const SAMPLE_EVENTS: TraceEvent[] = [
 
 @customElement('s-trace-replay')
 export class STraceReplay extends SurfaceComponent {
-  static override styles = panelStyles;
+  static override styles = [
+    panelStyles,
+    css`
+      :host { height: 100%; box-sizing: border-box; }
+      /* panelStyles references legacy token names that no longer exist
+         (padding/gap collapsed to 0 — buttons sat flush to the edge);
+         restate spacing with semantic tokens. */
+      .head { padding: var(--spacing-scale-1) var(--spacing-scale-3); gap: var(--spacing-scale-2); }
+      .body { box-sizing: border-box; overflow: auto; padding: var(--spacing-scale-2) var(--spacing-scale-3); gap: var(--spacing-scale-2); }
+      .row { gap: var(--spacing-scale-2); }
+      .btn { min-height: 28px; padding: 2px 10px; }
+      .quiet { flex-wrap: nowrap; }
+      .quiet .muted { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    `,
+  ];
   @state() private events: TraceEvent[] = [];
   @state() private stages: string[] = [];
   @state() private index = 0;
@@ -94,20 +108,27 @@ export class STraceReplay extends SurfaceComponent {
 
   protected override renderBody() {
     const current = this.events[this.index];
+    // Quiet states (backend unavailable or no events yet) collapse to one
+    // line — the mission timeline track shrinks to ~32px instead of 112px.
+    // Full controls appear only once events exist.
+    if (this.events.length === 0 && this.hits == null) {
+      const message = this.unavailable
+        ? `${glyphText('unknown')} Trace backend unavailable — seed a sample or connect the server.`
+        : 'No trace events — seed a sample or run cycles first.';
+      return html`<div class="body"><div class="row quiet">
+        <span class="muted" title=${this.error || message}>${message}</span>
+        <button class="btn" @click=${() => void this.refresh()}>Refresh</button>
+        <button class="btn" @click=${() => void this.seed()}>Seed sample</button>
+      </div></div>`;
+    }
     return html`
       <div class="head"><strong>Trace Replay</strong>
         <button class="btn" @click=${() => void this.refresh()}>Refresh</button>
         <button class="btn" @click=${() => void this.seed()}>Seed sample</button>
       </div>
       <div class="body">
-        ${
-          this.unavailable && this.events.length === 0
-            ? html`<p class="muted" title=${this.error}>${glyphText('unknown')} Trace backend unavailable — seed a sample or connect the server.</p>`
-            : this.error
-              ? html`<div class="err">${this.error}</div>`
-              : nothing
-        }
-        ${this.unavailable && this.events.length === 0 ? nothing : html`<div class="row">
+        ${this.error ? html`<div class="err">${this.error}</div>` : nothing}
+        <div class="row">
           <label>Stage
             <select @change=${(e: Event) => { this.stage = (e.target as HTMLSelectElement).value; void this.refresh(); }}>
               <option value="">all</option>
@@ -116,11 +137,9 @@ export class STraceReplay extends SurfaceComponent {
           </label>
           <input placeholder="find in trace" .value=${this.query} @input=${(e: Event) => (this.query = (e.target as HTMLInputElement).value)} />
           <button class="btn" @click=${() => void this.search()}>Find</button>
-        </div>`}
+        </div>
         ${this.events.length === 0
-          ? this.unavailable
-            ? nothing
-            : html`<p class="muted">No trace events. Seed a sample trace or run cycles first.</p>`
+          ? nothing
           : html`
               <div class="row">
                 <button class="btn" @click=${() => this.step(-1)} ?disabled=${this.index <= 0}>◀ Prev</button>

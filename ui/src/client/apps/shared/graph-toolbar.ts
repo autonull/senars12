@@ -44,12 +44,36 @@ export class GraphToolbar extends BaseComponent {
     :host {
       display: flex;
       gap: 6px 8px;
-      /* Narrow panes wrap to a second row instead of clipping controls
-         behind horizontal scroll (twin-graph panes are half-width). */
-      flex-wrap: wrap;
+      /* Single row, never wraps (TODO35 P2): primary controls stay inline
+         and secondary selects live behind the ⋯ overflow menu, so narrow
+         panes clip nothing and the toolbar never eats a second row. */
+      flex-wrap: nowrap;
       align-items: center;
+      min-width: 0;
       padding: 2px 0;
+      position: relative;
     }
+    .overflow { position: relative; display: inline-flex; }
+    .overflow > summary {
+      display: flex; align-items: center; justify-content: center;
+      min-width: 28px; min-height: 28px; padding: var(--spacing-scale-1) var(--spacing-scale-2);
+      border: 1px solid transparent; border-radius: var(--borderRadius-component-button);
+      color: var(--colors-semantic-text-muted); cursor: pointer; list-style: none;
+      font-size: var(--typography-scale-xs); line-height: 1;
+    }
+    .overflow > summary::-webkit-details-marker { display: none; }
+    .overflow > summary:hover { color: var(--colors-semantic-text-primary); border-color: var(--colors-semantic-border-default); background: var(--colors-semantic-bg-panel); }
+    .overflow > summary:focus-visible { outline: 2px solid var(--colors-semantic-focus-ring); outline-offset: 1px; }
+    .overflow-menu {
+      position: absolute; right: 0; top: calc(100% + 4px); z-index: var(--zIndex-layers-popover);
+      display: flex; flex-direction: column; gap: 2px; min-width: 184px;
+      padding: var(--spacing-scale-2);
+      background: var(--colors-semantic-bg-panel-solid);
+      border: 1px solid var(--colors-semantic-border-default);
+      border-radius: var(--borderRadius-component-panel);
+      box-shadow: var(--shadows-panel);
+    }
+    .overflow-menu .toolbar-group { border-left: none; padding: 0; }
     .toolbar-group {
       display: flex;
       flex: 0 0 auto;
@@ -285,6 +309,37 @@ export class GraphToolbar extends BaseComponent {
     }));
 
   protected override render(): TemplateResult {
+    const group = (
+      show: boolean,
+      label: string,
+      value: string,
+      options: readonly { value: string; label?: string }[],
+      ariaLabel: string,
+      onChange: (e: CustomEvent) => void
+    ) =>
+      show
+        ? html`<div class="toolbar-group">
+            <toolbar-select
+              .selectLabel=${label}
+              .selectedValue=${value}
+              .options=${options}
+              .selectAriaLabel=${ariaLabel}
+              @change=${onChange}
+            ></toolbar-select>
+          </div>`
+        : nothing;
+    // Secondary selects (Layer owns no primary slot; Shape/Mode/Aspect/
+    // Filter are per-view refinements) live behind the overflow menu.
+    // Lens stays inline: this pane toolbar is its single owner (TODO35 P2) —
+    // the glyph rail only echoes it.
+    const secondary = html`
+      ${group(this.showLayer, 'Layer', this.activeLayer, this.layerOptions, 'Graph layer', this.handleLayerChange)}
+      ${group(this.showShape, 'Shape', this.activeShape, this.shapeOptions, 'Graph shape', this.handleShapeChange)}
+      ${group(this.showMode, 'Mode', this.activeMode, this.modeOptions, 'Graph mode', this.handleModeChange)}
+      ${group(this.showAspect, 'Aspect', this.activeAspect, this.aspectOptions, 'Focus aspect', this.handleAspectChange)}
+      ${group(this.showFilter, 'Filter', this.activeFilter, this.filterOptions, 'Graph filter', this.handleFilterChange)}
+    `;
+    const hasSecondary = this.showLayer || this.showShape || this.showMode || this.showAspect || this.showFilter;
     return html`
       <div class="zoom-group">
         <button class="toolbar-btn icon" @click=${this.zoomOut} title="Zoom out" aria-label="Zoom out">−</button>
@@ -300,94 +355,13 @@ export class GraphToolbar extends BaseComponent {
         )}
       </select>
       <div class="divider"></div>
+      ${group(this.showLens, 'Lens', this.activeLens, this.lensOptions, 'Graph lens', this.handleLensChange)}
       ${
-        this.showLens
-          ? html`
-        <div class="toolbar-group">
-          <toolbar-select
-            .selectLabel=${'Lens'}
-            .selectedValue=${this.activeLens}
-            .options=${this.lensOptions}
-            .selectAriaLabel=${'Graph lens'}
-            @change=${this.handleLensChange}
-          ></toolbar-select>
-        </div>
-      `
-          : nothing
-      }
-      ${
-        this.showLayer
-          ? html`
-        <div class="toolbar-group">
-          <toolbar-select
-            .selectLabel=${'Layer'}
-            .selectedValue=${this.activeLayer}
-            .options=${this.layerOptions}
-            .selectAriaLabel=${'Graph layer'}
-            @change=${this.handleLayerChange}
-          ></toolbar-select>
-        </div>
-      `
-          : nothing
-      }
-      ${
-        this.showShape
-          ? html`
-        <div class="toolbar-group">
-          <toolbar-select
-            .selectLabel=${'Shape'}
-            .selectedValue=${this.activeShape}
-            .options=${this.shapeOptions}
-            .selectAriaLabel=${'Graph shape'}
-            @change=${this.handleShapeChange}
-          ></toolbar-select>
-        </div>
-      `
-          : nothing
-      }
-      ${
-        this.showMode
-          ? html`
-        <div class="toolbar-group">
-          <toolbar-select
-            .selectLabel=${'Mode'}
-            .selectedValue=${this.activeMode}
-            .options=${this.modeOptions}
-            .selectAriaLabel=${'Graph mode'}
-            @change=${this.handleModeChange}
-          ></toolbar-select>
-        </div>
-      `
-          : nothing
-      }
-      ${
-        this.showAspect
-          ? html`
-        <div class="toolbar-group">
-          <toolbar-select
-            .selectLabel=${'Aspect'}
-            .selectedValue=${this.activeAspect}
-            .options=${this.aspectOptions}
-            .selectAriaLabel=${'Focus aspect'}
-            @change=${this.handleAspectChange}
-          ></toolbar-select>
-        </div>
-      `
-          : nothing
-      }
-      ${
-        this.showFilter
-          ? html`
-        <div class="toolbar-group">
-          <toolbar-select
-            .selectLabel=${'Filter'}
-            .selectedValue=${this.activeFilter}
-            .options=${this.filterOptions}
-            .selectAriaLabel=${'Graph filter'}
-            @change=${this.handleFilterChange}
-          ></toolbar-select>
-        </div>
-      `
+        hasSecondary
+          ? html`<details class="overflow">
+              <summary aria-label="More graph controls" title="Layer, shape, mode, aspect, filter">⋯</summary>
+              <div class="overflow-menu" role="group" aria-label="More graph controls">${secondary}</div>
+            </details>`
           : nothing
       }
     `;

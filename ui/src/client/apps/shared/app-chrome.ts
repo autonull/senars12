@@ -75,7 +75,8 @@ export class AppChrome extends BaseComponent {
       overflow-x: auto;
       scrollbar-width: thin;
     }
-    .context-row:empty { display: none; }
+    /* The wrapper is rendered only when slotted controls actually render
+       content (see syncContextRow) — an empty strip costs no header row. */
     .preset-switcher {
       position: relative;
     }
@@ -206,6 +207,8 @@ export class AppChrome extends BaseComponent {
   @state() private themeMode: ThemeMode = 'dark';
   @state() private density: 'comfortable' | 'compact' = 'comfortable';
   @state() private stateNotice: string | null = null;
+  /** True only when the `controls` slot carries rendered content. */
+  @state() private showContextRow = false;
   #presetsLoaded = false;
 
   override connectedCallback(): void {
@@ -226,6 +229,23 @@ export class AppChrome extends BaseComponent {
       this.#presetsLoaded = true;
       this.refreshCompositions();
     }
+    this.syncContextRow();
+  }
+
+  /**
+   * `composer-controls` renders nothing for custom-grid presets (its host is
+   * `display: contents`, so it has no box to measure). Detect real content
+   * via the assigned element's shadow/light children instead of paying for
+   * an empty flex row in the header (TODO35 P1).
+   */
+  private syncContextRow(): void {
+    const slot = this.shadowRoot?.querySelector<HTMLSlotElement>('slot[name="controls"]');
+    const assigned = slot?.assignedElements?.({ flatten: true }) ?? [];
+    const hasContent = assigned.some((el) => {
+      const root = (el as HTMLElement).shadowRoot;
+      return root ? root.childElementCount > 0 : el.childElementCount > 0;
+    });
+    if (hasContent !== this.showContextRow) this.showContextRow = hasContent;
   }
 
   /** Apply a UI config patch locally (theme/density are client-level, no server round-trip). */
@@ -349,7 +369,11 @@ export class AppChrome extends BaseComponent {
                 </span>`
           }
         </div>
-        <div class="context-row"><slot name="controls"></slot></div>
+        ${
+          this.showContextRow
+            ? html`<div class="context-row"><slot name="controls" @slotchange=${() => this.syncContextRow()}></slot></div>`
+            : html`<slot name="controls" @slotchange=${() => this.syncContextRow()}></slot>`
+        }
         ${
           this.stateNotice
             ? html`

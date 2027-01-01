@@ -23,6 +23,13 @@ import {
   toggleCollapsed,
 } from '../kernel/index';
 import { blockBodyStyles, renderBlockBody } from '../utils/render-block';
+import {
+  payloadOf,
+  verifyDerivationRecord,
+  type DerivationRecordData,
+  type DerivationVerification,
+} from '../core/index';
+import { glyphText } from '../utils/glyph-registry';
 import './primitives/empty-state';
 import type { BlockKind } from '../core/block-descriptors';
 import type { Source } from '../core/citations';
@@ -57,6 +64,7 @@ function renderBlock(
     fold?: { folded: boolean; toggle: () => void };
     depth?: number;
     admitted?: boolean;
+    verify?: { result?: DerivationVerification; run: () => void };
   }
 ): TemplateResult {
   return html`
@@ -83,6 +91,17 @@ function renderBlock(
         }
         <span class="meta">
           ${uncertaintyChip(block)}
+          ${
+            options.verify
+              ? html`<button class="verify" data-action="verify-proof" title="Verify this derivation in-browser"
+                  @click=${(event: Event) => { event.stopPropagation(); options.verify!.run(); }}>Verify proof</button>`
+              : ''
+          }
+          ${
+            options.verify?.result
+              ? html`<span class="chip" data-action="verification-result">${options.verify.result.ok ? glyphText('verified') : glyphText('invalid')} ${options.verify.result.summary}</span>`
+              : ''
+          }
           ${
             options.fold
               ? html`<button
@@ -254,6 +273,20 @@ export class NotebookSurface extends BaseComponent {
     .fold:hover {
       color: var(--colors-semantic-text-primary);
     }
+    .verify {
+      border: 1px solid var(--colors-semantic-border-subtle);
+      background: transparent;
+      color: var(--colors-semantic-text-secondary);
+      cursor: pointer;
+      font-size: var(--typography-scale-xs);
+      line-height: 1;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .verify:hover {
+      color: var(--colors-semantic-text-primary);
+      border-color: var(--colors-semantic-accent-primary);
+    }
     [data-folded='true'] {
       background: var(--colors-semantic-bg-subtle);
       border-radius: 6px;
@@ -312,6 +345,14 @@ export class NotebookSurface extends BaseComponent {
   ];
 
   #scrolledFocus?: string;
+
+  @state() private verifications = new Map<string, DerivationVerification>();
+
+  /** Same standalone verifier as chat/knowledge (TODO35 P5) — never faked. */
+  private async verifyBlock(id: string, record: DerivationRecordData): Promise<void> {
+    const result = await verifyDerivationRecord(record);
+    this.verifications = new Map(this.verifications).set(id, result);
+  }
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -375,6 +416,12 @@ export class NotebookSurface extends BaseComponent {
             fold,
             depth: node.depth,
             admitted: isAdmitted(node.block, cursor),
+            verify: (() => {
+              const record = payloadOf((node.block as { data?: unknown }).data, 'derivation-record');
+              return record
+                ? { result: this.verifications.get(node.ref), run: () => void this.verifyBlock(node.ref, record) }
+                : undefined;
+            })(),
           })}
           ${node.folded ? '' : node.children.map(renderNode)}
         </section>

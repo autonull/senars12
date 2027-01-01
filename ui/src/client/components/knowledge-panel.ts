@@ -285,21 +285,20 @@ export class KnowledgePanel extends BaseComponent {
         ${
           this.tab === 'review'
             ? html`
-          <h3>Gate refusals</h3>
           ${
             refusals.length === 0
-              ? html`<p class="muted">No refused or errored outcomes.</p>`
-              : refusals.map(
+              ? ''
+              : html`<h3>Gate refusals (${refusals.length})</h3>
+          ${refusals.map(
                   (outcome) => html`<div class="row" data-action="gate-refusal" data-outcome-id=${outcome.id}>
                     <span class="warn">${outcome.intent}</span>
                     <span>${outcome.message}</span>
                     ${outcome.cause ? html`<span class="muted">Cause: ${outcome.cause}</span>` : ''}
                     ${outcome.remedy ? html`<span class="muted">Remedy: ${outcome.remedy}</span>` : ''}
                   </div>`
-                )
+                )}`
           }
-          <h3>Contradictions</h3>
-          ${contradictions.length === 0 ? html`<p class="muted">No contradiction candidates.</p>` : ''}
+          ${contradictions.length === 0 ? '' : html`<h3>Contradictions (${contradictions.length})</h3>`}
           ${(() => {
             const slice = visibleRows(contradictions, this.shownContradictions);
             return html`${slice.items.map(
@@ -320,7 +319,7 @@ export class KnowledgePanel extends BaseComponent {
             }`;
           })()}
           ${claims.length
-            ? html`<h3>Claims</h3>
+            ? html`<h3>Claims (${claims.length})</h3>
             ${(() => {
               const slice = visibleRows(claims, this.shownClaims);
               return html`${slice.items.map(
@@ -355,11 +354,11 @@ export class KnowledgePanel extends BaseComponent {
               <div class="muted">${glyphSpan('nal', 'Derivations')} Derivations: ${claim.derivations.join(', ') || 'none'}</div>
               <div class="muted">Related: ${claim.related.join(', ') || 'none'}</div>
               ${claim.contradictions.length ? html`<div class="warn">${glyphSpan('contradiction', 'Contradiction')} Contradicts: ${claim.contradictions.join(', ')}</div>` : ''}
-              <div class="toolbar">
-                <button data-action="claim-ask" @click=${() => send({ type: 'knowledge.act', term: claim.term, action: 'ask' })}>Ask</button>
-                <button data-action="claim-revise" @click=${() => send({ type: 'knowledge.act', term: claim.term, action: 'revise', frequency: 0.9, confidence: 0.9 })}>Revise</button>
-                <button data-action="claim-retract" @click=${() => send({ type: 'knowledge.act', term: claim.term, action: 'retract' })}>Retract</button>
-                <button data-action="claim-promote" @click=${() => send({ type: 'knowledge.act', term: claim.term, action: 'promote', frequency: 1, confidence: 0.9 })}>Promote</button>
+              <div class="toolbar" aria-label="Claim reactions (audited, undoable)">
+                <button data-action="claim-promote" title="Accept this claim (audited, undoable)" @click=${() => send({ type: 'knowledge.act', term: claim.term, action: 'promote', frequency: 1, confidence: 0.9 })}>${glyphSpan('human', 'Human')} Accept</button>
+                <button data-action="claim-revise" title="Correct this claim (audited, undoable)" @click=${() => send({ type: 'knowledge.act', term: claim.term, action: 'revise', frequency: 0.9, confidence: 0.9 })}>${glyphSpan('compose', 'Compose')} Correct</button>
+                <button data-action="claim-retract" title="Reject this claim (audited, undoable)" @click=${() => send({ type: 'knowledge.act', term: claim.term, action: 'retract' })}>${glyphSpan('invalid', 'Reject')} Reject</button>
+                <button data-action="claim-ask" title="Ask about this claim" @click=${() => send({ type: 'knowledge.act', term: claim.term, action: 'ask' })}>Ask</button>
                 ${claim.derivations.length > 0
                   ? html`<button data-action="claim-verify" @click=${() => this.verifyClaimDerivation(claim.derivations[0]!)}>Verify proof</button>`
                   : nothing}

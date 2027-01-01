@@ -701,7 +701,7 @@ export class SenarsComposer extends BaseComponent {
           activeMode: this.mode,
           onSelect: (mode) => this.setMode(mode as ComposerMode),
         })}
-        <span class="token-count">~${tokens}/4096 tokens</span>
+        ${tokens > 0 ? html`<span class="token-count">~${tokens}/4096 tokens</span>` : nothing}
       </div>
     `;
 

@@ -2,8 +2,8 @@ import { expect, test } from '../../framework/fixtures/senars-app';
 import { waitConnectedDirect } from '../../framework/utils/interactions';
 
 // TODO34 P1 acceptance Q1 flow on the new default screen: `/` opens Overview,
-// the floating composer admits a belief, and it lands on the graph.
-test('mission control: floating composer admits a belief into the graph @golden', async ({
+// the docked composer admits a belief, and it lands on the graph.
+test('mission control: docked composer admits a belief into the graph @golden', async ({
   page,
   testApi,
   testControl,
@@ -17,9 +17,11 @@ test('mission control: floating composer admits a belief into the graph @golden'
   await expect(page.locator('s-status-rail')).toContainText('Cycles');
   await expect(page.locator('s-glyph-rail [data-rail-toggle]')).toBeVisible();
   await page.locator('s-glyph-rail [data-rail-toggle]').click();
-  await expect(page.locator('s-glyph-rail [data-lens="belief"]')).toHaveAttribute('aria-checked', 'true');
+  // TODO35 P2: the rail echoes the lens; the graph pane toolbar owns it.
+  await expect(page.locator('s-glyph-rail [data-active-lens="belief"]')).toBeVisible();
+  await expect(page.locator('s-glyph-rail [data-lens]')).toHaveCount(0);
 
-  const composer = page.locator('senars-composer[placement="floating"]');
+  const composer = page.locator('senars-composer[placement="docked"]');
   await expect(composer.locator('textarea')).toBeVisible();
   await composer.locator('.modes button[data-mode="believe"]').click();
   await composer.locator('textarea').fill('<robin --> bird>.');

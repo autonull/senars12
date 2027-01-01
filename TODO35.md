@@ -10,21 +10,32 @@ decisions locked, and non-goals live in `TODO34.md` §§0–4 — they still bin
 Notably: **no dashed strokes** (owner veto, 2026-12-31) — encoding uses hue,
 opacity, glyph, label, and shape only.)
 
-## 1. Current state (shipped, through commit `ade632e65`)
+## 1. Current state (shipped, through the TODO35 P0–P4 commit)
+
+TODO35 progress: P0–P4 landed together (see §4 checkboxes). Docked mission
+composer retried and proven with clean captures (`rows: auto` + `max-width:
+900px` docked bar); graph toolbar is single-row with a `⋯` overflow menu and
+Lens is its sole owner (glyph rail echoes read-only); empty inspector sections
+are hidden with counts in headers; claim reactions (`Accept / Correct /
+Reject`) reuse the audited `knowledge.act` actions; token count hides at 0;
+notebook derivation blocks get Verify proof; dead `components/graph-toolbar.ts`
+and dead `.context-row` space removed. All 93 visual baselines regenerated +
+compare-green; unit (1162), design, a11y, craft (312), mission golden, build
+budget all green.
 
 | Asset | State |
 |---|---|
-| Default screen `/` = `workspace-mission-control` ("Overview", id unchanged) | Pinwheel grid: status rail (40px), 44px popup glyph rail, full-bleed scoped graph, floating composer over reserved cell (176px row), knowledge inspector (340px, rows 1–2), trace timeline strip (112px) |
+| Default screen `/` = `workspace-mission-control` ("Overview", id unchanged) | Pinwheel grid: status rail (40px), 44px popup glyph rail (lens echo + actions), full-bleed scoped graph (single-row toolbar + ⋯ overflow), docked composer in an `auto` row, knowledge inspector (340px, rows 1–2), trace timeline `auto` track that collapses to one quiet line (~36px) when unavailable/empty |
 | Top dock (app-chrome header) | Minimal: `Model: None/<label> ⚙` · `Agent ▾` menu (Backend select, Panels/Runs/Approvals/Activity inside; approvals count on summary) · preset switcher (purpose optgroups, glyph-prefixed) · `Commands` · appearance gear menu (Theme/Density). Header connection dot hidden on presets with a status rail. No branding, no globals strip on custom grids |
 | Status rail (`s-status-rail`) | Connection, cycles, budget (bar; error-red >80% pressure; ◌ unknown until a source reports), contradictions count — over live atoms only |
 | Glyph registry + tokens v2 | `utils/glyph-registry.ts` (30 entries incl. `invalid` ❌); `surfaceKind/source/epistemic` token scales; contrast + registry gates in `tests/craft/` |
-| Knowledge panel | Provenance glyphs per claim/source (`sourceGlyphId`, unknown fallback), color bars: claims = `truthColor(f)` × confidence opacity, contradictions amber, audit by action; claim detail has **Verify proof** (in-browser standalone verifier, ✅/❌ earned) |
+| Knowledge panel | Provenance glyphs per claim/source (`sourceGlyphId`, unknown fallback), color bars: claims = `truthColor(f)` × confidence opacity, contradictions amber, audit by action; claim detail has **Verify proof** (in-browser standalone verifier, ✅/❌ earned) and reaction affordances (Accept/Correct/Reject → audited `knowledge.act`); empty Gate refusals / Contradictions sections hidden, counts in headers |
 | Chat history | Derivation proof card (`Trace in graph` + `Verify proof`, ✅/❌ with errors) |
 | Graph encoding honesty | Truth-less nodes = epistemic unknown gray (never f=0.5); missing confidence → 0.3 opacity floor; contradiction lens = orange only (no dash) |
 | Copy link | `view.copy-permalink` palette command (focus/layout/camera/drawer) |
 | Visual baselines | 93 cells in `gallery/baselines/chromium/`, regenerated + compare-green at every step (see §3 hygiene lesson!) |
 
-**Golden flows:** mission-control admission (`<robin --> bird>.` → node, floating
+**Golden flows:** mission-control admission (`<robin --> bird>.` → node, docked
 composer), adaptive-workspaces demo (via palette `demo.start`), p8-craft
 (opens appearance menu to measure targets). `adaptive-exceedance` is
 `test.skip` upstream (menu-open steps updated for when it's un-skipped).
@@ -97,54 +108,80 @@ full session). Rules, no exceptions:
 ### P0 — Capture hygiene + docked composer retry
 - [ ] Encode §3 in the visual spec itself if cheap (e.g. fail fast when a
       second server answers on :3456), else keep the kill-port ritual in
-      the verification commands below.
-- [ ] Retry `placement="docked"` for `mission-composer` with a clean port:
+      the verification commands below. **STILL OPEN** — the kill-port ritual
+      remains in §6; no fail-fast guard added.
+- [x] Retry `placement="docked"` for `mission-composer` with a clean port:
       hero shot must show the full-width textarea bar above the timeline.
-      If capture still collapses the textarea, keep floating and record why
-      in code (current comment already explains).
+      Docked proven in `app-mission-control-linux.png` (900px textarea,
+      cell row `auto`); `mission-composer` no longer opens a floating card.
 
 ### P1 — Top dock leftovers (small, decision-gated)
 - [ ] Decide status-rail merge (§2.6) with before/after hero shots; merge
       only if the single-row header stays ≤48px and readable at 390px.
-- [ ] Remove the now-dead `.context-row` slot wrapper for custom-grid
+      **STILL OPEN** — default chosen: keep the rail separate.
+- [x] Remove the now-dead `.context-row` slot wrapper for custom-grid
       presets if it still occupies space anywhere (verify 0px in shots).
+      `app-chrome` now renders the wrapper only when `composer-controls`
+      actually has content (`syncContextRow` on update + slotchange).
 
 ### P2 — Graph pane toolbar + rail ownership
-- [ ] No-wrap toolbar: inline primary set + overflow `⋯` menu for the rest;
-      28px targets preserved (gate: p8-craft + design suite).
-- [ ] Single owner per control: Lens/Layer live in exactly one place
+- [x] No-wrap toolbar: inline primary set + overflow `⋯` menu for the rest;
+      28px targets preserved (gate: p8-craft + design suite). Primary inline:
+      zoom −/+/pct, Fit, layout, Lens. Overflow `<details>` holds Layer,
+      Shape, Mode, Aspect, Filter. `components/graph-toolbar.ts` deleted
+      (dead duplicate); `apps/shared/graph-toolbar.ts` is the live one.
+- [x] Single owner per control: Lens/Layer live in exactly one place
       (pane toolbar / popup rail / URL) — delete duplicates, keep others
-      as read-only echoes if needed.
-- [ ] Decide the 44px rail's fate (§2.5) with geometry proven by screenshot.
+      as read-only echoes if needed. Lens = pane toolbar (owner); Layer =
+      pane toolbar overflow. Glyph rail popup now shows a read-only lens
+      echo (`data-active-lens`, "graph toolbar") and no lens writers.
+      Tests updated: `mission-control.test.ts`, golden `mission-control.spec.ts`.
+- [x] Decide the 44px rail's fate (§2.5) with geometry proven by screenshot.
+      Decision: keep the 44px rail (deleting it forces dock splits and
+      distorts Overview proportions); it now carries lens echo + actions.
 
 ### P3 — Knowledge inspector
-- [ ] Collapse/hide empty GATE REFUSALS and CONTRADICTIONS sections (§2.4);
-      non-zero counts stay visible in section headers.
-- [ ] Reaction affordances on claims (👤 accept / ✏️ correct / 🚫 reject
+- [x] Collapse/hide empty GATE REFUSALS and CONTRADICTIONS sections (§2.4);
+      non-zero counts stay visible in section headers. Headers render as
+      `Gate refusals (n)`, `Contradictions (n)`, `Claims (n)` only when n > 0.
+- [x] Reaction affordances on claims (👤 accept / ✏️ correct / 🚫 reject
       feeding the Dialogue Flywheel undoable curation — audit already
       records actions; wire only if the flywheel atoms exist client-side).
+      Wired to the existing audited `knowledge.act` promote/revise/retract
+      (no flywheel-only atoms exist client-side; audit + undo/redo already
+      record these). Labels: `👤 Accept`, `✏️ Correct`, `🚫 Reject` — emoji
+      rendered via `glyphSpan` (craft lint bans raw emoji in chrome source).
 
 ### P4 — Composer
-- [ ] Token count hidden at 0; mode-pill evaluation (§2.7).
+- [x] Token count hidden at 0; mode-pill evaluation (§2.7). Count renders
+      only when `estimateTokens > 0`. Mode pills kept (primary interaction).
 - [ ] Admission moment polish: formalization candidates with ambiguity
       flags + gate-verdict chip in the floating/docked composer
       (parser proposal confirm UI already exists — surface confidence and
       alternatives explicitly; verdict from the outcome record, never faked).
+      **PARTIAL**: proposal now flags low confidence (< threshold) and shows
+      `explanation` when present; alternatives/candidates are not yet
+      surfaced (parser chain returns a single proposal) — remaining work.
 
 ### P5 — Remaining TODO34 backlog (unchanged, still valid)
 - [ ] P2: gate inbox surface beyond the refusals list; drives/calibration
       charts (need client atoms — none exist yet; do not fabricate);
       counterfactual source ablation; evidence-independence braid;
       minimap heat mode.
-- [ ] P3: notebook claim-card verify (same helper as chat/knowledge);
-      claim cards in chat answers beyond the derivation card.
+- [x] P3: notebook claim-card verify (same helper as chat/knowledge);
+      derivation-record blocks in `notebook-surface.ts` get **Verify proof**
+      reusing `verifyDerivationRecord` (✅/❌ earned, never faked).
+- [ ] P3: claim cards in chat answers beyond the derivation card. **OPEN**
 - [ ] P4: per-purpose empty states; copy-link preserving per-pane
       focus/camera (helpers exist: `currentPermalink`, `serializeState`).
+      **OPEN** — copy-link still uses global `$urlState`/`$viewport`.
 - [ ] P5: node birth/death + derivation pulse (reduced-motion gated);
-      share-card PNG export. Sound: none.
+      share-card PNG export. Sound: none. **OPEN**
 - [ ] P6: final full verification (typecheck/unit/design/a11y/craft/golden/
       visual compare + bundle budget) and `pnpm readme` if generated
-      sections changed.
+      sections changed. **DONE for this pass** (typecheck, unit 1162,
+      design, a11y, craft 312, mission golden, 93-cell visual regen+compare,
+      build/bundle budget). Re-run after the remaining open items.
 
 ## 5. File map (where each phase lands)
 
@@ -184,8 +221,22 @@ pnpm build   # bundle budget gate (postbuild)
 - Lens/Layer single owner: pane toolbar (recommended) vs popup rail.
 
 ---
-**Next session starts here:** P0 — kill :3456, retry the docked mission
-composer with clean captures (hero shot is the judge), then P1 top-dock
-leftovers. Judge every addition by the TODO34 north-star test: *does it help
-someone tell what is true, how well it is known, and why — or is it theater?*
+**Next session starts here:** the remaining open items, in order:
+1. **P4 admission moment** — surface parser alternatives/candidates
+   (requires the parser chain to return more than one proposal) and a
+   gate-verdict chip from the outcome record.
+2. **P5 copy-link per-pane** — carry per-view scope state (layout/lens/
+   camera) in the permalink, not just global `$urlState`/`$viewport`.
+3. **P5 node birth/death + derivation pulse** (reduced-motion gated) and
+   share-card PNG export.
+4. **P1 status-rail merge decision** — only with before/after hero shots.
+5. **P0 fail-fast guard** for a second server on :3456 (cheap spec check),
+   or keep the kill-port ritual in §6.
+6. **P5 P2 items** — gate inbox, drives/calibration (no client atoms yet),
+   counterfactual ablation, evidence braid, minimap heat mode.
+7. **P5 P3 remaining** — claim cards in chat answers.
+8. Re-run the §6 verification after any of the above.
+
+Judge every addition by the TODO34 north-star test: *does it help someone
+tell what is true, how well it is known, and why — or is it theater?*
 And remember: no dashed strokes.

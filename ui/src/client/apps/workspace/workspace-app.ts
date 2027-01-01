@@ -12,7 +12,7 @@
  * is user-customisable through the same registry as the Studio and the Lab:
  *
  *   workspace-mission-control  the default screen (TODO34 P1): status rail,
- *                              full-bleed graph, floating composer, inspector,
+ *                              full-bleed graph, docked composer, inspector,
  *                              glyph rail and timeline scrubber
  *   workspace           the document IDE (document + composer + console + rail)
  *   workspace-graph     graph-first, composer below
@@ -77,34 +77,21 @@ export class ComposerSurface extends BaseComponent {
 }
 
 /**
- * Mission-control composer: the one composer in floating placement, opened
- * on mount over its reserved cell above the timeline strip. Docked was
- * tried (owner request): live layout is correct (900px textarea measured in
- * both test envs), but headless screenshot capture collapses the docked
- * textarea to ~32px regardless of CSS — floating renders faithfully in
- * live use and in every capture, so floating stays.
+ * Mission-control composer: docked in its cell above the timeline strip
+ * (TODO35 P0 retry with a clean :3456 — the earlier floating fallback was
+ * for captures poisoned by stale servers; see TODO35 §3). The cell row is
+ * `auto`, so the docked bar sizes to its content instead of floating over
+ * graph nodes.
  */
 @customElement('mission-composer')
 export class MissionComposer extends BaseComponent {
   static override styles = css`
-    :host { display: block; height: 100%; min-height: 0; }
+    :host { display: block; height: 100%; min-height: 0; overflow: auto; }
+    senars-composer { display: block; min-height: 100%; }
   `;
 
-  override connectedCallback(): void {
-    super.connectedCallback();
-    void this.updateComplete.then(() => {
-      const composer = this.shadowRoot?.querySelector('senars-composer') as unknown as
-        | { open?: (position: { x: number; y: number }) => void }
-        | null;
-      composer?.open?.({
-        x: Math.max(8, (window.innerWidth - 900) / 2),
-        y: Math.max(8, window.innerHeight - 360),
-      });
-    });
-  }
-
   protected override render(): TemplateResult {
-    return html`<senars-composer placement="floating"></senars-composer>`;
+    return html`<senars-composer placement="docked"></senars-composer>`;
   }
 }
 
@@ -158,11 +145,13 @@ const workspaceMissionControl: Composition = {
   glyphId: 'mission',
   layout: 'auto',
   columns: '44px minmax(0, 1fr) 340px',
-  rows: '40px minmax(0, 1fr) 176px 112px',
+  rows: '40px minmax(0, 1fr) auto minmax(32px, auto)',
   // Pinwheel (non-guillotine) arrangement → grid AST with exact tracks (dock
   // splits distort these proportions). The 44px rail holds one popup toggle
-  // (lens + inspect/compose inside the popup); the composer cell (above the
-  // timeline) is the floating composer's reserved area.
+  // (lens echo + inspect/compose inside the popup; Lens is owned by the graph
+  // pane toolbar). The composer row is auto (docked bar) and the timeline
+  // track shrinks to its quiet single line (~32px) while the trace backend
+  // is unavailable or empty (TODO35 P0/P1).
   areas: '"status status inspector" "rail main inspector" "rail composer composer" "rail timeline timeline"',
   cells: [
     { surface: 's-status-rail', area: 'status' },
