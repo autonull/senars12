@@ -66,6 +66,12 @@ export class WorkStatus extends BaseComponent {
       font-weight: var(--typography-fontWeights-normal);
     }
     .menu button:hover, .menu button:focus-visible { background: var(--colors-semantic-accent-primary-subtle); }
+    .menu-label {
+      display: flex; flex-direction: column; gap: var(--spacing-scale-1);
+      padding: var(--spacing-scale-1) var(--spacing-scale-2);
+      color: var(--colors-semantic-text-muted); font-size: var(--typography-scale-xs);
+    }
+    .menu select { width: 100%; }
     @media (max-width: 640px) {
       .badge { min-height: 24px; padding: 0 var(--spacing-scale-2); }
     }
@@ -121,14 +127,7 @@ export class WorkStatus extends BaseComponent {
                 @click=${() => dispatchCommand('overlay.provider')}><s-icon name="settings" size="12"></s-icon></button>
             </span>`
       }
-      ${backends.length > 1 ? html`
-        <span class="badge">
-          <select aria-label="Agent backend" data-action="agent-select"
-            @change=${(e: Event) => send({ type: 'agent.select', id: (e.target as HTMLSelectElement).value })}>
-            ${backends.map((b) => html`<option value=${b.id} ?selected=${b.id === agent?.id}>${b.name}</option>`)}
-          </select>
-        </span>
-      ` : ''}
+
       ${agentState && agentState !== 'idle' ? html`<span class="badge" data-action="agent-state">${agentState}</span>` : ''}
       ${resilience?.usedBackup ? html`<span class="badge demo" data-action="backup-used">Backup used: ${resilience.lastBackupReason ?? 'fallback'}</span>` : resilience?.backupConfigured ? html`<span class="badge" data-action="backup-ready">Backup ready</span>` : ''}
       ${pending ? html`<span class="badge demo" data-action="pending">Pending (${pending})</span>` : ''}
@@ -138,6 +137,16 @@ export class WorkStatus extends BaseComponent {
             Agent${approvals ? html` <span class="count">(${approvals})</span>` : ''}
           </summary>
           <div class="menu" role="menu">
+            ${
+              backends.length > 1
+                ? html`<label class="menu-label">Backend
+                    <select aria-label="Agent backend" data-action="agent-select"
+                      @change=${(e: Event) => send({ type: 'agent.select', id: (e.target as HTMLSelectElement).value })}>
+                      ${backends.map((b) => html`<option value=${b.id} ?selected=${b.id === agent?.id}>${b.name}</option>`)}
+                    </select>
+                  </label>`
+                : ''
+            }
             <button data-action="panels" @click=${(e: Event) => this.openDrawer('chat', undefined, e)}>Panels</button>
             <button data-action="runs" @click=${(e: Event) => this.openDrawer('agent', 'runs', e)}>Runs (${runs.length})</button>
             <button data-action="approvals" @click=${(e: Event) => this.openDrawer('agent', 'approvals', e)}>Approvals (${approvals})</button>

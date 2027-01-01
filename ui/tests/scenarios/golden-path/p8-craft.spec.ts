@@ -25,7 +25,9 @@ test('P8.2 — keyboard-reachable graph contents and craft target sizes @golden'
   await expect(page).toHaveURL(/focus=/);
 
   // Interactive controls meet the 28px target floor. data-action attributes are
-  // the stable test seams; Playwright pierces open shadow roots.
+  // the stable test seams; Playwright pierces open shadow roots. Theme/density
+  // live in the appearance menu (progressive disclosure) — open it first.
+  await page.locator('[data-action="appearance-menu"]').click();
   const sizes = await page.evaluate(() => {
     const find = (root: Document | ShadowRoot, selector: string): HTMLElement | null => {
       const direct = root.querySelector(selector);

@@ -79,7 +79,7 @@ export class StatusRail extends BaseComponent {
       const pct = Math.round(Math.min(1, Math.max(0, agent.budget.pressure)) * 100);
       return html`<span class="badge" title="Agent run budget: ${agent.budget.usedSteps}/${agent.budget.maxSteps} steps, ${agent.budget.usedTokens}/${agent.budget.maxTokens} tokens">
         ${glyph}<span>Budget</span>
-        <span class="bar" role="progressbar" aria-label="Budget pressure" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${pct}><i style="width:${pct}%"></i></span>
+        <span class="bar" role="progressbar" aria-label="Budget pressure" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${pct}><i style="width:${pct}%;background:${pct > 80 ? 'var(--colors-primitive-error)' : 'var(--colors-primitive-warning)'}"></i></span>
         <span>${pct}%</span></span>`;
     }
     const memory = $memoryBudget.get();
@@ -87,7 +87,7 @@ export class StatusRail extends BaseComponent {
       const pct = Math.round(Math.min(1, (memory.usedChars ?? 0) / memory.maxChars) * 100);
       return html`<span class="badge" title="Memory context: ${memory.usedChars ?? 0}/${memory.maxChars} chars${memory.overflow ? ' (overflow)' : ''}">
         ${glyph}<span>Context</span>
-        <span class="bar" role="progressbar" aria-label="Memory budget" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${pct}><i style="width:${pct}%"></i></span>
+        <span class="bar" role="progressbar" aria-label="Memory budget" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${pct}><i style="width:${pct}%;background:${memory.overflow ? 'var(--colors-primitive-error)' : 'var(--colors-primitive-warning)'}"></i></span>
         <span>${pct}%</span></span>`;
     }
     return html`<span class="badge unknown" title="No budget source has reported yet">

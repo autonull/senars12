@@ -194,6 +194,17 @@ blocked, and why?* If a widget answers none of those, it doesn't ship.
   reserved cell above the timeline strip).
 - **Screenshots:** regenerated (port killed first) + compare-verified.
 
+**Progress (2027-01-01, session 8 — minimal top dock):**
+- **Header scrutinized element-by-element:** backend select moved into the
+  Agent menu; theme+density collapsed into a gear (Appearance) menu;
+  header connection dot hidden on presets with a status rail (same fact
+  twice). Remaining top-level: Model badge+gear, Agent menu, preset
+  switcher, Commands, appearance gear.
+- **Status rail:** budget bar fill turns error-red above 80% pressure
+  (earned encoding of the same number).
+- **Screenshots:** regenerated (kill :3456 reusePort listeners first —
+  stale servers serve pre-fix transforms into captures) + compare-verified.
+
 ## 1. Current state (baseline this plan builds on)
 
 | Asset | State |

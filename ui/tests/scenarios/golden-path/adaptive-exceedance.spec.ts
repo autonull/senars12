@@ -19,6 +19,7 @@ test.skip('F3 — adaptive approvals, steering, learning and delegation @golden'
   await waitConnected(testApi);
   try {
     await waitConnectedDirect(page);
+    await page.locator('s-work-status [data-action="agent-menu"]').click();
     await page.locator('s-work-status [data-action="agent-select"]').selectOption('adaptive');
     await sendMessage(page, 'F3 mission');
 

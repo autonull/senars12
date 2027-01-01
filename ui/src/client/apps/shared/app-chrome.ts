@@ -17,11 +17,18 @@ import { compileComposition } from '../../framework/layout';
 import { glyphFor, glyphText } from '../../utils/glyph-registry';
 import { $connectionState } from '../../kernel/index';
 import '../../components/layout-menu';
+import '../../components/primitives/icon';
 import '../../components/outcome-markers';
 import '../../components/work-status';
 
 const THEMES = ['dark', 'light', 'auto'] as const;
 type ThemeMode = (typeof THEMES)[number];
+
+/** True when a composition (or nested composition) mounts the given surface. */
+const compositionHasSurface = (c: Composition | undefined, id: string): boolean =>
+  !!c?.cells.some((cell) =>
+    'surface' in cell ? cell.surface === id : compositionHasSurface(cell.composition, id)
+  );
 
 const THEME_LABELS: Record<ThemeMode, string> = {
   dark: 'Dark',
@@ -112,16 +119,6 @@ export class AppChrome extends BaseComponent {
       padding: 2px 8px;
       cursor: pointer;
     }
-    .selector-label {
-      font-size: 10px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--colors-semantic-text-muted);
-      white-space: nowrap;
-    }
-    @media (max-width: 900px) {
-      .selector-label { display: none; }
-    }
     .quick {
       display: inline-flex;
       align-items: center;
@@ -152,6 +149,25 @@ export class AppChrome extends BaseComponent {
       outline: 2px solid var(--colors-semantic-focus-ring);
       outline-offset: 1px;
     }
+    .quick details { position: relative; display: inline-flex; }
+    .quick summary {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 28px; padding: 4px 8px; border-radius: 5px; line-height: 1;
+      color: var(--colors-semantic-text-secondary); cursor: pointer; list-style: none;
+    }
+    .quick summary::-webkit-details-marker { display: none; }
+    .quick summary:hover { color: var(--colors-semantic-text-primary); }
+    .quick summary:focus-visible { outline: 2px solid var(--colors-semantic-focus-ring); outline-offset: 1px; }
+    .appearance-menu {
+      position: absolute; right: 0; top: calc(100% + 4px); z-index: 200;
+      min-width: 180px; padding: 4px;
+      display: flex; flex-direction: column; gap: 2px;
+      border: 1px solid var(--colors-semantic-border-subtle);
+      border-radius: 8px;
+      background: var(--colors-semantic-bg-panel-solid);
+      box-shadow: var(--shadows-panel);
+    }
+    .appearance-menu button { text-align: left; width: 100%; }
     .status {
       display: inline-flex;
       align-items: center;
@@ -228,6 +244,12 @@ export class AppChrome extends BaseComponent {
     this.patchConfig({ density: this.density === 'compact' ? 'comfortable' : 'compact' });
   };
 
+  /** Close the appearance menu after an action (details/summary popup). */
+  private closeAppearance = (e: Event): void => {
+    const details = (e.currentTarget as HTMLElement).closest('details');
+    if (details) (details as HTMLDetailsElement).open = false;
+  };
+
   private openPalette = (): void => {
     void dispatchCommand('overlay.palette');
   };
@@ -283,6 +305,9 @@ export class AppChrome extends BaseComponent {
     // the preset switcher) is hidden there.
     const preset = this.presetId ? compositionFor(this.presetId) : undefined;
     const presetIsGrid = preset ? compileComposition(preset).kind === 'grid' : false;
+    // Presets with a status rail already show connection state there; the
+    // header dot would be the same fact twice.
+    const presetHasStatusRail = compositionHasSurface(preset, 's-status-rail');
     return html`
       <header>
         <div class="controls">
@@ -300,18 +325,29 @@ export class AppChrome extends BaseComponent {
               `
               : nothing
           }
-          <div class="quick" role="group" aria-label="Appearance">
+          <div class="quick" role="group" aria-label="Quick actions">
             <button type="button" data-action="palette" title="Open command palette (⌘K)"
               @click=${this.openPalette}>Commands</button>
-            <button type="button" data-action="theme" title="Cycle theme (dark / light / auto)"
-              @click=${this.cycleTheme}>${THEME_LABELS[this.themeMode]}</button>
-            <button type="button" data-action="density"
-              aria-pressed=${this.density === 'compact'} title="Toggle density"
-              @click=${this.toggleDensity}>Compact</button>
+            <details>
+              <summary data-action="appearance-menu" aria-label="Appearance" title="Appearance (theme and density)">
+                <s-icon name="settings" size="14"></s-icon>
+              </summary>
+              <div class="appearance-menu" role="menu">
+                <button type="button" data-action="theme" title="Cycle theme (dark / light / auto)"
+                  @click=${(e: Event) => { this.cycleTheme(); this.closeAppearance(e); }}>Theme: ${THEME_LABELS[this.themeMode]}</button>
+                <button type="button" data-action="density"
+                  aria-pressed=${this.density === 'compact'} title="Toggle density"
+                  @click=${(e: Event) => { this.toggleDensity(); this.closeAppearance(e); }}>Compact density</button>
+              </div>
+            </details>
           </div>
-          <span class="status">
-            <span class="dot ${this.connectionState}"></span>${this.connectionState}
-          </span>
+          ${
+            presetHasStatusRail
+              ? nothing
+              : html`<span class="status">
+                  <span class="dot ${this.connectionState}"></span>${this.connectionState}
+                </span>`
+          }
         </div>
         <div class="context-row"><slot name="controls"></slot></div>
         ${
