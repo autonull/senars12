@@ -84,7 +84,8 @@ describe('Knowledge shard surfaces (P3 review, memory, context)', () => {
     expect(root.querySelector('[data-action="claim-detail"]')?.textContent).toContain('f=0.90 c=0.80');
     expect(root.querySelector('[data-action="claim-detail"]')?.textContent).toContain('input-1');
     const stripe = root.querySelector('[data-claim] .bar') as HTMLElement;
-    expect(stripe.getAttribute('style')).toBeNull();
+    expect(stripe.style.opacity).toBe('0.85');
+    expect(root.querySelector('[data-claim] .glyph')).toBeNull();
     (root.querySelector('[data-action="inspect-claim"]') as HTMLButtonElement).click();
     expect(frames).toContainEqual({ type: 'knowledge.claim', term: '(robin --> bird)' });
     expect($focusStack.current()).toMatchObject({ kind: 'concept', term: '(robin --> bird)' });

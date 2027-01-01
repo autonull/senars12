@@ -113,6 +113,14 @@ describe('graph data sources and modifiers', () => {
       expect.arrayContaining(['encoding-size', 'encoding-color', 'modifier-contradiction-neighborhood'])
     );
   });
+
+  it('hides the network layout control for non-network visualizations', () => {
+    const layout = listGraphWidgets('toolbar-primary').find((widget) => widget.id === 'layout')!;
+    const ctx = { scope: {} as never, source: 'knowledge:claims', scoped: true };
+    expect(layout.appliesTo?.({ ...ctx, visualization: 'network' })).toBe(true);
+    expect(layout.appliesTo?.({ ...ctx, visualization: 'treemap' })).toBe(false);
+    expect(layout.appliesTo?.({ ...ctx, visualization: 'bubble' })).toBe(false);
+  });
 });
 
 describe('graph visualization strategies', () => {

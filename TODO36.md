@@ -278,18 +278,19 @@ New `core/graph-widgets.ts` + `apps/shared/graph-widget-host.ts`:
 
 > **Status (2026-01-01):** P0–P3 and the P1/P4/P5 core work are implemented on
 > this branch. All 161 unit files (1178 tests), design/a11y/craft, build/bundle
-> budget (491.9/500.0 KiB), the golden E2E suite (`@golden`, 17 passed incl. the
+> budget (492.0/500.0 KiB), the golden E2E suite (`@golden`, 17 passed incl. the
 > new Knowledge visualization/Trace/narrow spec), and the full visual compare
-> (`VISUAL_PIXEL=1`, 96 passed incl. the new Treemap/Bubble/Overview-light cells)
-> are green. Remaining follow-ups are listed inline as unchecked/sub-items
-> (non-blocking polish).
+> (`VISUAL_PIXEL=1`, 73 passed = 72 pruned matrix cells + legibility) are green.
+> Remaining follow-ups are listed inline as unchecked/sub-items (non-blocking
+> polish).
 
 ### P0 — Cleanup and visibility pass (quick, high-impact)
 - [x] Replace 🐦 belief glyph with a neutral geometric glyph; update registry
       tests and baselines. (`belief` → `◆`; craft/unit and visual baselines
       regenerated.)
 - [x] Knowledge list rows: single neutral gray stripe; remove red/green truth
-      bars and extra red box; keep numeric truth/unknown.
+      bars and extra red box; keep numeric truth/unknown. (Claims rows drop the
+      kind square; the stripe opacity tracks normalized confidence.)
 - [x] Remove Trace from default Overview; make Trace on-demand tab/palette +
       active-only fetch; delete stale “unavailable” banner from default screen.
       (`s-trace-replay` is in Debug/Instrument rails, palette `view.trace`
@@ -377,10 +378,13 @@ New `core/graph-widgets.ts` + `apps/shared/graph-widget-host.ts`:
       test --config tests/visual/playwright.config.ts --update-snapshots` then
       without `--update-snapshots`: 93 passed). Regenerated
       `gallery/baselines/chromium/*` for the new Overview/header/composer/
-      Knowledge-tab chrome. Explicit matrix cells and baselines were added for
+      Knowledge-tab chrome. Explicit matrix cells and baselines cover
       `workspace-knowledge` (Treemap), `knowledge-bubble` and
-      `app-mission-control-light`; full visual compare is green (96 passed).
-      Semantic coverage also lives in
+      `app-mission-control-light`; legacy lab/studio and duplicate bootstrap
+      cells were pruned (95 → 72 matrix cells), and graph cells use seeded
+      deterministic varied layouts (cose/circular/concentric/grid) instead of a
+      single-row breadthfirst default. Full visual compare is green (72 cells +
+      legibility). Semantic coverage also lives in
       `tests/scenarios/golden-path/knowledge-visualization.spec.ts` (Treemap,
       Bubble switcher, palette `view.trace`, 390px tab fallback).
 

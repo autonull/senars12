@@ -756,32 +756,6 @@ const workspacePreset = (
   ...(mask ? { mask } : {}),
 });
 
-const labPreset = (
-  id: string,
-  title: string,
-  explain: string,
-  preset: string,
-  mask?: string[]
-): VisualCell => {
-  const map: Record<string, string> = {
-    'chat-graph': 'workspace-graph',
-    triple: 'workspace',
-    'console-graph': 'workspace-console',
-    'notebook-graph': 'workspace-notebook',
-  };
-  return workspacePreset(id, title, explain, map[preset] ?? 'workspace', mask);
-};
-
-const studioPreset = (id: string, title: string, explain: string, preset: string): VisualCell => {
-  const map: Record<string, string> = {
-    'graph-3d': 'workspace-graph-3d',
-    instrument: 'workspace-instrument',
-    'debug-desk': 'workspace-debug',
-    authoring: 'workspace-authoring',
-  };
-  return workspacePreset(id, title, explain, map[preset] ?? 'workspace');
-};
-
 const appPage = (id: string, title: string, explain: string, preset: string): VisualCell =>
   workspacePreset(id, title, explain, preset);
 
@@ -797,26 +771,13 @@ const appPage = (id: string, title: string, explain: string, preset: string): Vi
 const HAND_CURATED_CELLS: VisualCell[] = [
   // Renderers — one per registered WorkspaceRenderer.
   {
-    id: 'graph-belief-bootstrap',
-    group: 'Renderers',
-    title: 'Graph renderer — bootstrap',
-    surface: 'renderer:graph-2d',
-    hash: '?preset=workspace-graph',
-  },
-  {
-    id: 'renderer-notebook-bootstrap',
-    group: 'Renderers',
-    title: 'Notebook renderer — bootstrap',
-    surface: 'renderer:notebook',
-    hash: '#panels=none&renderer=notebook',
-  },
-  {
     id: 'renderer-graph-3d-bootstrap',
     group: 'Renderers',
     title: '3D graph renderer — bootstrap',
     surface: 'renderer:graph-3d',
     scenario: 'basic-derivation',
     hash: '#panels=none&renderer=graph-3d',
+    layout: 'cose',
   },
   // Boot default surface guard (TODO21 area F): deliberately no renderer
   // param — captures whatever a stranger gets on fresh boot (graph-3d
@@ -827,6 +788,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     title: 'Boot default surface',
     scenario: 'basic-derivation',
     hash: '#panels=none',
+    layout: 'circular',
   },
 
   // Graph states and lenses.
@@ -834,8 +796,10 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     id: 'graph-belief-derivation',
     group: 'Graph',
     title: 'Belief lens — transitive derivation',
+    surface: 'renderer:graph-2d',
     scenario: 'basic-derivation',
     hash: '?preset=workspace-graph',
+    layout: 'cose',
   },
   {
     id: 'notebook-derivations',
@@ -858,15 +822,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     title: 'Conflict lens — competing evidence',
     scenario: 'conflicting-evidence',
     hash: '#panels=none&lens=contradiction&renderer=graph-2d',
-    layout: 'breadthfirst',
-  },
-  {
-    id: 'graph-conversation',
-    group: 'Graph',
-    title: 'Conversation as graph — turns with bodies',
-    hash: '#panels=none&scope=conversation&layout=chronological-flow&renderer=graph-2d',
-    layout: 'chronological-flow',
-    prepare: seedConversation('chronological-flow'),
+    layout: 'circular',
   },
 
   // Proving cells (Move 1.4): the live chat⇄graph loop, not a static graph.
@@ -902,6 +858,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Fractal',
     title: 'Fractal — node full tier embeds a nested projection',
     hash: '#panels=none&scope=conversation&layout=chronological-flow&renderer=graph-2d',
+    layout: 'chronological-flow',
     prepare: embeddedViewDemo,
   },
   {
@@ -909,6 +866,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Fractal',
     title: 'Fractal — a derivation record embeds its proof tree in the node body',
     hash: '?preset=workspace-graph',
+    layout: 'cose',
     prepare: derivationRecordDemo,
   },
   {
@@ -916,6 +874,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Fractal',
     title: 'Node budget — over-budget bodies are surfaced, not silent',
     hash: '?preset=workspace-graph',
+    layout: 'cose',
     prepare: manyBodiesDemo(30),
   },
 
@@ -1120,9 +1079,9 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     scenario: 'basic-derivation',
     hash: '?preset=workspace-graph',
     viewport: { width: 1920, height: 1080 },
-    layout: 'breadthfirst',
+    layout: 'concentric',
     prepare: async ({ settle }) => {
-      await settle('breadthfirst');
+      await settle('concentric');
     },
   },
 
@@ -1133,6 +1092,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     title: 'Narrow viewport — single column',
     hash: '?preset=workspace-graph',
     viewport: NARROW,
+    layout: 'circular',
   },
   {
     id: 'graph-medium',
@@ -1140,6 +1100,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     title: 'Medium viewport — two column',
     hash: '?preset=workspace-graph',
     viewport: MEDIUM,
+    layout: 'grid',
   },
 
   // Overlays — one per registered overlay surface.
@@ -1365,135 +1326,21 @@ const HAND_CURATED_CELLS: VisualCell[] = [
 
   // ── Composed Workspace presets: one substrate, many projections, addressed
   //    through `?preset=<id>` on the single Workspace entry.
-  labPreset(
-    'lab-triple',
-    'Chat · graph · notebook',
-    'Three projections of one substrate side by side: say it, watch concepts form, then read the argument as a document. The composer bar re-composes the widget set live.',
-    'triple'
-  ),
-  labPreset(
-    'lab-mosaic',
-    'Mosaic — six panes',
-    'Chat, graph, notebook, metrics, console and explorer in one wall: every projection of the same substrate at once.',
-    'mosaic'
-  ),
-  labPreset(
-    'lab-dashboard',
-    'Dashboard — the observability wall',
-    'Metrics, graph and conversation together — watch the run while you drive it.',
-    'dashboard'
-  ),
-  labPreset(
-    'lab-quad',
-    'Quad — 2×2 of the core projections',
-    'Chat, graph, notebook and metrics in a balanced grid: the four faces of one substrate.',
-    'quad'
-  ),
-  labPreset(
-    'lab-reasoning-desk',
-    'Reasoning desk',
-    'Ask, read and inspect in one workspace: the composer, the document, and the live detail rail.',
-    'reasoning-desk'
-  ),
-  labPreset(
-    'lab-command-deck',
-    'Command deck',
-    'Console, goals and the graph they operate on — raw Narsese beside the objectives it serves.',
-    'command-deck'
-  ),
-  labPreset(
-    'lab-graph-table',
-    'Graph — table',
-    'The same concepts as a sortable table — truth, priority and confidence as columns.',
-    'graph-table'
-  ),
-  labPreset(
-    'lab-telemetry-wall',
-    'Telemetry wall',
-    'Every meter the kernel exposes, side by side above the graph.',
-    'telemetry-wall'
-  ),
-  labPreset(
-    'lab-graph-full-chrome',
-    'Graph + full chrome',
-    'Canvas with its own toolbar, minimap, legend and lens rail — the graph as a first-class app.',
-    'graph-full-chrome'
-  ),
-  labPreset(
-    'lab-briefing',
-    'Briefing',
-    'A summary rail of metrics over the canvas and the transcript.',
-    'briefing'
-  ),
-  labPreset(
-    'lab-graph-chat-timeline',
-    'Graph · chat · timeline',
-    'The full loop: see the state, speak to it, replay the reasoning that produced it.',
-    'graph-chat-timeline',
-    // Graph tile masked (S18): capture intermittently returns a stale legacy
-    // frame for this tile while model/canvas are deterministic (probed);
-    // graph truth is asserted by legibility + graph-belief-derivation.
-    ['graph-surface']
-  ),
-  labPreset(
-    'lab-lens-desk',
-    'Lens desk',
-    'Design a projection and watch it applied to the live graph.',
-    'lens-desk',
-    // Graph tile masked (S18): same stale-frame capture artifact as
-    // lab-graph-chat-timeline (flipped once post-refresh, probed).
-    ['graph-surface']
-  ),
-  labPreset(
-    'lab-study',
-    'Study — everything',
-    'Chat, notebook, graph, explorer, metrics and timeline in one composition.',
-    'study'
-  ),
-  labPreset(
-    'lab-chat-notebook',
-    'Chat ⇄ notebook',
-    'The conversation and its readable projection, side by side.',
-    'chat-notebook'
-  ),
-  labPreset(
-    'lab-graph-explain',
-    'Graph + explain',
-    'The derivation made readable beside the graph it explains.',
-    'graph-explain'
-  ),
-
-  studioPreset(
-    'studio-chat-graph',
-    'Studio — chat ⇄ graph',
-    'The Studio opens on the same read/write pair: speak on the left, watch knowledge form on the right.',
-    'chat-graph'
-  ),
-  studioPreset(
-    'studio-dashboard',
-    'Studio — dashboard',
-    'Metrics, graph and conversation, composed in the Studio shell.',
-    'dashboard'
-  ),
-  studioPreset(
-    'studio-study',
-    'Studio — study (recursive)',
-    'Recursion: a Studio cell that is itself a composition — a nested chat⇄graph beside the notebook.',
-    'study'
-  ),
-
   appPage(
     'app-console',
     'Console',
     'The REPL mirror of the bot — type Narsese, watch concepts update.',
     'workspace-console'
   ),
-  appPage(
-    'app-mission-control',
-    'Overview',
-    'The default screen: derivation graph over the docked composer with the sharded Knowledge inspector and compact header status.',
-    'workspace-mission-control'
-  ),
+  {
+    ...appPage(
+      'app-mission-control',
+      'Overview',
+      'The default screen: derivation graph over the docked composer with the sharded Knowledge inspector and compact header status.',
+      'workspace-mission-control'
+    ),
+    layout: 'cose',
+  },
   {
     ...appPage(
       'app-mission-control-narrow',
@@ -1502,6 +1349,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
       'workspace-mission-control'
     ),
     viewport: { width: 390, height: 844 },
+    layout: 'circular',
   },
   {
     ...appPage(
@@ -1511,6 +1359,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
       'workspace-mission-control'
     ),
     hash: '?preset=workspace-mission-control&theme=light',
+    layout: 'cose',
   },
   {
     ...appPage(
@@ -1557,8 +1406,8 @@ const HAND_CURATED_CELLS: VisualCell[] = [
               if (vp.viewId === 'graph-view-1') {
                 // Pin a deterministic layout for capture; the authored `cose`
                 // simulation can still be settling when the shot is taken.
-                vp.scope?.layout.set('breadthfirst');
-                vp.adapter?.runLayout?.('breadthfirst', { animate: false });
+                vp.scope?.layout.set('circular');
+                vp.adapter?.runLayout?.('circular', { animate: false });
                 const ids = (vp.spec?.nodes ?? [])
                   .filter((n) => n.visible !== false)
                   .map((n) => n.id);
@@ -1588,6 +1437,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     title: 'Goals',
     explain: 'The teleological workspace — objectives and the reasoning that serves them.',
     hash: '?preset=workspace&lens=goal',
+    layout: 'concentric',
     prepare: seedGoals,
   },
   appPage(
@@ -1604,6 +1454,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     journey: true,
     scenario: 'basic-derivation',
     hash: '?preset=workspace-graph',
+    layout: 'cose',
     prepare: async ({ page, settle }) => {
       await settle();
       await page.locator('s-knowledge-claims [data-claim]').first().waitFor();
@@ -1619,8 +1470,14 @@ const HAND_CURATED_CELLS: VisualCell[] = [
 /** Merge generated base cells with hand-curated overrides (by id). */
 const generatedById = new Map(GENERATED_VISUAL_CELLS.map((c) => [c.id, c]));
 const curatedById = new Map(HAND_CURATED_CELLS.map((c) => [c.id, c]));
+const curatedSurfaces = new Set(
+  HAND_CURATED_CELLS.map((cell) => cell.surface).filter((surface): surface is string => Boolean(surface))
+);
 
 export const VISUAL_CELLS: VisualCell[] = [
-  ...GENERATED_VISUAL_CELLS.filter((c) => !curatedById.has(c.id)),
+  ...GENERATED_VISUAL_CELLS.filter(
+    (cell) =>
+      !curatedById.has(cell.id) && !(cell.surface && curatedSurfaces.has(cell.surface))
+  ),
   ...HAND_CURATED_CELLS.map((c) => ({ ...generatedById.get(c.id), ...c })),
 ];

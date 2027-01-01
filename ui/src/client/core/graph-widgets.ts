@@ -223,6 +223,7 @@ const LayoutWidget: GraphWidgetDescriptor = {
   slot: 'toolbar-primary',
   kind: 'select',
   className: 'layout-select',
+  appliesTo: ({ visualization }) => visualization === 'network',
   options: () =>
     layoutRegistry.layoutsFor('concept').map((layout) => ({
       value: layout.id,

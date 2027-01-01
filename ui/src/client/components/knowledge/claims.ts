@@ -18,11 +18,10 @@ import { glyphText, sourceGlyphId } from '../../utils/glyph-registry';
 import { DEFAULT_VISIBLE_ROWS, visibleRows } from '../../utils/virtual-list';
 import { glyphMeta, glyphSpan, knowledgeStyles, KnowledgeSurfaceBase } from './shared';
 
-const claimGlyphId = (c: { derivations: string[]; sources: string[]; contradictions: string[] }): string =>
-  c.contradictions.length ? 'contradiction'
-  : c.derivations.length ? 'nal'
-  : c.sources[0] ? sourceGlyphId(c.sources[0])
-  : 'unknown';
+const stripeOpacity = (confidence: number | undefined): number => {
+  if (typeof confidence !== 'number' || !Number.isFinite(confidence)) return 0.25;
+  return 0.25 + 0.75 * Math.min(Math.max(confidence, 0), 1);
+};
 
 @customElement('s-knowledge-claims')
 export class KnowledgeClaims extends KnowledgeSurfaceBase {
@@ -64,8 +63,7 @@ export class KnowledgeClaims extends KnowledgeSurfaceBase {
         const slice = visibleRows(claims, this.shownClaims);
         return html`${slice.items.map(
           (c) => html`<div class="row" data-claim=${c.term}>
-            <span class="bar" aria-hidden="true"></span>
-            ${glyphSpan(claimGlyphId(c), glyphMeta(claimGlyphId(c)).label)}
+            <span class="bar" aria-hidden="true" style="opacity:${stripeOpacity(c.truth?.c)}"></span>
             <button data-action="inspect-claim" @click=${() => {
               $focusStack.set(focus.concept(c.term));
               send({ type: 'knowledge.claim', term: c.term });

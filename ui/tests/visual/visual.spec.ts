@@ -6,12 +6,28 @@ import { VISUAL_CELLS, type VisualContext } from './matrix';
  * graph layout, and snapshots the page. Baselines live in `baselines/<project>/`;
  * the custom reporter turns the run into `visual-report.json` for the gallery.
  */
+const seedFor = (id: string): number => {
+  let hash = 2166136261;
+  for (let i = 0; i < id.length; i++) {
+    hash ^= id.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+};
+
 for (const cell of VISUAL_CELLS) {
   test(cell.id, { annotation: { type: 'group', description: cell.group } }, async ({
     page,
     testControl,
   }) => {
     if (cell.viewport) await page.setViewportSize(cell.viewport);
+    await page.addInitScript((seed) => {
+      let state = seed || 1;
+      Math.random = () => {
+        state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+        return state / 4294967296;
+      };
+    }, seedFor(cell.id));
 
     // Isolation: force the baseline scenario, then load this cell's scenario.
     await testControl.resetAll();
@@ -113,7 +129,7 @@ for (const cell of VISUAL_CELLS) {
               graph?: { setLayout?: (n: string) => void };
             }
           )?.graph?.setLayout?.(name),
-        layout ?? cell.layout ?? 'breadthfirst'
+        layout ?? cell.layout ?? 'cose'
       );
       await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r(null))));
       await page.waitForTimeout(500);
@@ -127,7 +143,7 @@ for (const cell of VISUAL_CELLS) {
               graph?: { setLayout?: (n: string) => void };
             }
           )?.graph?.setLayout?.(name),
-        layout ?? cell.layout ?? 'breadthfirst'
+        layout ?? cell.layout ?? 'cose'
       );
       await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r(null))));
       await page.waitForTimeout(500);
