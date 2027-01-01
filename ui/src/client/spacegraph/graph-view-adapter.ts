@@ -1,17 +1,18 @@
 import { AccessibilityLayer } from 'spacegraphjs/a11y/AccessibilityLayer';
 import { SpaceGraph } from 'spacegraphjs/SpaceGraph';
 import { worldToScreen } from 'spacegraphjs/utils/projection';
-import type {
-  GraphViewAccessibility,
-  GraphViewAdapter,
-  GraphViewCapabilities,
-  GraphViewDimension,
-  GraphViewEvent,
-  GraphViewEventListener,
-  GraphViewMinimapSnapshot,
-  GraphViewScreenNode,
-  GraphViewSpec,
-  GraphViewViewport,
+import {
+  type GraphViewAccessibility,
+  type GraphViewAdapter,
+  type GraphViewCapabilities,
+  type GraphViewDimension,
+  type GraphViewEvent,
+  type GraphViewEventListener,
+  type GraphViewMinimapSnapshot,
+  type GraphViewScreenNode,
+  type GraphViewSpec,
+  type GraphViewViewport,
+  registerGraphVisualization,
 } from '../core/graph-view-spec';
 import type { Delta } from '../modulation/types';
 import { layoutRegistry } from '../utils/layout-registry';
@@ -821,3 +822,11 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
     this.dyingTimers.clear();
   }
 }
+
+registerGraphVisualization({
+  id: 'network',
+  label: 'Network',
+  dimension: 'any',
+  capabilities: ['labels', 'htmlOverlays', 'minimap', 'turnMap', 'layouts', 'keyboard', 'touch', 'accessibleFallback'],
+  createAdapter: (dimension) => new SpaceGraphViewAdapter(dimension),
+});

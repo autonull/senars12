@@ -59,6 +59,10 @@ export interface ViewSeed {
   readonly aspect?: string;
   readonly filter?: string;
   readonly capabilityFilter?: string;
+  readonly source?: string;
+  readonly modifiers?: readonly { readonly id: string; readonly params?: Readonly<Record<string, unknown>> }[];
+  readonly visualization?: string;
+  readonly encoding?: Readonly<Record<string, unknown>>;
 }
 
 /** One slot in a composition: a surface id, or a nested composition. */

@@ -37,8 +37,8 @@ test.describe('unified composer browser session @critical', () => {
     await expect(page.locator(`${DOCKED} textarea`)).toHaveValue('');
     await expect(docked).toBeVisible();
 
-    // Palette opens from the docked status row and closes on Escape.
-    await page.locator(`${DOCKED} .palette-btn[title^="Command palette"]`).click();
+    // Palette opens from the shared header chrome and closes on Escape.
+    await page.locator('app-chrome [data-action="palette"]').click();
     await expect(page.locator('s-palette')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.locator('s-palette')).toBeHidden();

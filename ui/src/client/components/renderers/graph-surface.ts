@@ -17,9 +17,10 @@ import { css, html, nothing, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { BaseComponent } from '../../core/base-component';
 import { $graphNodes, $graphShape, $viewportMode, $workspaceGraph } from '../../core/store';
-import { getViewScope, type ViewScope, type ViewSeed } from '../../core/view-scope';
+import { getGlobalViewScope, getViewScope, type ViewScope, type ViewSeed } from '../../core/view-scope';
 import { GRAPH_VIEW_SPEC } from '../views/graph-view-spec';
 import '../../spacegraph/lazy-spacegraph-viewport';
+import '../../spacegraph/graph-visualization';
 import '../lazy-graph-viewport';
 import '../../apps/shared/graph-toolbar';
 @customElement('graph-surface')
@@ -36,7 +37,7 @@ export class GraphSurface extends BaseComponent {
       flex: 0 0 auto;
       z-index: 1;
     }
-    graph-viewport, lazy-graph-viewport, spacegraph-viewport, lazy-spacegraph-viewport, s-view { flex: 1; min-height: 0; }
+    graph-viewport, lazy-graph-viewport, spacegraph-viewport, lazy-spacegraph-viewport, s-view, graph-visualization { flex: 1; min-height: 0; min-width: 0; }
     .empty {
       position: absolute;
       inset: 0;
@@ -78,23 +79,31 @@ export class GraphSurface extends BaseComponent {
       this.scope = getViewScope(this.viewId, this.viewSeed);
       this.watch(this.scope.shape);
       this.watch(this.scope.mode);
+      this.watch(this.scope.visualization);
     } else {
       this.watch($graphShape);
       this.watch($viewportMode);
+      this.watch(getGlobalViewScope().visualization);
     }
     this.watch($graphNodes);
     this.watch($workspaceGraph);
   }
   protected override render(): TemplateResult {
-    const empty = $graphNodes.get().size === 0 && $workspaceGraph.get().blocks.size === 0;
     const shape = this.scope ? this.scope.shape.get() : $graphShape.get();
     const mode = this.scope ? this.scope.mode.get() : $viewportMode.get();
+    const visualization = this.scope
+      ? this.scope.visualization.get()
+      : getGlobalViewScope().visualization.get();
+    const flat = visualization === 'treemap' || visualization === 'bubble';
+    const empty = !flat && $graphNodes.get().size === 0 && $workspaceGraph.get().blocks.size === 0;
     const viewport =
       shape === 'table'
         ? html`<s-view budget="full" .chrome=${false} .spec=${GRAPH_VIEW_SPEC}></s-view>`
-        : mode === '3d'
-          ? html`<lazy-spacegraph-viewport .viewId=${this.viewId}></lazy-spacegraph-viewport>`
-          : html`<lazy-graph-viewport .viewId=${this.viewId}></lazy-graph-viewport>`;
+        : flat
+          ? html`<graph-visualization .viewId=${this.viewId}></graph-visualization>`
+          : mode === '3d'
+            ? html`<lazy-spacegraph-viewport .viewId=${this.viewId}></lazy-spacegraph-viewport>`
+            : html`<lazy-graph-viewport .viewId=${this.viewId}></lazy-graph-viewport>`;
     return html`
       <graph-toolbar .viewId=${this.viewId}></graph-toolbar>
       ${viewport}

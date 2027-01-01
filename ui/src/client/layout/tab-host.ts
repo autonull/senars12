@@ -80,6 +80,23 @@ export class TabHost extends BaseLayoutHost {
         this.publishContext();
         this.notify();
       });
+      button.addEventListener('keydown', (event: Event) => {
+        const key = (event as KeyboardEvent).key;
+        if (key !== 'ArrowLeft' && key !== 'ArrowRight') return;
+        event.preventDefault();
+        const open = this.openPanes();
+        const index = open.findIndex((candidate) => candidate.id === pane.id);
+        const delta = key === 'ArrowRight' ? 1 : -1;
+        const next = open[(index + delta + open.length) % open.length];
+        if (!next) return;
+        this.activePaneId = next.id;
+        this.build();
+        this.publishContext();
+        this.notify();
+        this.tabBar
+          .querySelector<HTMLButtonElement>(`[data-pane-tab="${next.id}"]`)
+          ?.focus();
+      });
       this.tabBar.appendChild(button);
     }
     const active = this.panes.find((pane) => pane.id === this.activePaneId);
@@ -100,6 +117,16 @@ export class TabHost extends BaseLayoutHost {
     }
   }
 
+  override focusSurface(surface: string): boolean {
+    const pane = this.panes.find((candidate) => candidate.surface === surface);
+    if (!pane) return false;
+    this.closedIds.delete(pane.id);
+    this.activePaneId = pane.id;
+    this.build();
+    this.publishContext();
+    this.notify();
+    return true;
+  }
   firstPaneId(): string | undefined {
     return this.paneOrder()[0];
   }

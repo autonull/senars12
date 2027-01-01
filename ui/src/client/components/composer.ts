@@ -473,6 +473,25 @@ export class SenarsComposer extends BaseComponent {
       color: var(--colors-primitive-accent-amber);
       border: 1px solid var(--colors-primitive-accent-amber);
     }
+    .status-more { position: relative; display: inline-flex; }
+    .status-more > summary {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 28px; min-height: 28px; padding: 0 var(--spacing-scale-2);
+      list-style: none; cursor: pointer; border-radius: var(--borderRadius-component-button);
+      color: var(--colors-semantic-text-muted); border: 1px solid transparent;
+    }
+    .status-more > summary::-webkit-details-marker { display: none; }
+    .status-more > summary:hover { color: var(--colors-semantic-text-primary); border-color: var(--colors-semantic-border-default); }
+    .status-more > summary:focus-visible { outline: 2px solid var(--colors-semantic-focus-ring); outline-offset: 1px; }
+    .status-menu {
+      position: absolute; right: 0; bottom: calc(100% + 4px); z-index: var(--zIndex-layers-popover);
+      display: flex; flex-direction: column; gap: 2px; min-width: 150px;
+      padding: var(--spacing-scale-1);
+      background: var(--colors-semantic-bg-panel-solid);
+      border: 1px solid var(--colors-semantic-border-default);
+      border-radius: var(--borderRadius-component-panel);
+      box-shadow: var(--shadows-panel);
+    }
     .palette-btn {
       background: var(--colors-semantic-bg-base);
       border: 1px solid var(--colors-semantic-border-subtle);
@@ -849,16 +868,15 @@ export class SenarsComposer extends BaseComponent {
           }
           <div class="status-cluster">
             <s-outcome-markers></s-outcome-markers>
-            <button class="palette-btn" data-action="offline-demo" @click=${() => dispatchCommand('demo.start')} title="Run the labeled offline demo">
-              <s-icon name="play" size="12"></s-icon>
-              <span>Demo</span>
-            </button>
-            <button class="palette-btn" @click=${() => dispatchCommand('overlay.palette')} title="Command palette (⌘K)">
-              <s-icon name="palette" size="14"></s-icon>
-            </button>
-            <button class="settings-btn" @click=${() => dispatchCommand('overlay.settings')} title="Settings">
-              <s-icon name="settings" size="14"></s-icon>
-            </button>
+            <details class="status-more">
+              <summary aria-label="More composer actions" title="More composer actions">⋯</summary>
+              <div class="status-menu" role="menu">
+                <button class="palette-btn" data-action="offline-demo" @click=${() => dispatchCommand('demo.start')} title="Run the labeled offline demo">
+                  <s-icon name="play" size="12"></s-icon>
+                  <span>Demo</span>
+                </button>
+              </div>
+            </details>
           </div>
         </div>
       </div>

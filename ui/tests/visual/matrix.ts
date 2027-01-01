@@ -1579,12 +1579,12 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     hash: '?preset=workspace-graph',
     prepare: async ({ page, settle }) => {
       await settle();
-      await page.locator('knowledge-dock s-knowledge-panel [data-claim]').first().waitFor();
+      await page.locator('s-knowledge-claims [data-claim]').first().waitFor();
       await page
-        .locator('knowledge-dock s-knowledge-panel [data-claim] [data-action="inspect-claim"]')
+        .locator('s-knowledge-claims [data-claim] [data-action="inspect-claim"]')
         .first()
         .click();
-      await page.locator('knowledge-dock s-knowledge-panel [data-action="claim-detail"]').waitFor();
+      await page.locator('s-knowledge-claims [data-action="claim-detail"]').waitFor();
     },
   },
 ];

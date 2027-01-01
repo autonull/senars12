@@ -6,20 +6,8 @@
  * visible in the document, the graph and the inspector at once. Panes are never
  * modal: nothing covers anything else.
  *
- * Like the Studio this is a registration, not a component: the shell owns
- * chrome and grid, this module owns the arrangement data. Every arrangement is
- * a registered composition (`?preset=<id>` addresses it), so the layout itself
- * is user-customisable through the same registry as the Studio and the Lab:
- *
- *   workspace-mission-control  the default screen (TODO34 P1): status rail,
- *                              full-bleed graph, docked composer, inspector,
- *                              glyph rail and timeline scrubber
- *   workspace           the document IDE (document + composer + console + rail)
- *   workspace-graph     graph-first, composer below
- *   workspace-notebook  document + inspector, no spatial view
- *   workspace-console   the raw engine console with the map beside it
- *   workspace-customize config editor + capability browser (every knob)
- *   workspace-multi-graph two independent scoped graph views side by side
+ * The shell owns chrome and grid; this module owns arrangement data. Every
+ * arrangement is a registered composition (`?preset=<id>` addresses it).
  */
 
 import { css, html, type TemplateResult } from 'lit';
@@ -31,7 +19,7 @@ import { type Composition, type Globals, registerComposition } from '../../frame
 import '../../components/composer';
 import '../../components/config-hud';
 import '../../components/config-profiles';
-import '../../components/knowledge-panel';
+import '../../components/knowledge';
 import '../../components/lens-designer';
 import '../../components/aspect-panel';
 import '../../components/studio/capability-browser';
@@ -41,23 +29,10 @@ import '../../components/studio/economy-panel';
 import '../../components/studio/focus-bags';
 import '../../components/studio/kernel-panel';
 import '../../components/studio/trace-replay';
-import '../../components/glyph-rail';
 import '../../components/status-rail';
 import '../../components/instrument/cycle-controls';
 import '../../components/instrument/gate-inspector';
 import '../../components/instrument/trace-viewer';
-
-/** The Knowledge inspector, docked: always open, filling its cell, no Close. */
-@customElement('knowledge-dock')
-export class KnowledgeDock extends BaseComponent {
-  static override styles = css`
-    :host { display: block; height: 100%; min-height: 0; }
-  `;
-
-  protected override render(): TemplateResult {
-    return html`<s-knowledge-panel docked></s-knowledge-panel>`;
-  }
-}
 
 /**
  * The one composer (modes, decomposition, slash commands, LM status), docked.
@@ -77,11 +52,7 @@ export class ComposerSurface extends BaseComponent {
 }
 
 /**
- * Mission-control composer: docked in its cell above the timeline strip
- * (TODO35 P0 retry with a clean :3456 — the earlier floating fallback was
- * for captures poisoned by stale servers; see TODO35 §3). The cell row is
- * `auto`, so the docked bar sizes to its content instead of floating over
- * graph nodes.
+ * Mission-control composer: docked in its cell above the graph (TODO35 P0).
  */
 @customElement('mission-composer')
 export class MissionComposer extends BaseComponent {
@@ -95,8 +66,6 @@ export class MissionComposer extends BaseComponent {
   }
 }
 
-// Graph pane is the concept map; the document pane is the Notebook. Layer
-// 'concepts' keeps turn/paragraph conversation chrome out of the map.
 const GLOBALS: Globals = {
   lens: 'belief',
   layer: 'concepts',
@@ -106,14 +75,36 @@ const GLOBALS: Globals = {
   filter: 'all',
 };
 
+/**
+ * The sharded Knowledge inspector (TODO36 §4): one tab group whose default
+ * active tab is Claims; every sibling is a real, independently dockable
+ * surface. Used as a cell (or nested composition) across reading presets.
+ */
+const KNOWLEDGE_TABS: Composition = {
+  id: 'knowledge-tabs',
+  name: 'Knowledge',
+  layout: 'v',
+  columns: 'minmax(0, 1fr)',
+  rows: 'minmax(0, 1fr)',
+  areas: '"knowledge"',
+  cells: [
+    { surface: 'knowledge-claims', area: 'knowledge' },
+    { surface: 'knowledge-contradictions', area: 'knowledge' },
+    { surface: 'knowledge-proofs', area: 'knowledge' },
+    { surface: 'knowledge-memory', area: 'knowledge' },
+    { surface: 'knowledge-context', area: 'knowledge' },
+    { surface: 'knowledge-metta', area: 'knowledge' },
+    { surface: 'knowledge-notebook', area: 'knowledge' },
+    { surface: 'knowledge-audit', area: 'knowledge' },
+  ],
+  globals: GLOBALS,
+};
+
 const DOCUMENT_COLUMN: Composition = {
   id: 'workspace-document',
   name: 'Document',
   layout: 'v',
   columns: 'minmax(0, 1fr)',
-  // Proportional tracks: the dock host sizes panes by weight, and the docked
-  // composer needs ~175px (textarea + parser/outcome row + mode/action row +
-  // status row).
   rows: 'minmax(0, 1fr) 0.35fr',
   areas: '"doc" "ask"',
   cells: [
@@ -137,26 +128,22 @@ const RIGHT_RAIL: Composition = {
       viewId: 'rail-graph',
       view: { layer: 'concepts', lens: 'belief', layout: 'cose' },
     },
-    { surface: 'knowledge-dock', area: 'knowledge' },
+    { composition: KNOWLEDGE_TABS, area: 'knowledge' },
   ],
   globals: GLOBALS,
 };
 
-/** Overview: status rail over the derivation graph (claims + derived-from
- * links as readable native nodes), inspector, docked composer and quiet trace
- * strip; the glyph rail carries lens/actions. */
+/** Overview: derivation graph over the docked composer, sharded Knowledge rail. */
 const workspaceMissionControl: Composition = {
   id: 'workspace-mission-control',
   name: 'Overview',
   purpose: 'operate',
   glyphId: 'mission',
   layout: 'grid',
-  columns: '44px minmax(0, 1fr) 340px',
-  rows: '40px minmax(0, 1fr) auto minmax(32px, auto)',
-  areas: '"status status inspector" "rail main inspector" "rail composer composer" "rail timeline timeline"',
+  columns: 'minmax(0, 1fr) 340px',
+  rows: 'minmax(0, 1fr) auto',
+  areas: '"main inspector" "composer inspector"',
   cells: [
-    { surface: 's-status-rail', area: 'status' },
-    { surface: 's-glyph-rail', area: 'rail' },
     {
       surface: 'graph-surface',
       area: 'main',
@@ -164,8 +151,7 @@ const workspaceMissionControl: Composition = {
       view: { layer: 'conversation', lens: 'belief', layout: 'cose' },
     },
     { surface: 'mission-composer', area: 'composer' },
-    { surface: 'knowledge-dock', area: 'inspector' },
-    { surface: 's-trace-replay', area: 'timeline' },
+    { composition: KNOWLEDGE_TABS, area: 'inspector' },
   ],
   globals: GLOBALS,
 };
@@ -205,7 +191,7 @@ const workspaceGraph: Composition = {
       view: { layer: 'concepts', lens: 'belief', layout: 'cose' },
     },
     { surface: 'composer-surface', area: 'composer' },
-    { surface: 'knowledge-dock', area: 'knowledge' },
+    { composition: KNOWLEDGE_TABS, area: 'knowledge' },
   ],
   globals: GLOBALS,
 };
@@ -222,7 +208,7 @@ const workspaceNotebook: Composition = {
   areas: '"doc knowledge"',
   cells: [
     { composition: DOCUMENT_COLUMN, area: 'doc' },
-    { surface: 'knowledge-dock', area: 'knowledge' },
+    { composition: KNOWLEDGE_TABS, area: 'knowledge' },
   ],
   globals: GLOBALS,
 };
@@ -273,7 +259,7 @@ const workspaceGraph3d: Composition = {
   globals: { ...GLOBALS, layer: 'concepts', mode: '3d', fit: 'fit' },
 };
 
-/** Twin graphs: two scoped graph surfaces over the same substrate — each pane owns its viewport, lens, layout and selection. */
+/** Twin graphs: two scoped graph surfaces over the same substrate. */
 const workspaceMultiGraph: Composition = {
   id: 'workspace-multi-graph',
   name: 'Twin Graph',
@@ -300,6 +286,64 @@ const workspaceMultiGraph: Composition = {
   globals: GLOBALS,
 };
 
+/** Knowledge Treemap: claims sized/coloured by confidence, inspector beside. */
+const workspaceKnowledge: Composition = {
+  id: 'workspace-knowledge',
+  name: 'Knowledge Treemap',
+  purpose: 'explore',
+  glyphId: 'knowledge',
+  layout: 'auto',
+  columns: 'minmax(0, 1fr) 380px',
+  rows: 'minmax(0, 1fr)',
+  areas: '"graph knowledge"',
+  cells: [
+    {
+      surface: 'graph-surface',
+      area: 'graph',
+      viewId: 'knowledge-treemap',
+      view: {
+        source: 'knowledge:claims',
+        visualization: 'treemap',
+        encoding: {
+          size: { metric: 'confidence' },
+          color: { metric: 'confidence', scale: 'sequential' },
+        },
+      },
+    },
+    { composition: KNOWLEDGE_TABS, area: 'knowledge' },
+  ],
+  globals: GLOBALS,
+};
+
+/** Knowledge Bubble: same claims dataset, bubble packing. */
+const knowledgeBubble: Composition = {
+  id: 'knowledge-bubble',
+  name: 'Knowledge Bubble',
+  purpose: 'explore',
+  glyphId: 'knowledge',
+  layout: 'auto',
+  columns: 'minmax(0, 1fr) 380px',
+  rows: 'minmax(0, 1fr)',
+  areas: '"graph knowledge"',
+  cells: [
+    {
+      surface: 'graph-surface',
+      area: 'graph',
+      viewId: 'knowledge-bubble',
+      view: {
+        source: 'knowledge:claims',
+        visualization: 'bubble',
+        encoding: {
+          size: { metric: 'confidence' },
+          color: { metric: 'confidence', scale: 'sequential' },
+        },
+      },
+    },
+    { composition: KNOWLEDGE_TABS, area: 'knowledge' },
+  ],
+  globals: GLOBALS,
+};
+
 /** Reasoning instrument bench: graph plus cycle, trace and gate inspectors. */
 const workspaceInstrument: Composition = {
   id: 'workspace-instrument',
@@ -309,8 +353,10 @@ const workspaceInstrument: Composition = {
   layout: 'rail',
   cells: [
     { surface: 'graph-surface', area: 'main' },
+    { surface: 's-status-rail', area: 'rail' },
     { surface: 's-cycle-controls', area: 'rail' },
     { surface: 's-trace-viewer', area: 'rail' },
+    { surface: 's-trace-replay', area: 'rail' },
     { surface: 's-gate-inspector', area: 'rail' },
     { surface: 's-aspect-panel', area: 'rail' },
   ],
@@ -325,6 +371,7 @@ const workspaceDebug: Composition = {
   glyphId: 'instrument',
   layout: 'grid',
   cells: [
+    { surface: 's-status-rail' },
     { surface: 's-trace-replay' },
     { surface: 's-checkpoint-browser' },
     { surface: 's-economy-panel' },
@@ -352,6 +399,8 @@ export const WORKSPACE_PRESETS: readonly Composition[] = [
   workspaceGraph,
   workspaceNotebook,
   workspaceConsole,
+  workspaceKnowledge,
+  knowledgeBubble,
   workspaceCustomize,
   workspaceGraph3d,
   workspaceMultiGraph,
@@ -379,4 +428,4 @@ export const WORKSPACE_APP: AppDescriptor<'workspace'> = defineApp({
   capability: 'language',
 });
 
-export { workspace as workspaceComposition, workspaceMissionControl };
+export { KNOWLEDGE_TABS, workspace as workspaceComposition, workspaceMissionControl };

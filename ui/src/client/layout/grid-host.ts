@@ -5,7 +5,7 @@ import type {
   TabsLayout,
   WorkspaceLayout,
 } from '../framework/layout';
-import { BaseLayoutHost, type LayoutHostOptions } from './host-base';
+import { BaseLayoutHost, type LayoutHostOptions, surfaceTitle } from './host-base';
 
 interface RenderState {
   readonly activeTabs: Map<string, string>;
@@ -22,9 +22,15 @@ export class GridHost extends BaseLayoutHost {
   private storedActive?: string;
 
   renderLayout(layout: WorkspaceLayout, options: LayoutHostOptions): void {
-    const state = (options.hostState ?? {}) as { activePaneId?: string };
+    const state = (options.hostState ?? {}) as {
+      activePaneId?: string;
+      activeTabs?: Record<string, string>;
+    };
     this.storedActive = state.activePaneId;
     this.activeTabs.clear();
+    for (const [tabsId, childId] of Object.entries(state.activeTabs ?? {})) {
+      this.activeTabs.set(tabsId, childId);
+    }
     this.element.replaceChildren();
     this.element.addEventListener('pointerdown', this.onPointerDown);
     this.element.addEventListener('focusin', this.onPointerDown);
@@ -78,9 +84,24 @@ export class GridHost extends BaseLayoutHost {
       button.setAttribute('role', 'tab');
       button.setAttribute('aria-selected', String(child.id === activeId));
       button.textContent = this.labelForChild(child);
+      button.setAttribute('data-action', 'switch-tab');
       button.addEventListener('click', () => {
         state.activeTabs.set(layout.id, child.id);
         this.rerender();
+      });
+      button.addEventListener('keydown', (event: Event) => {
+        const key = (event as KeyboardEvent).key;
+        if (key !== 'ArrowLeft' && key !== 'ArrowRight') return;
+        event.preventDefault();
+        const index = layout.children.findIndex((item) => item.id === child.id);
+        const delta = key === 'ArrowRight' ? 1 : -1;
+        const next = layout.children[(index + delta + layout.children.length) % layout.children.length];
+        if (!next) return;
+        state.activeTabs.set(layout.id, next.id);
+        this.rerender();
+        this.element
+          .querySelector<HTMLElement>(`[data-tab-id="${next.id}"]`)
+          ?.focus?.();
       });
       bar.appendChild(button);
       if (child.id === activeId) {
@@ -97,9 +118,8 @@ export class GridHost extends BaseLayoutHost {
     return child.id;
   }
 
-  private labelForPane(id: string, surface: string): string {
-    const el = this.paneElements.get(id);
-    return el?.getAttribute('aria-label') ?? surface.replace(/-surface$|-dock$/g, '').replace(/-/g, ' ');
+  private labelForPane(_id: string, surface: string): string {
+    return surfaceTitle(surface);
   }
 
   private renderSplit(layout: SplitLayout, state: RenderState): HTMLElement {
@@ -206,8 +226,36 @@ export class GridHost extends BaseLayoutHost {
     return false;
   }
 
+  override focusSurface(surface: string): boolean {
+    if (!this.layout) return false;
+    let found: { paneId: string; tabsId?: string } | undefined;
+    const visit = (node: WorkspaceLayout, tabsId?: string): void => {
+      if (found) return;
+      if (node.kind === 'pane') {
+        if (node.surface === surface) found = { paneId: node.id, tabsId };
+      } else if (node.kind === 'tabs') {
+        node.children.forEach((child) => visit(child, node.id));
+      } else if (node.kind === 'grid') {
+        Object.values(node.children).forEach((child) => visit(child, tabsId));
+      } else {
+        node.children.forEach((child) => visit(child, tabsId));
+      }
+    };
+    visit(this.layout);
+    if (!found) return false;
+    const target = found;
+    if (target.tabsId) this.activeTabs.set(target.tabsId, target.paneId);
+    this.activePaneId = target.paneId;
+    this.rerender();
+    return true;
+  }
+
   serializeHost(): unknown {
-    return { kind: 'grid', activePaneId: this.activePaneId };
+    return {
+      kind: 'grid',
+      activePaneId: this.activePaneId,
+      activeTabs: Object.fromEntries(this.activeTabs),
+    };
   }
 
   override dispose(): void {

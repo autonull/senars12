@@ -58,6 +58,22 @@ export interface GraphViewInteraction {
   readonly accessibleFallback: boolean;
 }
 
+export interface GraphEncodingRange {
+  readonly field?: string;
+  readonly metric?: string;
+  readonly min?: number;
+  readonly max?: number;
+  readonly range?: readonly [number, number];
+  readonly scale?: 'sequential' | 'truth' | 'categorical';
+}
+
+export interface GraphEncodingSpec {
+  readonly size?: GraphEncodingRange;
+  readonly color?: GraphEncodingRange;
+  readonly opacity?: GraphEncodingRange;
+  readonly label?: GraphEncodingRange;
+}
+
 export interface GraphViewSpec {
   readonly id: string;
   readonly dimension: GraphViewDimension;
@@ -67,6 +83,10 @@ export interface GraphViewSpec {
   readonly layer: string;
   readonly filter: string;
   readonly capabilityFilter: string;
+  readonly visualization: string;
+  readonly source: string;
+  readonly encoding: GraphEncodingSpec;
+  readonly metrics: readonly string[];
   readonly selection: readonly string[];
   readonly focusId?: string | null;
   readonly layout: string;
@@ -203,3 +223,32 @@ export interface GraphViewAdapter {
   resume(): void;
   dispose(): void;
 }
+
+/**
+ * One visualization strategy descriptor (TODO36 §5.3). Network uses the
+ * SpaceGraphJS adapter; flat representations (treemap/bubble) share the same
+ * spec/events/selection/focus/activation contract through their own adapters.
+ */
+export interface GraphVisualizationDescriptor {
+  readonly id: string;
+  readonly label: string;
+  readonly dimension: GraphViewDimension | 'any';
+  readonly capabilities: readonly string[];
+  readonly defaultEncodings?: GraphEncodingSpec;
+  readonly createAdapter: (dimension: GraphViewDimension) => GraphViewAdapter;
+}
+
+const visualizations = new Map<string, GraphVisualizationDescriptor>();
+
+export const registerGraphVisualization = (
+  descriptor: GraphVisualizationDescriptor
+): GraphVisualizationDescriptor => {
+  visualizations.set(descriptor.id, descriptor);
+  return descriptor;
+};
+
+export const getGraphVisualization = (id: string): GraphVisualizationDescriptor | undefined =>
+  visualizations.get(id);
+export const listGraphVisualizations = (): readonly GraphVisualizationDescriptor[] => [
+  ...visualizations.values(),
+];

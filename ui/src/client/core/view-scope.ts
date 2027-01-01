@@ -10,6 +10,8 @@ import { atom, type Writable, type Readable } from '../kernel/state';
 import type { FocusRef } from '../framework/coordinates';
 import type { ViewSeed } from '@senars/ui-contract/framework';
 import type { ViewScopeUrlState } from './workspace-address';
+import type { GraphEncodingSpec } from './graph-view-spec';
+import type { GraphModifierInstance } from './graph-modifiers';
 
 /** Initial values applied to a scope when it is first created (authored per-cell data). */
 export type { ViewSeed };
@@ -45,6 +47,14 @@ export interface ViewScope {
   mode: Writable<GraphMode>;
   /** Layout scope (breadthfirst/concentric/etc.) — independent per graph view. */
   layout: Writable<string>;
+  /** Data source id (`auto` derives from the legacy layer). */
+  source: Writable<string>;
+  /** Ordered modifier pipeline. */
+  modifiers: Writable<readonly GraphModifierInstance[]>;
+  /** Visualization strategy id (`network`, `treemap`, `bubble`). */
+  visualization: Writable<string>;
+  /** Size/color/opacity/label encoding contract for data visualizations. */
+  encoding: Writable<GraphEncodingSpec>;
   /** Selected node IDs — independent per graph view. */
   selectedNodeIds: Writable<Set<string>>;
   /** Single focused node id — independent per graph view. */
@@ -67,6 +77,10 @@ export function createViewScope(): ViewScope {
     shape: atom<GraphShape>('graph'),
     mode: atom<GraphMode>('2d'),
     layout: atom<string>('breadthfirst'),
+    source: atom<string>('auto'),
+    modifiers: atom<readonly GraphModifierInstance[]>([]),
+    visualization: atom<string>('network'),
+    encoding: atom<GraphEncodingSpec>({}),
     selectedNodeIds: atom<Set<string>>(new Set()),
     selectedNodeId: atom<string | null>(null),
     selectedEdgeId: atom<string | null>(null),
@@ -91,6 +105,10 @@ const applySeed = (scope: ViewScope, seed: ViewSeed): void => {
   if (seed.capabilityFilter !== undefined) scope.capabilityFilter.set(seed.capabilityFilter);
   if (seed.shape === 'graph' || seed.shape === 'table') scope.shape.set(seed.shape);
   if (seed.mode === '2d' || seed.mode === '3d') scope.mode.set(seed.mode);
+  if (seed.source !== undefined) scope.source.set(seed.source);
+  if (seed.modifiers !== undefined) scope.modifiers.set([...seed.modifiers]);
+  if (seed.visualization !== undefined) scope.visualization.set(seed.visualization);
+  if (seed.encoding !== undefined) scope.encoding.set({ ...seed.encoding });
 };
 
 const applyScopeState = (scope: ViewScope, state: ViewScopeUrlState): void => {
@@ -102,6 +120,10 @@ const applyScopeState = (scope: ViewScope, state: ViewScopeUrlState): void => {
   if (state.capabilityFilter !== undefined) scope.capabilityFilter.set(state.capabilityFilter);
   if (state.shape !== undefined) scope.shape.set(state.shape);
   if (state.mode !== undefined) scope.mode.set(state.mode);
+  if (state.source !== undefined) scope.source.set(state.source);
+  if (state.modifiers !== undefined) scope.modifiers.set([...state.modifiers]);
+  if (state.visualization !== undefined) scope.visualization.set(state.visualization);
+  if (state.encoding !== undefined) scope.encoding.set({ ...state.encoding });
   if (state.viewport !== undefined) scope.viewport.set({ ...state.viewport });
   if (state.selectedNodeId !== undefined) scope.selectedNodeId.set(state.selectedNodeId);
   if (state.selectedNodeIds !== undefined)
@@ -123,6 +145,10 @@ export function viewScopesSnapshot(): Record<string, ViewScopeUrlState> {
       capabilityFilter: scope.capabilityFilter.get(),
       shape: scope.shape.get(),
       mode: scope.mode.get(),
+      source: scope.source.get(),
+      ...(scope.modifiers.get().length > 0 ? { modifiers: [...scope.modifiers.get()] } : {}),
+      visualization: scope.visualization.get(),
+      ...(Object.keys(scope.encoding.get()).length > 0 ? { encoding: scope.encoding.get() } : {}),
       viewport: { x: viewport.x, y: viewport.y, zoom: viewport.zoom },
       selectedNodeId: scope.selectedNodeId.get(),
       ...(selectedNodeIds.length > 0 ? { selectedNodeIds } : {}),
@@ -182,3 +208,7 @@ export function disposeViewScope(viewId: string): void {
 export function viewScopeIds(): string[] {
   return [...viewScopes.keys()];
 }
+
+/** The shared fallback scope for unscoped graph views. */
+export const GLOBAL_VIEW_ID = 'default';
+export const getGlobalViewScope = (): ViewScope => getViewScope(GLOBAL_VIEW_ID);

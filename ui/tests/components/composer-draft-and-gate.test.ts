@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import '../../src/client/components/knowledge-panel';
+import '../../src/client/components/knowledge';
 import { $activity, clearActivity, recordOutcome, resolveOutcome } from '../../src/client/core/outcome';
 import { $workspaceGraph, emptyWorkspaceGraph } from '../../src/client/core/store';
 
@@ -24,11 +24,13 @@ describe('inspector gate refusals', () => {
       retry: 'reasoning.submit',
     });
 
-    const el = document.createElement('s-knowledge-panel') as HTMLElement & { toggle(): void };
+    const el = document.createElement('s-knowledge-contradictions') as HTMLElement & {
+      setSurfaceActivity?: (active: boolean, visible: boolean) => void;
+    };
     document.body.appendChild(el);
-    await el.updateComplete;
-    el.toggle();
-    await el.updateComplete;
+    el.setSurfaceActivity?.(true, true);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await (el as unknown as { updateComplete: Promise<unknown> }).updateComplete;
 
     const refusal = el.shadowRoot?.querySelector('[data-action="gate-refusal"]');
     expect(refusal?.textContent).toContain('reasoning.submit');

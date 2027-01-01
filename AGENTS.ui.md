@@ -233,8 +233,11 @@ The UI is an arrangement engine, not a set of pages.
     update the preset-order assertion rather than freezing it).
   - Surfaces available as cells: `notebook-surface`, `console-surface`,
     `graph-surface`, `composer-surface` (wrapper around the docked
-    `<senars-composer>`), `knowledge-dock` (wrapper around
-    `<s-knowledge-panel docked>`). Use the wrappers, not raw tags, in cells.
+    `<senars-composer>`), and the sharded Knowledge surfaces
+    `knowledge-claims`, `knowledge-contradictions`, `knowledge-proofs`,
+    `knowledge-memory`, `knowledge-context`, `knowledge-metta`,
+    `knowledge-notebook`, `knowledge-audit`. Use these wrapper tags, not raw
+    `<s-knowledge-panel>` tags (the monolithic panel is deleted).
   - Composition track sizing: `columns`/`rows` are data. Use `minmax(0, 1fr)`
     for flexible cells and explicit px rails for side panes (current defaults:
     content column flexible, rail 360–440 px, composer ~168 px, console ~190 px);
@@ -258,6 +261,14 @@ The UI is an arrangement engine, not a set of pages.
     submit/ask/retract/revise/add-goal; composer and Console project outcomes.
     `window.__testApi` exposes `dispatch`, `intentAvailability`, `activity`,
     `parsers` and `capabilities` for behavior tests.
+  - Knowledge shards registration points: `ui/src/client/components/knowledge/`
+    owns one surface per tab sharing `knowledge/shared.ts` (active-only refresh,
+    common panel shell); `core/knowledge-refresh.ts` is the one query seam;
+    `apps/workspace/workspace-app.ts` defines `KNOWLEDGE_TABS` (all cells in
+    one area → a real `tabs` AST node, `knowledge-claims` active first) and
+    uses it in Overview/Workspace/Graph/Notebook/Console. `GridHost` and
+    `TabHost` flatten `tabs` nodes into accessible local tab strips (arrow-key
+    switching, `aria-selected`); `DockHost` renders real dockview tabs.
   - Layout/docking registration points: `ui-contract/src/framework/workspace-layout.ts`
     owns the serialisable `WorkspaceLayout` AST + `compileComposition` +
     `parse/serializeWorkspaceLayout`; `ui/src/client/layout/` owns the hosts
@@ -279,14 +290,23 @@ The UI is an arrangement engine, not a set of pages.
     and `core/workspace-address.ts` owns the URL hash. Invalid URL/stored state
     falls back with a visible reason and a one-click reset in `app-chrome`.
   - Graph/spatial registration points: `core/graph-view-spec.ts` owns the
-    `GraphViewSpec`/`GraphViewAdapter` contract; `spacegraph/graph-view-model.ts`
-    projects atoms (nodes/edges, workspace blocks, lens/layer/filter, selection,
-    focus) into one spec; `spacegraph/graph-view-adapter.ts` implements it over
-    SpaceGraphJS (2D flat orthographic, 3D orbit); `spacegraph/graph-surface.ts`
-    is the one shared viewport base (`graph-viewport`/`spacegraph-viewport` are
-    thin tag wrappers); `core/activation.ts` is the active/visible
-    suspend/resume contract every heavy pane registers with. Add spatial features
-    through the spec/adapter, never by importing another engine directly.
+    `GraphViewSpec`/`GraphViewAdapter` contract plus the visualization registry
+    (`registerGraphVisualization`); `core/graph-source.ts` owns named data
+    sources (`GraphSourceDescriptor`, built-ins incl. `knowledge:claims`,
+    `workspace:conversation`, `reasoning:*`); `core/graph-modifiers.ts` owns the
+    ordered modifier pipeline (lens, layer, filter, confidence threshold,
+    contradiction neighborhood, fold, ego); `core/graph-widgets.ts` +
+    `apps/shared/graph-widget-host.ts` own toolbar/settings widgets over the
+    view scope; `spacegraph/graph-view-model.ts` resolves source → modifiers →
+    spec; `spacegraph/graph-view-adapter.ts` implements network over
+    SpaceGraphJS (2D flat orthographic, 3D orbit); `spacegraph/visualizations/`
+    holds the first-party flat SVG `treemap`/`bubble` adapters behind the same
+    adapter contract; `spacegraph/graph-visualization.ts` hosts them with the
+    encoding legend; `spacegraph/graph-surface.ts` is the one shared viewport
+    base (`graph-viewport`/`spacegraph-viewport` are thin tag wrappers);
+    `core/activation.ts` is the active/visible suspend/resume contract every
+    heavy pane registers with. Add spatial features through the spec/adapter,
+    never by importing another engine directly.
   - Multi-view graph registration points: a composition cell may carry
     `viewId` (`ui-contract` `Cell` → `PaneLayout` → `BaseLayoutHost.paneElement`
     / `CompositionView`); hosts set it as the surface's `viewId` property
@@ -309,16 +329,25 @@ The UI is an arrangement engine, not a set of pages.
     capability lives in a Workspace preset/surface; do not add per-app entries.
 - **Presets are first-class starting points**: `workspace` (IDE:
   document+composer, console, inspector), `workspace-graph`,
-  `workspace-notebook`, `workspace-console`, `workspace-customize` (every
-  knob), `workspace-graph-3d`, `workspace-multi-graph` (twin independent
-  graph views), `workspace-instrument`, `workspace-debug`,
-  `workspace-authoring`. Studio/Lab/Explore/Goals capabilities are absorbed as
-  Workspace presets/cells, not parallel products. New capability ⇒ add a
-  cell/preset, not a mode.
+  `workspace-notebook`, `workspace-console`, `workspace-knowledge` (Treemap
+  over `knowledge:claims` + inspector), `knowledge-bubble` (Bubble over the
+  same dataset), `workspace-customize` (every knob), `workspace-graph-3d`,
+  `workspace-multi-graph` (twin independent graph views),
+  `workspace-instrument`, `workspace-debug`, `workspace-authoring`.
+  Studio/Lab/Explore/Goals capabilities are absorbed as Workspace
+  presets/cells, not parallel products. New capability ⇒ add a cell/preset,
+  not a mode.
+- **Always-visible policy**: only the primary reasoning loop is persistent by
+  default (composer, derivation graph, claims/proofs inspector, compact live
+  status summary in `app-chrome`). Trace replay, full status rail and debug
+  panels live in Debug/Instrument presets or open via palette (`view.trace`);
+  endpoint-only / empty states render inside the surface the user opened, not
+  as a permanent banner. Secondary composer actions collapse into an overflow.
 - **Default `/` = Overview (`workspace-mission-control`) is graph-centric**:
-  status rail + glyph rail + derivation graph (`conversation` layer: claim
-  blocks as native labeled nodes, `derived-from` links) + inspector + docked
-  composer + quiet trace line. `workspace` and `workspace-console` pair
+  derivation graph (`conversation` layer: claim blocks as native labeled
+  nodes, `derived-from` links) over the docked composer, with the sharded
+  Knowledge tab group (Claims active first) on the rail; compact status
+  summary in the header. `workspace` and `workspace-console` pair
   document/console with the graph-over-inspector rail; **Graph Studio**
   (`workspace-graph`) and **Twin Graph** (`workspace-multi-graph`) are the
   concept-map presets (`concepts` layer, `cose`/`grid` layouts, legible node

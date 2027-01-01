@@ -13,13 +13,9 @@ test('mission control: docked composer admits a belief into the graph @golden', 
   await page.goto('/');
   await waitConnectedDirect(page);
 
-  await expect(page.locator('s-status-rail')).toBeVisible();
-  await expect(page.locator('s-status-rail')).toContainText('Cycles');
-  await expect(page.locator('s-glyph-rail [data-rail-toggle]')).toBeVisible();
-  await page.locator('s-glyph-rail [data-rail-toggle]').click();
-  // TODO35 P2: the rail echoes the lens; the graph pane toolbar owns it.
-  await expect(page.locator('s-glyph-rail [data-active-lens="belief"]')).toBeVisible();
-  await expect(page.locator('s-glyph-rail [data-lens]')).toHaveCount(0);
+  // Compact status summary lives in the header; the full rail is in Debug.
+  await expect(page.locator('app-chrome [data-action="status-summary"]')).toContainText(/cycles/i);
+  await expect(page.locator('s-glyph-rail')).toHaveCount(0);
 
   const composer = page.locator('senars-composer[placement="docked"]');
   await expect(composer.locator('textarea')).toBeVisible();

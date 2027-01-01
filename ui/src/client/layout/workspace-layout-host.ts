@@ -97,6 +97,11 @@ export class WorkspaceLayoutHost extends BaseComponent {
     this.mountIfNeeded(this.composition);
   }
 
+  /** Reveal a surface in the current layout (palette/keyboard), if present. */
+  focusSurface(surface: string): boolean {
+    return this.host?.focusSurface?.(surface) ?? false;
+  }
+
   private syncMode(): void {
     if (!this.composition) return;
     this.mountIfNeeded(this.composition);

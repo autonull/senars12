@@ -24,7 +24,7 @@ const entry = (e: GlyphEntry): GlyphEntry => e;
 
 export const GLYPHS: readonly GlyphEntry[] = [
   // Epistemic kinds (entity kinds — hue + glyph + shape, never hue alone)
-  entry({ id: 'belief', glyph: '🐦', label: 'Belief', hue: 'colors.cognitiveLens.belief.primary', category: 'kind' }),
+  entry({ id: 'belief', glyph: '◆', label: 'Belief', hue: 'colors.cognitiveLens.belief.primary', category: 'kind' }),
   entry({ id: 'goal', glyph: '🎯', label: 'Goal', hue: 'colors.cognitiveLens.goal.primary', category: 'kind' }),
   entry({ id: 'question', glyph: '❓', label: 'Question', hue: 'colors.primitive.info', category: 'kind' }),
   // Provenance sources (who/what produced a claim)

@@ -1,6 +1,7 @@
 {
-  "totalGzipBytes": 484000,
-  "maxChunkGzipBytes": 176000,
-  "maxChunkRawBytes": 640000,
-  "maxChunks": 19
+  "totalGzipBytes": 512000,
+  "maxChunkGzipBytes": 196608,
+  "maxChunkRawBytes": 667648,
+  "maxChunks": 22,
+  "justification": "TODO36: sharded Knowledge inspector surfaces, graph source/modifier/widget registries and flat Treemap/Bubble visualizations (deliberate +17 KiB gzip)."
 }

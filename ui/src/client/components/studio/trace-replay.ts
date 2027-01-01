@@ -49,10 +49,38 @@ export class STraceReplay extends SurfaceComponent {
   /** Backend never answered: render one quiet ◌ line, not a red error banner. */
   @state() private unavailable = false;
   @state() private loaded = false;
+  private activityKnown = false;
+  private active = true;
+  private visible = true;
+  private refreshQueued = false;
 
   override connectedCallback(): void {
     super.connectedCallback();
-    void this.refresh();
+    // On-demand fetch: a hidden/tabbed Trace pane must not hit the backend
+    // until it is revealed (AGENTS.ui §5, TODO36 §3.3). Standalone mounts with
+    // no host visibility hint fetch on the next microtask.
+    queueMicrotask(() => {
+      if (!this.isConnected) return;
+      if (!this.activityKnown || (this.active && this.visible)) void this.triggerRefresh();
+    });
+  }
+
+  /** Layout hosts deliver visibility through the shared activation contract. */
+  setSurfaceActivity(active: boolean, visible: boolean): void {
+    this.activityKnown = true;
+    this.active = active;
+    this.visible = visible;
+    if (active && visible && !this.loaded) void this.triggerRefresh();
+  }
+
+  private async triggerRefresh(): Promise<void> {
+    if (this.refreshQueued || !this.isConnected) return;
+    this.refreshQueued = true;
+    try {
+      await this.refresh();
+    } finally {
+      this.refreshQueued = false;
+    }
   }
 
   protected override surfaceState() {

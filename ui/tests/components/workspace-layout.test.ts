@@ -187,7 +187,7 @@ describe('Layout hosts', () => {
       (tab) => tab.textContent
     );
     expect(labels[0]).toBe('Graph');
-    expect(labels).toContain('Status');
+    expect(labels).toContain('Composer');
     expect(labels.every((label) => label && !label.includes('s '))).toBe(true);
     host.dispose();
   });

@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import '../../src/client/components/knowledge-panel';
+import '../../src/client/components/knowledge';
 import {
   $contextSections,
   $contextTruncations,
   $focusStack,
   $knowledgeAudit,
   $knowledgeClaim,
+  $knowledgeClaims,
   $knowledgeContradictions,
   $memoryBudget,
   $memoryContent,
@@ -18,15 +19,40 @@ import {
   $workspaceGraph,
   emptyWorkspaceGraph,
 } from '../../src/client/core/store';
+import { clearActivity, recordOutcome, resolveOutcome } from '../../src/client/core/outcome';
 import { eventBus } from '../../src/client/core/events';
 import { frames, startFakeWs, stopFakeWs } from '../framework/utils/fake-ws';
 
-describe('Knowledge panel (P3 review, memory, context)', () => {
+const mount = async (tag: string) => {
+  const el = document.createElement(tag) as HTMLElement & {
+    updateComplete: Promise<boolean>;
+    setSurfaceActivity?: (active: boolean, visible: boolean) => void;
+  };
+  document.body.appendChild(el);
+  el.setSurfaceActivity?.(true, true);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  await el.updateComplete;
+  return el;
+};
+
+describe('Knowledge shard surfaces (P3 review, memory, context)', () => {
   beforeEach(() => {
     startFakeWs();
+    clearActivity();
     $focusStack.reset();
     $knowledgeContradictions.set([
       { term: '(robin --> bird)', claims: ['(robin --> bird)', '(--,(robin --> bird))'], reason: 'Negated claim present' },
+    ]);
+    $knowledgeClaims.set([
+      {
+        term: '(robin --> bird)',
+        truth: { f: 0.9, c: 0.8 },
+        evidenceCount: 2,
+        sources: ['input-1'],
+        derivations: ['derivation:der-1'],
+        related: ['(bird --> animal)'],
+        contradictions: ['(--,(robin --> bird))'],
+      },
     ]);
     $knowledgeClaim.set({
       term: '(robin --> bird)',
@@ -52,30 +78,38 @@ describe('Knowledge panel (P3 review, memory, context)', () => {
 
   afterEach(() => stopFakeWs());
 
-  it('shows review queue, claim details and syncs shared focus', async () => {
-    const el = document.createElement('s-knowledge-panel') as HTMLElement & { toggle(): void };
-    document.body.appendChild(el);
-    await el.updateComplete;
-    el.toggle();
-    await el.updateComplete;
+  it('shows claims with a neutral stripe and syncs shared focus from the detail', async () => {
+    const el = await mount('s-knowledge-claims');
     const root = el.shadowRoot!;
-    expect(root.querySelector('[data-contradiction="(robin --> bird)"]')).toBeTruthy();
     expect(root.querySelector('[data-action="claim-detail"]')?.textContent).toContain('f=0.90 c=0.80');
     expect(root.querySelector('[data-action="claim-detail"]')?.textContent).toContain('input-1');
+    const stripe = root.querySelector('[data-claim] .bar') as HTMLElement;
+    expect(stripe.getAttribute('style')).toBeNull();
     (root.querySelector('[data-action="inspect-claim"]') as HTMLButtonElement).click();
     expect(frames).toContainEqual({ type: 'knowledge.claim', term: '(robin --> bird)' });
     expect($focusStack.current()).toMatchObject({ kind: 'concept', term: '(robin --> bird)' });
     el.remove();
   });
 
+  it('shows contradictions and gate refusals in the sibling surface', async () => {
+    recordOutcome({ id: 'gate-1', intent: 'reasoning.submit', status: 'pending', message: 'pending' });
+    resolveOutcome('gate-1', {
+      status: 'refused',
+      message: 'Contradicts existing belief',
+      cause: 'noContradiction gate',
+      remedy: 'Revise the premise.',
+    });
+    const el = await mount('s-knowledge-contradictions');
+    const root = el.shadowRoot!;
+    expect(root.querySelector('[data-contradiction="(robin --> bird)"]')).toBeTruthy();
+    const refusal = root.querySelector('[data-action="gate-refusal"]');
+    expect(refusal?.textContent).toContain('Contradicts existing belief');
+    expect(refusal?.textContent).toContain('noContradiction gate');
+    el.remove();
+  });
+
   it('edits memory documents and warns on budget overflow', async () => {
-    const el = document.createElement('s-knowledge-panel') as HTMLElement & { toggle(): void };
-    document.body.appendChild(el);
-    await el.updateComplete;
-    el.toggle();
-    await el.updateComplete;
-    (el.shadowRoot!.querySelector('[data-action="tab-memory"]') as HTMLButtonElement).click();
-    await el.updateComplete;
+    const el = await mount('s-knowledge-memory');
     const root = el.shadowRoot!;
     expect(root.querySelector('[data-memory="notes/goal.md"]')?.textContent).toContain('12 chars');
     (root.querySelector('[data-action="read-memory"]') as HTMLButtonElement).click();
@@ -94,13 +128,7 @@ describe('Knowledge panel (P3 review, memory, context)', () => {
   });
 
   it('renders context sections in prompt order with truncation reasons', async () => {
-    const el = document.createElement('s-knowledge-panel') as HTMLElement & { toggle(): void };
-    document.body.appendChild(el);
-    await el.updateComplete;
-    el.toggle();
-    await el.updateComplete;
-    (el.shadowRoot!.querySelector('[data-action="tab-context"]') as HTMLButtonElement).click();
-    await el.updateComplete;
+    const el = await mount('s-knowledge-context');
     const root = el.shadowRoot!;
     expect([...root.querySelectorAll('[data-section]')].map((s) => s.getAttribute('data-section'))).toEqual([
       'memory',
@@ -111,47 +139,36 @@ describe('Knowledge panel (P3 review, memory, context)', () => {
     el.remove();
   });
 
-  it('offers claim curation actions and undo from the audit log', async () => {
-    const el = document.createElement('s-knowledge-panel') as HTMLElement & { toggle(): void };
-    document.body.appendChild(el);
-    await el.updateComplete;
-    el.toggle();
-    await el.updateComplete;
-    const root = el.shadowRoot!;
+  it('offers claim curation actions and undo from the audit surface', async () => {
+    const claims = await mount('s-knowledge-claims');
+    const root = claims.shadowRoot!;
     (root.querySelector('[data-action="claim-retract"]') as HTMLButtonElement).click();
     expect(frames).toContainEqual({ type: 'knowledge.act', term: '(robin --> bird)', action: 'retract' });
     (root.querySelector('[data-action="claim-revise"]') as HTMLButtonElement).click();
     expect(frames).toContainEqual({
       type: 'knowledge.act', term: '(robin --> bird)', action: 'revise', frequency: 0.9, confidence: 0.9,
     });
-    expect(root.querySelector('[data-action="audit-row"]')?.textContent).toContain('retract');
-    (root.querySelector('[data-action="audit-undo"]') as HTMLButtonElement).click();
+    const audit = await mount('s-knowledge-audit');
+    const auditRoot = audit.shadowRoot!;
+    expect(auditRoot.querySelector('[data-action="audit-row"]')?.textContent).toContain('retract');
+    (auditRoot.querySelector('[data-action="audit-undo"]') as HTMLButtonElement).click();
     expect(frames).toContainEqual({ type: 'knowledge.undo', id: 'cur-1' });
-    el.remove();
+    claims.remove();
+    audit.remove();
   });
 
-  it('offers redo from the audit log for undone actions', async () => {
+  it('offers redo from the audit surface for undone actions', async () => {
     $knowledgeAudit.set([
       { id: 'cur-2', at: 1, term: '(robin --> bird)', action: 'retract', ok: true, undoable: true, undone: true },
     ]);
-    const el = document.createElement('s-knowledge-panel') as HTMLElement & { toggle(): void };
-    document.body.appendChild(el);
-    await el.updateComplete;
-    el.toggle();
-    await el.updateComplete;
+    const el = await mount('s-knowledge-audit');
     (el.shadowRoot!.querySelector('[data-action="audit-redo"]') as HTMLButtonElement).click();
     expect(frames).toContainEqual({ type: 'knowledge.redo', id: 'cur-2' });
     el.remove();
   });
 
   it('browses MeTTa space and evaluates expressions', async () => {
-    const el = document.createElement('s-knowledge-panel') as HTMLElement & { toggle(): void };
-    document.body.appendChild(el);
-    await el.updateComplete;
-    el.toggle();
-    await el.updateComplete;
-    (el.shadowRoot!.querySelector('[data-action="tab-metta"]') as HTMLButtonElement).click();
-    await el.updateComplete;
+    const el = await mount('s-knowledge-metta');
     const root = el.shadowRoot!;
     expect(frames).toContainEqual({ type: 'knowledge.metta.query', query: '' });
     $mettaResult.set({ query: '(+ 2 3)', atoms: ['(robin --> bird)'], result: '5' });
@@ -205,13 +222,7 @@ describe('Knowledge panel (P3 review, memory, context)', () => {
       provenanceRefs: [],
     } as never);
     $workspaceGraph.set(graph);
-    const el = document.createElement('s-knowledge-panel') as HTMLElement & { toggle(): void };
-    document.body.appendChild(el);
-    await el.updateComplete;
-    el.toggle();
-    await el.updateComplete;
-    (el.shadowRoot!.querySelector('[data-action="tab-proofs"]') as HTMLButtonElement).click();
-    await el.updateComplete;
+    const el = await mount('s-knowledge-proofs');
     const root = el.shadowRoot!;
     expect(root.querySelector('[data-proof="der-1"]')?.textContent).toContain('(robin --> bird)');
     expect(root.querySelector('[data-proof="der-1"]')?.textContent).toContain('f=0.90 c=0.80');
@@ -236,13 +247,7 @@ describe('Knowledge panel (P3 review, memory, context)', () => {
   });
 
   it('reads, exports and shares notebook artifacts', async () => {
-    const el = document.createElement('s-knowledge-panel') as HTMLElement & { toggle(): void };
-    document.body.appendChild(el);
-    await el.updateComplete;
-    el.toggle();
-    await el.updateComplete;
-    (el.shadowRoot!.querySelector('[data-action="tab-notebook"]') as HTMLButtonElement).click();
-    await el.updateComplete;
+    const el = await mount('s-knowledge-notebook');
     const root = el.shadowRoot!;
     expect(frames).toContainEqual({ type: 'artifacts.list' });
     $artifacts.set([{ id: 'notebook-brief', title: 'Notebook brief', format: 'markdown', size: 42 }]);

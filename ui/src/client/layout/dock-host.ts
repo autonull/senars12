@@ -536,6 +536,18 @@ export class DockHost extends BaseLayoutHost {
     }
   }
 
+  override focusSurface(surface: string): boolean {
+    const dockview = this.dockview;
+    if (!dockview) return false;
+    const match = [...this.paneMeta.values()].find((meta) => meta.surface === surface);
+    if (!match) return false;
+    const panel = dockview.getPanel(match.id);
+    if (!panel) return false;
+    panel.api.setActive();
+    this.setActivePane(match.id);
+    return true;
+  }
+
   firstPaneId(): string | undefined {
     return this.paneOrder()[0];
   }

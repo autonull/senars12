@@ -2,6 +2,7 @@ import { css, html } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import { BaseComponent } from '../core/base-component';
 import { $unreadByPane, markPaneRead } from '../core/unread';
+import { eventBus } from '../core/events';
 import './primitives/badge';
 
 /** Visible markers for outcomes whose owning pane is currently hidden. */
@@ -42,7 +43,18 @@ export class OutcomeMarkers extends BaseComponent {
               data-action="unread-pane"
               data-pane=${pane}
               title=${`${count} unread outcome${count === 1 ? '' : 's'} in ${pane}`}
-              @click=${() => markPaneRead(pane)}
+              @click=${() => {
+                markPaneRead(pane);
+                const surface =
+                  pane === 'knowledge'
+                    ? 'knowledge-claims'
+                    : pane === 'console'
+                      ? 'console-surface'
+                      : pane === 'notebook'
+                        ? 'notebook-surface'
+                        : '';
+                if (surface) eventBus.emit('workspace:focus-surface', { surface });
+              }}
             >
               <s-badge variant="count">${pane} · ${count}</s-badge>
             </button>

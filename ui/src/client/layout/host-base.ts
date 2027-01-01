@@ -22,12 +22,18 @@ export type LayoutHostKind = 'dock' | 'grid' | 'tabs';
  */
 const SURFACE_TITLES: Readonly<Record<string, string>> = {
   's-status-rail': 'Status',
-  's-glyph-rail': 'Actions',
   's-trace-replay': 'Trace',
   'graph-surface': 'Graph',
   'composer-surface': 'Composer',
   'mission-composer': 'Composer',
-  'knowledge-dock': 'Knowledge',
+  'knowledge-claims': 'Claims',
+  'knowledge-contradictions': 'Contradictions',
+  'knowledge-proofs': 'Proofs',
+  'knowledge-memory': 'Memory',
+  'knowledge-context': 'Context',
+  'knowledge-metta': 'MeTTa',
+  'knowledge-notebook': 'Notebook',
+  'knowledge-audit': 'Audit',
   'notebook-surface': 'Notebook',
   'console-surface': 'Console',
 };
@@ -45,7 +51,7 @@ export const surfaceTitle = (surface: string): string =>
     .replace(/\b\w/g, (char) => char.toUpperCase());
 
 /** Content panes lead on phones; composer/inspector next; chrome/timeline last. */
-const CHROME_SURFACES = new Set(['s-status-rail', 's-glyph-rail', 's-trace-replay']);
+const CHROME_SURFACES = new Set(['s-status-rail', 's-trace-replay']);
 const PRIMARY_SURFACE = /^(graph-surface|notebook-surface|console-surface|s-view)/;
 
 export const panePriority = (surface: string): number =>
@@ -65,6 +71,7 @@ export interface LayoutHost {
   readonly kind: LayoutHostKind;
   readonly element: HTMLElement;
   render(layout: WorkspaceLayout, options: LayoutHostOptions): void;
+  focusSurface?(surface: string): boolean;
   serialize(): unknown;
   closed(): readonly string[];
   dispose(): void;
@@ -91,6 +98,11 @@ export abstract class BaseLayoutHost implements LayoutHost, WorkspaceLayoutContr
   abstract serializeHost(): unknown;
   abstract firstPaneId(): string | undefined;
   abstract paneOrder(): string[];
+
+  /** Activate the pane showing a surface (palette/keyboard reveal); false if absent. */
+  focusSurface(_surface: string): boolean {
+    return false;
+  }
 
   render(layout: WorkspaceLayout, options: LayoutHostOptions): void {
     this.layout = layout;

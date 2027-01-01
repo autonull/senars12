@@ -16,19 +16,20 @@ import { type Composition, compositionFor, getCompositions } from '../../framewo
 import { compileComposition } from '../../framework/layout';
 import { glyphFor, glyphText } from '../../utils/glyph-registry';
 import { $connectionState } from '../../kernel/index';
+import {
+  $agentBudget,
+  $cycleCount,
+  $knowledgeContradictions,
+  $memoryBudget,
+} from '../../core/store';
 import '../../components/layout-menu';
 import '../../components/primitives/icon';
+import '../../components/status-rail';
 import '../../components/outcome-markers';
 import '../../components/work-status';
 
 const THEMES = ['dark', 'light', 'auto'] as const;
 type ThemeMode = (typeof THEMES)[number];
-
-/** True when a composition (or nested composition) mounts the given surface. */
-const compositionHasSurface = (c: Composition | undefined, id: string): boolean =>
-  !!c?.cells.some((cell) =>
-    'surface' in cell ? cell.surface === id : compositionHasSurface(cell.composition, id)
-  );
 
 const THEME_LABELS: Record<ThemeMode, string> = {
   dark: 'Dark',
@@ -202,6 +203,27 @@ export class AppChrome extends BaseComponent {
     .dot.reconnecting {
       background: var(--colors-semantic-status-reconnecting);
     }
+    .status-details { position: relative; }
+    .status-summary {
+      display: inline-flex; align-items: center; gap: var(--spacing-scale-2);
+      list-style: none; cursor: pointer; padding: 2px 6px; border-radius: 6px;
+      font-variant-numeric: var(--typography-numericFeatures);
+      font-size: var(--typography-scale-xs);
+      color: var(--colors-semantic-text-muted);
+    }
+    .status-summary::-webkit-details-marker { display: none; }
+    .status-summary:hover { color: var(--colors-semantic-text-primary); background: var(--colors-semantic-bg-panel-hover); }
+    .status-summary:focus-visible { outline: 2px solid var(--colors-semantic-focus-ring); outline-offset: 1px; }
+    .status-popover {
+      position: absolute; right: 0; top: calc(100% + 4px); z-index: 220;
+      width: min(560px, 90vw); display: block;
+      border: 1px solid var(--colors-semantic-border-default);
+      border-radius: var(--borderRadius-component-panel);
+      background: var(--colors-semantic-bg-panel-solid);
+      box-shadow: var(--shadows-panel);
+      padding: var(--spacing-scale-1);
+    }
+    .status-popover s-status-rail { display: flex; min-height: 36px; border-bottom: none; border-radius: inherit; }
   `;
 
   @property({ type: String }) appId = '';
@@ -216,6 +238,9 @@ export class AppChrome extends BaseComponent {
   @state() private stateNotice: string | null = null;
   /** True only when the `controls` slot carries rendered content. */
   @state() private showContextRow = false;
+  @state() private cycleCount = 0;
+  @state() private budgetPct: number | null = null;
+  @state() private contradictions = 0;
   #presetsLoaded = false;
 
   override connectedCallback(): void {
@@ -226,7 +251,26 @@ export class AppChrome extends BaseComponent {
       this.density = config.density;
     });
     this.watchWith($workspaceStateNotice, (notice) => (this.stateNotice = notice));
+    this.watchWith($cycleCount, (count) => (this.cycleCount = count));
+    this.watchWith($agentBudget, () => this.syncBudget());
+    this.watchWith($memoryBudget, () => this.syncBudget());
+    this.watchWith($knowledgeContradictions, (items) => (this.contradictions = items.length));
+    this.syncBudget();
     this.refreshCompositions();
+  }
+
+  private syncBudget(): void {
+    const agent = $agentBudget.get();
+    if (agent) {
+      this.budgetPct = Math.round(Math.min(1, Math.max(0, agent.budget.pressure)) * 100);
+      return;
+    }
+    const memory = $memoryBudget.get();
+    if (memory.maxChars) {
+      this.budgetPct = Math.round(Math.min(1, (memory.usedChars ?? 0) / memory.maxChars) * 100);
+      return;
+    }
+    this.budgetPct = null;
   }
 
   override updated(): void {
@@ -332,9 +376,6 @@ export class AppChrome extends BaseComponent {
     // the preset switcher) is hidden there.
     const preset = this.presetId ? compositionFor(this.presetId) : undefined;
     const presetIsGrid = preset ? compileComposition(preset).kind === 'grid' : false;
-    // Presets with a status rail already show connection state there; the
-    // header dot would be the same fact twice.
-    const presetHasStatusRail = compositionHasSurface(preset, 's-status-rail');
     return html`
       <header>
         <div class="controls">
@@ -369,13 +410,17 @@ export class AppChrome extends BaseComponent {
               </div>
             </details>
           </div>
-          ${
-            presetHasStatusRail
-              ? nothing
-              : html`<span class="status">
-                  <span class="dot ${this.connectionState}"></span>${this.connectionState}
-                </span>`
-          }
+          <details class="status-details">
+            <summary class="status-summary" data-action="status-summary" aria-label="Live status" title="Connection, cycles, budget and contradictions">
+              <span class="dot ${this.connectionState}"></span><span>${this.connectionState}</span>
+              <span aria-hidden="true">·</span><span>${glyphText('cycles')} Cycles ${this.cycleCount}</span>
+              <span aria-hidden="true">·</span><span>${this.budgetPct === null ? `${glyphText('unknown')} Budget unknown` : `${glyphText('budget')} Budget ${this.budgetPct}%`}</span>
+              <span aria-hidden="true">·</span><span>${glyphText('contradiction')} ${this.contradictions}</span>
+            </summary>
+            <div class="status-popover" role="region" aria-label="Full status">
+              <s-status-rail></s-status-rail>
+            </div>
+          </details>
         </div>
         ${
           this.showContextRow

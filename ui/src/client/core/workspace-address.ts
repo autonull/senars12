@@ -8,6 +8,22 @@ import { GRAPH_LAYERS, type GraphLayer } from './graph-layer';
 import type { LayoutScope } from './layout-ids';
 import { isShellPreset, type ShellPresetId } from './ui-shell';
 
+export interface GraphModifierUrlState {
+  readonly id: string;
+  readonly params?: Readonly<Record<string, unknown>>;
+}
+
+export interface GraphEncodingUrlState {
+  readonly size?: { readonly metric?: string; readonly range?: readonly [number, number] };
+  readonly color?: {
+    readonly metric?: string;
+    readonly scale?: 'sequential' | 'truth' | 'categorical';
+    readonly range?: readonly [number, number];
+  };
+  readonly opacity?: { readonly metric?: string };
+  readonly label?: { readonly metric?: string };
+}
+
 export interface ViewScopeUrlState {
   readonly lens?: string;
   readonly layer?: GraphLayer;
@@ -17,6 +33,10 @@ export interface ViewScopeUrlState {
   readonly capabilityFilter?: string;
   readonly shape?: 'graph' | 'table';
   readonly mode?: '2d' | '3d';
+  readonly source?: string;
+  readonly modifiers?: readonly GraphModifierUrlState[];
+  readonly visualization?: string;
+  readonly encoding?: GraphEncodingUrlState;
   readonly viewport?: { x: number; y: number; zoom: number };
   readonly selectedNodeId?: string | null;
   readonly selectedNodeIds?: string[];
@@ -57,6 +77,20 @@ const ViewportSchema = z.object({
   zoom: z.number().finite(),
 });
 
+const RangeSchema = z.object({
+  metric: z.string().optional(),
+  field: z.string().optional(),
+  scale: z.enum(['sequential', 'truth', 'categorical']).optional(),
+  min: z.number().finite().optional(),
+  max: z.number().finite().optional(),
+  range: z.tuple([z.number().finite(), z.number().finite()]).optional(),
+});
+
+const ModifierSchema = z.object({
+  id: z.string(),
+  params: z.record(z.string(), z.unknown()).optional(),
+});
+
 const ViewScopeUrlStateSchema = z.object({
   lens: z.string().optional(),
   layer: z.enum(GRAPH_LAYERS as unknown as [GraphLayer, ...GraphLayer[]]).optional(),
@@ -66,6 +100,17 @@ const ViewScopeUrlStateSchema = z.object({
   capabilityFilter: z.string().optional(),
   shape: z.enum(['graph', 'table']).optional(),
   mode: z.enum(['2d', '3d']).optional(),
+  source: z.string().optional(),
+  modifiers: z.array(ModifierSchema).optional(),
+  visualization: z.string().optional(),
+  encoding: z
+    .object({
+      size: RangeSchema.optional(),
+      color: RangeSchema.optional(),
+      opacity: RangeSchema.optional(),
+      label: RangeSchema.optional(),
+    })
+    .optional(),
   viewport: ViewportSchema.optional(),
   selectedNodeId: z.string().nullable().optional(),
   selectedNodeIds: z.array(z.string()).optional(),

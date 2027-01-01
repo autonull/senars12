@@ -12,176 +12,177 @@ import {
   $selectedNodeIds,
   $workspaceGraph,
   evaluateLens,
-  layerVisible,
   projectWorkspaceGraph,
   workspaceGridAnchor,
   workspaceGridPositions,
 } from '../core/index';
-import { getViewScope, type ViewScope } from '../core/view-scope';
-import type { GraphViewDimension, GraphViewEdge, GraphViewNode, GraphViewSpec } from '../core/graph-view-spec';
+import { $cognitiveEvents, $knowledgeClaims } from '../core/store';
+import { getGlobalViewScope, getViewScope, type ViewScope } from '../core/view-scope';
+import type {
+  GraphViewDimension,
+  GraphViewEdge,
+  GraphViewNode,
+  GraphViewSpec,
+} from '../core/graph-view-spec';
+import {
+  getGraphSource,
+  resolveSourceId,
+  type GraphDataset,
+  type GraphDatasetEdge,
+  type GraphDatasetNode,
+  type GraphSourceContext,
+} from '../core/graph-source';
+import {
+  applyGraphModifiers,
+  type GraphModifierInstance,
+} from '../core/graph-modifiers';
+import type { GraphLayer } from '../core/graph-layer-defs';
 import { focusRefId } from '../framework/coordinates';
 import { layoutRegistry } from '../utils/layout-registry';
 import { HTML_BODY_BUDGET } from '../utils/graph-scaling';
 
-const edgeKeyOf = (ed: Record<string, unknown>): string => `${String(ed.source)}->${String(ed.target)}`;
-
-const foldedHidden = (
-  workspace: ReturnType<typeof projectWorkspaceGraph>,
-  folded: ReadonlySet<string>
-): Set<string> => {
-  const hidden = new Set<string>();
-  const parents = new Map<string, string | undefined>();
-  for (const node of workspace.nodes.values()) parents.set(node.id, node.parent);
-  for (const node of workspace.nodes.values()) {
-    let parent = node.parent;
-    while (parent) {
-      if (folded.has(parent)) {
-        hidden.add(node.id);
-        break;
-      }
-      parent = parents.get(parent);
-    }
-  }
-  return hidden;
+const combineDatasets = (a: GraphDataset, b: GraphDataset): GraphDataset => {
+  const nodeIds = new Set(a.nodes.map((node) => node.id));
+  const nodes = [...a.nodes, ...b.nodes.filter((node) => !nodeIds.has(node.id))];
+  const edgeIds = new Set(a.edges.map((edge) => edge.id));
+  const edges = [...a.edges, ...b.edges.filter((edge) => !edgeIds.has(edge.id))];
+  const visible = new Set(nodes.filter((node) => node.visible !== false).map((node) => node.id));
+  return {
+    nodes,
+    edges: edges.map((edge) => ({
+      ...edge,
+      visible: edge.visible !== false && visible.has(edge.source) && visible.has(edge.target),
+    })),
+    metrics: [...new Set([...a.metrics, ...b.metrics])],
+    provenance: [...new Set([...a.provenance, ...b.provenance])],
+    layer: a.layer ?? b.layer,
+    delta: a.delta ?? b.delta,
+  };
 };
+
+const toViewNode = (node: GraphDatasetNode): GraphViewNode => ({
+  id: node.id,
+  label: node.label,
+  term: node.term,
+  nodeType: node.nodeType,
+  kind: node.kind,
+  role: node.role,
+  status: node.status,
+  workspace: node.workspace,
+  folded: node.folded,
+  parent: node.parent,
+  visible: node.visible !== false,
+  priority: node.priority,
+  confidence: node.confidence,
+  isContradiction: node.isContradiction,
+  capabilities: node.capabilities,
+  position: node.position,
+  channels: node.channels,
+  data: {
+    ...(node.data ?? {}),
+    ...(node.metrics ? { metrics: node.metrics } : {}),
+  },
+});
+
+const toViewEdge = (edge: GraphDatasetEdge): GraphViewEdge => ({
+  id: edge.id,
+  source: edge.source,
+  target: edge.target,
+  type: edge.type,
+  label: edge.label,
+  workspace: edge.workspace,
+  visible: edge.visible !== false,
+  channels: edge.channels,
+  data: edge.data,
+});
 
 export function buildGraphViewSpec(
   dimension: GraphViewDimension,
   id: string,
   scope?: ViewScope
 ): GraphViewSpec {
-  const layer = scope?.layer.get() ?? $graphLayer.get();
+  const view = scope ?? getGlobalViewScope();
+  const lens = scope?.lens.get() ?? $activeLens.get();
+  const layer = (scope?.layer.get() ?? $graphLayer.get()) as GraphLayer;
   const filter = scope?.filter.get() ?? $graphFilter.get();
   const capabilityFilter = $capabilityFilter.get();
-  const delta = evaluateLens(scope?.lens.get());
+  const delta = evaluateLens(lens);
   const engineNodes = $graphNodes.get();
   const engineEdges = $graphEdges.get();
   const workspace = projectWorkspaceGraph($workspaceGraph.get());
   const folded = $collapsedBlocks.get();
-  const hiddenWorkspace = foldedHidden(workspace, folded);
-  const workspacePositions = workspaceGridPositions(
+  const positions = workspaceGridPositions(
     $workspaceGraph.get(),
     workspaceGridAnchor(workspace.nodes.size)
   );
-
-  const nodes: GraphViewNode[] = [];
-  const visibleIds = new Set<string>();
-
-  for (const [nodeId, nd] of engineNodes) {
-    const data = nd as unknown as Record<string, unknown>;
-    const showConcepts = layerVisible(false, layer);
-    const matchesFilter =
-      filter === 'contradiction'
-        ? nd.isContradiction === true
-        : capabilityFilter !== 'all'
-          ? (nd.capabilities ?? []).includes(capabilityFilter)
-          : true;
-    const visible = showConcepts && matchesFilter;
-    if (visible) visibleIds.add(nodeId);
-    const layout = data.layout as { x?: number; y?: number; z?: number } | undefined;
-    const position: [number, number, number] | undefined =
-      layout && (layout.x !== undefined || layout.y !== undefined)
-        ? [Number(layout.x ?? 0), Number(layout.y ?? 0), Number(layout.z ?? 0)]
-        : undefined;
-    nodes.push({
-      id: nodeId,
-      label: typeof nd.label === 'string' ? nd.label : (nd.term ?? nodeId),
-      term: nd.term,
-      nodeType: nd.nodeType,
-      kind: typeof data.kind === 'string' ? data.kind : undefined,
-      visible,
-      priority: nd.priority,
-      confidence: nd.confidence,
-      isContradiction: nd.isContradiction,
-      capabilities: nd.capabilities,
-      position,
-      channels: delta.get(nodeId),
-      data,
-    });
-  }
-
-  const showWorkspace = layerVisible(true, layer);
-  // Conversation layer = the derivation network: claims as native, labeled
-  // graph nodes linked by their `derived-from` links (no pinned HTML cards,
-  // which do not scale with camera zoom). Other workspace blocks (turns,
-  // derivations, paragraphs) stay in the document/inspector, not the map.
-  const claimsAsGraph = layer === 'conversation';
-  for (const [nodeId, nd] of workspace.nodes) {
-    if (claimsAsGraph && nd.kind !== 'claim') continue;
-    const position = workspacePositions.get(nodeId);
-    const visible = showWorkspace && !hiddenWorkspace.has(nodeId);
-    if (visible) visibleIds.add(nodeId);
-    nodes.push({
-      id: nodeId,
-      label: nd.label,
-      term: nd.term,
-      nodeType: nd.nodeType,
-      kind: nd.kind,
-      role: nd.role,
-      status: nd.status,
-      workspace: !claimsAsGraph,
-      folded: folded.has(nodeId),
-      parent: nd.parent,
-      visible,
-      priority: 0.5,
-      confidence: 1,
-      isContradiction: false,
-      position:
-        claimsAsGraph || !position ? undefined : [position.x, position.y, 0],
-      channels: delta.get(nodeId),
-      data: { ...nd, folded: folded.has(nodeId), graphNode: claimsAsGraph },
-    });
-  }
-
-  const edges: GraphViewEdge[] = [];
-  for (const [key, ed] of engineEdges) {
-    const data = ed as unknown as Record<string, unknown>;
-    const source = String(ed.source ?? '');
-    const target = String(ed.target ?? '');
-    const visible = visibleIds.has(source) && visibleIds.has(target);
-    edges.push({
-      id: edgeKeyOf({ source, target }) || key,
-      source,
-      target,
-      type: ed.type,
-      label: typeof data.label === 'string' ? data.label : undefined,
-      visible,
-      channels: delta.get(key) ?? delta.get(edgeKeyOf({ source, target })),
-      data,
-    });
-  }
-
-  for (const [edgeId, ed] of workspace.edges) {
-    if (claimsAsGraph && (!ed.source.startsWith('claim:') || !ed.target.startsWith('claim:'))) continue;
-    const visible = visibleIds.has(ed.source) && visibleIds.has(ed.target);
-    edges.push({
-      id: edgeId,
-      source: ed.source,
-      target: ed.target,
-      type: ed.type,
-      label: ed.label,
-      workspace: !claimsAsGraph,
-      visible,
-      channels: delta.get(edgeId),
-      data: { ...ed, workspace: !claimsAsGraph },
-    });
-  }
+  const claims = $knowledgeClaims.get();
+  const events = $cognitiveEvents.get();
 
   const selection = scope ? new Set(scope.selectedNodeIds.get()) : new Set<string>($selectedNodeIds.get());
   const primary = scope ? scope.selectedNodeId.get() : $selectedNodeId.get();
   if (primary) selection.add(primary);
+  const focusId = focusRefId($focus.get()) ?? null;
+
+  const ctx: GraphSourceContext = {
+    get: {
+      engineNodes: () => engineNodes as Map<string, unknown>,
+      engineEdges: () => engineEdges as Map<string, unknown>,
+      workspace: () => workspace as { nodes: Map<string, any>; edges: Map<string, any> },
+      workspacePositions: () => positions,
+      folded: () => folded,
+      claims: () => claims,
+      cognitiveEvents: () => events,
+    },
+    lens,
+    layer,
+    filter,
+    capabilityFilter,
+    selection: [...selection],
+    focusId,
+    selectedId: primary,
+    delta,
+  };
+
+  const rawSource = view.source.get();
+  const sourceId = resolveSourceId(rawSource, layer);
+  const resolveDataset = (sid: string): GraphDataset => {
+    const descriptor = getGraphSource(sid) ?? getGraphSource('reasoning:all');
+    return descriptor
+      ? descriptor.resolve(ctx)
+      : { nodes: [], edges: [], metrics: [], provenance: [] };
+  };
+  let dataset: GraphDataset;
+  if (rawSource === 'auto' && layer === 'both') {
+    dataset = combineDatasets(resolveDataset('reasoning:all'), resolveDataset('workspace:blocks'));
+  } else {
+    dataset = resolveDataset(sourceId);
+  }
+
+  // Legacy lens/layer/filter continue through the same modifier pipeline so
+  // existing URLs and presets never fork into a second path.
+  const implicit: GraphModifierInstance[] = [{ id: 'lens' }, { id: 'filter' }];
+  if (rawSource === 'auto' && layer !== 'both') implicit.splice(1, 0, { id: 'layer', params: { layer } });
+  const modifiers = [...implicit, ...view.modifiers.get()];
+  dataset = applyGraphModifiers(dataset, modifiers, ctx);
+
+  const nodes = dataset.nodes.map(toViewNode);
+  const edges = dataset.edges.map(toViewEdge);
 
   return {
     id,
     dimension,
     nodes,
     edges,
-    lens: scope?.lens.get() ?? $activeLens.get(),
+    lens,
     layer,
     filter: filter ?? 'all',
     capabilityFilter,
+    visualization: view.visualization.get(),
+    source: sourceId,
+    encoding: view.encoding.get(),
+    metrics: dataset.metrics,
     selection: [...selection],
-    focusId: focusRefId($focus.get()) ?? null,
+    focusId,
     layout: scope ? scope.layout.get() : layoutRegistry.getForScope($layoutScope.get()),
     labels: {
       maxChars: 30,

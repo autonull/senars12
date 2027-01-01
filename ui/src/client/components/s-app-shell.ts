@@ -13,13 +13,14 @@ import {
   syncCompositionToLocation,
 } from '../apps/shared/config-sync';
 import { BaseComponent } from '../core/base-component';
+import { eventBus } from '../core/events';
 import { $workspaceStateNotice, hydrateFromUrl } from '../core/store';
 import { mountLiveAnnouncer } from '../core/live-announcer';
 import { mountOverlayWiring } from '../core/overlay-wiring';
 import { mountWorkspaceShortcuts } from '../core/workspace-shortcuts';
 import './overlays/index';
 import { APP_SHELL_TAG, type AppDescriptor, appFor, type ConnectionConfig } from '../framework/app';
-import type { Composition } from '../framework/composition';
+import { type Composition, compositionFor } from '../framework/composition';
 import { surfaceTag } from '../framework/surface';
 import { connect, disconnect, mountWorkspaceProjection } from '../kernel/index';
 import '../apps/shared/app-chrome';
@@ -111,6 +112,7 @@ export class AppShell extends BaseComponent {
   #wiring?: ReturnType<typeof mountOverlayWiring>;
   #disposeShortcuts?: () => void;
   #disposeLiveAnnouncer?: () => void;
+  #disposeFocusSurface?: () => void;
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -122,11 +124,24 @@ export class AppShell extends BaseComponent {
     this.#wiring ??= mountOverlayWiring();
     this.#disposeShortcuts ??= mountWorkspaceShortcuts(this.#wiring.host.manager);
     this.#disposeLiveAnnouncer ??= mountLiveAnnouncer();
+    this.#disposeFocusSurface = eventBus.on('workspace:focus-surface', ({ surface }) => {
+      const host = this.renderRoot.querySelector('workspace-layout-host') as
+        | (HTMLElement & { focusSurface?: (surface: string) => boolean })
+        | null;
+      if (host?.focusSurface?.(surface)) return;
+      const fallback = compositionFor('workspace-debug');
+      if (!fallback) return;
+      syncCompositionToLocation(fallback);
+      applyGlobals(fallback.globals);
+      this.composition = fallback;
+    });
     globalThis.addEventListener?.('popstate', this.resolveComposition);
     this.resolveAppWithRetry();
   }
 
   override disconnectedCallback(): void {
+    this.#disposeFocusSurface?.();
+    this.#disposeFocusSurface = undefined;
     globalThis.removeEventListener?.('popstate', this.resolveComposition);
     this.#disposeShortcuts?.();
     this.#disposeShortcuts = undefined;

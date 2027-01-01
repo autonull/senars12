@@ -84,6 +84,8 @@ export type UiSignals = {
   'test:reset-all': void;
   /** Workspace state resynced after reconnect or an explicit refresh. */
   'workspace:resync': void;
+  /** Reveal a surface in the current workspace layout (palette/keyboard path). */
+  'workspace:focus-surface': { surface: string };
   /** Single engine step. */
   'test:step': void;
   /** Fit view (alias for graph:fit). */

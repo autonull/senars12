@@ -1,14 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import '../../src/client/apps/workspace/workspace-app';
 import {
+  KNOWLEDGE_TABS,
   WORKSPACE_PRESETS,
   workspaceComposition,
   workspaceMissionControl,
 } from '../../src/client/apps/workspace/workspace-app';
 import { glyphFor } from '../../src/client/utils/glyph-registry';
 import { appFor } from '../../src/client/framework/app';
-import { compositionFor } from '../../src/client/framework/composition';
-import { layoutOf } from '../../src/client/framework/layout';
+import { compositionFor, type Composition } from '../../src/client/framework/composition';
+import { compileComposition, layoutOf } from '../../src/client/framework/layout';
+
+const surfaceIds = (composition: Composition): string[] =>
+  composition.cells.flatMap((cell) =>
+    'surface' in cell ? [cell.surface] : surfaceIds(cell.composition)
+  );
 
 describe('workspace app (unified modeless IDE)', () => {
   it('registers a custom-grid composition: document, console and rail side by side', () => {
@@ -19,21 +25,20 @@ describe('workspace app (unified modeless IDE)', () => {
     expect(template.columns).toContain('420px');
   });
 
-  it('defaults the workspace app to mission control (TODO34 P1)', () => {
+  it('defaults the workspace app to mission control (TODO34 P1/TODO36 P0)', () => {
     const app = appFor('workspace');
     expect(app?.composition).toBe(workspaceMissionControl);
     const template = layoutOf(workspaceMissionControl);
-    expect(template.areas).toContain('status');
     expect(template.areas).toContain('main');
-    expect(template.areas).toContain('timeline');
-    const surfaces = workspaceMissionControl.cells.flatMap((c) =>
-      'surface' in c ? [c.surface] : []
-    );
-    expect(surfaces).toContain('s-status-rail');
-    expect(surfaces).toContain('s-glyph-rail');
+    expect(template.areas).toContain('composer');
+    expect(template.areas).toContain('inspector');
+    const surfaces = surfaceIds(workspaceMissionControl);
+    expect(surfaces).toContain('graph-surface');
     expect(surfaces).toContain('mission-composer');
-    expect(surfaces).toContain('s-trace-replay');
-    expect(surfaces).toContain('knowledge-dock');
+    expect(surfaces).toContain('knowledge-claims');
+    expect(surfaces).not.toContain('s-glyph-rail');
+    expect(surfaces).not.toContain('s-trace-replay');
+    expect(surfaces).not.toContain('s-status-rail');
   });
 
   it('gives every preset a registered purpose group and glyph (TODO34 P4)', () => {
@@ -42,6 +47,23 @@ describe('workspace app (unified modeless IDE)', () => {
       expect(glyphFor(preset.purpose!), preset.id).toBeDefined();
       expect(glyphFor(preset.glyphId ?? ''), preset.id).toBeDefined();
     }
+  });
+
+  it('renders the sharded Knowledge inspector as one real tab group with Claims active', () => {
+    const layout = compileComposition(KNOWLEDGE_TABS);
+    expect(layout.kind).toBe('tabs');
+    if (layout.kind !== 'tabs') return;
+    expect(layout.children.map((child) => (child.kind === 'pane' ? child.surface : child.kind))).toEqual([
+      'knowledge-claims',
+      'knowledge-contradictions',
+      'knowledge-proofs',
+      'knowledge-memory',
+      'knowledge-context',
+      'knowledge-metta',
+      'knowledge-notebook',
+      'knowledge-audit',
+    ]);
+    expect(layout.active).toContain('knowledge-claims');
   });
 
   it('keeps notebook and composer in the document column, graph over knowledge in the rail', () => {
@@ -54,8 +76,6 @@ describe('workspace app (unified modeless IDE)', () => {
     expect(surfaces).toContain('notebook-surface');
     expect(surfaces).toContain('composer-surface');
     expect(surfaces).toContain('graph-surface');
-    expect(surfaces).toContain('knowledge-dock');
-    // The single unified composer replaces the old duplicated ask transcript.
     expect(surfaces).not.toContain('ask-surface');
   });
 
@@ -69,6 +89,8 @@ describe('workspace app (unified modeless IDE)', () => {
       'workspace-graph',
       'workspace-notebook',
       'workspace-console',
+      'workspace-knowledge',
+      'knowledge-bubble',
       'workspace-customize',
       'workspace-graph-3d',
       'workspace-multi-graph',
@@ -78,16 +100,14 @@ describe('workspace app (unified modeless IDE)', () => {
     ]);
   });
 
-  it('mounts the Knowledge inspector docked: open, filling its cell, with no Close', async () => {
-    const dock = document.createElement('knowledge-dock');
-    document.body.appendChild(dock);
-    await dock.updateComplete;
-
-    const panel = dock.shadowRoot?.querySelector('s-knowledge-panel');
-    expect(panel?.hasAttribute('docked')).toBe(true);
-    await (panel as unknown as { updateComplete: Promise<unknown> }).updateComplete;
-    expect(panel?.shadowRoot?.querySelector('.panel')).not.toBeNull();
-    expect(panel?.shadowRoot?.querySelector('[data-action="knowledge-close"]')).toBeNull();
-    dock.remove();
+  it('includes Treemap and Bubble Knowledge presets with confidence encodings', () => {
+    for (const id of ['workspace-knowledge', 'knowledge-bubble']) {
+      const preset = WORKSPACE_PRESETS.find((p) => p.id === id)!;
+      const graphCell = preset.cells.find((c) => 'surface' in c && c.surface === 'graph-surface');
+      expect(graphCell && 'view' in graphCell ? graphCell.view?.source : undefined).toBe('knowledge:claims');
+    }
+    const treemap = WORKSPACE_PRESETS.find((p) => p.id === 'workspace-knowledge')!;
+    const cell = treemap.cells.find((c) => 'surface' in c && c.surface === 'graph-surface');
+    expect(cell && 'view' in cell ? cell.view?.visualization : undefined).toBe('treemap');
   });
 });

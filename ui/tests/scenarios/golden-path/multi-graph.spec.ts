@@ -153,18 +153,25 @@ test('twin graph panes keep independent lens, zoom and selection @golden', async
       if (el.tagName !== 'GRAPH-TOOLBAR') return;
       const tb = el as unknown as { viewId?: string; shadowRoot: ShadowRoot };
       if (tb.viewId !== 'graph-view-1') return;
-      const lensSelect = tb.shadowRoot.querySelector('toolbar-select');
-      lensSelect?.dispatchEvent(
-        new CustomEvent('change', {
-          detail: { value: 'goal' },
-          bubbles: true,
-          composed: true,
-        })
-      );
-      const layoutSelect = tb.shadowRoot.querySelector<HTMLSelectElement>('.layout-select');
+      const finds = (root: ParentNode, tag: string, label: string): HTMLElement | null => {
+        for (const node of root.querySelectorAll('*')) {
+          if (node.tagName === tag && node.getAttribute('aria-label') === label) return node as HTMLElement;
+          if (node.shadowRoot) {
+            const nested = finds(node.shadowRoot, tag, label);
+            if (nested) return nested;
+          }
+        }
+        return null;
+      };
+      const lensSelect = finds(tb.shadowRoot, 'SELECT', 'Lens') as HTMLSelectElement | null;
+      if (lensSelect) {
+        lensSelect.value = 'goal';
+        lensSelect.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+      }
+      const layoutSelect = finds(tb.shadowRoot, 'SELECT', 'Layout') as HTMLSelectElement | null;
       if (layoutSelect) {
         layoutSelect.value = 'concentric';
-        layoutSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        layoutSelect.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
       }
     });
     walk(document, (el) => {

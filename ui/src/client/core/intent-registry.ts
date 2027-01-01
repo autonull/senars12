@@ -358,6 +358,16 @@ const overlayPinToggleCmd = command(
   }
 );
 
+const viewTrace = command(
+  'view.trace',
+  'Open Trace Replay',
+  'View',
+  () => eventBus.emit('workspace:focus-surface', { surface: 's-trace-replay' }),
+  {
+    keywords: 'trace replay timeline debug debugger events',
+  }
+);
+
 const viewFoldAll = command(
   'view.fold-all',
   'Fold/unfold all sections',
@@ -890,6 +900,7 @@ const staticIntents: Record<string, IntentDescriptor> = {
   [overlayPalette.id]: overlayPalette,
   [overlayProvider.id]: overlayProvider,
   [viewFoldAll.id]: viewFoldAll,
+  [viewTrace.id]: viewTrace,
   [overlayCascadeCmd.id]: overlayCascadeCmd,
   [overlayTileCmd.id]: overlayTileCmd,
   [controlModeToggle.id]: controlModeToggle,
