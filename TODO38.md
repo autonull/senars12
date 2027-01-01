@@ -152,6 +152,51 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
   `pnpm test:craft`, `pnpm generate:visual-cells:check`, `pnpm build`.
 - Next: P1 oracle gateway/health + capability map + command parity.
 
+### Session 2 — P1 reconnaissance (no code landed)
+- Surveyed the existing seams; no product code was changed in this session.
+- Oracle gateway inputs:
+  - `packages/oracles/src/OracleSpec.ts` (`ORACLE_SPECS`, metadata:
+    provider/env/cost/latency/offline), `oracle-types.ts` (`ORACLE_OPERATIONS`),
+    and lazy engine factories in `packages/oracles/src/oracle.ts`
+    (`createEngineOracleRegistry` already lazy-loads native adapters).
+  - Engine implementations: `engines/{z3,clingo,minisat,tau-prolog,metta}.ts`
+    plus `*-wasm.ts`; all expose `isAvailable()` and structured results.
+  - Server service pattern to mirror: `ui/src/server/logic-service.ts` +
+    `logic-handlers.ts`; register handler ids in
+    `ui/src/server/protocol-server.ts`; add specs in
+    `packages/protocol/src/oracle.ts` + `index.ts` +
+    `ui/src/client/core/protocol-defs.ts`; bind in
+    `ui/src/client/core/store-bindings.ts` and `kernel/state.ts`.
+- Capability map inputs:
+  - `capability-manifest.json` has 155 entries with
+    `id/category/owner/behavior/tests/sources/dependsOn/active/proof/hash`
+    (18 categories; faculties + oracle + games + rl + self-mod + focus + nl +
+    schema + memory etc).
+  - `docs/capability-inventory.json` has `faculties`, `oracleOperations`,
+    `slashCommands`, `scripts`, `zeroReferenceModules`, etc.
+  - Existing Studio `s-capability-browser` only shows REST `/v1/capabilities` +
+    tools; new Workspace map should use a generated UI-facing shape with honest
+    statuses (`UI-wired`, `protocol-ready`, `CLI-only`, `missing probe`).
+- Command parity inputs:
+  - Composer slash suggestions are in
+    `ui/src/client/components/composer/suggestions.ts` (`SLASH_COMMANDS`).
+  - Palette commands come from the Intent catalog
+    (`ui/src/client/core/intent-registry.ts` + `registerCommand` in
+    `core/commands.ts` + `core/logic-commands.ts`).
+  - `/drives` already has UI telemetry in `core/drives.ts` +
+    `s-drive-inspector`; `/self*` only partly exists via `selfmod.*` frames;
+    `/episode(s)`/`/rl-status` have no UI surface yet (P2/P3 candidates).
+- Suggested next-session order:
+  1. Implement `oracle-service` + `oracle.*` protocol/handlers/atoms/tests with
+     honest availability probes and lazy engine imports; add lazy
+     `s-oracle-inspector` and workspace preset cell.
+  2. Extend MeTTa knowledge surface (`knowledge.metta.query` space/mode/format
+     fields + honest unavailable state; no fake rewrites).
+  3. Generate one UI capability map shape from manifest+inventory+wiring table;
+     add `s-capability-map` Workspace surface with category/status filters and
+     slash-command parity statuses; add parity/availability tests.
+  4. Run the semantic verification gates from §5, update this plan, commit.
+
 ---
 
 ## 3. Phases
