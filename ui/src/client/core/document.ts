@@ -4,6 +4,7 @@
  * live here, correlate with an Outcome by id, and persist so a reload keeps the
  * retryable turn instead of silently dropping it.
  */
+import type { LogicOperation, LogicResultFrame } from '@senars/protocol/index';
 import { atom } from '../kernel/state';
 import { type Outcome, type OutcomeStatus, outcomeFor } from './outcome';
 import type { ParserAttempt, ParserTaskType } from './parser';
@@ -41,7 +42,26 @@ export interface DraftDocumentEntry {
   readonly createdAt: number;
 }
 
-export type DocumentEntry = TaskDocumentEntry | UnparsedDocumentEntry | DraftDocumentEntry;
+export interface LogicDocumentEntry {
+  readonly kind: 'logic';
+  readonly id: string;
+  readonly operation: LogicOperation;
+  readonly ok: boolean;
+  readonly engine: string;
+  readonly status?: string;
+  readonly title: string;
+  readonly summary: string;
+  readonly payload: string;
+  readonly requestId?: string;
+  readonly durationMs?: number;
+  readonly createdAt: number;
+}
+
+export type DocumentEntry =
+  | TaskDocumentEntry
+  | UnparsedDocumentEntry
+  | DraftDocumentEntry
+  | LogicDocumentEntry;
 
 export const COMPOSER_DRAFT_ID = 'composer-draft';
 
@@ -61,6 +81,14 @@ const isPersistableEntry = (value: unknown): value is DocumentEntry => {
     return typeof value.text === 'string' && typeof value.reason === 'string';
   if (value.kind === 'draft') return typeof value.text === 'string';
   if (value.kind === 'task') return typeof value.text === 'string' && value.status !== 'pending';
+  if (value.kind === 'logic')
+    return (
+      typeof value.operation === 'string' &&
+      typeof value.engine === 'string' &&
+      typeof value.title === 'string' &&
+      typeof value.payload === 'string' &&
+      typeof value.createdAt === 'number'
+    );
   return false;
 };
 
@@ -173,6 +201,43 @@ export const removeDraftEntry = (id: string): void => {
   const entries = $documentEntries.get();
   if (!entries.some((entry) => entry.id === id)) return;
   commit(entries.filter((entry) => entry.id !== id));
+};
+
+
+/** Persist completed proof/model/check results as workspace blocks with provenance. */
+export const saveLogicResult = (result: LogicResultFrame): LogicDocumentEntry | undefined => {
+  if (!result.ok) return undefined;
+  if (!['prove', 'model', 'counterexample', 'check'].includes(result.operation)) return undefined;
+  const status = result.verdict?.status ?? 'ok';
+  const payload = result.verdict
+    ? JSON.stringify(result.verdict, null, 2)
+    : (result.output ?? JSON.stringify(result, null, 2));
+  const summary = result.verdict
+    ? status
+    : result.output
+      ? result.output.slice(0, 120)
+      : status;
+  const entry: LogicDocumentEntry = {
+    kind: 'logic',
+    id: result.id ? `logic:${result.id}` : newEntryId('logic'),
+    operation: result.operation,
+    ok: result.ok,
+    engine: result.engine,
+    status,
+    title: `Logic ${result.operation} · ${status}`,
+    summary,
+    payload,
+    ...(result.id ? { requestId: result.id } : {}),
+    durationMs: result.durationMs,
+    createdAt: Date.now(),
+  };
+  return addLogicEntry(entry);
+};
+
+export const addLogicEntry = (entry: LogicDocumentEntry): LogicDocumentEntry => {
+  const entries = $documentEntries.get();
+  commit([...entries.filter((item) => !(item.kind === 'logic' && item.id === entry.id)), entry]);
+  return entry;
 };
 
 export const restoreDocumentEntry = (entry: DocumentEntry): void => {

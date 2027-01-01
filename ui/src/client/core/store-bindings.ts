@@ -9,6 +9,7 @@ import { generateId, makeId } from '@senars/util/id';
 import { truncate } from '@senars/util/text';
 import { edgeKey, extractTerm } from '../../shared/index';
 import { decayAttentionField } from '../framework/attention-runtime';
+import { saveLogicResult } from './document';
 import { dispatchCommand } from './commands';
 import { DEFAULT_UI_CONFIG, UiConfigSchema } from './config-schema';
 import { settleControl } from './control-channel';
@@ -53,6 +54,9 @@ import {
   $memoryContent,
   $memoryFiles,
   $mettaResult,
+  $logicEngines,
+  $logicHistory,
+  $logicResult,
   $shareUrl,
   $cycleCount,
   $cycleState,
@@ -248,6 +252,20 @@ export function applyServerMessage(msg: IncomingFromServer): void {
         error: msg.error,
       });
       break;
+
+    case 'logic.enginesListed':
+      $logicEngines.set(msg.engines);
+      break;
+
+    case 'logic.result': {
+      $logicResult.set(msg);
+      const rest = msg.id
+        ? $logicHistory.get().filter((item) => item.id !== msg.id)
+        : $logicHistory.get();
+      $logicHistory.set([msg, ...rest].slice(0, 50));
+      saveLogicResult(msg);
+      break;
+    }
 
     case 'artifacts.listed':
       $artifacts.set(msg.artifacts);

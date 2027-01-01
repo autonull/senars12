@@ -100,6 +100,39 @@ export const ReasoningAdjustProviderSchema = z.object({
   provider: z.string(),
 });
 
+/** Logic workbench commands. */
+const LogicLimitsSchema = z.object({
+  maxDepth: z.number().int().positive().optional(),
+  maxSolutions: z.number().int().positive().optional(),
+  maxModels: z.number().int().positive().optional(),
+  maxDomainSize: z.number().int().positive().optional(),
+  timeoutMs: z.number().int().positive().optional(),
+});
+
+export const LogicProveSchema = z.object({
+  program: z.string().min(1).optional(),
+  goal: z.string().min(1).optional(),
+  engine: z.string().optional(),
+  limits: LogicLimitsSchema.optional(),
+});
+
+export const LogicFormulaSchema = z.object({
+  formula: z.string().min(1).optional(),
+  engine: z.string().optional(),
+  limits: LogicLimitsSchema.optional(),
+});
+
+export const LogicCheckSchema = z.object({
+  certificate: z.string().min(1).optional(),
+  engine: z.string().optional(),
+});
+
+export const LogicConvertSchema = z.object({
+  input: z.string().optional(),
+  to: z.enum(['json', 'narsese', 'prolog', 'tptp']).default('json'),
+  engine: z.string().optional(),
+});
+
 /** Renderer commands. */
 export const RendererSwitchSchema = z.object({
   id: z.string().optional(),
@@ -136,6 +169,12 @@ export const COMMAND_SCHEMAS: Record<string, z.ZodSchema> = {
   'reasoning.add-goal': ReasoningAddGoalSchema,
   'reasoning.adjust-budget': ReasoningAdjustBudgetSchema,
   'reasoning.adjust-provider': ReasoningAdjustProviderSchema,
+
+  'logic.prove': LogicProveSchema,
+  'logic.model': LogicFormulaSchema,
+  'logic.counterexample': LogicFormulaSchema,
+  'logic.check': LogicCheckSchema,
+  'logic.convert': LogicConvertSchema,
 
   // Renderer switch commands (derived)
   'renderer.graph': RendererSwitchSchema,

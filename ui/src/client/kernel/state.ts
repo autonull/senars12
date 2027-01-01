@@ -22,6 +22,8 @@ import type {
   KnowledgeAuditEntry,
   KnowledgeClaimFrame,
   KnowledgeContradictionFrame,
+  LogicEngineHealth,
+  LogicResultFrame,
   MemoryFileFrame,
 } from '@senars/protocol/index';
 
@@ -156,6 +158,9 @@ export const $knowledgeClaims = atom<KnowledgeClaimFrame[]>([]);
 export const $knowledgeClaim = atom<KnowledgeClaimFrame | null>(null);
 export const $knowledgeAudit = atom<KnowledgeAuditEntry[]>([]);
 export const $mettaResult = atom<{ query: string; atoms: string[]; result?: string; error?: string } | null>(null);
+export const $logicEngines = atom<LogicEngineHealth[]>([]);
+export const $logicResult = atom<LogicResultFrame | null>(null);
+export const $logicHistory = atom<LogicResultFrame[]>([]);
 export const $artifacts = atom<ArtifactFrame[]>([]);
 export const $artifactContent = atom<{ id: string; title: string; format: ArtifactFormat; content: string } | null>(null);
 export const $artifactExport = atom<{ filename: string; format: ArtifactFormat; content: string } | null>(null);

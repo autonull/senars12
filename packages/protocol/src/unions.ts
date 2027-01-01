@@ -112,6 +112,16 @@ import {
   MemoryWrittenMsg,
   MemoryWriteMsg,
 } from './memory';
+import {
+  LogicCheckMsg,
+  LogicConvertMsg,
+  LogicCounterexampleMsg,
+  LogicEnginesListedMsg,
+  LogicEnginesMsg,
+  LogicModelMsg,
+  LogicProveMsg,
+  LogicResultMsg,
+} from './logic';
 import { ObjectSetMsg } from './object-patch';
 import { ParserTranslateMsg, ParserTranslateResultMsg } from './parser';
 import {
@@ -168,6 +178,12 @@ export const IncomingFromClient = z.discriminatedUnion('type', [
   KnowledgeUndoMsg,
   KnowledgeRedoMsg,
   KnowledgeMettaQueryMsg,
+  LogicEnginesMsg,
+  LogicProveMsg,
+  LogicModelMsg,
+  LogicCounterexampleMsg,
+  LogicCheckMsg,
+  LogicConvertMsg,
   AgentSelectMsg,
   AgentCheckpointRestoreMsg,
   AgentReplayMsg,
@@ -235,6 +251,8 @@ export const IncomingFromServer = z.discriminatedUnion('type', [
   KnowledgeUndoneMsg,
   KnowledgeRedoneMsg,
   KnowledgeMettaResultMsg,
+  LogicEnginesListedMsg,
+  LogicResultMsg,
   AgentActivityMsg,
   AgentBackendsMsg,
   AgentPendingMsg,

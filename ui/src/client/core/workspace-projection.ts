@@ -245,6 +245,21 @@ export function projectDocument(entries: readonly DocumentEntry[]): WorkspaceFra
     const blocks: SemanticBlock[] = [];
     const roots: Ref[] = [];
     for (const entry of entries) {
+      if (entry.kind === 'logic') {
+        blocks.push({
+          id: entry.id,
+          kind: 'code',
+          role: 'reasoner',
+          title: entry.title,
+          text: entry.payload,
+          status: 'complete',
+          createdAt: entry.createdAt,
+          createdBy: 'reasoner',
+          data: { lang: 'json' },
+        });
+        roots.push(entry.id);
+        continue;
+      }
       if (entry.kind !== 'unparsed') continue;
       const id = unparsedId(entry.id);
       blocks.push({

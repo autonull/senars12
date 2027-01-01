@@ -89,6 +89,7 @@ describe('workspace app (unified modeless IDE)', () => {
       'workspace-graph',
       'workspace-notebook',
       'workspace-console',
+      'workspace-logic',
       'workspace-knowledge',
       'knowledge-bubble',
       'workspace-customize',

@@ -35,6 +35,8 @@ export interface SLDConfig {
   maxSolutions: number;
   /** Enable tabling/memoization. */
   enableTabling: boolean;
+  /** Wall-clock timeout in milliseconds; unset means unbounded. */
+  timeoutMs?: number;
 }
 
 /** Default SLD configuration. */
@@ -69,11 +71,13 @@ export class SLDResolver {
   private clauses: Clause[];
   private config: SLDConfig;
   private table: Map<string, SLDResult[]>; // For tabling
+  private deadline?: number;
 
   constructor(clauses: Clause[], config: Partial<SLDConfig> = {}) {
     this.clauses = clauses;
     this.config = { ...defaultSLDConfig, ...config };
     this.table = new Map();
+    if (this.config.timeoutMs !== undefined) this.deadline = Date.now() + this.config.timeoutMs;
   }
 
   /** Add a clause to the program. */
@@ -114,6 +118,10 @@ export class SLDResolver {
 
   /** Core SLD resolution algorithm. */
   private sldResolve(state: SLDState): SLDResult[] {
+    if (this.deadline !== undefined && Date.now() > this.deadline) {
+      return [{ success: false, error: 'Timeout exceeded' }];
+    }
+
     // Check depth limit
     if (state.depth > this.config.maxDepth) {
       return [{ success: false, error: 'Max depth exceeded' }];

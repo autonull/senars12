@@ -121,10 +121,26 @@ export const PersistedLayoutSchema = z.object({
 
 export type PersistedLayout = z.infer<typeof PersistedLayoutSchema>;
 
+const LogicDocumentEntrySchema = z.object({
+  kind: z.literal('logic'),
+  id: z.string(),
+  operation: z.enum(['prove', 'model', 'counterexample', 'check', 'convert']),
+  ok: z.boolean(),
+  engine: z.string(),
+  status: z.string().optional(),
+  title: z.string(),
+  summary: z.string(),
+  payload: z.string(),
+  requestId: z.string().optional(),
+  durationMs: z.number().optional(),
+  createdAt: z.number(),
+});
+
 export const DocumentEntrySchema = z.discriminatedUnion('kind', [
   TaskDocumentEntrySchema,
   UnparsedDocumentEntrySchema,
   DraftDocumentEntrySchema,
+  LogicDocumentEntrySchema,
 ]);
 
 const OverlayBoundsSchema = z.object({

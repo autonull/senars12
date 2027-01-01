@@ -36,6 +36,8 @@ import '../../components/instrument/derivation-hierarchy';
 import '../../components/instrument/drive-inspector';
 import '../../components/instrument/evidence-braid';
 import '../../components/instrument/gate-inspector';
+import '../../components/instrument/lazy-logic-workbench';
+import '../../core/logic-commands';
 import '../../components/instrument/trace-viewer';
 
 /**
@@ -404,6 +406,23 @@ const workspaceAuthoring: Composition = {
   globals: GLOBALS,
 };
 
+/** Logic bench: deterministic axiomatic proofs, models and conversion. */
+const workspaceLogic: Composition = {
+  id: 'workspace-logic',
+  name: 'Logic',
+  purpose: 'operate',
+  glyphId: 'instrument',
+  layout: 'grid',
+  columns: 'minmax(0, 1fr) 380px',
+  rows: 'minmax(0, 1fr)',
+  areas: '"logic knowledge"',
+  cells: [
+    { surface: 'lazy-logic-workbench', area: 'logic' },
+    { composition: KNOWLEDGE_TABS, area: 'knowledge' },
+  ],
+  globals: GLOBALS,
+};
+
 /** Every Workspace arrangement, in preset-menu order. */
 export const WORKSPACE_PRESETS: readonly Composition[] = [
   workspaceMissionControl,
@@ -411,6 +430,7 @@ export const WORKSPACE_PRESETS: readonly Composition[] = [
   workspaceGraph,
   workspaceNotebook,
   workspaceConsole,
+  workspaceLogic,
   workspaceKnowledge,
   knowledgeBubble,
   workspaceCustomize,

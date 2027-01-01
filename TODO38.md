@@ -1,0 +1,353 @@
+# TODO38.md — SeNARS UI: capability coverage and the logic-engine workbench
+
+**Goal:** Continue from TODO37 by wiring the remaining SeNARS capabilities into the
+single Workspace UI — especially the deterministic non-NARS logic engines — while
+keeping every surface honest about availability, provenance and unconfigured
+state. Keep the UI cohesive: Workspace presets/cells only, no parallel product
+forks, no fabricated numbers.
+
+Read with `AGENTS.md`, `AGENTS.ui.md`, `TODO37.md` (§1 handoff state) and the
+capability manifest (`capability-manifest.json`, `docs/capability-inventory.json`).
+
+> **No compare while developing/experimenting with the UI.** Do not run visual
+> pixel baseline update/compare, screenshot diffs, gallery comparison, or
+> `VISUAL_PIXEL=1` tooling during active UI work. Do not block on baselines.
+> Semantic tests only (typecheck/unit/design/a11y/craft/build + targeted
+> protocol/server tests). Capture/compare belongs only in a separately requested
+> stabilization task.
+
+---
+
+## 1. Handoff state (TODO37 complete)
+
+- TODO37 core commits:
+  - `2ec112d36` encoding depth, view options parity, token gates, gate inbox,
+    minimap heat, phone legend, claim heading cleanup.
+  - `ddccee127` drives/calibration, counterfactual source ablation, evidence
+    braid, derivation hierarchy, header polish, visual matrix pruning.
+- Current UI capabilities:
+  - NAR graph: 2D/3D network, treemap/bubble, sources, modifiers, widgets,
+    encodings, minimap heat, focus/selection, trace overlays, derivation pulses.
+  - Knowledge shards: claims, contradictions/gate inbox, proofs, memory, context,
+    MeTTa browse/query, notebook/artifacts, audit.
+  - Instruments: cycle controls, trace viewer, gate inspector, drives/calibration,
+    counterfactual ablation, evidence braid, derivation hierarchy, trace replay.
+  - Studio panels: capability browser/tools, checkpoints, config editor, economy,
+    kernel budget, focus bags, trace replay.
+  - Shell/composer: presets, palette, provider overlay, settings, telemetry,
+    timeline, config log, tool approval, node detail, layout/docking, view options.
+- Visual matrix after TODO37 pruning: 54 cells / 53 baselines. Redundant captures
+  were removed and required coverage transferred through `VisualCell.covers`.
+  `app-mission-control-light` now uses `#theme=light`; its stale duplicate
+  baseline was deleted and awaits an explicit opt-in refresh later.
+- Green verification at TODO37 handoff:
+  - `pnpm typecheck`
+  - `pnpm test:unit` — 165 files passed
+  - `pnpm test:design` — 17 tests
+  - `pnpm test:a11y` — 4 tests
+  - `pnpm test:craft` — 314 tests
+  - `pnpm generate:visual-cells:check`
+  - `pnpm build` — 512.1 / 520.0 KiB gzip
+
+---
+
+## 2. Findings and targets
+
+### 2.1 Deterministic logic engines are not wired to the UI
+- `@senars/logic` and `@senars/logics` implement a deterministic axiomatic core:
+  - SLD resolution (`prove`), finite model finding (`model`),
+    countermodels (`counterexample`), re-checkable proof certificates (`check`),
+    notation conversion (`json | narsese | prolog | tptp`).
+  - CNF/DPLL, MUS, symmetry, models, certificates under
+    `packages/logics/src/axiomatic/`; NAL AST/rules under
+    `packages/logics/src/nal/`; fuzzy logic in `packages/logics/src/fuzzy.ts`
+    (currently zero-reference).
+- Today these are exposed only by the CLI (`senars logic prove|model|
+  counterexample|check|convert`). There are no protocol frames, server handlers,
+  client atoms or UI surfaces for them.
+- `@senars/oracles` defines executable oracle engines:
+  - `engine.z3`, `engine.clingo`, `engine.minisat`, `engine.tau-prolog`,
+    `engine.metta`, `engine.custom` — native and WASM variants exist.
+  - Oracle spec metadata carries provider, required env, cost/latency budget and
+    offline capability, but none of this is reachable from the UI/server wire
+    protocol.
+- MeTTa is only partially wired: Knowledge has atom filter/eval and
+  `cognition.metta.eval` exists in the Run panel, but there is no structured
+  space browser, rewrite trace, availability probe or honest engine-health state.
+
+### 2.2 Capability inventory is not visible as a product map
+- `capability-manifest.json` and `docs/capability-inventory.json` list faculties,
+  oracle operations, slash commands, zero-reference modules, tests and sources.
+- The Studio Capability Browser only queries runtime `/v1/capabilities` + tools.
+  There is no UI map answering: which SeNARS faculties exist, which oracle
+  operations they need, what is mounted, what is CLI-only, and why a control is
+  unavailable.
+- Several CLI slash commands (`/drives`, `/episode`, `/episodes`, `/self`,
+  `/self-history`, `/self-metrics`, `/self-reflect`, `/self-propose-plan`,
+  `/rl-status`, `/logic`-style flows) have no Workspace command/palette parity
+  decision.
+
+### 2.3 Agent autonomy, self-improvement, learning and RLFP are mostly hidden
+- `@senars/autonomy`: modes, policies, heartbeat, policy optimizer, tick reports;
+  only `autonomy.mode.changed` events are visible, not mode configuration or
+  policy decisions.
+- `@senars/self`: `SelfOptimizer`, `ReasoningAboutReasoning`,
+  `ArchitectureDriver`; Runs Panel only covers basic self-mod propose/status.
+- `@senars/learning` / `@senars/mining`: schema induction, domain learners, AIKR
+  processor, surprise/schema mining — no inspect/propose/accept/reject surfaces.
+- `@senars/rlfp` / `@senars/rl`: trajectory logger, preference collector, reward
+  model, policy optimizer, knobs — no status/diagnostic surface.
+- `@senars/loop`: iteration contracts, appraisal, repair loop, verdicts/lessons —
+  no structured inspector tying them to gates/budgets.
+- `@senars/game` / `@senars/games`: many games, arena lanes, episode scorecards,
+  seeding/soak, cognitive-mode veto justifications — only documented CLI arcade,
+  no browser-safe board/arena surface.
+
+### 2.4 Existing reasoning UX leftovers
+- Hierarchical derivation layout exists as a DOM inspector tree, but the graph
+  layer still lacks a true top-down derivation layout option with scoped fit and
+  keyboard/a11y path.
+- Per-purpose empty states and status-rail/header merge decision remain from
+  TODO35 polish.
+- Phone legend/labels and gesture affordances still need a focused pass.
+- HTML-card node bodies remain intentionally out of graph layers unless an
+  explicit card mode fixes the CSS3D/camera-scale issue.
+
+### 2.5 Process reminder
+- Visual comparison is intentionally not part of active UI development. The
+  pruned matrix and `covers` contract stay for coverage bookkeeping; do not shoot
+  or compare screenshots while experimenting.
+
+
+## 0. Progress update
+
+### Session 1 — P0 complete
+- Implemented the deterministic logic execution service (`ui/src/server/logic-service.ts`)
+  over `@senars/logic` / `@senars/logics`: `prove`, `model`, `counterexample`,
+  `check`, `convert`; bounded `maxDepth/maxSolutions/maxModels/maxDomainSize/
+  timeoutMs` with hard caps and structured errors; plain-JSON models; honest
+  engine availability (Axiomatic SLD available, oracle engines explicitly
+  unavailable pending P1).
+- Added `logic.*` protocol frames, server handlers, client protocol specs,
+  state atoms, store bindings and workspace artifact persistence:
+  - requests: `logic.engines`, `logic.prove`, `logic.model`,
+    `logic.counterexample`, `logic.check`, `logic.convert`
+  - responses: `logic.enginesListed`, `logic.result`
+- Added the `s-logic-workbench` surface (lazy-loaded through
+  `lazy-logic-workbench`) with operation tabs, examples, bounded-limit fields,
+  verdict/certificate/model display, independent certificate re-check,
+  copy/export, history, engine matrix and persisted workspace `code` blocks
+  with provenance.
+- Added `workspace-logic` preset, palette/command entries (`logic.prove`,
+  `logic.model`, `logic.counterexample`, `logic.check`, `logic.convert`) and
+  command schemas.
+- Tests: `ui/tests/server/logic-workbench.test.ts` and
+  `ui/tests/components/logic-workbench.test.ts` cover service determinism,
+  structured errors, bounds, engine honesty, protocol catalog directions,
+  real WS round-trip, component interactions, artifact projection and commands.
+- `ui/bundle-budget.json` total gzip raised deliberately 520.0 → 524.0 KiB with
+  rationale (lazy logic workbench chunk + eager palette commands).
+- Verification run and green: `pnpm typecheck` (root + ui), `pnpm test:unit`
+  (UI 167 files / 1226 tests), `pnpm test:design`, `pnpm test:a11y`,
+  `pnpm test:craft`, `pnpm generate:visual-cells:check`, `pnpm build`.
+- Next: P1 oracle gateway/health + capability map + command parity.
+
+---
+
+## 3. Phases
+
+### P0 — Logic workbench (deterministic non-NARS engines first)
+- [x] Create one server-side logic execution service over `@senars/logic` /
+  `@senars/logics` exposing:
+  - `prove(program, goal)` → proof + re-checkable certificate
+  - `model(formula)` / `counterexample(formula)` → model/countermodel
+  - `check(certificate)` → independent verification result
+  - `convert(input, target: json|narsese|prolog|tptp)`
+  - explicit bounded timeout/depth/solution limits and structured errors.
+- [x] Add protocol schemas/frames and server handlers for logic operations with
+  capability guards and parity tests (`packages/protocol`, `ui/src/server`,
+  `ui/src/client/core/protocol-defs.ts`, `store-bindings.ts`). Decide WS protocol
+  vs REST; default: shared server service behind WS for Workspace and REST only
+  where Studio/batch needs it.
+- [x] Add client atoms for logic verdicts/history/engine health and a
+  `s-logic-workbench` surface:
+  - program/goal/formula editors + examples;
+  - operation tabs (`Prove`, `Model`, `Counterexample`, `Check`, `Convert`);
+  - engine selector (`Axiomatic SLD`, `Z3`, `Clingo`, `MiniSat`, `Tau Prolog`,
+    `MeTTa`, custom) with per-engine availability;
+  - verdict output: proved/refuted/unknown, certificate/model JSON, timing,
+    bounded-limit notes, copy/export, independent check.
+- [x] Persist completed proofs/models as workspace artifacts/blocks with
+  provenance + a renderable shape (code/text/table/tree) rather than a transient
+  toast.
+- [x] Wire palette/composer entries (`logic.prove`, `logic.model`, etc.) and an
+  optional `workspace-logic` preset/cell in the Workspace preset model.
+- [x] Tests: deterministic core/service tests, protocol schema roundtrip/handler
+  tests, store-binding tests, component interaction tests, unavailable/bounded
+  cases (no mocks for core logic).
+
+### P1 — Oracle engine gateway, health and MeTTa depth
+- [ ] Add an oracle engine availability/execution service:
+  - probe Z3, Clingo, MiniSat, Tau Prolog, MeTTa, custom (native binary vs WASM).
+  - return explicit `available | unavailable | misconfigured | offline` with
+    reason, required env/path, timeout/cost/latency budget; never fabricate a run.
+- [ ] Protocol frames + client atoms for `oracle.engines` and bounded
+  `oracle.run` (engine model solve, ASP/CNF/Prolog/MeTTa query/eval); gate by
+  capability and lazily import WASM/native adapters.
+- [ ] `s-oracle-inspector` surface: operation catalog from `ORACLE_SPECS` /
+  `capability-manifest.json` (provider, env, offline, cost/latency), availability
+  matrix, last run/error, run form for selected safe engine operation.
+- [ ] Upgrade MeTTa knowledge/instrument:
+  - structured atom/space view, query/eval, define/rewrite form where supported;
+  - honest unavailable state and explicit `space`/format feedback;
+  - no fake rewrite traces.
+- [ ] Lazy-load engine adapters and keep them out of eager app chunks.
+
+### P1 — Capability map and command parity
+- [ ] Add a Capability Map surface (Workspace) driven by
+  `capability-manifest.json` / generated inventory: faculties → oracle
+  operations → tests/sources; filter by category and status
+  (`UI-wired`, `protocol-ready`, `CLI-only`, `missing probe`).
+- [ ] Reconcile CLI slash commands with Workspace commands/palette:
+  - wire `/drives`, `/episode`, `/episodes`, `/self*`, `/rl-status`, logic
+    commands to existing/new surfaces where the backend exists;
+  - mark truly CLI-only operations honestly (reason/availability) instead of
+    rendering dead controls.
+- [ ] Add tests ensuring every UI-exposed command maps to a registered handler/
+  intent and every capability action has an availability state.
+
+### P2 — Autonomy, self-improvement, learning and RLFP surfaces
+- [ ] Autonomy: atoms + `s-autonomy-panel` for current mode/policy, heartbeat
+  state, last tick report, policy optimizer outcomes and budget/termination
+  reasons; read-only first, mode changes through existing gates/authority.
+- [ ] Self: `s-self-panel` for self-metrics/history/reflection, proposals with
+  shadow-CI status/rationale, audit/undo links; reuse self-mod service, never
+  bypass gates.
+- [ ] Learning/mining: surfaces for schema induction / domain-learner proposals
+  and surprise/mining reports; explicit proposal state + accept/reject through
+  gates.
+- [ ] RLFP/RL: preference/reward-model/policy-optimizer diagnostics + knobs,
+  honest unconfigured/offline states, trajectory evidence links.
+- [ ] Loop/decision: iteration contract/appraisal/repair/verdict/lesson
+  inspector; decision axes/call-site map from `@senars/decision`.
+- [ ] Every new feature gets deterministic unit tests and accessibility labels;
+  no fabricated statistics when a subsystem is not configured.
+
+### P3 — Games / Arcade and broader capability surfaces
+- [ ] Browser-safe Arcade surface: game catalog, board renderer (text/grid or
+  view shapes — reuse existing view adapters where possible), deterministic
+  seeded episode runner, arm selector (heuristic/manifold/LM optional), scorecard.
+- [ ] Cognitive-mode explanation: NAL veto justifications (`GameFocus`), action
+  proposals, schema-induction advisories per episode; keep reasoner-only path.
+- [ ] Surface loop/cooperation/economy/governance pieces that remain CLI-only
+  after the capability audit, prioritising read-only inspection before actions.
+- [ ] Respect lazy-loading and no-heavy-eager-imports; no new spatial engine.
+
+### P4 — Reasoning UX and polish leftovers
+- [ ] Add hierarchical derivation layout to graph layouts: top-down premises →
+  conclusion, readable labels, scoped fit after settle, keyboard/a11y path.
+- [ ] Finish per-purpose empty states that teach the job (not generic "No data").
+- [ ] Phone pass: graph labels, legend discoverability, touch affordances.
+- [ ] Revisit status-rail/header merge only with explicit approval; otherwise
+  keep current chrome and note decision.
+- [ ] HTML-card graph nodes only behind an explicit card mode if CSS3D/camera
+  scale is fixed.
+- [ ] Keep visual matrix coverage bookkeeping in sync with new surfaces; do not
+  generate/compare screenshots during active development.
+
+### P5 — Verification, budget and process
+- [x] Keep semantic verification green: `pnpm typecheck`, `pnpm test:unit`,
+  `pnpm test:design`, `pnpm test:a11y`, `pnpm test:craft`, protocol/server parity
+  tests, `pnpm generate:visual-cells:check`, `pnpm build` (bundle budget).
+- [ ] Lazy-load logic/oracle/game workbenches (logic workbench done; oracle/game
+  remain); raise `ui/bundle-budget.json` only deliberately with a rationale in
+  the same change (TODO38 P0 raised total cap 520.0 → 524.0 KiB with rationale).
+- [ ] **No compare while actively developing/experimenting with the UI** — visual
+  compare/baseline update is an explicit later stabilization task, never a
+  routine gate.
+- [ ] Light-theme visual spot checks and baseline refresh deferred until that
+  explicit stabilization task.
+
+---
+
+## 4. File map
+
+| Area | Files |
+|---|---|
+| Logic core + CLI already present | `packages/logic/src/*`, `packages/logics/src/axiomatic/*`, `packages/logics/src/nal/*`, `packages/bin/src/commands/logic/index.ts` |
+| Oracle engines + specs | `packages/oracles/src/engines/*`, `packages/oracles/src/OracleSpec.ts`, `packages/oracles/src/oracle.ts` |
+| Protocol/server seam | `packages/protocol/src/*`, `ui/src/server/protocol-server.ts`, `ui/src/server/*-handlers.ts`, `ui/src/server/backends/registry.ts`, `packages/server/src/*` |
+| Client state/protocol bindings | `ui/src/client/core/protocol-defs.ts`, `store-bindings.ts`, `kernel/state.ts`, `core/store.ts` |
+| New UI surfaces/presets | `ui/src/client/components/instrument/*` (`logic-workbench.ts`, `lazy-logic-workbench.ts`), `core/logic-commands.ts`, `components/studio/*`, `components/knowledge/metta.ts`, `apps/workspace/workspace-app.ts` |
+| Logic workbench service/protocol | `ui/src/server/logic-service.ts`, `ui/src/server/logic-handlers.ts`, `packages/protocol/src/logic.ts` |
+| Capability map/inventory | `capability-manifest.json`, `docs/capability-inventory.json`, `scripts/capability-inventory.ts`, `packages/server/src/capabilities.ts`, `components/studio/capability-browser.ts` |
+| Autonomy/self/learning/RLFP/games | `packages/autonomy/src/*`, `packages/self/src/*`, `packages/learning/src/*`, `packages/mining/src/*`, `packages/rlfp/src/*`, `packages/rl/src/*`, `packages/game/src/*`, `packages/games/src/*`, `packages/loop/src/*` |
+| Graph/polish leftovers | `ui/src/client/utils/layout-registry.ts`, `core/reasoning-layout.ts`, `components/instrument/derivation-hierarchy.ts`, `spacegraph/graph-view-model.ts`, `components/views/*` |
+| Tests / visual bookkeeping | `ui/tests/components/*`, `ui/tests/server/*`, `ui/tests/visual/matrix.ts`, `tests/visual/generated-cells.ts`, `tests/components/visual-coverage.test.ts`, `tests/design/*`, `tests/craft/*` |
+
+---
+
+## 5. Verification commands (from `ui/`)
+
+Use these during active development; **do not add any visual compare while
+developing/experimenting**:
+
+```bash
+pnpm typecheck
+pnpm test:unit
+pnpm test:design
+pnpm test:a11y
+pnpm test:craft
+pnpm generate:visual-cells:check
+pnpm build   # tokens + bundle budget gate
+```
+
+Deliberately excluded during active development:
+
+```bash
+# NOT routine; only in a separately requested stabilization task:
+# pnpm test:visual
+# pnpm test:visual:update
+# VISUAL_PIXEL=1 ... --update-snapshots / compare
+```
+
+---
+
+## 6. Decisions / open questions
+
+- **Logic execution transport**: WS protocol for live Workspace + a shared
+  server service; REST only if a Studio/batch panel needs it. Avoid two logic
+  implementations.
+- **Logic result representation**: persist proofs/models as workspace artifacts/
+  blocks with provenance; inspector is a live preview, not the only copy.
+- **Oracle engine availability**: probe real binaries/WASM lazily; explicit
+  unavailable/misconfigured/offline reasons; never fake success. Prefer
+  deterministic `@senars/logic`/`@senars/logics` paths first.
+- **Workspace shape**: logic/arcade/autonomy go into Workspace presets/cells, not
+  new top-level apps/shells.
+- **Capability map source**: generated manifest/inventory stays the truth; UI
+  reads one generated shape and shows UI-wired vs CLI-only honestly.
+- **Games scope**: deterministic browser arcade first; LM/manifold arms optional
+  and capability-gated; no heavy eager dependency.
+- **Visual comparison policy** (resolved): **no compare while actively
+  developing/experimenting with UI**; baselines are a deferred stabilization
+  concern, not a development gate.
+- **Bundle budget**: budget stays a hard build gate, but new heavy workbenches
+  must lazy-load and cap changes need explicit justification.
+
+---
+
+## 7. Fresh-session start order
+
+1. **P0 deterministic logic first**: wire `@senars/logic` prove/model/
+   counterexample/check/convert through protocol/server/client and build
+   `s-logic-workbench`; it needs no external binaries and is fully testable.
+2. **P1 oracle health + `engine.z3/clingo/minisat/tau-prolog/metta`** with lazy
+   adapters and honest availability.
+3. **P1 capability map + command parity** so future work is driven by real
+   capability gaps instead of ad-hoc surfaces.
+4. **P2 autonomy/self/learning/RLFP** read-only inspectors before any mutating
+   controls.
+5. **P3 arcade/games** after browser-safe renderer and lazy-loading plan.
+6. **P4 polish + visual matrix bookkeeping**; do not run compare unless an
+   explicit stabilization task requests it.

@@ -181,6 +181,33 @@ export {
   MemoryWrittenMsg,
   MemoryWriteMsg,
 } from './memory';
+export {
+  type LogicConvertTarget,
+  type LogicEngineCatalogEntry,
+  LOGIC_ENGINE_CATALOG,
+  type LogicEngineHealth,
+  type LogicEngineId,
+  type LogicErrorFrame,
+  LogicCheckMsg,
+  LogicConvertMsg,
+  LogicConvertTargetSchema,
+  LogicCounterexampleMsg,
+  LogicEngineHealthSchema,
+  LogicEngineSchema,
+  LogicEnginesListedMsg,
+  LogicEnginesMsg,
+  LogicErrorSchema,
+  LogicLimitsSchema,
+  type LogicLimits,
+  LogicModelMsg,
+  type LogicOperation,
+  LogicOperationSchema,
+  LogicProveMsg,
+  type LogicResultFrame,
+  LogicResultMsg,
+  type LogicVerdictFrame,
+  LogicVerdictSchema,
+} from './logic';
 export { ObjectSetMsg } from './object-patch';
 export {
   type ParserTranslate,

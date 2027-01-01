@@ -358,6 +358,9 @@ export {
   $lastSeqId,
   $layoutScope,
   $lensFields,
+  $logicEngines,
+  $logicHistory,
+  $logicResult,
   $lensLayer,
   $lensLayout,
   $lensRegistry,
@@ -434,6 +437,7 @@ export {
 export { addAgentMessage, addUserMessage, applyServerMessage } from './store-bindings';
 export {
   addDraftEntry,
+  addLogicEntry,
   addTaskEntry,
   addUnparsedEntry,
   clearDocumentEntries,
@@ -442,6 +446,7 @@ export {
   discardUnparsedEntry,
   type DocumentEntry,
   type DraftDocumentEntry,
+  type LogicDocumentEntry,
   draftEntryFor,
   documentEntryFor,
   $documentEntries,
@@ -453,6 +458,7 @@ export {
   resolveTaskEntry,
   restoreDocumentEntry,
   saveDraftEntry,
+  saveLogicResult,
   type TaskDocumentEntry,
   type UnparsedDocumentEntry,
   unparsedEntries,

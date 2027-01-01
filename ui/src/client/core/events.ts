@@ -57,6 +57,8 @@ export type UiSignals = {
   'graph:lasso': { ids: string[] };
   'graph:telemetry-toggle': void;
   'graph:legend-toggle': void;
+  /** Select a logic workbench operation (palette/composer entry). */
+  'logic:select': { operation: string };
   /** Open/close a registered overlay through the shell's one overlay host. */
   'overlay:open': { id: string; ref?: string; anchor?: HTMLElement };
   'overlay:close': { id?: string };
