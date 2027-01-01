@@ -131,7 +131,9 @@ describe('view host', () => {
       source: source({ kind: 'series', series: [] }),
     });
     expect(el.shadowRoot?.querySelector('.slot')?.getAttribute('role')).toBe('status');
-    expect(el.shadowRoot?.querySelector('.slot')?.textContent).toContain('No data');
+    expect(el.shadowRoot?.querySelector('.slot')?.textContent).toContain(
+      'No content for Test yet'
+    );
   });
 
   it('renders a named empty state through s-empty-state', async () => {

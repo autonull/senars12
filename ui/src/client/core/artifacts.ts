@@ -142,6 +142,12 @@ const specOf = (
   source: staticSource(dataset),
   shape,
   interactions: ['select'],
+  states: {
+    empty: {
+      heading: 'No artifact data yet',
+      description: 'This block will render once it carries a typed payload',
+    },
+  },
 });
 
 /** The `ViewSpec` for a block's artifact, or `undefined` when it has none. */

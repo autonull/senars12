@@ -888,6 +888,15 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     hash: '#panels=none&layout=reasoning-provenance&renderer=graph-2d',
     layout: 'reasoning-provenance',
   },
+  {
+    id: 'layout-derivation-hierarchy',
+    group: 'Layouts',
+    title: 'Reasoning — derivation hierarchy',
+    surface: 'layout:derivation-hierarchy',
+    scenario: 'basic-derivation',
+    hash: '#panels=none&layout=derivation-hierarchy&renderer=graph-2d',
+    layout: 'derivation-hierarchy',
+  },
     {
     id: 'layout-contradiction-neighborhood',
     group: 'Layouts',
@@ -1242,6 +1251,39 @@ const HAND_CURATED_CELLS: VisualCell[] = [
       'workspace-knowledge'
     ),
     scenario: 'basic-derivation',
+  },
+  {
+    ...appPage(
+      'workspace-logic',
+      'Logic bench',
+      'Deterministic proofs, models and conversions with re-checkable certificates and history.',
+      'workspace-logic'
+    ),
+    scenario: 'basic-derivation',
+  },
+  {
+    ...appPage(
+      'workspace-capabilities',
+      'Capabilities and engines',
+      'The generated capability map beside honest oracle engine availability and bounded runs.',
+      'workspace-capabilities'
+    ),
+  },
+  {
+    ...appPage(
+      'workspace-arcade',
+      'Arcade bench',
+      'Deterministic seeded games, scorecards and reasoner-only cognitive explanations.',
+      'workspace-arcade'
+    ),
+  },
+  {
+    ...appPage(
+      'workspace-systems',
+      'Systems inspectors',
+      'Read-only autonomy, self, learning, RLFP and loop/decision snapshots with explicit availability reasons.',
+      'workspace-systems'
+    ),
   },
   {
     ...appPage(

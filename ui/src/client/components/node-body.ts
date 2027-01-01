@@ -53,6 +53,16 @@ export class SNodeBody extends BaseComponent {
       :host([attention-tier=label]) {
         max-height: 60px;
       }
+      @media (max-width: 520px) {
+        :host {
+          width: min(240px, 68vw);
+          font-size: var(--typography-scale-sm);
+        }
+        .engage {
+          min-height: 32px;
+          padding: var(--spacing-scale-1) var(--spacing-scale-2);
+        }
+      }
       .engage {
         position: sticky;
         top: 0;

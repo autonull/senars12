@@ -279,6 +279,12 @@ export class ChatView extends SurfaceComponent {
       shapes: ['tree', 'text', 'table'],
       shape: this.viewShape,
       source: viewSource($chatMessages, () => treeData),
+      states: {
+        empty: {
+          heading: 'No conversation yet',
+          description: 'Send a message in the composer to start the thread',
+        },
+      },
     };
   }
 

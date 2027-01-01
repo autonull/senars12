@@ -37,7 +37,8 @@ export class TextView extends BaseComponent {
 
   override render() {
     const lines = this.data?.lines ?? [];
-    if (lines.length === 0) return html`<div class="empty">No lines</div>`;
+    if (lines.length === 0)
+      return html`<div class="empty">No text lines yet — output appears here once the source has content.</div>`;
     const shown = this.budget === 'embedded' ? lines.slice(-EMBEDDED_LINES) : lines;
     return html`<pre class=${this.options.wrap ? 'wrap' : 'nowrap'}>${shown.join('\n')}</pre>`;
   }

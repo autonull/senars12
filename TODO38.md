@@ -339,6 +339,35 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
   layout, per-purpose empty states, phone pass, visual bookkeeping) unless a
   stabilization task is requested.
 
+### Session 6 — P4 complete
+- Graph layout: added the `derivation-hierarchy` reasoning layout (top-down
+  premises → conclusions by `derived-from` depth, centred sibling rows) to the
+  reasoning layout catalog, registry (`belief` lens), and `derived-from` link
+  metadata. Graph layout runs now return surface completion promises and the
+  shared viewport fits visible nodes after the layout settles, including scoped
+  layout changes and toolbar/test `setLayout`.
+- Readable graph labels / phone pass: the existing `labels.maxChars` budget is
+  now enforced when rendering labels (full label stays in node data and the
+  accessibility model); compact viewports use an 18-char budget. Added a visible
+  toolbar Legend toggle, responsive full-width legend sheet with larger close
+  target, touch-safe canvas (`touch-action: none`), larger phone toolbar/menu
+  targets, and phone-width workspace node bodies.
+- Empty states: replaced generic fallback/reader copy with guidance that names
+  the view and next action; added missing `states.empty` guidance for chat
+  overlay and artifact view specs.
+- Decisions kept current chrome (no status-rail/header merge) and kept native
+  graph glyphs without an HTML card mode; both remain explicit stabilization
+  decisions, not ad-hoc changes.
+- Visual matrix bookkeeping: added cells for `layout:derivation-hierarchy` and
+  the `workspace-logic`, `workspace-capabilities`, `workspace-arcade` and
+  `workspace-systems` presets. No visual compare/baseline refresh was run.
+- Tests added/updated: top-down hierarchy positions; async layout completion;
+  rendered-label budget; updated view-host fallback expectation.
+- Verification green: UI `pnpm typecheck`, `pnpm test:unit` (176 files / 1269
+  tests), `pnpm test:design` (17), `pnpm test:a11y` (4), `pnpm test:craft`
+  (314), `pnpm generate:visual-cells:check`, `pnpm build` (554.3 / 555.0 KiB);
+  root `pnpm typecheck`.
+
 ---
 
 ## 3. Phases
@@ -431,16 +460,20 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
 - [x] Respect lazy-loading and no-heavy-eager-imports; no new spatial engine.
 
 ### P4 — Reasoning UX and polish leftovers
-- [ ] Add hierarchical derivation layout to graph layouts: top-down premises →
+- [x] Add hierarchical derivation layout to graph layouts: top-down premises →
   conclusion, readable labels, scoped fit after settle, keyboard/a11y path.
-- [ ] Finish per-purpose empty states that teach the job (not generic "No data").
-- [ ] Phone pass: graph labels, legend discoverability, touch affordances.
-- [ ] Revisit status-rail/header merge only with explicit approval; otherwise
-  keep current chrome and note decision.
-- [ ] HTML-card graph nodes only behind an explicit card mode if CSS3D/camera
-  scale is fixed.
-- [ ] Keep visual matrix coverage bookkeeping in sync with new surfaces; do not
-  generate/compare screenshots during active development.
+  (`derivation-hierarchy` layout; label budget enforced; async layouts fit after
+  settle; existing keyboard/accessibility model covers the layout.)
+- [x] Finish per-purpose empty states that teach the job (not generic "No data").
+- [x] Phone pass: graph labels, legend discoverability, touch affordances.
+- [x] Revisit status-rail/header merge only with explicit approval; otherwise
+  keep current chrome and note decision. (Decision: keep current chrome; no
+  merge without explicit approval.)
+- [x] HTML-card graph nodes only behind an explicit card mode if CSS3D/camera
+  scale is fixed. (Decision: no card mode added; native glyphs only.)
+- [x] Keep visual matrix coverage bookkeeping in sync with new surfaces; do not
+  generate/compare screenshots during active development. (Cells added; no
+  compare run.)
 
 ### P5 — Verification, budget and process
 - [x] Keep semantic verification green: `pnpm typecheck`, `pnpm test:unit`,
@@ -452,11 +485,12 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
   KiB for oracle inspector/capability map data and slash parity; P3 raised it
   to 555.0 KiB for the lazy arcade workbench chunk + arcade protocol/atoms +
   loop coordination read-only controls, with rationale).
-- [ ] **No compare while actively developing/experimenting with the UI** — visual
+- [x] **No compare while actively developing/experimenting with the UI** — visual
   compare/baseline update is an explicit later stabilization task, never a
-  routine gate.
+  routine gate. (P4 kept this policy: no compare run.)
 - [ ] Light-theme visual spot checks and baseline refresh deferred until that
-  explicit stabilization task.
+  explicit stabilization task. (Remaining work; run only when a stabilization
+  task explicitly requests it.)
 
 ---
 
@@ -547,3 +581,8 @@ Deliberately excluded during active development:
 5. **P3 arcade/games** after browser-safe renderer and lazy-loading plan.
 6. **P4 polish + visual matrix bookkeeping**; do not run compare unless an
    explicit stabilization task requests it.
+
+**Remaining work after Session 6**: P0–P4 are complete. The only open checkbox
+in P5 is the deferred light-theme visual spot check and baseline refresh; start
+that only under a separately requested stabilization task (never during active
+UI development).

@@ -98,7 +98,8 @@ export class TableView extends BaseComponent {
 
   override render() {
     const dataset = this.data;
-    if (!dataset || dataset.rows.length === 0) return html`<div class="empty">No rows</div>`;
+    if (!dataset || dataset.rows.length === 0)
+      return html`<div class="empty">No rows yet — records appear here once the source has items.</div>`;
     const selected = this.selection?.focus;
     const classes = [
       `density-${this.options.density}`,

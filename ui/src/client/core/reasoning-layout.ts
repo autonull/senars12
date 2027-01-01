@@ -23,6 +23,10 @@ export const REASONING_LAYOUT_DEFS = defineCatalog({
     label: 'Provenance',
     description: 'Derivation chains layered by `derived-from` depth.',
   },
+  'derivation-hierarchy': {
+    label: 'Derivation hierarchy',
+    description: 'Premises above conclusions, branching top-down by `derived-from` depth.',
+  },
   'gate-pipeline': {
     label: 'Gate pipeline',
     description: 'Claims flowing left-to-right toward the formalization gate.',
@@ -72,11 +76,8 @@ const placeLayers = (layers: readonly (readonly SemanticBlock[])[]): ReasoningPo
   return positions;
 };
 
-/** Layer by `derived-from` depth (a derived block sits one column past its farthest premise). */
-const reasoningProvenance = (
-  graph: WorkspaceGraph,
-  blocks: readonly SemanticBlock[]
-): ReasoningPositions => {
+/** `derived-from` depth for every block (a derived block sits past its farthest premise). */
+const derivationDepth = (graph: WorkspaceGraph): Map<Ref, number> => {
   const premises = new Map<Ref, Ref[]>();
   for (const link of graph.links.values()) {
     if (link.kind !== 'derived-from') continue;
@@ -98,9 +99,19 @@ const reasoningProvenance = (
     depth.set(id, value);
     return value;
   };
+  for (const id of graph.blocks.keys()) visit(id, new Set());
+  return depth;
+};
+
+/** Layer left-to-right by `derived-from` depth. */
+const reasoningProvenance = (
+  graph: WorkspaceGraph,
+  blocks: readonly SemanticBlock[]
+): ReasoningPositions => {
+  const depth = derivationDepth(graph);
   const layers: SemanticBlock[][] = [];
   for (const block of blocks) {
-    const level = visit(block.id, new Set());
+    const level = depth.get(block.id) ?? 0;
     let layer = layers[level];
     if (!layer) {
       layer = [];
@@ -109,6 +120,33 @@ const reasoningProvenance = (
     layer.push(block);
   }
   return placeLayers(layers);
+};
+
+/** Top-down hierarchy: premises on top, derived conclusions below; siblings centred. */
+const derivationHierarchy = (
+  graph: WorkspaceGraph,
+  blocks: readonly SemanticBlock[]
+): ReasoningPositions => {
+  const depth = derivationDepth(graph);
+  const levels: SemanticBlock[][] = [];
+  for (const block of blocks) {
+    const level = depth.get(block.id) ?? 0;
+    let lvl = levels[level];
+    if (!lvl) {
+      lvl = [];
+      levels[level] = lvl;
+    }
+    lvl.push(block);
+  }
+  const positions: ReasoningPositions = new Map();
+  levels.forEach((level, depthIndex) => {
+    if (!level) return;
+    const offset = ((level.length - 1) * COLUMN) / 2;
+    level.forEach((block, row) => {
+      positions.set(block.id, { x: row * COLUMN - offset, y: depthIndex * ROW });
+    });
+  });
+  return positions;
 };
 
 const GATE_STAGES: ReadonlyMap<string, number> = new Map([
@@ -192,6 +230,8 @@ export function reasoningPositions(
   switch (layout) {
     case 'reasoning-provenance':
       return reasoningProvenance(graph, blocks);
+    case 'derivation-hierarchy':
+      return derivationHierarchy(graph, blocks);
     case 'gate-pipeline':
       return gatePipeline(graph, blocks);
     case 'contradiction-neighborhood':

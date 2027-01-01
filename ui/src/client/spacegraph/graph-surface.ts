@@ -80,6 +80,8 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
       width: 100%;
       height: 100%;
       position: relative;
+      touch-action: none;
+      user-select: none;
       background-image: radial-gradient(
         ellipse 90% 70% at 50% 42%,
         rgba(255, 255, 255, 0.04),
@@ -132,6 +134,11 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
     .context-item:hover {
       background: var(--colors-semantic-bg-panel-hover);
       color: var(--colors-semantic-accent-primary);
+    }
+    @media (max-width: 520px) {
+      .context-menu { max-width: calc(100vw - 16px); }
+      .context-item { min-height: 36px; }
+      .warning { max-width: calc(100vw - 16px); }
     }
     .context-divider {
       height: 1px;
@@ -290,8 +297,7 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
       const scopeLayout = this.scope.layout;
       this.watchWith(scopeLayout, (layoutName) => {
         if (!this.mounted.current || !this.adapter) return;
-        this.adapter.runLayout(layoutName, { animate: false });
-        this.adapter.fit($graphFit.get());
+        this.runLayoutAndFit(layoutName, { animate: false });
         this.syncFrame.schedule();
       });
     }
@@ -500,8 +506,7 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
       setLayout: (name: string, opts: { fit?: boolean } = {}) => {
         if (this.scope) this.scope.layout.set(name);
         else setActiveLayout(name);
-        this.adapter?.runLayout(name, { fit: opts.fit ?? true, animate: false });
-        if (opts.fit) this.adapter?.fit($graphFit.get());
+        this.runLayoutAndFit(name, { fit: opts.fit ?? true, animate: false }, opts.fit ?? true);
       },
       getViewport: () => {
         const vp = this.adapter?.getViewport() ?? { x: 0, y: 0, zoom: 1 };
@@ -834,9 +839,33 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
     }
   }
 
+  /**
+   * Run a layout and frame visible nodes once it settles. Async surfaces
+   * resolve after their simulation; deterministic positions complete at once.
+   */
+  private runLayoutAndFit(
+    layoutName: string,
+    options: Record<string, unknown>,
+    fit = true
+  ): void {
+    const adapter = this.adapter;
+    if (!adapter) return;
+    const applyFit = (): void => {
+      if (fit && this.mounted.current && adapter === this.adapter) {
+        adapter.fit($graphFit.get());
+      }
+    };
+    const result = adapter.runLayout(layoutName, options);
+    if (result && typeof (result as Promise<void>).then === 'function') {
+      void Promise.resolve(result).then(applyFit, applyFit);
+    } else {
+      applyFit();
+    }
+  }
+
   private layoutHandler = (layoutName: string): void => {
     if (this.scope) this.scope.layout.set(layoutName);
-    this.adapter?.runLayout(layoutName, { animate: true, duration: 1.0 });
+    this.runLayoutAndFit(layoutName, { animate: true, duration: 1.0 });
   };
 
   private zoomIn = (): void => {
@@ -996,13 +1025,10 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
       nodeCount > 0 &&
       (firstLayout || layoutRegistry.shouldRelayout(previousNodeCount, nodeCount))
     ) {
-      this.adapter.runLayout(spec.layout, {
+      this.runLayoutAndFit(spec.layout, {
         animate: !firstLayout,
         duration: firstLayout ? 0 : 0.8,
       });
-      if (this.adapter.instance) {
-        this.adapter.fit($graphFit.get());
-      }
     }
     this.reactToFocus();
     this.minimapFrame.schedule();

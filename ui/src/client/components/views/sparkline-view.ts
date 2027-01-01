@@ -35,7 +35,8 @@ export class SparklineView extends BaseComponent {
 
   override render() {
     const series = this.data?.series ?? [];
-    if (series.length === 0) return html`<div class="empty">No series</div>`;
+    if (series.length === 0)
+      return html`<div class="empty">No trend data yet — values appear once reported.</div>`;
     return html`
       <svg class="chart" viewBox="0 0 100 ${HEIGHT}" preserveAspectRatio="none"
         role="img" aria-label="Sparkline">

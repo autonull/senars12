@@ -40,7 +40,8 @@ export class TreeView extends BaseComponent {
 
   override render() {
     const roots = this.data?.roots ?? [];
-    if (roots.length === 0) return html`<div class="empty">No nodes</div>`;
+    if (roots.length === 0)
+      return html`<div class="empty">No nodes yet — add or expand an item to populate this tree.</div>`;
     return html`<ul class=${`tree density-${this.options.density}`}>${roots.map((root) => this.node(root))}</ul>`;
   }
 

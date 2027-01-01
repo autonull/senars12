@@ -55,7 +55,8 @@ export class DiffView extends BaseComponent {
 
   override render() {
     const lines = this.data?.lines ?? [];
-    if (lines.length === 0) return html`<div class="empty">No changes</div>`;
+    if (lines.length === 0)
+      return html`<div class="empty">No changes to compare yet — edit a setting to record a diff.</div>`;
     const language = this.data?.language;
     const shown = this.budget === 'embedded' ? lines.slice(0, EMBEDDED_LINES) : lines;
     return html`

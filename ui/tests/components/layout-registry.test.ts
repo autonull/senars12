@@ -52,6 +52,18 @@ describe('layout registry (§2.6)', () => {
     expect(Number(opts.iterations)).toBeGreaterThan(50);
   });
 
+  it('returns the surface layout completion so callers can fit after it settles', async () => {
+    let finish: () => void = () => {};
+    const completion = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    const fakeSurface = { layout: () => completion };
+    const pending = layoutRegistry.runSurface(fakeSurface, 'cose') as Promise<void>;
+    expect(pending).toBeInstanceOf(Promise);
+    finish();
+    await expect(pending).resolves.toBeUndefined();
+  });
+
   it('applies deterministic positions when a layout has no SpaceGraph plugin', () => {
     $workspaceGraph.set(
       applyWorkspaceOps(emptyWorkspaceGraph(), [

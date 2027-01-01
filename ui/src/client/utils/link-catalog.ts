@@ -145,7 +145,7 @@ export const LINK_CATALOG = defineCatalog({
     category: 'provenance',
     edgeStyle: 'solid',
     notebookStyle: 'trace',
-    layouts: ['reasoning-provenance'],
+    layouts: ['reasoning-provenance', 'derivation-hierarchy'],
     lenses: ['belief'],
   },
   'admitted-by-gate': {

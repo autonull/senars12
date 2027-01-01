@@ -72,7 +72,8 @@ export class TableMiniView extends BaseComponent {
 
   override render() {
     const dataset = this.data;
-    if (!dataset || dataset.rows.length === 0) return html`<div class="empty">No rows</div>`;
+    if (!dataset || dataset.rows.length === 0)
+      return html`<div class="empty">No rows yet — items appear here once the source has records.</div>`;
     return dataset.rows.length === 1 ? this.keyValue(dataset) : this.topN(dataset);
   }
 

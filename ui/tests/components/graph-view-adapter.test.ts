@@ -330,6 +330,20 @@ describe('graph encoding defaults', () => {
   });
 });
 
+describe('graph label budget', () => {
+  it('caps rendered labels at the spec budget while preserving the full data label', () => {
+    const adapter = new SpaceGraphViewAdapter('2d');
+    const { sg, nodes } = createGraph();
+    const full = 'a-very-long-concept-label-that-would-overflow-a-phone';
+    const spec = specOf('2d', [node('a', { label: full })], [], {}, {
+      labels: { maxChars: 12, htmlBudget: 1000, showLabels: true },
+    });
+    apply(adapter, sg, spec);
+    expect(nodes.get('a')?.label).toBe(`${full.slice(0, 11)}…`);
+    expect(nodes.get('a')?.data.label).toBe(full);
+  });
+});
+
 describe('graph encoding legend', () => {
   it('describes network node and edge encodings truthfully', () => {
     const spec = specOf(

@@ -104,14 +104,15 @@ class LayoutRegistryImpl {
     return this.surfaceFor(this.getForLens(lens));
   }
 
-  /** Run a layout in the SpaceGraph renderer. */
-  runSurface(sg: SurfaceApi, layoutId: string, opts?: Record<string, unknown>): void {
+  /** Run a layout in the SpaceGraph renderer; returns completion for async surfaces. */
+  runSurface(
+    sg: SurfaceApi,
+    layoutId: string,
+    opts?: Record<string, unknown>
+  ): void | Promise<void> {
     const def = this.layouts.get(layoutId);
     if (!def) return;
-    if (def.surface) {
-      void sg.layout(def.surface, { ...def.surfaceOpts, ...opts });
-      return;
-    }
+    if (def.surface) return sg.layout(def.surface, { ...def.surfaceOpts, ...opts });
     if (def.positions && sg.setPositions) {
       const positions = def.positions($workspaceGraph.get());
       const record: Record<string, [number, number, number]> = {};
@@ -222,6 +223,7 @@ for (const id of CONVERSATION_LAYOUT_IDS) {
  */
 const REASONING_LENSES: Record<ReasoningLayoutId, Lens> = {
   'reasoning-provenance': 'belief',
+  'derivation-hierarchy': 'belief',
   'gate-pipeline': 'belief',
   'contradiction-neighborhood': 'contradiction',
   'budget-resource': 'goal',

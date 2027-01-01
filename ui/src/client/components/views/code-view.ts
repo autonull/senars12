@@ -56,7 +56,8 @@ export class CodeView extends BaseComponent {
 
   override render() {
     const lines = this.data?.lines ?? [];
-    if (lines.length === 0) return html`<div class="empty">No code</div>`;
+    if (lines.length === 0)
+      return html`<div class="empty">No code lines yet — this view renders source when the block has code.</div>`;
     const language = this.data?.language;
     const shown = this.budget === 'embedded' ? lines.slice(0, EMBEDDED_LINES) : lines;
     return html`

@@ -125,7 +125,12 @@ export class ViewHost extends SurfaceComponent {
   }
 
   protected override renderEmpty(): TemplateResult {
-    return this.renderState(this.spec?.states?.empty, 'No data', 'status');
+    const title = this.spec?.title ?? 'this view';
+    return this.renderState(
+      this.spec?.states?.empty,
+      `No content for ${title} yet — add or run something to populate this view.`,
+      'status'
+    );
   }
 
   protected override renderError(): TemplateResult {

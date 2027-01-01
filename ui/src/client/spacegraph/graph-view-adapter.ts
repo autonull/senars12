@@ -388,6 +388,9 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
   private applySpec(sg: SpaceGraphInstance, spec: GraphViewSpec): void {
     // Hidden layer/filter nodes leave the graph entirely: keeping them as
     // invisible entries still perturbs layout and fit bounds.
+    const maxLabelChars = Math.max(4, spec.labels?.maxChars ?? 30);
+    const visualLabel = (label: string): string =>
+      label.length > maxLabelChars ? `${label.slice(0, maxLabelChars - 1)}…` : label;
     const visibleNodes = spec.nodes.filter((node) => node.visible !== false);
     const visibleEdges = spec.edges.filter((edge) => edge.visible !== false);
     const desiredNodes = new Map(visibleNodes.map((node) => [node.id, node]));
@@ -441,7 +444,7 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
           nodes: [
             {
               id: node.id,
-              label: node.label,
+              label: visualLabel(node.label),
               data: {
                 ...(node.data ?? {}),
                 label: node.label,
@@ -479,7 +482,7 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
       sg.addNode({
         id: node.id,
         type: glyphType,
-        label: node.label,
+        label: visualLabel(node.label),
         position: node.position ? [...node.position] as [number, number, number] : [0, 0, 0],
         data,
       });
@@ -739,9 +742,9 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
     );
   }
 
-  runLayout(layoutId: string, options?: Record<string, unknown>): void {
+  runLayout(layoutId: string, options?: Record<string, unknown>): void | Promise<void> {
     if (!this.sg) return;
-    layoutRegistry.runSurface(this.sg, layoutId, options);
+    return layoutRegistry.runSurface(this.sg, layoutId, options);
   }
 
   getViewport(): GraphViewViewport {

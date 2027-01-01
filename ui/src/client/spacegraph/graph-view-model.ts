@@ -107,6 +107,14 @@ const toViewEdge = (edge: GraphDatasetEdge): GraphViewEdge => ({
   data: edge.data,
 });
 
+const compactLabelBudget = (): boolean => {
+  if (typeof window === 'undefined') return false;
+  if (typeof window.matchMedia === 'function') {
+    return window.matchMedia('(max-width: 520px)').matches;
+  }
+  return window.innerWidth > 0 && window.innerWidth <= 520;
+};
+
 export function buildGraphViewSpec(
   dimension: GraphViewDimension,
   id: string,
@@ -205,7 +213,7 @@ export function buildGraphViewSpec(
     focusId,
     layout: scope ? scope.layout.get() : layoutRegistry.getForScope($layoutScope.get()),
     labels: {
-      maxChars: 30,
+      maxChars: compactLabelBudget() ? 18 : 30,
       htmlBudget: HTML_BODY_BUDGET,
       showLabels: true,
     },

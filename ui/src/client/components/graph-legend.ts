@@ -44,9 +44,28 @@ export class GraphLegend extends BaseComponent {
       border: none;
       color: var(--colors-semantic-text-muted);
       cursor: pointer;
-      padding: 0;
+      padding: var(--spacing-scale-1);
+      min-width: 28px;
+      min-height: 28px;
       font-size: var(--typography-scale-lg);
       line-height: 1;
+    }
+    @media (max-width: 520px) {
+      :host {
+        left: 8px;
+        right: 8px;
+        bottom: 8px;
+      }
+      .legend {
+        max-width: none;
+        max-height: 50vh;
+        overflow: auto;
+        font-size: var(--typography-scale-sm);
+      }
+      .legend-close {
+        min-width: 36px;
+        min-height: 36px;
+      }
     }
     .legend-close:hover {
       color: var(--colors-semantic-text-primary);

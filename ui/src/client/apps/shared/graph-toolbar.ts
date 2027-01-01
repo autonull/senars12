@@ -77,6 +77,8 @@ export class GraphToolbar extends BaseComponent {
     .toolbar-btn:focus-visible { outline: 2px solid var(--colors-semantic-focus-ring); outline-offset: 1px; }
     @media (max-width: 520px) {
       :host { flex-wrap: wrap; row-gap: 2px; }
+      .toolbar-btn, .overflow > summary { min-width: 36px; min-height: 36px; }
+      .zoom-pct { min-width: 36px; font-size: var(--typography-scale-sm); }
     }
   `;
 
@@ -145,6 +147,10 @@ export class GraphToolbar extends BaseComponent {
     if (!this.viewId) eventBus.emit('graph:fit');
   };
 
+  private toggleLegend = (): void => {
+    eventBus.emit('graph:legend-toggle');
+  };
+
   protected override render(): TemplateResult {
     const zoom = this.scope.viewport.get().zoom;
     return html`
@@ -153,6 +159,12 @@ export class GraphToolbar extends BaseComponent {
         <span class="zoom-pct">${Math.round(zoom * 100)}%</span>
         <button class="toolbar-btn icon" @click=${this.zoomIn} title="Zoom in" aria-label="Zoom in">+</button>
         <button class="toolbar-btn" @click=${this.fitGraph} title="Fit graph to viewport">Fit</button>
+        <button
+          class="toolbar-btn"
+          @click=${this.toggleLegend}
+          title="Show the encoding legend"
+          aria-label="Toggle graph legend"
+        >Legend</button>
       </div>
       <div class="divider"></div>
       <graph-widget-host

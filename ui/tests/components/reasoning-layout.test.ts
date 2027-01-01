@@ -71,6 +71,14 @@ describe('reasoning layouts', () => {
     expect(at(positions, 'd').x).toBeGreaterThan(at(positions, 'c').x);
   });
 
+  it('derivation-hierarchy places premises above conclusions top-down', () => {
+    const positions = reasoningPositions(graph, 'derivation-hierarchy');
+    expect(at(positions, 'b').y).toBe(0);
+    expect(at(positions, 'c').y).toBeGreaterThan(at(positions, 'b').y);
+    expect(at(positions, 'd').y).toBeGreaterThan(at(positions, 'c').y);
+    expect(at(positions, 'b').x).not.toBe(at(positions, 'e').x);
+  });
+
   it('gate-pipeline orders formalized → admitted → rejected left to right', () => {
     const positions = reasoningPositions(graph, 'gate-pipeline');
     expect(at(positions, 'a').x).toBe(0);
