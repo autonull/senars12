@@ -80,6 +80,40 @@ describe('parser chain', () => {
     expect(resolution.attempts.map((attempt) => attempt.parserId)).toEqual(['custom']);
   });
 
+  it('returns every candidate ordered by confidence and preserves ambiguity', async () => {
+    registerParser({
+      id: 'multi',
+      label: 'Multi',
+      capabilities: ['test'],
+      priority: 60,
+      available: () => true,
+      parse: () => [
+        {
+          parserId: 'multi',
+          text: '<first --> candidate>.',
+          taskType: 'belief',
+          confidence: 0.45,
+          provenance: { parserId: 'multi', parserLabel: 'Multi' },
+        },
+        {
+          parserId: 'multi',
+          text: '<second --> candidate>.',
+          taskType: 'belief',
+          confidence: 0.65,
+          provenance: { parserId: 'multi', parserLabel: 'Multi' },
+        },
+      ],
+    });
+    const resolution = await parseInput('ambiguous phrase');
+    expect(resolution.status).toBe('needs-confirmation');
+    expect(resolution.proposal?.text).toBe('<second --> candidate>.');
+    expect(resolution.proposals.map((proposal) => proposal.text)).toEqual([
+      '<second --> candidate>.',
+      '<first --> candidate>.',
+    ]);
+    expect(resolution.reason).toContain('2 candidates');
+  });
+
   it('reports abort without running further parsers', async () => {
     const controller = new AbortController();
     controller.abort();

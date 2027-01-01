@@ -3,7 +3,13 @@ import '../../src/client/components/renderers/graph-surface';
 import {
   WORKSPACE_PRESETS,
 } from '../../src/client/apps/workspace/workspace-app';
-import { disposeViewScope, getViewScope } from '../../src/client/core/view-scope';
+import {
+  disposeViewScope,
+  getViewScope,
+  hydrateViewScopes,
+  viewScopesSnapshot,
+} from '../../src/client/core/view-scope';
+import { parseUrlState, serializeUrlState } from '../../src/client/core/workspace-address';
 import {
   flattenWorkspaceLayout,
   compileComposition,
@@ -68,6 +74,41 @@ describe('view scope isolation', () => {
     scope.lens.set('temporal');
     disposeViewScope('graph-view-test');
     expect(getViewScope('graph-view-test').lens.get()).toBe('belief');
+  });
+
+  it('round-trips per-pane scopes through the URL state', () => {
+    const scope = getViewScope('graph-view-url');
+    scope.lens.set('goal');
+    scope.layout.set('concentric');
+    scope.layer.set('concepts');
+    scope.viewport.set({ x: 12, y: -8, zoom: 1.75 });
+    scope.selectedNodeId.set('claim:a');
+
+    const hash = serializeUrlState({ lens: 'belief', views: viewScopesSnapshot() });
+    const parsed = parseUrlState(`#${hash}`);
+    expect(parsed.state.views?.['graph-view-url']).toMatchObject({
+      lens: 'goal',
+      layout: 'concentric',
+      layer: 'concepts',
+      viewport: { x: 12, y: -8, zoom: 1.75 },
+      selectedNodeId: 'claim:a',
+    });
+    disposeViewScope('graph-view-url');
+  });
+
+  it('applies restored per-pane URL state after a late authored seed', () => {
+    const id = 'graph-view-deep-link';
+    disposeViewScope(id);
+    hydrateViewScopes({ [id]: { lens: 'goal', layer: 'concepts', layout: 'grid' } });
+    const seeded = getViewScope(id, {
+      lens: 'belief',
+      layer: 'both',
+      layout: 'cose',
+    });
+    expect(seeded.lens.get()).toBe('goal');
+    expect(seeded.layout.get()).toBe('grid');
+    expect(seeded.layer.get()).toBe('concepts');
+    disposeViewScope(id);
   });
 });
 

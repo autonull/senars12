@@ -9,6 +9,7 @@
 import { atom, type Writable, type Readable } from '../kernel/state';
 import type { FocusRef } from '../framework/coordinates';
 import type { ViewSeed } from '@senars/ui-contract/framework';
+import type { ViewScopeUrlState } from './workspace-address';
 
 /** Initial values applied to a scope when it is first created (authored per-cell data). */
 export type { ViewSeed };
@@ -77,6 +78,9 @@ export function createViewScope(): ViewScope {
 const viewScopes = new Map<string, ViewScope>();
 /** Scopes that already received their one authored seed. */
 const seededScopes = new Set<string>();
+/** Per-view URL state restored from the permalink (reapplied after a late seed). */
+const urlScopeStates = new Map<string, ViewScopeUrlState>();
+const urlAppliedScopes = new Set<string>();
 
 const applySeed = (scope: ViewScope, seed: ViewSeed): void => {
   if (seed.lens !== undefined) scope.lens.set(seed.lens);
@@ -89,10 +93,62 @@ const applySeed = (scope: ViewScope, seed: ViewSeed): void => {
   if (seed.mode === '2d' || seed.mode === '3d') scope.mode.set(seed.mode);
 };
 
+const applyScopeState = (scope: ViewScope, state: ViewScopeUrlState): void => {
+  if (state.lens !== undefined) scope.lens.set(state.lens);
+  if (state.layer !== undefined) scope.layer.set(state.layer);
+  if (state.layout !== undefined) scope.layout.set(state.layout);
+  if (state.aspect !== undefined) scope.aspect.set(state.aspect);
+  if (state.filter !== undefined) scope.filter.set(state.filter);
+  if (state.capabilityFilter !== undefined) scope.capabilityFilter.set(state.capabilityFilter);
+  if (state.shape !== undefined) scope.shape.set(state.shape);
+  if (state.mode !== undefined) scope.mode.set(state.mode);
+  if (state.viewport !== undefined) scope.viewport.set({ ...state.viewport });
+  if (state.selectedNodeId !== undefined) scope.selectedNodeId.set(state.selectedNodeId);
+  if (state.selectedNodeIds !== undefined)
+    scope.selectedNodeIds.set(new Set(state.selectedNodeIds));
+};
+
+/** Snapshot every live view scope as shareable, serialisable URL state. */
+export function viewScopesSnapshot(): Record<string, ViewScopeUrlState> {
+  const snapshot: Record<string, ViewScopeUrlState> = {};
+  for (const [viewId, scope] of viewScopes) {
+    const viewport = scope.viewport.get();
+    const selectedNodeIds = [...scope.selectedNodeIds.get()];
+    snapshot[viewId] = {
+      lens: scope.lens.get(),
+      layer: scope.layer.get() as ViewScopeUrlState['layer'],
+      layout: scope.layout.get(),
+      aspect: scope.aspect.get(),
+      filter: scope.filter.get(),
+      capabilityFilter: scope.capabilityFilter.get(),
+      shape: scope.shape.get(),
+      mode: scope.mode.get(),
+      viewport: { x: viewport.x, y: viewport.y, zoom: viewport.zoom },
+      selectedNodeId: scope.selectedNodeId.get(),
+      ...(selectedNodeIds.length > 0 ? { selectedNodeIds } : {}),
+    };
+  }
+  return snapshot;
+}
+
+/** Restore per-pane URL state into live scopes, or queue it for later mounts. */
+export function hydrateViewScopes(views: Record<string, ViewScopeUrlState>): void {
+  for (const [viewId, state] of Object.entries(views)) {
+    urlScopeStates.set(viewId, state);
+    const scope = viewScopes.get(viewId);
+    if (scope) {
+      applyScopeState(scope, state);
+      urlAppliedScopes.add(viewId);
+    }
+  }
+}
+
 /**
  * Get or create a scope for the given view-id. A seed applies once to the
  * scope, even if a chrome helper (glyph rail, minimap, toolbar) created the
  * scope first without one — mount order must not change the authored view.
+ * URL-provided per-pane state then overrides the authored seed, even when the
+ * seed arrives after the scope was created unseeded.
  */
 export function getViewScope(viewId: string, seed?: ViewSeed): ViewScope {
   let scope = viewScopes.get(viewId);
@@ -100,9 +156,17 @@ export function getViewScope(viewId: string, seed?: ViewSeed): ViewScope {
     scope = createViewScope();
     viewScopes.set(viewId, scope);
   }
+  const urlState = urlScopeStates.get(viewId);
   if (seed && !seededScopes.has(viewId)) {
     seededScopes.add(viewId);
     applySeed(scope, seed);
+    if (urlState) {
+      applyScopeState(scope, urlState);
+      urlAppliedScopes.add(viewId);
+    }
+  } else if (urlState && !urlAppliedScopes.has(viewId)) {
+    applyScopeState(scope, urlState);
+    urlAppliedScopes.add(viewId);
   }
   return scope;
 }
@@ -111,6 +175,7 @@ export function getViewScope(viewId: string, seed?: ViewSeed): ViewScope {
 export function disposeViewScope(viewId: string): void {
   viewScopes.delete(viewId);
   seededScopes.delete(viewId);
+  urlAppliedScopes.delete(viewId);
 }
 
 /** All active view-ids. */

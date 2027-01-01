@@ -139,8 +139,9 @@ test('twin graph panes keep independent lens, zoom and selection @golden', async
   expect(before.selected1).toBeNull();
   expect(before.selected2).toBeNull();
 
-  // Drive pane 1 only: lens change through its toolbar's real change handler,
-  // zoom-in through its real button, selection through its viewport's click path.
+  // Drive pane 1 only: lens and layout through their real toolbar handlers,
+  // selection through its viewport's click path. Layout selection re-fits the
+  // camera, so let that settle before exercising the zoom-in button separately.
   await page.evaluate(() => {
     const walk = (root: ParentNode, visit: (el: Element) => void): void => {
       for (const el of root.querySelectorAll('*')) {
@@ -160,8 +161,6 @@ test('twin graph panes keep independent lens, zoom and selection @golden', async
           composed: true,
         })
       );
-      const zoomIn = tb.shadowRoot.querySelector<HTMLButtonElement>('[aria-label="Zoom in"]');
-      zoomIn?.click();
       const layoutSelect = tb.shadowRoot.querySelector<HTMLSelectElement>('.layout-select');
       if (layoutSelect) {
         layoutSelect.value = 'concentric';
@@ -181,12 +180,49 @@ test('twin graph panes keep independent lens, zoom and selection @golden', async
   await expect
     .poll(async () => (await paneState()).lens1, { timeout: 15_000 })
     .toBe('goal');
+  await expect
+    .poll(async () => (await paneState()).layout1, { timeout: 15_000 })
+    .toBe('concentric');
+  await expect
+    .poll(async () => (await paneState()).selected1, { timeout: 15_000 })
+    .toBe('concept:stub');
+
+  let postLayout = await paneState();
+  for (let i = 0; i < 20; i++) {
+    await page.waitForTimeout(150);
+    const next = await paneState();
+    const stable =
+      next.zoom1 === postLayout.zoom1 && next.zoom2 === postLayout.zoom2;
+    postLayout = next;
+    if (stable) break;
+  }
+
+  await page.evaluate(() => {
+    const walk = (root: ParentNode, visit: (el: Element) => void): void => {
+      for (const el of root.querySelectorAll('*')) {
+        visit(el);
+        if (el.shadowRoot) walk(el.shadowRoot, visit);
+      }
+    };
+    walk(document, (el) => {
+      if (el.tagName !== 'GRAPH-TOOLBAR') return;
+      const tb = el as unknown as { viewId?: string; shadowRoot: ShadowRoot };
+      if (tb.viewId !== 'graph-view-1') return;
+      tb.shadowRoot
+        .querySelector<HTMLButtonElement>('[aria-label="Zoom in"]')
+        ?.click();
+    });
+  });
+
+  await expect
+    .poll(async () => (await paneState()).zoom1 ?? 0, { timeout: 15_000 })
+    .toBeGreaterThan(postLayout.zoom1 ?? 1);
 
   const after = await paneState();
   expect(after.lens2).toBe(before.lens2);
   expect(after.layout1).toBe('concentric');
   expect(after.layout2).toBe(before.layout2);
-  expect(after.zoom1).toBeGreaterThan(before.zoom1 ?? 1);
+  expect(after.zoom1).toBeGreaterThan(postLayout.zoom1 ?? 1);
   // Camera zoom is a float that drifts sub-pixel during a neighbor's layout
   // animation; independence is "pane 2 did not move", not bit equality.
   expect(after.zoom2).toBeCloseTo(before.zoom2 ?? 0, 3);

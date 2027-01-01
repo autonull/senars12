@@ -14,6 +14,8 @@ import {
   $streamingDelta,
   $workspaceGraph,
   BaseComponent,
+  claimId,
+  type SemanticBlock,
   currentDerivationRecord,
   type DerivationRecordData,
   type DerivationVerification,
@@ -157,6 +159,22 @@ export class ChatHistoryPanel extends BaseComponent {
     .verify-ok { color: var(--colors-epistemic-verified-primary); font-size: var(--typography-scale-xs); font-weight: var(--typography-fontWeights-semibold); }
     .verify-fail { color: var(--colors-primitive-error); font-size: var(--typography-scale-xs); font-weight: var(--typography-fontWeights-semibold); }
     .verify-errors { margin: var(--spacing-scale-1) 0 0; padding-left: var(--spacing-scale-4); color: var(--colors-semantic-text-muted); font-size: var(--typography-scale-xs); }
+    .claim-card {
+      display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-scale-2);
+      padding: var(--spacing-scale-2) var(--spacing-scale-3);
+      border: 1px solid var(--colors-semantic-border-subtle);
+      border-left: 3px solid var(--truth-color, var(--colors-semantic-border-default));
+      border-radius: var(--borderRadius-component-panel);
+      background: var(--colors-semantic-bg-panel-solid);
+      font-size: var(--typography-scale-xs);
+      color: var(--colors-semantic-text-secondary);
+    }
+    .claim-card .claim-term {
+      font-family: var(--typography-fontFamilies-data);
+      color: var(--colors-semantic-text-primary);
+      min-width: 0;
+    }
+    .claim-card .claim-source { color: var(--colors-semantic-text-muted); }
     .msg-body {
       font-family: var(--typography-fontFamilies-ui);
       font-size: var(--typography-scale-sm);
@@ -320,6 +338,7 @@ export class ChatHistoryPanel extends BaseComponent {
     this.watch($chatMessages);
     this.watch($streamingDelta);
     this.watch($cognitiveEvents);
+    this.watch($workspaceGraph);
   }
 
   override updated() {
@@ -485,11 +504,51 @@ export class ChatHistoryPanel extends BaseComponent {
       </details>`;
   }
 
+  private claimFor(msg: ChatMessage): SemanticBlock | undefined {
+    const term = msg.term;
+    if (!term) return undefined;
+    const graph = $workspaceGraph.get();
+    const direct = graph.blocks.get(claimId(term));
+    if (direct?.kind === 'claim') return direct;
+    return [...graph.blocks.values()].find(
+      (block) => block.kind === 'claim' && (block.id === term || block.title === term || block.text === term)
+    );
+  }
+
+  private renderClaimCard(block: SemanticBlock): unknown {
+    const sourceGlyph: Record<string, string> = {
+      reasoner: glyphText('nal'),
+      lm: glyphText('lm'),
+      user: glyphText('human'),
+      tool: glyphText('perceived'),
+      system: glyphText('peer'),
+    };
+    const uncertainty = block.uncertainty;
+    const term = block.title ?? block.text ?? block.id;
+    return html`
+      <div
+        class="claim-card"
+        data-action="claim-card"
+        data-claim=${block.id}
+        style="--truth-color:${uncertainty ? truthColor(uncertainty.frequency) : 'var(--colors-epistemic-unknown-primary)'}"
+      >
+        <span>${glyphText('belief')}</span>
+        <span class="claim-term">${term}</span>
+        ${
+          uncertainty
+            ? html`<span class="truth-chip">f ${uncertainty.frequency.toFixed(2)} · c ${uncertainty.confidence.toFixed(2)}</span>`
+            : html`<span class="claim-source">${glyphText('unknown')} truth unknown</span>`
+        }
+        <span class="claim-source">${sourceGlyph[block.createdBy] ?? glyphText('unknown')} ${block.createdBy}</span>
+      </div>`;
+  }
+
   private renderMessage(msg: ChatMessage, derivation?: DerivationRecordData): unknown {
     const isAgent = msg.role === 'agent';
     const content = isAgent ? this.renderMarkdown(msg.content) : msg.content;
     const focusTerm = msg.term;
     const hasFocusTerm = !!focusTerm;
+    const claim = isAgent ? this.claimFor(msg) : undefined;
 
     return html`
       <div class="message">
@@ -515,6 +574,7 @@ export class ChatHistoryPanel extends BaseComponent {
         <div class="msg-body ${classMap({ [msg.role]: true })}">
           ${isAgent ? unsafeHTML(content) : content}
         </div>
+        ${claim ? this.renderClaimCard(claim) : ''}
         ${isAgent && derivation ? this.renderDerivation(derivation) : ''}
         <div class="msg-actions">
           <button @click=${() => this.copyMessage(msg)} title="Copy">Copy</button>

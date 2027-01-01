@@ -76,6 +76,12 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
   private disposed = false;
   private lastUnsupported: string[] = [];
   private lastTheme = getTheme();
+  private hasAppliedSpec = false;
+  private readonly motions = new Map<
+    string,
+    { kind: 'birth' | 'pulse' | 'death'; startedAt: number; duration: number }
+  >();
+  private readonly dyingTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
   constructor(private readonly dimension: GraphViewDimension) {
     this.capabilities = {
@@ -122,6 +128,7 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
     this.lastTheme = getTheme();
     this.bindAccessibility(sg, host);
     this.bindPlugins(sg);
+    this.unsubs.push(sg.watch('preRender', () => this.tickMotions(sg)));
     if (this.lastSpec) this.update(this.lastSpec);
     sg.render();
   }
@@ -278,6 +285,103 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
     this.applySpec(this.sg, spec);
   }
 
+  private motionAllowed(): boolean {
+    if (typeof document !== 'undefined') {
+      if (document.documentElement.getAttribute('data-motion') === 'reduced') return false;
+    }
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    }
+    return true;
+  }
+
+  private startMotion(
+    sg: SpaceGraphInstance,
+    id: string,
+    kind: 'birth' | 'pulse',
+    duration: number
+  ): void {
+    if (!this.motionAllowed()) return;
+    const node = sg.getNode(id) as any;
+    const scale = node?.object?.scale;
+    if (!scale || typeof scale.setScalar !== 'function') return;
+    if (kind === 'birth') scale.setScalar(0.01);
+    this.motions.set(id, { kind, startedAt: performance.now(), duration });
+    sg.requestFrame?.();
+  }
+
+  private tickMotions(sg: SpaceGraphInstance): void {
+    if (this.motions.size === 0) return;
+    const now = performance.now();
+    for (const [id, motion] of [...this.motions]) {
+      const node = sg.getNode(id) as any;
+      const scale = node?.object?.scale;
+      if (!scale || typeof scale.setScalar !== 'function') {
+        this.motions.delete(id);
+        continue;
+      }
+      if (!this.motionAllowed()) {
+        if (motion.kind !== 'death') scale.setScalar(1);
+        this.motions.delete(id);
+        if (motion.kind === 'death') this.finishDeath(sg, id);
+        continue;
+      }
+      const t = Math.min(1, (now - motion.startedAt) / motion.duration);
+      if (motion.kind === 'birth') {
+        const eased = 1 - (1 - t) ** 3;
+        scale.setScalar(Math.max(0.01, eased));
+      } else if (motion.kind === 'pulse') {
+        scale.setScalar(1 + 0.16 * Math.sin(Math.PI * t));
+      } else {
+        scale.setScalar(Math.max(0.01, 1 - t));
+      }
+      if (t >= 1) {
+        this.motions.delete(id);
+        if (motion.kind === 'death') {
+          this.finishDeath(sg, id);
+        } else {
+          scale.setScalar(1);
+        }
+      }
+    }
+    if (this.motions.size > 0) sg.requestFrame?.();
+  }
+
+  private finishDeath(sg: SpaceGraphInstance, id: string): void {
+    const timer = this.dyingTimers.get(id);
+    if (timer) clearTimeout(timer);
+    this.dyingTimers.delete(id);
+    if (sg.getNode(id)) sg.removeNode(id);
+  }
+
+  private removeNodeWithMotion(sg: SpaceGraphInstance, id: string): void {
+    if (this.dyingTimers.has(id) || this.motions.get(id)?.kind === 'death') return;
+    const node = sg.getNode(id) as any;
+    if (!node || !this.motionAllowed() || !node.object?.scale) {
+      sg.removeNode(id);
+      return;
+    }
+    this.motions.set(id, {
+      kind: 'death',
+      startedAt: performance.now(),
+      duration: 160,
+    });
+    this.dyingTimers.set(
+      id,
+      setTimeout(() => this.finishDeath(sg, id), 220)
+    );
+    sg.requestFrame?.();
+  }
+
+  private cancelDeath(sg: SpaceGraphInstance, id: string): void {
+    const timer = this.dyingTimers.get(id);
+    if (timer) clearTimeout(timer);
+    this.dyingTimers.delete(id);
+    if (this.motions.get(id)?.kind === 'death') this.motions.delete(id);
+    const node = sg.getNode(id) as any;
+    node?.object?.scale?.setScalar?.(1);
+  }
+
   private applySpec(sg: SpaceGraphInstance, spec: GraphViewSpec): void {
     // Hidden layer/filter nodes leave the graph entirely: keeping them as
     // invisible entries still perturbs layout and fit bounds.
@@ -310,7 +414,7 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
 
     for (const id of currentNodeIds) {
       if (isOverlayId(id)) continue;
-      if (!desiredNodes.has(id)) sg.removeNode(id);
+      if (!desiredNodes.has(id)) this.removeNodeWithMotion(sg, id);
     }
 
     const glyphType = glyphNodeType(engineNodes.length);
@@ -318,6 +422,9 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
       const existing = sg.getNode(node.id) as any;
       const kind = node.kind ?? 'concept';
       if (existing) {
+        if (this.dyingTimers.has(node.id) || this.motions.get(node.id)?.kind === 'death') {
+          this.cancelDeath(sg, node.id);
+        }
         sg.update({
           nodes: [
             {
@@ -357,6 +464,7 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
         position: node.position ? [...node.position] as [number, number, number] : [0, 0, 0],
         data,
       });
+      if (this.hasAppliedSpec) this.startMotion(sg, node.id, 'birth', 180);
     }
 
     // Hidden workspace cards must leave the graph too: their HTML LOD resets
@@ -367,7 +475,7 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
     );
     for (const [id, node] of [...sg.graph.nodes]) {
       if ((node as any).data?.workspace === true && !visibleWorkspace.has(id)) {
-        sg.removeNode(id);
+        this.removeNodeWithMotion(sg, id);
         this.workspaceSignatures.delete(id);
       }
     }
@@ -421,8 +529,14 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
     for (const [id, edge] of [...sg.graph.edges]) {
       if ((edge as any).data?.workspace === true && !desiredEdges.has(id)) sg.removeEdge(id);
     }
+    const derivationPulses = new Set<string>();
     for (const edge of visibleEdges) {
       if (currentEdgeIds.has(edge.id)) continue;
+      const isDerivation =
+        edge.type === 'derivation' ||
+        edge.type === 'derived-from' ||
+        (edge.data as Record<string, unknown> | undefined)?.kind === 'derived-from';
+      if (isDerivation && this.hasAppliedSpec) derivationPulses.add(edge.target);
       if (edge.workspace) {
         sg.addEdge({
           id: edge.id,
@@ -455,6 +569,7 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
         data: { ...(edge.data ?? {}), ...specEdge.data },
       });
     }
+    for (const target of derivationPulses) this.startMotion(sg, target, 'pulse', 320);
 
     for (const node of spec.nodes) {
       const live = sg.getNode(node.id) as any;
@@ -492,6 +607,7 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
     sg.selection.clear();
     for (const id of spec.selection) sg.select(id);
     this.updateAccessibility(spec);
+    this.hasAppliedSpec = true;
     sg.requestFrame?.();
   }
 
@@ -700,5 +816,8 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
     this.sg = null;
     this.host = null;
     this.workspaceSignatures.clear();
+    this.motions.clear();
+    for (const timer of this.dyingTimers.values()) clearTimeout(timer);
+    this.dyingTimers.clear();
   }
 }

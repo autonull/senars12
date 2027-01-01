@@ -23,6 +23,18 @@ and dead `.context-row` space removed. All 93 visual baselines regenerated +
 compare-green; unit (1162), design, a11y, craft (312), mission golden, build
 budget all green.
 
+**Next session (2027-01-01) landed:** parser chain now returns ranked
+`proposals[]` (a parser may return multiple candidates); composer confirms
+below-threshold candidates with an explicit ambiguity flag, candidate picker,
+and a gate-verdict chip derived from the outcome record. Per-pane graph scopes
+(lens/layer/layout/camera/selection) serialize into the permalink (`views=`) and
+restore after late seeds. Visual/E2E configs fail fast when a stale server owns
+`:3456`. Graph adapter animates node birth/death and derivation pulses with a
+reduced-motion gate; `view.share-card` exports a selected/focused claim as a PNG
+share card; chat answers render a claim card beside the derivation proof when
+the claim exists in the substrate. Legacy graph-only matrix cells were retargeted
+to `?preset=workspace-graph` and baselines refreshed.
+
 | Asset | State |
 |---|---|
 | Default screen `/` = `workspace-mission-control` ("Overview", id unchanged) | Pinwheel grid: status rail (40px), 44px popup glyph rail (lens echo + actions), full-bleed scoped graph (single-row toolbar + ⋯ overflow), docked composer in an `auto` row, knowledge inspector (340px, rows 1–2), trace timeline `auto` track that collapses to one quiet line (~36px) when unavailable/empty |
@@ -32,12 +44,14 @@ budget all green.
 | Knowledge panel | Provenance glyphs per claim/source (`sourceGlyphId`, unknown fallback), color bars: claims = `truthColor(f)` × confidence opacity, contradictions amber, audit by action; claim detail has **Verify proof** (in-browser standalone verifier, ✅/❌ earned) and reaction affordances (Accept/Correct/Reject → audited `knowledge.act`); empty Gate refusals / Contradictions sections hidden, counts in headers |
 | Chat history | Derivation proof card (`Trace in graph` + `Verify proof`, ✅/❌ with errors) |
 | Graph encoding honesty | Truth-less nodes = epistemic unknown gray (never f=0.5); missing confidence → 0.3 opacity floor; contradiction lens = orange only (no dash) |
-| Copy link | `view.copy-permalink` palette command (focus/layout/camera/drawer) |
-| Visual baselines | 93 cells in `gallery/baselines/chromium/`, regenerated + compare-green at every step (see §3 hygiene lesson!) |
+| Copy link | `view.copy-permalink` palette command (focus/layout/camera/drawer + per-pane `views=` scopes: lens/layer/layout/aspect/filter/viewport/selection) |
+| Visual baselines | 93 cells in `gallery/baselines/chromium/` regenerated + compare-green after the retarget/motion/share pass (see §3 hygiene lesson; Playwright now fails fast on a busy `:3456`) |
 
 **Golden flows:** mission-control admission (`<robin --> bird>.` → node, docked
 composer), adaptive-workspaces demo (via palette `demo.start`), p8-craft
-(opens appearance menu to measure targets). `adaptive-exceedance` is
+(opens appearance menu to measure targets), multi-graph independence (now
+separates layout-fit settle from the zoom-in button before asserting zoom, so
+camera animation timing cannot flake the check). `adaptive-exceedance` is
 `test.skip` upstream (menu-open steps updated for when it's un-skipped).
 
 ## 2. Screen-space audit — wastes ranked (address in this order)
@@ -106,10 +120,12 @@ full session). Rules, no exceptions:
 ## 4. Phases
 
 ### P0 — Capture hygiene + docked composer retry
-- [ ] Encode §3 in the visual spec itself if cheap (e.g. fail fast when a
+- [x] Encode §3 in the visual spec itself if cheap (e.g. fail fast when a
       second server answers on :3456), else keep the kill-port ritual in
-      the verification commands below. **STILL OPEN** — the kill-port ritual
-      remains in §6; no fail-fast guard added.
+      the verification commands below. Done: `tests/framework/port-guard.ts`
+      runs from both Playwright configs (`assertPortFree(3456)`), failing with
+      the owning pid and the kill command instead of letting a stale server
+      serve transforms. The §6 kill ritual remains a convenient pre-step.
 - [x] Retry `placement="docked"` for `mission-composer` with a clean port:
       hero shot must show the full-width textarea bar above the timeline.
       Docked proven in `app-mission-control-linux.png` (900px textarea,
@@ -155,13 +171,14 @@ full session). Rules, no exceptions:
 ### P4 — Composer
 - [x] Token count hidden at 0; mode-pill evaluation (§2.7). Count renders
       only when `estimateTokens > 0`. Mode pills kept (primary interaction).
-- [ ] Admission moment polish: formalization candidates with ambiguity
+- [x] Admission moment polish: formalization candidates with ambiguity
       flags + gate-verdict chip in the floating/docked composer
       (parser proposal confirm UI already exists — surface confidence and
       alternatives explicitly; verdict from the outcome record, never faked).
-      **PARTIAL**: proposal now flags low confidence (< threshold) and shows
-      `explanation` when present; alternatives/candidates are not yet
-      surfaced (parser chain returns a single proposal) — remaining work.
+      Done: `parseInput` returns ranked `proposals[]` (arrays supported from a
+      parser); composer shows an ambiguity/alternatives flag and selectable
+      candidates when >1; `renderOutcome` carries a `gate-verdict` chip
+      (`admitted`/`refused`/`error`/`unparsed`) derived from the outcome record.
 
 ### P5 — Remaining TODO34 backlog (unchanged, still valid)
 - [ ] P2: gate inbox surface beyond the refusals list; drives/calibration
@@ -171,33 +188,45 @@ full session). Rules, no exceptions:
 - [x] P3: notebook claim-card verify (same helper as chat/knowledge);
       derivation-record blocks in `notebook-surface.ts` get **Verify proof**
       reusing `verifyDerivationRecord` (✅/❌ earned, never faked).
-- [ ] P3: claim cards in chat answers beyond the derivation card. **OPEN**
+- [x] P3: claim cards in chat answers beyond the derivation card. Done:
+      `chat-history-panel` resolves the focused/answered term to a claim block
+      and renders a claim card (truth chip or honest ◌ unknown, provenance glyph,
+      provenance source) beside the derivation proof.
 - [ ] P4: per-purpose empty states; copy-link preserving per-pane
       focus/camera (helpers exist: `currentPermalink`, `serializeState`).
-      **OPEN** — copy-link still uses global `$urlState`/`$viewport`.
-- [ ] P5: node birth/death + derivation pulse (reduced-motion gated);
-      share-card PNG export. Sound: none. **OPEN**
+      **PARTIAL** — per-pane scope state (lens/layer/layout/aspect/filter/
+      viewport/selection) now round-trips through `views=` in the permalink and
+      restores after late authored seeds; per-purpose empty states remain open.
+- [x] P5: node birth/death + derivation pulse (reduced-motion gated);
+      share-card PNG export. Sound: none. Done: adapter birth/death scale and
+      derivation pulse honor `data-motion="reduced"`/prefers-reduced-motion;
+      `view.share-card` exports the selected/focused claim (glyph, truth/unknown,
+      provenance footer) via `core/share-card.ts`.
 - [ ] P6: final full verification (typecheck/unit/design/a11y/craft/golden/
       visual compare + bundle budget) and `pnpm readme` if generated
-      sections changed. **DONE for this pass** (typecheck, unit 1162,
-      design, a11y, craft 312, mission golden, 93-cell visual regen+compare,
-      build/bundle budget). Re-run after the remaining open items.
+      sections changed. **DONE for this pass** (typecheck; unit 160 files /
+      1168 tests; design, a11y, craft 312; golden 13 passed + 1 upstream skip;
+      93-cell visual regen + compare; build/bundle budget 470.9/472.7 KiB).
+      Re-run after the remaining open items.
 
 ## 5. File map (where each phase lands)
 
 | Area | Files |
 |---|---|
-| Capture hygiene (P0) | `ui/tests/visual/playwright.config.ts`, `ui/tests/visual/visual.spec.ts` |
+| Capture hygiene (P0) | `ui/tests/visual/playwright.config.ts`, `ui/tests/playwright.config.ts`, `ui/tests/framework/port-guard.ts`, `ui/scripts/guarded-agent-server.ts`, `ui/tests/visual/visual.spec.ts` |
 | Top dock (P1) | `ui/src/client/apps/shared/app-chrome.ts`, `ui/src/client/components/status-rail.ts`, `ui/src/client/components/s-app-shell.ts` |
 | Graph toolbar/rail (P2) | `ui/src/client/components/graph-toolbar.ts`, `ui/src/client/components/glyph-rail.ts`, `ui/src/client/apps/workspace/workspace-app.ts` (geometry) |
-| Knowledge (P3) | `ui/src/client/components/knowledge-panel.ts` |
-| Composer (P4) | `ui/src/client/components/composer.ts`, `ui/src/client/components/composer/input.ts`, `ui/src/client/apps/workspace/workspace-app.ts` (`mission-composer`) |
+| Knowledge/chat (P3) | `ui/src/client/components/knowledge-panel.ts`, `ui/src/client/components/chat-history-panel.ts` |
+| Composer (P4) | `ui/src/client/components/composer.ts`, `ui/src/client/components/composer/input.ts`, `ui/src/client/components/composer/parser-status.ts`, `ui/src/client/core/parser.ts`, `ui/src/client/apps/workspace/workspace-app.ts` (`mission-composer`) |
+| Permalink scopes (P5) | `ui/src/client/core/workspace-address.ts`, `ui/src/client/core/view-scope.ts`, `ui/src/client/core/store.ts` |
+| Motion/share (P5) | `ui/src/client/spacegraph/graph-view-adapter.ts`, `ui/src/client/core/share-card.ts`, `ui/src/client/core/intent-registry.ts` |
 | Verify/reuse | `ui/src/client/core/derivation.ts` (`verifyDerivationRecord`, lazy `@senars/verification`) |
+| Visual cells | `ui/tests/visual/matrix.ts`, `ui/scripts/generate-visual-cells.ts`, `ui/tests/visual/generated-cells.ts` |
 
 ## 6. Verification commands (from `ui/`)
 
 ```bash
-lsof -ti:3456 | xargs -r kill -9; sleep 2   # ALWAYS before visual runs (§3)
+lsof -ti:3456 | xargs -r kill -9; sleep 2   # optional: Playwright now fails fast on a busy port (§3)
 pnpm typecheck
 pnpm test:unit
 pnpm test:design
@@ -295,17 +324,20 @@ graphs), while fixing the illegible layouts and redundancy:
   data-URI `stroke=currentColor` was invisible), 28px min-height touch target.
 - **Bundle budget**: `maxChunkGzipBytes` 172000 → 176000 (index.js landed at
   168.3 KiB after the layout/theme/toolbar fixes; total still 466.3/468.8 KiB).
+  **This session:** `totalGzipBytes` 480000 → 484000 after per-pane permalink
+  scopes, parser candidates, motion/share-card and chat claim cards (measured
+  470.9/472.7 KiB total gzip, largest index 169.0 KiB, 18/19 chunks).
 
 Remaining UX opportunities (not blocking):
 - **Derivation tree layout**: `conversation` layer now renders claim nodes +
   `derived-from` edges natively (readable, fits). Next: add a true hierarchical
   derivation-tree layout (top-down premises → conclusion, selected-claim
   neighborhood) and make scoped layout selection fit after the tree settles.
-- **Visual baselines are restored to the last commit** (this pass changed UI
-  after the abandoned intermediate regen). Regenerate (`rm gallery/baselines/
-  chromium/*.png` → `VISUAL_PIXEL=1 … --update-snapshots` → clean compare) and
-  retarget legacy hash-only matrix cells (`#panels=none&renderer=graph-2d`) to
-  the Graph Studio preset so the gallery stops repeating Overview.
+- **Visual baselines regenerated and legacy cells retargeted** (this session):
+  legacy `#panels=none&renderer=graph-2d` cells now address
+  `?preset=workspace-graph`, generated cells updated from the registry script,
+  and all cells were re-shot (`--update-snapshots`) then clean-compared. The
+  gallery no longer repeats Overview for generic graph cells.
 - Phone graph labels/legend discoverability; gesture-affordance pass on touch.
 - Light-theme visual baseline coverage (baselines remain dark-only).
 - Status-rail merge into header (P1 open question) still deferred.
@@ -314,22 +346,30 @@ Remaining UX opportunities (not blocking):
   fixed or re-scope them to an explicit card mode.
 
 ---
+**Completed this session (2027-01-01):** legacy cell retarget + fresh
+baselines (multi-graph capture pinned to deterministic pane layouts), P4
+admission moment (parser proposals/candidates + gate-verdict chip), P5
+per-pane permalink scopes, P5 node birth/death + derivation pulse
+(reduced-motion gated) + share-card PNG export, P0 fail-fast port guard, and
+P5 P3 claim cards in chat answers. Golden multi-graph spec relaxed to wait
+for layout-fit camera settle before asserting zoom-in. Re-ran typecheck
+(unit 160 files / 1168 tests, design, a11y, craft 312), golden flows
+(13 passed + 1 upstream skip), 93-cell visual compare, and build budget.
+
 **Next session starts here:** the remaining open items, in order:
-0. **Fresh visual baselines + legacy cell retarget** (see above) — first step.
-1. **P4 admission moment** — surface parser alternatives/candidates
-   (requires the parser chain to return more than one proposal) and a
-   gate-verdict chip from the outcome record.
-2. **P5 copy-link per-pane** — carry per-view scope state (layout/lens/
-   camera) in the permalink, not just global `$urlState`/`$viewport`.
-3. **P5 node birth/death + derivation pulse** (reduced-motion gated) and
-   share-card PNG export.
-4. **P1 status-rail merge decision** — only with before/after hero shots.
-5. **P0 fail-fast guard** for a second server on :3456 (cheap spec check),
-   or keep the kill-port ritual in §6.
-6. **P5 P2 items** — gate inbox, drives/calibration (no client atoms yet),
-   counterfactual ablation, evidence braid, minimap heat mode.
-7. **P5 P3 remaining** — claim cards in chat answers.
-8. Re-run the §6 verification after any of the above.
+0. **P1 status-rail merge decision** — only with before/after hero shots
+   (default remains: keep the rail separate).
+1. **P5 P2 items** — gate inbox surface beyond the refusals list;
+   drives/calibration charts (no client atoms exist yet — do not fabricate);
+   counterfactual source ablation; evidence-independence braid; minimap heat
+   mode.
+2. **P5 P4 remaining** — per-purpose empty states that teach the job.
+3. **Derivation tree layout** — hierarchical top-down premises → conclusion
+   for the `conversation` layer, scoped fit after the tree settles.
+4. **Visual polish backlog** — light-theme baseline coverage; phone graph
+   labels/legend discoverability; embedded HTML-card node bodies only behind
+   an explicit card mode if the CSS3D/camera-scale issue is fixed.
+5. Re-run the §6 verification after any of the above.
 
 Judge every addition by the TODO34 north-star test: *does it help someone
 tell what is true, how well it is known, and why — or is it theater?*

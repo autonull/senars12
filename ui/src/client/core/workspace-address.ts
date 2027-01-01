@@ -8,6 +8,20 @@ import { GRAPH_LAYERS, type GraphLayer } from './graph-layer';
 import type { LayoutScope } from './layout-ids';
 import { isShellPreset, type ShellPresetId } from './ui-shell';
 
+export interface ViewScopeUrlState {
+  readonly lens?: string;
+  readonly layer?: GraphLayer;
+  readonly layout?: string;
+  readonly aspect?: string;
+  readonly filter?: string | null;
+  readonly capabilityFilter?: string;
+  readonly shape?: 'graph' | 'table';
+  readonly mode?: '2d' | '3d';
+  readonly viewport?: { x: number; y: number; zoom: number };
+  readonly selectedNodeId?: string | null;
+  readonly selectedNodeIds?: string[];
+}
+
 /** The UI state mirrored to the URL hash (non-shareable runtime extras stay local). */
 export interface UrlState {
   lens: Lens;
@@ -21,6 +35,8 @@ export interface UrlState {
   depth?: number;
   folded?: string[];
   viewport?: { x: number; y: number; zoom: number };
+  /** Per-pane graph scope state (lens/layer/layout/camera/selection) by view-id. */
+  views?: Record<string, ViewScopeUrlState>;
   search?: string;
   panels?: string[];
   drawer?: DrawerSection;
@@ -35,6 +51,26 @@ export interface UrlState {
 
 const LENS_VALUES = ['belief', 'goal', 'contradiction'] as const;
 
+const ViewportSchema = z.object({
+  x: z.number().finite(),
+  y: z.number().finite(),
+  zoom: z.number().finite(),
+});
+
+const ViewScopeUrlStateSchema = z.object({
+  lens: z.string().optional(),
+  layer: z.enum(GRAPH_LAYERS as unknown as [GraphLayer, ...GraphLayer[]]).optional(),
+  layout: z.string().optional(),
+  aspect: z.string().optional(),
+  filter: z.string().nullable().optional(),
+  capabilityFilter: z.string().optional(),
+  shape: z.enum(['graph', 'table']).optional(),
+  mode: z.enum(['2d', '3d']).optional(),
+  viewport: ViewportSchema.optional(),
+  selectedNodeId: z.string().nullable().optional(),
+  selectedNodeIds: z.array(z.string()).optional(),
+});
+
 export const UrlStateSchema = z.object({
   lens: z.enum(LENS_VALUES).default('belief'),
   renderer: z.string().optional(),
@@ -46,9 +82,8 @@ export const UrlStateSchema = z.object({
   demo: z.boolean().optional(),
   depth: z.number().finite().optional(),
   folded: z.array(z.string()).optional(),
-  viewport: z
-    .object({ x: z.number().finite(), y: z.number().finite(), zoom: z.number().finite() })
-    .optional(),
+  viewport: ViewportSchema.optional(),
+  views: z.record(z.string(), ViewScopeUrlStateSchema).optional(),
   search: z.string().optional(),
   panels: z.array(z.string()).optional(),
   drawer: z.enum(DRAWER_SECTIONS as unknown as [DrawerSection, ...DrawerSection[]]).optional(),
@@ -134,6 +169,19 @@ export function parseUrlState(hash: string): UrlStateParseResult {
     if (parsed) candidate.viewport = parsed;
     else invalidKeys.push('viewport');
   }
+  const viewsParam = params.get('views');
+  if (viewsParam) {
+    try {
+      const parsedViews: unknown = JSON.parse(viewsParam);
+      if (parsedViews && typeof parsedViews === 'object' && !Array.isArray(parsedViews)) {
+        candidate.views = parsedViews;
+      } else {
+        invalidKeys.push('views');
+      }
+    } catch {
+      invalidKeys.push('views');
+    }
+  }
   setString('search');
   setCsv('panels');
   setEnum('drawer', new Set(DRAWER_SECTIONS));
@@ -179,6 +227,8 @@ export function serializeUrlState(state: UrlState): string {
   if (state.depth) params.set('depth', String(state.depth));
   if (state.viewport)
     params.set('viewport', `${state.viewport.x},${state.viewport.y},${state.viewport.zoom}`);
+  if (state.views && Object.keys(state.views).length > 0)
+    params.set('views', JSON.stringify(state.views));
   if (state.search) params.set('search', state.search);
   if (state.panels?.length) params.set('panels', state.panels.join(','));
   if (state.drawer) params.set('drawer', state.drawer);

@@ -159,6 +159,7 @@ import { getSurfaces } from './surface-registry';
 import { viewAdapters } from './view-adapter';
 import type { Shape, ViewSelection } from './view-spec';
 import { workspaceRendererIds } from './workspace-renderer';
+import { hydrateViewScopes, viewScopesSnapshot } from './view-scope';
 import { $activity, clearActivity, latestOutcomes, outcomeFor } from './outcome';
 
 export type { UiConfig };
@@ -645,6 +646,7 @@ export function hydrateFromUrl() {
     if (!$workspaceGraph.get().blocks.has(focusRef)) $focusStack.set(focus.concept(focusRef));
   }
   if (parsed.viewport) $viewport.set(parsed.viewport);
+  if (parsed.views) hydrateViewScopes(parsed.views);
   if (parsed.folded) $collapsedBlocks.set(new Set(parsed.folded));
   if (parsed.depth !== undefined) setNeighborhoodDepth(parsed.depth);
   if (parsed.panels) {
@@ -744,9 +746,13 @@ eventBus.on('drawer:state', ({ section, tab }) => {
   setUrlState('drawerTab', tab);
 });
 
-/** Full-state permalink: focus, layout, camera center/zoom and drawer section. */
+/** Full-state permalink: focus, layout, camera, drawer and per-pane scopes. */
 export function currentPermalink(): string {
-  return permalinkForUrlState({ ...$urlState.get(), viewport: $viewport.get() });
+  return permalinkForUrlState({
+    ...$urlState.get(),
+    viewport: $viewport.get(),
+    views: viewScopesSnapshot(),
+  });
 }
 
 export async function copyPermalink(): Promise<boolean> {

@@ -269,6 +269,33 @@ export class SenarsComposer extends BaseComponent {
     }
     .parser-proposal code { font-family: var(--typography-fontFamilies-data); color: var(--colors-semantic-text-primary); }
     .parser-provenance { color: var(--colors-semantic-text-muted); }
+    .parser-candidates { display: flex; flex-direction: column; gap: var(--spacing-scale-1); width: 100%; }
+    .parser-proposal .parser-candidate {
+      display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-scale-2);
+      width: 100%; text-align: left; padding: var(--spacing-scale-1) var(--spacing-scale-2);
+      border: 1px solid var(--colors-semantic-border-subtle);
+      color: var(--colors-semantic-text-secondary);
+    }
+    .parser-proposal .parser-candidate[data-selected='true'] {
+      border-color: var(--colors-semantic-focus-ring);
+      color: var(--colors-semantic-text-primary);
+      background: var(--colors-semantic-bg-panel-hover);
+    }
+    .parser-candidate span { color: var(--colors-semantic-text-muted); font-size: var(--typography-scale-xxs); }
+    .gate-verdict {
+      align-self: flex-start;
+      padding: 1px var(--spacing-scale-2);
+      border: 1px solid var(--colors-semantic-border-subtle);
+      border-radius: 999px;
+      font-family: var(--typography-fontFamilies-data);
+      font-size: var(--typography-scale-xxs);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .outcome[data-status='ok'] .gate-verdict { color: var(--colors-primitive-success); }
+    .outcome[data-status='refused'] .gate-verdict,
+    .outcome[data-status='error'] .gate-verdict,
+    .outcome[data-status='unparsed'] .gate-verdict { color: var(--colors-primitive-error); }
     .parser-proposal button, .outcome button {
       min-height: 28px; padding: 0 var(--spacing-scale-3);
       border: 1px solid var(--colors-semantic-border-subtle);
@@ -493,6 +520,7 @@ export class SenarsComposer extends BaseComponent {
   @state() private contextRefs: string[] = [];
   @state() private decomposition: InputSegment[] = [];
   @state() private pendingProposal: ParserProposal | null = null;
+  @state() private pendingProposals: readonly ParserProposal[] = [];
   @state() private lastOutcome: Outcome | null = null;
   @state() private parseNote: string | null = null;
   @state() private showSuggestions = false;
@@ -704,8 +732,13 @@ export class SenarsComposer extends BaseComponent {
         this.pendingProposal
           ? renderParserProposal({
               proposal: this.pendingProposal,
+              proposals: this.pendingProposals,
+              onSelect: (proposal) => (this.pendingProposal = proposal),
               onConfirm: () => void this.confirmProposal(),
-              onDismiss: () => (this.pendingProposal = null),
+              onDismiss: () => {
+                this.pendingProposal = null;
+                this.pendingProposals = [];
+              },
             })
           : nothing
       }
@@ -940,11 +973,13 @@ export class SenarsComposer extends BaseComponent {
   private async processInput(content: string, mode: ComposerMode, refs: string[]): Promise<void> {
     this.parseNote = 'Parsing…';
     this.pendingProposal = null;
+    this.pendingProposals = [];
     const resolution = await parseInput(content, { mode });
     this.parseNote = null;
 
     if (resolution.status === 'needs-confirmation' && resolution.proposal) {
       this.pendingProposal = resolution.proposal;
+      this.pendingProposals = resolution.proposals;
       this.textareaValue = content;
       this.contextRefs = refs;
       this.decomposition = decomposeForMode(content, mode);
@@ -954,7 +989,12 @@ export class SenarsComposer extends BaseComponent {
       this.recordUnparsed(content, resolution);
       return;
     }
-    await this.submitProposal(resolution.proposal, content, refs);
+    await this.submitProposal(
+      resolution.proposal,
+      content,
+      refs,
+      Math.max(0, resolution.proposals.length - 1)
+    );
   }
 
   private async confirmProposal(): Promise<void> {
@@ -962,15 +1002,18 @@ export class SenarsComposer extends BaseComponent {
     if (!proposal) return;
     const original = this.textareaValue.trim() || proposal.text;
     const refs = this.contextRefs;
+    const alternatives = Math.max(0, this.pendingProposals.length - 1);
     this.pendingProposal = null;
+    this.pendingProposals = [];
     this.clearInput();
-    await this.submitProposal(proposal, original, refs);
+    await this.submitProposal(proposal, original, refs, alternatives);
   }
 
   private async submitProposal(
     proposal: ParserProposal,
     originalText: string,
-    refs: string[]
+    refs: string[],
+    alternatives = 0
   ): Promise<void> {
     const controlMode =
       proposal.taskType === 'question'
@@ -1002,7 +1045,7 @@ export class SenarsComposer extends BaseComponent {
         : { reason: result.message, remedy: 'Inspect the refusal or retry the submission.' }
     );
     this.lastOutcome = outcomeFor(outcomeId) ?? null;
-    this.parseNote = `Parser: ${proposal.provenance.parserLabel} · ${Math.round(proposal.confidence * 100)}%`;
+    this.parseNote = `Parser: ${proposal.provenance.parserLabel} · ${Math.round(proposal.confidence * 100)}%${alternatives ? ` · ${alternatives} alternative${alternatives === 1 ? '' : 's'}` : ''}`;
 
     if (result.ok) {
       if (controlMode === 'question') {
@@ -1050,6 +1093,7 @@ export class SenarsComposer extends BaseComponent {
     const ta = e.target as HTMLTextAreaElement;
     this.textareaValue = ta.value;
     if (this.pendingProposal) this.pendingProposal = null;
+    if (this.pendingProposals.length > 0) this.pendingProposals = [];
     this.parseNote = null;
     this.decomposition = decomposeForMode(ta.value, this.mode);
     this.autoResize(ta);

@@ -7,6 +7,7 @@ import {
   $documentEntries,
 } from '../../src/client/core/document';
 import { clearActivity, latestOutcomes } from '../../src/client/core/outcome';
+import { registerParser, resetParsers } from '../../src/client/core/parser';
 import { $chatMessages } from '../../src/client/core/store';
 
 type ComposerEl = HTMLElement & {
@@ -69,7 +70,54 @@ describe('composer parser chain integration', () => {
     expect(el.shadowRoot?.querySelector('[data-action="outcome"]')?.getAttribute('data-status')).toBe(
       'unparsed'
     );
+    expect(
+      el.shadowRoot?.querySelector('[data-action="gate-verdict"]')?.getAttribute('data-verdict')
+    ).toBe('unparsed');
     expect($chatMessages.get()).toHaveLength(0);
+  });
+
+  it('surfaces candidate alternatives and an explicit ambiguity flag', async () => {
+    resetParsers();
+    registerParser({
+      id: 'multi',
+      label: 'Multi',
+      capabilities: ['test'],
+      priority: 60,
+      available: () => true,
+      parse: () => [
+        {
+          parserId: 'multi',
+          text: '<one --> two>.',
+          taskType: 'belief',
+          confidence: 0.6,
+          provenance: { parserId: 'multi', parserLabel: 'Multi' },
+        },
+        {
+          parserId: 'multi',
+          text: '<one --> thing>.',
+          taskType: 'belief',
+          confidence: 0.4,
+          provenance: { parserId: 'multi', parserLabel: 'Multi' },
+        },
+      ],
+    });
+    try {
+      const el = await mount();
+      await type(el, 'ambiguous words');
+      el.shadowRoot?.querySelector<HTMLButtonElement>('.send-btn')?.click();
+      await settle(el);
+
+      const proposal = el.shadowRoot?.querySelector('[data-action="parser-proposal"]');
+      expect(proposal?.getAttribute('data-ambiguous')).toBe('true');
+      expect(
+        el.shadowRoot?.querySelectorAll('[data-action="proposal-candidate"]')
+      ).toHaveLength(2);
+      expect(el.shadowRoot?.querySelector('[data-action="proposal-alternatives"]')?.textContent).toContain(
+        '2 candidates'
+      );
+    } finally {
+      resetParsers();
+    }
   });
 
   it('offers inline confirmation for a below-threshold proposal', async () => {
@@ -100,6 +148,9 @@ describe('composer parser chain integration', () => {
     expect(
       $documentEntries.get().find((entry) => entry.kind === 'task')
     ).toMatchObject({ status: 'refused', correlationId: latestOutcomes()[0]?.id });
+    expect(
+      el.shadowRoot?.querySelector('[data-action="gate-verdict"]')?.getAttribute('data-verdict')
+    ).toBe('refused');
     expect(el.shadowRoot?.querySelector<HTMLTextAreaElement>('textarea')?.value).toBe('');
   });
 });

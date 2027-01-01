@@ -37,6 +37,7 @@ import { narsBackend } from './nars-backend';
 import { newOutcomeId, recordOutcome } from './outcome';
 import { PANEL_KINDS, panelDef } from './panel-defs';
 import { submitReasoningTask, trackControlResult } from './reasoning-submit';
+import { exportShareCard, selectedShareBlock, shareCardModel } from './share-card';
 import { foldableSections, sectionTree } from './sections';
 import {
   $config,
@@ -800,6 +801,32 @@ const copyPermalinkCommand = command(
   { keywords: 'permalink share link url copy' }
 );
 
+const shareCardCommand = command(
+  'view.share-card',
+  'Export share card (PNG)',
+  'View',
+  async () => {
+    const graph = $workspaceGraph.get();
+    const block = selectedShareBlock(graph);
+    if (!block) {
+      Announcer.getInstance().announce('Select or focus a claim first', 'assertive');
+      return;
+    }
+    const ok = await exportShareCard(shareCardModel(block, graph));
+    Announcer.getInstance().announce(
+      ok ? 'Share card exported' : 'Share card export unavailable',
+      ok ? 'polite' : 'assertive'
+    );
+  },
+  {
+    availability: () => ({
+      available: Boolean(selectedShareBlock($workspaceGraph.get())),
+      reason: 'Select or focus a claim to export a share card.',
+    }),
+    keywords: 'share card png export image copy',
+  }
+);
+
 const demoStart = command('demo.start', 'Start offline demo', 'Demos', () => startOfflineDemo(), {
   available: () => true,
   keywords: 'demo offline guided bird animal proof',
@@ -882,6 +909,7 @@ const staticIntents: Record<string, IntentDescriptor> = {
   [demoStart.id]: demoStart,
   [demoExit.id]: demoExit,
   [copyPermalinkCommand.id]: copyPermalinkCommand,
+  [shareCardCommand.id]: shareCardCommand,
   [workspaceUndo.id]: workspaceUndo,
 };
 

@@ -31,7 +31,9 @@ export interface ParserRejection {
   readonly rejected: string;
 }
 
-export type ParserReturn = ParserProposal | ParserRejection | null;
+export type ParserProposalList = readonly ParserProposal[];
+
+export type ParserReturn = ParserProposal | ParserProposalList | ParserRejection | null;
 
 export interface ParserContext {
   readonly signal?: AbortSignal;
@@ -62,6 +64,8 @@ export interface ParseResolution {
   readonly input: string;
   readonly status: ParseStatus;
   readonly proposal?: ParserProposal;
+  /** Every candidate the chain produced, ordered by descending confidence. */
+  readonly proposals: readonly ParserProposal[];
   readonly attempts: readonly ParserAttempt[];
   readonly reason?: string;
   readonly template?: string;
@@ -222,6 +226,12 @@ const isProposal = (value: ParserReturn): value is ParserProposal =>
 const isRejection = (value: ParserReturn): value is ParserRejection =>
   typeof value === 'object' && value !== null && 'rejected' in value;
 
+const normalizeProposals = (result: ParserReturn): ParserProposal[] => {
+  if (isProposal(result)) return [result];
+  if (Array.isArray(result)) return result.filter(isProposal);
+  return [];
+};
+
 /** Resolve input through the registered parser chain in priority order. */
 export async function parseInput(
   input: string,
@@ -230,9 +240,23 @@ export async function parseInput(
   const threshold = context.threshold ?? PARSER_CONFIDENCE_THRESHOLD;
   const text = input.trim();
   const attempts: ParserAttempt[] = [];
-  let best: ParserProposal | undefined;
+  const proposals: ParserProposal[] = [];
   let bestAccepted: ParserProposal | undefined;
   const rejectionReasons: string[] = [];
+
+  const rank = (a: ParserProposal, b: ParserProposal): number =>
+    b.confidence - a.confidence ||
+    (getParser(b.parserId)?.priority ?? 0) - (getParser(a.parserId)?.priority ?? 0) ||
+    a.parserId.localeCompare(b.parserId);
+
+  const consider = (raw: ParserProposal): void => {
+    const confidence = Math.max(0, Math.min(1, raw.confidence));
+    const proposal = { ...raw, confidence };
+    proposals.push(proposal);
+    if (confidence >= threshold && (!bestAccepted || confidence > bestAccepted.confidence)) {
+      bestAccepted = proposal;
+    }
+  };
 
   for (const parser of getParsers()) {
     if (context.signal?.aborted) {
@@ -249,15 +273,22 @@ export async function parseInput(
         attempts.push({ parserId: parser.id, status: 'aborted', reason: 'aborted' });
         break;
       }
-      if (isProposal(result)) {
-        const confidence = Math.max(0, Math.min(1, result.confidence));
-        const proposal = { ...result, confidence };
-        attempts.push({ parserId: parser.id, status: 'proposal', confidence });
-        if (!best || confidence > best.confidence) best = proposal;
-        if (confidence >= threshold) {
-          bestAccepted = proposal;
-          break;
+      if (isProposal(result) || Array.isArray(result)) {
+        const candidates = normalizeProposals(result);
+        if (candidates.length === 0) {
+          attempts.push({ parserId: parser.id, status: 'no-match' });
+          continue;
         }
+        for (const candidate of candidates) consider(candidate);
+        const maxConfidence = Math.max(...candidates.map((candidate) => candidate.confidence));
+        attempts.push({
+          parserId: parser.id,
+          status: 'proposal',
+          confidence: Math.max(0, Math.min(1, maxConfidence)),
+        });
+        // A high-confidence deterministic parser ends the chain; collect all
+        // alternatives that parser proposed but skip slower later parsers.
+        if (candidates.some((candidate) => candidate.confidence >= threshold)) break;
       } else if (isRejection(result)) {
         attempts.push({ parserId: parser.id, status: 'rejected', reason: result.rejected });
         rejectionReasons.push(`${parser.label}: ${result.rejected}`);
@@ -275,16 +306,28 @@ export async function parseInput(
     }
   }
 
+  const ranked = [...proposals].sort(rank);
   if (bestAccepted) {
-    return { input: text, status: 'accepted', proposal: bestAccepted, attempts, threshold };
+    return {
+      input: text,
+      status: 'accepted',
+      proposal: bestAccepted,
+      proposals: ranked,
+      attempts,
+      threshold,
+    };
   }
-  if (best) {
+  if (ranked.length > 0) {
+    const best = ranked[0]!;
+    const ambiguity =
+      ranked.length > 1 ? ` · ${ranked.length} candidates` : '';
     return {
       input: text,
       status: 'needs-confirmation',
       proposal: best,
+      proposals: ranked,
       attempts,
-      reason: `Below confidence threshold (${best.confidence.toFixed(2)} < ${threshold.toFixed(2)})`,
+      reason: `Below confidence threshold (${best.confidence.toFixed(2)} < ${threshold.toFixed(2)})${ambiguity}`,
       threshold,
     };
   }
@@ -299,6 +342,7 @@ export async function parseInput(
   return {
     input: text,
     status: 'unparsed',
+    proposals: [],
     attempts,
     reason,
     template: templateForUnparsed(text),

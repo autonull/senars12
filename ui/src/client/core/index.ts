@@ -636,6 +636,13 @@ export {
 } from './workspace-bindings';
 export { diffWorkspaceGraph } from './workspace-diff';
 export {
+  exportShareCard,
+  type ShareCardModel,
+  selectedShareBlock,
+  shareCardModel,
+  shareCardPng,
+} from './share-card';
+export {
   type Artifact,
   applyWorkspaceOp,
   applyWorkspaceOps,

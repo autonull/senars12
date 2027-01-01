@@ -801,7 +801,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Renderers',
     title: 'Graph renderer — bootstrap',
     surface: 'renderer:graph-2d',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
   },
   {
     id: 'renderer-notebook-bootstrap',
@@ -835,7 +835,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Graph',
     title: 'Belief lens — transitive derivation',
     scenario: 'basic-derivation',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
   },
   {
     id: 'notebook-derivations',
@@ -908,14 +908,14 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     id: 'derivation-record-demo',
     group: 'Fractal',
     title: 'Fractal — a derivation record embeds its proof tree in the node body',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     prepare: derivationRecordDemo,
   },
   {
     id: 'html-body-budget',
     group: 'Fractal',
     title: 'Node budget — over-budget bodies are surfaced, not silent',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     prepare: manyBodiesDemo(30),
   },
 
@@ -1001,7 +1001,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Views',
     title: 'View — graph',
     surface: 'view:graph',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     prepare: mountView('graph'),
   },
   {
@@ -1009,7 +1009,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Views',
     title: 'View — series',
     surface: 'view:series',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     prepare: mountView('series'),
   },
   {
@@ -1017,7 +1017,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Views',
     title: 'View — tree',
     surface: 'view:tree',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     prepare: mountView('tree'),
   },
   {
@@ -1025,7 +1025,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Views',
     title: 'View — table',
     surface: 'view:table',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     prepare: mountView('table'),
   },
   {
@@ -1033,7 +1033,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Views',
     title: 'View — text',
     surface: 'view:text',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     prepare: mountView('text'),
   },
   {
@@ -1041,7 +1041,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Views',
     title: 'View — code',
     surface: 'view:code',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     prepare: mountView('code'),
   },
   {
@@ -1049,7 +1049,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Views',
     title: 'View — diff',
     surface: 'view:diff',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     prepare: mountView('diff'),
   },
   {
@@ -1057,7 +1057,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Views',
     title: 'View — empty state',
     surface: 'view:empty',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     prepare: mountEmptyView,
   },
 
@@ -1082,35 +1082,35 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     id: 'state-empty',
     group: 'States',
     title: 'State — empty workspace',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     prepare: emptyShell,
   },
   {
     id: 'state-loading',
     group: 'States',
     title: 'State — connecting',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     prepare: setConnection('connecting'),
   },
   {
     id: 'state-disconnected',
     group: 'States',
     title: 'State — disconnected',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     prepare: setConnection('disconnected'),
   },
   {
     id: 'state-reconnecting',
     group: 'States',
     title: 'State — reconnecting',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     prepare: setConnection('reconnecting'),
   },
   {
     id: 'state-error-boundary',
     group: 'States',
     title: 'State — error boundary',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     prepare: raiseAppError,
   },
   {
@@ -1118,7 +1118,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'States',
     title: 'State — wide viewport (1920×1080)',
     scenario: 'basic-derivation',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     viewport: { width: 1920, height: 1080 },
     layout: 'breadthfirst',
     prepare: async ({ settle }) => {
@@ -1131,14 +1131,14 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     id: 'graph-narrow',
     group: 'Responsive',
     title: 'Narrow viewport — single column',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     viewport: NARROW,
   },
   {
     id: 'graph-medium',
     group: 'Responsive',
     title: 'Medium viewport — two column',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     viewport: MEDIUM,
   },
 
@@ -1148,7 +1148,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Overlays',
     title: 'Settings overlay',
     surface: 'overlay:settings',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     prepare: openOverlay('settings'),
   },
   {
@@ -1156,7 +1156,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Overlays',
     title: 'Command palette',
     surface: 'overlay:palette',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     prepare: openOverlay('palette'),
   },
   {
@@ -1164,7 +1164,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Overlays',
     title: 'Keyboard shortcuts',
     surface: 'overlay:shortcuts',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     prepare: openOverlay('shortcuts'),
   },
   {
@@ -1172,7 +1172,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Overlays',
     title: 'Display popover',
     surface: 'overlay:display',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     prepare: async ({ page }) => {
       await page.evaluate(() => {
         const api = (window as Record<string, unknown>).__testApi as {
@@ -1190,7 +1190,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Overlays',
     title: 'Telemetry overlay',
     surface: 'overlay:telemetry',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     prepare: openOverlay('telemetry'),
   },
   {
@@ -1198,7 +1198,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Overlays',
     title: 'Timeline overlay',
     surface: 'overlay:timeline',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     prepare: openOverlay('timeline'),
   },
   {
@@ -1206,7 +1206,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Overlays',
     title: 'Table of contents overlay',
     surface: 'overlay:toc',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     prepare: openOverlay('toc'),
   },
   {
@@ -1214,7 +1214,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Overlays',
     title: 'Provider overlay',
     surface: 'overlay:provider',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     prepare: openOverlay('provider'),
   },
   {
@@ -1224,7 +1224,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     surface: 'overlay:explain',
     journey: true,
     scenario: 'basic-derivation',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     prepare: openOverlayWithRef('explain', ['derivation', 'claim']),
   },
   {
@@ -1233,7 +1233,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     title: 'Artifact viewer — typed output',
     surface: 'overlay:artifact',
     scenario: 'basic-derivation',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     prepare: openOverlayWithRef('artifact', ARTIFACT_KINDS),
   },
   {
@@ -1242,7 +1242,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     title: 'Related blocks — neighborhood',
     surface: 'overlay:related',
     scenario: 'basic-derivation',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     prepare: openOverlayWithRef('related', ['derivation', 'claim']),
   },
   {
@@ -1251,7 +1251,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     title: 'Block menu — node actions',
     surface: 'overlay:block-menu',
     scenario: 'basic-derivation',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     prepare: openOverlayWithRef('block-menu', ['derivation', 'claim']),
   },
   {
@@ -1259,7 +1259,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Overlays',
     title: 'Tool approval — pending prompt',
     surface: 'overlay:tool-approval',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     prepare: async ({ page }) => {
       await page.evaluate(() => {
         (
@@ -1288,7 +1288,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Overlays',
     title: 'Config changes — audit trail',
     surface: 'overlay:config-log',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     prepare: openConfigLog,
   },
   {
@@ -1296,7 +1296,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Overlays',
     title: 'Nested overlays — drill-down breadcrumb',
     scenario: 'basic-derivation',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     prepare: async ({ page }) => {
       const ref = await resolveBlockRef(page, ['derivation', 'claim']);
       await page.evaluate((blockRef) => {
@@ -1348,7 +1348,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     title: 'Node detail drawer — inspector follows selection',
     surface: 'overlay:inspector',
     journey: true,
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     prepare: async ({ page, settle }) => {
       await isolateGraph(page);
       await settle();
@@ -1528,9 +1528,14 @@ const HAND_CURATED_CELLS: VisualCell[] = [
                 };
               };
               if (vp.viewId === 'graph-view-1') {
-                // Refit after the hierarchical layout animation settles:
-                // the mount-time fit frames pre-layout positions.
-                vp.adapter?.fit?.('legible');
+                // Pin a deterministic layout for capture; the authored `cose`
+                // simulation can still be settling when the shot is taken.
+                vp.scope?.layout.set('breadthfirst');
+                vp.adapter?.runLayout?.('breadthfirst', { animate: false });
+                const ids = (vp.spec?.nodes ?? [])
+                  .filter((n) => n.visible !== false)
+                  .map((n) => n.id);
+                vp.adapter?.fit?.('legible', ids.length > 0 ? ids : undefined);
               }
               if (vp.viewId === 'graph-view-2') {
                 vp.scope?.layout.set('grid');
@@ -1571,7 +1576,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     explain: 'Inspect a claim in the Knowledge workspace, then revise, retract or undo it with an audit trail.',
     journey: true,
     scenario: 'basic-derivation',
-    hash: '#panels=none&renderer=graph-2d',
+    hash: '?preset=workspace-graph',
     prepare: async ({ page, settle }) => {
       await settle();
       await page.locator('knowledge-dock s-knowledge-panel [data-claim]').first().waitFor();

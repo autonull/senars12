@@ -297,7 +297,13 @@ The UI is an arrangement engine, not a set of pages.
     `spacegraph/active-viewport.ts`) read/write the scope only when `view-id`
     is set, else the global atoms. Data atoms stay shared. Two `graph-surface`
     cells with distinct `viewId`s (preset `workspace-multi-graph`) are fully
-    independent views of the same substrate.
+    independent views of the same substrate. Per-pane scope state serializes
+    into the permalink `views=` record (`core/workspace-address.ts` ↔
+    `core/view-scope.ts`) and restores after a late authored seed; the
+    composer's parser chain returns ranked `proposals[]` (arrays supported)
+    so the admission UI can show candidates/ambiguity plus a gate-verdict chip
+    derived from the outcome record. `view.share-card` exports the
+    selected/focused claim via `core/share-card.ts`.
   - Legacy app modules (`ask`, `hud`, `explore`, `goals`, `notebook`, `console`,
     `lab`, `studio`) and the old app shell/drawer were deleted in S2. Every
     capability lives in a Workspace preset/surface; do not add per-app entries.
