@@ -367,6 +367,20 @@ const viewTrace = command(
     keywords: 'trace replay timeline debug debugger events',
   }
 );
+const workspaceFocusSurface = command(
+  'workspace.focus-surface',
+  'Focus workspace surface',
+  'View',
+  (args) => {
+    const surface = String((args as { surface?: unknown }).surface ?? '');
+    if (surface) eventBus.emit('workspace:focus-surface', { surface });
+  },
+  {
+    paletteHidden: true,
+    parse: (args) => ({ surface: String((args as { surface?: unknown }).surface ?? '') }),
+    keywords: 'workspace surface focus pane',
+  }
+);
 
 const viewFoldAll = command(
   'view.fold-all',
@@ -900,6 +914,7 @@ const staticIntents: Record<string, IntentDescriptor> = {
   [overlayPalette.id]: overlayPalette,
   [overlayProvider.id]: overlayProvider,
   [viewFoldAll.id]: viewFoldAll,
+  [workspaceFocusSurface.id]: workspaceFocusSurface,
   [viewTrace.id]: viewTrace,
   [overlayCascadeCmd.id]: overlayCascadeCmd,
   [overlayTileCmd.id]: overlayTileCmd,

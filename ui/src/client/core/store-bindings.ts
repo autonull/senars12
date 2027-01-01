@@ -57,6 +57,10 @@ import {
   $logicEngines,
   $logicHistory,
   $logicResult,
+  $oracleEngines,
+  $oracleHistory,
+  $oracleOperations,
+  $oracleResult,
   $shareUrl,
   $cycleCount,
   $cycleState,
@@ -250,6 +254,10 @@ export function applyServerMessage(msg: IncomingFromServer): void {
         atoms: msg.atoms,
         result: msg.result,
         error: msg.error,
+        mode: msg.mode,
+        format: msg.format,
+        space: msg.space,
+        unavailable: msg.unavailable,
       });
       break;
 
@@ -264,6 +272,20 @@ export function applyServerMessage(msg: IncomingFromServer): void {
         : $logicHistory.get();
       $logicHistory.set([msg, ...rest].slice(0, 50));
       saveLogicResult(msg);
+      break;
+    }
+
+    case 'oracle.enginesListed':
+      $oracleEngines.set(msg.engines);
+      $oracleOperations.set(msg.operations);
+      break;
+
+    case 'oracle.result': {
+      $oracleResult.set(msg);
+      const rest = msg.id
+        ? $oracleHistory.get().filter((item) => item.id !== msg.id)
+        : $oracleHistory.get();
+      $oracleHistory.set([msg, ...rest].slice(0, 30));
       break;
     }
 

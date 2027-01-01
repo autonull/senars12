@@ -71,12 +71,22 @@ export const KnowledgeRedoneMsg = msg('knowledge.redone', {
   ok: z.boolean(),
   detail: z.string().optional(),
 });
+export const KnowledgeMettaModeSchema = z.enum(['auto', 'filter', 'eval']);
+export type KnowledgeMettaMode = z.infer<typeof KnowledgeMettaModeSchema>;
+export const KnowledgeMettaResultFormatSchema = z.enum(['list', 'eval', 'define', 'error']);
+export type KnowledgeMettaResultFormat = z.infer<typeof KnowledgeMettaResultFormatSchema>;
 export const KnowledgeMettaQueryMsg = msg('knowledge.metta.query', {
   query: z.string().default(''),
+  mode: KnowledgeMettaModeSchema.default('auto'),
+  space: z.string().optional(),
 });
 export const KnowledgeMettaResultMsg = msg('knowledge.mettaResult', {
   query: z.string(),
   atoms: z.array(z.string()),
   result: z.string().optional(),
   error: z.string().optional(),
+  mode: KnowledgeMettaModeSchema.optional(),
+  format: KnowledgeMettaResultFormatSchema.optional(),
+  space: z.string().optional(),
+  unavailable: z.boolean().optional(),
 });

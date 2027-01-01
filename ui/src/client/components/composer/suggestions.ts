@@ -1,25 +1,16 @@
 import { html, type TemplateResult } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
-
-export const SLASH_COMMANDS = [
-  { id: '/lens', label: '/lens belief|goal|contradiction — Switch cognitive lens' },
-  { id: '/focus', label: '/focus <term> — Focus on a concept' },
-  { id: '/config', label: '/config <key> <value> — Set a config value' },
-  { id: '/clear', label: '/clear — Clear chat history' },
-  { id: '/help', label: '/help — Show available commands' },
-] as const;
-
+import { SLASH_SUGGESTIONS } from '../../core/slash-commands';
+export const SLASH_COMMANDS = SLASH_SUGGESTIONS;
 export interface Suggestion {
   id: string;
   label: string;
   type: 'slash' | 'mention';
 }
-
 interface NodeLabel {
   readonly label?: string;
   readonly term?: string;
 }
-
 export const suggestionsFor = (
   text: string,
   cursor: number,
@@ -35,7 +26,6 @@ export const suggestionsFor = (
       type: 'slash' as const,
     }));
   }
-
   const atPrefix = before.match(/(^|\s)(@\w*)$/)?.[2];
   if (!atPrefix) return [];
   const query = atPrefix.slice(1).toLowerCase();
@@ -52,7 +42,6 @@ export const suggestionsFor = (
       type: 'mention' as const,
     }));
 };
-
 export const applySuggestionToText = (
   text: string,
   cursor: number,
@@ -65,14 +54,12 @@ export const applySuggestionToText = (
       : before.replace(/@\w*$/, `@${suggestion.label} `);
   return prefix + text.slice(cursor);
 };
-
 export interface SuggestionListOptions {
   readonly suggestions: readonly Suggestion[];
   readonly suggestionIndex: number;
   readonly onApply: (suggestion: Suggestion) => void;
   readonly onHover: (index: number) => void;
 }
-
 export const renderSuggestionList = ({
   suggestions,
   suggestionIndex,

@@ -37,6 +37,8 @@ import '../../components/instrument/drive-inspector';
 import '../../components/instrument/evidence-braid';
 import '../../components/instrument/gate-inspector';
 import '../../components/instrument/lazy-logic-workbench';
+import '../../components/instrument/lazy-oracle-inspector';
+import '../../components/studio/lazy-capability-map';
 import '../../core/logic-commands';
 import '../../components/instrument/trace-viewer';
 
@@ -391,6 +393,8 @@ const workspaceDebug: Composition = {
     { surface: 's-counterfactual-panel' },
     { surface: 's-evidence-braid' },
     { surface: 's-derivation-hierarchy' },
+    { surface: 'lazy-capability-map' },
+    { surface: 'lazy-oracle-inspector' },
   ],
   globals: GLOBALS,
 };
@@ -423,6 +427,23 @@ const workspaceLogic: Composition = {
   globals: GLOBALS,
 };
 
+/** Capability product map + honest oracle engine availability/run surface. */
+const workspaceCapabilities: Composition = {
+  id: 'workspace-capabilities',
+  name: 'Capabilities',
+  purpose: 'configure',
+  glyphId: 'configure',
+  layout: 'grid',
+  columns: 'minmax(0, 1.15fr) minmax(0, 1fr)',
+  rows: 'minmax(0, 1fr)',
+  areas: '"map oracles"',
+  cells: [
+    { surface: 'lazy-capability-map', area: 'map' },
+    { surface: 'lazy-oracle-inspector', area: 'oracles' },
+  ],
+  globals: GLOBALS,
+};
+
 /** Every Workspace arrangement, in preset-menu order. */
 export const WORKSPACE_PRESETS: readonly Composition[] = [
   workspaceMissionControl,
@@ -431,6 +452,7 @@ export const WORKSPACE_PRESETS: readonly Composition[] = [
   workspaceNotebook,
   workspaceConsole,
   workspaceLogic,
+  workspaceCapabilities,
   workspaceKnowledge,
   knowledgeBubble,
   workspaceCustomize,

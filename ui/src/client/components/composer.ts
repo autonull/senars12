@@ -63,6 +63,7 @@ import { renderComposerActions, renderModeControls, renderRunControls } from './
 import { renderInputEditor } from './composer/input';
 import { renderOutcome, renderParserProposal, renderParserStatus } from './composer/parser-status';
 import { applySuggestionToText, type Suggestion, suggestionsFor } from './composer/suggestions';
+import { dispatchSlashCommand } from '../core/slash-commands';
 import { observePaneVisibility } from './pane-visibility';
 import './contradiction-badge';
 import './outcome-markers';
@@ -989,6 +990,13 @@ export class SenarsComposer extends BaseComponent {
   }
 
   private async processInput(content: string, mode: ComposerMode, refs: string[]): Promise<void> {
+    if (content.startsWith('/')) {
+      const result = dispatchSlashCommand(content);
+      if (result.handled) {
+        this.parseNote = result.message ?? (result.ok ? `Command: ${content.split(/\s+/)[0]}` : 'Command unavailable');
+        return;
+      }
+    }
     this.parseNote = 'Parsing…';
     this.pendingProposal = null;
     this.pendingProposals = [];

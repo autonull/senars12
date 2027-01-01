@@ -51,9 +51,22 @@ describe('P6 MeTTa browse, notebook export/share and NAR curation wiring', () =>
     const metta = createMettaBrowse(() => nar);
     const all = await metta('');
     expect(all.atoms).toEqual(['(bird --> animal)', '(robin --> bird)']);
+    expect(all.mode).toBe('auto');
+    expect(all.format).toBe('list');
+    expect(all.space).toBe('nar-beliefs');
     expect((await metta('robin')).atoms).toEqual(['(robin --> bird)']);
+    expect((await metta('robin')).format).toBe('list');
     expect((await metta('(+ 2 3)')).result).toBe('5');
+    expect((await metta('(+ 2 3)')).format).toBe('eval');
     expect((await metta('(invalid')).error).toBeTruthy();
+    expect((await metta('(invalid')).format).toBe('error');
+    const forcedFilter = await metta('(+ 2 3)', { mode: 'filter' });
+    expect(forcedFilter.format).toBe('list');
+    expect(forcedFilter.atoms).toEqual([]);
+    const badSpace = await metta('robin', { space: 'unknown-space' });
+    expect(badSpace.format).toBe('error');
+    expect(badSpace.space).toBe('unknown-space');
+    expect(badSpace.error).toContain('Unknown MeTTa space');
   });
 
   it('exports notebook briefs in markdown, mermaid and narsese and creates share links', async () => {

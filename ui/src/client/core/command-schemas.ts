@@ -67,6 +67,9 @@ export const ViewPanelSchema = z.object({
 });
 
 export const ViewFoldAllSchema = z.object({});
+export const WorkspaceFocusSurfaceSchema = z.object({
+  surface: z.string().min(1),
+});
 
 /** Reasoning commands. */
 export const ReasoningSubmitSchema = z.object({
@@ -160,6 +163,7 @@ export const COMMAND_SCHEMAS: Record<string, z.ZodSchema> = {
   'view.panel.chat': ViewPanelSchema,
   'view.panel.lens-designer': ViewPanelSchema,
   'view.fold-all': ViewFoldAllSchema,
+  'workspace.focus-surface': WorkspaceFocusSurfaceSchema,
 
   'reasoning.submit': ReasoningSubmitSchema,
   'reasoning.step': ReasoningStepSchema,

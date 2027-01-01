@@ -5,4 +5,5 @@ export { SDriveInspector } from './drive-inspector';
 export { SEvidenceBraid } from './evidence-braid';
 export { SGateInspector } from './gate-inspector';
 export { SLogicWorkbench } from './logic-workbench';
+export { SOracleInspector } from './oracle-inspector';
 export { STraceViewer } from './trace-viewer';

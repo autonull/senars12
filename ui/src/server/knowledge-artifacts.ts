@@ -14,6 +14,7 @@ import { unique } from '@senars/util';
 import type { NarLike } from './server-utils';
 
 const MAX_METTA_ATOMS = 100;
+export const METTA_BELIEF_SPACE = 'nar-beliefs';
 
 /** Browse NAR beliefs as a MeTTa space and evaluate bounded MeTTa expressions. */
 export function createMettaBrowse(nar: () => NarLike | undefined): NonNullable<AgentKnowledgeOps['metta']> {
@@ -22,19 +23,54 @@ export function createMettaBrowse(nar: () => NarLike | undefined): NonNullable<A
       .sort((a, b) => a.localeCompare(b))
       .slice(0, MAX_METTA_ATOMS);
 
-  return async (query: string): Promise<AgentMettaResult> => {
+  return async (query, options = {}): Promise<AgentMettaResult> => {
+    const mode = options.mode ?? 'auto';
+    const requestedSpace = options.space?.trim() || METTA_BELIEF_SPACE;
+    if (requestedSpace !== METTA_BELIEF_SPACE) {
+      return {
+        query,
+        atoms: [],
+        error: `Unknown MeTTa space "${requestedSpace}". Available: ${METTA_BELIEF_SPACE}.`,
+        mode,
+        format: 'error',
+        space: requestedSpace,
+      };
+    }
     const space = atoms();
     const trimmed = query.trim();
-    if (!trimmed) return { query: '', atoms: space };
-    if (!trimmed.startsWith('(')) {
+    if (!trimmed) {
+      return { query: '', atoms: space, mode, format: 'list', space: METTA_BELIEF_SPACE };
+    }
+    const shouldEvaluate = mode === 'eval' || (mode === 'auto' && trimmed.startsWith('('));
+    if (!shouldEvaluate) {
       const needle = trimmed.toLowerCase();
-      return { query: trimmed, atoms: space.filter((a) => a.toLowerCase().includes(needle)) };
+      return {
+        query: trimmed,
+        atoms: space.filter((a) => a.toLowerCase().includes(needle)),
+        mode: 'filter',
+        format: 'list',
+        space: METTA_BELIEF_SPACE,
+      };
     }
     try {
       const result = await evaluateMeTTaExpression(trimmed);
-      return { query: trimmed, atoms: space, result: formatMeTTaAtom(result) };
+      return {
+        query: trimmed,
+        atoms: space,
+        result: formatMeTTaAtom(result),
+        mode,
+        format: /^\(\s*=/.test(trimmed) ? 'define' : 'eval',
+        space: METTA_BELIEF_SPACE,
+      };
     } catch (error) {
-      return { query: trimmed, atoms: space, error: (error as Error).message };
+      return {
+        query: trimmed,
+        atoms: space,
+        error: (error as Error).message,
+        mode,
+        format: 'error',
+        space: METTA_BELIEF_SPACE,
+      };
     }
   };
 }

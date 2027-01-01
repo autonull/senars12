@@ -17,6 +17,7 @@ import * as componentHandlers from './component-handlers';
 import * as connectionHandlers from './connection-handlers';
 import * as exceedanceHandlers from './exceedance-handlers';
 import * as logicHandlers from './logic-handlers';
+import * as oracleHandlers from './oracle-handlers';
 import * as knowledgeHandlers from './knowledge-handlers';
 import * as handlers from './handlers';
 import * as replayHandlers from './replay-handlers';
@@ -56,6 +57,8 @@ const SERVER_HANDLERS: Readonly<Record<string, ServerHandler>> = {
   'logic.counterexample': logicHandlers.handleLogicCounterexample as ServerHandler,
   'logic.check': logicHandlers.handleLogicCheck as ServerHandler,
   'logic.convert': logicHandlers.handleLogicConvert as ServerHandler,
+  'oracle.engines': oracleHandlers.handleOracleEngines as ServerHandler,
+  'oracle.run': oracleHandlers.handleOracleRun as ServerHandler,
   'agent.select': handlers.handleAgentSelect as ServerHandler,
   'agent.run.control': runsHandlers.handleAgentRunControl as ServerHandler,
   'agent.checkpoints': replayHandlers.handleAgentCheckpoints as ServerHandler,

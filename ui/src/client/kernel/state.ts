@@ -25,6 +25,9 @@ import type {
   LogicEngineHealth,
   LogicResultFrame,
   MemoryFileFrame,
+  OracleEngineHealth,
+  OracleOperationInfo,
+  OracleResultFrame,
 } from '@senars/protocol/index';
 
 export type { GraphNodeData };
@@ -157,10 +160,23 @@ export const $knowledgeContradictions = atom<KnowledgeContradictionFrame[]>([]);
 export const $knowledgeClaims = atom<KnowledgeClaimFrame[]>([]);
 export const $knowledgeClaim = atom<KnowledgeClaimFrame | null>(null);
 export const $knowledgeAudit = atom<KnowledgeAuditEntry[]>([]);
-export const $mettaResult = atom<{ query: string; atoms: string[]; result?: string; error?: string } | null>(null);
+export const $mettaResult = atom<{
+  query: string;
+  atoms: string[];
+  result?: string;
+  error?: string;
+  mode?: 'auto' | 'filter' | 'eval';
+  format?: 'list' | 'eval' | 'define' | 'error';
+  space?: string;
+  unavailable?: boolean;
+} | null>(null);
 export const $logicEngines = atom<LogicEngineHealth[]>([]);
 export const $logicResult = atom<LogicResultFrame | null>(null);
 export const $logicHistory = atom<LogicResultFrame[]>([]);
+export const $oracleEngines = atom<OracleEngineHealth[]>([]);
+export const $oracleOperations = atom<OracleOperationInfo[]>([]);
+export const $oracleResult = atom<OracleResultFrame | null>(null);
+export const $oracleHistory = atom<OracleResultFrame[]>([]);
 export const $artifacts = atom<ArtifactFrame[]>([]);
 export const $artifactContent = atom<{ id: string; title: string; format: ArtifactFormat; content: string } | null>(null);
 export const $artifactExport = atom<{ filename: string; format: ArtifactFormat; content: string } | null>(null);

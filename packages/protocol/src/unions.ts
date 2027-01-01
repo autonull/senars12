@@ -122,6 +122,12 @@ import {
   LogicProveMsg,
   LogicResultMsg,
 } from './logic';
+import {
+  OracleEnginesListedMsg,
+  OracleEnginesMsg,
+  OracleResultMsg,
+  OracleRunMsg,
+} from './oracle';
 import { ObjectSetMsg } from './object-patch';
 import { ParserTranslateMsg, ParserTranslateResultMsg } from './parser';
 import {
@@ -184,6 +190,8 @@ export const IncomingFromClient = z.discriminatedUnion('type', [
   LogicCounterexampleMsg,
   LogicCheckMsg,
   LogicConvertMsg,
+  OracleEnginesMsg,
+  OracleRunMsg,
   AgentSelectMsg,
   AgentCheckpointRestoreMsg,
   AgentReplayMsg,
@@ -253,6 +261,8 @@ export const IncomingFromServer = z.discriminatedUnion('type', [
   KnowledgeMettaResultMsg,
   LogicEnginesListedMsg,
   LogicResultMsg,
+  OracleEnginesListedMsg,
+  OracleResultMsg,
   AgentActivityMsg,
   AgentBackendsMsg,
   AgentPendingMsg,

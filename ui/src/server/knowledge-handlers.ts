@@ -136,12 +136,34 @@ export async function handleKnowledgeAudit(ctx: ServerHandlerContext): Promise<v
 
 export async function handleKnowledgeMettaQuery(
   ctx: ServerHandlerContext,
-  msg: { type: 'knowledge.metta.query'; query: string }
+  msg: {
+    type: 'knowledge.metta.query';
+    query: string;
+    mode?: 'auto' | 'filter' | 'eval';
+    space?: string;
+  }
 ): Promise<void> {
   const context = ctx as Context;
   const ops = knowledgeOps(context);
-  if (!ops?.metta) return fail(context, 'metta');
-  send(context, { type: 'knowledge.mettaResult', ...(await ops.metta(msg.query)) });
+  if (!ops?.metta) {
+    send(context, {
+      type: 'knowledge.mettaResult',
+      query: msg.query,
+      atoms: [],
+      error: 'MeTTa is unavailable for the active backend.',
+      mode: msg.mode ?? 'auto',
+      format: 'error',
+      unavailable: true,
+    });
+    return;
+  }
+  send(context, {
+    type: 'knowledge.mettaResult',
+    ...(await ops.metta(msg.query, {
+      mode: msg.mode ?? 'auto',
+      ...(msg.space !== undefined ? { space: msg.space } : {}),
+    })),
+  });
 }
 
 export async function handleKnowledgeUndo(

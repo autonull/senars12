@@ -197,6 +197,62 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
      slash-command parity statuses; add parity/availability tests.
   4. Run the semantic verification gates from §5, update this plan, commit.
 
+### Session 3 — P1 complete
+- Oracle gateway:
+  - `ui/src/server/oracle-service.ts` probes Z3/Clingo/MiniSat/Tau Prolog/MeTTa/
+    custom with explicit `available|unavailable|misconfigured|offline`, reason,
+    required adapter/env path, budget metadata from `ORACLE_SPECS`, and lazy
+    imports of WASM/native engine adapters. Bounded `oracle.run` executes Z3,
+    Clingo, MiniSat, Tau Prolog and MeTTa with structured errors.
+  - `packages/protocol/src/oracle.ts` adds `oracle.engines`,
+    `oracle.enginesListed`, `oracle.run`, `oracle.result`; server handlers in
+    `ui/src/server/oracle-handlers.ts`; client atoms/bindings added.
+  - `s-oracle-inspector` (lazy `lazy-oracle-inspector`) shows availability
+    matrix, spec catalog (provider/env/budget/offline), run form, result/error
+    and history; included in the new `workspace-capabilities` preset and the
+    Debug preset.
+- MeTTa depth:
+  - `knowledge.metta.query` now accepts `mode: auto|filter|eval` and `space`;
+    result includes `mode`, `format: list|eval|define|error`, `space`, and
+    `unavailable`. Default space `nar-beliefs`; unknown spaces return explicit
+    errors; no fake rewrite traces.
+  - Knowledge MeTTa surface renders mode/space controls, format/space feedback,
+    stateless definition-result label and honest unavailable state.
+- Capability map + parity:
+  - `scripts/capability-map.ts` generates
+    `ui/src/client/core/capability-map.generated.ts` from manifest + inventory +
+    explicit wiring rules (`pnpm capability:map` / `:check`). Statuses per entry
+    (`UI-wired`, `protocol-ready`, `CLI-only`, `missing probe`) each carry an
+    availability state; includes faculties, oracle operations, tests/sources and
+    slash-command parity.
+  - `s-capability-map` (lazy `lazy-capability-map`) supports category/status/
+    query filters, row detail (dependsOn/tests/sources), slash parity and oracle
+    operation lists; included in `workspace-capabilities` and the Debug preset.
+  - `core/slash-parity.ts` + `core/slash-commands.ts` reconcile CLI slash
+    commands: composer slash dispatch wires `/drives`, `/logic`, `/believe`,
+    `/ask`, `/goal`, `/run`, `/derive`, `/lm-status`, `/config`, `/lens`,
+    `/focus`, `/clear`, `/help`; `/episode(s)`, `/self*`, `/rl-status`, file and
+    quit commands return honest CLI-only/protocol-ready messages instead of
+    dead controls. Added hidden `workspace.focus-surface` intent.
+- Tests added/updated:
+  - `ui/tests/server/oracle-gateway.test.ts` (real engines, bounds, unavailable,
+    protocol directions/handlers, WS round-trip).
+  - `ui/tests/components/oracle-inspector.test.ts`,
+    `capability-map.test.ts`, `capability-parity.test.ts`,
+    `knowledge-metta-depth.test.ts`; extended `knowledge-artifacts.test.ts`.
+- Verification (this session):
+  - UI `pnpm typecheck`, `test:design`, `test:a11y`, `test:craft`,
+    `test:unit` (after workspace preset expectation update),
+    `generate:visual-cells:check`, `pnpm build` — all green.
+  - Root `pnpm typecheck`, `capability:inventory:check`, `capability:map:check`
+    green. Root `pnpm test:unit` has 3 pre-existing unrelated failures observed
+    (`honesty-scan` dock-host stub, `layout-registry` getLayout, routes ready
+    503); none touch TODO38 files.
+- Bundle budget raised 524.0 → 549.0 KiB with rationale in
+  `ui/bundle-budget.json` (lazy capability-map data chunk + oracle inspector +
+  slash parity).
+- Next: P2 autonomy/self/learning/RLFP read-only inspectors.
+
 ---
 
 ## 3. Phases
@@ -232,33 +288,33 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
   cases (no mocks for core logic).
 
 ### P1 — Oracle engine gateway, health and MeTTa depth
-- [ ] Add an oracle engine availability/execution service:
+- [x] Add an oracle engine availability/execution service:
   - probe Z3, Clingo, MiniSat, Tau Prolog, MeTTa, custom (native binary vs WASM).
   - return explicit `available | unavailable | misconfigured | offline` with
     reason, required env/path, timeout/cost/latency budget; never fabricate a run.
-- [ ] Protocol frames + client atoms for `oracle.engines` and bounded
+- [x] Protocol frames + client atoms for `oracle.engines` and bounded
   `oracle.run` (engine model solve, ASP/CNF/Prolog/MeTTa query/eval); gate by
   capability and lazily import WASM/native adapters.
-- [ ] `s-oracle-inspector` surface: operation catalog from `ORACLE_SPECS` /
+- [x] `s-oracle-inspector` surface: operation catalog from `ORACLE_SPECS` /
   `capability-manifest.json` (provider, env, offline, cost/latency), availability
   matrix, last run/error, run form for selected safe engine operation.
-- [ ] Upgrade MeTTa knowledge/instrument:
+- [x] Upgrade MeTTa knowledge/instrument:
   - structured atom/space view, query/eval, define/rewrite form where supported;
   - honest unavailable state and explicit `space`/format feedback;
   - no fake rewrite traces.
-- [ ] Lazy-load engine adapters and keep them out of eager app chunks.
+- [x] Lazy-load engine adapters and keep them out of eager app chunks.
 
 ### P1 — Capability map and command parity
-- [ ] Add a Capability Map surface (Workspace) driven by
+- [x] Add a Capability Map surface (Workspace) driven by
   `capability-manifest.json` / generated inventory: faculties → oracle
   operations → tests/sources; filter by category and status
   (`UI-wired`, `protocol-ready`, `CLI-only`, `missing probe`).
-- [ ] Reconcile CLI slash commands with Workspace commands/palette:
+- [x] Reconcile CLI slash commands with Workspace commands/palette:
   - wire `/drives`, `/episode`, `/episodes`, `/self*`, `/rl-status`, logic
     commands to existing/new surfaces where the backend exists;
   - mark truly CLI-only operations honestly (reason/availability) instead of
     rendering dead controls.
-- [ ] Add tests ensuring every UI-exposed command maps to a registered handler/
+- [x] Add tests ensuring every UI-exposed command maps to a registered handler/
   intent and every capability action has an availability state.
 
 ### P2 — Autonomy, self-improvement, learning and RLFP surfaces
@@ -304,9 +360,11 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
 - [x] Keep semantic verification green: `pnpm typecheck`, `pnpm test:unit`,
   `pnpm test:design`, `pnpm test:a11y`, `pnpm test:craft`, protocol/server parity
   tests, `pnpm generate:visual-cells:check`, `pnpm build` (bundle budget).
-- [ ] Lazy-load logic/oracle/game workbenches (logic workbench done; oracle/game
-  remain); raise `ui/bundle-budget.json` only deliberately with a rationale in
-  the same change (TODO38 P0 raised total cap 520.0 → 524.0 KiB with rationale).
+- [ ] Lazy-load logic/oracle/game workbenches (logic + oracle done; game remains,
+  tracked in P3); raise `ui/bundle-budget.json` only deliberately with a
+  rationale in the same change (TODO38 P0 raised total cap 520.0 → 524.0 KiB;
+  P1 raised it to 549.0 KiB for oracle inspector/capability map data and
+  slash parity, with rationale).
 - [ ] **No compare while actively developing/experimenting with the UI** — visual
   compare/baseline update is an explicit later stabilization task, never a
   routine gate.
