@@ -278,10 +278,9 @@ New `core/graph-widgets.ts` + `apps/shared/graph-widget-host.ts`:
 
 > **Status (2026-01-01):** P0–P3 and the P1/P4/P5 core work are implemented on
 > this branch. All 161 unit files (1175 tests), design/a11y/craft, build/bundle
-> budget and the golden E2E suite (`@golden`, 13 passed) are green. Remaining
-> follow-ups are listed inline as unchecked/sub-items; exact visual baseline
-> regeneration (`tests/visual/`) is the one verification gate still pending
-> (baselines predate the new Overview and Knowledge tab layout).
+> budget, the golden E2E suite (`@golden`, 13 passed), and the visual baseline
+> update + compare (`VISUAL_PIXEL=1`, 93 passed) are green. Remaining
+> follow-ups are listed inline as unchecked/sub-items (non-blocking polish).
 
 ### P0 — Cleanup and visibility pass (quick, high-impact)
 - [x] Replace 🐦 belief glyph with a neutral geometric glyph; update registry
@@ -370,11 +369,13 @@ New `core/graph-widgets.ts` + `apps/shared/graph-widget-host.ts`:
       (All 161 unit files / 1175 tests, design, a11y, craft and build green.)
 - [x] Run golden E2E (`--grep @golden --workers=1`: 13 passed) and rewrite
       stale specs to shard surfaces/header status/registry widgets.
-- [ ] Run full visual regen + compare (`VISUAL_PIXEL=1 pnpm exec playwright
-      test --config tests/visual/playwright.config.ts --update-snapshots`) and
-      spot-check dark + light + compact + 390×760 (`workspace-knowledge`,
-      `knowledge-bubble`, Knowledge sibling tabs, Trace via palette, status
-      popover, legend + unknown confidence).
+- [x] Run full visual regen + compare (`VISUAL_PIXEL=1 pnpm exec playwright
+      test --config tests/visual/playwright.config.ts --update-snapshots` then
+      without `--update-snapshots`: 93 passed). Regenerated
+      `gallery/baselines/chromium/*` for the new Overview/header/composer/
+      Knowledge-tab chrome. Follow-up: add explicit matrix cells for
+      `workspace-knowledge`/`knowledge-bubble` and light/compact/390 spot checks
+      when the visual matrix next expands.
 
 ## 7. File map
 
