@@ -27,5 +27,18 @@ test('mission control: docked composer admits a belief into the graph @golden', 
   await composer.locator('textarea').fill('<robin --> bird>.');
   await composer.locator('.send-btn').click();
 
-  await expect.poll(() => testApi.getAllNodeIds(), { timeout: 30000 }).toContain('(robin-->bird)');
+  // The Overview graph shows derivation claims; belief admission is proven by
+  // the engine's concept store gaining the term.
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const api = (window as Record<string, unknown>).__testApi as {
+            store?: { getState?: (path: string) => Map<string, unknown> | undefined };
+          };
+          return api.store?.getState?.('graphNodes')?.has('(robin-->bird)') ?? false;
+        }),
+      { timeout: 30000 }
+    )
+    .toBe(true);
 });

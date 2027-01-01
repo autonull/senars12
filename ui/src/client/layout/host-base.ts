@@ -1,5 +1,6 @@
 import { applySurfaceActivity } from '../core/activation';
 import { cellTag } from '../core/surface';
+import { getSurfaces } from '../framework/surface';
 import {
   type LayoutAction,
   type LayoutContext,
@@ -13,6 +14,42 @@ import type {
 } from '../framework/layout';
 
 export type LayoutHostKind = 'dock' | 'grid' | 'tabs';
+
+/**
+ * Human pane titles shared by every layout host. Mission-control cell tags
+ * are not registered surfaces, so they get explicit labels; registered
+ * surfaces fall back to their registry label; anything else is prettified.
+ */
+const SURFACE_TITLES: Readonly<Record<string, string>> = {
+  's-status-rail': 'Status',
+  's-glyph-rail': 'Actions',
+  's-trace-replay': 'Trace',
+  'graph-surface': 'Graph',
+  'composer-surface': 'Composer',
+  'mission-composer': 'Composer',
+  'knowledge-dock': 'Knowledge',
+  'notebook-surface': 'Notebook',
+  'console-surface': 'Console',
+};
+
+const registeredSurfaceLabel = (surface: string): string | undefined =>
+  getSurfaces().find((descriptor) => (descriptor.tag ?? `s-${descriptor.id}`) === surface)?.label;
+
+export const surfaceTitle = (surface: string): string =>
+  SURFACE_TITLES[surface] ??
+  registeredSurfaceLabel(surface) ??
+  surface
+    .replace(/^s-/, '')
+    .replace(/-surface$|-dock$/, '')
+    .replace(/-/g, ' ')
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+
+/** Content panes lead on phones; composer/inspector next; chrome/timeline last. */
+const CHROME_SURFACES = new Set(['s-status-rail', 's-glyph-rail', 's-trace-replay']);
+const PRIMARY_SURFACE = /^(graph-surface|notebook-surface|console-surface|s-view)/;
+
+export const panePriority = (surface: string): number =>
+  CHROME_SURFACES.has(surface) ? 2 : PRIMARY_SURFACE.test(surface) ? 0 : 1;
 
 export interface LayoutHostOptions {
   readonly presetId: string;

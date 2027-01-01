@@ -221,7 +221,101 @@ pnpm build   # bundle budget gate (postbuild)
 - Lens/Layer single owner: pane toolbar (recommended) vs popup rail.
 
 ---
+
+## 8. UX audit pass (post P0–P4) — ergonomics, legibility, use-cases
+
+**Design correction after screenshot review (2027-01-01).** The audit kept the
+graph central (owner feedback: do not abandon graph views; support derivation
+graphs), while fixing the illegible layouts and redundancy:
+
+- **Overview keeps the graph**: status rail + glyph rail + derivation graph
+  (`conversation` layer: claims as native labeled nodes, `derived-from`
+  links) + inspector + docked composer + quiet trace strip. Workspace and
+  Console keep the graph-over-inspector rail (`rail-graph`, concepts/cose).
+  Graph Studio and Twin Graph use the authored `concepts` layer with
+  `cose`/`grid` layouts. Notebook remains document+inspector.
+- **Conversation layer = derivation graph, not clipped HTML cards**: the graph
+  view model maps claim blocks to native nodes and their `derived-from` links
+  to edges (other workspace blocks stay in document/inspector). Workspace
+  HTML cards are no longer mixed into graph layers (previously clipped and
+  overlapping at zoom).
+- **Hidden layer nodes actually leave the graph now**: the adapter was adding
+  hidden workspace DOM nodes and HTML-node LOD reset `display:flex` over
+  `display:none`, painting cards over concept graphs and inflating fit/layout
+  bounds. Hidden nodes/edges are filtered out before add/update.
+- **Graph label legibility**: SpaceGraphJS `ShapeNode` label sprites now fit
+  their text in a 2× supersampled canvas at a world size that keeps labels
+  ~11px at the fit zoom (previously fixed 256×64 canvas scaled down to ~3px).
+- **Workspace grid anchor double-offset fixed** (`workspaceGridAnchor`
+  pre-subtracted half the grid width that `workspaceGridPositions` subtracts
+  again), so card layers no longer sit a full grid width from the concept
+  cloud.
+- **Default IDE layout was broken.** `DockHost` nested same-direction splits,
+  but dockview alternates orientation at every depth → notebook and composer
+  rendered side by side (composer ~146px wide) and console clipped. Normalized
+  the layout tree (flatten same-direction branches, distribute proportional
+  sizes over a virtual 1200×800 box) so pane proportions match the authored
+  composition. Composer rows use `0.35fr` so the docked composer + parser note
+  + outcome fit (~175px).
+- **Invisible dock tabs stole 30px per pane** (150px in `workspace`), and the
+  hidden strips intercepted clicks. Tabs now overlay the pane top using
+  `position:absolute; pointer-events:none` and appear only on that pane's
+  hover/focus/drag. No reserved height, no dead click targets.
+- **Dock layout persisted a 0×0-mount snapshot**, so the first reload
+  normalized every split to 50/50. Layout saves now skip unmeasured/degenerate
+  snapshots, and degenerate persisted state is ignored on restore; reload
+  keeps authored proportions.
+- **Phone Overview landed on a 40px status rail** and tabs showed raw surface
+  tags ("s status rail", "mission composer"). `TabHost` now uses human labels
+  (`surfaceTitle`: Graph, Knowledge, Composer, Status, Actions, Trace), sorts
+  content panes first, and opens on the first content pane (Graph).
+- **Scoped layout selection now re-lays out and fits** the view; scoped
+  toolbar Fit/zoom drive the mounted viewport instance (not only the atom).
+- **Scoped toolbar Fit/zoom only changed the atom**, not the camera
+  (Overview/Twin Graph). `graph-toolbar` now drives the mounted viewport
+  instance (`commandFit/commandZoomIn/commandZoomOut`), so Fit and ± actually
+  frame the graph.
+- **Fit framed hidden nodes** (e.g. Concepts layer framed hidden workspace
+  cards, stranding the visible chain tiny in a corner on phones). `fit()` now
+  frames visible nodes only. Scope seeds are deterministic now (a seed applies
+  once even if a chrome helper created the scope first), so Graph Studio / Twin
+  Graph show the authored `concepts` layer consistently.
+- **Light theme graph canvas stayed black** (SpaceGraph clear color baked at
+  mount) and dark cards/edges persisted after toggling theme. Renderer is now
+  `transparent: true` over the themed host background; theme switches rebuild
+  theme-colored edge/workspace-node records and update node color.
+- **Composer wasted space / crowding.** Docked `.bar` uses the full pane width
+  (was centered at 900px with ~250px dead margins per side); mode pills scroll
+  horizontally instead of wrapping; parser note/outcome own a row in docked
+  placement; status items stay on one line; token count hidden at 0 (earlier P4).
+- **Knowledge inspector empty Audit filler hidden** (same rule as gate
+  refusals/contradictions); notebook block `⋯` menu is wired to the existing
+  block-menu overlay instead of being a dead control.
+- **Header/preset polish.** Preset select chevron rendered via `s-icon` (the
+  data-URI `stroke=currentColor` was invisible), 28px min-height touch target.
+- **Bundle budget**: `maxChunkGzipBytes` 172000 → 176000 (index.js landed at
+  168.3 KiB after the layout/theme/toolbar fixes; total still 466.3/468.8 KiB).
+
+Remaining UX opportunities (not blocking):
+- **Derivation tree layout**: `conversation` layer now renders claim nodes +
+  `derived-from` edges natively (readable, fits). Next: add a true hierarchical
+  derivation-tree layout (top-down premises → conclusion, selected-claim
+  neighborhood) and make scoped layout selection fit after the tree settles.
+- **Visual baselines are restored to the last commit** (this pass changed UI
+  after the abandoned intermediate regen). Regenerate (`rm gallery/baselines/
+  chromium/*.png` → `VISUAL_PIXEL=1 … --update-snapshots` → clean compare) and
+  retarget legacy hash-only matrix cells (`#panels=none&renderer=graph-2d`) to
+  the Graph Studio preset so the gallery stops repeating Overview.
+- Phone graph labels/legend discoverability; gesture-affordance pass on touch.
+- Light-theme visual baseline coverage (baselines remain dark-only).
+- Status-rail merge into header (P1 open question) still deferred.
+- Embedded HTML-card node bodies (`workspaceNodeSpec`, fractal cells) are no
+  longer shown in graph layers; keep them only if the CSS3D/camera-scale bug is
+  fixed or re-scope them to an explicit card mode.
+
+---
 **Next session starts here:** the remaining open items, in order:
+0. **Fresh visual baselines + legacy cell retarget** (see above) — first step.
 1. **P4 admission moment** — surface parser alternatives/candidates
    (requires the parser chain to return more than one proposal) and a
    gate-verdict chip from the outcome record.

@@ -1491,14 +1491,14 @@ const HAND_CURATED_CELLS: VisualCell[] = [
   appPage(
     'app-mission-control',
     'Overview',
-    'The default screen: status rail, glyph rail, full-bleed graph, floating composer, inspector and timeline scrubber.',
+    'The default screen: status rail, derivation graph, inspector, docked composer, glyph rail and quiet trace line.',
     'workspace-mission-control'
   ),
   {
     ...appPage(
       'app-mission-control-narrow',
       'Overview — narrow',
-      'Overview at a phone width: the docking shell compact mode, graph still the room.',
+      'Overview at a phone width: tabs open on the derivation graph, composer and inspector one tap away.',
       'workspace-mission-control'
     ),
     viewport: { width: 390, height: 844 },

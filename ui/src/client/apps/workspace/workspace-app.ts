@@ -111,7 +111,10 @@ const DOCUMENT_COLUMN: Composition = {
   name: 'Document',
   layout: 'v',
   columns: 'minmax(0, 1fr)',
-  rows: 'minmax(0, 1fr) 168px',
+  // Proportional tracks: the dock host sizes panes by weight, and the docked
+  // composer needs ~175px (textarea + parser/outcome row + mode/action row +
+  // status row).
+  rows: 'minmax(0, 1fr) 0.35fr',
   areas: '"doc" "ask"',
   cells: [
     { surface: 'notebook-surface', area: 'doc' },
@@ -128,30 +131,28 @@ const RIGHT_RAIL: Composition = {
   rows: 'minmax(0, 1fr) 320px',
   areas: '"graph" "knowledge"',
   cells: [
-    { surface: 'graph-surface', area: 'graph' },
+    {
+      surface: 'graph-surface',
+      area: 'graph',
+      viewId: 'rail-graph',
+      view: { layer: 'concepts', lens: 'belief', layout: 'cose' },
+    },
     { surface: 'knowledge-dock', area: 'knowledge' },
   ],
   globals: GLOBALS,
 };
 
-/** The default IDE: document | rail, console under the document. */
-/** Overview (TODO34 P1): the default screen at `/` — status rail over a
- * full-bleed graph, docked composer above the timeline strip, popup glyph
- * rail, inspector drawer (knowledge dock). */
+/** Overview: status rail over the derivation graph (claims + derived-from
+ * links as readable native nodes), inspector, docked composer and quiet trace
+ * strip; the glyph rail carries lens/actions. */
 const workspaceMissionControl: Composition = {
   id: 'workspace-mission-control',
   name: 'Overview',
   purpose: 'operate',
   glyphId: 'mission',
-  layout: 'auto',
+  layout: 'grid',
   columns: '44px minmax(0, 1fr) 340px',
   rows: '40px minmax(0, 1fr) auto minmax(32px, auto)',
-  // Pinwheel (non-guillotine) arrangement → grid AST with exact tracks (dock
-  // splits distort these proportions). The 44px rail holds one popup toggle
-  // (lens echo + inspect/compose inside the popup; Lens is owned by the graph
-  // pane toolbar). The composer row is auto (docked bar) and the timeline
-  // track shrinks to its quiet single line (~32px) while the trace backend
-  // is unavailable or empty (TODO35 P0/P1).
   areas: '"status status inspector" "rail main inspector" "rail composer composer" "rail timeline timeline"',
   cells: [
     { surface: 's-status-rail', area: 'status' },
@@ -160,7 +161,7 @@ const workspaceMissionControl: Composition = {
       surface: 'graph-surface',
       area: 'main',
       viewId: 'mission-graph',
-      view: { layer: 'concepts', lens: 'belief', layout: 'breadthfirst' },
+      view: { layer: 'conversation', lens: 'belief', layout: 'cose' },
     },
     { surface: 'mission-composer', area: 'composer' },
     { surface: 'knowledge-dock', area: 'inspector' },
@@ -186,7 +187,7 @@ const workspace: Composition = {
   globals: GLOBALS,
 };
 
-/** Graph-first: the map takes the field, the composer sits beneath it. */
+/** Graph-first: the concept map takes the field, the composer sits beneath it. */
 const workspaceGraph: Composition = {
   id: 'workspace-graph',
   name: 'Graph Studio',
@@ -194,10 +195,15 @@ const workspaceGraph: Composition = {
   glyphId: 'graph',
   layout: 'auto',
   columns: 'minmax(0, 1fr) 380px',
-  rows: 'minmax(0, 1fr) 168px',
+  rows: 'minmax(0, 1fr) 0.35fr',
   areas: '"graph knowledge" "composer knowledge"',
   cells: [
-    { surface: 'graph-surface', area: 'graph' },
+    {
+      surface: 'graph-surface',
+      area: 'graph',
+      viewId: 'studio-graph',
+      view: { layer: 'concepts', lens: 'belief', layout: 'cose' },
+    },
     { surface: 'composer-surface', area: 'composer' },
     { surface: 'knowledge-dock', area: 'knowledge' },
   ],
@@ -221,7 +227,7 @@ const workspaceNotebook: Composition = {
   globals: GLOBALS,
 };
 
-/** Engine-first: raw Narsese console with the map beside it. */
+/** Engine-first: raw Narsese console with the map and inspector beside it. */
 const workspaceConsole: Composition = {
   id: 'workspace-console',
   name: 'Console',
@@ -282,7 +288,7 @@ const workspaceMultiGraph: Composition = {
       surface: 'graph-surface',
       area: 'graph-a',
       viewId: 'graph-view-1',
-      view: { layer: 'both', lens: 'belief', layout: 'breadthfirst' },
+      view: { layer: 'concepts', lens: 'belief', layout: 'cose' },
     },
     {
       surface: 'graph-surface',

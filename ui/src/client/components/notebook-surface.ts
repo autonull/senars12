@@ -16,6 +16,7 @@ import {
   $collapsedBlocks,
   $workspaceGraph,
   BaseComponent,
+  eventBus,
   narsBackend,
   projectWorkspaceGraph,
   send,
@@ -119,7 +120,11 @@ function renderBlock(
             event: Event
           ) => {
             event.stopPropagation();
-            // eventBus.emit('overlay:open', { id: 'block-menu', ref: block.id, anchor: event.currentTarget as HTMLElement });
+            eventBus.emit('overlay:open', {
+              id: 'block-menu',
+              ref: block.id,
+              anchor: event.currentTarget as HTMLElement,
+            });
           }}>⋯</button>
         </span>
       </header>
@@ -157,7 +162,7 @@ export class NotebookSurface extends BaseComponent {
       display: flex;
       flex-direction: column;
       gap: var(--spacing-scale-4);
-      max-width: 72ch;
+      max-width: min(100%, 1040px);
       margin: 0 auto;
       padding: var(--spacing-scale-4);
     }
@@ -227,7 +232,7 @@ export class NotebookSurface extends BaseComponent {
       flex-wrap: wrap;
       align-items: center;
       gap: var(--spacing-scale-1);
-      max-width: 72ch;
+      max-width: min(100%, 1040px);
       margin: 0 auto var(--spacing-scale-3);
       font-size: var(--typography-scale-xs);
     }

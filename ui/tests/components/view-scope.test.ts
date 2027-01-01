@@ -41,7 +41,12 @@ describe('view scope isolation', () => {
     expect(two.selectedNodeIds.get().size).toBe(0);
   });
 
-  it('applies a seed only at creation', () => {
+  it('applies a seed once, even if a helper created the scope unseeded first', () => {
+    // A chrome helper (glyph rail/minimap/toolbar) may create the scope
+    // before the graph surface applies its authored seed; mount order must
+    // not change the view.
+    const early = getViewScope('graph-view-early');
+    expect(early.layer.get()).toBe('both');
     const seeded = getViewScope('graph-view-test', {
       lens: 'goal',
       layer: 'concepts',
@@ -55,6 +60,7 @@ describe('view scope isolation', () => {
 
     seeded.lens.set('belief');
     expect(getViewScope('graph-view-test', { lens: 'temporal' }).lens.get()).toBe('belief');
+    expect(getViewScope('graph-view-early', { lens: 'goal' }).lens.get()).toBe('goal');
   });
 
   it('recreates a fresh scope after disposal', () => {
@@ -91,7 +97,7 @@ describe('workspace-multi-graph preset', () => {
       'graph-view-2',
     ]);
     expect(flattenWorkspaceLayout(roundTripped!).map((p) => p.view?.layout)).toEqual([
-      'breadthfirst',
+      'cose',
       'grid',
     ]);
   });

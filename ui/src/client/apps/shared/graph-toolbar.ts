@@ -23,6 +23,7 @@ import {
 } from '../../kernel/index';
 import { $layoutScope, setActiveLayout } from '../../core/store';
 import { getViewScope, type ViewScope } from '../../core/view-scope';
+import { getViewportInstance } from '../../spacegraph/active-viewport';
 import { LENS_FACETS } from '../../utils/lens-catalog';
 import { layoutRegistry } from '../../utils/layout-registry';
 import './toolbar-select';
@@ -135,6 +136,14 @@ export class GraphToolbar extends BaseComponent {
       color: var(--colors-semantic-text-primary);
       border-color: var(--colors-semantic-border-default);
       background: var(--colors-semantic-bg-panel);
+    }
+    /* Phones: wrap rather than clip the Lens/overflow controls (guide §4:
+       controls wrap or scroll, never clip). */
+    @media (max-width: 520px) {
+      :host {
+        flex-wrap: wrap;
+        row-gap: 2px;
+      }
     }
   `;
 
@@ -367,10 +376,19 @@ export class GraphToolbar extends BaseComponent {
     `;
   }
 
+  /** The mounted viewport for this scoped view, if it has connected yet. */
+  private viewportInstance() {
+    return this.viewId ? getViewportInstance(this.viewId) : undefined;
+  }
+
   private zoomIn = (): void => {
     if (this.scope) {
-      const vp = this.scope.viewport.get();
-      this.scope.viewport.set({ ...vp, zoom: Math.min(vp.zoom * 1.5, 4) });
+      const viewport = this.viewportInstance();
+      if (viewport) viewport.commandZoomIn();
+      else {
+        const vp = this.scope.viewport.get();
+        this.scope.viewport.set({ ...vp, zoom: Math.min(vp.zoom * 1.5, 4) });
+      }
     } else {
       eventBus.emit('graph:zoom-in');
     }
@@ -378,8 +396,12 @@ export class GraphToolbar extends BaseComponent {
 
   private zoomOut = (): void => {
     if (this.scope) {
-      const vp = this.scope.viewport.get();
-      this.scope.viewport.set({ ...vp, zoom: Math.max(vp.zoom / 1.5, 0.1) });
+      const viewport = this.viewportInstance();
+      if (viewport) viewport.commandZoomOut();
+      else {
+        const vp = this.scope.viewport.get();
+        this.scope.viewport.set({ ...vp, zoom: Math.max(vp.zoom / 1.5, 0.1) });
+      }
     } else {
       eventBus.emit('graph:zoom-out');
     }
@@ -387,7 +409,9 @@ export class GraphToolbar extends BaseComponent {
 
   private fitGraph = (): void => {
     if (this.scope) {
-      this.scope.viewport.set({ x: 0, y: 0, zoom: 1 });
+      const viewport = this.viewportInstance();
+      if (viewport) viewport.commandFit();
+      else this.scope.viewport.set({ x: 0, y: 0, zoom: 1 });
     } else {
       eventBus.emit('graph:fit');
     }

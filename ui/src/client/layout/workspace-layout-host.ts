@@ -124,10 +124,15 @@ export class WorkspaceLayoutHost extends BaseComponent {
       defaultLayout: layout,
       onLayoutChange: () => {
         if (!this.host || this.hostKind === 'tabs') return;
+        if (this.host.element.clientWidth === 0 || this.host.element.clientHeight === 0) return;
+        const hostState = this.host.serialize() as
+          | { grid?: { width?: number; height?: number } }
+          | undefined;
+        if (hostState?.grid && (hostState.grid.width === 0 || hostState.grid.height === 0)) return;
         savePersistedLayout(composition.id, {
           ast: layout,
           host: this.hostKind,
-          hostState: this.host.serialize(),
+          hostState,
           closed: [...this.host.closed()],
         });
       },

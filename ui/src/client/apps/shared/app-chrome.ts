@@ -79,6 +79,8 @@ export class AppChrome extends BaseComponent {
        content (see syncContextRow) — an empty strip costs no header row. */
     .preset-switcher {
       position: relative;
+      display: inline-flex;
+      align-items: center;
     }
     .preset-switcher select {
       background: var(--colors-semantic-bg-base);
@@ -86,19 +88,24 @@ export class AppChrome extends BaseComponent {
       border: 1px solid var(--colors-semantic-border-subtle);
       border-radius: 6px;
       padding: 4px 28px 4px 10px;
+      min-height: 28px;
       font-size: 12px;
       font-family: inherit;
       cursor: pointer;
       appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 6px center;
     }
     .preset-switcher select:focus {
       outline: none;
       border-color: var(--colors-semantic-accent-primary);
     }
-    .preset-switcher { position: relative; display: inline-flex; align-items: center; gap: 4px; }
+    .preset-chevron {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: var(--colors-semantic-text-muted);
+    }
     .state-notice {
       flex: 1 1 100%;
       display: flex;
@@ -341,6 +348,7 @@ export class AppChrome extends BaseComponent {
                   <select @change=${this.onPresetChange} aria-label="Select preset">
                     ${this.presetOptions()}
                   </select>
+                  <s-icon class="preset-chevron" name="chevronDown" size="12"></s-icon>
                 </div>
               `
               : nothing

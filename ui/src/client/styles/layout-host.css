@@ -33,17 +33,31 @@
   --dv-drag-over-border-color: var(--colors-semantic-accent-primary);
 }
 
+.workspace-dock-host .dv-groupview {
+  position: relative;
+}
+
+/* Quiet docking chrome: the tab strip overlays the pane top only while that
+   pane is hovered/focused/dragged. It reserves no height (a hidden 30px strip
+   stole 150px across the workspace preset) and never intercepts clicks. */
 .workspace-dock-host .dv-tabs-and-actions-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
   opacity: 0;
+  pointer-events: none;
   transition: opacity 120ms ease;
 }
 
-.workspace-dock-host:hover .dv-tabs-and-actions-container,
-.workspace-dock-host:focus-within .dv-tabs-and-actions-container,
+.workspace-dock-host .dv-groupview:hover > .dv-tabs-and-actions-container,
+.workspace-dock-host .dv-groupview:focus-within > .dv-tabs-and-actions-container,
 .workspace-dock-host .dv-tab--dragging,
 .workspace-dock-host:has(.dv-tab--dragging) .dv-tabs-and-actions-container,
 .workspace-dock-host:has(.dv-dockview-drag) .dv-tabs-and-actions-container {
   opacity: 1;
+  pointer-events: auto;
 }
 
 .workspace-dock-host .dv-tab .dv-default-tab-action {

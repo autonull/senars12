@@ -63,33 +63,39 @@ for (const cell of VISUAL_CELLS) {
     };
 
     const settle = async (layout?: string) => {
-      // Ready when the active renderer has data: the graph renderer exposes a
-      // graph surface count, the notebook/3D renderers only the shared store.
+      // Ready when the active renderer has data: graph renderers expose a node
+      // count, notebook/document views expose projected workspace blocks.
       await page.waitForFunction(
         () => {
           const api = (window as Record<string, unknown>).__testApi as {
             graph?: { getNodeCount?: () => number };
-            store?: { getState?: (path: string) => { size?: number } | undefined };
+            store?: {
+              getState?: (path: string) => { size?: number; blocks?: { size?: number } } | undefined;
+            };
           };
           if (Number(api?.graph?.getNodeCount?.() ?? 0) > 0) return true;
-          return Number(api?.store?.getState?.('graphNodes')?.size ?? 0) > 0;
+          if (Number(api?.store?.getState?.('graphNodes')?.size ?? 0) > 0) return true;
+          return Number(api?.store?.getState?.('workspaceGraph')?.blocks?.size ?? 0) > 0;
         },
         { timeout: 15000 }
       );
       // The engine nodes land first; the workspace projection (conversation and
       // derived blocks) arrives after, and a late topology change re-runs the
       // scope's own layout over the one we force below — the source of the
-      // `graph-conflict-lens` drift. Wait until the node count stops changing.
+      // `graph-conflict-lens` drift. Wait until the count stops changing.
       await page.waitForFunction(
         () => {
           const api = (window as Record<string, unknown>).__testApi as {
             graph?: { getNodeCount?: () => number };
-            store?: { getState?: (path: string) => { size?: number } | undefined };
+            store?: {
+              getState?: (path: string) => { size?: number; blocks?: { size?: number } } | undefined;
+            };
           };
           const w = window as unknown as { __settleCount?: number; __settleStable?: number };
           const count = Math.max(
             Number(api?.graph?.getNodeCount?.() ?? 0),
-            Number(api?.store?.getState?.('graphNodes')?.size ?? 0)
+            Number(api?.store?.getState?.('graphNodes')?.size ?? 0),
+            Number(api?.store?.getState?.('workspaceGraph')?.blocks?.size ?? 0)
           );
           w.__settleStable = w.__settleCount === count ? (w.__settleStable ?? 0) + 1 : 0;
           w.__settleCount = count;

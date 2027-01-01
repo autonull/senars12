@@ -109,14 +109,37 @@ describe('Layout hosts', () => {
     const first = renderHost(new DockHost(), layout);
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(first.run('split-down')).toBe(true);
-    const serialized = first.serialize();
+    const serialized = first.serialize() as {
+      grid: { width: number; height: number };
+      panels: Record<string, unknown>;
+    };
     const closed = first.closed();
+    const panelIds = Object.keys(serialized.panels);
+    expect(panelIds.length).toBeGreaterThan(3); // the split added a pane
     first.dispose();
 
-    const second = renderHost(new DockHost(), layout, { hostState: serialized, closed });
+    // Test DOMs have no layout box: a 0x0 snapshot is refused (it would
+    // normalize splits to 50/50 on restore).
+    const degenerate = renderHost(new DockHost(), layout, { hostState: serialized, closed });
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(JSON.stringify(second.serialize())).toBe(JSON.stringify(serialized));
-    second.dispose();
+    const degeneratePanels = Object.keys(
+      (degenerate.serialize() as { panels: Record<string, unknown> }).panels
+    );
+    expect(degeneratePanels.length).toBeLessThan(panelIds.length);
+    degenerate.dispose();
+
+    // A measured snapshot restores the live split tree.
+    const measured = {
+      ...serialized,
+      grid: { ...serialized.grid, width: 1200, height: 800 },
+    };
+    const restored = renderHost(new DockHost(), layout, { hostState: measured, closed });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const restoredPanels = Object.keys(
+      (restored.serialize() as { panels: Record<string, unknown> }).panels
+    );
+    expect(restoredPanels.sort()).toEqual(panelIds.sort());
+    restored.dispose();
   });
 
   it('GridHost renders grid presets and supports close/reopen/focus', () => {
@@ -137,13 +160,35 @@ describe('Layout hosts', () => {
   it('TabHost flattens to tabs and cycles panes', () => {
     const layout = compileComposition(WORKSPACE_PRESETS.find((p) => p.id === 'workspace')!);
     const host = renderHost(new TabHost(), layout, { supportsDocking: false });
-    const tabs = host.element.querySelectorAll('.workspace-tab');
+    const tabs = [...host.element.querySelectorAll<HTMLButtonElement>('.workspace-tab')];
     expect(tabs.length).toBe(flattenWorkspaceLayout(layout).length);
+    // Human labels, never raw surface tags ("s status rail").
+    for (const tab of tabs) {
+      expect(tab.textContent).toMatch(/^[A-Z]/);
+      expect(tab.textContent).not.toContain('-');
+      expect(tab.getAttribute('aria-label')).toBe(tab.textContent);
+    }
     expect($layoutState.get().mode).toBe('tabs');
     const before = $layoutState.get().activePaneId;
     expect(host.run('focus-next')).toBe(true);
     expect($layoutState.get().activePaneId).not.toBe(before);
     expect($layoutState.get().actions.float.available).toBe(false);
+    host.dispose();
+  });
+
+  it('TabHost opens Overview on the graph, not a chrome strip (TODO35 UX)', () => {
+    const layout = compileComposition(
+      WORKSPACE_PRESETS.find((p) => p.id === 'workspace-mission-control')!
+    );
+    const host = renderHost(new TabHost(), layout, { supportsDocking: false });
+    const pane = host.element.querySelector<HTMLElement>('.workspace-tab-pane > *');
+    expect(pane?.dataset.surface).toBe('graph-surface');
+    const labels = [...host.element.querySelectorAll('.workspace-tab')].map(
+      (tab) => tab.textContent
+    );
+    expect(labels[0]).toBe('Graph');
+    expect(labels).toContain('Status');
+    expect(labels.every((label) => label && !label.includes('s '))).toBe(true);
     host.dispose();
   });
 

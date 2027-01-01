@@ -75,23 +75,34 @@ export function createViewScope(): ViewScope {
 
 /** Registry of view scopes by view-id. */
 const viewScopes = new Map<string, ViewScope>();
+/** Scopes that already received their one authored seed. */
+const seededScopes = new Set<string>();
 
-/** Get or create a scope for the given view-id. A seed applies only at creation. */
+const applySeed = (scope: ViewScope, seed: ViewSeed): void => {
+  if (seed.lens !== undefined) scope.lens.set(seed.lens);
+  if (seed.layer !== undefined) scope.layer.set(seed.layer);
+  if (seed.layout !== undefined) scope.layout.set(seed.layout);
+  if (seed.aspect !== undefined) scope.aspect.set(seed.aspect);
+  if (seed.filter !== undefined) scope.filter.set(seed.filter);
+  if (seed.capabilityFilter !== undefined) scope.capabilityFilter.set(seed.capabilityFilter);
+  if (seed.shape === 'graph' || seed.shape === 'table') scope.shape.set(seed.shape);
+  if (seed.mode === '2d' || seed.mode === '3d') scope.mode.set(seed.mode);
+};
+
+/**
+ * Get or create a scope for the given view-id. A seed applies once to the
+ * scope, even if a chrome helper (glyph rail, minimap, toolbar) created the
+ * scope first without one — mount order must not change the authored view.
+ */
 export function getViewScope(viewId: string, seed?: ViewSeed): ViewScope {
   let scope = viewScopes.get(viewId);
   if (!scope) {
     scope = createViewScope();
-    if (seed) {
-      if (seed.lens !== undefined) scope.lens.set(seed.lens);
-      if (seed.layer !== undefined) scope.layer.set(seed.layer);
-      if (seed.layout !== undefined) scope.layout.set(seed.layout);
-      if (seed.aspect !== undefined) scope.aspect.set(seed.aspect);
-      if (seed.filter !== undefined) scope.filter.set(seed.filter);
-      if (seed.capabilityFilter !== undefined) scope.capabilityFilter.set(seed.capabilityFilter);
-      if (seed.shape === 'graph' || seed.shape === 'table') scope.shape.set(seed.shape);
-      if (seed.mode === '2d' || seed.mode === '3d') scope.mode.set(seed.mode);
-    }
     viewScopes.set(viewId, scope);
+  }
+  if (seed && !seededScopes.has(viewId)) {
+    seededScopes.add(viewId);
+    applySeed(scope, seed);
   }
   return scope;
 }
@@ -99,6 +110,7 @@ export function getViewScope(viewId: string, seed?: ViewSeed): ViewScope {
 /** Remove a scope when its graph view is disposed. */
 export function disposeViewScope(viewId: string): void {
   viewScopes.delete(viewId);
+  seededScopes.delete(viewId);
 }
 
 /** All active view-ids. */

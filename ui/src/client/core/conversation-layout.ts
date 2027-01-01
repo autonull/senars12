@@ -293,8 +293,11 @@ export function workspaceGridPositions(
  * laid-out glyph bounding box instead (it knows the cloud); SpaceGraph
  * surfaces pin at this fixed anchor and let repulsion keep glyphs clear.
  */
-export const workspaceGridAnchor = (count: number): Point => ({
-  x: -(workspaceGridSize(count).width / 2) - 300,
+export const workspaceGridAnchor = (_count: number): Point => ({
+  // workspaceGridPositions treats the anchor as the grid's centre and subtracts
+  // half the grid width; passing -(width/2)-300 here double-shifted the grid a
+  // full width away from the concept cloud. Centre left of the cloud by gap.
+  x: -300,
   y: 0,
 });
 

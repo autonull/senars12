@@ -101,7 +101,13 @@ export function buildGraphViewSpec(
   }
 
   const showWorkspace = layerVisible(true, layer);
+  // Conversation layer = the derivation network: claims as native, labeled
+  // graph nodes linked by their `derived-from` links (no pinned HTML cards,
+  // which do not scale with camera zoom). Other workspace blocks (turns,
+  // derivations, paragraphs) stay in the document/inspector, not the map.
+  const claimsAsGraph = layer === 'conversation';
   for (const [nodeId, nd] of workspace.nodes) {
+    if (claimsAsGraph && nd.kind !== 'claim') continue;
     const position = workspacePositions.get(nodeId);
     const visible = showWorkspace && !hiddenWorkspace.has(nodeId);
     if (visible) visibleIds.add(nodeId);
@@ -113,16 +119,17 @@ export function buildGraphViewSpec(
       kind: nd.kind,
       role: nd.role,
       status: nd.status,
-      workspace: true,
+      workspace: !claimsAsGraph,
       folded: folded.has(nodeId),
       parent: nd.parent,
       visible,
       priority: 0.5,
       confidence: 1,
       isContradiction: false,
-      position: position ? [position.x, position.y, 0] : [0, 0, 0],
+      position:
+        claimsAsGraph || !position ? undefined : [position.x, position.y, 0],
       channels: delta.get(nodeId),
-      data: { ...nd, folded: folded.has(nodeId) },
+      data: { ...nd, folded: folded.has(nodeId), graphNode: claimsAsGraph },
     });
   }
 
@@ -145,6 +152,7 @@ export function buildGraphViewSpec(
   }
 
   for (const [edgeId, ed] of workspace.edges) {
+    if (claimsAsGraph && (!ed.source.startsWith('claim:') || !ed.target.startsWith('claim:'))) continue;
     const visible = visibleIds.has(ed.source) && visibleIds.has(ed.target);
     edges.push({
       id: edgeId,
@@ -152,10 +160,10 @@ export function buildGraphViewSpec(
       target: ed.target,
       type: ed.type,
       label: ed.label,
-      workspace: true,
+      workspace: !claimsAsGraph,
       visible,
       channels: delta.get(edgeId),
-      data: { ...ed, workspace: true },
+      data: { ...ed, workspace: !claimsAsGraph },
     });
   }
 

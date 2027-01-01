@@ -374,8 +374,9 @@ export class KnowledgePanel extends BaseComponent {
           `
               : ''
           }
-          <h3>Audit</h3>
-          ${audit.length === 0 ? html`<p class="muted">No curation actions recorded.</p>` : ''}
+          ${
+            audit.length
+              ? html`<h3>Audit (${audit.length})</h3>
           ${(() => {
             const slice = visibleRows([...audit].reverse(), this.shownAudit);
             return html`${slice.items.map(
@@ -400,7 +401,9 @@ export class KnowledgePanel extends BaseComponent {
               ? html`<button data-action="audit-more" @click=${() => (this.shownAudit = slice.next)}>Show ${slice.hidden} more</button>`
               : ''
           }`;
-          })()}
+          })()}`
+              : nothing
+          }
         `
             : ''
         }

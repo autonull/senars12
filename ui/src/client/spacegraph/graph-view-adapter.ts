@@ -15,7 +15,7 @@ import type {
 } from '../core/graph-view-spec';
 import type { Delta } from '../modulation/types';
 import { layoutRegistry } from '../utils/layout-registry';
-import { theme } from '../utils/theme';
+import { getTheme, theme } from '../utils/theme';
 import {
   applyDelta,
   applyFocusOverlay,
@@ -75,6 +75,7 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
   private suspended = false;
   private disposed = false;
   private lastUnsupported: string[] = [];
+  private lastTheme = getTheme();
 
   constructor(private readonly dimension: GraphViewDimension) {
     this.capabilities = {
@@ -105,7 +106,9 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
       host,
       { nodes: [], edges: [] },
       {
-        render: { depth: this.dimension === '3d' ? 'orbit' : 'flat' },
+        // Transparent surface: the themed host background (light/dark tokens)
+        // shows through instead of a baked-in dark clear color.
+        render: { depth: this.dimension === '3d' ? 'orbit' : 'flat', transparent: true },
         theme: spaceGraphTheme(),
         keyboard: 'container',
         reducedMotion: undefined,
@@ -116,6 +119,7 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
       return;
     }
     this.sg = sg;
+    this.lastTheme = getTheme();
     this.bindAccessibility(sg, host);
     this.bindPlugins(sg);
     if (this.lastSpec) this.update(this.lastSpec);
@@ -275,11 +279,34 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
   }
 
   private applySpec(sg: SpaceGraphInstance, spec: GraphViewSpec): void {
-    const desiredNodes = new Map(spec.nodes.map((node) => [node.id, node]));
-    const desiredEdges = new Map(spec.edges.map((edge) => [edge.id, edge]));
+    // Hidden layer/filter nodes leave the graph entirely: keeping them as
+    // invisible entries still perturbs layout and fit bounds.
+    const visibleNodes = spec.nodes.filter((node) => node.visible !== false);
+    const visibleEdges = spec.edges.filter((edge) => edge.visible !== false);
+    const desiredNodes = new Map(visibleNodes.map((node) => [node.id, node]));
+    const desiredEdges = new Map(visibleEdges.map((edge) => [edge.id, edge]));
     const currentNodeIds = new Set<string>(sg.graph.nodes.keys() as Iterable<string>);
     const currentEdgeIds = new Set<string>(sg.graph.edges.keys() as Iterable<string>);
-    const engineNodes = spec.nodes.filter((node) => !node.workspace);
+    const engineNodes = visibleNodes.filter((node) => !node.workspace);
+
+    // Theme switch: nodes/edges bake theme colors at creation (SpaceGraph
+    // reads its options.theme once), so rebuild the theme-colored records
+    // instead of leaving dark cards/edges on a light canvas.
+    const activeTheme = getTheme();
+    if (this.lastTheme !== activeTheme) {
+      this.lastTheme = activeTheme;
+      sg.options.theme = spaceGraphTheme();
+      for (const id of [...currentEdgeIds]) {
+        if (isOverlayId(id)) continue;
+        sg.removeEdge(id);
+        currentEdgeIds.delete(id);
+      }
+      for (const [id, node] of [...sg.graph.nodes]) {
+        if ((node as any).data?.workspace !== true) continue;
+        sg.removeNode(id);
+        this.workspaceSignatures.delete(id);
+      }
+    }
 
     for (const id of currentNodeIds) {
       if (isOverlayId(id)) continue;
@@ -299,6 +326,7 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
               data: {
                 ...(node.data ?? {}),
                 label: node.label,
+                color: theme.colors.textSecondary,
                 priority: node.priority,
                 confidence: node.confidence,
                 isContradiction: node.isContradiction,
@@ -331,11 +359,20 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
       });
     }
 
+    // Hidden workspace cards must leave the graph too: their HTML LOD resets
+    // display:flex, so a hidden layer otherwise paints cards over the canvas
+    // and inflates layout/fit bounds.
+    const visibleWorkspace = new Set(
+      visibleNodes.filter((node) => node.workspace).map((node) => node.id)
+    );
     for (const [id, node] of [...sg.graph.nodes]) {
-      if ((node as any).data?.workspace === true && !desiredNodes.has(id)) sg.removeNode(id);
+      if ((node as any).data?.workspace === true && !visibleWorkspace.has(id)) {
+        sg.removeNode(id);
+        this.workspaceSignatures.delete(id);
+      }
     }
 
-    for (const node of spec.nodes) {
+    for (const node of visibleNodes) {
       if (!node.workspace) continue;
       const position: [number, number, number] = node.position
         ? [node.position[0], node.position[1], node.position[2]]
@@ -384,7 +421,7 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
     for (const [id, edge] of [...sg.graph.edges]) {
       if ((edge as any).data?.workspace === true && !desiredEdges.has(id)) sg.removeEdge(id);
     }
-    for (const edge of spec.edges) {
+    for (const edge of visibleEdges) {
       if (currentEdgeIds.has(edge.id)) continue;
       if (edge.workspace) {
         sg.addEdge({
@@ -506,10 +543,17 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
 
   fit(_policy: string, ids?: readonly string[]): void {
     if (!this.sg) return;
+    // Frame visible nodes only: hidden layers/workspace blocks stay in the
+    // graph for state, but must not shrink the view to a corner of emptiness.
+    const visibleIds = this.lastSpec?.nodes
+      .filter((node) => node.visible !== false)
+      .map((node) => node.id);
+    const requested = ids && ids.length > 0 ? ids : visibleIds;
+    const targets = requested && requested.length > 0 ? requested : undefined;
     this.sg.fitView(
       undefined,
       0.3,
-      ids && ids.length > 0 ? ids : undefined,
+      targets,
       this.dimension === '3d' ? { insets: FIT_INSETS } : undefined
     );
   }

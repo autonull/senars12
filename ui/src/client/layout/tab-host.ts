@@ -1,6 +1,6 @@
 import type { LayoutAction } from '../core/workspace-layout';
 import type { PaneLayout, WorkspaceLayout } from '../framework/layout';
-import { BaseLayoutHost, type LayoutHostOptions } from './host-base';
+import { BaseLayoutHost, type LayoutHostOptions, panePriority, surfaceTitle } from './host-base';
 
 /** Flattened tab/preset host for phones and coarse pointers. */
 export class TabHost extends BaseLayoutHost {
@@ -30,12 +30,22 @@ export class TabHost extends BaseLayoutHost {
   renderLayout(layout: WorkspaceLayout, options: LayoutHostOptions): void {
     const state = (options.hostState ?? {}) as { activePaneId?: string };
     this.panes = this.collectPanes(layout);
-    const open = this.panes.filter((pane) => !this.closedIds.has(pane.id));
+    const ordered = this.openPanes();
+    // Default to the first content pane (Graph/Notebook/Console on Overview),
+    // never a chrome strip — a phone landing on a 40px status rail is a blank
+    // screen with one extra tap.
     this.activePaneId =
-      state.activePaneId && open.some((pane) => pane.id === state.activePaneId)
+      state.activePaneId && ordered.some((pane) => pane.id === state.activePaneId)
         ? state.activePaneId
-        : open[0]?.id;
+        : ordered[0]?.id;
     this.build();
+  }
+
+  /** Tabs display content first, then composer/inspector, then chrome/timeline. */
+  private openPanes(): PaneLayout[] {
+    return this.panes
+      .filter((pane) => !this.closedIds.has(pane.id))
+      .sort((a, b) => panePriority(a.surface) - panePriority(b.surface));
   }
 
   private collectPanes(layout: WorkspaceLayout): PaneLayout[] {
@@ -53,15 +63,17 @@ export class TabHost extends BaseLayoutHost {
     this.element.replaceChildren();
     this.tabBar.replaceChildren();
     this.body.replaceChildren();
-    const open = this.panes.filter((pane) => !this.closedIds.has(pane.id));
-    for (const pane of open) {
+    for (const pane of this.openPanes()) {
+      const title = surfaceTitle(pane.surface);
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'workspace-tab';
       button.dataset.paneTab = pane.id;
+      button.dataset.surface = pane.surface;
       button.setAttribute('role', 'tab');
+      button.setAttribute('aria-label', title);
       button.setAttribute('aria-selected', String(pane.id === this.activePaneId));
-      button.textContent = pane.surface.replace(/-surface$|-dock$/g, '').replace(/-/g, ' ');
+      button.textContent = title;
       button.addEventListener('click', () => {
         this.activePaneId = pane.id;
         this.build();
@@ -97,7 +109,7 @@ export class TabHost extends BaseLayoutHost {
   }
 
   run(action: LayoutAction): boolean {
-    const open = this.paneOrder().filter((id) => !this.closedIds.has(id));
+    const open = this.openPanes().map((pane) => pane.id);
     if (action === 'close') {
       if (!this.activePaneId) return false;
       this.closedIds.add(this.activePaneId);
@@ -108,7 +120,7 @@ export class TabHost extends BaseLayoutHost {
       return true;
     }
     if (action === 'reopen') {
-      const closed = this.paneOrder().find((id) => this.closedIds.has(id));
+      const closed = this.panes.map((pane) => pane.id).find((id) => this.closedIds.has(id));
       if (!closed) return false;
       this.closedIds.delete(closed);
       this.activePaneId = closed;

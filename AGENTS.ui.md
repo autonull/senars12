@@ -301,14 +301,24 @@ The UI is an arrangement engine, not a set of pages.
   - Legacy app modules (`ask`, `hud`, `explore`, `goals`, `notebook`, `console`,
     `lab`, `studio`) and the old app shell/drawer were deleted in S2. Every
     capability lives in a Workspace preset/surface; do not add per-app entries.
-- **Presets are first-class starting points**: `workspace` (default IDE:
-  document+composer, console, graph+knowledge), `workspace-graph`,
+- **Presets are first-class starting points**: `workspace` (IDE:
+  document+composer, console, inspector), `workspace-graph`,
   `workspace-notebook`, `workspace-console`, `workspace-customize` (every
   knob), `workspace-graph-3d`, `workspace-multi-graph` (twin independent
   graph views), `workspace-instrument`, `workspace-debug`,
   `workspace-authoring`. Studio/Lab/Explore/Goals capabilities are absorbed as
   Workspace presets/cells, not parallel products. New capability ⇒ add a
   cell/preset, not a mode.
+- **Default `/` = Overview (`workspace-mission-control`) is graph-centric**:
+  status rail + glyph rail + derivation graph (`conversation` layer: claim
+  blocks as native labeled nodes, `derived-from` links) + inspector + docked
+  composer + quiet trace line. `workspace` and `workspace-console` pair
+  document/console with the graph-over-inspector rail; **Graph Studio**
+  (`workspace-graph`) and **Twin Graph** (`workspace-multi-graph`) are the
+  concept-map presets (`concepts` layer, `cose`/`grid` layouts, legible node
+  labels). Render graph nodes natively — never mix zoomed-out HTML workspace
+  cards into graph layers (they clip/overlap). Support derivation graphs via
+  the `conversation` layer.
 - **Full docking without clutter (best-in-class layout)**. Users can split,
   resize, drag tabs, reorder groups, float a pane, pop out a window,
   maximize/restore and close/reopen panes. Requirements:

@@ -24,7 +24,6 @@ import {
 } from '../core/document';
 import {
   $capabilities,
-  $connectionState,
   $controlMode,
   $graphNodes,
   $lmProvider,
@@ -88,6 +87,11 @@ export class SenarsComposer extends BaseComponent {
       background: var(--colors-semantic-bg-panel-solid);
       border-top: 1px solid var(--colors-semantic-border-subtle);
       padding: var(--spacing-scale-3) var(--spacing-scale-4);
+    }
+    /* Docked: the composer cell spans the pane width — use it instead of
+       centering a 900px column with dead margins on both sides. */
+    :host([placement='docked']) .bar {
+      max-width: none;
     }
     :host([placement='floating']) {
       position: fixed;
@@ -196,10 +200,17 @@ export class SenarsComposer extends BaseComponent {
       gap: var(--spacing-scale-1); flex-wrap: wrap;
       padding: 0 var(--spacing-scale-1);
     }
+    /* Docked: share the row with the send action; mode pills scroll rather
+       than wrapping into a second line at medium pane widths. */
+    :host([placement='docked']) .composer-footer {
+      flex: 1 1 0; min-width: 0; flex-wrap: nowrap; justify-content: flex-start;
+    }
     .modes {
-      display: flex; gap: var(--spacing-scale-1); flex-wrap: wrap;
+      display: flex; gap: var(--spacing-scale-1); flex-wrap: nowrap;
+      min-width: 0; overflow-x: auto; scrollbar-width: thin;
     }
     .modes button {
+      flex: none;
       background: transparent; border: 1px solid var(--colors-semantic-border-subtle);
       color: var(--colors-semantic-text-secondary);
       padding: var(--spacing-scale-1) var(--spacing-scale-3);
@@ -359,6 +370,14 @@ export class SenarsComposer extends BaseComponent {
       display: flex; align-items: center; gap: var(--spacing-scale-1);
       font-family: var(--typography-fontFamilies-data); font-size: var(--typography-scale-xs);
       color: var(--colors-semantic-text-secondary);
+      white-space: nowrap;
+    }
+    /* Docked: parser notes/outcomes own a row instead of crowding the mode pills. */
+    :host([placement='docked']) .composer-row > .parser-provenance,
+    :host([placement='docked']) .composer-row > .outcome,
+    :host([placement='docked']) .composer-row > .parser-proposal {
+      flex: 1 1 100%;
+      min-width: 0;
     }
     .status-dot {
       width: 6px; height: 6px; border-radius: 50%;
@@ -515,7 +534,6 @@ export class SenarsComposer extends BaseComponent {
       }
     }
     if (this.docked) {
-      this.watch($connectionState);
       this.watch($controlMode);
       this.watchWith($reasoningRunning, (running) => {
         if (!running) this.flushPendingInput();
@@ -734,7 +752,6 @@ export class SenarsComposer extends BaseComponent {
       `;
     }
 
-    const connectionState = $connectionState.get();
     const controlMode = $controlMode.get();
     const reasoningRunning = $reasoningRunning.get();
     const pendingInput = $pendingInput.get();
@@ -761,10 +778,6 @@ export class SenarsComposer extends BaseComponent {
         <div class="composer-row">${inputBlock} ${parserStatus} ${footer} ${actions}</div>
         <div class="status-row">
           <div class="status-cluster">
-            <div class="status-item">
-              <span class="status-dot ${connectionState}"></span>
-              <span>${connectionState}</span>
-            </div>
             <div class="status-item">
               <span class="status-dot ${modelConfigured ? 'connected' : 'standalone'}"></span>
               <button class="provider-chip" data-action="provider" title="Choose a provider or model" @click=${() => dispatchCommand('overlay.provider')}>

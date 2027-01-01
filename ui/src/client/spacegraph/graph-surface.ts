@@ -284,6 +284,17 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
     for (const source of watchSources) {
       this.watchWith(source as any, () => this.syncFrame.schedule());
     }
+    // Scoped layout selection (pane toolbar) must actually re-lay out the
+    // view, not just update the select's value.
+    if (this.scope) {
+      const scopeLayout = this.scope.layout;
+      this.watchWith(scopeLayout, (layoutName) => {
+        if (!this.mounted.current || !this.adapter) return;
+        this.adapter.runLayout(layoutName, { animate: false });
+        this.adapter.fit($graphFit.get());
+        this.syncFrame.schedule();
+      });
+    }
     this.watchWith($graphFit, (policy) => {
       if (this.mounted.current) this.adapter?.fit(policy ?? 'legible');
     });
@@ -641,6 +652,8 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
       this.scope.selectedNodeId.set(id);
       this.scope.selectedNodeIds.set(new Set([id]));
       this.scope.focus.set(focus.concept(id));
+      setWorkspaceSelection([id]);
+      setWorkspaceFocus(id);
     } else {
       $selectedNodeId.set(id);
       setWorkspaceSelection([id]);
@@ -848,6 +861,19 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
     const vp = this.adapter?.getViewport();
     if (!vp) return;
     this.scope.viewport.set({ x: vp.x, y: vp.y, zoom: vp.zoom });
+  }
+
+  /** Camera commands for a scoped view's chrome (toolbar zoom/fit). */
+  commandZoomIn(): void {
+    this.zoomIn();
+  }
+
+  commandZoomOut(): void {
+    this.zoomOut();
+  }
+
+  commandFit(): void {
+    this.fitGraph();
   }
 
   private panTo = ({ x, y }: { x: number; y: number }): void => {

@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../framework/fixtures/senars-app';
 import { waitConnected, waitConnectedDirect } from '../../framework/utils/interactions';
+import type { TestApiClient } from '../../framework/utils/test-api';
 
 /** Dispatch a layout intent from the page; reports whether it ran. */
 const dispatchLayout = async (page: Page, action: string): Promise<boolean> =>
@@ -41,10 +42,17 @@ const awaitDockReady = async (page: Page): Promise<void> => {
     .toMatchObject({ available: true });
 };
 
+/** The dockable default IDE preset (`/` is the grid-based Overview). */
+const openDockWorkspace = async (page: Page, testApi: TestApiClient): Promise<void> => {
+  await waitConnected(testApi);
+  await page.goto('/?preset=workspace');
+  await waitConnectedDirect(page);
+};
+
 test.describe('Workspace docking (S6) @golden', () => {
   test('layout menu exposes dock actions on desktop', async ({ page, testApi }) => {
     test.setTimeout(90_000);
-    await waitConnected(testApi);
+    await openDockWorkspace(page, testApi);
     await awaitDockReady(page);
 
     await expect(page.locator('s-layout-menu')).toBeVisible();
@@ -77,7 +85,7 @@ test.describe('Workspace docking (S6) @golden', () => {
 
   test('splitting panes grows the layout', async ({ page, testApi }) => {
     test.setTimeout(90_000);
-    await waitConnected(testApi);
+    await openDockWorkspace(page, testApi);
     await awaitDockReady(page);
 
     const before = await mountedPanes(page);
@@ -103,7 +111,7 @@ test.describe('Workspace docking (S6) @golden', () => {
     testApi,
   }) => {
     test.setTimeout(90_000);
-    await waitConnected(testApi);
+    await openDockWorkspace(page, testApi);
     await awaitDockReady(page);
 
     const defaults = await mountedPanes(page);
@@ -127,7 +135,7 @@ test.describe('Workspace docking (S6) @golden', () => {
 
   test('float and dock toggle the active pane', async ({ page, testApi }) => {
     test.setTimeout(90_000);
-    await waitConnected(testApi);
+    await openDockWorkspace(page, testApi);
     await awaitDockReady(page);
 
     await page.locator('s-layout-menu summary').click();
@@ -149,7 +157,7 @@ test.describe('Workspace docking (S6) @golden', () => {
     testApi,
   }) => {
     test.setTimeout(90_000);
-    await waitConnected(testApi);
+    await openDockWorkspace(page, testApi);
     await awaitDockReady(page);
 
     await page.locator('s-layout-menu summary').click();
@@ -173,7 +181,7 @@ test.describe('Workspace docking (S6) @golden', () => {
   }) => {
     test.setTimeout(90_000);
     await page.setViewportSize({ width: 390, height: 760 });
-    await page.goto('/');
+    await page.goto('/?preset=workspace');
     await waitConnectedDirect(page);
 
     // Tab host: the menu stays visible, dock targets are filtered out.

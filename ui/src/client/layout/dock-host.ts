@@ -11,7 +11,7 @@ import {
 import type { LayoutAction } from '../core/workspace-layout';
 import type { PaneLayout, ViewSeed, WorkspaceLayout } from '../framework/layout';
 import { copyWorkspaceChromeToPopout } from './popout-styles';
-import { BaseLayoutHost, type LayoutHostOptions } from './host-base';
+import { BaseLayoutHost, type LayoutHostOptions, surfaceTitle } from './host-base';
 
 if (typeof globalThis.ResizeObserver === 'undefined') {
   globalThis.ResizeObserver = class ResizeObserverStub {
@@ -29,13 +29,6 @@ interface PaneMeta {
   readonly viewId?: string;
   readonly view?: ViewSeed;
 }
-
-const surfaceTitle = (surface: string): string =>
-  surface
-    .replace(/-surface$/, '')
-    .replace(/-dock$/, '')
-    .replace(/-/g, ' ')
-    .replace(/\b\w/g, (char) => char.toUpperCase());
 
 const collectPaneMeta = (layout: WorkspaceLayout, out: Map<string, PaneMeta> = new Map()) => {
   const visit = (node: WorkspaceLayout): void => {
@@ -61,7 +54,18 @@ const collectPaneMeta = (layout: WorkspaceLayout, out: Map<string, PaneMeta> = n
 const isSerializedDockview = (value: unknown): value is SerializedDockview => {
   if (typeof value !== 'object' || value === null) return false;
   const data = value as Partial<SerializedDockview>;
-  return Boolean(data.grid && data.panels && typeof data.panels === 'object');
+  // A persisted snapshot taken before the host was measured has 0×0 grid
+  // dimensions; restoring it would normalize every split to 50/50.
+  const grid = data.grid as { width?: number; height?: number } | undefined;
+  return Boolean(
+    grid &&
+      grid.width &&
+      grid.height &&
+      grid.width > 0 &&
+      grid.height > 0 &&
+      data.panels &&
+      typeof data.panels === 'object'
+  );
 };
 
 interface GroupState {
@@ -76,6 +80,62 @@ interface DockBuild {
   readonly activeGroup?: string;
 }
 
+/**
+ * Dockview alternates branch orientation at every depth (a branch's children
+ * are laid out orthogonally to it), while our AST can nest splits with the
+ * same direction (e.g. document column inside the main column). Flatten
+ * same-direction branches here — scaling child weights (dockview sizes are
+ * proportional, not pixels) — so the serialized tree matches dockview's
+ * alternation; otherwise stacked panes render side by side.
+ */
+type NormalizedNode =
+  | { readonly kind: 'pane'; readonly pane: Extract<WorkspaceLayout, { kind: 'pane' }> }
+  | { readonly kind: 'tabs'; readonly node: Extract<WorkspaceLayout, { kind: 'tabs' }> }
+  | {
+      readonly kind: 'branch';
+      readonly orientation: Orientation;
+      readonly children: readonly NormalizedNode[];
+      readonly sizes: readonly number[];
+    };
+
+const normalizeForDockview = (node: WorkspaceLayout): NormalizedNode => {
+  if (node.kind === 'pane') return { kind: 'pane', pane: node };
+  if (node.kind === 'tabs') return { kind: 'tabs', node };
+  if (node.kind === 'grid') {
+    // Grids never reach the DockHost (workspaceLayoutHasGrid routes to GridHost),
+    // but treat one as a flat branch if it does.
+    const children = Object.values(node.children).map(normalizeForDockview);
+    return {
+      kind: 'branch',
+      orientation:
+        node.rows.split(/\s+/).length > node.columns.split(/\s+/).length
+          ? Orientation.VERTICAL
+          : Orientation.HORIZONTAL,
+      children,
+      sizes: children.map(() => 1),
+    };
+  }
+  const orientation = node.direction === 'column' ? Orientation.VERTICAL : Orientation.HORIZONTAL;
+  const children: NormalizedNode[] = [];
+  const sizes: number[] = [];
+  node.children.forEach((child, index) => {
+    const built = normalizeForDockview(child);
+    const weight = Math.max(node.sizes[index] ?? 1, 0.0001);
+    if (built.kind === 'branch' && built.orientation === orientation) {
+      const total = built.sizes.reduce((sum, size) => sum + size, 0) || 1;
+      built.children.forEach((grandchild, inner) => {
+        children.push(grandchild);
+        sizes.push((weight * (built.sizes[inner] ?? 1)) / total);
+      });
+    } else {
+      children.push(built);
+      sizes.push(weight);
+    }
+  });
+  if (children.length === 1) return children[0]!;
+  return { kind: 'branch', orientation, children, sizes };
+};
+
 const buildDockview = (layout: WorkspaceLayout): DockBuild => {
   const panels: SerializedDockview['panels'] = {};
   let activeGroup: string | undefined;
@@ -83,92 +143,77 @@ const buildDockview = (layout: WorkspaceLayout): DockBuild => {
 
   const nextGroupId = (): string => `group-${groupCounter++}`;
 
-  const toNode = (node: WorkspaceLayout): SerializedGridObject<GroupState> => {
+  const registerPanel = (pane: Extract<WorkspaceLayout, { kind: 'pane' }>): void => {
+    panels[pane.id] = {
+      id: pane.id,
+      contentComponent: 'workspace-surface',
+      title: surfaceTitle(pane.surface),
+      params: {
+        paneId: pane.id,
+        surface: pane.surface,
+        config: pane.config,
+        viewId: pane.viewId,
+        view: pane.view,
+      },
+    };
+  };
+
+  const leaf = (data: GroupState, size: number): SerializedGridObject<GroupState> => ({
+    type: 'leaf',
+    size,
+    data,
+  });
+
+  /**
+   * Dockview serializes each node's `size` as its extent along its own
+   * orthogonal axis (root: the grid's orthogonal axis): a child of a
+   * horizontal split carries its width, a child of a vertical split its
+   * height. Sizes are proportional weights in our AST, so distribute them
+   * over a virtual grid box and pass real pixel extents down.
+   */
+  const toNode = (
+    node: NormalizedNode,
+    orientation: Orientation,
+    box: { readonly w: number; readonly h: number }
+  ): SerializedGridObject<GroupState> => {
+    const ownSize = orientation === Orientation.VERTICAL ? box.w : box.h;
     if (node.kind === 'pane') {
-      const meta = {
-        id: node.id,
-        surface: node.surface,
-        title: surfaceTitle(node.surface),
-        config: node.config,
-      };
-      panels[node.id] = {
-        id: node.id,
-        contentComponent: 'workspace-surface',
-        title: meta.title,
-        params: {
-          paneId: node.id,
-          surface: node.surface,
-          config: node.config,
-          viewId: node.viewId,
-          view: node.view,
-        },
-      };
+      registerPanel(node.pane);
       const groupId = nextGroupId();
       activeGroup ??= groupId;
-      return {
-        type: 'leaf',
-        size: 100,
-        data: { id: groupId, views: [node.id], activeView: node.id },
-      };
+      return leaf({ id: groupId, views: [node.pane.id], activeView: node.pane.id }, ownSize);
     }
-    if (node.kind === 'tabs' && node.children.every((child) => child.kind === 'pane')) {
+    if (node.kind === 'tabs') {
+      const panes = node.node.children.filter(
+        (child): child is Extract<WorkspaceLayout, { kind: 'pane' }> => child.kind === 'pane'
+      );
       const views: string[] = [];
-      let active = node.active;
-      for (const child of node.children) {
-        if (child.kind !== 'pane') continue;
-        panels[child.id] = {
-          id: child.id,
-          contentComponent: 'workspace-surface',
-          title: surfaceTitle(child.surface),
-          params: {
-            paneId: child.id,
-            surface: child.surface,
-            config: child.config,
-            viewId: child.viewId,
-            view: child.view,
-          },
-        };
-        views.push(child.id);
+      let active = node.node.active;
+      for (const pane of panes) {
+        registerPanel(pane);
+        views.push(pane.id);
       }
       if (!views.includes(active)) active = views[0]!;
       const groupId = nextGroupId();
       activeGroup ??= groupId;
-      return {
-        type: 'leaf',
-        size: 100,
-        data: { id: groupId, views, activeView: active },
-      };
+      return leaf({ id: groupId, views, activeView: active }, ownSize);
     }
-    if (node.kind === 'split') {
-      const children = node.children.map((child, index) => {
-        const built = toNode(child);
-        const size = node.sizes[index] ?? 1;
-        return { ...built, size };
+    const horizontal = orientation === Orientation.HORIZONTAL;
+    const total = node.sizes.reduce((sum, size) => sum + size, 0) || 1;
+    const children = node.children.map((child, index) => {
+      const share = (node.sizes[index] ?? 1) / total;
+      return toNode(child, horizontal ? Orientation.VERTICAL : Orientation.HORIZONTAL, {
+        w: horizontal ? box.w * share : box.w,
+        h: horizontal ? box.h : box.h * share,
       });
-      return {
-        type: 'branch',
-        size: 100,
-        data: children,
-      };
-    }
-    if (node.kind === 'tabs' || node.kind === 'grid') {
-      const children =
-        node.kind === 'tabs' ? node.children : Object.values(node.children);
-      const built = children.map((child) => toNode(child));
-      return { type: 'branch', size: 100, data: built };
-    }
-    // Exhausted union guard.
-    return toNode(node as never);
+    });
+    return { type: 'branch', size: ownSize, data: children };
   };
 
-  const root = toNode(layout);
+  const normalized = normalizeForDockview(layout);
   const orientation =
-    layout.kind === 'split' && layout.direction === 'column'
-      ? Orientation.VERTICAL
-      : layout.kind === 'grid' &&
-          layout.rows.split(' ').length > layout.columns.split(' ').length
-        ? Orientation.VERTICAL
-        : Orientation.HORIZONTAL;
+    normalized.kind === 'branch' ? normalized.orientation : Orientation.HORIZONTAL;
+  const root = toNode(normalized, orientation, { w: 1200, h: 800 });
   return {
     grid: {
       root,
@@ -283,7 +328,10 @@ export class DockHost extends BaseLayoutHost {
     this.setActivePane(dockview.activePanel?.id ?? live.values().next().value);
     this.publishContext(this.dockContext());
     this.syncActivation();
-    this.notify();
+    // No notify() here: onLayoutChange persists the serialized layout, and at
+    // mount the container has not been measured yet (saving here froze a
+    // distorted 50/50 split that reload then restored). Real layout events
+    // after mount carry the measured sizes and persist from there.
   }
 
   private restoreDockview(data: SerializedDockview): boolean {
@@ -345,6 +393,10 @@ export class DockHost extends BaseLayoutHost {
   private bindDockviewEvents(dockview: DockviewComponent): void {
     const update = (): void => {
       if (this.rebuilding) return;
+      // Dockview emits layout events before the host is measured (sizes 0x0).
+      // Persisting that snapshot freezes a degenerate 50/50 split that every
+      // reload then restores; wait for a real box before updating/persisting.
+      if (this.element.clientWidth === 0 || this.element.clientHeight === 0) return;
       this.syncActivation();
       this.publishContext(this.dockContext());
       this.notify();
