@@ -1,4 +1,9 @@
-import { type AutonomyConfig, createAutonomyHeartbeat, resolveAutonomyConfig } from '@senars/autonomy/index';
+import {
+  type AutonomyConfig,
+  type AutonomyTickReport,
+  createAutonomyHeartbeat,
+  resolveAutonomyConfig,
+} from '@senars/autonomy/index';
 import { SenarsError } from '@senars/errors/senars-error';
 import { injectBootstrapGoals } from '@senars/facade/index';
 import { createDerivationTopicState, createGateTopicState, flushDerivationFires, flushDerivationRecords, flushGateEvents, readGateEvents, replayDerivationFires, replayDerivationRecords, replayGateEvents } from '@senars/log/topics';
@@ -131,6 +136,21 @@ export abstract class NARLifecycle extends NARBase {
   /** Whether the autonomy loop is enabled — the honest `capabilities().autonomyLoop` (C5.7). */
   isAutonomyEnabled(): boolean {
     return this.getAutonomyConfig().enabled;
+  }
+
+  /** Read-only autonomy snapshot for inspectors: config, running loop, last tick and count. */
+  getAutonomyStatus(): {
+    config: AutonomyConfig;
+    running: boolean;
+    lastTick: AutonomyTickReport | null;
+    ticks: number;
+  } {
+    return {
+      config: this.getAutonomyConfig(),
+      running: this.autonomy?.isRunning() ?? false,
+      lastTick: this.autonomy?.getLastReport() ?? null,
+      ticks: this.autonomy?.getTickCount() ?? 0,
+    };
   }
 
   private stopLM(): void {

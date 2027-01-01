@@ -253,6 +253,47 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
   slash parity).
 - Next: P2 autonomy/self/learning/RLFP read-only inspectors.
 
+### Session 4 — P2 complete
+- Added read-only systems inspection protocol:
+  - `packages/protocol/src/systems.ts` defines normalized snapshots for
+    `autonomy.status`, `self.status`, `learning.status`, `rlfp.status`,
+    `loop.status` plus their `*Listed` responses; registered in the protocol
+    barrel, incoming unions, client protocol definitions and server handlers.
+  - `ui/src/server/systems-service.ts` reads live NAR state when present and
+    reports explicit `{ available, reason }` for every absent/disabled piece.
+    Autonomy reports config, running state, tick count, last tick report and
+    termination reason; Self reports ReasoningAboutReasoning state/metrics/trace
+    plus self-mod gate and proposals; Learning reports schemas, chain pressure,
+    mining candidates, episode consolidation and proposal-log count; RLFP reports
+    trajectories, preferences/evidence, policy optimizer strategy stats, reward
+    feature weights and read-only knobs; Loop/Decision reports contract catalog,
+    decision call-sites, vocabulary, and honest unavailable record-store/self-model
+    state.
+  - `AutonomyHeartbeat` now retains last tick report and tick count;
+    `NAR.getAutonomyStatus()` exposes the read-only snapshot; `RLFPLearner`
+    exposes its reward model for diagnostics.
+  - Server handlers merge backend `learning`/`selfMod` gate data when supported;
+    apply/reject routes through existing `learning.decide` gates, never direct
+    source writes. Audit/undo links reuse existing `knowledge.audit|undo|redo`.
+- Added lazy `systems-panels` chunk with five surfaces:
+  `s-autonomy-panel`, `s-self-panel`, `s-learning-panel`, `s-rlfp-panel`,
+  `s-loop-panel`, plus lazy wrappers, a `workspace-systems` preset and
+  explicit unavailable states instead of fabricated metrics.
+- Slash parity: `/self`, `/self-metrics`, `/self-history` and `/rl-status` now
+  focus their inspectors (`UI-wired`); `/self-reflect` stays CLI-only because
+  the trigger is mutating; regenerated capability map and inventory.
+- Tests added: `ui/tests/server/systems-service.test.ts` and
+  `ui/tests/components/systems-panels.test.ts`; updated workspace preset,
+  slash parity and capability-map expectations.
+- Verification green: UI `pnpm typecheck`, `pnpm test:unit` (174 files / 1254
+  tests), `pnpm test:design`, `pnpm test:a11y`, `pnpm test:craft`,
+  `pnpm generate:visual-cells:check`, `pnpm build` (546.1 / 549.0 KiB gzip; the
+  lazy systems chunk fits without raising the cap). Root `pnpm typecheck`,
+  targeted autonomy/RLFP tests, `capability:inventory:check`,
+  `capability:map:check`, and `capability:gate` green.
+- Next: P3 browser-safe Arcade surface (lazy-load game workbench) or P4 graph
+  hierarchical derivation layout / per-purpose empty states.
+
 ---
 
 ## 3. Phases
@@ -318,20 +359,20 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
   intent and every capability action has an availability state.
 
 ### P2 — Autonomy, self-improvement, learning and RLFP surfaces
-- [ ] Autonomy: atoms + `s-autonomy-panel` for current mode/policy, heartbeat
+- [x] Autonomy: atoms + `s-autonomy-panel` for current mode/policy, heartbeat
   state, last tick report, policy optimizer outcomes and budget/termination
   reasons; read-only first, mode changes through existing gates/authority.
-- [ ] Self: `s-self-panel` for self-metrics/history/reflection, proposals with
+- [x] Self: `s-self-panel` for self-metrics/history/reflection, proposals with
   shadow-CI status/rationale, audit/undo links; reuse self-mod service, never
   bypass gates.
-- [ ] Learning/mining: surfaces for schema induction / domain-learner proposals
+- [x] Learning/mining: surfaces for schema induction / domain-learner proposals
   and surprise/mining reports; explicit proposal state + accept/reject through
   gates.
-- [ ] RLFP/RL: preference/reward-model/policy-optimizer diagnostics + knobs,
+- [x] RLFP/RL: preference/reward-model/policy-optimizer diagnostics + knobs,
   honest unconfigured/offline states, trajectory evidence links.
-- [ ] Loop/decision: iteration contract/appraisal/repair/verdict/lesson
+- [x] Loop/decision: iteration contract/appraisal/repair/verdict/lesson
   inspector; decision axes/call-site map from `@senars/decision`.
-- [ ] Every new feature gets deterministic unit tests and accessibility labels;
+- [x] Every new feature gets deterministic unit tests and accessibility labels;
   no fabricated statistics when a subsystem is not configured.
 
 ### P3 — Games / Arcade and broader capability surfaces
@@ -381,8 +422,9 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
 | Oracle engines + specs | `packages/oracles/src/engines/*`, `packages/oracles/src/OracleSpec.ts`, `packages/oracles/src/oracle.ts` |
 | Protocol/server seam | `packages/protocol/src/*`, `ui/src/server/protocol-server.ts`, `ui/src/server/*-handlers.ts`, `ui/src/server/backends/registry.ts`, `packages/server/src/*` |
 | Client state/protocol bindings | `ui/src/client/core/protocol-defs.ts`, `store-bindings.ts`, `kernel/state.ts`, `core/store.ts` |
-| New UI surfaces/presets | `ui/src/client/components/instrument/*` (`logic-workbench.ts`, `lazy-logic-workbench.ts`), `core/logic-commands.ts`, `components/studio/*`, `components/knowledge/metta.ts`, `apps/workspace/workspace-app.ts` |
+| New UI surfaces/presets | `ui/src/client/components/instrument/*` (`logic-workbench.ts`, `lazy-logic-workbench.ts`, `systems-panels.ts`, `lazy-systems-panels.ts`), `core/logic-commands.ts`, `components/studio/*`, `components/knowledge/metta.ts`, `apps/workspace/workspace-app.ts` |
 | Logic workbench service/protocol | `ui/src/server/logic-service.ts`, `ui/src/server/logic-handlers.ts`, `packages/protocol/src/logic.ts` |
+| Systems inspection service/protocol | `ui/src/server/systems-service.ts`, `ui/src/server/systems-handlers.ts`, `packages/protocol/src/systems.ts` |
 | Capability map/inventory | `capability-manifest.json`, `docs/capability-inventory.json`, `scripts/capability-inventory.ts`, `packages/server/src/capabilities.ts`, `components/studio/capability-browser.ts` |
 | Autonomy/self/learning/RLFP/games | `packages/autonomy/src/*`, `packages/self/src/*`, `packages/learning/src/*`, `packages/mining/src/*`, `packages/rlfp/src/*`, `packages/rl/src/*`, `packages/game/src/*`, `packages/games/src/*`, `packages/loop/src/*` |
 | Graph/polish leftovers | `ui/src/client/utils/layout-registry.ts`, `core/reasoning-layout.ts`, `components/instrument/derivation-hierarchy.ts`, `spacegraph/graph-view-model.ts`, `components/views/*` |
@@ -437,6 +479,10 @@ Deliberately excluded during active development:
   concern, not a development gate.
 - **Bundle budget**: budget stays a hard build gate, but new heavy workbenches
   must lazy-load and cap changes need explicit justification.
+- **Systems inspection shape**: read-only snapshot frames under `autonomy/self/
+  learning/rlfp/loop.status`; every optional runtime piece carries explicit
+  availability + reason. Policy optimizer and loop record-store/self-model are
+  reported unavailable until actually attached, never synthesized.
 
 ---
 

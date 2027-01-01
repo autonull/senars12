@@ -48,8 +48,10 @@ describe('P1 command parity and protocol availability', () => {
       expect(cli).toMatchObject({ handled: true, ok: false, status: 'CLI-only' });
       expect(cli.message).toContain('CLI-only');
       const rl = dispatchSlashCommand('/rl-status');
-      expect(rl).toMatchObject({ handled: true, ok: false, status: 'CLI-only' });
-      expect(rl.message).toContain('RLFP');
+      expect(rl).toMatchObject({ handled: true, ok: true, status: 'UI-wired' });
+      expect(focused).toContain('lazy-rlfp-panel');
+      expect(dispatchSlashCommand('/self')).toMatchObject({ handled: true, ok: true, status: 'UI-wired' });
+      expect(focused).toContain('lazy-self-panel');
       const unknown = dispatchSlashCommand('/nope');
       expect(unknown).toMatchObject({ handled: true, ok: false, status: 'missing probe' });
     } finally {

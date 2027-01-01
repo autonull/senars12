@@ -3,8 +3,8 @@ import type { CapabilityMap } from './capability-map-types';
 export const CAPABILITY_MAP: CapabilityMap = {
   "generatedBy": "scripts/capability-map.ts — DO NOT EDIT (regenerate: pnpm capability:map)",
   "summary": {
-    "UI-wired": 15,
-    "protocol-ready": 109,
+    "UI-wired": 23,
+    "protocol-ready": 101,
     "CLI-only": 30,
     "missing probe": 1
   },
@@ -1238,10 +1238,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "mining",
       "owner": "mining-engine",
       "behavior": "Induces reusable schemas from successful derivation patterns via AIKR-bounded fold queries over the event log",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Learning inspector reads induced schemas and mining candidates from the live runtime."
       },
       "dependsOn": [
         "memory.index",
@@ -2728,10 +2728,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "self-mod",
       "owner": "self-mod-tools",
       "behavior": "Applies automated fixes to code",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Self inspector surfaces gated proposals with shadow-CI status; writes stay behind learning/selfmod gates."
       },
       "dependsOn": [
         "tool.registry"
@@ -2749,10 +2749,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "self-mod",
       "owner": "self-mod-tools",
       "behavior": "Registers new derivation rules",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Self inspector surfaces gated proposals with shadow-CI status; writes stay behind learning/selfmod gates."
       },
       "dependsOn": [
         "tool.registry"
@@ -2770,10 +2770,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "self-mod",
       "owner": "self-mod-tools",
       "behavior": "Registers new tools in the tool registry",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Self inspector surfaces gated proposals with shadow-CI status; writes stay behind learning/selfmod gates."
       },
       "dependsOn": [
         "tool.registry"
@@ -2791,10 +2791,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "self-mod",
       "owner": "self-mod-tools",
       "behavior": "Generates capability scaffolding from templates",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Self inspector surfaces gated proposals with shadow-CI status; writes stay behind learning/selfmod gates."
       },
       "dependsOn": [
         "tool.registry"
@@ -2812,10 +2812,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "self-mod",
       "owner": "self-mod-tools",
       "behavior": "Runs shadow episodes for safe policy evaluation",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Self inspector surfaces gated proposals with shadow-CI status; writes stay behind learning/selfmod gates."
       },
       "dependsOn": [
         "tool.registry"
@@ -2833,10 +2833,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "self-mod",
       "owner": "self-mod-tools",
       "behavior": "Switches reasoning strategies at runtime",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Self inspector surfaces gated proposals with shadow-CI status; writes stay behind learning/selfmod gates."
       },
       "dependsOn": [
         "tool.registry"
@@ -2854,10 +2854,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "self-mod",
       "owner": "self-mod-tools",
       "behavior": "Adjusts hyperparameter knobs via self-modification",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Self inspector surfaces gated proposals with shadow-CI status; writes stay behind learning/selfmod gates."
       },
       "dependsOn": [
         "tool.registry"
@@ -4468,12 +4468,12 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "command": "/rl-status",
       "usage": "/rl-status",
       "description": "Show RLFP status",
-      "status": "CLI-only",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "RLFP trajectory/preference status has no protocol frame yet (P2 inspector)."
+        "available": true
       },
-      "reason": "RLFP trajectory/preference status has no protocol frame yet (P2 inspector)."
+      "uiCommand": "workspace.focus-surface",
+      "surface": "lazy-rlfp-panel"
     },
     {
       "command": "/run",
@@ -4500,34 +4500,34 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "command": "/self",
       "usage": "/self",
       "description": "Show self-reasoning state",
-      "status": "CLI-only",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "ReasoningAboutReasoning state has no protocol frame; only self-mod status/proposals are exposed."
+        "available": true
       },
-      "reason": "ReasoningAboutReasoning state has no protocol frame; only self-mod status/proposals are exposed."
+      "uiCommand": "workspace.focus-surface",
+      "surface": "lazy-self-panel"
     },
     {
       "command": "/self-history",
       "usage": "/self-history",
       "description": "Show self-reasoning trace",
-      "status": "CLI-only",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "ReasoningAboutReasoning trace has no protocol frame yet."
+        "available": true
       },
-      "reason": "ReasoningAboutReasoning trace has no protocol frame yet."
+      "uiCommand": "workspace.focus-surface",
+      "surface": "lazy-self-panel"
     },
     {
       "command": "/self-metrics",
       "usage": "/self-metrics",
       "description": "Show self-reasoning metrics",
-      "status": "CLI-only",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "ReasoningAboutReasoning metrics have no protocol frame yet."
+        "available": true
       },
-      "reason": "ReasoningAboutReasoning metrics have no protocol frame yet."
+      "uiCommand": "workspace.focus-surface",
+      "surface": "lazy-self-panel"
     },
     {
       "command": "/self-propose-plan",
@@ -4547,9 +4547,9 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "status": "CLI-only",
       "availability": {
         "available": false,
-        "reason": "ReasoningAboutReasoning reflection has no protocol frame yet."
+        "reason": "Reflection is a mutating trigger; the read-only self panel is wired and no reflection protocol frame exists yet."
       },
-      "reason": "ReasoningAboutReasoning reflection has no protocol frame yet."
+      "reason": "Reflection is a mutating trigger; the read-only self panel is wired and no reflection protocol frame exists yet."
     },
     {
       "command": "/stats",

@@ -1,0 +1,275 @@
+/**
+ * Systems inspection protocol — read-only snapshots for autonomy, self-reasoning,
+ * learning/mining, RLFP and loop/decision subsystems. Absent runtime pieces are
+ * reported with explicit availability and reason, never fabricated values.
+ */
+import { z } from 'zod';
+import { msg } from './envelope';
+import { ImprovementProposalSchema, LearningStatsSchema } from './exceedance';
+
+export const SystemsAvailabilitySchema = z.object({
+  available: z.boolean(),
+  reason: z.string().optional(),
+});
+export type SystemsAvailability = z.infer<typeof SystemsAvailabilitySchema>;
+
+export const AutonomyStatusSchema = z.object({
+  availability: SystemsAvailabilitySchema,
+  config: z
+    .object({
+      enabled: z.boolean(),
+      mode: z.enum(['manual', 'stepping', 'continuous']),
+      hz: z.number(),
+      maxCyclesPerWindow: z.number(),
+      maxWallClockMsPerWindow: z.number(),
+      backpressureThreshold: z.number(),
+      policies: z.object({
+        heartbeat: z.boolean(),
+        curiosity: z.boolean(),
+        consolidation: z.boolean(),
+      }),
+      curiosity: z.object({
+        maxQuestionsPerWindow: z.number(),
+        maxConfidence: z.number(),
+      }),
+      consolidation: z.object({ intervalCycles: z.number() }),
+    })
+    .nullable(),
+  running: z.boolean(),
+  cycle: z.number().int().nonnegative(),
+  lastTick: z
+    .object({
+      stepped: z.number(),
+      question: z.string().nullable(),
+      consolidated: z.boolean(),
+      halted: z.string().nullable(),
+    })
+    .nullable(),
+  ticks: z.number().int().nonnegative(),
+  policyOptimizer: z.object({
+    available: z.boolean(),
+    reason: z.string().optional(),
+    tickCount: z.number().int().nonnegative().optional(),
+    lastOptimizationTick: z.number().int().nonnegative().optional(),
+  }),
+});
+export type AutonomyStatus = z.infer<typeof AutonomyStatusSchema>;
+
+const SelfReasoningStepSchema = z.object({
+  timestamp: z.number().optional(),
+  type: z.string().optional(),
+  ruleId: z.string().optional(),
+  duration: z.number().optional(),
+  success: z.boolean().optional(),
+  startTerm: z.string().optional(),
+  endTerm: z.string().optional(),
+  error: z.string().optional(),
+});
+
+export const SelfStatusSchema = z.object({
+  availability: SystemsAvailabilitySchema,
+  reasoning: z
+    .object({
+      running: z.boolean(),
+      active: z.boolean(),
+      performanceTrend: z.string(),
+      performance: z.string(),
+      reasoningSteps: z.number().int().nonnegative(),
+      monitorsActive: z.number().int().nonnegative(),
+      pendingMetaTasks: z.number().int().nonnegative(),
+      lastUpdate: z.number(),
+      throughput: z.number(),
+      memorySize: z.number(),
+      conceptCount: z.number(),
+      heapUsed: z.number().optional(),
+      heapTotal: z.number().optional(),
+      trace: z.array(SelfReasoningStepSchema),
+    })
+    .nullable(),
+  proposals: z.object({
+    availability: SystemsAvailabilitySchema,
+    items: z.array(ImprovementProposalSchema),
+    stats: LearningStatsSchema.nullable(),
+  }),
+  selfMod: z.object({
+    availability: SystemsAvailabilitySchema,
+    enabled: z.boolean(),
+    allowedPaths: z.array(z.string()),
+  }),
+});
+export type SelfStatus = z.infer<typeof SelfStatusSchema>;
+
+const SchemaPatternSchema = z.object({
+  id: z.string(),
+  template: z.string(),
+  variables: z.array(z.string()),
+  examples: z.array(z.string()),
+  confidence: z.number(),
+  usageCount: z.number().int().nonnegative(),
+  lastUsed: z.number(),
+});
+
+const MinedNegativeSchema = z.object({
+  rubric: z.string(),
+  text: z.string(),
+  source: z.enum(['contradiction', 'error-episode']),
+  margin: z.number().optional(),
+});
+
+export const LearningStatusSchema = z.object({
+  availability: SystemsAvailabilitySchema,
+  schemaInduction: z.object({
+    availability: SystemsAvailabilitySchema,
+    schemas: z.array(SchemaPatternSchema),
+    chainPressure: z.number(),
+    derivationChains: z.number().int().nonnegative(),
+  }),
+  mining: z.object({
+    availability: SystemsAvailabilitySchema,
+    size: z.number().int().nonnegative(),
+    pressure: z.number(),
+    candidates: z.array(MinedNegativeSchema),
+  }),
+  episodeConsolidation: z.object({
+    availability: SystemsAvailabilitySchema,
+    size: z.number().int().nonnegative(),
+    pressure: z.number(),
+  }),
+  domainLearners: z.object({
+    availability: SystemsAvailabilitySchema,
+    domains: z.array(z.string()),
+  }),
+  surprise: SystemsAvailabilitySchema,
+  proposals: z.object({
+    availability: SystemsAvailabilitySchema,
+    items: z.array(ImprovementProposalSchema),
+    stats: LearningStatsSchema.nullable(),
+  }),
+  proposalLogCount: z.number().int().nonnegative(),
+});
+export type LearningStatus = z.infer<typeof LearningStatusSchema>;
+
+const RlfpKnobSchema = z.object({
+  name: z.string(),
+  current: z.number(),
+  min: z.number(),
+  max: z.number(),
+  step: z.number(),
+});
+
+const RlfpPreferenceSchema = z.object({
+  preference: z.enum(['A', 'B', 'SKIP']),
+  timestamp: z.number(),
+  files: z.object({ A: z.string(), B: z.string() }),
+  stepsA: z.number().int().nonnegative(),
+  stepsB: z.number().int().nonnegative(),
+});
+
+const RlfpStrategySchema = z.object({
+  name: z.string(),
+  priority: z.number().optional(),
+  successRate: z.number().optional(),
+  avgReward: z.number().optional(),
+});
+
+export const RlfpStatusSchema = z.object({
+  availability: SystemsAvailabilitySchema,
+  trajectoryCount: z.number().int().nonnegative(),
+  lastOptimizeTime: z.number().nullable(),
+  preferenceCount: z.number().int().nonnegative(),
+  preferences: z.array(RlfpPreferenceSchema),
+  policyOptimizer: z.object({
+    available: z.boolean(),
+    config: z
+      .object({
+        explorationRate: z.number(),
+        learningRate: z.number(),
+        discountFactor: z.number(),
+        maxIterations: z.number(),
+        convergenceThreshold: z.number(),
+      })
+      .nullable(),
+    strategies: z.array(RlfpStrategySchema),
+    bestStrategy: z.string().nullable(),
+  }),
+  rewardModel: z.object({
+    available: z.boolean(),
+    featureImportance: z.array(z.object({ feature: z.string(), weight: z.number() })),
+  }),
+  knobs: z.array(RlfpKnobSchema),
+});
+export type RlfpStatus = z.infer<typeof RlfpStatusSchema>;
+
+const LoopContractSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  type: z.string(),
+  severity: z.string(),
+  description: z.string(),
+  tags: z.array(z.string()),
+  enabled: z.boolean(),
+});
+
+const DecisionCallSiteSchema = z.object({
+  id: z.string(),
+  file: z.string(),
+  contains: z.string(),
+  query: z.string(),
+  axis: z.string(),
+  position: z.string(),
+  budget: z.string(),
+  timeoutMs: z.number(),
+  rationale: z.string(),
+});
+
+export const LoopStatusSchema = z.object({
+  availability: SystemsAvailabilitySchema,
+  cycle: z.number().int().nonnegative(),
+  contracts: z.object({
+    availability: SystemsAvailabilitySchema,
+    items: z.array(LoopContractSchema),
+  }),
+  callSites: z.object({
+    availability: SystemsAvailabilitySchema,
+    items: z.array(DecisionCallSiteSchema),
+  }),
+  records: z.object({
+    availability: SystemsAvailabilitySchema,
+    count: z.number().int().nonnegative(),
+  }),
+  selfModel: SystemsAvailabilitySchema,
+  vocabulary: z.object({
+    contractTypes: z.array(z.string()),
+    recordTypes: z.array(z.string()),
+    appraisalDimensions: z.array(z.string()),
+    decisionAxes: z.array(z.string()),
+    decisionPositions: z.array(z.string()),
+    decisionQueries: z.array(z.string()),
+  }),
+});
+export type LoopStatus = z.infer<typeof LoopStatusSchema>;
+
+export const AutonomyStatusMsg = msg('autonomy.status', {});
+export const AutonomyStatusListedMsg = msg('autonomy.statusListed', {
+  status: AutonomyStatusSchema,
+});
+
+export const SelfStatusMsg = msg('self.status', {});
+export const SelfStatusListedMsg = msg('self.statusListed', {
+  status: SelfStatusSchema,
+});
+
+export const LearningStatusMsg = msg('learning.status', {});
+export const LearningStatusListedMsg = msg('learning.statusListed', {
+  status: LearningStatusSchema,
+});
+
+export const RlfpStatusMsg = msg('rlfp.status', {});
+export const RlfpStatusListedMsg = msg('rlfp.statusListed', {
+  status: RlfpStatusSchema,
+});
+
+export const LoopStatusMsg = msg('loop.status', {});
+export const LoopStatusListedMsg = msg('loop.statusListed', {
+  status: LoopStatusSchema,
+});

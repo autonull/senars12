@@ -76,6 +76,12 @@ const statusFor = (entry: ManifestEntry): { status: CapabilityStatus; reason?: s
   if (MISSING_PROBE_IDS.has(entry.id)) {
     return { status: 'missing probe', reason: 'No runtime adapter or probe is declared for this capability.' };
   }
+  if (entry.id.startsWith('self-mod.')) {
+    return { status: 'UI-wired', reason: 'Self inspector surfaces gated proposals with shadow-CI status; writes stay behind learning/selfmod gates.' };
+  }
+  if (entry.id === 'mining.schema-induction') {
+    return { status: 'UI-wired', reason: 'Learning inspector reads induced schemas and mining candidates from the live runtime.' };
+  }
   if (UI_WIRED_IDS.has(entry.id) || entry.id.startsWith('memory.')) {
     if (entry.id.startsWith('memory.')) {
       return { status: 'UI-wired', reason: 'Knowledge memory/context surfaces read this capability.' };

@@ -171,6 +171,10 @@ export class RLFPLearner {
     return this.policyOptimizer;
   }
 
+  get rewardModelPublic(): RewardModel {
+    return this.rewardModel;
+  }
+
   /**
    * Every knob this learner will tune, with the range it may be tuned to.
    *

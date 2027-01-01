@@ -28,6 +28,11 @@ import type {
   OracleEngineHealth,
   OracleOperationInfo,
   OracleResultFrame,
+  AutonomyStatus,
+  SelfStatus,
+  LearningStatus,
+  RlfpStatus,
+  LoopStatus,
 } from '@senars/protocol/index';
 
 export type { GraphNodeData };
@@ -177,6 +182,11 @@ export const $oracleEngines = atom<OracleEngineHealth[]>([]);
 export const $oracleOperations = atom<OracleOperationInfo[]>([]);
 export const $oracleResult = atom<OracleResultFrame | null>(null);
 export const $oracleHistory = atom<OracleResultFrame[]>([]);
+export const $autonomyStatus = atom<AutonomyStatus | null>(null);
+export const $selfStatus = atom<SelfStatus | null>(null);
+export const $learningStatus = atom<LearningStatus | null>(null);
+export const $rlfpStatus = atom<RlfpStatus | null>(null);
+export const $loopStatus = atom<LoopStatus | null>(null);
 export const $artifacts = atom<ArtifactFrame[]>([]);
 export const $artifactContent = atom<{ id: string; title: string; format: ArtifactFormat; content: string } | null>(null);
 export const $artifactExport = atom<{ filename: string; format: ArtifactFormat; content: string } | null>(null);

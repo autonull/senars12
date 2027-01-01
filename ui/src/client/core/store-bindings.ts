@@ -61,6 +61,11 @@ import {
   $oracleHistory,
   $oracleOperations,
   $oracleResult,
+  $autonomyStatus,
+  $selfStatus,
+  $learningStatus,
+  $rlfpStatus,
+  $loopStatus,
   $shareUrl,
   $cycleCount,
   $cycleState,
@@ -288,6 +293,26 @@ export function applyServerMessage(msg: IncomingFromServer): void {
       $oracleHistory.set([msg, ...rest].slice(0, 30));
       break;
     }
+
+    case 'autonomy.statusListed':
+      $autonomyStatus.set(msg.status);
+      break;
+
+    case 'self.statusListed':
+      $selfStatus.set(msg.status);
+      break;
+
+    case 'learning.statusListed':
+      $learningStatus.set(msg.status);
+      break;
+
+    case 'rlfp.statusListed':
+      $rlfpStatus.set(msg.status);
+      break;
+
+    case 'loop.statusListed':
+      $loopStatus.set(msg.status);
+      break;
 
     case 'artifacts.listed':
       $artifacts.set(msg.artifacts);

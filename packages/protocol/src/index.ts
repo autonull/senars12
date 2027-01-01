@@ -235,6 +235,30 @@ export {
   type OracleSpecInfo,
   OracleSpecInfoSchema,
 } from './oracle';
+export {
+  type AutonomyStatus,
+  AutonomyStatusListedMsg,
+  AutonomyStatusMsg,
+  AutonomyStatusSchema,
+  type LearningStatus,
+  LearningStatusListedMsg,
+  LearningStatusMsg,
+  LearningStatusSchema,
+  type LoopStatus,
+  LoopStatusListedMsg,
+  LoopStatusMsg,
+  LoopStatusSchema,
+  type RlfpStatus,
+  RlfpStatusListedMsg,
+  RlfpStatusMsg,
+  RlfpStatusSchema,
+  type SelfStatus,
+  SelfStatusListedMsg,
+  SelfStatusMsg,
+  SelfStatusSchema,
+  type SystemsAvailability,
+  SystemsAvailabilitySchema,
+} from './systems';
 export { ObjectSetMsg } from './object-patch';
 export {
   type ParserTranslate,

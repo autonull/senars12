@@ -84,7 +84,7 @@ describe('P1 capability map surface and generated product map', () => {
     expect(root.querySelector('[data-summary="UI-wired"]')?.textContent).toContain('UI-wired:');
     expect(root.querySelectorAll('[data-capability-row]').length).toBe(capabilityMap.entries.length);
     expect(root.querySelector('[data-slash-command="/drives"]')?.getAttribute('data-status')).toBe('UI-wired');
-    expect(root.querySelector('[data-slash-command="/rl-status"]')?.getAttribute('data-status')).toBe('CLI-only');
+    expect(root.querySelector('[data-slash-command="/rl-status"]')?.getAttribute('data-status')).toBe('UI-wired');
 
     await setFilter(el, '[data-filter="status"]', 'CLI-only');
     const rows = [...root.querySelectorAll<HTMLElement>('[data-capability-row]')];

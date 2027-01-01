@@ -1,0 +1,320 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import '../../src/client/components/instrument/systems-panels';
+import '../../src/client/components/instrument/lazy-systems-panels';
+import { applyServerMessage } from '../../src/client/core/store-bindings';
+import {
+  $autonomyStatus,
+  $knowledgeAudit,
+  $learningStatus,
+  $loopStatus,
+  $rlfpStatus,
+  $selfStatus,
+} from '../../src/client/core/store';
+import { frames, startFakeWs, stopFakeWs } from '../framework/utils/fake-ws';
+
+const mount = async <T extends HTMLElement>(tag: string) => {
+  const host = document.createElement('div');
+  document.body.appendChild(host);
+  const el = document.createElement(tag) as T & { updateComplete: Promise<boolean> };
+  host.appendChild(el);
+  await el.updateComplete;
+  return { host, el };
+};
+
+const autonomyStatus = {
+  availability: { available: true },
+  config: {
+    enabled: true,
+    mode: 'stepping',
+    hz: 2,
+    maxCyclesPerWindow: 50,
+    maxWallClockMsPerWindow: 30000,
+    backpressureThreshold: 0.7,
+    policies: { heartbeat: true, curiosity: false, consolidation: true },
+    curiosity: { maxQuestionsPerWindow: 2, maxConfidence: 0.3 },
+    consolidation: { intervalCycles: 20 },
+  },
+  running: true,
+  cycle: 12,
+  lastTick: { stepped: 2, question: 'unknown?', consolidated: false, halted: 'cycle-budget' },
+  ticks: 4,
+  policyOptimizer: { available: false, reason: 'AutonomyPolicyOptimizer is not attached to this runtime.' },
+};
+
+const selfStatus = {
+  availability: { available: true },
+  reasoning: {
+    running: true,
+    active: true,
+    performanceTrend: 'improving',
+    performance: 'good',
+    reasoningSteps: 1,
+    monitorsActive: 2,
+    pendingMetaTasks: 0,
+    lastUpdate: 11,
+    throughput: 5,
+    memorySize: 3,
+    conceptCount: 4,
+    heapUsed: 2048,
+    heapTotal: 4096,
+    trace: [{ timestamp: 10, type: 'task_processed', ruleId: 'r1', duration: 2, success: true }],
+  },
+  proposals: {
+    availability: { available: true },
+    items: [
+      {
+        id: 'p1',
+        at: 1,
+        kind: 'config',
+        title: 'Tune knob',
+        rationale: 'higher reward',
+        confidence: 0.8,
+        status: 'proposed',
+        evidence: ['trace-1'],
+        shadow: { ok: true, passed: 10, failed: 0, total: 10, typecheckPassed: true, lintPassed: true },
+      },
+    ],
+    stats: { feedback: 2, proposed: 1, applied: 0, rejected: 0 },
+  },
+  selfMod: { availability: { available: true }, enabled: true, allowedPaths: ['ui/src/client'] },
+};
+
+const learningStatus = {
+  availability: { available: true },
+  schemaInduction: {
+    availability: { available: true },
+    schemas: [
+      {
+        id: 's1',
+        template: '?V1:bird → ?V2:animal',
+        variables: ['?V1', '?V2'],
+        examples: ['bird → animal'],
+        confidence: 0.9,
+        usageCount: 2,
+        lastUsed: 100,
+      },
+    ],
+    chainPressure: 0.4,
+    derivationChains: 2,
+  },
+  mining: {
+    availability: { available: true },
+    size: 2,
+    pressure: 0.3,
+    candidates: [{ rubric: 'conflict', text: 'a --> b', source: 'contradiction', margin: 0.8 }],
+  },
+  episodeConsolidation: { availability: { available: true }, size: 1, pressure: 0.2 },
+  domainLearners: { availability: { available: false, reason: 'No domain learner registry is attached.' }, domains: [] },
+  surprise: { available: false, reason: 'No surprise detector is attached.' },
+  proposals: {
+    availability: { available: false, reason: 'No learning proposal service is active for this backend.' },
+    items: [],
+    stats: null,
+  },
+  proposalLogCount: 2,
+};
+
+const rlfpStatus = {
+  availability: { available: true },
+  trajectoryCount: 7,
+  lastOptimizeTime: 50,
+  preferenceCount: 1,
+  preferences: [
+    { preference: 'A', timestamp: 60, files: { A: 'a.json', B: 'b.json' }, stepsA: 3, stepsB: 4 },
+  ],
+  policyOptimizer: {
+    available: true,
+    config: {
+      explorationRate: 0.1,
+      learningRate: 0.01,
+      discountFactor: 0.9,
+      maxIterations: 1000,
+      convergenceThreshold: 0.001,
+    },
+    strategies: [{ name: 'default', priority: 1, successRate: 0.5, avgReward: 0.4 }],
+    bestStrategy: 'default',
+  },
+  rewardModel: { available: true, featureImportance: [{ feature: 'length', weight: 0.25 }] },
+  knobs: [{ name: 'maxDerivationsPerStep', current: 100, min: 10, max: 10000, step: 10 }],
+};
+
+const loopStatus = {
+  availability: { available: true },
+  cycle: 12,
+  contracts: {
+    availability: { available: true },
+    items: [
+      {
+        id: 'budget-positive',
+        name: 'Budget Positive',
+        type: 'invariant',
+        severity: 'error',
+        description: 'Budget must remain positive.',
+        tags: ['budget'],
+        enabled: true,
+      },
+    ],
+  },
+  callSites: {
+    availability: { available: true },
+    items: [
+      {
+        id: 'authorize.admission-order',
+        file: 'packages/nar/src/nar-execution.ts',
+        contains: 'await askSafely(this.decision,',
+        query: 'classify',
+        axis: 'epistemic',
+        position: 'cycle',
+        budget: 'decision-derivations',
+        timeoutMs: 250,
+        rationale: 'Reorders candidates.',
+      },
+    ],
+  },
+  records: { availability: { available: false, reason: 'No live loop record store attached.' }, count: 0 },
+  selfModel: { available: false, reason: 'No loop self-model manager attached.' },
+  vocabulary: {
+    contractTypes: ['precondition', 'postcondition'],
+    recordTypes: ['iteration', 'repair'],
+    appraisalDimensions: ['efficiency', 'safety'],
+    decisionAxes: ['epistemic', 'pragmatic'],
+    decisionPositions: ['cycle', 'boundary'],
+    decisionQueries: ['classify', 'evaluate', 'synthesize'],
+  },
+};
+
+describe('P2 systems inspector panels', () => {
+  beforeEach(() => {
+    startFakeWs();
+    $autonomyStatus.set(null);
+    $selfStatus.set(null);
+    $learningStatus.set(null);
+    $rlfpStatus.set(null);
+    $loopStatus.set(null);
+    $knowledgeAudit.set([]);
+  });
+
+  afterEach(() => stopFakeWs());
+
+  it('mounts each panel, requests its snapshot and shows honest loading state', async () => {
+    for (const [tag, type] of [
+      ['s-autonomy-panel', 'autonomy.status'],
+      ['s-self-panel', 'self.status'],
+      ['s-learning-panel', 'learning.status'],
+      ['s-rlfp-panel', 'rlfp.status'],
+      ['s-loop-panel', 'loop.status'],
+    ] as const) {
+      const { host, el } = await mount(tag);
+      expect(frames).toContainEqual({ type });
+      expect(el.shadowRoot?.querySelector('s-empty-state')).toBeTruthy();
+      host.remove();
+    }
+  });
+
+  it('lazy wrapper loads the inspector chunk on mount', async () => {
+    const { host, el } = await mount('lazy-autonomy-panel');
+    const deadline = Date.now() + 2000;
+    while (!el.shadowRoot?.querySelector('s-autonomy-panel') && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      await el.updateComplete;
+    }
+    expect(el.shadowRoot?.querySelector('s-autonomy-panel')).toBeTruthy();
+    host.remove();
+  });
+
+  it('renders autonomy mode, policies, last tick and halt reason', async () => {
+    const { host, el } = await mount('s-autonomy-panel');
+    applyServerMessage({ type: 'autonomy.statusListed', status: autonomyStatus });
+    await el.updateComplete;
+    expect(el.shadowRoot?.querySelector('[data-action="autonomy-mode"]')?.textContent).toBe('stepping');
+    expect(el.shadowRoot?.querySelector('[data-policy="curiosity"]')?.textContent).toContain('off');
+    expect(el.shadowRoot?.querySelector('[data-action="autonomy-halt-reason"]')?.textContent).toContain('cycle-budget');
+    expect(el.shadowRoot?.querySelector('[data-action="autonomy-optimizer-reason"]')?.textContent).toContain('not attached');
+    host.remove();
+  });
+
+  it('renders self metrics, proposals, shadow CI, and routes apply/reject through learning gates', async () => {
+    const { host, el } = await mount('s-self-panel');
+    applyServerMessage({ type: 'self.statusListed', status: selfStatus });
+    await el.updateComplete;
+    expect(el.shadowRoot?.querySelector('[data-action="self-performance"]')?.textContent).toBe('improving');
+    expect(el.shadowRoot?.querySelector('[data-action="self-trace-row"]')?.textContent).toContain('r1');
+    expect(el.shadowRoot?.querySelector('[data-shadow-ci]')?.textContent).toContain('tests 10/10');
+    expect(el.shadowRoot?.querySelector('[data-action="selfmod-state"]')?.textContent).toContain('ui/src/client');
+
+    frames.length = 0;
+    (el.shadowRoot?.querySelector('[data-action="self-proposal-apply"]') as HTMLButtonElement).click();
+    expect(frames).toContainEqual({ type: 'learning.decide', id: 'p1', decision: 'apply' });
+    (el.shadowRoot?.querySelector('[data-action="self-proposal-reject"]') as HTMLButtonElement).click();
+    expect(frames).toContainEqual({ type: 'learning.decide', id: 'p1', decision: 'reject' });
+
+    frames.length = 0;
+    (el.shadowRoot?.querySelector('[data-action="self-audit-refresh"]') as HTMLButtonElement).click();
+    expect(frames).toContainEqual({ type: 'knowledge.audit' });
+
+    applyServerMessage({
+      type: 'knowledge.audited',
+      entries: [
+        { id: 'a1', at: 1, term: 'robin --> bird', action: 'promote', ok: true, undoable: true, undone: false },
+      ],
+    });
+    await el.updateComplete;
+    frames.length = 0;
+    (el.shadowRoot?.querySelector('[data-action="self-audit-undo"]') as HTMLButtonElement).click();
+    expect(frames).toContainEqual({ type: 'knowledge.undo', id: 'a1' });
+    host.remove();
+  });
+
+  it('renders learning schemas, mining reports and honest unavailable proposals', async () => {
+    const { host, el } = await mount('s-learning-panel');
+    applyServerMessage({ type: 'learning.statusListed', status: learningStatus });
+    await el.updateComplete;
+    expect(el.shadowRoot?.querySelector('[data-action="learning-schema-row"]')?.textContent).toContain('bird');
+    expect(el.shadowRoot?.querySelector('[data-action="learning-mining-row"]')?.textContent).toContain('a --> b');
+    expect(el.shadowRoot?.querySelector('[data-action="learning-proposals-reason"]')?.textContent).toContain('No learning proposal service');
+    expect(el.shadowRoot?.textContent).toContain('Kernel proposal log: 2');
+    host.remove();
+  });
+
+  it('renders RLFP diagnostics, preferences and read-only knobs', async () => {
+    const { host, el } = await mount('s-rlfp-panel');
+    applyServerMessage({ type: 'rlfp.statusListed', status: rlfpStatus });
+    await el.updateComplete;
+    expect(el.shadowRoot?.querySelector('[data-action="rlfp-trajectories"]')?.textContent).toBe('7');
+    expect(el.shadowRoot?.querySelector('[data-strategy="default"]')?.textContent).toContain('0.500');
+    expect(el.shadowRoot?.querySelector('[data-action="rlfp-preference-row"]')?.textContent).toContain('a.json');
+    expect(el.shadowRoot?.querySelector('[data-knob="maxDerivationsPerStep"]')?.textContent).toContain('100');
+    host.remove();
+  });
+
+  it('renders loop contracts, decision call sites and honest record availability', async () => {
+    const { host, el } = await mount('s-loop-panel');
+    applyServerMessage({ type: 'loop.statusListed', status: loopStatus });
+    await el.updateComplete;
+    expect(el.shadowRoot?.querySelector('[data-contract="budget-positive"]')?.textContent).toContain('Budget must remain positive');
+    expect(el.shadowRoot?.querySelector('[data-call-site="authorize.admission-order"]')?.textContent).toContain('decision-derivations');
+    expect(el.shadowRoot?.querySelector('[data-action="loop-records-reason"]')?.textContent).toContain('No live loop record store');
+    host.remove();
+  });
+
+  it('shows explicit unavailable reasons instead of fabricated statistics', async () => {
+    const { host, el } = await mount('s-rlfp-panel');
+    applyServerMessage({
+      type: 'rlfp.statusListed',
+      status: {
+        availability: { available: false, reason: 'RLFP learner is not configured (enableRLFP is false).' },
+        trajectoryCount: 0,
+        lastOptimizeTime: null,
+        preferenceCount: 0,
+        preferences: [],
+        policyOptimizer: { available: false, config: null, strategies: [], bestStrategy: null },
+        rewardModel: { available: false, featureImportance: [] },
+        knobs: [],
+      },
+    });
+    await el.updateComplete;
+    expect(el.shadowRoot?.querySelector('s-empty-state')?.getAttribute('description')).toContain('enableRLFP');
+    expect(el.shadowRoot?.querySelector('[data-action="rlfp-trajectories"]')).toBeNull();
+    host.remove();
+  });
+});

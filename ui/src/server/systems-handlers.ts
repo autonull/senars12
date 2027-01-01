@@ -1,0 +1,110 @@
+import { WebSocket } from 'ws';
+import type { ServerHandlerContext } from '../client/framework/protocol';
+import { getBackend } from './runs-handlers';
+import {
+  systemsService,
+  type SystemsExtras,
+  type SystemsRuntime,
+} from './systems-service';
+
+const reply = (ctx: ServerHandlerContext, frame: unknown): void => {
+  const ws = ctx.ws as WebSocket;
+  if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(frame));
+};
+
+const runtimeOf = (ctx: ServerHandlerContext): SystemsRuntime | undefined =>
+  (ctx.nar as (() => SystemsRuntime | undefined) | undefined)?.();
+
+const collectExtras = async (ctx: ServerHandlerContext): Promise<SystemsExtras> => {
+  const backend = getBackend(ctx);
+  const supports = backend?.capabilities.supports;
+  const exceedance = backend?.exceedance?.();
+  if (!backend || !exceedance) {
+    return {
+      proposals: {
+        availability: { available: false, reason: 'No exceedance service is active for this backend.' },
+        items: [],
+        stats: null,
+      },
+      selfMod: {
+        availability: { available: false, reason: 'Self-modification status is unavailable for this backend.' },
+        enabled: false,
+        allowedPaths: [],
+      },
+    };
+  }
+  const extras: SystemsExtras = {};
+  if (supports?.learning) {
+    try {
+      const snapshot = await exceedance.learning.proposals();
+      extras.proposals = {
+        availability: { available: true },
+        items: [...snapshot.proposals],
+        stats: snapshot.stats,
+      };
+    } catch (error) {
+      extras.proposals = {
+        availability: {
+          available: false,
+          reason: `Learning proposals failed: ${error instanceof Error ? error.message : String(error)}`,
+        },
+        items: [],
+        stats: null,
+      };
+    }
+  } else {
+    extras.proposals = {
+      availability: { available: false, reason: 'Learning capability is unavailable for this backend.' },
+      items: [],
+      stats: null,
+    };
+  }
+  if (supports?.selfMod) {
+    try {
+      const status = exceedance.selfMod.status();
+      extras.selfMod = {
+        availability: { available: true },
+        enabled: status.enabled,
+        allowedPaths: [...status.allowedPaths],
+      };
+    } catch (error) {
+      extras.selfMod = {
+        availability: {
+          available: false,
+          reason: `Self-mod status failed: ${error instanceof Error ? error.message : String(error)}`,
+        },
+        enabled: false,
+        allowedPaths: [],
+      };
+    }
+  } else {
+    extras.selfMod = {
+      availability: { available: false, reason: 'Self-mod capability is unavailable for this backend.' },
+      enabled: false,
+      allowedPaths: [],
+    };
+  }
+  return extras;
+};
+
+export async function handleAutonomyStatus(ctx: ServerHandlerContext): Promise<void> {
+  reply(ctx, { type: 'autonomy.statusListed', status: systemsService.autonomy(runtimeOf(ctx)) });
+}
+
+export async function handleSelfStatus(ctx: ServerHandlerContext): Promise<void> {
+  const extras = await collectExtras(ctx);
+  reply(ctx, { type: 'self.statusListed', status: systemsService.self(runtimeOf(ctx), extras) });
+}
+
+export async function handleLearningStatus(ctx: ServerHandlerContext): Promise<void> {
+  const extras = await collectExtras(ctx);
+  reply(ctx, { type: 'learning.statusListed', status: systemsService.learning(runtimeOf(ctx), extras) });
+}
+
+export async function handleRlfpStatus(ctx: ServerHandlerContext): Promise<void> {
+  reply(ctx, { type: 'rlfp.statusListed', status: systemsService.rlfp(runtimeOf(ctx)) });
+}
+
+export async function handleLoopStatus(ctx: ServerHandlerContext): Promise<void> {
+  reply(ctx, { type: 'loop.statusListed', status: systemsService.loop(runtimeOf(ctx)) });
+}

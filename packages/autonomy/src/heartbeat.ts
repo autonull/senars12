@@ -26,6 +26,8 @@ export class AutonomyHeartbeat {
   readonly #asked = new Set<string>();
   #stopInterval: (() => void) | null = null;
   #running = false;
+  #lastReport: AutonomyTickReport | null = null;
+  #tickCount = 0;
 
   constructor(config: AutonomyConfig, ports: AutonomyPorts) {
     this.config = config;
@@ -35,6 +37,14 @@ export class AutonomyHeartbeat {
 
   isRunning(): boolean {
     return this.#running;
+  }
+
+  getLastReport(): AutonomyTickReport | null {
+    return this.#lastReport;
+  }
+
+  getTickCount(): number {
+    return this.#tickCount;
   }
 
   /** Roll the idle window when its wall-clock elapses, resetting the per-window counters. */
@@ -59,7 +69,10 @@ export class AutonomyHeartbeat {
     const question = this.config.policies.curiosity ? await this.#ask() : null;
     const consolidated = this.config.policies.consolidation ? this.#consolidate() : false;
 
-    return { stepped, question, consolidated, halted };
+    const report = { stepped, question, consolidated, halted };
+    this.#lastReport = report;
+    this.#tickCount++;
+    return report;
   }
 
   /** The heartbeat policy: step the kernel, or halt and report a spent window budget. */

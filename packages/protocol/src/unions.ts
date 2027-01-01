@@ -128,6 +128,18 @@ import {
   OracleResultMsg,
   OracleRunMsg,
 } from './oracle';
+import {
+  AutonomyStatusListedMsg,
+  AutonomyStatusMsg,
+  LearningStatusListedMsg,
+  LearningStatusMsg,
+  LoopStatusListedMsg,
+  LoopStatusMsg,
+  RlfpStatusListedMsg,
+  RlfpStatusMsg,
+  SelfStatusListedMsg,
+  SelfStatusMsg,
+} from './systems';
 import { ObjectSetMsg } from './object-patch';
 import { ParserTranslateMsg, ParserTranslateResultMsg } from './parser';
 import {
@@ -192,6 +204,11 @@ export const IncomingFromClient = z.discriminatedUnion('type', [
   LogicConvertMsg,
   OracleEnginesMsg,
   OracleRunMsg,
+  AutonomyStatusMsg,
+  SelfStatusMsg,
+  LearningStatusMsg,
+  RlfpStatusMsg,
+  LoopStatusMsg,
   AgentSelectMsg,
   AgentCheckpointRestoreMsg,
   AgentReplayMsg,
@@ -263,6 +280,11 @@ export const IncomingFromServer = z.discriminatedUnion('type', [
   LogicResultMsg,
   OracleEnginesListedMsg,
   OracleResultMsg,
+  AutonomyStatusListedMsg,
+  SelfStatusListedMsg,
+  LearningStatusListedMsg,
+  RlfpStatusListedMsg,
+  LoopStatusListedMsg,
   AgentActivityMsg,
   AgentBackendsMsg,
   AgentPendingMsg,

@@ -18,6 +18,7 @@ import * as connectionHandlers from './connection-handlers';
 import * as exceedanceHandlers from './exceedance-handlers';
 import * as logicHandlers from './logic-handlers';
 import * as oracleHandlers from './oracle-handlers';
+import * as systemsHandlers from './systems-handlers';
 import * as knowledgeHandlers from './knowledge-handlers';
 import * as handlers from './handlers';
 import * as replayHandlers from './replay-handlers';
@@ -59,6 +60,11 @@ const SERVER_HANDLERS: Readonly<Record<string, ServerHandler>> = {
   'logic.convert': logicHandlers.handleLogicConvert as ServerHandler,
   'oracle.engines': oracleHandlers.handleOracleEngines as ServerHandler,
   'oracle.run': oracleHandlers.handleOracleRun as ServerHandler,
+  'autonomy.status': systemsHandlers.handleAutonomyStatus as ServerHandler,
+  'self.status': systemsHandlers.handleSelfStatus as ServerHandler,
+  'learning.status': systemsHandlers.handleLearningStatus as ServerHandler,
+  'rlfp.status': systemsHandlers.handleRlfpStatus as ServerHandler,
+  'loop.status': systemsHandlers.handleLoopStatus as ServerHandler,
   'agent.select': handlers.handleAgentSelect as ServerHandler,
   'agent.run.control': runsHandlers.handleAgentRunControl as ServerHandler,
   'agent.checkpoints': replayHandlers.handleAgentCheckpoints as ServerHandler,

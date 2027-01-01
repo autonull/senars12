@@ -38,6 +38,7 @@ import '../../components/instrument/evidence-braid';
 import '../../components/instrument/gate-inspector';
 import '../../components/instrument/lazy-logic-workbench';
 import '../../components/instrument/lazy-oracle-inspector';
+import '../../components/instrument/lazy-systems-panels';
 import '../../components/studio/lazy-capability-map';
 import '../../core/logic-commands';
 import '../../components/instrument/trace-viewer';
@@ -444,6 +445,23 @@ const workspaceCapabilities: Composition = {
   globals: GLOBALS,
 };
 
+/** Systems bench: read-only autonomy, self, learning, RLFP and loop/decision inspectors. */
+const workspaceSystems: Composition = {
+  id: 'workspace-systems',
+  name: 'Systems',
+  purpose: 'inspect',
+  glyphId: 'instrument',
+  layout: 'grid',
+  cells: [
+    { surface: 'lazy-autonomy-panel' },
+    { surface: 'lazy-self-panel' },
+    { surface: 'lazy-learning-panel' },
+    { surface: 'lazy-rlfp-panel' },
+    { surface: 'lazy-loop-panel' },
+  ],
+  globals: GLOBALS,
+};
+
 /** Every Workspace arrangement, in preset-menu order. */
 export const WORKSPACE_PRESETS: readonly Composition[] = [
   workspaceMissionControl,
@@ -453,6 +471,7 @@ export const WORKSPACE_PRESETS: readonly Composition[] = [
   workspaceConsole,
   workspaceLogic,
   workspaceCapabilities,
+  workspaceSystems,
   workspaceKnowledge,
   knowledgeBubble,
   workspaceCustomize,
