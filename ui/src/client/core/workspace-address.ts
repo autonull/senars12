@@ -7,6 +7,7 @@ import { DRAWER_SECTIONS, DRAWER_TABS, type DrawerSection, type DrawerTab } from
 import { GRAPH_LAYERS, type GraphLayer } from './graph-layer';
 import type { LayoutScope } from './layout-ids';
 import { isShellPreset, type ShellPresetId } from './ui-shell';
+import type { ViewOptions } from './view-options';
 
 export interface GraphModifierUrlState {
   readonly id: string;
@@ -28,6 +29,7 @@ export interface GraphEncodingUrlState {
     readonly scale?: 'sequential' | 'truth' | 'categorical';
     readonly range?: readonly [number, number];
   };
+  readonly edgeOpacity?: { readonly metric?: string };
 }
 
 export interface ViewScopeUrlState {
@@ -73,6 +75,7 @@ export interface UrlState {
   defaultRenderer?: string;
   defaultLens?: Lens;
   shell?: ShellPresetId;
+  viewOptions?: Record<string, Partial<ViewOptions>>;
 }
 
 const LENS_VALUES = ['belief', 'goal', 'contradiction'] as const;
@@ -90,6 +93,16 @@ const RangeSchema = z.object({
   min: z.number().finite().optional(),
   max: z.number().finite().optional(),
   range: z.tuple([z.number().finite(), z.number().finite()]).optional(),
+});
+
+const PartialViewOptionsSchema = z.object({
+  density: z.enum(['comfortable', 'compact']).optional(),
+  wrap: z.boolean().optional(),
+  grid: z.boolean().optional(),
+  fill: z.boolean().optional(),
+  legend: z.boolean().optional(),
+  sortable: z.boolean().optional(),
+  lineNumbers: z.boolean().optional(),
 });
 
 const ModifierSchema = z.object({
@@ -117,6 +130,7 @@ const ViewScopeUrlStateSchema = z.object({
       label: RangeSchema.optional(),
       edgeWidth: RangeSchema.optional(),
       edgeColor: RangeSchema.optional(),
+      edgeOpacity: RangeSchema.optional(),
     })
     .optional(),
   viewport: ViewportSchema.optional(),
@@ -147,6 +161,7 @@ export const UrlStateSchema = z.object({
   defaultRenderer: z.string().optional(),
   defaultLens: z.enum(LENS_VALUES).optional(),
   shell: z.string().refine(isShellPreset).optional(),
+  viewOptions: z.record(z.string(), PartialViewOptionsSchema).optional(),
 });
 
 export interface UrlStateParseResult {
@@ -250,6 +265,19 @@ export function parseUrlState(hash: string): UrlStateParseResult {
     if (isShellPreset(shell)) candidate.shell = shell;
     else invalidKeys.push('shell');
   }
+  const viewOptions = params.get('viewOptions');
+  if (viewOptions) {
+    try {
+      const parsedOptions: unknown = JSON.parse(viewOptions);
+      if (parsedOptions && typeof parsedOptions === 'object' && !Array.isArray(parsedOptions)) {
+        candidate.viewOptions = parsedOptions;
+      } else {
+        invalidKeys.push('viewOptions');
+      }
+    } catch {
+      invalidKeys.push('viewOptions');
+    }
+  }
 
   const parsed = UrlStateSchema.safeParse(candidate);
   if (!parsed.success) {
@@ -293,6 +321,8 @@ export function serializeUrlState(state: UrlState): string {
   if (state.defaultRenderer) params.set('defaultRenderer', state.defaultRenderer);
   if (state.defaultLens) params.set('defaultLens', state.defaultLens);
   if (state.shell && state.shell !== 'unified') params.set('shell', state.shell);
+  if (state.viewOptions && Object.keys(state.viewOptions).length > 0)
+    params.set('viewOptions', JSON.stringify(state.viewOptions));
   return params.toString();
 }
 

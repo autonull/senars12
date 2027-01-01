@@ -1,4 +1,4 @@
-import { css, html } from 'lit';
+import { css, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { BaseComponent } from '../../core/base-component';
 import { registerViewAdapter } from '../../core/view-adapter';
@@ -78,6 +78,12 @@ export class TableView extends BaseComponent {
     }
   }
 
+  private onSortKey(event: KeyboardEvent, column: string): void {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    this.sortBy(column);
+  }
+
   private sorted(rows: Record<string, unknown>[]): Record<string, unknown>[] {
     if (!this.sortColumn || !this.options.sortable) return rows;
     const column = this.sortColumn;
@@ -106,12 +112,22 @@ export class TableView extends BaseComponent {
         <thead>
           <tr>
             ${dataset.columns.map(
-              (column) => html`<th scope="col">
+              (column) => html`<th scope="col"
+                aria-sort=${
+                  this.options.sortable
+                    ? this.sortColumn === column.id
+                      ? this.sortDirection === 'asc'
+                        ? 'ascending'
+                        : 'descending'
+                      : 'none'
+                    : nothing
+                }>
                 ${
                   this.options.sortable
                     ? html`<button type="button" data-action="sort-column" data-column=${column.id}
                         aria-label=${`Sort by ${column.label}`}
-                        @click=${() => this.sortBy(column.id)}>
+                        @click=${() => this.sortBy(column.id)}
+                        @keydown=${(event: KeyboardEvent) => this.onSortKey(event, column.id)}>
                         ${column.label}
                         ${this.sortColumn === column.id ? (this.sortDirection === 'asc' ? '↑' : '↓') : ''}
                       </button>`
@@ -145,4 +161,5 @@ registerViewAdapter({
   tag: 's-table',
   budgets: ['full'],
   interactions: ['select', 'multi-select', 'filter', 'highlight'],
+  optionKeys: ['sortable', 'wrap', 'density'],
 });

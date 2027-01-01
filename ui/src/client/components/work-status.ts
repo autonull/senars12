@@ -24,7 +24,7 @@ export class WorkStatus extends BaseComponent {
     .badge.demo {
       color: var(--colors-primitive-accent-amber);
       border-color: var(--colors-primitive-accent-amber);
-      background: rgba(255, 170, 0, 0.08);
+      background: color-mix(in srgb, var(--colors-semantic-status-reconnecting) 8%, transparent);
     }
     button, select {
       background: none; border: none; color: inherit; cursor: pointer;

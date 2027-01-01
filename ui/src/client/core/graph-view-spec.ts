@@ -74,6 +74,7 @@ export interface GraphEncodingSpec {
   readonly label?: GraphEncodingRange;
   readonly edgeWidth?: GraphEncodingRange;
   readonly edgeColor?: GraphEncodingRange;
+  readonly edgeOpacity?: GraphEncodingRange;
 }
 
 export interface GraphViewSpec {
@@ -119,6 +120,9 @@ export interface GraphViewMinimapNode {
   readonly dom?: boolean;
   readonly selected?: boolean;
   readonly contradiction?: boolean;
+  readonly confidence?: number;
+  readonly priority?: number;
+  readonly recency?: number;
 }
 
 export interface GraphViewMinimapSnapshot {
@@ -273,5 +277,6 @@ export const effectiveEncoding = (
     label: mergeRange(defaults.label, encoding.label),
     edgeWidth: mergeRange(defaults.edgeWidth, encoding.edgeWidth),
     edgeColor: mergeRange(defaults.edgeColor, encoding.edgeColor),
+    edgeOpacity: mergeRange(defaults.edgeOpacity, encoding.edgeOpacity),
   };
 };

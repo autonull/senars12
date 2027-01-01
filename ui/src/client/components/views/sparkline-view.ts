@@ -3,6 +3,7 @@ import { customElement, property } from 'lit/decorators.js';
 import { BaseComponent } from '../../core/base-component';
 import { registerViewAdapter } from '../../core/view-adapter';
 import type { SeriesDataset, ViewSelection } from '../../core/view-spec';
+import type { ViewOptions } from '../../core/view-options';
 import { theme } from '../../utils/theme';
 import { linePoints } from './series-geometry';
 
@@ -29,6 +30,8 @@ export class SparklineView extends BaseComponent {
   `;
   @property({ attribute: false }) data: SeriesDataset | null = null;
   @property({ attribute: false }) selection: ViewSelection | null = null;
+  /** Embedded adapters ignore host display options instead of pretending to support them. */
+  @property({ attribute: false }) options?: ViewOptions;
 
   override render() {
     const series = this.data?.series ?? [];
@@ -50,4 +53,5 @@ registerViewAdapter({
   tag: 's-sparkline',
   budgets: ['embedded'],
   interactions: ['select', 'highlight'],
+  optionKeys: [],
 });

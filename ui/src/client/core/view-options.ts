@@ -71,27 +71,38 @@ export const SHAPE_OPTION_CONTROLS: Readonly<Record<string, readonly ViewOptionC
   ],
 };
 
+import { patchWorkspaceState, readWorkspaceState } from './workspace-state';
+
 const STORAGE_KEY = 'senars.view.options';
 
 const loadOptions = (): Record<string, Partial<ViewOptions>> => {
-  if (typeof localStorage === 'undefined') return {};
-  try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
-    return parsed && typeof parsed === 'object' ? (parsed as Record<string, Partial<ViewOptions>>) : {};
-  } catch (error) {
-    console.warn('[view-options] ignoring invalid stored options', error);
-    return {};
+  if (typeof localStorage !== 'undefined') {
+    try {
+      const parsed: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        return parsed as Record<string, Partial<ViewOptions>>;
+      }
+    } catch (error) {
+      console.warn('[view-options] ignoring invalid stored options', error);
+    }
   }
+  return { ...readWorkspaceState().state.viewOptions };
 };
 
 export const $viewOptions = atom<Record<string, Partial<ViewOptions>>>(loadOptions());
 
 const persist = (value: Record<string, Partial<ViewOptions>>): void => {
-  if (typeof localStorage === 'undefined') return;
+  if (typeof localStorage !== 'undefined') {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
+    } catch (error) {
+      console.warn('[view-options] unable to persist view options', error);
+    }
+  }
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
+    patchWorkspaceState({ viewOptions: value });
   } catch (error) {
-    console.warn('[view-options] unable to persist view options', error);
+    console.warn('[view-options] unable to mirror view options into workspace state', error);
   }
 };
 
@@ -118,7 +129,20 @@ export const setViewOption = (shape: string, key: ViewOptionKey, value: ViewOpti
   persist(next);
 };
 
-export const resetViewOptions = (): void => {
-  $viewOptions.set({});
-  persist({});
+export const resetViewOptions = (shape?: string): void => {
+  if (!shape) {
+    $viewOptions.set({});
+    persist({});
+    return;
+  }
+  const { [shape]: _removed, ...rest } = $viewOptions.get();
+  $viewOptions.set(rest);
+  persist(rest);
+};
+
+/** Restore per-shape options from URL/workspace state, keeping localStorage as the fallback. */
+export const hydrateViewOptions = (options: Record<string, Partial<ViewOptions>>): void => {
+  const next = { ...$viewOptions.get(), ...options };
+  $viewOptions.set(next);
+  persist(next);
 };

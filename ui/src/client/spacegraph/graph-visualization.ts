@@ -32,6 +32,7 @@ import {
   type GraphViewSpec,
 } from '../core/graph-view-spec';
 import { buildGraphViewSpec } from './graph-view-model';
+import { graphEncodingLegend } from './graph-legend';
 import './visualizations/treemap';
 import './visualizations/bubble';
 
@@ -51,9 +52,20 @@ export class GraphVisualization extends BaseComponent {
       font-family: var(--typography-fontFamilies-data);
       font-size: var(--typography-scale-xs);
       color: var(--colors-semantic-text-secondary);
-      max-width: 240px;
+      max-width: 280px;
     }
     .legend-title { color: var(--colors-semantic-text-primary); font-weight: var(--typography-fontWeights-semibold); }
+    .legend summary { cursor: pointer; list-style: none; }
+    .legend summary::-webkit-details-marker { display: none; }
+    .legend-body { display: flex; flex-direction: column; gap: var(--spacing-scale-1); }
+    @media (max-width: 480px) {
+      .legend {
+        right: 8px; bottom: 8px; max-width: calc(100vw - 16px);
+        font-size: 10px; padding: var(--spacing-scale-1) var(--spacing-scale-2);
+      }
+      .legend summary::after { content: ' ▾'; color: var(--colors-semantic-text-muted); }
+      .legend:not([open]) summary::after { content: ' ▸'; }
+    }
     .scale { height: 8px; border-radius: 999px; border: 1px solid var(--colors-semantic-border-subtle); background: linear-gradient(90deg, color-mix(in srgb, var(--colors-cognitiveLens-belief-primary) 25%, transparent), var(--colors-cognitiveLens-belief-primary)); }
     .legend-row { display: flex; align-items: center; gap: var(--spacing-scale-2); }
     .hollow { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--colors-epistemic-unknown-primary); }
@@ -193,25 +205,24 @@ export class GraphVisualization extends BaseComponent {
     }
   }
 
-  private legendTitle(spec: GraphViewSpec): string {
-    const size = spec.encoding.size?.metric ?? 'confidence';
-    const color = spec.encoding.color?.metric ?? 'confidence';
-    const scale = spec.encoding.color?.scale === 'truth' ? 'truth hue' : 'sequential';
-    return `${size} size · ${color} color (${scale})`;
-  }
-
   protected override render(): TemplateResult {
     const spec = this.spec;
     const dimmed = this.empty;
+    const legend = spec ? graphEncodingLegend(spec) : null;
     return html`
       <div class="canvas" data-visualization=${spec?.visualization ?? 'network'}></div>
       ${dimmed ? html`<div class="empty">No nodes for this source yet. Pick a source or add a belief.</div>` : ''}
-      ${spec
-        ? html`<div class="legend" data-action="graph-encoding-legend" data-spec-version=${this.specVersion}>
-            <span class="legend-title">${this.legendTitle(spec)}</span>
-            <span class="scale" aria-hidden="true"></span>
-            <span class="legend-row"><span class="hollow" aria-hidden="true"></span><span>◌ Unknown / abstained (never false)</span></span>
-          </div>`
+      ${spec && legend
+        ? html`<details class="legend" data-action="graph-encoding-legend" data-spec-version=${this.specVersion} open>
+            <summary class="legend-title">${legend.title}</summary>
+            <div class="legend-body">
+              ${legend.showScale ? html`<span class="scale" aria-hidden="true"></span>` : ''}
+              ${legend.rows.map((row) => html`<span class="legend-row">${row}</span>`)}
+              ${legend.unknown
+                ? html`<span class="legend-row"><span class="hollow" aria-hidden="true"></span><span>◌ Unknown / abstained (never false)</span></span>`
+                : ''}
+            </div>
+          </details>`
         : ''}
     `;
   }

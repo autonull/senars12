@@ -24,8 +24,7 @@ import { publishSessionMessage } from './session-sync';
 const enumOf = <T extends string>(values: readonly T[]) =>
   z.enum(values as unknown as [T, ...T[]]);
 
-export const WorkspaceGlobalsSchema = z.object({
-  lens: enumOf(LENS_FACETS.ids).optional(),
+export const WorkspaceGlobalsSchema = z.object({  lens: enumOf(LENS_FACETS.ids).optional(),
   layer: enumOf(GRAPH_LAYER_FACETS.ids).optional(),
   shape: z.enum(['graph', 'table']).optional(),
   mode: z.enum(['2d', '3d']).optional(),
@@ -135,6 +134,16 @@ const OverlayBoundsSchema = z.object({
   height: z.number(),
 });
 
+const PartialViewOptionsSchema = z.object({
+  density: z.enum(['comfortable', 'compact']).optional(),
+  wrap: z.boolean().optional(),
+  grid: z.boolean().optional(),
+  fill: z.boolean().optional(),
+  legend: z.boolean().optional(),
+  sortable: z.boolean().optional(),
+  lineNumbers: z.boolean().optional(),
+});
+
 export const WorkspaceStateSchema = z
   .object({
     preset: z.string().min(1).optional(),
@@ -148,6 +157,7 @@ export const WorkspaceStateSchema = z
     document: z.array(DocumentEntrySchema).default([]),
     overlayBounds: z.record(z.string(), OverlayBoundsSchema).default({}),
     layouts: z.record(z.string(), PersistedLayoutSchema).default({}),
+    viewOptions: z.record(z.string(), PartialViewOptionsSchema).default({}),
   })
   .transform((state) => {
     const config = UiConfigSchema.parse({

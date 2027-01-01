@@ -109,6 +109,33 @@ describe('Knowledge shard surfaces (P3 review, memory, context)', () => {
     el.remove();
   });
 
+  it('filters gate inbox decisions by pending, refusal and near-miss', async () => {
+    recordOutcome({ id: 'gate-pending', intent: 'reasoning.submit', status: 'pending', message: 'Waiting for gate' });
+    recordOutcome({ id: 'gate-near', intent: 'parser.parse', status: 'unparsed', message: 'Could not parse', cause: 'Missing term' });
+    recordOutcome({ id: 'gate-refused', intent: 'reasoning.submit', status: 'refused', message: 'Contradicts existing belief', cause: 'noContradiction' });
+    const el = await mount('s-knowledge-contradictions');
+    const root = el.shadowRoot!;
+    expect(root.querySelector('[data-outcome-id="gate-pending"]')?.textContent).toContain('Waiting for gate');
+    expect(root.querySelector('[data-outcome-id="gate-near"]')?.textContent).toContain('near-miss');
+    expect(root.querySelector('[data-outcome-id="gate-refused"]')?.textContent).toContain('noContradiction');
+
+    (root.querySelector('[data-action="gate-filter"][data-filter="pending"]') as HTMLButtonElement).click();
+    await el.updateComplete;
+    expect(root.querySelector('[data-outcome-id="gate-pending"]')).toBeTruthy();
+    expect(root.querySelector('[data-outcome-id="gate-refused"]')).toBeNull();
+
+    (root.querySelector('[data-action="gate-filter"][data-filter="refusals"]') as HTMLButtonElement).click();
+    await el.updateComplete;
+    expect(root.querySelector('[data-outcome-id="gate-refused"]')).toBeTruthy();
+    expect(root.querySelector('[data-outcome-id="gate-pending"]')).toBeNull();
+
+    (root.querySelector('[data-action="gate-filter"][data-filter="near-miss"]') as HTMLButtonElement).click();
+    await el.updateComplete;
+    expect(root.querySelector('[data-outcome-id="gate-near"]')).toBeTruthy();
+    expect(root.querySelector('[data-outcome-id="gate-refused"]')).toBeNull();
+    el.remove();
+  });
+
   it('edits memory documents and warns on budget overflow', async () => {
     const el = await mount('s-knowledge-memory');
     const root = el.shadowRoot!;

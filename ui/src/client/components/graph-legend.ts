@@ -24,7 +24,7 @@ export class GraphLegend extends BaseComponent {
       padding: var(--spacing-scale-3);
       font-family: var(--typography-fontFamilies-data);
       font-size: var(--typography-scale-xs);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      box-shadow: var(--shadows-panel);
       max-width: 220px;
     }
     .legend-header {

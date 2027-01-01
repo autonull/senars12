@@ -107,4 +107,5 @@ registerViewAdapter({
   tag: 's-series',
   budgets: ['full'],
   interactions: ['select', 'highlight'],
+  optionKeys: ['grid', 'fill', 'legend'],
 });

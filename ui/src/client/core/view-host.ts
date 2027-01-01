@@ -7,6 +7,7 @@ import { viewAdapterFor } from './view-adapter';
 import { datasetIsEmpty, projectDataset } from './view-projection';
 import type { Budget, Shape, ViewSpec, ViewStateSpec } from './view-spec';
 import {
+  resetViewOptions,
   SHAPE_OPTION_CONTROLS,
   setViewOption,
   viewOptionsFor,
@@ -85,6 +86,17 @@ export class ViewHost extends SurfaceComponent {
       color: var(--colors-semantic-text-secondary);
       font: inherit; font-size: inherit; padding: 1px 4px;
     }
+    .settings-actions {
+      display: flex; gap: var(--spacing-scale-2); padding-top: var(--spacing-scale-1);
+      border-top: 1px solid var(--colors-semantic-border-subtle);
+    }
+    .settings-actions button {
+      flex: 1; padding: 2px 6px; border: 1px solid var(--colors-semantic-border-subtle);
+      border-radius: var(--borderRadius-component-button); background: transparent;
+      color: var(--colors-semantic-text-secondary); cursor: pointer;
+      font: inherit; font-size: inherit;
+    }
+    .settings-actions button:hover { color: var(--colors-semantic-text-primary); }
     .body { flex: 1; min-height: 0; overflow: auto; }
     .adapter { display: block; height: 100%; }
     .slot { padding: var(--spacing-scale-3); color: var(--colors-semantic-text-muted); font-size: var(--typography-scale-xs); }
@@ -169,7 +181,10 @@ export class ViewHost extends SurfaceComponent {
   }
 
   private renderSettings(shape: Shape) {
-    const controls = SHAPE_OPTION_CONTROLS[shape] ?? [];
+    const adapter = viewAdapterFor(shape, this.budget);
+    const controls = (SHAPE_OPTION_CONTROLS[shape] ?? []).filter(
+      (control) => !adapter?.optionKeys || adapter.optionKeys.includes(control.key)
+    );
     if (controls.length === 0) return nothing;
     const options = viewOptionsFor(shape);
     return html`<details class="view-settings">
@@ -178,6 +193,12 @@ export class ViewHost extends SurfaceComponent {
       </summary>
       <div class="settings-menu" role="group" aria-label="View settings">
         ${controls.map((control) => this.renderControl(control, options))}
+        <div class="settings-actions">
+          <button type="button" data-action="reset-view-options"
+            @click=${() => this.resetOptions(shape)}>Reset ${shape}</button>
+          <button type="button" data-action="reset-all-view-options"
+            @click=${() => this.resetOptions()}>Reset all</button>
+        </div>
       </div>
     </details>`;
   }
@@ -207,6 +228,11 @@ export class ViewHost extends SurfaceComponent {
 
   private setOption(key: ViewOptionKey, value: string | boolean): void {
     setViewOption(this.activeShape(), key, value as never);
+    this.requestUpdate();
+  }
+
+  private resetOptions(shape?: Shape): void {
+    resetViewOptions(shape);
     this.requestUpdate();
   }
 

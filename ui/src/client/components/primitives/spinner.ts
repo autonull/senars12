@@ -17,7 +17,7 @@ export class SSpinner extends LitElement {
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(0, 0, 0, 0.5);
+      background: var(--colors-semantic-bg-scrim);
       z-index: var(--zIndex-layers-modal);
     }
     .ring {

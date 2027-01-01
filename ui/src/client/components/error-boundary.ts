@@ -30,7 +30,7 @@ export class ErrorBoundary extends BaseComponent {
       position: fixed;
       inset: 0;
       z-index: var(--zIndex-layers-modal);
-      background: rgba(0, 0, 0, 0.7);
+      background: var(--colors-semantic-bg-scrim);
       display: flex;
       align-items: center;
       justify-content: center;

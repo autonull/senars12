@@ -4,8 +4,10 @@ import { eventBus } from '../../src/client/core/events';
 import { lassoPathData, lassoSelect, peekLens, pointInPolygon } from '../../src/client/spacegraph/graph-peek';
 import {
   buildMinimapLayout,
+  heatValue,
   minimapNodeAt,
   minimapToWorld,
+  recencyScores,
   type MinimapSnapshot,
 } from '../../src/client/spacegraph/minimap-model';
 
@@ -86,6 +88,43 @@ describe('DOM-aware minimap model', () => {
     expect(selected).toEqual(['card']);
     offPan();
     offSelect();
+  });
+});
+
+describe('minimap heat mode', () => {
+  it('normalizes confidence, priority and recency readings', () => {
+    const node = { id: 'a', x: 0, y: 0, confidence: 0.7, priority: 1.4, recency: -0.2 };
+    expect(heatValue(node, 'off')).toBeUndefined();
+    expect(heatValue(node, 'confidence')).toBeCloseTo(0.7);
+    expect(heatValue(node, 'priority')).toBe(1);
+    expect(heatValue(node, 'recency')).toBe(0);
+    const scores = recencyScores([
+      { id: 'old', at: 10 },
+      { id: 'mid', at: 20 },
+      { id: 'new', at: 30 },
+    ]);
+    expect(scores.get('old')).toBe(0);
+    expect(scores.get('mid')).toBeCloseTo(0.5);
+    expect(scores.get('new')).toBe(1);
+  });
+
+  it('cycles heat modes with a legend in the minimap', async () => {
+    const el = document.createElement('graph-minimap') as HTMLElement & { updateComplete: Promise<boolean> };
+    document.body.appendChild(el);
+    await el.updateComplete;
+    eventBus.emit('graph:minimap-toggle');
+    await el.updateComplete;
+    const heat = el.shadowRoot?.querySelector<HTMLButtonElement>('[data-action="minimap-heat"]');
+    expect(heat?.getAttribute('aria-pressed')).toBe('false');
+    expect(el.shadowRoot?.querySelector('[data-action="minimap-heat-legend"]')).toBeNull();
+    heat!.click();
+    await el.updateComplete;
+    expect(heat?.getAttribute('aria-pressed')).toBe('true');
+    const legend = el.shadowRoot?.querySelector('[data-action="minimap-heat-legend"]');
+    expect(legend?.textContent).toContain('Confidence');
+    heat!.click();
+    await el.updateComplete;
+    expect(legend?.textContent).toContain('Priority');
   });
 });
 

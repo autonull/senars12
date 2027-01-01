@@ -266,7 +266,7 @@ export const edgeVisual = (
 ): { color: string; width: number; opacity: number } => ({
   color: edgeColor(edge, encoding.edgeColor),
   width: edgeWidth(edge, encoding.edgeWidth),
-  opacity: edgeOpacity(edge, encoding.opacity),
+  opacity: edgeOpacity(edge, encoding.edgeOpacity),
 });
 
 export const toColorNumber = (color: string): number => {

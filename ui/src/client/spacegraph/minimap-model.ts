@@ -1,3 +1,5 @@
+export type MinimapHeatMode = 'off' | 'confidence' | 'priority' | 'recency';
+
 export interface MinimapNode {
   id: string;
   x: number;
@@ -7,6 +9,36 @@ export interface MinimapNode {
   dom?: boolean;
   selected?: boolean;
   contradiction?: boolean;
+  confidence?: number;
+  priority?: number;
+  recency?: number;
+}
+
+const clamp01 = (value: number): number => Math.min(Math.max(value, 0), 1);
+
+/** Normalized heat reading for a minimap node in the active heat mode. */
+export function heatValue(node: MinimapNode, mode: MinimapHeatMode): number | undefined {
+  if (mode === 'off') return undefined;
+  const value = node[mode];
+  return typeof value === 'number' && Number.isFinite(value) ? clamp01(value) : undefined;
+}
+
+/** Normalize timestamps into 0–1 recency scores across the visible nodes. */
+export function recencyScores(
+  entries: readonly { readonly id: string; readonly at?: number }[]
+): Map<string, number> {
+  const times = entries
+    .map((entry) => entry.at)
+    .filter((at): at is number => typeof at === 'number' && Number.isFinite(at));
+  if (times.length === 0) return new Map();
+  const min = Math.min(...times);
+  const max = Math.max(...times);
+  return new Map(
+    entries.map((entry) => [
+      entry.id,
+      entry.at === undefined ? 1 : max === min ? 1 : clamp01((entry.at - min) / (max - min)),
+    ])
+  );
 }
 
 export interface MinimapEdge {

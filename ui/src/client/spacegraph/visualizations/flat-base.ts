@@ -11,6 +11,8 @@ import type {
   GraphViewViewport,
 } from '../../core/graph-view-spec';
 import type { Delta } from '../../modulation/types';
+import { graphEncodingLegend } from '../graph-legend';
+import { recencyScores } from '../minimap-model';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -47,8 +49,10 @@ export const metricForLabel = (spec: GraphViewSpec): { size: string; color: stri
   color: spec.encoding.color?.metric ?? 'confidence',
 });
 
-export const readableEncoding = (spec: GraphViewSpec): string =>
-  `${metricForLabel(spec).size} size · ${metricForLabel(spec).color} color`;
+export const readableEncoding = (spec: GraphViewSpec): string => {
+  const legend = graphEncodingLegend(spec);
+  return [legend.title, ...legend.rows, ...(legend.unknown ? ['◌ unknown'] : [])].join(' · ');
+};
 
 /**
  * Shared SVG adapter base for flat 2D representations (treemap/bubble). They
@@ -154,16 +158,29 @@ export abstract class FlatSvgAdapter implements GraphViewAdapter {
   minimapSnapshot(): GraphViewMinimapSnapshot {
     const width = this.host?.clientWidth || 800;
     const height = this.host?.clientHeight || 600;
+    const specNodes = new Map((this.spec?.nodes ?? []).map((node) => [node.id, node]));
+    const atOf = (id: string): number | undefined => {
+      const data = specNodes.get(id)?.data as Record<string, unknown> | undefined;
+      const value = data?.occurrenceTime ?? data?.createdAt ?? data?.timestamp;
+      return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
+    };
+    const recency = recencyScores(this.tiles.map((tile) => ({ id: tile.id, at: atOf(tile.id) })));
     return {
-      nodes: this.tiles.map((tile) => ({
-        id: tile.id,
-        x: tile.x,
-        y: tile.y,
-        width: tile.w,
-        height: tile.h,
-        selected: this.spec?.selection.includes(tile.id) ?? false,
-        contradiction: tile.contradiction,
-      })),
+      nodes: this.tiles.map((tile) => {
+        const node = specNodes.get(tile.id);
+        return {
+          id: tile.id,
+          x: tile.x,
+          y: tile.y,
+          width: tile.w,
+          height: tile.h,
+          selected: this.spec?.selection.includes(tile.id) ?? false,
+          contradiction: tile.contradiction,
+          confidence: node?.confidence ?? tile.confidence,
+          priority: node?.priority,
+          recency: recency.get(tile.id),
+        };
+      }),
       edges: (this.spec?.edges ?? []).map((edge) => ({ source: edge.source, target: edge.target })),
       center: { x: width / 2, y: height / 2 },
       extent: { width, height },

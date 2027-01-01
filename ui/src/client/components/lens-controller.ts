@@ -58,7 +58,7 @@ export class LensController extends BaseComponent {
       padding: var(--spacing-scale-3);
       min-width: 200px;
       z-index: var(--zIndex-layers-panel);
-      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      box-shadow: var(--shadows-panel);
       pointer-events: auto;
       white-space: nowrap;
     }

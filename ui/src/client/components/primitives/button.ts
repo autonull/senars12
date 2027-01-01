@@ -67,7 +67,7 @@ export class SButton extends LitElement {
       border-color: var(--colors-primitive-error);
     }
     .danger:hover:not(:disabled) {
-      background: rgba(255, 68, 68, 0.1);
+      background: color-mix(in srgb, var(--colors-primitive-error) 10%, transparent);
     }
     .icon {
       background: transparent;

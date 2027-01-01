@@ -57,4 +57,5 @@ registerViewAdapter({
   tag: 's-tree',
   budgets: ['full', 'embedded'],
   interactions: ['select', 'link'],
+  optionKeys: ['density'],
 });

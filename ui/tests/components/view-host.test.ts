@@ -235,4 +235,33 @@ describe('view host', () => {
     const el = await mount({ id: 't', title: 'Test', shapes: ['series'], source: source(series) });
     expect(el.shadowRoot?.querySelector('s-series')?.shadowRoot?.querySelector('.legend')).toBeNull();
   });
+
+  it('resets per-shape and all view options from the settings menu', async () => {
+    setViewOption('table', 'density', 'compact');
+    setViewOption('series', 'legend', false);
+    const el = await mount({ id: 't', title: 'Test', shapes: ['table'], source: source(table) });
+    const resetShape = el.shadowRoot?.querySelector<HTMLButtonElement>(
+      '[data-action="reset-view-options"]'
+    );
+    expect(resetShape).toBeTruthy();
+    resetShape!.click();
+    await el.updateComplete;
+    expect(viewOptionsFor('table').density).toBe('comfortable');
+    expect(viewOptionsFor('series').legend).toBe(false);
+    const resetAll = el.shadowRoot?.querySelector<HTMLButtonElement>(
+      '[data-action="reset-all-view-options"]'
+    );
+    resetAll!.click();
+    await el.updateComplete;
+    expect(viewOptionsFor('series').legend).toBe(true);
+  });
+
+  it('hides settings controls that the embedded adapter ignores', async () => {
+    const el = await mount(
+      { id: 't', title: 'Test', shapes: ['table'], source: source(table) },
+      'embedded'
+    );
+    expect(el.shadowRoot?.querySelector('s-table-mini')).toBeTruthy();
+    expect(el.shadowRoot?.querySelector('details.view-settings')).toBeNull();
+  });
 });

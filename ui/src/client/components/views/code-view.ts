@@ -91,4 +91,5 @@ registerViewAdapter({
   tag: 's-code',
   budgets: ['full', 'embedded'],
   interactions: ['select'],
+  optionKeys: ['lineNumbers', 'wrap'],
 });

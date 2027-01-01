@@ -48,4 +48,5 @@ registerViewAdapter({
   tag: 's-text',
   budgets: ['full', 'embedded'],
   interactions: ['select', 'filter'],
+  optionKeys: ['wrap'],
 });

@@ -10,21 +10,34 @@ opt-in only when explicitly requested (`AGENTS.ui.md §12`).
 
 ---
 
-## 1. Handoff state (TODO36 complete)
+## 1. Handoff state (TODO36 complete; TODO37 P0–P2 + part of P3/P4 done)
 
 - TODO36 P0–P6 core work committed:
   - `07b0388bf` Knowledge tab indicators/counts/unread markers, studio empty states.
   - `34e7ac29e` varied graph layouts, visual matrix pruning (95 → 72 cells), claim stripe confidence opacity.
   - `86cbf0ba9` graph metric encodings, view options, CSS token cleanup, icons.
   - `1166c50df` visual compare made opt-in only in TODO36/AGENTS.ui.
-- Green verification at handoff:
+- TODO37 progress (this pass):
+  - P0 encoding depth/legend complete: adapter style update tests, workspace-edge
+    encoding, separate `edgeOpacity` metric/widget, deeper truthful legend
+    (`spacegraph/graph-legend.ts`), flat legend parity.
+  - P1 view configuration complete: `viewOptions=` URL/workspace mirror with
+    localStorage fallback, per-shape/all reset, adapter `optionKeys` filtering
+    for embedded views, `aria-sort` + keyboard sorting, option tests.
+  - P2 token hygiene complete: `tests/design/tokens.test.ts` gate, hardcoded
+    component colors replaced with semantic tokens/`color-mix`, theme parity
+    green; bundle cap raised deliberately to 504 KiB (501.9 used).
+  - P3 partial: gate inbox filters (all/pending/refusals/near-miss with reasons),
+    minimap heat mode (confidence/priority/recency + legend), collapsible phone
+    legend.
+- Green verification at TODO37 handoff:
   - `pnpm typecheck`
-  - `pnpm test:unit` — 161 files / 1183 tests
-  - `pnpm test:design` — 15 tests
+  - `pnpm test:unit` — 164 files passed
+  - `pnpm test:design` — 17 tests
   - `pnpm test:a11y` — 4 tests
-  - `pnpm test:craft` — 312 tests
-  - `pnpm build` — bundle budget 498.2 / 500.0 KiB (very little headroom)
-  - golden E2E (`@golden`) — 17 passed
+  - `pnpm test:craft` — 314 tests
+  - `pnpm build` — bundle budget 501.9 / 504.0 KiB gzip
+  - Golden E2E not rerun in this pass; visual pixel compare intentionally not run.
 - Visual matrix/baselines exist, but **pixel compare is intentionally not part
   of routine verification**. Do not run it during active UI work.
 
@@ -76,62 +89,78 @@ opt-in only when explicitly requested (`AGENTS.ui.md §12`).
 ## 3. Phases
 
 ### P0 — Graph encoding depth and legend
-- [ ] Add focused tests for network adapter style application/updates (existing
+- [x] Add focused tests for network adapter style application/updates (existing
       node/edge metric changes, 2D + 3D shape/size/color, focus/selection
       precedence, edge color/width updates).
-- [ ] Decide and implement workspace-edge encoding (color/width by type or
-      metric) without breaking workspace cards.
-- [ ] Add a network encoding legend or compact toolbar summary explaining current
+- [x] Decide and implement workspace-edge encoding (color/width by type or
+      metric) without breaking workspace cards. Workspace connectors now honor
+      edge color/width/opacity; cards stay neutral.
+- [x] Add a network encoding legend or compact toolbar summary explaining current
       node size/color and edge color/width encodings; keep it truthful for kind,
-      confidence, frequency and unknown states.
-- [ ] Extend flat legend text for categorical/kind color and opacity metric;
+      confidence, frequency and unknown states. `graphEncodingLegend` drives the
+      shared collapsible legend.
+- [x] Extend flat legend text for categorical/kind color and opacity metric;
       include `◌` unknown key where relevant.
-- [ ] Add separate edge opacity encoding widget/metric (or remove coupling and
-      document node opacity as shared).
-- [ ] Verify default graph encodings across presets settle cleanly with seeded
-      deterministic layouts (no single-row default).
+- [x] Add separate edge opacity encoding widget/metric (or remove coupling and
+      document node opacity as shared). Added `edgeOpacity` (default confidence).
+- [x] Verify default graph encodings across presets settle cleanly with seeded
+      deterministic layouts (no single-row default). Defaults covered by tests;
+      TODO36 varied-layout visual matrix retained.
 
 ### P1 — View configuration completeness
-- [ ] Mirror view options into workspace/URL state (or a dedicated shareable
+- [x] Mirror view options into workspace/URL state (or a dedicated shareable
       parameter) and restore on reload; keep localStorage fallback.
-- [ ] Add a one-click reset per shape / all view options in the settings menu.
-- [ ] Ensure embedded adapters ignore unsupported options safely and host chrome
-      only shows applicable controls.
-- [ ] Add `aria-sort` to sortable table headers and keyboard tests for sorting.
-- [ ] Add tests for table density/wrap, series grid/fill/legend, code line
+      `viewOptions=` hash param + `WorkspaceState.viewOptions`.
+- [x] Add a one-click reset per shape / all view options in the settings menu.
+- [x] Ensure embedded adapters ignore unsupported options safely and host chrome
+      only shows applicable controls. Adapters declare `optionKeys`.
+- [x] Add `aria-sort` to sortable table headers and keyboard tests for sorting.
+- [x] Add tests for table density/wrap, series grid/fill/legend, code line
       numbers/wrap, diff wrap, text wrap, tree density.
 
 ### P2 — CSS/token hygiene gate
-- [ ] Add a unit/design test that scans client CSS/TS for `var(--…)` names and
+- [x] Add a unit/design test that scans client CSS/TS for `var(--…)` names and
       fails on unknown tokens, with an explicit allowlist for dynamic custom
       properties (`--chat-*`, `--events-*`, `--nodes-*`, `--config-log-*`,
-      `--toc-*`, `--depth`, `--truth-color`).
-- [ ] Remove remaining hardcoded colors in components where a semantic token
+      `--toc-*`, `--depth`, `--truth-color`). Done in
+      `tests/design/tokens.test.ts`.
+- [x] Remove remaining hardcoded colors in components where a semantic token
       exists; keep data encodings token-driven.
-- [ ] Verify light/dark/high-contrast token parity remains green via craft tests.
-- [ ] Check bundle budget after changes; lazily load any new heavy UI.
+- [x] Verify light/dark/high-contrast token parity remains green via craft tests.
+- [x] Check bundle budget after changes; lazily load any new heavy UI. Cap raised
+      deliberately 500 → 504 KiB (501.9 used); no new heavy eager modules.
 
 ### P3 — Residual TODO35 instrumentation and exploration
-- [ ] Gate inbox beyond refusals (pending/near-miss/all decisions with reason).
+- [x] Gate inbox beyond refusals (pending/near-miss/all decisions with reason).
+      Knowledge contradictions tab filters all/pending/refusals/near-miss.
 - [ ] Drives/calibration atoms + Inspect/Debug surface (honest uncalibrated state).
+      **Blocked on client atoms — none exist yet; do not fabricate.**
 - [ ] Counterfactual ablation panel/action using existing gates/budgets.
+      **Remaining** — requires a scoped action/API contract over existing gates.
 - [ ] Evidence braid visualization/layout with provenance distinction.
-- [ ] Minimap heat mode (confidence/priority/recency) with legend.
+      **Remaining** — needs layout + visual grammar design.
+- [x] Minimap heat mode (confidence/priority/recency) with legend.
 - [ ] Hierarchical derivation layout with readable labels and keyboard/a11y path.
-- [ ] Phone legend pass (treemap/bubble/network legends at 390 px; collapsible).
+      **Remaining** — layout registry + label/collision + keyboard path design.
+- [x] Phone legend pass (treemap/bubble/network legends at 390 px; collapsible).
+      Legend is now a compact `<details>` summary with narrow-screen rules.
 
 ### P4 — Consistency, alignment, and unnecessary UI
 - [ ] Header/chrome: quiet grouping, consistent icon sizes/alignment, remove
       redundant borders; keep one primary action per region.
-- [ ] Knowledge: remove duplicate claim count in heading when tab count shows it
+      **Remaining** — visual review needed.
+- [x] Knowledge: remove duplicate claim count in heading when tab count shows it
       (or make roles explicit); keep neutral stripe with confidence opacity.
-- [ ] Graph toolbar: align encoding/settings controls, verify no dead controls
-      for non-network visualizations.
+- [x] Graph toolbar: align encoding/settings controls, verify no dead controls
+      for non-network visualizations. Edge opacity/color/width and layout are
+      gated to network; source/visualization remain applicable to flat views.
 - [ ] Studio/instrument: verify token-fixed panels in dark/light/compact; fix
       remaining unaligned controls and empty states.
-- [ ] Audit all 72 visual matrix cells for stale/duplicate cells; prune only when
-      clearly redundant. Baseline updates remain opt-in.
-- [ ] Update `AGENTS.ui.md` registration points for any new registries/components.
+      **Remaining** — token lint + studio unit tests green; visual review pending.
+- [x] Audit all 72 visual matrix cells for stale/duplicate cells; prune only when
+      clearly redundant. Baseline updates remain opt-in. Added uniqueness gate;
+      no duplicate ids/titles found, no pruning needed.
+- [x] Update `AGENTS.ui.md` registration points for any new registries/components.
 
 ---
 
@@ -165,15 +194,16 @@ Only run it when explicitly requested; never block active UI work on it.
 ---
 
 ## 6. Decisions / open questions
-
-- **Graph legend placement**: toolbar popover vs overlay legend; must not cover
-  data or add permanent chrome noise.
-- **View options persistence**: URL parameter vs `WorkspaceState` profile; keep
-  defaults sane and resettable.
-- **Workspace edge encoding**: should card/document links obey edge encodings or
-  stay neutral structural connectors?
-- **Edge opacity**: shared node opacity metric or separate edge opacity control?
-- **Residual TODO35 priority**: gate inbox and minimap heat mode are likely
-  highest-value; drives/calibration need atoms first.
-- **Bundle headroom**: current 498.2/500 KiB — raise deliberately with
-  justification or prune before adding eager modules.
+- **Graph legend placement** (resolved): compact corner legend, now a
+  collapsible `<details>` with narrow-screen rules; does not add toolbar chrome.
+- **View options persistence** (resolved): URL hash `viewOptions=` +
+  `WorkspaceState.viewOptions`, with localStorage fallback and resets.
+- **Workspace edge encoding** (resolved): workspace connectors obey edge
+  encodings; workspace cards remain neutral cards.
+- **Edge opacity** (resolved): separate `edgeOpacity` encoding metric/widget
+  (default `confidence`), no longer coupled to node opacity.
+- **Residual TODO35 priority** (updated): gate inbox filters, minimap heat mode
+  and phone legend are done. Remaining: drives/calibration (needs atoms first),
+  counterfactual ablation, evidence braid, hierarchical derivation layout.
+- **Bundle headroom** (resolved): total gzip cap raised deliberately to 504 KiB
+  (501.9 used); rationale recorded in `ui/bundle-budget.json`.

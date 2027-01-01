@@ -160,6 +160,7 @@ import { viewAdapters } from './view-adapter';
 import type { Shape, ViewSelection } from './view-spec';
 import { workspaceRendererIds } from './workspace-renderer';
 import { hydrateViewScopes, viewScopesSnapshot } from './view-scope';
+import { $viewOptions, hydrateViewOptions } from './view-options';
 import { $activity, clearActivity, latestOutcomes, outcomeFor } from './outcome';
 
 export type { UiConfig };
@@ -647,6 +648,7 @@ export function hydrateFromUrl() {
   }
   if (parsed.viewport) $viewport.set(parsed.viewport);
   if (parsed.views) hydrateViewScopes(parsed.views);
+  if (parsed.viewOptions) hydrateViewOptions(parsed.viewOptions);
   if (parsed.folded) $collapsedBlocks.set(new Set(parsed.folded));
   if (parsed.depth !== undefined) setNeighborhoodDepth(parsed.depth);
   if (parsed.panels) {
@@ -671,6 +673,7 @@ export function hydrateFromUrl() {
 }
 
 const sameNumber = (a: number | undefined, b: number | undefined): boolean => a === b;
+const sameJson = (a: unknown, b: unknown): boolean => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 const sameStringList = (
   a: readonly string[] | undefined,
   b: readonly string[] | undefined
@@ -697,6 +700,12 @@ function mirrorAtom<K extends keyof UrlState, T>(
 
 mirrorAtom($activeRenderer, 'renderer', (renderer) => renderer);
 mirrorAtom($activeLens, 'lens', (lens) => lens);
+mirrorAtom(
+  $viewOptions,
+  'viewOptions',
+  (options) => (Object.keys(options).length > 0 ? options : undefined),
+  sameJson
+);
 mirrorAtom($workspaceGraph, 'focus', (graph) => graph.focus);
 mirrorAtom($demoMode, 'demo', (demo) => (demo ? true : undefined));
 $focus.subscribe((ref) => {

@@ -287,10 +287,11 @@ The UI is an arrangement engine, not a set of pages.
     state messages via BroadcastChannel/localStorage).
   - State/URL/persistence registration points: `core/workspace-state.ts` owns
     the Zod `WorkspaceState` schema (preset, globals, appearance, profile,
-    document, overlay bounds) and the single localStorage adapter;
+    document, overlay bounds, view options) and the single localStorage adapter;
     `apps/shared/config-sync.ts` owns URL search (`?preset=`, globals, layout)
-    and `core/workspace-address.ts` owns the URL hash. Invalid URL/stored state
-    falls back with a visible reason and a one-click reset in `app-chrome`.
+    and `core/workspace-address.ts` owns the URL hash (including `views=` and
+    `viewOptions=`). Invalid URL/stored state falls back with a visible reason
+    and a one-click reset in `app-chrome`.
   - Graph/spatial registration points: `core/graph-view-spec.ts` owns the
     `GraphViewSpec`/`GraphViewAdapter` contract plus the visualization registry
     (`registerGraphVisualization`); `core/graph-source.ts` owns named data
@@ -301,19 +302,26 @@ The UI is an arrangement engine, not a set of pages.
     `apps/shared/graph-widget-host.ts` own toolbar/settings widgets over the
     view scope; `spacegraph/graph-view-model.ts` resolves source → modifiers →
     spec; `spacegraph/graph-encoding.ts` maps node/edge kinds and metrics to
-    configurable sizes, colors, shapes, opacities and edge widths;
-    `spacegraph/graph-view-adapter.ts` implements network over
-    SpaceGraphJS (2D flat orthographic, 3D orbit); `spacegraph/visualizations/`
-    holds the first-party flat SVG `treemap`/`bubble` adapters behind the same
-    adapter contract; `spacegraph/graph-visualization.ts` hosts them with the
-    encoding legend; `spacegraph/graph-surface.ts` is the one shared viewport
-    base (`graph-viewport`/`spacegraph-viewport` are thin tag wrappers);
+    configurable sizes, colors, shapes, opacities, edge colors/widths/opacities;
+    `spacegraph/graph-legend.ts` derives the truthful legend summary;
+    `spacegraph/graph-view-adapter.ts` implements network over SpaceGraphJS
+    (2D flat orthographic, 3D orbit) and honors edge encoding for workspace
+    connectors too; `spacegraph/visualizations/` holds the first-party flat SVG
+    `treemap`/`bubble` adapters behind the same adapter contract;
+    `spacegraph/graph-visualization.ts` hosts them with the collapsible encoding
+    legend; `spacegraph/graph-surface.ts` is the one shared viewport base
+    (`graph-viewport`/`spacegraph-viewport` are thin tag wrappers);
     `core/activation.ts` is the active/visible suspend/resume contract every
     heavy pane registers with. Add spatial features through the spec/adapter,
     never by importing another engine directly. `core/view-options.ts` owns
     persisted per-shape display options (density/wrap/sort/grid/fill/legend/
-    line numbers) rendered in the `s-view` chrome settings popover and passed
-    to shape adapters as `.options`.
+    line numbers) mirrored into workspace state + URL and passed to shape
+    adapters as `.options`; view adapter registrations declare `optionKeys` so
+    embedded adapters ignore unsupported options and the `s-view` settings
+    popover shows only applicable controls. Token references are guarded by
+    `tests/design/tokens.test.ts` (dynamic overlay variables have an explicit
+    allowlist). Minimap heat mode (confidence/priority/recency) lives in
+    `spacegraph/minimap-model.ts` + `components/graph-minimap.ts`.
   - Multi-view graph registration points: a composition cell may carry
     `viewId` (`ui-contract` `Cell` → `PaneLayout` → `BaseLayoutHost.paneElement`
     / `CompositionView`); hosts set it as the surface's `viewId` property

@@ -122,6 +122,7 @@ describe('graph data sources and modifiers', () => {
         'encoding-opacity',
         'encoding-edge-color',
         'encoding-edge-width',
+        'encoding-edge-opacity',
         'modifier-contradiction-neighborhood',
       ])
     );
@@ -133,6 +134,7 @@ describe('graph data sources and modifiers', () => {
     expect(encoding.color?.metric).toBe('kind');
     expect(encoding.opacity?.metric).toBe('confidence');
     expect(encoding.edgeColor?.metric).toBe('type');
+    expect(encoding.edgeOpacity?.metric).toBe('confidence');
 
     const concept = {
       id: 'c1',

@@ -98,6 +98,14 @@ const EDGE_WIDTH_OPTIONS: readonly GraphWidgetOption[] = [
   { value: 'none', label: 'Fixed' },
 ];
 
+const EDGE_OPACITY_OPTIONS: readonly GraphWidgetOption[] = [
+  { value: 'confidence', label: 'Confidence' },
+  { value: 'weight', label: 'Weight' },
+  { value: 'frequency', label: 'Frequency' },
+  { value: 'evidenceCount', label: 'Evidence count' },
+  { value: 'none', label: 'Full' },
+];
+
 const encodingOf = (scope: ViewScope) =>
   effectiveEncoding(scope.visualization.get(), scope.encoding.get());
 
@@ -370,6 +378,23 @@ const EncodingEdgeWidthWidget: GraphWidgetDescriptor = {
   },
 };
 
+const EncodingEdgeOpacityWidget: GraphWidgetDescriptor = {
+  id: 'encoding-edge-opacity',
+  label: 'Edge opacity',
+  slot: 'settings',
+  kind: 'select',
+  appliesTo: ({ visualization }) => visualization === 'network',
+  options: () => EDGE_OPACITY_OPTIONS,
+  value: ({ scope }) => encodingOf(scope).edgeOpacity?.metric ?? 'confidence',
+  set: ({ scope }, value) => {
+    const encoding = scope.encoding.get();
+    scope.encoding.set({
+      ...encoding,
+      edgeOpacity: { ...encoding.edgeOpacity, metric: String(value) },
+    });
+  },
+};
+
 const ContradictionNeighborhoodWidget: GraphWidgetDescriptor = {
   id: 'modifier-contradiction-neighborhood',
   label: 'Contradiction neighborhood',
@@ -422,6 +447,7 @@ export const BUILTIN_GRAPH_WIDGETS: readonly GraphWidgetDescriptor[] = [
   EncodingOpacityWidget,
   EncodingEdgeColorWidget,
   EncodingEdgeWidthWidget,
+  EncodingEdgeOpacityWidget,
   ContradictionNeighborhoodWidget,
   EgoWidget,
   ConfidenceWidget,

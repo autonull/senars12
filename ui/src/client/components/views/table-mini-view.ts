@@ -4,6 +4,7 @@ import { BaseComponent } from '../../core/base-component';
 import { registerViewAdapter } from '../../core/view-adapter';
 import { formatCell } from '../../core/view-projection';
 import type { TableDataset, ViewSelection } from '../../core/view-spec';
+import type { ViewOptions } from '../../core/view-options';
 
 const TOP_N = 5;
 
@@ -66,6 +67,8 @@ export class TableMiniView extends BaseComponent {
   `;
   @property({ attribute: false }) data: TableDataset | null = null;
   @property({ attribute: false }) selection: ViewSelection | null = null;
+  /** Embedded adapters ignore host display options instead of pretending to support them. */
+  @property({ attribute: false }) options?: ViewOptions;
 
   override render() {
     const dataset = this.data;
@@ -105,4 +108,5 @@ registerViewAdapter({
   tag: 's-table-mini',
   budgets: ['embedded'],
   interactions: ['select', 'multi-select', 'filter', 'highlight'],
+  optionKeys: [],
 });

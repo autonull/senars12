@@ -58,7 +58,7 @@ export class KnowledgeClaims extends KnowledgeSurfaceBase {
     const claims = $knowledgeClaims.get();
     const claim = $knowledgeClaim.get();
     return html`
-      ${claims.length ? html`<h3>Claims (${claims.length})</h3>` : html`<p class="muted">No claims yet. Add a belief in the composer.</p>`}
+      ${claims.length ? html`<h3>Claims</h3>` : html`<p class="muted">No claims yet. Add a belief in the composer.</p>`}
       ${(() => {
         const slice = visibleRows(claims, this.shownClaims);
         return html`${slice.items.map(

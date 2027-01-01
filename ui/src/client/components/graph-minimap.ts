@@ -4,8 +4,11 @@ import { $graphEdges, $graphNodes, $selectedNodeId, $shell, $viewport, BaseCompo
 import { getViewScope, type ViewScope } from '../core/view-scope';
 import {
   buildMinimapLayout,
+  heatValue,
   minimapNodeAt,
   minimapToWorld,
+  recencyScores,
+  type MinimapHeatMode,
   type MinimapLayout,
   type MinimapSnapshot,
 } from '../spacegraph/minimap-model';
@@ -13,6 +16,32 @@ import { cssToken, theme } from '../utils/theme';
 
 const MINIMAP_SIZE = 160;
 const PADDING = 10;
+const HEAT_ORDER: readonly MinimapHeatMode[] = ['off', 'confidence', 'priority', 'recency'];
+const HEAT_LABELS: Readonly<Record<MinimapHeatMode, string>> = {
+  off: 'Heat',
+  confidence: 'Confidence',
+  priority: 'Priority',
+  recency: 'Recency',
+};
+
+const parseHex = (color: string): [number, number, number] | undefined => {
+  const match = /^#([0-9a-f]{6})$/i.exec(color.trim());
+  if (!match) return undefined;
+  const value = Number.parseInt(match[1]!, 16);
+  return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+};
+
+const heatColor = (value: number): string => {
+  const from = parseHex(theme.colors.borderDefault);
+  const to = parseHex(theme.colors.accentAmber);
+  if (!from || !to) return theme.colors.accentAmber;
+  const t = Math.min(Math.max(value, 0), 1);
+  const channel = (index: number): string =>
+    Math.round(from[index]! + (to[index]! - from[index]!) * t)
+      .toString(16)
+      .padStart(2, '0');
+  return `#${channel(0)}${channel(1)}${channel(2)}`;
+};
 
 /** Deterministic fallback position for a node with no layout: an FNV-1a hash of its id. */
 function hashPosition(id: string): number {
@@ -39,7 +68,7 @@ export class GraphMinimap extends BaseComponent {
       background: var(--colors-semantic-bg-panel-solid);
       border: 1px solid var(--colors-semantic-border-default);
       border-radius: var(--borderRadius-component-panel);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      box-shadow: var(--shadows-panel);
       overflow: hidden;
     }
     .minimap-toggle, .minimap-hide {
@@ -66,10 +95,55 @@ export class GraphMinimap extends BaseComponent {
       right: 4px;
       background: var(--colors-semantic-bg-panel-solid);
     }
+    .minimap-heat {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      height: 22px;
+      padding: 0 6px;
+      background: var(--colors-semantic-bg-panel-solid);
+      border: 1px solid var(--colors-semantic-border-subtle);
+      border-radius: var(--borderRadius-component-button);
+      color: var(--colors-semantic-text-muted);
+      cursor: pointer;
+      font-size: 10px;
+      font-family: var(--typography-fontFamilies-ui);
+    }
+    .minimap-heat[aria-pressed='true'] {
+      color: var(--colors-semantic-text-primary);
+      border-color: var(--colors-semantic-border-default);
+    }
+    .minimap-heat-legend {
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 4px;
+      background: var(--colors-semantic-bg-panel-solid);
+      border: 1px solid var(--colors-semantic-border-subtle);
+      border-radius: var(--borderRadius-component-button);
+      color: var(--colors-semantic-text-secondary);
+      font-size: 9px;
+      font-family: var(--typography-fontFamilies-ui);
+    }
+    .minimap-heat-ramp {
+      flex: 1;
+      height: 4px;
+      border-radius: 2px;
+      background: linear-gradient(
+        90deg,
+        var(--colors-semantic-border-default),
+        var(--colors-primitive-accent-amber)
+      );
+    }
     canvas { display: block; cursor: grab; touch-action: none; }
     canvas:active { cursor: grabbing; }
   `;
   @state() private visible = false;
+  @state() private heatMode: MinimapHeatMode = 'off';
   @property({ type: String, attribute: 'view-id' }) viewId?: string;
   private canvas: HTMLCanvasElement | null = null;
   private ctx: CanvasRenderingContext2D | null = null;
@@ -82,6 +156,12 @@ export class GraphMinimap extends BaseComponent {
 
   private readonly toggleVisible = (): void => {
     this.visible = !this.visible;
+    this.scheduleDraw();
+  };
+
+  private cycleHeat = (): void => {
+    const index = HEAT_ORDER.indexOf(this.heatMode);
+    this.heatMode = HEAT_ORDER[(index + 1) % HEAT_ORDER.length]!;
     this.scheduleDraw();
   };
 
@@ -139,6 +219,20 @@ export class GraphMinimap extends BaseComponent {
           <canvas id="minimap-canvas" width=${MINIMAP_SIZE} height=${MINIMAP_SIZE}
             @pointerdown=${this.onPointerDown} @pointermove=${this.onPointerMove}
             @pointerup=${this.onPointerUp} @pointercancel=${this.onPointerUp}></canvas>
+          <button class="minimap-heat" data-action="minimap-heat"
+            aria-pressed=${this.heatMode !== 'off'}
+            aria-label=${`Minimap heat mode: ${HEAT_LABELS[this.heatMode]}`}
+            title=${`Minimap heat mode: ${HEAT_LABELS[this.heatMode]}`}
+            @click=${this.cycleHeat}>${HEAT_LABELS[this.heatMode]}</button>
+          ${
+            this.heatMode !== 'off'
+              ? html`<div class="minimap-heat-legend" data-action="minimap-heat-legend">
+                  <span>${HEAT_LABELS[this.heatMode]}</span>
+                  <span class="minimap-heat-ramp" aria-hidden="true"></span>
+                  <span>low</span><span>high</span>
+                </div>`
+              : ''
+          }
           <button class="minimap-hide" title="Hide minimap" aria-label="Hide minimap"
             @click=${() => eventBus.emit('graph:minimap-toggle')}>×</button>
         </div>
@@ -165,6 +259,12 @@ export class GraphMinimap extends BaseComponent {
     const vp = this.scope ? this.scope.viewport.get() : $viewport.get();
     const center = { x: vp.x, y: vp.y };
     const extent = { width: 600 / Math.max(vp.zoom, 0.05), height: 600 / Math.max(vp.zoom, 0.05) };
+    const recency = recencyScores(
+      [...nodes].map(([id, node]) => ({
+        id,
+        at: typeof node.occurrenceTime === 'number' ? node.occurrenceTime : undefined,
+      }))
+    );
     return {
       nodes: [...nodes].map(([id, n]) => ({
         id,
@@ -174,6 +274,9 @@ export class GraphMinimap extends BaseComponent {
         height: 24,
         selected: (this.scope ? this.scope.selectedNodeId.get() : $selectedNodeId.get()) === id,
         contradiction: n.isContradiction,
+        confidence: n.confidence,
+        priority: n.priority,
+        recency: recency.get(id),
       })),
       edges: [...edges].map(([, e]) => ({ source: e.source, target: e.target })),
       center,
@@ -205,7 +308,15 @@ export class GraphMinimap extends BaseComponent {
 
     for (const n of layout.nodes) {
       const selected = n.selected || n.id === selectedId;
-      ctx.fillStyle = n.contradiction ? theme.colors.accentAmber : n.dom ? theme.colors.panelHover : theme.colors.accentCyan;
+      const heat = heatValue(n, this.heatMode);
+      ctx.fillStyle =
+        heat !== undefined
+          ? heatColor(heat)
+          : n.contradiction
+            ? theme.colors.accentAmber
+            : n.dom
+              ? theme.colors.panelHover
+              : theme.colors.accentCyan;
       ctx.strokeStyle = selected ? theme.colors.accentCyan : cssToken('--colors-semantic-border-default', theme.colors.borderDefault);
       ctx.lineWidth = selected ? 1.5 : 0.6;
       if (n.dom) {

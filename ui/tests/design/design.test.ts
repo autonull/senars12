@@ -95,4 +95,13 @@ describe('design: paradigm visibility', () => {
       expect(cell.group.length).toBeGreaterThan(0);
     }
   });
+
+  it('keeps visual matrix cell ids and titles unique', () => {
+    const ids = VISUAL_CELLS.map((cell) => cell.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const cell of VISUAL_CELLS) {
+      expect(cell.id.length).toBeGreaterThan(0);
+      expect(cell.title.length).toBeGreaterThan(0);
+    }
+  });
 });

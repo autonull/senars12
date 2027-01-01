@@ -81,4 +81,5 @@ registerViewAdapter({
   tag: 's-diff',
   budgets: ['full', 'embedded'],
   interactions: ['select'],
+  optionKeys: ['wrap'],
 });

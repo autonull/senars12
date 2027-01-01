@@ -20,24 +20,24 @@ export class SBanner extends LitElement {
       line-height: var(--typography-lineHeights-normal);
     }
     .info {
-      background: rgba(0, 170, 255, 0.1);
+      background: color-mix(in srgb, var(--colors-primitive-info) 10%, transparent);
       color: var(--colors-primitive-info);
-      border-bottom: 1px solid rgba(0, 170, 255, 0.2);
+      border-bottom: 1px solid color-mix(in srgb, var(--colors-primitive-info) 20%, transparent);
     }
     .warning {
-      background: rgba(255, 170, 0, 0.1);
+      background: color-mix(in srgb, var(--colors-primitive-warning) 10%, transparent);
       color: var(--colors-primitive-warning);
-      border-bottom: 1px solid rgba(255, 170, 0, 0.2);
+      border-bottom: 1px solid color-mix(in srgb, var(--colors-primitive-warning) 20%, transparent);
     }
     .error {
-      background: rgba(255, 68, 68, 0.1);
+      background: color-mix(in srgb, var(--colors-primitive-error) 10%, transparent);
       color: var(--colors-primitive-error);
-      border-bottom: 1px solid rgba(255, 68, 68, 0.2);
+      border-bottom: 1px solid color-mix(in srgb, var(--colors-primitive-error) 20%, transparent);
     }
     .success {
-      background: rgba(0, 204, 136, 0.1);
+      background: color-mix(in srgb, var(--colors-primitive-success) 10%, transparent);
       color: var(--colors-primitive-success);
-      border-bottom: 1px solid rgba(0, 204, 136, 0.2);
+      border-bottom: 1px solid color-mix(in srgb, var(--colors-primitive-success) 20%, transparent);
     }
     .message {
       flex: 1;

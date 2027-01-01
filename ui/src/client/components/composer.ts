@@ -419,7 +419,7 @@ export class SenarsComposer extends BaseComponent {
       padding: 2px var(--spacing-scale-2); border-radius: 999px;
       font-size: var(--typography-scale-xs);
       color: var(--colors-semantic-text-primary);
-      background: var(--colors-primitive-accent-amber-dim, rgba(216, 166, 87, 0.16));
+      background: color-mix(in srgb, var(--colors-primitive-accent-amber) 16%, transparent);
       border: 1px solid var(--colors-primitive-accent-amber);
     }
     .pending-input button {

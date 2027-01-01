@@ -24,12 +24,12 @@ import {
   clearNodeStyles,
   focusNeighborhood,
   glyphNodeType,
-  grayEdgeData,
   spaceGraphTheme,
   workspaceNodeSpec,
 } from './adapter-3d';
 import { edgePairCounts, edgePairKey, edgeRenderSpec } from './edge-bundling';
 import { edgeDegrees, edgeVisual, nodeVisual, toColorNumber } from './graph-encoding';
+import { recencyScores } from './minimap-model';
 
 const FIT_INSETS = { top: 56, right: 24, bottom: 24, left: 24 };
 const GEOMETRY_STYLE = {
@@ -419,6 +419,10 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
       }
     }
 
+    // Clear previous channel/lens material overrides before re-applying the
+    // current spec's base encoding to every live node.
+    clearNodeStyles(sg);
+
     for (const id of currentNodeIds) {
       if (isOverlayId(id)) continue;
       if (!desiredNodes.has(id)) this.removeNodeWithMotion(sg, id);
@@ -446,6 +450,7 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
                 opacity: visual.opacity,
                 transparent: visual.opacity < 1,
                 shape: visual.shape,
+                geometryFamily: visual.shape,
                 priority: node.priority,
                 confidence: node.confidence,
                 isContradiction: node.isContradiction,
@@ -557,21 +562,26 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
         edge.type === 'derived-from' ||
         (edge.data as Record<string, unknown> | undefined)?.kind === 'derived-from';
       if (isDerivation && this.hasAppliedSpec) derivationPulses.add(edge.target);
+      const visual = edgeVisual(edge, spec.encoding);
+      const signature = `${visual.color}|${visual.width}|${visual.opacity}`;
       if (edge.workspace) {
         sg.addEdge({
           id: edge.id,
           source: edge.source,
           target: edge.target,
           type: 'CurvedEdge',
-          data: grayEdgeData({
+          data: {
             ...(edge.data ?? {}),
             label: edge.label,
             workspace: true,
-          }),
+            color: toColorNumber(visual.color),
+            thickness: visual.width,
+            opacity: visual.opacity,
+          },
         });
+        this.edgeSignatures.set(edge.id, signature);
         continue;
       }
-      const visual = edgeVisual(edge, spec.encoding);
       const specEdge = edgeRenderSpec(
         {
           id: edge.id,
@@ -595,13 +605,9 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
           opacity: visual.opacity,
         },
       });
-      this.edgeSignatures.set(
-        edge.id,
-        `${visual.color}|${visual.width}|${visual.opacity}`
-      );
+      this.edgeSignatures.set(edge.id, signature);
     }
     for (const edge of visibleEdges) {
-      if (edge.workspace) continue;
       const visual = edgeVisual(edge, spec.encoding);
       const signature = `${visual.color}|${visual.width}|${visual.opacity}`;
       if (this.edgeSignatures.get(edge.id) === signature) continue;
@@ -636,7 +642,6 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
       if (live.object) live.object.visible = visible;
     }
 
-    clearNodeStyles(sg);
     const isEdge = (id: string) => desiredEdges.has(id);
     this.lastUnsupported = checkUnsupportedChannels(spec.delta ?? new Map(), isEdge);
     if (spec.delta) {
@@ -653,6 +658,15 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
       );
     }
     const focusId = spec.focusId ?? null;
+    if (!focusId) {
+      for (const edge of visibleEdges) {
+        const live = sg.getEdge(edge.id) as any;
+        const material = live?.object?.material;
+        if (!material) continue;
+        material.opacity = edgeVisual(edge, spec.encoding).opacity;
+        material.needsUpdate = true;
+      }
+    }
     applyFocusOverlay(sg, focusId, focusNeighborhood(focusId ?? '', spec.edges));
 
     sg.selection.clear();
@@ -747,18 +761,32 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
     const extent = sg.renderer?.getWorldExtent?.() ?? { width: 600, height: 600 };
     const center = sg.cameraControls?.target ?? { x: 0, y: 0, z: 0 };
     const selected = new Set(this.lastSpec?.selection ?? []);
+    const specNodes = new Map((this.lastSpec?.nodes ?? []).map((node) => [node.id, node]));
+    const atOf = (id: string): number | undefined => {
+      const data = specNodes.get(id)?.data as Record<string, unknown> | undefined;
+      const value = data?.occurrenceTime ?? data?.createdAt ?? data?.timestamp;
+      return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
+    };
+    const recency = recencyScores(
+      [...(sg.graph.nodes.keys() as Iterable<string>)].map((id) => ({ id, at: atOf(id) }))
+    );
     const nodes = [...(sg.graph.nodes.values() as Iterable<any>)].map((node) => {
+      const id = String(node.id);
       const p = node.object?.position ?? node.position;
       const workspace = node.data?.workspace === true || Boolean(node.domElement);
+      const specNode = specNodes.get(id);
       return {
-        id: String(node.id),
+        id,
         x: Number(p?.x ?? 0),
         y: Number(p?.y ?? 0),
         width: Number(node.data?.width ?? (workspace ? GEOMETRY_STYLE.workspace.width : GEOMETRY_STYLE.glyph.width)),
         height: Number(node.data?.height ?? (workspace ? GEOMETRY_STYLE.workspace.height : GEOMETRY_STYLE.glyph.height)),
         dom: workspace,
-        selected: selected.has(String(node.id)),
+        selected: selected.has(id),
         contradiction: Boolean(node.data?.isContradiction ?? node.data?.contradiction),
+        confidence: specNode?.confidence ?? node.data?.confidence,
+        priority: specNode?.priority ?? node.data?.priority,
+        recency: recency.get(id),
       };
     });
     const edges = [...(sg.graph.edges.values() as Iterable<any>)]
@@ -885,6 +913,7 @@ registerGraphVisualization({
     opacity: { metric: 'confidence' },
     edgeWidth: { metric: 'type' },
     edgeColor: { metric: 'type', scale: 'categorical' },
+    edgeOpacity: { metric: 'confidence' },
   },
   createAdapter: (dimension) => new SpaceGraphViewAdapter(dimension),
 });
