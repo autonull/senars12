@@ -5,6 +5,7 @@
 import { html, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { defineSurface, SurfaceComponent } from '../../core/surface';
+import '../primitives/empty-state';
 import { api, errorMessage, jsonText, panelStyles } from './studio-api';
 
 @customElement('s-focus-bags')
@@ -101,7 +102,11 @@ export class SFOCUSBags extends SurfaceComponent {
       <div class="body">
         ${this.error ? html`<div class="err">${this.error}</div>` : nothing}
         ${this.bags.length === 0
-          ? html`<p class="muted">No bags yet. Create one below.</p>`
+          ? html`<s-empty-state
+              icon="focus"
+              heading="No focus bags yet"
+              description="Give a bag an ID below and create it to start tracking attention."
+            ></s-empty-state>`
           : html`<table><tr><th>Bag</th><th></th></tr>${this.bags.map((b) => html`<tr class="item" @click=${() => void this.loadBag(b)}><td>${b}</td><td>load</td></tr>`)}</table>`}
         <div class="row">
           ${this.field('ID', this.bagId, (v) => (this.bagId = v))}

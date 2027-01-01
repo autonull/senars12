@@ -12,6 +12,7 @@ import type { LayoutAction } from '../core/workspace-layout';
 import type { PaneLayout, ViewSeed, WorkspaceLayout } from '../framework/layout';
 import { copyWorkspaceChromeToPopout } from './popout-styles';
 import { BaseLayoutHost, type LayoutHostOptions, surfaceTitle } from './host-base';
+import { tabTitle } from './tab-indicators';
 
 if (typeof globalThis.ResizeObserver === 'undefined') {
   globalThis.ResizeObserver = class ResizeObserverStub {
@@ -147,7 +148,7 @@ const buildDockview = (layout: WorkspaceLayout): DockBuild => {
     panels[pane.id] = {
       id: pane.id,
       contentComponent: 'workspace-surface',
-      title: surfaceTitle(pane.surface),
+      title: tabTitle(pane.surface, surfaceTitle(pane.surface)),
       params: {
         paneId: pane.id,
         surface: pane.surface,
@@ -301,7 +302,7 @@ export class DockHost extends BaseLayoutHost {
           dockview.addPanel({
             id: pane.id,
             component: 'workspace-surface',
-            title: pane.title,
+            title: tabTitle(pane.surface, pane.title),
             params: {
               paneId: pane.id,
               surface: pane.surface,
@@ -328,10 +329,19 @@ export class DockHost extends BaseLayoutHost {
     this.setActivePane(dockview.activePanel?.id ?? live.values().next().value);
     this.publishContext(this.dockContext());
     this.syncActivation();
+    this.watchIndicators(() => this.refreshIndicators());
     // No notify() here: onLayoutChange persists the serialized layout, and at
     // mount the container has not been measured yet (saving here froze a
     // distorted 50/50 split that reload then restored). Real layout events
     // after mount carry the measured sizes and persist from there.
+  }
+
+  private refreshIndicators(): void {
+    for (const panel of this.dockview?.panels ?? []) {
+      const meta = this.paneMeta.get(panel.id);
+      if (!meta) continue;
+      panel.api.setTitle(tabTitle(meta.surface, meta.title));
+    }
   }
 
   private restoreDockview(data: SerializedDockview): boolean {
@@ -578,7 +588,7 @@ export class DockHost extends BaseLayoutHost {
       dockview.addPanel({
         id: meta.id,
         component: 'workspace-surface',
-        title: meta.title,
+        title: tabTitle(meta.surface, meta.title),
         params: {
           paneId: meta.id,
           surface: meta.surface,
@@ -617,7 +627,7 @@ export class DockHost extends BaseLayoutHost {
       dockview.addPanel({
         id,
         component: 'workspace-surface',
-        title: meta.title,
+        title: tabTitle(meta.surface, meta.title),
         params: {
           paneId: id,
           surface: meta.surface,

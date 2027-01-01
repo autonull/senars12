@@ -23,6 +23,9 @@ import {
 } from '../../src/client/core/workspace-state';
 import { copyWorkspaceChromeToPopout } from '../../src/client/layout/popout-styles';
 import { publishSessionMessage } from '../../src/client/core/session-sync';
+import { $knowledgeClaims } from '../../src/client/core/store';
+import { clearActivity, recordOutcome, resolveOutcome } from '../../src/client/core/outcome';
+import { resetUnread } from '../../src/client/core/unread';
 
 const renderHost = <T extends { element: HTMLElement; render: (...args: any[]) => void }>(
   host: T,
@@ -174,6 +177,73 @@ describe('Layout hosts', () => {
     expect($layoutState.get().activePaneId).not.toBe(before);
     expect($layoutState.get().actions.float.available).toBe(false);
     host.dispose();
+  });
+
+  it('shows non-empty Knowledge counts and hidden-tab outcome markers on tab labels (TODO36)', () => {
+    $knowledgeClaims.set([
+      {
+        term: '(robin --> bird)',
+        truth: { f: 0.9, c: 0.8 },
+        evidenceCount: 1,
+        sources: ['input-1'],
+        derivations: [],
+        related: [],
+        contradictions: [],
+      },
+      {
+        term: '(bird --> animal)',
+        truth: { f: 0.8, c: 0.7 },
+        evidenceCount: 1,
+        sources: ['input-2'],
+        derivations: [],
+        related: [],
+        contradictions: [],
+      },
+    ]);
+    recordOutcome({ id: 'k-out', intent: 'knowledge.act', status: 'pending', pane: 'knowledge', message: 'pending' });
+    resolveOutcome('k-out', { status: 'refused', message: 'gate refused' });
+
+    const layout = compileComposition(WORKSPACE_PRESETS.find((p) => p.id === 'workspace-graph')!);
+    const host = renderHost(new GridHost(), layout);
+    const claimTabs = [...host.element.querySelectorAll<HTMLButtonElement>('[data-tab-id]')].filter(
+      (button) => button.dataset.surface === 'knowledge-claims'
+    );
+    expect(claimTabs.length).toBeGreaterThan(0);
+    const tab = claimTabs[0]!;
+    expect(tab.querySelector('[data-tab-count]')?.textContent).toBe('2');
+    expect(tab.querySelector('[data-tab-unread]')?.textContent).toContain('1');
+    expect(tab.getAttribute('aria-label')).toContain('Claims (2)');
+    host.dispose();
+
+    $knowledgeClaims.set([]);
+    clearActivity();
+    resetUnread();
+  });
+
+  it('updates Knowledge tab counts live and keeps default labels unchanged when empty', () => {
+    $knowledgeClaims.set([]);
+    const layout = compileComposition(WORKSPACE_PRESETS.find((p) => p.id === 'workspace-graph')!);
+    const host = renderHost(new TabHost(), layout, { supportsDocking: false });
+    const claimTab = () =>
+      [...host.element.querySelectorAll<HTMLButtonElement>('.workspace-tab')].find(
+        (button) => button.dataset.surface === 'knowledge-claims'
+      );
+    expect(claimTab()?.textContent).toBe('Claims');
+    $knowledgeClaims.set([
+      {
+        term: '(a --> b)',
+        truth: { f: 0.5, c: 0.5 },
+        evidenceCount: 1,
+        sources: [],
+        derivations: [],
+        related: [],
+        contradictions: [],
+      },
+    ]);
+    expect(claimTab()?.querySelector('[data-tab-count]')?.textContent).toBe('1');
+    expect(claimTab()?.getAttribute('aria-label')).toContain('Claims (1)');
+    host.dispose();
+    $knowledgeClaims.set([]);
   });
 
   it('TabHost opens Overview on the graph, not a chrome strip (TODO35 UX)', () => {

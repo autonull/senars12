@@ -5,6 +5,7 @@
 import { html, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { defineSurface, SurfaceComponent } from '../../core/surface';
+import '../primitives/empty-state';
 import { api, errorMessage, jsonText, panelStyles, parseJson } from './studio-api';
 
 interface EconState {
@@ -95,11 +96,19 @@ export class SEconomyPanel extends SurfaceComponent {
       <div class="body">
         ${this.error ? html`<div class="err">${this.error}</div>` : nothing}
         ${!this.data
-          ? html`<p class="muted">Economy not initialized on the server. Use Initialize.</p>`
+          ? html`<s-empty-state
+              icon="chart"
+              heading="Economy not initialized"
+              description="Initialize the scheduler on the server to track tasks and budgets."
+            ><button slot="action" class="btn" @click=${() => void this.initialize()}>Initialize</button></s-empty-state>`
           : html`
               <pre>${jsonText(this.data.stats)}</pre>
               ${tasks.length === 0
-                ? html`<p class="muted">No tasks.</p>`
+                ? html`<s-empty-state
+                    icon="chart"
+                    heading="No tasks yet"
+                    description="Add a task JSON below, then schedule it under a budget."
+                  ></s-empty-state>`
                 : html`<table><tr><th>ID</th><th>Kind</th><th>Priority</th></tr>${tasks.map((t) => html`<tr><td>${jsonText(t.id)}</td><td>${jsonText(t.kind)}</td><td>${jsonText(t.priority)}</td></tr>`)}</table>`}
               <div class="row">
                 <label>Budget <input .value=${this.budget} @input=${(e: Event) => (this.budget = (e.target as HTMLInputElement).value)} /></label>

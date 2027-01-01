@@ -1505,6 +1505,33 @@ const HAND_CURATED_CELLS: VisualCell[] = [
   },
   {
     ...appPage(
+      'app-mission-control-light',
+      'Overview — light',
+      'The default Overview in the light theme: same derivation graph, sharded Knowledge rail and quiet header.',
+      'workspace-mission-control'
+    ),
+    hash: '?preset=workspace-mission-control&theme=light',
+  },
+  {
+    ...appPage(
+      'workspace-knowledge',
+      'Knowledge — Treemap',
+      'Claims sized and coloured by confidence as a treemap, with the sharded Knowledge inspector beside it.',
+      'workspace-knowledge'
+    ),
+    scenario: 'basic-derivation',
+  },
+  {
+    ...appPage(
+      'knowledge-bubble',
+      'Knowledge — Bubble',
+      'The same claims dataset packed as bubbles by confidence; selection and inspector stay shared.',
+      'knowledge-bubble'
+    ),
+    scenario: 'basic-derivation',
+  },
+  {
+    ...appPage(
       'workspace-multi-graph',
       'Twin graph',
       'Two independent graph views over one substrate — each pane owns its zoom, lens, layout and selection.',

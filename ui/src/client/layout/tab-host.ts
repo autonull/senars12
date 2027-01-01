@@ -1,6 +1,7 @@
 import type { LayoutAction } from '../core/workspace-layout';
 import type { PaneLayout, WorkspaceLayout } from '../framework/layout';
 import { BaseLayoutHost, type LayoutHostOptions, panePriority, surfaceTitle } from './host-base';
+import { renderTabContent } from './tab-indicators';
 
 /** Flattened tab/preset host for phones and coarse pointers. */
 export class TabHost extends BaseLayoutHost {
@@ -39,6 +40,15 @@ export class TabHost extends BaseLayoutHost {
         ? state.activePaneId
         : ordered[0]?.id;
     this.build();
+    this.watchIndicators(() => this.refreshIndicators());
+  }
+
+  private refreshIndicators(): void {
+    for (const button of this.tabBar.querySelectorAll<HTMLButtonElement>('[data-pane-tab]')) {
+      const surface = button.dataset.surface;
+      if (!surface) continue;
+      renderTabContent(button, surface, surfaceTitle(surface));
+    }
   }
 
   /** Tabs display content first, then composer/inspector, then chrome/timeline. */
@@ -71,9 +81,8 @@ export class TabHost extends BaseLayoutHost {
       button.dataset.paneTab = pane.id;
       button.dataset.surface = pane.surface;
       button.setAttribute('role', 'tab');
-      button.setAttribute('aria-label', title);
       button.setAttribute('aria-selected', String(pane.id === this.activePaneId));
-      button.textContent = title;
+      renderTabContent(button, pane.surface, title);
       button.addEventListener('click', () => {
         this.activePaneId = pane.id;
         this.build();

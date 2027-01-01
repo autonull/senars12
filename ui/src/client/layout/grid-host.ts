@@ -6,6 +6,7 @@ import type {
   WorkspaceLayout,
 } from '../framework/layout';
 import { BaseLayoutHost, type LayoutHostOptions, surfaceTitle } from './host-base';
+import { renderTabContent } from './tab-indicators';
 
 interface RenderState {
   readonly activeTabs: Map<string, string>;
@@ -40,6 +41,15 @@ export class GridHost extends BaseLayoutHost {
     const preferred = this.storedActive && panes.includes(this.storedActive) ? this.storedActive : panes[0];
     this.activePaneId = preferred;
     this.syncActivity();
+    this.watchIndicators(() => this.refreshIndicators());
+  }
+
+  private refreshIndicators(): void {
+    for (const button of this.element.querySelectorAll<HTMLButtonElement>('[data-tab-id]')) {
+      const surface = button.dataset.surface;
+      if (!surface) continue;
+      renderTabContent(button, surface, surfaceTitle(surface));
+    }
   }
 
   private onPointerDown = (event: Event): void => {
@@ -81,9 +91,12 @@ export class GridHost extends BaseLayoutHost {
       button.type = 'button';
       button.className = 'layout-grid-tab';
       button.dataset.tabId = child.id;
+      button.dataset.surface = child.kind === 'pane' ? child.surface : '';
       button.setAttribute('role', 'tab');
       button.setAttribute('aria-selected', String(child.id === activeId));
-      button.textContent = this.labelForChild(child);
+      const title = this.labelForChild(child);
+      if (child.kind === 'pane') renderTabContent(button, child.surface, title);
+      else button.textContent = title;
       button.setAttribute('data-action', 'switch-tab');
       button.addEventListener('click', () => {
         state.activeTabs.set(layout.id, child.id);

@@ -6,6 +6,7 @@
 import { html, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { defineSurface, SurfaceComponent } from '../../core/surface';
+import '../primitives/empty-state';
 import { api, errorMessage, jsonText, panelStyles, parseJson } from './studio-api';
 
 interface CapabilityHealth {
@@ -92,13 +93,23 @@ export class SCapabilityBrowser extends SurfaceComponent {
       <div class="body">
         ${this.error ? html`<div class="err">${this.error}</div>` : nothing}
         ${this.capabilities.length === 0
-          ? html`<p class="muted">No capabilities reported.</p>`
+          ? html`<s-empty-state
+              icon="tool"
+              heading="No capabilities reported"
+              description="Refresh to ask the server which capabilities are mounted."
+            ><button slot="action" class="btn" @click=${() => void this.refresh()}>Refresh</button></s-empty-state>`
           : html`<table><tr><th>Capability</th><th>Health</th><th>Message</th></tr>
               ${this.capabilities.map((c) => html`<tr><td>${c.name}</td><td class=${c.healthy ? 'ok' : 'err'}>${c.healthy ? 'healthy' : 'unhealthy'}</td><td>${c.message ?? ''}</td></tr>`)}</table>`}
         <h4>Tools</h4>
         ${this.toolsError ? html`<div class="err">${this.toolsError} <button class="btn" @click=${() => void this.initializeTools()}>Initialize tools</button></div>` : nothing}
         ${this.tools.length === 0
-          ? html`<p class="muted">No tools registered.</p>`
+          ? this.toolsError
+            ? nothing
+            : html`<s-empty-state
+                icon="tool"
+                heading="No tools registered"
+                description="Initialize the tool registry to make tools available for execution."
+              ><button slot="action" class="btn" @click=${() => void this.initializeTools()}>Initialize tools</button></s-empty-state>`
           : html`
               <select @change=${(e: Event) => (this.selectedTool = (e.target as HTMLSelectElement).value)} aria-label="Tool">
                 ${this.tools.map((t) => html`<option value=${t.name} ?selected=${this.selectedTool === t.name}>${t.name}</option>`)}

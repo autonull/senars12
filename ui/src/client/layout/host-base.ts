@@ -1,5 +1,6 @@
 import { applySurfaceActivity } from '../core/activation';
 import { cellTag } from '../core/surface';
+import { subscribeTabIndicators } from './tab-indicators';
 import { getSurfaces } from '../framework/surface';
 import {
   type LayoutAction,
@@ -87,6 +88,7 @@ export abstract class BaseLayoutHost implements LayoutHost, WorkspaceLayoutContr
   protected readonly closedIds = new Set<string>();
   protected activePaneId?: string;
   protected disposed = false;
+  private indicatorUnsub?: () => void;
 
   constructor() {
     this.element = document.createElement('div');
@@ -164,6 +166,13 @@ export abstract class BaseLayoutHost implements LayoutHost, WorkspaceLayoutContr
     applySurfaceActivity(element, active, visible);
   }
 
+  protected watchIndicators(update: () => void): void {
+    this.indicatorUnsub?.();
+    this.indicatorUnsub = subscribeTabIndicators(() => {
+      if (!this.disposed) update();
+    });
+  }
+
   protected setActivePane(id: string | undefined): void {
     this.activePaneId = id;
     this.publishContext();
@@ -215,6 +224,8 @@ export abstract class BaseLayoutHost implements LayoutHost, WorkspaceLayoutContr
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.indicatorUnsub?.();
+    this.indicatorUnsub = undefined;
     setLayoutController(null);
     this.paneElements.clear();
     this.element.remove();

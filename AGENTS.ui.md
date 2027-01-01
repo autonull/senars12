@@ -269,6 +269,8 @@ The UI is an arrangement engine, not a set of pages.
     uses it in Overview/Workspace/Graph/Notebook/Console. `GridHost` and
     `TabHost` flatten `tabs` nodes into accessible local tab strips (arrow-key
     switching, `aria-selected`); `DockHost` renders real dockview tabs.
+    `layout/tab-indicators.ts` is the shared source for tab labels, live
+    non-empty Knowledge counts and hidden-pane unread markers across all hosts.
   - Layout/docking registration points: `ui-contract/src/framework/workspace-layout.ts`
     owns the serialisable `WorkspaceLayout` AST + `compileComposition` +
     `parse/serializeWorkspaceLayout`; `ui/src/client/layout/` owns the hosts

@@ -277,16 +277,17 @@ New `core/graph-widgets.ts` + `apps/shared/graph-widget-host.ts`:
 ## 6. Phases
 
 > **Status (2026-01-01):** P0–P3 and the P1/P4/P5 core work are implemented on
-> this branch. All 161 unit files (1175 tests), design/a11y/craft, build/bundle
-> budget, the golden E2E suite (`@golden`, 17 passed incl. the new Knowledge
-> visualization/Trace/narrow spec), and the visual baseline update + compare
-> (`VISUAL_PIXEL=1`, 93 passed) are green. Remaining follow-ups are listed
-> inline as unchecked/sub-items (non-blocking polish).
+> this branch. All 161 unit files (1178 tests), design/a11y/craft, build/bundle
+> budget (491.9/500.0 KiB), the golden E2E suite (`@golden`, 17 passed incl. the
+> new Knowledge visualization/Trace/narrow spec), and the full visual compare
+> (`VISUAL_PIXEL=1`, 96 passed incl. the new Treemap/Bubble/Overview-light cells)
+> are green. Remaining follow-ups are listed inline as unchecked/sub-items
+> (non-blocking polish).
 
 ### P0 — Cleanup and visibility pass (quick, high-impact)
 - [x] Replace 🐦 belief glyph with a neutral geometric glyph; update registry
-      tests and baselines. (`belief` → `◆`; craft/unit green; visual baselines
-      still need regeneration.)
+      tests and baselines. (`belief` → `◆`; craft/unit and visual baselines
+      regenerated.)
 - [x] Knowledge list rows: single neutral gray stripe; remove red/green truth
       bars and extra red box; keep numeric truth/unknown.
 - [x] Remove Trace from default Overview; make Trace on-demand tab/palette +
@@ -315,8 +316,9 @@ New `core/graph-widgets.ts` + `apps/shared/graph-widget-host.ts`:
       `GridHost` persists `activeTabs` in hostState; DockHost uses dockview.)
 - [x] Persist active tab; hidden-tab unread/outcome markers; delete old
       monolithic tab switch and stale tests. (Panel deleted; old tests rewritten
-      to shard surfaces; header outcome markers now reveal the owning surface.
-      Per-tab numeric badges for non-empty siblings remain a polish follow-up.)
+      to shard surfaces; header outcome markers now reveal the owning surface;
+      Grid/Tab/Dock hosts show live non-empty Knowledge sibling counts and
+      hidden-pane unread markers on tab labels.)
 
 ### P2 — Graph source/modifier/widget registries
 - [x] Add `graph-source.ts`, `graph-modifiers.ts`, `graph-widgets.ts` with
@@ -349,9 +351,10 @@ New `core/graph-widgets.ts` + `apps/shared/graph-widget-host.ts`:
 ### P4 — Always-visible audit follow-through
 - [x] Composer status row progressive disclosure (quiet no-model hint;
       overflow for secondary controls; remove duplicate chrome affordances).
-- [~] Per-purpose empty states (teach the job with one primary action).
-      (Existing notebook/graph/knowledge empty states kept; some studio panels
-      still use plain muted text — follow-up.)
+- [x] Per-purpose empty states (teach the job with one primary action).
+      (Existing notebook/graph/knowledge empty states kept; studio capability,
+      checkpoint, economy and focus-bag empties now use `s-empty-state` with a
+      next-step description and action where available.)
 - [x] Status header popover / full rail decision with before/after shots.
       (Implemented compact header summary + full rail popover/pane; visual
       before/after captures still pending baseline regen.)
@@ -374,9 +377,10 @@ New `core/graph-widgets.ts` + `apps/shared/graph-widget-host.ts`:
       test --config tests/visual/playwright.config.ts --update-snapshots` then
       without `--update-snapshots`: 93 passed). Regenerated
       `gallery/baselines/chromium/*` for the new Overview/header/composer/
-      Knowledge-tab chrome. Follow-up: add explicit matrix cells for
-      `workspace-knowledge`/`knowledge-bubble` and light-theme spot checks when
-      the visual matrix next expands; semantic coverage now lives in
+      Knowledge-tab chrome. Explicit matrix cells and baselines were added for
+      `workspace-knowledge` (Treemap), `knowledge-bubble` and
+      `app-mission-control-light`; full visual compare is green (96 passed).
+      Semantic coverage also lives in
       `tests/scenarios/golden-path/knowledge-visualization.spec.ts` (Treemap,
       Bubble switcher, palette `view.trace`, 390px tab fallback).
 

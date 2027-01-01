@@ -5,6 +5,7 @@
 import { html, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { defineSurface, SurfaceComponent } from '../../core/surface';
+import '../primitives/empty-state';
 import { api, DEFAULT_TENANT, diffValues, errorMessage, jsonText, panelStyles, qs, type DiffEntry } from './studio-api';
 
 interface Checkpoint {
@@ -103,7 +104,11 @@ export class SCheckpointBrowser extends SurfaceComponent {
       <div class="body">
         ${this.error ? html`<div class="err">${this.error}</div>` : nothing}
         ${this.checkpoints.length === 0
-          ? html`<p class="muted">No checkpoints for this tenant/session yet. Use Save.</p>`
+          ? html`<s-empty-state
+              icon="history"
+              heading="No checkpoints yet"
+              description="Save the current session state to create the first checkpoint."
+            ><button slot="action" class="btn" @click=${() => void this.save()}>Save checkpoint</button></s-empty-state>`
           : html`<table><tr><th>Version</th><th>Type</th><th>Timestamp</th><th></th></tr>
               ${this.checkpoints.map((c) => html`<tr><td>${c.version}</td><td>${c.type}</td><td>${new Date(c.timestamp).toISOString()}</td>
                 <td><button class="btn" @click=${() => void this.open(c.version)}>Load</button></td></tr>`)}</table>`}

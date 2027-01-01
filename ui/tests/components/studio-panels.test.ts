@@ -109,4 +109,19 @@ describe('studio panels (DOM)', () => {
     expect(el.shadowRoot?.textContent).toContain('attention');
     expect(el.shadowRoot?.textContent).toContain('working');
   });
+
+  it('s-focus-bags teaches the first action with an empty state when no bags exist (TODO36 P4)', async () => {
+    mockFetch((url) => {
+      if (url === '/v1/focus/bags') return { body: { bags: [] } };
+      if (url === '/v1/focus/state') return { body: { active: true } };
+      return { status: 404, body: { error: 'unknown' } };
+    });
+    const el = document.createElement('s-focus-bags') as HTMLElement;
+    container.appendChild(el);
+    await flush();
+    await el.updateComplete;
+    const empty = el.shadowRoot?.querySelector('s-empty-state');
+    expect(empty?.getAttribute('heading')).toBe('No focus bags yet');
+    expect(empty?.getAttribute('description')).toContain('create it');
+  });
 });
