@@ -278,9 +278,10 @@ New `core/graph-widgets.ts` + `apps/shared/graph-widget-host.ts`:
 
 > **Status (2026-01-01):** P0–P3 and the P1/P4/P5 core work are implemented on
 > this branch. All 161 unit files (1175 tests), design/a11y/craft, build/bundle
-> budget, the golden E2E suite (`@golden`, 13 passed), and the visual baseline
-> update + compare (`VISUAL_PIXEL=1`, 93 passed) are green. Remaining
-> follow-ups are listed inline as unchecked/sub-items (non-blocking polish).
+> budget, the golden E2E suite (`@golden`, 17 passed incl. the new Knowledge
+> visualization/Trace/narrow spec), and the visual baseline update + compare
+> (`VISUAL_PIXEL=1`, 93 passed) are green. Remaining follow-ups are listed
+> inline as unchecked/sub-items (non-blocking polish).
 
 ### P0 — Cleanup and visibility pass (quick, high-impact)
 - [x] Replace 🐦 belief glyph with a neutral geometric glyph; update registry
@@ -374,8 +375,10 @@ New `core/graph-widgets.ts` + `apps/shared/graph-widget-host.ts`:
       without `--update-snapshots`: 93 passed). Regenerated
       `gallery/baselines/chromium/*` for the new Overview/header/composer/
       Knowledge-tab chrome. Follow-up: add explicit matrix cells for
-      `workspace-knowledge`/`knowledge-bubble` and light/compact/390 spot checks
-      when the visual matrix next expands.
+      `workspace-knowledge`/`knowledge-bubble` and light-theme spot checks when
+      the visual matrix next expands; semantic coverage now lives in
+      `tests/scenarios/golden-path/knowledge-visualization.spec.ts` (Treemap,
+      Bubble switcher, palette `view.trace`, 390px tab fallback).
 
 ## 7. File map
 

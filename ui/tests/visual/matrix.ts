@@ -1491,7 +1491,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
   appPage(
     'app-mission-control',
     'Overview',
-    'The default screen: status rail, derivation graph, inspector, docked composer, glyph rail and quiet trace line.',
+    'The default screen: derivation graph over the docked composer with the sharded Knowledge inspector and compact header status.',
     'workspace-mission-control'
   ),
   {
