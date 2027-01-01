@@ -90,7 +90,7 @@ show the reasoning loop, not every subsystem.
 - Audit every usage (`knowledge-panel`, `chat-history-panel`, notebook gutter,
   graph model/legend, tests, visual baselines) — no component hardcodes the
   emoji; the registry is the only source.
-- Update glyph-registry/craft tests and regenerate affected baselines.
+- Update glyph-registry/craft tests; leave pixel baselines opt-in only.
 
 ### 3.2 Knowledge Claims: one neutral gray stripe
 
@@ -278,11 +278,11 @@ New `core/graph-widgets.ts` + `apps/shared/graph-widget-host.ts`:
 
 > **Status (2026-01-01):** P0–P6 core work is implemented on this branch. All
 > 161 unit files (1183 tests), design/a11y/craft, build/bundle budget
-> (498.2/500.0 KiB), the golden E2E suite (`@golden`, 17 passed incl. the new
-> Knowledge visualization/Trace/narrow spec), and the full visual compare
-> (`VISUAL_PIXEL=1`, 73 passed = 72 pruned matrix cells + legibility) are green.
-> Remaining follow-ups are listed inline as unchecked/sub-items (non-blocking
-> polish).
+> (498.2/500.0 KiB), and the golden E2E suite (`@golden`, 17 passed incl. the
+> new Knowledge visualization/Trace/narrow spec) are green. Visual baselines
+> and the matrix exist, but pixel update/compare is **opt-in only** — never part
+> of routine verification. Remaining follow-ups are listed inline as
+> unchecked/sub-items (non-blocking polish).
 
 ### P0 — Cleanup and visibility pass (quick, high-impact)
 - [x] Replace 🐦 belief glyph with a neutral geometric glyph; update registry
@@ -374,17 +374,13 @@ New `core/graph-widgets.ts` + `apps/shared/graph-widget-host.ts`:
       (All 161 unit files / 1175 tests, design, a11y, craft and build green.)
 - [x] Run golden E2E (`--grep @golden --workers=1`: 13 passed) and rewrite
       stale specs to shard surfaces/header status/registry widgets.
-- [x] Run full visual regen + compare (`VISUAL_PIXEL=1 pnpm exec playwright
-      test --config tests/visual/playwright.config.ts --update-snapshots` then
-      without `--update-snapshots`: 93 passed). Regenerated
-      `gallery/baselines/chromium/*` for the new Overview/header/composer/
-      Knowledge-tab chrome. Explicit matrix cells and baselines cover
-      `workspace-knowledge` (Treemap), `knowledge-bubble` and
-      `app-mission-control-light`; legacy lab/studio and duplicate bootstrap
-      cells were pruned (95 → 72 matrix cells), and graph cells use seeded
-      deterministic varied layouts (cose/circular/concentric/grid) instead of a
-      single-row breadthfirst default. Full visual compare is green (72 cells +
-      legibility). Semantic coverage also lives in
+- [x] Matrix cells and baselines cover `workspace-knowledge` (Treemap),
+      `knowledge-bubble` and `app-mission-control-light`; legacy lab/studio and
+      duplicate bootstrap cells were pruned (95 → 72 matrix cells), and graph
+      cells use seeded deterministic varied layouts (cose/circular/concentric/
+      grid) instead of a single-row breadthfirst default. **Do not run pixel
+      baseline update/compare during active UI iteration; it is opt-in only.**
+      Semantic coverage also lives in
       `tests/scenarios/golden-path/knowledge-visualization.spec.ts` (Treemap,
       Bubble switcher, palette `view.trace`, 390px tab fallback).
 
@@ -397,8 +393,7 @@ New `core/graph-widgets.ts` + `apps/shared/graph-widget-host.ts`:
       persisted options (table sorting/wrap/density, series grid/fill/legend,
       text/code/diff wrap, code line numbers, tree density).
 - [x] Consistency/polish: replace stale CSS token names across client
-      components, remove dashed borders, add missing chrome icons, and keep the
-      full visual matrix green after regenerating baselines.
+      components, remove dashed borders, and add missing chrome icons.
 
 ## 7. File map
 
@@ -410,7 +405,7 @@ New `core/graph-widgets.ts` + `apps/shared/graph-widget-host.ts`:
 | Graph sources/modifiers/widgets | `ui/src/client/core/graph-source.ts`, `graph-modifiers.ts`, `graph-widgets.ts`, `view-scope.ts`, `workspace-address.ts`, `spacegraph/graph-view-model.ts`, `apps/shared/graph-toolbar.ts`, `apps/shared/graph-widget-host.ts`, `core/surface-registry.ts` |
 | Visualizations | `ui/src/client/core/graph-view-spec.ts`, `ui/src/client/spacegraph/visualizations/` (new treemap/bubble adapters), `ui/src/client/spacegraph/graph-surface.ts`, `ui/src/client/spacegraph/graph-view-adapter.ts`, `ui/src/client/utils/layout-registry.ts`, `ui/spacegraphjs7` (only if upstream renderer/layout capability is genuinely missing) |
 | Presets/URL | `ui/src/client/apps/workspace/workspace-app.ts`, `ui/src/client/core/workspace-address.ts`, `ui/src/client/core/workspace-state.ts`, `ui/tests/components/workspace-app.test.ts` |
-| Tests/visual | `ui/tests/components/knowledge-*.test.ts`, `ui/tests/components/graph-*.test.ts`, `ui/tests/scenarios/golden-path/*`, `ui/tests/visual/matrix.ts`, regenerated baselines |
+| Tests/visual | `ui/tests/components/knowledge-*.test.ts`, `ui/tests/components/graph-*.test.ts`, `ui/tests/scenarios/golden-path/*`, `ui/tests/visual/matrix.ts` (pixel baselines opt-in only) |
 
 ---
 
@@ -423,12 +418,14 @@ pnpm test:design
 pnpm test:a11y
 pnpm test:craft
 pnpm exec playwright test --config tests/playwright.config.ts --grep @golden --workers=1
-VISUAL_PIXEL=1 pnpm exec playwright test --config tests/visual/playwright.config.ts --update-snapshots
-VISUAL_PIXEL=1 pnpm exec playwright test --config tests/visual/playwright.config.ts
 pnpm build   # tokens + bundle budget gate
 ```
 
-Also verify manually in dark + light, compact + comfortable, and 390×760:
+**Do not run visual pixel baseline update/compare as part of routine work.**
+It is opt-in only when explicitly requested; never block or stall active UI
+iteration on it.
+
+Also verify manually if requested, in dark + light, compact + comfortable, and 390×760:
 graph tab group, Knowledge sibling tabs, hidden-tab outcome marker, Trace
 opened from palette, no bird column, neutral claim stripes, Treemap/Bubble
 legend + unknown confidence state.

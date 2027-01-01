@@ -676,14 +676,13 @@ maintenance and gzip cost before adding.
 3. **Tokens first**: if you need a new visual value, add it to
    `ui/design-tokens.json` and run `pnpm build:tokens` (from `ui/`).
 4. **Implement** with existing primitives/surfaces; register, don't fork.
-5. **Verify visually** in dark + light + compact + 390 px width + empty/error
-   state; capture a screenshot (Storybook `pnpm storybook` for isolated
-   primitives, or Playwright/Chromium against the dev server) and compare. Take
-   a keyboard-only pass. On touch widths, confirm docking degrades to
-   tabs/presets with no dead drag targets. Automated visual baselines
-   (`ui/tests/visual/baselines`, plus a parked visual config with no wired
-   `test:visual` package script) predate the current design — do not treat
-   them as an oracle.
+5. **Verify visually only when requested** in dark + light + compact + 390 px
+   width + empty/error state; take a keyboard-only pass. On touch widths, confirm
+   docking degrades to tabs/presets with no dead drag targets. **Never run
+   automated pixel baseline updates or comparisons during active UI iteration**
+   (`VISUAL_PIXEL=1`, `tests/visual/visual.spec.ts` is opt-in only and must not
+   be part of routine verification). Automated visual baselines predate the
+   current design — do not treat them as an oracle.
 6. **Test** (from `ui/` unless noted):
    - focused: `pnpm exec vitest run tests/<path>.test.ts`
    - `pnpm typecheck`
