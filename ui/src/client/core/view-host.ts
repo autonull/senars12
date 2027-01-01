@@ -6,6 +6,15 @@ import { defineSurface, SurfaceComponent, type SurfaceState } from './surface';
 import { viewAdapterFor } from './view-adapter';
 import { datasetIsEmpty, projectDataset } from './view-projection';
 import type { Budget, Shape, ViewSpec, ViewStateSpec } from './view-spec';
+import {
+  SHAPE_OPTION_CONTROLS,
+  setViewOption,
+  viewOptionsFor,
+  type ViewOptionControl,
+  type ViewOptionKey,
+} from './view-options';
+import '../components/primitives/empty-state';
+import '../components/primitives/icon';
 
 /**
  * `<s-view>` — the one host every dataset renders through. It resolves an adapter
@@ -39,6 +48,42 @@ export class ViewHost extends SurfaceComponent {
       border-radius: var(--borderRadius-scale-sm); background: transparent;
       color: var(--colors-semantic-text-secondary); cursor: pointer;
       font-family: inherit; font-size: inherit;
+    }
+    .view-settings { position: relative; }
+    .view-settings > summary {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 24px; min-height: 24px; padding: 1px 4px;
+      border: 1px solid var(--colors-semantic-border-subtle);
+      border-radius: var(--borderRadius-scale-sm);
+      color: var(--colors-semantic-text-secondary);
+      cursor: pointer; list-style: none;
+    }
+    .view-settings > summary::-webkit-details-marker { display: none; }
+    .view-settings > summary:hover,
+    .view-settings > summary:focus-visible {
+      color: var(--colors-semantic-text-primary);
+      border-color: var(--colors-semantic-border-default);
+      outline: none;
+    }
+    .settings-menu {
+      position: absolute; right: 0; top: calc(100% + 4px); z-index: var(--zIndex-layers-panel);
+      display: flex; flex-direction: column; gap: var(--spacing-scale-2);
+      min-width: 170px; padding: var(--spacing-scale-2);
+      border: 1px solid var(--colors-semantic-border-default);
+      border-radius: var(--borderRadius-component-panel);
+      background: var(--colors-semantic-bg-panel-solid);
+      box-shadow: var(--shadows-panel);
+    }
+    .settings-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: var(--spacing-scale-2); white-space: nowrap;
+    }
+    .settings-row select {
+      background: var(--colors-semantic-bg-base);
+      border: 1px solid var(--colors-semantic-border-subtle);
+      border-radius: var(--borderRadius-component-button);
+      color: var(--colors-semantic-text-secondary);
+      font: inherit; font-size: inherit; padding: 1px 4px;
     }
     .body { flex: 1; min-height: 0; overflow: auto; }
     .adapter { display: block; height: 100%; }
@@ -107,6 +152,7 @@ export class ViewHost extends SurfaceComponent {
             <span class="title">${spec.title}</span>
             ${this.renderSwitcher()}
             <span class="spacer"></span>
+            ${this.renderSettings(shape)}
             <button class="chrome-btn" @click=${() => (this.fullscreen = !this.fullscreen)}>
               ${this.fullscreen ? 'Exit' : 'Full'}
             </button>
@@ -115,10 +161,53 @@ export class ViewHost extends SurfaceComponent {
         }
         <div class="body" @view-select=${this.handleSelect}>
           ${staticHtml`<${tag} class="adapter" .data=${data}
-            .selection=${$viewSelection.get()} .budget=${this.budget} .embedDepth=${this.depth}></${tag}>`}
+            .selection=${$viewSelection.get()} .budget=${this.budget}
+            .options=${viewOptionsFor(shape)} .embedDepth=${this.depth}></${tag}>`}
         </div>
       </div>
     `;
+  }
+
+  private renderSettings(shape: Shape) {
+    const controls = SHAPE_OPTION_CONTROLS[shape] ?? [];
+    if (controls.length === 0) return nothing;
+    const options = viewOptionsFor(shape);
+    return html`<details class="view-settings">
+      <summary aria-label="View settings" title="View settings">
+        <s-icon name="settings" size="14"></s-icon>
+      </summary>
+      <div class="settings-menu" role="group" aria-label="View settings">
+        ${controls.map((control) => this.renderControl(control, options))}
+      </div>
+    </details>`;
+  }
+
+  private renderControl(control: ViewOptionControl, options: ReturnType<typeof viewOptionsFor>) {
+    const value = options[control.key];
+    return html`<label class="settings-row">
+      <span>${control.label}</span>
+      ${
+        control.kind === 'toggle'
+          ? html`<input type="checkbox" .checked=${Boolean(value)}
+              @change=${(event: Event) =>
+                this.setOption(control.key, (event.target as HTMLInputElement).checked)} />`
+          : html`<select .value=${String(value)}
+              @change=${(event: Event) =>
+                this.setOption(control.key, (event.target as HTMLSelectElement).value)}>
+              ${control.options.map(
+                (option) =>
+                  html`<option value=${option.value} ?selected=${String(value) === option.value}>
+                    ${option.label}
+                  </option>`
+              )}
+            </select>`
+      }
+    </label>`;
+  }
+
+  private setOption(key: ViewOptionKey, value: string | boolean): void {
+    setViewOption(this.activeShape(), key, value as never);
+    this.requestUpdate();
   }
 
   protected override surfaceApi() {

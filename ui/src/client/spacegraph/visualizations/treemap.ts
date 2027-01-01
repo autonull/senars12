@@ -1,5 +1,6 @@
 import type { GraphViewSpec } from '../../core/graph-view-spec';
 import { registerGraphVisualization } from '../../core/graph-view-spec';
+import { edgeDegrees, nodeColor, nodeOpacity } from '../graph-encoding';
 import { FlatSvgAdapter, metricValue, type FlatTile } from './flat-base';
 
 const PADDING = 8;
@@ -29,7 +30,8 @@ const layoutRect = (
   w: number,
   h: number,
   out: FlatTile[],
-  horizontal: boolean
+  horizontal: boolean,
+  style: (node: GraphViewSpec['nodes'][number], unknown: boolean) => Pick<FlatTile, 'color' | 'opacity'>
 ): void => {
   if (items.length === 0) return;
   if (items.length === 1) {
@@ -48,6 +50,7 @@ const layoutRect = (
       frequency: metricValue(item.node, 'frequency'),
       contradiction: item.node.isContradiction === true,
       unknown: item.unknown,
+      ...style(item.node, item.unknown),
     });
     return;
   }
@@ -60,18 +63,19 @@ const layoutRect = (
   const ratio = firstTotal / (firstTotal + secondTotal);
   if (horizontal) {
     const firstW = w * ratio;
-    layoutRect(first, x, y, firstW, h, out, false);
-    layoutRect(second, x + firstW, y, w - firstW, h, out, false);
+    layoutRect(first, x, y, firstW, h, out, false, style);
+    layoutRect(second, x + firstW, y, w - firstW, h, out, false, style);
   } else {
     const firstH = h * ratio;
-    layoutRect(first, x, y, w, firstH, out, true);
-    layoutRect(second, x, y + firstH, w, h - firstH, out, true);
+    layoutRect(first, x, y, w, firstH, out, true, style);
+    layoutRect(second, x, y + firstH, w, h - firstH, out, true, style);
   }
 };
 
 export class TreemapAdapter extends FlatSvgAdapter {
   protected override layoutTiles(spec: GraphViewSpec, width: number, height: number): FlatTile[] {
     const nodes = spec.nodes.filter((node) => node.visible !== false);
+    const degrees = edgeDegrees(spec.edges);
     const metric = spec.encoding.size?.metric ?? 'confidence';
     const weighted: Weighted[] = nodes
       .map((node) => {
@@ -84,6 +88,10 @@ export class TreemapAdapter extends FlatSvgAdapter {
       })
       .sort((a, b) => b.weight - a.weight || a.node.id.localeCompare(b.node.id));
     const out: FlatTile[] = [];
+    const style = (node: GraphViewSpec['nodes'][number], unknown: boolean) => ({
+      color: unknown ? undefined : nodeColor(node, spec.encoding.color, degrees.get(node.id) ?? 0),
+      opacity: nodeOpacity(node, spec.encoding.opacity),
+    });
     layoutRect(
       weighted,
       PADDING,
@@ -91,7 +99,8 @@ export class TreemapAdapter extends FlatSvgAdapter {
       Math.max(width - PADDING * 2, 1),
       Math.max(height - PADDING * 2, 1),
       out,
-      width >= height
+      width >= height,
+      style
     );
     return out;
   }

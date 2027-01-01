@@ -145,10 +145,10 @@ export class TocView extends SurfaceComponent {
       color: var(--colors-semantic-text-primary);
     }
     .entry:hover {
-      background: var(--colors-semantic-bg-subtle);
+      background: var(--colors-semantic-bg-panel);
     }
     .entry[aria-current='true'] {
-      background: var(--colors-semantic-bg-subtle);
+      background: var(--colors-semantic-bg-panel);
       outline: 1px solid var(--colors-semantic-accent-primary);
     }
     .entry .kind {
@@ -175,7 +175,7 @@ export class TocView extends SurfaceComponent {
     }
     .artifact:hover,
     .related:hover {
-      background: var(--colors-semantic-bg-subtle);
+      background: var(--colors-semantic-bg-panel);
       color: var(--colors-semantic-accent-primary);
     }
     .related {

@@ -133,10 +133,10 @@ export class ProviderView extends SurfaceComponent {
       cursor: pointer;
     }
     .provider:hover:not(:disabled) {
-      background: var(--colors-semantic-bg-subtle);
+      background: var(--colors-semantic-bg-panel);
     }
     .provider[aria-current='true'] {
-      background: var(--colors-semantic-bg-subtle);
+      background: var(--colors-semantic-bg-panel);
       outline: 1px solid var(--colors-semantic-accent-primary);
     }
     .provider:disabled {

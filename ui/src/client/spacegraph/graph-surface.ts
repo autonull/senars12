@@ -111,7 +111,7 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
       padding: var(--spacing-scale-1);
       font-family: var(--typography-fontFamilies-data);
       font-size: var(--typography-scale-xs);
-      z-index: var(--zIndex-layers-popover);
+      z-index: var(--zIndex-layers-panel);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
       min-width: 140px;
     }

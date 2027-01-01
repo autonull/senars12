@@ -51,7 +51,7 @@ export class GraphPopover extends LitElement {
       font-family: var(--typography-fontFamilies-data);
       font-size: var(--typography-scale-xs);
       color: var(--colors-semantic-text-primary);
-      z-index: var(--zIndex-layers-popover);
+      z-index: var(--zIndex-layers-panel);
       box-shadow: var(--shadows-panel);
       transform: translate(-50%, -100%);
       margin-top: -8px;

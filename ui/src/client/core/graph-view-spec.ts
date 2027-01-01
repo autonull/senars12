@@ -72,6 +72,8 @@ export interface GraphEncodingSpec {
   readonly color?: GraphEncodingRange;
   readonly opacity?: GraphEncodingRange;
   readonly label?: GraphEncodingRange;
+  readonly edgeWidth?: GraphEncodingRange;
+  readonly edgeColor?: GraphEncodingRange;
 }
 
 export interface GraphViewSpec {
@@ -252,3 +254,24 @@ export const getGraphVisualization = (id: string): GraphVisualizationDescriptor 
 export const listGraphVisualizations = (): readonly GraphVisualizationDescriptor[] => [
   ...visualizations.values(),
 ];
+
+const mergeRange = (
+  base: GraphEncodingRange | undefined,
+  override: GraphEncodingRange | undefined
+): GraphEncodingRange | undefined => (base || override ? { ...base, ...override } : undefined);
+
+/** Effective encodings: visualization defaults overlaid by the user's per-view overrides. */
+export const effectiveEncoding = (
+  visualization: string,
+  encoding: GraphEncodingSpec = {}
+): GraphEncodingSpec => {
+  const defaults = visualizations.get(visualization)?.defaultEncodings ?? {};
+  return {
+    size: mergeRange(defaults.size, encoding.size),
+    color: mergeRange(defaults.color, encoding.color),
+    opacity: mergeRange(defaults.opacity, encoding.opacity),
+    label: mergeRange(defaults.label, encoding.label),
+    edgeWidth: mergeRange(defaults.edgeWidth, encoding.edgeWidth),
+    edgeColor: mergeRange(defaults.edgeColor, encoding.edgeColor),
+  };
+};

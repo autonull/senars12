@@ -21,7 +21,7 @@ import { ASPECT_LABELS, ASPECTS } from '../framework/coordinates';
 import { LENS_FACETS } from '../utils/lens-catalog';
 import { listGraphModifiers } from './graph-modifiers';
 import { listGraphSources } from './graph-source';
-import { listGraphVisualizations } from './graph-view-spec';
+import { effectiveEncoding, listGraphVisualizations } from './graph-view-spec';
 import type { ViewScope } from './view-scope';
 
 export type GraphWidgetSlot = 'toolbar-primary' | 'toolbar-overflow' | 'settings' | 'overlay';
@@ -58,13 +58,48 @@ const widgetContext = (scope: ViewScope, scoped = true): GraphWidgetContext => (
   scoped,
 });
 
-const METRIC_OPTIONS: readonly GraphWidgetOption[] = [
-  { value: 'confidence', label: 'Confidence' },
-  { value: 'frequency', label: 'Frequency' },
+const SIZE_OPTIONS: readonly GraphWidgetOption[] = [
   { value: 'priority', label: 'Priority' },
+  { value: 'confidence', label: 'Confidence' },
+  { value: 'degree', label: 'Connections' },
+  { value: 'goalRelevance', label: 'Goal relevance' },
   { value: 'evidenceCount', label: 'Evidence count' },
   { value: 'derivationCount', label: 'Derivations' },
 ];
+
+const COLOR_OPTIONS: readonly GraphWidgetOption[] = [
+  { value: 'kind', label: 'Kind (categorical)' },
+  { value: 'confidence', label: 'Confidence (sequential)' },
+  { value: 'frequency', label: 'Frequency (truth hue)' },
+  { value: 'priority', label: 'Priority (sequential)' },
+  { value: 'evidenceCount', label: 'Evidence count' },
+  { value: 'derivationCount', label: 'Derivations' },
+];
+
+const OPACITY_OPTIONS: readonly GraphWidgetOption[] = [
+  { value: 'confidence', label: 'Confidence' },
+  { value: 'priority', label: 'Priority' },
+  { value: 'evidenceCount', label: 'Evidence count' },
+  { value: 'none', label: 'None' },
+];
+
+const EDGE_COLOR_OPTIONS: readonly GraphWidgetOption[] = [
+  { value: 'type', label: 'Type (categorical)' },
+  { value: 'confidence', label: 'Confidence' },
+  { value: 'weight', label: 'Weight' },
+  { value: 'frequency', label: 'Frequency (truth hue)' },
+];
+
+const EDGE_WIDTH_OPTIONS: readonly GraphWidgetOption[] = [
+  { value: 'type', label: 'Type' },
+  { value: 'confidence', label: 'Confidence' },
+  { value: 'weight', label: 'Weight' },
+  { value: 'evidenceCount', label: 'Evidence count' },
+  { value: 'none', label: 'Fixed' },
+];
+
+const encodingOf = (scope: ViewScope) =>
+  effectiveEncoding(scope.visualization.get(), scope.encoding.get());
 
 const thresholdOf = (scope: ViewScope): string => {
   const modifier = scope.modifiers.get().find((item) => item.id === 'confidence');
@@ -247,8 +282,8 @@ const EncodingSizeWidget: GraphWidgetDescriptor = {
   label: 'Size by',
   slot: 'settings',
   kind: 'select',
-  options: () => METRIC_OPTIONS,
-  value: ({ scope }) => scope.encoding.get().size?.metric ?? 'confidence',
+  options: () => SIZE_OPTIONS,
+  value: ({ scope }) => encodingOf(scope).size?.metric ?? 'priority',
   set: ({ scope }, value) => {
     const encoding = scope.encoding.get();
     scope.encoding.set({
@@ -263,11 +298,8 @@ const EncodingColorWidget: GraphWidgetDescriptor = {
   label: 'Color by',
   slot: 'settings',
   kind: 'select',
-  options: () => [
-    { value: 'confidence', label: 'Confidence (sequential)' },
-    { value: 'frequency', label: 'Frequency (truth hue)' },
-  ],
-  value: ({ scope }) => scope.encoding.get().color?.metric ?? 'confidence',
+  options: () => COLOR_OPTIONS,
+  value: ({ scope }) => encodingOf(scope).color?.metric ?? 'kind',
   set: ({ scope }, value) => {
     const metric = String(value);
     const encoding = scope.encoding.get();
@@ -276,8 +308,64 @@ const EncodingColorWidget: GraphWidgetDescriptor = {
       color: {
         ...encoding.color,
         metric,
-        scale: metric === 'frequency' ? 'truth' : 'sequential',
+        scale: metric === 'frequency' ? 'truth' : metric === 'kind' ? 'categorical' : 'sequential',
       },
+    });
+  },
+};
+
+const EncodingOpacityWidget: GraphWidgetDescriptor = {
+  id: 'encoding-opacity',
+  label: 'Opacity by',
+  slot: 'settings',
+  kind: 'select',
+  options: () => OPACITY_OPTIONS,
+  value: ({ scope }) => encodingOf(scope).opacity?.metric ?? 'confidence',
+  set: ({ scope }, value) => {
+    const encoding = scope.encoding.get();
+    scope.encoding.set({
+      ...encoding,
+      opacity: { ...encoding.opacity, metric: String(value) },
+    });
+  },
+};
+
+const EncodingEdgeColorWidget: GraphWidgetDescriptor = {
+  id: 'encoding-edge-color',
+  label: 'Edge color',
+  slot: 'settings',
+  kind: 'select',
+  appliesTo: ({ visualization }) => visualization === 'network',
+  options: () => EDGE_COLOR_OPTIONS,
+  value: ({ scope }) => encodingOf(scope).edgeColor?.metric ?? 'type',
+  set: ({ scope }, value) => {
+    const metric = String(value);
+    const encoding = scope.encoding.get();
+    scope.encoding.set({
+      ...encoding,
+      edgeColor: {
+        ...encoding.edgeColor,
+        metric,
+        scale: metric === 'frequency' ? 'truth' : metric === 'type' ? 'categorical' : 'sequential',
+      },
+    });
+  },
+};
+
+const EncodingEdgeWidthWidget: GraphWidgetDescriptor = {
+  id: 'encoding-edge-width',
+  label: 'Edge width',
+  slot: 'settings',
+  kind: 'select',
+  appliesTo: ({ visualization }) => visualization === 'network',
+  options: () => EDGE_WIDTH_OPTIONS,
+  value: ({ scope }) => encodingOf(scope).edgeWidth?.metric ?? 'type',
+  set: ({ scope }, value) => {
+    const metric = String(value);
+    const encoding = scope.encoding.get();
+    scope.encoding.set({
+      ...encoding,
+      edgeWidth: { ...encoding.edgeWidth, metric },
     });
   },
 };
@@ -331,6 +419,9 @@ export const BUILTIN_GRAPH_WIDGETS: readonly GraphWidgetDescriptor[] = [
   AspectWidget,
   EncodingSizeWidget,
   EncodingColorWidget,
+  EncodingOpacityWidget,
+  EncodingEdgeColorWidget,
+  EncodingEdgeWidthWidget,
   ContradictionNeighborhoodWidget,
   EgoWidget,
   ConfidenceWidget,

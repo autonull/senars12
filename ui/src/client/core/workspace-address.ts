@@ -22,6 +22,12 @@ export interface GraphEncodingUrlState {
   };
   readonly opacity?: { readonly metric?: string };
   readonly label?: { readonly metric?: string };
+  readonly edgeWidth?: { readonly metric?: string };
+  readonly edgeColor?: {
+    readonly metric?: string;
+    readonly scale?: 'sequential' | 'truth' | 'categorical';
+    readonly range?: readonly [number, number];
+  };
 }
 
 export interface ViewScopeUrlState {
@@ -109,6 +115,8 @@ const ViewScopeUrlStateSchema = z.object({
       color: RangeSchema.optional(),
       opacity: RangeSchema.optional(),
       label: RangeSchema.optional(),
+      edgeWidth: RangeSchema.optional(),
+      edgeColor: RangeSchema.optional(),
     })
     .optional(),
   viewport: ViewportSchema.optional(),

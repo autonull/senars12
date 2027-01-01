@@ -300,7 +300,9 @@ The UI is an arrangement engine, not a set of pages.
     contradiction neighborhood, fold, ego); `core/graph-widgets.ts` +
     `apps/shared/graph-widget-host.ts` own toolbar/settings widgets over the
     view scope; `spacegraph/graph-view-model.ts` resolves source → modifiers →
-    spec; `spacegraph/graph-view-adapter.ts` implements network over
+    spec; `spacegraph/graph-encoding.ts` maps node/edge kinds and metrics to
+    configurable sizes, colors, shapes, opacities and edge widths;
+    `spacegraph/graph-view-adapter.ts` implements network over
     SpaceGraphJS (2D flat orthographic, 3D orbit); `spacegraph/visualizations/`
     holds the first-party flat SVG `treemap`/`bubble` adapters behind the same
     adapter contract; `spacegraph/graph-visualization.ts` hosts them with the
@@ -308,7 +310,10 @@ The UI is an arrangement engine, not a set of pages.
     base (`graph-viewport`/`spacegraph-viewport` are thin tag wrappers);
     `core/activation.ts` is the active/visible suspend/resume contract every
     heavy pane registers with. Add spatial features through the spec/adapter,
-    never by importing another engine directly.
+    never by importing another engine directly. `core/view-options.ts` owns
+    persisted per-shape display options (density/wrap/sort/grid/fill/legend/
+    line numbers) rendered in the `s-view` chrome settings popover and passed
+    to shape adapters as `.options`.
   - Multi-view graph registration points: a composition cell may carry
     `viewId` (`ui-contract` `Cell` → `PaneLayout` → `BaseLayoutHost.paneElement`
     / `CompositionView`); hosts set it as the surface's `viewId` property

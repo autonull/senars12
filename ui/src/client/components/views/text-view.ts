@@ -3,6 +3,7 @@ import { customElement, property } from 'lit/decorators.js';
 import { BaseComponent } from '../../core/base-component';
 import { registerViewAdapter } from '../../core/view-adapter';
 import type { Budget, TextDataset } from '../../core/view-spec';
+import { type ViewOptions, viewOptionsFor } from '../../core/view-options';
 
 const EMBEDDED_LINES = 6;
 
@@ -23,6 +24,7 @@ export class TextView extends BaseComponent {
       white-space: pre-wrap;
       word-break: break-word;
     }
+    pre.nowrap { white-space: pre; overflow-x: auto; word-break: normal; }
     .empty {
       padding: var(--spacing-scale-3);
       color: var(--colors-semantic-text-muted);
@@ -31,12 +33,13 @@ export class TextView extends BaseComponent {
   `;
   @property({ attribute: false }) data: TextDataset | null = null;
   @property({ attribute: false }) budget: Budget = 'full';
+  @property({ attribute: false }) options: ViewOptions = viewOptionsFor('text');
 
   override render() {
     const lines = this.data?.lines ?? [];
     if (lines.length === 0) return html`<div class="empty">No lines</div>`;
     const shown = this.budget === 'embedded' ? lines.slice(-EMBEDDED_LINES) : lines;
-    return html`<pre>${shown.join('\n')}</pre>`;
+    return html`<pre class=${this.options.wrap ? 'wrap' : 'nowrap'}>${shown.join('\n')}</pre>`;
   }
 }
 

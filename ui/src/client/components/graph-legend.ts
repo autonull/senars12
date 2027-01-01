@@ -15,7 +15,7 @@ export class GraphLegend extends BaseComponent {
       position: absolute;
       bottom: 12px;
       right: 12px;
-      z-index: var(--zIndex-layers-popover);
+      z-index: var(--zIndex-layers-panel);
     }
     .legend {
       background: var(--colors-semantic-bg-panel-solid);

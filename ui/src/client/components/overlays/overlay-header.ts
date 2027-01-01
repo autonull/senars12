@@ -50,12 +50,12 @@ export class OverlayHeader extends BaseComponent {
     }
     .drag-handle:hover {
       color: var(--colors-semantic-accent-primary);
-      background: var(--colors-semantic-bg-subtle);
+      background: var(--colors-semantic-bg-panel);
     }
     .drag-handle.dragging {
       cursor: grabbing;
       color: var(--colors-semantic-accent-primary);
-      background: var(--colors-semantic-accent-subtle);
+      background: var(--colors-semantic-accent-primary-subtle);
     }
     .kind {
       text-transform: uppercase;
@@ -130,11 +130,11 @@ export class OverlayHeader extends BaseComponent {
     }
     .action-btn:hover {
       color: var(--colors-semantic-accent-primary);
-      background: var(--colors-semantic-bg-subtle);
+      background: var(--colors-semantic-bg-panel);
     }
     .action-btn[aria-pressed="true"] {
       color: var(--colors-semantic-accent-primary);
-      background: var(--colors-semantic-accent-subtle);
+      background: var(--colors-semantic-accent-primary-subtle);
     }
     .resize-grip {
       width: 16px;

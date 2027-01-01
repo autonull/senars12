@@ -10,6 +10,7 @@ import type {
   ViewDataset,
   ViewSpec,
 } from '../../src/client/core/view-spec';
+import { resetViewOptions, setViewOption, viewOptionsFor } from '../../src/client/core/view-options';
 
 const series: SeriesDataset = {
   kind: 'series',
@@ -50,7 +51,10 @@ describe('view host', () => {
     $selectedNodeId.set(null);
   });
 
-  afterEach(() => container.remove());
+  afterEach(() => {
+    container.remove();
+    resetViewOptions();
+  });
 
   const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
@@ -191,5 +195,44 @@ describe('view host', () => {
     await el.updateComplete;
     expect(el.shadowRoot?.querySelector('.chrome')).toBeNull();
     expect(el.shadowRoot?.querySelector('s-series')).toBeTruthy();
+  });
+
+  it('exposes shape-specific view settings and persists them', async () => {
+    const el = await mount({ id: 't', title: 'Test', shapes: ['table'], source: source(table) });
+    const settings = el.shadowRoot?.querySelector('details.view-settings');
+    expect(settings).toBeTruthy();
+    const select = settings?.querySelector<HTMLSelectElement>('select');
+    expect(select).toBeTruthy();
+    select!.value = 'compact';
+    select!.dispatchEvent(new Event('change', { bubbles: true }));
+    await el.updateComplete;
+    expect(viewOptionsFor('table').density).toBe('compact');
+    const adapter = el.shadowRoot?.querySelector('s-table') as HTMLElement & {
+      options?: { density: string };
+    };
+    expect(adapter.options?.density).toBe('compact');
+    expect(localStorage.getItem('senars.view.options')).toContain('compact');
+  });
+
+  it('sorts table rows by column when sortable', async () => {
+    const el = await mount({ id: 't', title: 'Test', shapes: ['table'], source: source(table) });
+    const adapter = el.shadowRoot?.querySelector('s-table')!;
+    const header = adapter.shadowRoot?.querySelector<HTMLButtonElement>('[data-action="sort-column"]');
+    header?.click();
+    await adapter.updateComplete;
+    expect(
+      [...(adapter.shadowRoot?.querySelectorAll('tbody tr td') ?? [])].map((cell) => cell.textContent)
+    ).toEqual(['cat', 'dog']);
+    header?.click();
+    await adapter.updateComplete;
+    expect(
+      [...(adapter.shadowRoot?.querySelectorAll('tbody tr td') ?? [])].map((cell) => cell.textContent)
+    ).toEqual(['dog', 'cat']);
+  });
+
+  it('passes series display toggles through view options', async () => {
+    setViewOption('series', 'legend', false);
+    const el = await mount({ id: 't', title: 'Test', shapes: ['series'], source: source(series) });
+    expect(el.shadowRoot?.querySelector('s-series')?.shadowRoot?.querySelector('.legend')).toBeNull();
   });
 });

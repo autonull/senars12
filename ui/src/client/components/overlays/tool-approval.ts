@@ -167,7 +167,7 @@ export class ToolApprovalView extends SurfaceComponent {
       border-color: transparent;
     }
     .btn.primary:hover {
-      background: var(--colors-semantic-accent-primary-hover);
+      background: var(--colors-semantic-accent-primary-dim);
     }
     .btn.danger {
       border-color: var(--colors-primitive-error);

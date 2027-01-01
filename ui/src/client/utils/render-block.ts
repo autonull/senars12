@@ -35,7 +35,7 @@ export const blockBodyStyles = css`
   table.data { border-collapse: collapse; width: 100%; font-size: var(--typography-scale-sm); color: var(--colors-semantic-text-primary); }
   table.data th, table.data td { border: 1px solid var(--colors-semantic-border-subtle); padding: var(--spacing-scale-1) var(--spacing-scale-2); text-align: left; }
   table.data th { color: var(--colors-semantic-text-secondary); font-weight: var(--typography-fontWeights-medium); }
-  .embed-capped { display: flex; align-items: center; gap: var(--spacing-scale-2); padding: var(--spacing-scale-2) var(--spacing-scale-3); border: 1px dashed var(--colors-semantic-border-subtle); border-radius: 6px; color: var(--colors-semantic-text-secondary); font-size: var(--typography-scale-sm); }
+  .embed-capped { display: flex; align-items: center; gap: var(--spacing-scale-2); padding: var(--spacing-scale-2) var(--spacing-scale-3); border: 1px solid var(--colors-semantic-border-subtle); border-radius: 6px; color: var(--colors-semantic-text-secondary); font-size: var(--typography-scale-sm); }
   .embed-capped-label { flex: 1; }
   .embed-capped-note { color: var(--colors-semantic-text-muted); font-size: var(--typography-scale-xs); }
   .embed-expand { padding: 1px 6px; border: 1px solid var(--colors-semantic-border-subtle); border-radius: var(--borderRadius-scale-sm); background: transparent; color: var(--colors-semantic-accent-primary); cursor: pointer; font-family: inherit; font-size: inherit; }

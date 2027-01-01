@@ -276,10 +276,10 @@ New `core/graph-widgets.ts` + `apps/shared/graph-widget-host.ts`:
 
 ## 6. Phases
 
-> **Status (2026-01-01):** P0–P3 and the P1/P4/P5 core work are implemented on
-> this branch. All 161 unit files (1178 tests), design/a11y/craft, build/bundle
-> budget (492.0/500.0 KiB), the golden E2E suite (`@golden`, 17 passed incl. the
-> new Knowledge visualization/Trace/narrow spec), and the full visual compare
+> **Status (2026-01-01):** P0–P6 core work is implemented on this branch. All
+> 161 unit files (1183 tests), design/a11y/craft, build/bundle budget
+> (498.2/500.0 KiB), the golden E2E suite (`@golden`, 17 passed incl. the new
+> Knowledge visualization/Trace/narrow spec), and the full visual compare
 > (`VISUAL_PIXEL=1`, 73 passed = 72 pruned matrix cells + legibility) are green.
 > Remaining follow-ups are listed inline as unchecked/sub-items (non-blocking
 > polish).
@@ -387,6 +387,18 @@ New `core/graph-widgets.ts` + `apps/shared/graph-widget-host.ts`:
       legibility). Semantic coverage also lives in
       `tests/scenarios/golden-path/knowledge-visualization.spec.ts` (Treemap,
       Bubble switcher, palette `view.trace`, 390px tab fallback).
+
+### P6 — Encoding variety, view options and polish (follow-up)
+- [x] Network graph node/edge encoding: kind colors/shapes, size by priority or
+      confidence, opacity by confidence, edge color/width by type or metric;
+      configurable widgets for node size/color/opacity and edge color/width;
+      encoding contract serialized per view.
+- [x] Other view configuration: `s-view` settings popover with per-shape
+      persisted options (table sorting/wrap/density, series grid/fill/legend,
+      text/code/diff wrap, code line numbers, tree density).
+- [x] Consistency/polish: replace stale CSS token names across client
+      components, remove dashed borders, add missing chrome icons, and keep the
+      full visual matrix green after regenerating baselines.
 
 ## 7. File map
 

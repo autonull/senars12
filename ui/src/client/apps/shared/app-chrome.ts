@@ -138,6 +138,9 @@ export class AppChrome extends BaseComponent {
       background: var(--colors-semantic-bg-base);
     }
     .quick button {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       background: transparent;
       border: none;
       border-radius: 5px;
@@ -396,7 +399,7 @@ export class AppChrome extends BaseComponent {
           }
           <div class="quick" role="group" aria-label="Quick actions">
             <button type="button" data-action="palette" title="Open command palette (⌘K)"
-              @click=${this.openPalette}>Commands</button>
+              @click=${this.openPalette}><s-icon name="palette" size="13"></s-icon><span>Commands</span></button>
             <details>
               <summary data-action="appearance-menu" aria-label="Appearance" title="Appearance (theme and density)">
                 <s-icon name="settings" size="14"></s-icon>

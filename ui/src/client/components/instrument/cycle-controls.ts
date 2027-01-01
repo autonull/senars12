@@ -22,19 +22,19 @@ export class SCycleControls extends SurfaceComponent {
     :host {
       display: inline-flex;
       align-items: center;
-      gap: var(--space-2);
-      padding: var(--space-2) var(--space-3);
-      background: var(--colors-surface-elevated);
-      border: 1px solid var(--colors-border);
-      border-radius: var(--radii-md);
-      font-family: var(--fonts-mono);
-      font-size: var(--text-xs);
+      gap: var(--spacing-scale-2);
+      padding: var(--spacing-scale-2) var(--spacing-scale-3);
+      background: var(--colors-semantic-bg-panel-solid);
+      border: 1px solid var(--colors-semantic-border-subtle);
+      border-radius: var(--borderRadius-scale-md);
+      font-family: var(--typography-fontFamilies-data);
+      font-size: var(--typography-scale-xs);
     }
     .cycle-info {
       display: flex;
       align-items: center;
-      gap: var(--space-2);
-      color: var(--colors-text-secondary);
+      gap: var(--spacing-scale-2);
+      color: var(--colors-semantic-text-secondary);
     }
     .cycle-count {
       font-variant-numeric: tabular-nums;
@@ -43,7 +43,7 @@ export class SCycleControls extends SurfaceComponent {
     .cycle-speed {
       display: flex;
       align-items: center;
-      gap: var(--space-1);
+      gap: var(--spacing-scale-1);
     }
     .btn {
       display: inline-flex;
@@ -53,51 +53,51 @@ export class SCycleControls extends SurfaceComponent {
       height: 28px;
       border: none;
       background: transparent;
-      color: var(--colors-text);
-      border-radius: var(--radii-sm);
+      color: var(--colors-semantic-text-primary);
+      border-radius: var(--borderRadius-scale-sm);
       cursor: pointer;
       transition: background var(--transitions-fast), color var(--transitions-fast);
     }
     .btn:hover {
-      background: var(--colors-surface-hover);
+      background: var(--colors-semantic-bg-panel-hover);
     }
     .btn:active {
-      background: var(--colors-surface-active);
+      background: var(--colors-semantic-bg-panel-hover);
     }
     .btn:disabled {
       opacity: 0.4;
       cursor: not-allowed;
     }
     .btn.primary {
-      background: var(--colors-primary);
-      color: var(--colors-on-primary);
+      background: var(--colors-semantic-accent-primary);
+      color: var(--colors-semantic-text-on-accent);
     }
     .btn.primary:hover {
-      background: var(--colors-primary-hover);
+      background: var(--colors-semantic-accent-primary-dim);
     }
     .status {
       display: inline-flex;
       align-items: center;
-      gap: var(--space-1);
-      padding: 0 var(--space-2);
+      gap: var(--spacing-scale-1);
+      padding: 0 var(--spacing-scale-2);
       height: 24px;
-      border-radius: var(--radii-full);
-      font-size: var(--text-xs);
+      border-radius: var(--borderRadius-scale-full);
+      font-size: var(--typography-scale-xs);
       font-weight: 500;
       text-transform: uppercase;
       letter-spacing: 0.05em;
     }
     .status.running {
-      background: var(--colors-success-bg);
-      color: var(--colors-success);
+      background: var(--colors-epistemic-verified-subtle);
+      color: var(--colors-semantic-status-connected);
     }
     .status.paused {
-      background: var(--colors-warning-bg);
-      color: var(--colors-warning);
+      background: var(--colors-cognitiveLens-contradiction-subtle);
+      color: var(--colors-primitive-warning);
     }
     .status.stepping {
-      background: var(--colors-primary-bg);
-      color: var(--colors-primary);
+      background: var(--colors-semantic-accent-primary-subtle);
+      color: var(--colors-semantic-accent-primary);
     }
     .status-indicator {
       width: 6px;
@@ -196,7 +196,7 @@ export class SCycleControls extends SurfaceComponent {
           </select>
         </div>
       </div>
-      <div style="display: flex; gap: var(--space-1);">
+      <div style="display: flex; gap: var(--spacing-scale-1);">
         <button class="btn ${this.cycleState === 'running' ? 'primary' : ''}" @click=${this.cycleState === 'running' ? this.handlePause : this.handleRun} ?disabled=${this.cycleState === 'stepping'} title=${this.cycleState === 'running' ? 'Pause (Space)' : 'Run (Space)'}>
           <s-icon name=${this.cycleState === 'running' ? 'pause' : 'play'} size="16"></s-icon>
         </button>

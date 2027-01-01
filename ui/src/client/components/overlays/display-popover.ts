@@ -59,7 +59,7 @@ class DisplayPopoverBase extends SurfaceComponent {
     }
     .preset-meta {
       font-family: var(--typography-fontFamilies-data);
-      font-size: var(--typography-scale-xxxs);
+      font-size: var(--typography-scale-xs);
       color: var(--colors-semantic-text-muted);
       display: flex;
       flex-wrap: wrap;
@@ -67,7 +67,7 @@ class DisplayPopoverBase extends SurfaceComponent {
     }
     .preset-tag {
       font-family: var(--typography-fontFamilies-data);
-      font-size: var(--typography-scale-xxxs);
+      font-size: var(--typography-scale-xs);
       padding: 1px 4px;
       border-radius: 3px;
       background: var(--colors-semantic-bg-base);

@@ -81,9 +81,9 @@ export class ShortcutsView extends SurfaceComponent {
       display: inline-block;
       padding: 1px 6px;
       border: 1px solid var(--colors-semantic-border-subtle);
-      border-radius: var(--borderRadius-control-sm);
+      border-radius: var(--borderRadius-scale-sm);
       background: var(--colors-semantic-bg-panel);
-      font-family: var(--fonts-mono, monospace);
+      font-family: var(--typography-fontFamilies-data, monospace);
       font-size: var(--typography-scale-sm);
       white-space: nowrap;
     }

@@ -3,6 +3,7 @@ import { customElement, property } from 'lit/decorators.js';
 import { BaseComponent } from '../../core/base-component';
 import { registerViewAdapter } from '../../core/view-adapter';
 import type { Budget, DiffDataset, DiffLine } from '../../core/view-spec';
+import { type ViewOptions, viewOptionsFor } from '../../core/view-options';
 import { highlightLine, highlightStyles } from './token-render';
 
 const EMBEDDED_LINES = 12;
@@ -24,6 +25,7 @@ export class DiffView extends BaseComponent {
         display: flex; gap: var(--spacing-scale-2); padding: 0 var(--spacing-scale-3);
         white-space: pre; border-left: 2px solid transparent;
       }
+      .row.wrap { white-space: pre-wrap; word-break: break-word; }
       .row.add {
         border-left-color: var(--colors-semantic-status-connected);
         background: color-mix(in srgb, var(--colors-semantic-status-connected) 12%, transparent);
@@ -49,6 +51,7 @@ export class DiffView extends BaseComponent {
   ];
   @property({ attribute: false }) data: DiffDataset | null = null;
   @property({ attribute: false }) budget: Budget = 'full';
+  @property({ attribute: false }) options: ViewOptions = viewOptionsFor('diff');
 
   override render() {
     const lines = this.data?.lines ?? [];
@@ -58,7 +61,7 @@ export class DiffView extends BaseComponent {
     return html`
       <div class="diff" data-language=${language ?? ''}>
         ${shown.map(
-          (line) => html`<div class="row ${line.kind}">
+          (line) => html`<div class=${['row', line.kind, this.options.wrap ? 'wrap' : ''].filter(Boolean).join(' ')}>
             <span class="sign" aria-hidden="true">${SIGN[line.kind]}</span>
             <span class="text">${highlightLine(line.text, language)}</span>
           </div>`

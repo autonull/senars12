@@ -4,6 +4,7 @@ import { BaseComponent } from '../../core/base-component';
 import { registerViewAdapter } from '../../core/view-adapter';
 import type { Budget, SeriesDataset, SeriesDatum, ViewSelection } from '../../core/view-spec';
 import { theme } from '../../utils/theme';
+import { type ViewOptions, viewOptionsFor } from '../../core/view-options';
 import { linePoints } from './series-geometry';
 
 const HEIGHT = 60;
@@ -59,6 +60,7 @@ export class SeriesView extends BaseComponent {
   @property({ attribute: false }) data: SeriesDataset | null = null;
   @property({ attribute: false }) budget: Budget = 'full';
   @property({ attribute: false }) selection: ViewSelection | null = null;
+  @property({ attribute: false }) options: ViewOptions = viewOptionsFor('series');
 
   override render() {
     const series = this.data?.series ?? [];
@@ -66,20 +68,26 @@ export class SeriesView extends BaseComponent {
     return html`
       <svg class="chart" viewBox="0 0 100 ${HEIGHT}" preserveAspectRatio="none"
         role="img" aria-label="Series chart">
-        ${[0.25, 0.5, 0.75].map(
-          (fraction) => svg`<line class="grid" x1="0" y1=${(fraction * HEIGHT).toFixed(2)}
-            x2="100" y2=${(fraction * HEIGHT).toFixed(2)} vector-effect="non-scaling-stroke" />`
-        )}
-        ${series.map((s) => this.fill(s))}
+        ${this.options.grid
+          ? [0.25, 0.5, 0.75].map(
+              (fraction) => svg`<line class="grid" x1="0" y1=${(fraction * HEIGHT).toFixed(2)}
+                x2="100" y2=${(fraction * HEIGHT).toFixed(2)} vector-effect="non-scaling-stroke" />`
+            )
+          : ''}
+        ${this.options.fill ? series.map((s) => this.fill(s)) : ''}
         ${series.map((s) => this.line(s))}
       </svg>
-      <ul class="legend">
-        ${series.map(
-          (s) => html`<li>
-            <span class="dot" style="background:${s.color ?? theme.colors.info}"></span>${s.label}
-          </li>`
-        )}
-      </ul>
+      ${
+        this.options.legend
+          ? html`<ul class="legend">
+              ${series.map(
+                (s) => html`<li>
+                  <span class="dot" style="background:${s.color ?? theme.colors.info}"></span>${s.label}
+                </li>`
+              )}
+            </ul>`
+          : ''
+      }
     `;
   }
 

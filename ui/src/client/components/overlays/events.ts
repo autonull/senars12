@@ -83,7 +83,7 @@ export class EventsView extends SurfaceComponent {
     .filter-btn.active {
       border-color: var(--colors-semantic-accent-primary);
       color: var(--colors-semantic-accent-primary);
-      background: var(--colors-semantic-accent-subtle);
+      background: var(--colors-semantic-accent-primary-subtle);
     }
     .filter-btn:hover:not(.active) {
       border-color: var(--colors-semantic-border-default);

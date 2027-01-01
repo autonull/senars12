@@ -76,7 +76,7 @@ export class TimelineScrubber extends BaseComponent {
       bottom: 0;
       right: 0;
       width: 10%;
-      background: linear-gradient(90deg, transparent, var(--colors-semantic-bg-prospective));
+      background: linear-gradient(90deg, transparent, var(--colors-semantic-bg-elevated));
       pointer-events: none;
       opacity: 0.5;
     }

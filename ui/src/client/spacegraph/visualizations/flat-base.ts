@@ -28,6 +28,8 @@ export interface FlatTile {
   readonly frequency?: number;
   readonly contradiction: boolean;
   readonly unknown: boolean;
+  readonly color?: string;
+  readonly opacity?: number;
 }
 
 export const metricValue = (node: GraphViewSpec['nodes'][number], metric: string | undefined): number | undefined => {
@@ -235,6 +237,7 @@ export abstract class FlatSvgAdapter implements GraphViewAdapter {
   }
 
   protected colorOf(tile: FlatTile, spec: GraphViewSpec): string {
+    if (tile.color) return tile.color;
     if (tile.unknown) return 'var(--colors-epistemic-unknown-primary)';
     const metric = spec.encoding.color?.metric ?? 'confidence';
     if (metric === 'frequency' && tile.frequency !== undefined) {
@@ -246,6 +249,7 @@ export abstract class FlatSvgAdapter implements GraphViewAdapter {
   }
 
   protected opacityOf(tile: FlatTile): number {
+    if (tile.opacity !== undefined) return tile.opacity;
     if (tile.unknown) return 0.35;
     const c = tile.confidence;
     return c === undefined ? 0.55 : 0.25 + 0.75 * Math.max(0, Math.min(1, c));

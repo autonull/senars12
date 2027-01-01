@@ -107,6 +107,19 @@ const foldedHidden = (
   return hidden;
 };
 
+const nodeKind = (nd: Record<string, any>): string => {
+  if (typeof nd.kind === 'string' && nd.kind) return nd.kind;
+  if (nd.isContradiction === true) return 'contradiction';
+  if (nd.nodeType === 'metta:atom' || nd.nodeType === 'metta:skill') {
+    return nd.nodeType === 'metta:skill' ? 'metta-skill' : 'metta-atom';
+  }
+  if (nd.punctuation === '?') return 'question';
+  if (nd.punctuation === '!') return 'goal';
+  if (nd.goalRelevance !== undefined) return 'goal';
+  if (typeof nd.rule === 'string' && nd.rule) return 'derived';
+  return 'concept';
+};
+
 const engineNodes = (ctx: GraphSourceContext): GraphDatasetNode[] => {
   const nodes: GraphDatasetNode[] = [];
   for (const [nodeId, raw] of ctx.get.engineNodes()) {
@@ -117,12 +130,13 @@ const engineNodes = (ctx: GraphSourceContext): GraphDatasetNode[] => {
       layout && (layout.x !== undefined || layout.y !== undefined)
         ? [Number(layout.x ?? 0), Number(layout.y ?? 0), Number(layout.z ?? 0)]
         : undefined;
+    const truth = data.truth as { frequency?: number; confidence?: number; evidence?: number } | undefined;
     nodes.push({
       id: nodeId,
       label: typeof nd.label === 'string' ? nd.label : (nd.term ?? nodeId),
       term: nd.term,
       nodeType: nd.nodeType,
-      kind: typeof data.kind === 'string' ? data.kind : undefined,
+      kind: nodeKind(nd),
       visible: true,
       priority: nd.priority,
       confidence: nd.confidence,
@@ -130,9 +144,11 @@ const engineNodes = (ctx: GraphSourceContext): GraphDatasetNode[] => {
       capabilities: nd.capabilities,
       position,
       metrics: {
-        frequency: typeof (data.truth as any)?.frequency === 'number' ? (data.truth as any).frequency : undefined,
+        frequency: typeof truth?.frequency === 'number' ? truth.frequency : undefined,
         confidence: nd.confidence,
         priority: nd.priority,
+        goalRelevance: typeof nd.goalRelevance === 'number' ? nd.goalRelevance : undefined,
+        evidenceCount: typeof truth?.evidence === 'number' ? truth.evidence : undefined,
         contradiction: nd.isContradiction === true,
       },
       data,

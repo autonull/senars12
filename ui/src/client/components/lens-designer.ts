@@ -149,7 +149,7 @@ export class LensDesigner extends BaseComponent {
       gap: var(--spacing-scale-1);
       width: 100%;
       padding: var(--spacing-scale-2);
-      border: 1px dashed var(--colors-semantic-border-subtle);
+      border: 1px solid var(--colors-semantic-border-subtle);
       border-radius: var(--borderRadius-component-button);
       background: transparent;
       color: var(--colors-semantic-text-muted);

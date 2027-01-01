@@ -18,11 +18,12 @@ import {
 } from '../core/index';
 import { $cognitiveEvents, $knowledgeClaims } from '../core/store';
 import { getGlobalViewScope, getViewScope, type ViewScope } from '../core/view-scope';
-import type {
-  GraphViewDimension,
-  GraphViewEdge,
-  GraphViewNode,
-  GraphViewSpec,
+import {
+  effectiveEncoding,
+  type GraphViewDimension,
+  type GraphViewEdge,
+  type GraphViewNode,
+  type GraphViewSpec,
 } from '../core/graph-view-spec';
 import {
   getGraphSource,
@@ -167,6 +168,7 @@ export function buildGraphViewSpec(
 
   const nodes = dataset.nodes.map(toViewNode);
   const edges = dataset.edges.map(toViewEdge);
+  const visualization = view.visualization.get();
 
   return {
     id,
@@ -177,9 +179,9 @@ export function buildGraphViewSpec(
     layer,
     filter: filter ?? 'all',
     capabilityFilter,
-    visualization: view.visualization.get(),
+    visualization,
     source: sourceId,
-    encoding: view.encoding.get(),
+    encoding: effectiveEncoding(visualization, view.encoding.get()),
     metrics: dataset.metrics,
     selection: [...selection],
     focusId,

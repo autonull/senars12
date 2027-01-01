@@ -24,7 +24,7 @@
   :host([data-pinned]) {
     outline: 2px solid var(--colors-semantic-accent-primary);
     outline-offset: 2px;
-    box-shadow: var(--shadows-pinned), var(--shadows-panel);
+    box-shadow: var(--shadows-panel), var(--shadows-panel);
   }
 
   .pin-btn {
@@ -44,7 +44,7 @@
   }
   .pin-btn[aria-pressed="true"] {
     color: var(--colors-semantic-accent-primary);
-    background: var(--colors-semantic-bg-accent-subtle);
+    background: var(--colors-semantic-accent-primary-subtle);
   }
   :host([data-pinned]) .pin-btn[aria-pressed="true"] {
     color: var(--colors-semantic-accent-primary);

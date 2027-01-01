@@ -102,7 +102,7 @@ export class PaletteView extends SurfaceComponent {
       font-size: var(--typography-scale-sm);
     }
     .command[aria-selected='true'] {
-      background: var(--colors-semantic-bg-subtle);
+      background: var(--colors-semantic-bg-panel);
       outline: 1px solid var(--colors-semantic-accent-primary);
     }
     .empty {

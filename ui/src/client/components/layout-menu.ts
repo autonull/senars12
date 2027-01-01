@@ -2,6 +2,7 @@ import { css, html, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { BaseComponent } from '../core/base-component';
 import { dispatch } from '../core/intent-registry';
+import './primitives/icon';
 import {
   $layoutState,
   type LayoutAction,
@@ -38,6 +39,9 @@ export class LayoutMenu extends BaseComponent {
     :host { display: inline-block; position: relative; }
     details { position: relative; }
     summary {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       list-style: none;
       cursor: pointer;
       border: 1px solid var(--colors-semantic-border-subtle);
@@ -120,7 +124,7 @@ export class LayoutMenu extends BaseComponent {
     });
     return html`
       <details>
-        <summary title="Layout actions and docking menu" aria-label="Layout menu">Layout</summary>
+        <summary title="Layout actions and docking menu" aria-label="Layout menu"><s-icon name="fit" size="13"></s-icon><span>Layout</span></summary>
         <div class="menu" role="menu" aria-label="Layout actions">
           <div class="context">
             ${snapshot.activePaneTitle

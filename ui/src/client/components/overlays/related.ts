@@ -113,7 +113,7 @@ export class RelatedView extends SurfaceComponent {
       font-size: var(--typography-scale-sm);
     }
     button.row:hover {
-      background: var(--colors-semantic-bg-subtle);
+      background: var(--colors-semantic-bg-panel);
       color: var(--colors-semantic-text-primary);
     }
     .dir {

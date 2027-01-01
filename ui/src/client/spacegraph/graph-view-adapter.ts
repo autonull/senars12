@@ -16,7 +16,7 @@ import {
 } from '../core/graph-view-spec';
 import type { Delta } from '../modulation/types';
 import { layoutRegistry } from '../utils/layout-registry';
-import { getTheme, theme } from '../utils/theme';
+import { getTheme } from '../utils/theme';
 import {
   applyDelta,
   applyFocusOverlay,
@@ -29,6 +29,7 @@ import {
   workspaceNodeSpec,
 } from './adapter-3d';
 import { edgePairCounts, edgePairKey, edgeRenderSpec } from './edge-bundling';
+import { edgeDegrees, edgeVisual, nodeVisual, toColorNumber } from './graph-encoding';
 
 const FIT_INSETS = { top: 56, right: 24, bottom: 24, left: 24 };
 const GEOMETRY_STYLE = {
@@ -72,6 +73,7 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
   private readonly listeners = new Set<GraphViewEventListener>();
   private readonly unsubs: (() => void)[] = [];
   private readonly workspaceSignatures = new Map<string, string>();
+  private readonly edgeSignatures = new Map<string, string>();
   private lastSpec: GraphViewSpec | null = null;
   private suspended = false;
   private disposed = false;
@@ -393,6 +395,9 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
     const currentNodeIds = new Set<string>(sg.graph.nodes.keys() as Iterable<string>);
     const currentEdgeIds = new Set<string>(sg.graph.edges.keys() as Iterable<string>);
     const engineNodes = visibleNodes.filter((node) => !node.workspace);
+    const degrees = edgeDegrees(visibleEdges);
+    const styleNode = (node: (typeof visibleNodes)[number]) =>
+      nodeVisual(node, spec.encoding, degrees.get(node.id) ?? 0);
 
     // Theme switch: nodes/edges bake theme colors at creation (SpaceGraph
     // reads its options.theme once), so rebuild the theme-colored records
@@ -404,6 +409,7 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
       for (const id of [...currentEdgeIds]) {
         if (isOverlayId(id)) continue;
         sg.removeEdge(id);
+        this.edgeSignatures.delete(id);
         currentEdgeIds.delete(id);
       }
       for (const [id, node] of [...sg.graph.nodes]) {
@@ -422,6 +428,7 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
     for (const node of engineNodes) {
       const existing = sg.getNode(node.id) as any;
       const kind = node.kind ?? 'concept';
+      const visual = styleNode(node);
       if (existing) {
         if (this.dyingTimers.has(node.id) || this.motions.get(node.id)?.kind === 'death') {
           this.cancelDeath(sg, node.id);
@@ -434,7 +441,11 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
               data: {
                 ...(node.data ?? {}),
                 label: node.label,
-                color: theme.colors.textSecondary,
+                color: visual.color,
+                size: visual.size,
+                opacity: visual.opacity,
+                transparent: visual.opacity < 1,
+                shape: visual.shape,
                 priority: node.priority,
                 confidence: node.confidence,
                 isContradiction: node.isContradiction,
@@ -447,16 +458,18 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
       }
       const data: Record<string, unknown> = {
         ...(node.data ?? {}),
-        color: theme.colors.textSecondary,
+        color: visual.color,
         priority: node.priority,
         confidence: node.confidence,
         isContradiction: node.isContradiction,
         label: node.label,
         html: (node.data as Record<string, unknown> | undefined)?.html,
         kind,
-        shape: 'sphere',
-        geometryFamily: 'sphere',
-        size: 56,
+        shape: visual.shape,
+        geometryFamily: visual.shape,
+        size: visual.size,
+        opacity: visual.opacity,
+        transparent: visual.opacity < 1,
       };
       sg.addNode({
         id: node.id,
@@ -525,10 +538,16 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
     );
     for (const id of currentEdgeIds) {
       if (isOverlayId(id)) continue;
-      if (!desiredEdges.has(id)) sg.removeEdge(id);
+      if (!desiredEdges.has(id)) {
+        sg.removeEdge(id);
+        this.edgeSignatures.delete(id);
+      }
     }
     for (const [id, edge] of [...sg.graph.edges]) {
-      if ((edge as any).data?.workspace === true && !desiredEdges.has(id)) sg.removeEdge(id);
+      if ((edge as any).data?.workspace === true && !desiredEdges.has(id)) {
+        sg.removeEdge(id);
+        this.edgeSignatures.delete(id);
+      }
     }
     const derivationPulses = new Set<string>();
     for (const edge of visibleEdges) {
@@ -552,6 +571,7 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
         });
         continue;
       }
+      const visual = edgeVisual(edge, spec.encoding);
       const specEdge = edgeRenderSpec(
         {
           id: edge.id,
@@ -567,8 +587,38 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
         source: edge.source,
         target: edge.target,
         type: rendererEdgeType(specEdge.type),
-        data: { ...(edge.data ?? {}), ...specEdge.data },
+        data: {
+          ...(edge.data ?? {}),
+          ...specEdge.data,
+          color: toColorNumber(visual.color),
+          thickness: specEdge.data.thickness ?? visual.width,
+          opacity: visual.opacity,
+        },
       });
+      this.edgeSignatures.set(
+        edge.id,
+        `${visual.color}|${visual.width}|${visual.opacity}`
+      );
+    }
+    for (const edge of visibleEdges) {
+      if (edge.workspace) continue;
+      const visual = edgeVisual(edge, spec.encoding);
+      const signature = `${visual.color}|${visual.width}|${visual.opacity}`;
+      if (this.edgeSignatures.get(edge.id) === signature) continue;
+      if (!sg.getEdge(edge.id)) continue;
+      sg.update({
+        edges: [
+          {
+            id: edge.id,
+            data: {
+              color: toColorNumber(visual.color),
+              thickness: visual.width,
+              opacity: visual.opacity,
+            },
+          },
+        ],
+      });
+      this.edgeSignatures.set(edge.id, signature);
     }
     for (const target of derivationPulses) this.startMotion(sg, target, 'pulse', 320);
 
@@ -817,6 +867,7 @@ export class SpaceGraphViewAdapter implements GraphViewAdapter {
     this.sg = null;
     this.host = null;
     this.workspaceSignatures.clear();
+    this.edgeSignatures.clear();
     this.motions.clear();
     for (const timer of this.dyingTimers.values()) clearTimeout(timer);
     this.dyingTimers.clear();
@@ -828,5 +879,12 @@ registerGraphVisualization({
   label: 'Network',
   dimension: 'any',
   capabilities: ['labels', 'htmlOverlays', 'minimap', 'turnMap', 'layouts', 'keyboard', 'touch', 'accessibleFallback'],
+  defaultEncodings: {
+    size: { metric: 'priority', range: [16, 52] },
+    color: { metric: 'kind', scale: 'categorical' },
+    opacity: { metric: 'confidence' },
+    edgeWidth: { metric: 'type' },
+    edgeColor: { metric: 'type', scale: 'categorical' },
+  },
   createAdapter: (dimension) => new SpaceGraphViewAdapter(dimension),
 });

@@ -187,7 +187,7 @@ export class NotebookView extends SurfaceComponent {
       gap: var(--spacing-scale-1);
       padding: var(--spacing-scale-3);
       border-radius: 6px;
-      background: var(--colors-semantic-bg-subtle);
+      background: var(--colors-semantic-bg-panel);
     }
     .block[data-role='user'] {
       border-left: 3px solid var(--colors-semantic-accent-primary);
@@ -284,7 +284,7 @@ export class NotebookView extends SurfaceComponent {
       color: var(--colors-semantic-text-primary);
     }
     [data-folded='true'] {
-      background: var(--colors-semantic-bg-subtle);
+      background: var(--colors-semantic-bg-panel);
       border-radius: 6px;
     }
     .block[data-focused='true'] {
@@ -313,7 +313,7 @@ export class NotebookView extends SurfaceComponent {
     .chip {
       padding: 0 var(--spacing-scale-1);
       border-radius: 4px;
-      background: var(--colors-semantic-bg-overlay);
+      background: var(--colors-semantic-bg-elevated);
       color: var(--colors-semantic-text-secondary);
       font-family: var(--typography-fontFamilies-data);
     }

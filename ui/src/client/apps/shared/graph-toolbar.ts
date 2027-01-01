@@ -11,6 +11,7 @@ import { BaseComponent } from '../../core/base-component';
 import { eventBus } from '../../kernel/index';
 import { getGlobalViewScope, getViewScope, type ViewScope } from '../../core/view-scope';
 import { getViewportInstance } from '../../spacegraph/active-viewport';
+import '../../components/primitives/icon';
 import './graph-widget-host';
 
 export interface GraphToolbarConfig {
@@ -48,7 +49,7 @@ export class GraphToolbar extends BaseComponent {
     .overflow > summary:hover { color: var(--colors-semantic-text-primary); border-color: var(--colors-semantic-border-default); background: var(--colors-semantic-bg-panel); }
     .overflow > summary:focus-visible { outline: 2px solid var(--colors-semantic-focus-ring); outline-offset: 1px; }
     .overflow-menu {
-      position: absolute; right: 0; top: calc(100% + 4px); z-index: var(--zIndex-layers-popover);
+      position: absolute; right: 0; top: calc(100% + 4px); z-index: var(--zIndex-layers-panel);
       display: flex; flex-direction: column; align-items: stretch; gap: 4px; min-width: 220px;
       padding: var(--spacing-scale-2);
       background: var(--colors-semantic-bg-panel-solid);
@@ -159,7 +160,7 @@ export class GraphToolbar extends BaseComponent {
         widget-slot="toolbar-primary"
       ></graph-widget-host>
       <details class="overflow">
-        <summary aria-label="Graph settings" title="Modifiers and encodings">⋯</summary>
+        <summary aria-label="Graph settings" title="Modifiers and encodings"><s-icon name="settings" size="14"></s-icon></summary>
         <div class="overflow-menu" role="group" aria-label="Graph settings">
           <graph-widget-host
             .viewId=${this.viewId}

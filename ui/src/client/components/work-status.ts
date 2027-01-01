@@ -134,7 +134,7 @@ export class WorkStatus extends BaseComponent {
       <span class="badge">
         <details>
           <summary data-action="agent-menu" aria-label="Agent menu" title="Panels, runs, approvals and activity">
-            Agent${approvals ? html` <span class="count">(${approvals})</span>` : ''}
+            <s-icon name="brain" size="13"></s-icon><span>Agent</span>${approvals ? html` <span class="count">(${approvals})</span>` : ''}
           </summary>
           <div class="menu" role="menu">
             ${

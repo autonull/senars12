@@ -11,23 +11,24 @@ import { unique } from '@senars/util/collections';
 export const DEFAULT_TENANT = 'default';
 
 export const panelStyles = css`
-  :host { display: block; font-family: var(--fonts-mono); font-size: var(--text-sm); color: var(--colors-text); overflow: auto; }
-  .head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); background: var(--colors-surface-elevated); border-bottom: 1px solid var(--colors-border); position: sticky; top: 0; }
+  :host { display: block; font-family: var(--typography-fontFamilies-data); font-size: var(--typography-scale-sm); color: var(--colors-semantic-text-primary); overflow: auto; }
+  .head { display: flex; align-items: center; gap: var(--spacing-scale-2); padding: var(--spacing-scale-2) var(--spacing-scale-3); background: var(--colors-semantic-bg-panel-solid); border-bottom: 1px solid var(--colors-semantic-border-subtle); position: sticky; top: 0; }
   .head strong { flex: 1; }
-  .body { padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-3); }
-  .row { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
-  .btn { font: inherit; font-size: var(--text-xs); padding: var(--space-1) var(--space-2); border: 1px solid var(--colors-border); border-radius: var(--radii-sm); background: var(--colors-surface); color: var(--colors-text); cursor: pointer; }
+  .body { padding: var(--spacing-scale-3); display: flex; flex-direction: column; gap: var(--spacing-scale-3); }
+  .row { display: flex; gap: var(--spacing-scale-2); align-items: center; flex-wrap: wrap; }
+  .btn { font: inherit; font-size: var(--typography-scale-xs); padding: var(--spacing-scale-1) var(--spacing-scale-2); border: 1px solid var(--colors-semantic-border-subtle); border-radius: var(--borderRadius-component-button); background: var(--colors-semantic-bg-base); color: var(--colors-semantic-text-primary); cursor: pointer; }
+  .btn:hover { border-color: var(--colors-semantic-border-default); }
   .btn:disabled { opacity: .5; cursor: default; }
-  input, select, textarea { font: inherit; font-size: var(--text-xs); padding: var(--space-1) var(--space-2); border: 1px solid var(--colors-border); border-radius: var(--radii-sm); background: var(--colors-surface); color: var(--colors-text); }
+  input, select, textarea { font: inherit; font-size: var(--typography-scale-xs); padding: var(--spacing-scale-1) var(--spacing-scale-2); border: 1px solid var(--colors-semantic-border-subtle); border-radius: var(--borderRadius-component-input); background: var(--colors-semantic-bg-base); color: var(--colors-semantic-text-primary); }
   textarea { width: 100%; min-height: 8rem; }
-  .err { color: var(--colors-primitive-error); border: 1px solid var(--colors-border); border-radius: var(--radii-sm); padding: var(--space-2); }
-  .ok { color: var(--colors-success); }
-  .muted { color: var(--colors-text-muted); font-size: var(--text-xs); }
-  table { border-collapse: collapse; width: 100%; font-size: var(--text-xs); }
-  th, td { border: 1px solid var(--colors-border); padding: var(--space-1) var(--space-2); text-align: left; vertical-align: top; }
-  pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: var(--text-xs); }
+  .err { color: var(--colors-primitive-error); border: 1px solid var(--colors-semantic-border-subtle); border-radius: var(--borderRadius-component-panel); padding: var(--spacing-scale-2); }
+  .ok { color: var(--colors-semantic-status-connected); }
+  .muted { color: var(--colors-semantic-text-muted); font-size: var(--typography-scale-xs); }
+  table { border-collapse: collapse; width: 100%; font-size: var(--typography-scale-xs); }
+  th, td { border: 1px solid var(--colors-semantic-border-subtle); padding: var(--spacing-scale-1) var(--spacing-scale-2); text-align: left; vertical-align: top; }
+  pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: var(--typography-scale-xs); }
   .item { cursor: pointer; }
-  .item:hover { background: var(--colors-surface-hover); }
+  .item:hover { background: var(--colors-semantic-bg-panel-hover); }
   .assist { flex: 1; min-width: 12rem; }
 `;
 

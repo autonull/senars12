@@ -16,41 +16,41 @@ export class STraceViewer extends SurfaceComponent {
   static override styles = css`
     :host {
       display: block;
-      font-family: var(--fonts-mono);
-      font-size: var(--text-sm);
+      font-family: var(--typography-fontFamilies-data);
+      font-size: var(--typography-scale-sm);
     }
     .trace-header {
       display: flex;
       align-items: center;
-      gap: var(--space-3);
-      padding: var(--space-3);
-      background: var(--colors-surface-elevated);
-      border: 1px solid var(--colors-border);
-      border-radius: var(--radii-md) var(--radii-md) 0 0;
+      gap: var(--spacing-scale-3);
+      padding: var(--spacing-scale-3);
+      background: var(--colors-semantic-bg-panel-solid);
+      border: 1px solid var(--colors-semantic-border-subtle);
+      border-radius: var(--borderRadius-scale-md) var(--borderRadius-scale-md) 0 0;
     }
     .trace-correlation-id {
-      font-family: var(--fonts-mono);
-      font-size: var(--text-xs);
-      color: var(--colors-text-muted);
-      background: var(--colors-surface);
-      padding: var(--space-1) var(--space-2);
-      border-radius: var(--radii-sm);
+      font-family: var(--typography-fontFamilies-data);
+      font-size: var(--typography-scale-xs);
+      color: var(--colors-semantic-text-muted);
+      background: var(--colors-semantic-bg-panel);
+      padding: var(--spacing-scale-1) var(--spacing-scale-2);
+      border-radius: var(--borderRadius-scale-sm);
     }
     .trace-summary {
       display: flex;
       align-items: center;
-      gap: var(--space-4);
-      color: var(--colors-text-secondary);
-      font-size: var(--text-xs);
+      gap: var(--spacing-scale-4);
+      color: var(--colors-semantic-text-secondary);
+      font-size: var(--typography-scale-xs);
     }
     .trace-timeline {
-      border-left: 1px solid var(--colors-border);
-      padding: var(--space-3);
+      border-left: 1px solid var(--colors-semantic-border-subtle);
+      padding: var(--spacing-scale-3);
     }
     .trace-event {
       display: flex;
-      gap: var(--space-3);
-      padding: var(--space-2) 0;
+      gap: var(--spacing-scale-3);
+      padding: var(--spacing-scale-2) 0;
       position: relative;
     }
     .trace-event::before {
@@ -61,33 +61,33 @@ export class STraceViewer extends SurfaceComponent {
       width: 10px;
       height: 10px;
       border-radius: 50%;
-      border: 2px solid var(--colors-border);
-      background: var(--colors-surface);
+      border: 2px solid var(--colors-semantic-border-subtle);
+      background: var(--colors-semantic-bg-panel);
     }
     .trace-event.gate-decision::before {
-      background: var(--colors-warning);
-      border-color: var(--colors-warning);
+      background: var(--colors-primitive-warning);
+      border-color: var(--colors-primitive-warning);
     }
     .trace-event.tool-call::before {
-      background: var(--colors-primary);
-      border-color: var(--colors-primary);
+      background: var(--colors-semantic-accent-primary);
+      border-color: var(--colors-semantic-accent-primary);
     }
     .trace-event.tool-result::before {
-      background: var(--colors-success);
-      border-color: var(--colors-success);
+      background: var(--colors-semantic-status-connected);
+      border-color: var(--colors-semantic-status-connected);
     }
     .trace-event.derivation::before {
-      background: var(--colors-info);
-      border-color: var(--colors-info);
+      background: var(--colors-primitive-info);
+      border-color: var(--colors-primitive-info);
     }
     .trace-event.event::before {
-      background: var(--colors-text-muted);
-      border-color: var(--colors-text-muted);
+      background: var(--colors-semantic-text-muted);
+      border-color: var(--colors-semantic-text-muted);
     }
     .trace-event-time {
       min-width: 80px;
-      color: var(--colors-text-muted);
-      font-size: var(--text-xs);
+      color: var(--colors-semantic-text-muted);
+      font-size: var(--typography-scale-xs);
       text-align: right;
       padding-top: 2px;
     }
@@ -98,28 +98,28 @@ export class STraceViewer extends SurfaceComponent {
     .trace-event-title {
       display: flex;
       align-items: center;
-      gap: var(--space-2);
+      gap: var(--spacing-scale-2);
       font-weight: 500;
-      color: var(--colors-text);
+      color: var(--colors-semantic-text-primary);
     }
     .trace-event-kind {
-      font-size: var(--text-xs);
+      font-size: var(--typography-scale-xs);
       padding: 1px 6px;
-      border-radius: var(--radii-full);
-      background: var(--colors-surface);
-      color: var(--colors-text-secondary);
+      border-radius: var(--borderRadius-scale-full);
+      background: var(--colors-semantic-bg-panel);
+      color: var(--colors-semantic-text-secondary);
       text-transform: uppercase;
       letter-spacing: 0.05em;
     }
     .trace-event-details {
-      margin-top: var(--space-1);
-      padding-left: var(--space-3);
-      border-left: 1px solid var(--colors-border);
-      color: var(--colors-text-secondary);
-      font-size: var(--text-xs);
+      margin-top: var(--spacing-scale-1);
+      padding-left: var(--spacing-scale-3);
+      border-left: 1px solid var(--colors-semantic-border-subtle);
+      color: var(--colors-semantic-text-secondary);
+      font-size: var(--typography-scale-xs);
     }
     .trace-event-link {
-      color: var(--colors-primary);
+      color: var(--colors-semantic-accent-primary);
       cursor: pointer;
       text-decoration: none;
     }
@@ -131,13 +131,13 @@ export class STraceViewer extends SurfaceComponent {
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: var(--space-8);
-      color: var(--colors-text-muted);
+      padding: var(--spacing-scale-8);
+      color: var(--colors-semantic-text-muted);
       text-align: center;
     }
     .empty-state s-icon {
       font-size: 48px;
-      margin-bottom: var(--space-3);
+      margin-bottom: var(--spacing-scale-3);
       opacity: 0.5;
     }
   `;
@@ -256,7 +256,7 @@ export class STraceViewer extends SurfaceComponent {
     return html`
       <div class="trace-header">
         <div>
-          <div style="font-weight: 500; color: var(--colors-text);">Trace</div>
+          <div style="font-weight: 500; color: var(--colors-semantic-text-primary);">Trace</div>
           <span class="trace-correlation-id">${this.focusRef.correlationId}</span>
         </div>
         <div class="trace-summary">

@@ -1,5 +1,6 @@
 import type { GraphViewSpec } from '../../core/graph-view-spec';
 import { registerGraphVisualization } from '../../core/graph-view-spec';
+import { edgeDegrees, nodeColor, nodeOpacity } from '../graph-encoding';
 import { FlatSvgAdapter, metricValue, type FlatTile } from './flat-base';
 
 const PADDING = 12;
@@ -16,6 +17,7 @@ const overlaps = (a: Placed, b: Placed): boolean =>
 
 export class BubbleAdapter extends FlatSvgAdapter {
   protected override layoutTiles(spec: GraphViewSpec, width: number, height: number): FlatTile[] {
+    const degrees = edgeDegrees(spec.edges);
     const nodes = spec.nodes
       .filter((node) => node.visible !== false)
       .map((node) => {
@@ -83,6 +85,10 @@ export class BubbleAdapter extends FlatSvgAdapter {
         frequency: metricValue(item.node, 'frequency'),
         contradiction: item.node.isContradiction === true,
         unknown: item.unknown,
+        ...(item.unknown
+          ? {}
+          : { color: nodeColor(item.node, spec.encoding.color, degrees.get(item.node.id) ?? 0) }),
+        opacity: nodeOpacity(item.node, spec.encoding.opacity),
       });
     }
     return out;

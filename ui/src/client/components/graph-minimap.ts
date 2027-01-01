@@ -32,7 +32,7 @@ export class GraphMinimap extends BaseComponent {
       position: absolute;
       bottom: var(--spacing-scale-3);
       right: var(--spacing-scale-3);
-      z-index: var(--zIndex-layers-popover);
+      z-index: var(--zIndex-layers-panel);
     }
     .minimap-container {
       position: relative;

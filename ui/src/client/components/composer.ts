@@ -150,7 +150,7 @@ export class SenarsComposer extends BaseComponent {
     }
     .composer-close:hover {
       color: var(--colors-semantic-accent-primary);
-      background: var(--colors-semantic-bg-subtle);
+      background: var(--colors-semantic-bg-panel);
     }
     .drag-handle {
       cursor: grab;
@@ -226,7 +226,7 @@ export class SenarsComposer extends BaseComponent {
     }
     .token-count {
       font-family: var(--typography-fontFamilies-data);
-      font-size: var(--typography-scale-xxs);
+      font-size: var(--typography-scale-xs);
       color: var(--colors-semantic-text-muted);
       white-space: nowrap;
     }
@@ -249,7 +249,7 @@ export class SenarsComposer extends BaseComponent {
       background: var(--colors-semantic-bg-panel-hover);
     }
     .suggestion-type {
-      font-size: var(--typography-scale-xxxs);
+      font-size: var(--typography-scale-xs);
       color: var(--colors-semantic-text-muted);
       text-transform: uppercase;
       padding: 1px 4px; border: 1px solid var(--colors-semantic-border-subtle);
@@ -281,14 +281,14 @@ export class SenarsComposer extends BaseComponent {
       color: var(--colors-semantic-text-primary);
       background: var(--colors-semantic-bg-panel-hover);
     }
-    .parser-candidate span { color: var(--colors-semantic-text-muted); font-size: var(--typography-scale-xxs); }
+    .parser-candidate span { color: var(--colors-semantic-text-muted); font-size: var(--typography-scale-xs); }
     .gate-verdict {
       align-self: flex-start;
       padding: 1px var(--spacing-scale-2);
       border: 1px solid var(--colors-semantic-border-subtle);
       border-radius: 999px;
       font-family: var(--typography-fontFamilies-data);
-      font-size: var(--typography-scale-xxs);
+      font-size: var(--typography-scale-xs);
       text-transform: uppercase;
       letter-spacing: 0.05em;
     }
@@ -323,13 +323,13 @@ export class SenarsComposer extends BaseComponent {
       border: 1px solid var(--colors-semantic-border-subtle);
       border-radius: 999px;
       font-family: var(--typography-fontFamilies-data);
-      font-size: var(--typography-scale-xxs);
+      font-size: var(--typography-scale-xs);
       color: var(--colors-semantic-text-secondary);
       overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
     }
     .segment-kind {
       text-transform: uppercase; letter-spacing: 0.06em;
-      font-size: var(--typography-scale-xxxs); color: var(--colors-semantic-text-muted);
+      font-size: var(--typography-scale-xs); color: var(--colors-semantic-text-muted);
     }
     .contexts {
       display: flex; align-items: center; gap: var(--spacing-scale-2);
@@ -417,7 +417,7 @@ export class SenarsComposer extends BaseComponent {
     .pending-input {
       display: inline-flex; align-items: center; gap: 6px;
       padding: 2px var(--spacing-scale-2); border-radius: 999px;
-      font-size: var(--typography-scale-xxxs);
+      font-size: var(--typography-scale-xs);
       color: var(--colors-semantic-text-primary);
       background: var(--colors-primitive-accent-amber-dim, rgba(216, 166, 87, 0.16));
       border: 1px solid var(--colors-primitive-accent-amber);
@@ -427,7 +427,7 @@ export class SenarsComposer extends BaseComponent {
     }
     .provider-chip {
       padding: 1px var(--spacing-scale-2); border-radius: 999px;
-      font-size: var(--typography-scale-xxxs); color: var(--colors-semantic-text-muted);
+      font-size: var(--typography-scale-xs); color: var(--colors-semantic-text-muted);
       background: var(--colors-semantic-bg-base); border: 1px solid var(--colors-semantic-border-subtle);
     }
     .control-mode-btn {
@@ -438,7 +438,7 @@ export class SenarsComposer extends BaseComponent {
       transition: var(--transitions-fast);
     }
     .control-mode-btn:hover {
-      background: var(--colors-semantic-bg-subtle);
+      background: var(--colors-semantic-bg-panel);
       color: var(--colors-semantic-text-primary);
     }
     .control-mode-btn.active {
@@ -455,14 +455,14 @@ export class SenarsComposer extends BaseComponent {
       transition: var(--transitions-fast);
     }
     .run-btn:hover, .step-btn:hover {
-      background: var(--colors-semantic-bg-subtle);
+      background: var(--colors-semantic-bg-panel);
       color: var(--colors-semantic-text-primary);
     }
     .run-btn:disabled { opacity: 0.5; cursor: default; }
     .abort-btn {
       padding: var(--spacing-scale-1) var(--spacing-scale-3); border-radius: var(--borderRadius-component-button);
       font-size: var(--typography-scale-xs); font-family: var(--typography-fontFamilies-ui);
-      background: var(--colors-semantic-accent-red); color: var(--colors-semantic-text-on-accent);
+      background: var(--colors-primitive-error); color: var(--colors-semantic-text-on-accent);
       border: none; cursor: pointer; transition: var(--transitions-fast);
     }
     .abort-btn:hover { filter: brightness(1.2); }
@@ -484,7 +484,7 @@ export class SenarsComposer extends BaseComponent {
     .status-more > summary:hover { color: var(--colors-semantic-text-primary); border-color: var(--colors-semantic-border-default); }
     .status-more > summary:focus-visible { outline: 2px solid var(--colors-semantic-focus-ring); outline-offset: 1px; }
     .status-menu {
-      position: absolute; right: 0; bottom: calc(100% + 4px); z-index: var(--zIndex-layers-popover);
+      position: absolute; right: 0; bottom: calc(100% + 4px); z-index: var(--zIndex-layers-panel);
       display: flex; flex-direction: column; gap: 2px; min-width: 150px;
       padding: var(--spacing-scale-1);
       background: var(--colors-semantic-bg-panel-solid);

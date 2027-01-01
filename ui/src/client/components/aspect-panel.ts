@@ -70,7 +70,7 @@ export class SAspectPanel extends SurfaceComponent {
       color: var(--colors-semantic-accent-primary);
     }
     .aspect-btn.active {
-      background: var(--colors-semantic-accent-subtle);
+      background: var(--colors-semantic-accent-primary-subtle);
       border-color: var(--colors-semantic-accent-primary);
       color: var(--colors-semantic-accent-primary);
     }

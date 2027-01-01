@@ -17,7 +17,13 @@ import { parseUrlState, serializeUrlState } from '../../src/client/core/workspac
 import { $knowledgeClaims } from '../../src/client/core/store';
 import { TreemapAdapter } from '../../src/client/spacegraph/visualizations/treemap';
 import { BubbleAdapter } from '../../src/client/spacegraph/visualizations/bubble';
-import { registerGraphVisualization, listGraphVisualizations } from '../../src/client/core/graph-view-spec';
+import {
+  effectiveEncoding,
+  listGraphVisualizations,
+  registerGraphVisualization,
+} from '../../src/client/core/graph-view-spec';
+import { edgeColor, edgeWidth, nodeColor, nodeSize } from '../../src/client/spacegraph/graph-encoding';
+import '../../src/client/spacegraph/graph-view-adapter';
 
 const VIEW_ID = 'graph-viz-test';
 
@@ -110,7 +116,49 @@ describe('graph data sources and modifiers', () => {
       expect.arrayContaining(['source', 'visualization', 'layout'])
     );
     expect(listGraphWidgets('settings').map((widget) => widget.id)).toEqual(
-      expect.arrayContaining(['encoding-size', 'encoding-color', 'modifier-contradiction-neighborhood'])
+      expect.arrayContaining([
+        'encoding-size',
+        'encoding-color',
+        'encoding-opacity',
+        'encoding-edge-color',
+        'encoding-edge-width',
+        'modifier-contradiction-neighborhood',
+      ])
+    );
+  });
+
+  it('encodes node kind, priority, confidence and edge type as configurable visuals', () => {
+    const encoding = effectiveEncoding('network', {});
+    expect(encoding.size?.metric).toBe('priority');
+    expect(encoding.color?.metric).toBe('kind');
+    expect(encoding.opacity?.metric).toBe('confidence');
+    expect(encoding.edgeColor?.metric).toBe('type');
+
+    const concept = {
+      id: 'c1',
+      label: 'c1',
+      kind: 'concept',
+      priority: 0.9,
+      confidence: 0.8,
+      isContradiction: false,
+    } as const;
+    const goal = { ...concept, id: 'g1', kind: 'goal', priority: 0.2 } as const;
+    const contradiction = { ...concept, id: 'x1', isContradiction: true } as const;
+    expect(nodeColor(concept, encoding.color)).not.toBe(nodeColor(goal, encoding.color));
+    expect(nodeColor(contradiction, encoding.color)).not.toBe(nodeColor(concept, encoding.color));
+    expect(nodeSize(concept, encoding.size)).toBeGreaterThan(nodeSize(goal, encoding.size));
+
+    const derived = {
+      id: 'e1',
+      source: 'a',
+      target: 'b',
+      type: 'derivation',
+      data: { confidence: 0.9 },
+    } as const;
+    const plain = { ...derived, id: 'e2', type: 'link' } as const;
+    expect(edgeColor(derived, encoding.edgeColor)).not.toBe(edgeColor(plain, encoding.edgeColor));
+    expect(edgeWidth(derived, encoding.edgeWidth)).toBeGreaterThan(
+      edgeWidth(plain, encoding.edgeWidth)
     );
   });
 

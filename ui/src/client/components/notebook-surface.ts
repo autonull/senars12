@@ -189,7 +189,7 @@ export class NotebookSurface extends BaseComponent {
       gap: var(--spacing-scale-1);
       padding: var(--spacing-scale-3);
       border-radius: 6px;
-      background: var(--colors-semantic-bg-subtle);
+      background: var(--colors-semantic-bg-panel);
     }
     .block[data-role='user'] {
       border-left: 3px solid var(--colors-semantic-accent-primary);
@@ -293,7 +293,7 @@ export class NotebookSurface extends BaseComponent {
       border-color: var(--colors-semantic-accent-primary);
     }
     [data-folded='true'] {
-      background: var(--colors-semantic-bg-subtle);
+      background: var(--colors-semantic-bg-panel);
       border-radius: 6px;
     }
     .block[data-focused='true'] {
@@ -322,7 +322,7 @@ export class NotebookSurface extends BaseComponent {
     .chip {
       padding: 0 var(--spacing-scale-1);
       border-radius: 4px;
-      background: var(--colors-semantic-bg-overlay);
+      background: var(--colors-semantic-bg-elevated);
       color: var(--colors-semantic-text-secondary);
       font-family: var(--typography-fontFamilies-data);
     }

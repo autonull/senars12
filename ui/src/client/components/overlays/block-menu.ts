@@ -74,7 +74,7 @@ export class BlockMenuView extends SurfaceComponent {
       font-size: var(--typography-scale-sm);
     }
     .menu button:hover {
-      background: var(--colors-semantic-bg-subtle);
+      background: var(--colors-semantic-bg-panel);
     }
     .menu .hint {
       padding: var(--spacing-scale-2);

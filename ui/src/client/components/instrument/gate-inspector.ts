@@ -17,140 +17,140 @@ export class SGateInspector extends SurfaceComponent {
   static override styles = css`
     :host {
       display: block;
-      font-family: var(--fonts-mono);
-      font-size: var(--text-sm);
+      font-family: var(--typography-fontFamilies-data);
+      font-size: var(--typography-scale-sm);
     }
     .gate-tabs {
       display: flex;
-      gap: var(--space-1);
-      padding: var(--space-2);
-      background: var(--colors-surface-elevated);
-      border: 1px solid var(--colors-border);
-      border-radius: var(--radii-md) var(--radii-md) 0 0;
+      gap: var(--spacing-scale-1);
+      padding: var(--spacing-scale-2);
+      background: var(--colors-semantic-bg-panel-solid);
+      border: 1px solid var(--colors-semantic-border-subtle);
+      border-radius: var(--borderRadius-scale-md) var(--borderRadius-scale-md) 0 0;
       border-bottom: none;
     }
     .gate-tab {
-      padding: var(--space-1) var(--space-3);
+      padding: var(--spacing-scale-1) var(--spacing-scale-3);
       background: transparent;
       border: none;
-      color: var(--colors-text-secondary);
+      color: var(--colors-semantic-text-secondary);
       cursor: pointer;
-      border-radius: var(--radii-sm) var(--radii-sm) 0 0;
-      font-family: var(--fonts-mono);
-      font-size: var(--text-xs);
+      border-radius: var(--borderRadius-scale-sm) var(--borderRadius-scale-sm) 0 0;
+      font-family: var(--typography-fontFamilies-data);
+      font-size: var(--typography-scale-xs);
       text-transform: uppercase;
       letter-spacing: 0.05em;
       transition: color var(--transitions-fast), background var(--transitions-fast);
     }
     .gate-tab:hover {
-      color: var(--colors-text);
-      background: var(--colors-surface-hover);
+      color: var(--colors-semantic-text-primary);
+      background: var(--colors-semantic-bg-panel-hover);
     }
     .gate-tab.active {
-      color: var(--colors-primary);
-      background: var(--colors-primary-bg);
+      color: var(--colors-semantic-accent-primary);
+      background: var(--colors-semantic-accent-primary-subtle);
     }
     .gate-panel {
-      border: 1px solid var(--colors-border);
-      border-radius: 0 0 var(--radii-md) var(--radii-md);
-      background: var(--colors-surface-elevated);
+      border: 1px solid var(--colors-semantic-border-subtle);
+      border-radius: 0 0 var(--borderRadius-scale-md) var(--borderRadius-scale-md);
+      background: var(--colors-semantic-bg-panel-solid);
       max-height: 400px;
       overflow-y: auto;
     }
     .gate-event {
       display: flex;
-      gap: var(--space-3);
-      padding: var(--space-3);
-      border-bottom: 1px solid var(--colors-border);
+      gap: var(--spacing-scale-3);
+      padding: var(--spacing-scale-3);
+      border-bottom: 1px solid var(--colors-semantic-border-subtle);
     }
     .gate-event:last-child {
       border-bottom: none;
     }
     .gate-event-time {
       min-width: 100px;
-      color: var(--colors-text-muted);
-      font-size: var(--text-xs);
+      color: var(--colors-semantic-text-muted);
+      font-size: var(--typography-scale-xs);
       white-space: nowrap;
     }
     .gate-event-type {
       min-width: 120px;
       font-weight: 500;
-      color: var(--colors-text);
+      color: var(--colors-semantic-text-primary);
     }
     .gate-event-type.admitted {
-      color: var(--colors-success);
+      color: var(--colors-semantic-status-connected);
     }
     .gate-event-type.refused {
-      color: var(--colors-error);
+      color: var(--colors-primitive-error);
     }
     .gate-event-type.pending {
-      color: var(--colors-warning);
+      color: var(--colors-primitive-warning);
     }
     .gate-event-details {
       flex: 1;
       min-width: 0;
-      color: var(--colors-text-secondary);
-      font-size: var(--text-xs);
+      color: var(--colors-semantic-text-secondary);
+      font-size: var(--typography-scale-xs);
     }
     .gate-event-term {
-      font-family: var(--fonts-mono);
-      background: var(--colors-surface);
+      font-family: var(--typography-fontFamilies-data);
+      background: var(--colors-semantic-bg-panel);
       padding: 1px 4px;
-      border-radius: var(--radii-sm);
+      border-radius: var(--borderRadius-scale-sm);
     }
     .gate-event-reason {
-      margin-top: var(--space-1);
+      margin-top: var(--spacing-scale-1);
       font-style: italic;
     }
     .gate-event-actions {
       display: flex;
-      gap: var(--space-1);
+      gap: var(--spacing-scale-1);
     }
     .gate-action-btn {
-      padding: var(--space-1) var(--space-2);
-      font-size: var(--text-xs);
-      border: 1px solid var(--colors-border);
-      background: var(--colors-surface);
-      color: var(--colors-text);
-      border-radius: var(--radii-sm);
+      padding: var(--spacing-scale-1) var(--spacing-scale-2);
+      font-size: var(--typography-scale-xs);
+      border: 1px solid var(--colors-semantic-border-subtle);
+      background: var(--colors-semantic-bg-panel);
+      color: var(--colors-semantic-text-primary);
+      border-radius: var(--borderRadius-scale-sm);
       cursor: pointer;
       transition: background var(--transitions-fast);
     }
     .gate-action-btn:hover {
-      background: var(--colors-surface-hover);
+      background: var(--colors-semantic-bg-panel-hover);
     }
     .gate-action-btn.veto {
-      border-color: var(--colors-error);
-      color: var(--colors-error);
+      border-color: var(--colors-primitive-error);
+      color: var(--colors-primitive-error);
     }
     .gate-action-btn.veto:hover {
-      background: var(--colors-error-bg);
+      background: var(--colors-primitive-error);
     }
     .gate-action-btn.inject {
-      border-color: var(--colors-primary);
-      color: var(--colors-primary);
+      border-color: var(--colors-semantic-accent-primary);
+      color: var(--colors-semantic-accent-primary);
     }
     .gate-action-btn.inject:hover {
-      background: var(--colors-primary-bg);
+      background: var(--colors-semantic-accent-primary-subtle);
     }
     .empty-state {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: var(--space-8);
-      color: var(--colors-text-muted);
+      padding: var(--spacing-scale-8);
+      color: var(--colors-semantic-text-muted);
       text-align: center;
     }
     .empty-state s-icon {
       font-size: 48px;
-      margin-bottom: var(--space-3);
+      margin-bottom: var(--spacing-scale-3);
       opacity: 0.5;
     }
     .event-count {
-      font-size: var(--text-xs);
-      color: var(--colors-text-muted);
-      padding: var(--space-1) var(--space-3);
+      font-size: var(--typography-scale-xs);
+      color: var(--colors-semantic-text-muted);
+      padding: var(--spacing-scale-1) var(--spacing-scale-3);
     }
   `;
 
