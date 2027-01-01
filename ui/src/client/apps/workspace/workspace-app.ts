@@ -30,7 +30,11 @@ import '../../components/studio/focus-bags';
 import '../../components/studio/kernel-panel';
 import '../../components/studio/trace-replay';
 import '../../components/status-rail';
+import '../../components/instrument/counterfactual-panel';
 import '../../components/instrument/cycle-controls';
+import '../../components/instrument/derivation-hierarchy';
+import '../../components/instrument/drive-inspector';
+import '../../components/instrument/evidence-braid';
 import '../../components/instrument/gate-inspector';
 import '../../components/instrument/trace-viewer';
 
@@ -358,6 +362,10 @@ const workspaceInstrument: Composition = {
     { surface: 's-trace-viewer', area: 'rail' },
     { surface: 's-trace-replay', area: 'rail' },
     { surface: 's-gate-inspector', area: 'rail' },
+    { surface: 's-drive-inspector', area: 'rail' },
+    { surface: 's-derivation-hierarchy', area: 'rail' },
+    { surface: 's-evidence-braid', area: 'rail' },
+    { surface: 's-counterfactual-panel', area: 'rail' },
     { surface: 's-aspect-panel', area: 'rail' },
   ],
   globals: { ...GLOBALS, layer: 'concepts' },
@@ -377,6 +385,10 @@ const workspaceDebug: Composition = {
     { surface: 's-economy-panel' },
     { surface: 's-kernel-panel' },
     { surface: 's-focus-bags' },
+    { surface: 's-drive-inspector' },
+    { surface: 's-counterfactual-panel' },
+    { surface: 's-evidence-braid' },
+    { surface: 's-derivation-hierarchy' },
   ],
   globals: GLOBALS,
 };

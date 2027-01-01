@@ -339,6 +339,18 @@ The UI is an arrangement engine, not a set of pages.
     so the admission UI can show candidates/ambiguity plus a gate-verdict chip
     derived from the outcome record. `view.share-card` exports the
     selected/focused claim via `core/share-card.ts`.
+  - Instrumentation registration points: drives/calibration atoms live in
+    `core/drives.ts` (derived from cognitive events, explicit uncalibrated
+    state); counterfactual source ablation lives in `core/counterfactual.ts` +
+    `components/instrument/counterfactual-panel.ts` (read-only `GraphViewOverrides`
+    on `buildGraphViewSpec`); evidence braid in `core/evidence-braid.ts` +
+    `components/instrument/evidence-braid.ts`; hierarchical derivation tree in
+    `core/derivation-hierarchy.ts` + `components/instrument/derivation-hierarchy.ts`.
+    These surfaces mount in `workspace-instrument`/`workspace-debug`.
+  - Visual matrix registration: `tests/visual/matrix.ts` cells cover named
+    surfaces via `surface` and extra near-identical coverage via `covers`;
+    `tests/components/visual-coverage.test.ts` enforces the contract. Prune a
+    redundant cell only together with its baseline and a `covers` transfer.
   - Legacy app modules (`ask`, `hud`, `explore`, `goals`, `notebook`, `console`,
     `lab`, `studio`) and the old app shell/drawer were deleted in S2. Every
     capability lives in a Workspace preset/surface; do not add per-app entries.

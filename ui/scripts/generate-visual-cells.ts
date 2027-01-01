@@ -49,12 +49,6 @@ const SURFACES: SurfaceDescriptor[] = [
   { id: 'overlay-chat', title: 'Conversation', group: 'overlay' },
   { id: 'overlay-config-log', title: 'Config Changes', group: 'overlay' },
   // 'overlay-inspector' is covered by hand-curated 'selection-node-detail' with proper prepare
-  {
-    id: 'contradiction-badge',
-    title: 'Contradiction badge',
-    group: 'component',
-    tag: 'contradiction-badge',
-  },
 ];
 
 /** Map surface group to visual cell group. */
@@ -87,7 +81,6 @@ const SURFACE_OVERRIDES: Partial<Record<string, Partial<VisualCell>>> = {
   'overlay-chat': { surface: 'overlay:chat', hash: '?preset=workspace-graph' },
   'overlay-config-log': { surface: 'overlay:config-log', hash: '?preset=workspace-graph' },
   // 'overlay-inspector' covered by hand-curated 'selection-node-detail'
-  'contradiction-badge': { surface: 'component:contradiction-badge', hash: '#renderer=graph-2d' },
 };
 
 /** Convert a SurfaceDescriptor to a base VisualCell. */

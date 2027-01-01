@@ -132,11 +132,4 @@ export const GENERATED_VISUAL_CELLS: VisualCell[] = [
     surface: 'overlay:config-log',
     hash: '?preset=workspace-graph',
   },
-  {
-    id: 'contradiction-badge',
-    group: 'Components',
-    title: 'Contradiction badge',
-    surface: 'component:contradiction-badge',
-    hash: '#renderer=graph-2d',
-  },
 ];

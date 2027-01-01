@@ -124,7 +124,7 @@ export class WorkStatus extends BaseComponent {
           : html`<span class="badge" data-action="model-badge" title="Language model">
               Model: ${configured ? (provider.model ?? providerLabel(provider.id)) : 'None'}
               <button data-action="choose-model" aria-label="Choose a model" title="Choose a model"
-                @click=${() => dispatchCommand('overlay.provider')}><s-icon name="settings" size="12"></s-icon></button>
+                @click=${() => dispatchCommand('overlay.provider')}><s-icon name="settings" size="14"></s-icon></button>
             </span>`
       }
 
@@ -134,7 +134,7 @@ export class WorkStatus extends BaseComponent {
       <span class="badge">
         <details>
           <summary data-action="agent-menu" aria-label="Agent menu" title="Panels, runs, approvals and activity">
-            <s-icon name="brain" size="13"></s-icon><span>Agent</span>${approvals ? html` <span class="count">(${approvals})</span>` : ''}
+            <s-icon name="brain" size="14"></s-icon><span>Agent</span>${approvals ? html` <span class="count">(${approvals})</span>` : ''}
           </summary>
           <div class="menu" role="menu">
             ${

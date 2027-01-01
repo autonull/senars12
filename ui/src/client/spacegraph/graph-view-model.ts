@@ -42,6 +42,16 @@ import { focusRefId } from '../framework/coordinates';
 import { layoutRegistry } from '../utils/layout-registry';
 import { HTML_BODY_BUDGET } from '../utils/graph-scaling';
 
+/** Optional view-model overrides for read-only counterfactual projections. */
+export interface GraphViewOverrides {
+  readonly source?: string;
+  readonly lens?: string;
+  readonly layer?: GraphLayer;
+  readonly filter?: string | null;
+  readonly ablateSource?: string;
+  readonly omitModifier?: string;
+}
+
 const combineDatasets = (a: GraphDataset, b: GraphDataset): GraphDataset => {
   const nodeIds = new Set(a.nodes.map((node) => node.id));
   const nodes = [...a.nodes, ...b.nodes.filter((node) => !nodeIds.has(node.id))];
@@ -100,12 +110,15 @@ const toViewEdge = (edge: GraphDatasetEdge): GraphViewEdge => ({
 export function buildGraphViewSpec(
   dimension: GraphViewDimension,
   id: string,
-  scope?: ViewScope
+  scope?: ViewScope,
+  overrides: GraphViewOverrides = {}
 ): GraphViewSpec {
   const view = scope ?? getGlobalViewScope();
-  const lens = scope?.lens.get() ?? $activeLens.get();
-  const layer = (scope?.layer.get() ?? $graphLayer.get()) as GraphLayer;
-  const filter = scope?.filter.get() ?? $graphFilter.get();
+  const lens = overrides.lens ?? scope?.lens.get() ?? $activeLens.get();
+  const layer = (overrides.layer ?? scope?.layer.get() ?? $graphLayer.get()) as GraphLayer;
+  const filter = overrides.filter !== undefined
+    ? overrides.filter
+    : scope?.filter.get() ?? $graphFilter.get();
   const capabilityFilter = $capabilityFilter.get();
   const delta = evaluateLens(lens);
   const engineNodes = $graphNodes.get();
@@ -144,9 +157,12 @@ export function buildGraphViewSpec(
     delta,
   };
 
-  const rawSource = view.source.get();
+  const rawSource = overrides.source ?? view.source.get();
   const sourceId = resolveSourceId(rawSource, layer);
   const resolveDataset = (sid: string): GraphDataset => {
+    if (overrides.ablateSource === sid) {
+      return { nodes: [], edges: [], metrics: [], provenance: [] };
+    }
     const descriptor = getGraphSource(sid) ?? getGraphSource('reasoning:all');
     return descriptor
       ? descriptor.resolve(ctx)
@@ -163,7 +179,9 @@ export function buildGraphViewSpec(
   // existing URLs and presets never fork into a second path.
   const implicit: GraphModifierInstance[] = [{ id: 'lens' }, { id: 'filter' }];
   if (rawSource === 'auto' && layer !== 'both') implicit.splice(1, 0, { id: 'layer', params: { layer } });
-  const modifiers = [...implicit, ...view.modifiers.get()];
+  const modifiers = [...implicit, ...view.modifiers.get()].filter(
+    (modifier) => modifier.id !== overrides.omitModifier
+  );
   dataset = applyGraphModifiers(dataset, modifiers, ctx);
 
   const nodes = dataset.nodes.map(toViewNode);

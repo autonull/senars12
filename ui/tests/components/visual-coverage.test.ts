@@ -30,15 +30,22 @@ const requiredSurfaces = (): string[] => [
   ...[...$panels.get().keys()].map((id) => `panel:${id}`),
 ];
 
+const coveredSurfaces = (): Set<string> =>
+  new Set(
+    VISUAL_CELLS.flatMap((cell) => [cell.surface, ...(cell.covers ?? [])]).filter(
+      (key): key is string => Boolean(key)
+    )
+  );
+
 describe('visual coverage', () => {
   it('has a screenshot cell for every registered surface, or a declared gap', () => {
-    const covered = new Set(VISUAL_CELLS.map((cell) => cell.surface).filter(Boolean));
+    const covered = coveredSurfaces();
     const uncovered = requiredSurfaces().filter((key) => !covered.has(key) && !KNOWN_GAPS.has(key));
     expect(uncovered).toEqual([]);
   });
 
   it('carries no stale gap — every gap names a still-required, still-uncaptured surface', () => {
-    const covered = new Set(VISUAL_CELLS.map((cell) => cell.surface).filter(Boolean));
+    const covered = coveredSurfaces();
     const required = new Set(requiredSurfaces());
     const stale = [...KNOWN_GAPS].filter((key) => !required.has(key) || covered.has(key));
     expect(stale).toEqual([]);

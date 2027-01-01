@@ -124,7 +124,7 @@ export class LayoutMenu extends BaseComponent {
     });
     return html`
       <details>
-        <summary title="Layout actions and docking menu" aria-label="Layout menu"><s-icon name="fit" size="13"></s-icon><span>Layout</span></summary>
+        <summary title="Layout actions and docking menu" aria-label="Layout menu"><s-icon name="fit" size="14"></s-icon><span>Layout</span></summary>
         <div class="menu" role="menu" aria-label="Layout actions">
           <div class="context">
             ${snapshot.activePaneTitle

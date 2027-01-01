@@ -21,6 +21,8 @@ export interface ViewAdapter {
   readonly tag: string;
   readonly budgets: readonly Budget[];
   readonly interactions: readonly Interaction[];
+  /** Display-option keys this adapter consumes; empty means it ignores host options. */
+  readonly optionKeys?: readonly string[];
 }
 
 /** Registry mapping shape -> ViewAdapter[] (multiple adapters per shape for different budgets). */

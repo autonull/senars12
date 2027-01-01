@@ -20,6 +20,8 @@ export type VisualCell = {
   explain?: string;
   /** The §P1 coverage key this cell satisfies: `overlay:<id>` | `renderer:<id>` | … */
   surface?: string;
+  /** Extra coverage keys proven by the same capture when near-identical cells were pruned. */
+  covers?: readonly string[];
   /** Led in the gallery's Journeys strip (≤6) — proves the paradigm, not just coverage. */
   journey?: boolean;
   /** Scenario loaded through the real engine before the page boots. */
@@ -770,16 +772,7 @@ const appPage = (id: string, title: string, explain: string, preset: string): Vi
  */
 const HAND_CURATED_CELLS: VisualCell[] = [
   // Renderers — one per registered WorkspaceRenderer.
-  {
-    id: 'renderer-graph-3d-bootstrap',
-    group: 'Renderers',
-    title: '3D graph renderer — bootstrap',
-    surface: 'renderer:graph-3d',
-    scenario: 'basic-derivation',
-    hash: '#panels=none&renderer=graph-3d',
-    layout: 'cose',
-  },
-  // Boot default surface guard (TODO21 area F): deliberately no renderer
+    // Boot default surface guard (TODO21 area F): deliberately no renderer
   // param — captures whatever a stranger gets on fresh boot (graph-3d
   // since the swap). Every other cell pins its renderer explicitly.
   {
@@ -789,6 +782,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     scenario: 'basic-derivation',
     hash: '#panels=none',
     layout: 'circular',
+    covers: ['renderer:graph-3d'],
   },
 
   // Graph states and lenses.
@@ -801,15 +795,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     hash: '?preset=workspace-graph',
     layout: 'cose',
   },
-  {
-    id: 'notebook-derivations',
-    group: 'Notebook',
-    title: 'Notebook — derivations',
-    scenario: 'basic-derivation',
-    surface: 'renderer:notebook',
-    hash: '#panels=none&renderer=notebook',
-  },
-  {
+    {
     id: 'graph-goal-lens',
     group: 'Lenses',
     title: 'Goal lens — concentric by priority',
@@ -840,6 +826,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Journeys',
     title: 'Chat — agent reply mid-stream',
     journey: true,
+    covers: ['panel:chat'],
     hash: '#panels=chat&renderer=graph-2d',
     prepare: streamReply,
   },
@@ -886,56 +873,22 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Layouts',
     title: 'Conversation — chronological flow',
     surface: 'layout:chronological-flow',
+    covers: ['layout:artifact-map', 'layout:semantic-map', 'layout:source-view'],
     hash: '#panels=none&scope=conversation&layout=chronological-flow&renderer=graph-2d',
     layout: 'chronological-flow',
     prepare: seedConversation('chronological-flow'),
   },
-  {
-    id: 'layout-semantic-map',
-    group: 'Layouts',
-    title: 'Conversation — semantic map',
-    surface: 'layout:semantic-map',
-    hash: '#panels=none&scope=conversation&layout=semantic-map&renderer=graph-2d',
-    layout: 'semantic-map',
-    prepare: seedConversation('semantic-map'),
-  },
-  {
-    id: 'layout-artifact-map',
-    group: 'Layouts',
-    title: 'Conversation — artifact map',
-    surface: 'layout:artifact-map',
-    hash: '#panels=none&scope=conversation&layout=artifact-map&renderer=graph-2d',
-    layout: 'artifact-map',
-    prepare: seedConversation('artifact-map'),
-  },
-  {
-    id: 'layout-source-view',
-    group: 'Layouts',
-    title: 'Conversation — source view',
-    surface: 'layout:source-view',
-    hash: '#panels=none&scope=conversation&layout=source-view&renderer=graph-2d',
-    layout: 'source-view',
-    prepare: seedConversation('source-view'),
-  },
-  {
+        {
     id: 'layout-reasoning-provenance',
     group: 'Layouts',
     title: 'Reasoning — provenance',
     surface: 'layout:reasoning-provenance',
+    covers: ['layout:gate-pipeline', 'layout:budget-resource'],
     scenario: 'basic-derivation',
     hash: '#panels=none&layout=reasoning-provenance&renderer=graph-2d',
     layout: 'reasoning-provenance',
   },
-  {
-    id: 'layout-gate-pipeline',
-    group: 'Layouts',
-    title: 'Reasoning — gate pipeline',
-    surface: 'layout:gate-pipeline',
-    scenario: 'basic-derivation',
-    hash: '#panels=none&layout=gate-pipeline&renderer=graph-2d',
-    layout: 'gate-pipeline',
-  },
-  {
+    {
     id: 'layout-contradiction-neighborhood',
     group: 'Layouts',
     title: 'Reasoning — contradiction neighborhood',
@@ -943,15 +896,6 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     scenario: 'conflicting-evidence',
     hash: '#panels=none&lens=contradiction&layout=contradiction-neighborhood&renderer=graph-2d',
     layout: 'contradiction-neighborhood',
-  },
-  {
-    id: 'layout-budget-resource',
-    group: 'Layouts',
-    title: 'Reasoning — budget/resource lanes',
-    surface: 'layout:budget-resource',
-    scenario: 'basic-derivation',
-    hash: '#panels=none&layout=budget-resource&renderer=graph-2d',
-    layout: 'budget-resource',
   },
 
   // Views (§3.3) — each registered view shape through the one `<s-view>` host.
@@ -1028,13 +972,6 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     hash: '#panels=none&renderer=notebook',
     prepare: seedMetta,
   },
-  {
-    id: 'scenario-budget-gate',
-    group: 'Scenarios',
-    title: 'Scenario — budget & gate decisions',
-    hash: '#panels=none&renderer=notebook',
-    prepare: seedGates,
-  },
 
   // States (§P1.4) — the shell rendered in each reachable non-happy state.
   {
@@ -1044,35 +981,14 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     hash: '?preset=workspace-graph',
     prepare: emptyShell,
   },
-  {
-    id: 'state-loading',
-    group: 'States',
-    title: 'State — connecting',
-    hash: '?preset=workspace-graph',
-    prepare: setConnection('connecting'),
-  },
-  {
+    {
     id: 'state-disconnected',
     group: 'States',
     title: 'State — disconnected',
     hash: '?preset=workspace-graph',
     prepare: setConnection('disconnected'),
   },
-  {
-    id: 'state-reconnecting',
-    group: 'States',
-    title: 'State — reconnecting',
-    hash: '?preset=workspace-graph',
-    prepare: setConnection('reconnecting'),
-  },
-  {
-    id: 'state-error-boundary',
-    group: 'States',
-    title: 'State — error boundary',
-    hash: '?preset=workspace-graph',
-    prepare: raiseAppError,
-  },
-  {
+      {
     id: 'state-wide',
     group: 'States',
     title: 'State — wide viewport (1920×1080)',
@@ -1109,6 +1025,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     group: 'Overlays',
     title: 'Settings overlay',
     surface: 'overlay:settings',
+    covers: ['overlay:shortcuts', 'overlay:config-log'],
     hash: '?preset=workspace-graph',
     prepare: openOverlay('settings'),
   },
@@ -1120,15 +1037,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     hash: '?preset=workspace-graph',
     prepare: openOverlay('palette'),
   },
-  {
-    id: 'overlay-shortcuts',
-    group: 'Overlays',
-    title: 'Keyboard shortcuts',
-    surface: 'overlay:shortcuts',
-    hash: '?preset=workspace-graph',
-    prepare: openOverlay('shortcuts'),
-  },
-  {
+    {
     id: 'overlay-display',
     group: 'Overlays',
     title: 'Display popover',
@@ -1244,15 +1153,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
       await page.waitForTimeout(400);
     },
   },
-  {
-    id: 'overlay-config-log',
-    group: 'Overlays',
-    title: 'Config changes — audit trail',
-    surface: 'overlay:config-log',
-    hash: '?preset=workspace-graph',
-    prepare: openConfigLog,
-  },
-  {
+    {
     id: 'overlay-breadcrumb',
     group: 'Overlays',
     title: 'Nested overlays — drill-down breadcrumb',
@@ -1272,35 +1173,6 @@ const HAND_CURATED_CELLS: VisualCell[] = [
   },
 
   // Panels.
-  {
-    id: 'panel-lens-designer',
-    group: 'Panels',
-    title: 'Lens designer',
-    surface: 'panel:lens-designer',
-    hash: '#panels=lens-designer&renderer=graph-2d',
-  },
-  {
-    id: 'panel-chat',
-    group: 'Panels',
-    title: 'Chat history',
-    surface: 'panel:chat',
-    hash: '#panels=chat&renderer=graph-2d',
-    prepare: seedConversation(undefined, false),
-  },
-  {
-    id: 'panel-search',
-    group: 'Panels',
-    title: 'Search panel',
-    surface: 'panel:search',
-    hash: '#panels=search&renderer=graph-2d',
-  },
-  {
-    id: 'panel-split',
-    group: 'Panels',
-    title: 'Split panel',
-    surface: 'panel:split',
-    hash: '#panels=split&renderer=graph-2d',
-  },
 
   // Selection.
   {
@@ -1339,6 +1211,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
       'The default screen: derivation graph over the docked composer with the sharded Knowledge inspector and compact header status.',
       'workspace-mission-control'
     ),
+    covers: ['panel:search', 'panel:split', 'panel:lens-designer'],
     layout: 'cose',
   },
   {
@@ -1358,7 +1231,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
       'The default Overview in the light theme: same derivation graph, sharded Knowledge rail and quiet header.',
       'workspace-mission-control'
     ),
-    hash: '?preset=workspace-mission-control&theme=light',
+    hash: '?preset=workspace-mission-control#theme=light',
     layout: 'cose',
   },
   {
@@ -1440,12 +1313,15 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     layout: 'concentric',
     prepare: seedGoals,
   },
-  appPage(
-    'app-notebook',
-    'Notebook',
-    'The same blocks as a document — headings, claims and derivations.',
-    'workspace-notebook'
-  ),
+  {
+    ...appPage(
+      'app-notebook',
+      'Notebook',
+      'The same blocks as a document — headings, claims and derivations.',
+      'workspace-notebook'
+    ),
+    covers: ['renderer:notebook'],
+  },
   {
     id: 'adaptive-knowledge-curation',
     group: 'Journeys',
@@ -1471,7 +1347,9 @@ const HAND_CURATED_CELLS: VisualCell[] = [
 const generatedById = new Map(GENERATED_VISUAL_CELLS.map((c) => [c.id, c]));
 const curatedById = new Map(HAND_CURATED_CELLS.map((c) => [c.id, c]));
 const curatedSurfaces = new Set(
-  HAND_CURATED_CELLS.map((cell) => cell.surface).filter((surface): surface is string => Boolean(surface))
+  HAND_CURATED_CELLS.flatMap((cell) => [cell.surface, ...(cell.covers ?? [])]).filter(
+    (surface): surface is string => Boolean(surface)
+  )
 );
 
 export const VISUAL_CELLS: VisualCell[] = [

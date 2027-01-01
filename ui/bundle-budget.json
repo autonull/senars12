@@ -1,7 +1,7 @@
 {
-  "totalGzipBytes": 516096,
-  "maxChunkGzipBytes": 196608,
-  "maxChunkRawBytes": 667648,
+  "totalGzipBytes": 532480,
+  "maxChunkGzipBytes": 212992,
+  "maxChunkRawBytes": 692224,
   "maxChunks": 22,
-  "justification": "TODO36: sharded Knowledge inspector surfaces, graph source/modifier/widget registries and flat Treemap/Bubble visualizations (+17 KiB gzip). TODO37: edge-opacity encoding, workspace-edge styles, deeper graph legend, URL/workspace view-option mirror, gate inbox filters and minimap heat mode (+2.2 KiB gzip deliberate)."
+  "justification": "TODO36: sharded Knowledge inspector surfaces, graph source/modifier/widget registries and flat Treemap/Bubble visualizations (+17 KiB gzip). TODO37: edge-opacity encoding, workspace-edge styles, deeper graph legend, URL/workspace view-option mirror, gate inbox filters, minimap heat mode, drives/calibration inspector, counterfactual ablation, evidence braid and derivation hierarchy (+10.2 KiB gzip deliberate)."
 }

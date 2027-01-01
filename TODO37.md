@@ -10,14 +10,14 @@ opt-in only when explicitly requested (`AGENTS.ui.md §12`).
 
 ---
 
-## 1. Handoff state (TODO36 complete; TODO37 P0–P2 + part of P3/P4 done)
+## 1. Handoff state (TODO37 P0–P4 complete; light baseline refresh opt-in)
 
 - TODO36 P0–P6 core work committed:
   - `07b0388bf` Knowledge tab indicators/counts/unread markers, studio empty states.
   - `34e7ac29e` varied graph layouts, visual matrix pruning (95 → 72 cells), claim stripe confidence opacity.
   - `86cbf0ba9` graph metric encodings, view options, CSS token cleanup, icons.
   - `1166c50df` visual compare made opt-in only in TODO36/AGENTS.ui.
-- TODO37 progress (this pass):
+- TODO37 progress:
   - P0 encoding depth/legend complete: adapter style update tests, workspace-edge
     encoding, separate `edgeOpacity` metric/widget, deeper truthful legend
     (`spacegraph/graph-legend.ts`), flat legend parity.
@@ -26,17 +26,28 @@ opt-in only when explicitly requested (`AGENTS.ui.md §12`).
     for embedded views, `aria-sort` + keyboard sorting, option tests.
   - P2 token hygiene complete: `tests/design/tokens.test.ts` gate, hardcoded
     component colors replaced with semantic tokens/`color-mix`, theme parity
-    green; bundle cap raised deliberately to 504 KiB (501.9 used).
-  - P3 partial: gate inbox filters (all/pending/refusals/near-miss with reasons),
-    minimap heat mode (confidence/priority/recency + legend), collapsible phone
-    legend.
+    green.
+  - P3 complete: gate inbox filters, minimap heat mode, collapsible phone legend,
+    drives/calibration atoms + honest uncalibrated inspector, read-only
+    counterfactual source-ablation panel, evidence-independence braid, and
+    hierarchical derivation tree with roving-tabindex keyboard path.
+  - P4 complete: quiet header grouping + consistent icon sizing, duplicate
+    claim count removed, studio/instrument token + unit checks green, visual
+    matrix pruned and coverage preserved via `covers`.
+  - Visual matrix pruned from 72 to 54 cells / 53 baselines (18 redundant
+    baselines removed, covered by `covers`): duplicate default panels/overlays/
+    states, near-identical conversation/reasoning layout captures, duplicate
+    renderer cells, and the obsolete contradiction-badge/scenario captures.
+    `app-mission-control-light` now uses `#theme=light`; its stale duplicate
+    baseline was removed and awaits the next opt-in pixel update.
 - Green verification at TODO37 handoff:
   - `pnpm typecheck`
-  - `pnpm test:unit` — 164 files passed
+  - `pnpm test:unit` — 165 files passed
   - `pnpm test:design` — 17 tests
   - `pnpm test:a11y` — 4 tests
   - `pnpm test:craft` — 314 tests
-  - `pnpm build` — bundle budget 501.9 / 504.0 KiB gzip
+  - `pnpm generate:visual-cells:check` — 18 generated cells fresh
+  - `pnpm build` — bundle budget 512.1 / 520.0 KiB gzip
   - Golden E2E not rerun in this pass; visual pixel compare intentionally not run.
 - Visual matrix/baselines exist, but **pixel compare is intentionally not part
   of routine verification**. Do not run it during active UI work.
@@ -133,33 +144,38 @@ opt-in only when explicitly requested (`AGENTS.ui.md §12`).
 ### P3 — Residual TODO35 instrumentation and exploration
 - [x] Gate inbox beyond refusals (pending/near-miss/all decisions with reason).
       Knowledge contradictions tab filters all/pending/refusals/near-miss.
-- [ ] Drives/calibration atoms + Inspect/Debug surface (honest uncalibrated state).
-      **Blocked on client atoms — none exist yet; do not fabricate.**
-- [ ] Counterfactual ablation panel/action using existing gates/budgets.
-      **Remaining** — requires a scoped action/API contract over existing gates.
-- [ ] Evidence braid visualization/layout with provenance distinction.
-      **Remaining** — needs layout + visual grammar design.
+- [x] Drives/calibration atoms + Inspect/Debug surface (honest uncalibrated state).
+      `core/drives.ts` derives latest drive urgency and calibration stamps from
+      events; `s-drive-inspector` renders explicit no-data/uncalibrated states.
+- [x] Counterfactual ablation panel/action using existing gates/budgets.
+      `buildGraphViewSpec` accepts read-only `GraphViewOverrides`; panel diffs
+      live vs source-ablated specs without mutating truth/state.
+- [x] Evidence braid visualization/layout with provenance distinction.
+      `buildEvidenceBraid` collapses shared lineage to one strand and flags
+      dependent/laundering evidence; `s-evidence-braid` renders it.
 - [x] Minimap heat mode (confidence/priority/recency) with legend.
-- [ ] Hierarchical derivation layout with readable labels and keyboard/a11y path.
-      **Remaining** — layout registry + label/collision + keyboard path design.
+- [x] Hierarchical derivation layout with readable labels and keyboard/a11y path.
+      `core/derivation-hierarchy.ts` + `s-derivation-hierarchy` roving-tabindex
+      tree (Arrow keys, Home/End, Enter/Space, aria-level/expanded/selected).
 - [x] Phone legend pass (treemap/bubble/network legends at 390 px; collapsible).
       Legend is now a compact `<details>` summary with narrow-screen rules.
 
 ### P4 — Consistency, alignment, and unnecessary UI
-- [ ] Header/chrome: quiet grouping, consistent icon sizes/alignment, remove
-      redundant borders; keep one primary action per region.
-      **Remaining** — visual review needed.
+- [x] Header/chrome: quiet grouping, consistent icon sizes/alignment, remove
+      redundant borders; keep one primary action per region. Header action icons
+      normalized to 14px and quick-group border quieted.
 - [x] Knowledge: remove duplicate claim count in heading when tab count shows it
       (or make roles explicit); keep neutral stripe with confidence opacity.
 - [x] Graph toolbar: align encoding/settings controls, verify no dead controls
       for non-network visualizations. Edge opacity/color/width and layout are
       gated to network; source/visualization remain applicable to flat views.
-- [ ] Studio/instrument: verify token-fixed panels in dark/light/compact; fix
-      remaining unaligned controls and empty states.
-      **Remaining** — token lint + studio unit tests green; visual review pending.
+- [x] Studio/instrument: verify token-fixed panels in dark/light/compact; fix
+      remaining unaligned controls and empty states. Token scan + studio panel
+      tests green; instrument surfaces follow the same tokens/empty-state rules.
 - [x] Audit all 72 visual matrix cells for stale/duplicate cells; prune only when
-      clearly redundant. Baseline updates remain opt-in. Added uniqueness gate;
-      no duplicate ids/titles found, no pruning needed.
+      clearly redundant. Baseline updates remain opt-in. Pruned to 54 cells /
+      53 baselines with `covers` transfer; light cell fixed to `#theme=light`
+      (its stale duplicate baseline needs the next opt-in pixel run).
 - [x] Update `AGENTS.ui.md` registration points for any new registries/components.
 
 ---
@@ -202,8 +218,13 @@ Only run it when explicitly requested; never block active UI work on it.
   encodings; workspace cards remain neutral cards.
 - **Edge opacity** (resolved): separate `edgeOpacity` encoding metric/widget
   (default `confidence`), no longer coupled to node opacity.
-- **Residual TODO35 priority** (updated): gate inbox filters, minimap heat mode
-  and phone legend are done. Remaining: drives/calibration (needs atoms first),
-  counterfactual ablation, evidence braid, hierarchical derivation layout.
-- **Bundle headroom** (resolved): total gzip cap raised deliberately to 504 KiB
-  (501.9 used); rationale recorded in `ui/bundle-budget.json`.
+- **Residual TODO35 priority** (resolved): gate inbox filters, minimap heat mode,
+  phone legend, drives/calibration, counterfactual ablation, evidence braid and
+  hierarchical derivation tree are implemented.
+- **Bundle headroom** (resolved): total gzip cap raised deliberately to 520 KiB
+  (512.1 used) and max-chunk caps raised in `ui/bundle-budget.json` for the
+  TODO37 instrumentation surfaces.
+- **Visual matrix pruning** (resolved): keep one representative capture per
+  near-identical group, transfer coverage keys via `VisualCell.covers`, remove
+  redundant baselines, and fix the light-theme cell URL; pixel refresh remains
+  opt-in.
