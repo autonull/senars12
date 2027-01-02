@@ -1,9 +1,9 @@
 # TODO40.md — Remaining SeNARS work after TODO39
 
-**Status (2027-01-02):** TODO39 Iterations 1–24 are complete. Workstreams A, B,
-and C are complete. Remaining work is request-gated visual review (D) and
-optional backlog (E). This file is the active tracker; `TODO39.md` is the
-historical refinement plan.
+**Status (2027-01-02):** TODO39 Iterations 1–24 are complete. Workstreams A–D
+are complete. Remaining work is only optional backlog (E), gated on explicit
+need. This file is the active tracker; `TODO39.md` is the historical refinement
+plan.
 
 Reconsolidation findings:
 
@@ -24,7 +24,7 @@ Read with `AGENTS.md`, `AGENTS.ui.md`, and `TODO39.md` for completed context.
 | 1 | A. `ui-contract` source/dist/export coherence | P1 | None | ✅ Done |
 | 2 | B. Adaptive runtime remaining seams | P2 | None | ✅ Done (candidate 4 deferred) |
 | 3 | C. Shared Systems inspection contract | P2 | After A (contract path trusted) | ✅ Done |
-| 4 | D. Milestone visual review + Systems layout decision | P1 when requested | Explicit request/milestone | ⏳ Request-gated |
+| 4 | D. Milestone visual review + Systems layout decision | P1 when requested | Explicit request/milestone | ✅ Done |
 | 5 | E. Optional backlog | P3 | Explicit need | ⏳ Optional |
 
 One iteration is one shippable, revertible commit. Keep gates green per commit.
@@ -134,7 +134,15 @@ local `*Like` copies.
 
 ## D. Milestone visual review + Systems layout decision (request-gated)
 
-**Status:** ⏳ Remaining — request-gated; no routine action.
+**Status:** ✅ Complete (2027-01-02). Reviewed targeted dark/light/narrow/phone
+cells (`app-mission-control`, `-light`, `-narrow`) plus `workspace-systems`;
+targeted pixel update produced no baseline drift and full `pnpm test:visual`
+passed (60 tests).
+
+**Decision:** Keep the 13 Systems panels in one responsive grid. The grid keeps
+all live snapshots visible in one scan and each panel scrolls independently; a
+grouped/tabbed layout would hide status behind navigation without fixing
+content density. `AGENTS.ui.md` convention unchanged.
 
 **Trigger:** explicit request or milestone. Pixel capture is not a routine gate.
 
@@ -151,7 +159,8 @@ local `*Like` copies.
 - Record the decision in this file and update `TODO39.md` §7 or `AGENTS.ui.md`
   only if the guide's convention changes.
 
-**Exit:** reviewed baselines, recorded layout decision, semantic gates unchanged.
+**Exit:** ✅ reviewed baselines, recorded layout decision, semantic gates
+unchanged.
 
 ## E. Optional backlog (P3)
 
