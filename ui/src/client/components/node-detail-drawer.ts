@@ -1,8 +1,7 @@
 import type { GraphNodeData } from '@senars/core';
 import { debounce } from '@senars/util/async';
-import { css, html } from 'lit';
+import { html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import { EDGE_TYPES } from '../../shared/constants';
 import { artifactViewSpec } from '../core/artifacts';
 import { dispatchCommand } from '../core/commands';
 import { type ExplainLink, explainModel } from '../core/explain';
@@ -33,164 +32,20 @@ import {
   updateNodeData,
   type WorkspaceOp,
 } from '../core/index';
-import { fieldMeta, formatField } from '../utils/field-catalog';
-import { renderField } from '../utils/render-field';
-import { theme, truthColor } from '../utils/theme';
+import { nodeDetailStyles } from './node-detail-styles';
+import {
+  renderNodeActions,
+  renderNodeEdge,
+  renderNodeHistory,
+  renderNodeLinks,
+  renderNodeOverview,
+} from './node-detail-views';
 
 type TabId = 'overview' | 'links' | 'actions' | 'edge' | 'history';
 
-/** Convert engine-prefixed nodeType (e.g. "nar:concept", "metta:atom") to a user-friendly label. */
-function formatNodeType(nodeType: string): string {
-  const labels: Record<string, string> = {
-    'nar:concept': 'Concept',
-    'metta:atom': 'Atom',
-    'metta:skill': 'Skill',
-  };
-  return labels[nodeType] ?? nodeType;
-}
-
 @customElement('node-detail-drawer')
 export class NodeDetailDrawer extends BaseComponent {
-  static override styles = css`
-    :host {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-      overflow: hidden;
-    }
-    .tabs {
-      display: flex;
-      border-bottom: 1px solid var(--colors-semantic-border-subtle);
-      flex-shrink: 0;
-    }
-    .tab {
-      flex: 1;
-      padding: var(--spacing-scale-2) var(--spacing-scale-3);
-      border: none;
-      background: transparent;
-      color: var(--colors-semantic-text-muted);
-      font-family: var(--typography-fontFamilies-data);
-      font-size: var(--typography-scale-xs);
-      cursor: pointer;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      transition: var(--transitions-fast);
-    }
-    .tab:hover {
-      color: var(--colors-semantic-text-primary);
-      background: var(--colors-semantic-bg-panel);
-    }
-    .tab.active {
-      color: var(--colors-semantic-accent-primary);
-      border-bottom: 2px solid var(--colors-semantic-accent-primary);
-    }
-    .content {
-      flex: 1;
-      overflow-y: auto;
-      padding: var(--spacing-scale-3);
-      font-family: var(--typography-fontFamilies-data);
-      font-size: var(--typography-scale-xs);
-    }
-    .field {
-      display: flex;
-      justify-content: space-between;
-      padding: var(--spacing-scale-2) 0;
-      border-bottom: 1px solid var(--colors-semantic-border-subtle);
-    }
-    .field-label {
-      color: var(--colors-semantic-text-muted);
-    }
-    .field-value {
-      color: var(--colors-semantic-text-primary);
-      font-variant-numeric: tabular-nums;
-    }
-    .section-title {
-      font-size: var(--typography-scale-xs);
-      color: var(--colors-semantic-text-muted);
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      margin: var(--spacing-scale-3) 0 var(--spacing-scale-2);
-    }
-    .link-item {
-      display: flex;
-      align-items: baseline;
-      gap: var(--spacing-scale-2);
-      width: 100%;
-      padding: var(--spacing-scale-2) 0;
-      border: none;
-      border-bottom: 1px solid var(--colors-semantic-border-subtle);
-      background: transparent;
-      color: var(--colors-semantic-text-primary);
-      font-family: var(--typography-fontFamilies-data);
-      font-size: var(--typography-scale-xs);
-      text-align: left;
-      cursor: pointer;
-      transition: var(--transitions-fast);
-    }
-    .link-item:hover {
-      color: var(--colors-semantic-accent-primary);
-    }
-    .link-label {
-      flex: 1;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .chip {
-      flex-shrink: 0;
-      color: var(--colors-semantic-text-muted);
-      font-variant-numeric: tabular-nums;
-    }
-    .link-type {
-      font-size: 0.6rem;
-      color: var(--colors-semantic-text-muted);
-      background: var(--colors-semantic-bg-panel);
-      padding: 1px 4px;
-      border-radius: 2px;
-      text-transform: uppercase;
-    }
-    .action-btn {
-      display: flex;
-      align-items: center;
-      gap: var(--spacing-scale-2);
-      width: 100%;
-      padding: var(--spacing-scale-2) var(--spacing-scale-3);
-      border: 1px solid var(--colors-semantic-border-subtle);
-      border-radius: var(--borderRadius-component-button);
-      background: transparent;
-      color: var(--colors-semantic-text-primary);
-      font-family: var(--typography-fontFamilies-data);
-      font-size: var(--typography-scale-xs);
-      cursor: pointer;
-      margin-bottom: var(--spacing-scale-2);
-      transition: var(--transitions-fast);
-    }
-    .action-btn:hover {
-      border-color: var(--colors-semantic-accent-primary);
-      color: var(--colors-semantic-accent-primary);
-    }
-    .link-filter {
-      width: 100%;
-      background: var(--colors-semantic-bg-base);
-      border: 1px solid var(--colors-semantic-border-subtle);
-      border-radius: var(--borderRadius-component-input);
-      color: var(--colors-semantic-text-primary);
-      font-family: var(--typography-fontFamilies-data);
-      font-size: var(--typography-scale-xs);
-      padding: var(--spacing-scale-1) var(--spacing-scale-2);
-      outline: none;
-      margin-bottom: var(--spacing-scale-2);
-    }
-    .link-filter:focus {
-      border-color: var(--colors-semantic-border-focus);
-    }
-    .empty {
-      color: var(--colors-semantic-text-muted);
-      text-align: center;
-      padding: var(--spacing-scale-4);
-      font-style: italic;
-    }
-  `;
+  static override styles = nodeDetailStyles;
   @state() private activeTab: TabId = 'overview';
   @state() private node: GraphNodeData | null = null;
   @state() private edgeData: Record<string, unknown> | null = null;
@@ -417,226 +272,53 @@ export class NodeDetailDrawer extends BaseComponent {
   }
 
   private renderOverview() {
-    const n = this.node;
-    if (!n) return html``;
-    const nodeId = n.id ?? '';
-    const truthFill = truthColor(this.truthFrequency);
-    return html`
-      <div class="section-title">Node Details</div>
-      <div class="field">
-        <span class="field-label">Term</span>
-        <span class="field-value">${n.term ?? n.label ?? nodeId}</span>
-      </div>
-      <div class="field">
-        <span class="field-label">Type</span>
-        <span class="field-value">${formatNodeType(n.nodeType)}</span>
-      </div>
-      <div class="field">
-        <span class="field-label">${fieldMeta('node.priority').label}</span>
-        <span class="field-value">${formatField('node.priority', n.priority)}</span>
-      </div>
-      <div class="field">
-        <span class="field-label">${fieldMeta('node.confidence').label}</span>
-        <span class="field-value">${formatField('node.confidence', n.confidence)}</span>
-      </div>
-      ${
-        n.isContradiction
-          ? html`
-            <div class="field">
-              <span class="field-label">Contradiction</span>
-              <span
-                class="field-value"
-                style="color:${theme.colors.accentAmber};display:flex;align-items:center;gap:4px"
-              >
-                <s-icon name="warning" size="12"></s-icon>
-                Detected
-              </span>
-            </div>
-          `
-          : ''
-      }
-      <div class="section-title">Truth Value</div>
-      <div class="field">
-        <span class="field-label">${fieldMeta('truth.frequency').label}</span>
-        <span class="field-value" style="display:flex;align-items:center;gap:6px">
-          ${renderField(
-            {
-              type: 'slider',
-              min: 0,
-              max: 1,
-              step: 0.01,
-              style: `width:80px;accent-color:${truthFill}`,
-            },
-            this.truthFrequency,
-            (v) => this.onTruthInput(Number(v))
-          )}
-            <span
-              style="color:${truthFill};font-weight:bold"
-            >
-              ${formatField('truth.frequency', this.truthFrequency)}
-            </span>
-            <span
-              style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${truthFill}"
-            ></span>
-          </span>
-        </div>
-      <div class="field">
-        <span class="field-label">${fieldMeta('truth.confidence').label}</span>
-        <span class="field-value">${formatField('truth.confidence', this.truthConfidence)}</span>
-      </div>
-      ${
-        this.derivations.length > 0
-          ? html`
-            <div class="section-title">Explanation</div>
-            <button class="action-btn" data-action="why" @click=${this.openWhy}>
-              Why? — see the proof
-            </button>
-          `
-          : ''
-      }
-      ${
-        n.punctuation
-          ? html`
-            <div class="field">
-              <span class="field-label">Punctuation</span>
-              <span class="field-value">${n.punctuation}</span>
-            </div>
-          `
-          : ''
-      }
-    `;
+    const node = this.node;
+    if (!node) return html``;
+    return renderNodeOverview({
+      node,
+      nodeId: node.id ?? '',
+      truthFrequency: this.truthFrequency,
+      truthConfidence: this.truthConfidence,
+      hasDerivations: this.derivations.length > 0,
+      onTruthInput: (value) => this.onTruthInput(value),
+      onWhy: this.openWhy,
+    });
   }
-
   private renderEdge() {
-    const ed = this.edgeData;
-    if (!ed) return html``;
-    const hasTruth = ed.weight !== undefined;
+    const edge = this.edgeData;
+    if (!edge) return html``;
     const nodes = $graphNodes.get();
-    const sourceLabel = nodes.get(ed.source as string)?.label ?? (ed.source as string);
-    const targetLabel = nodes.get(ed.target as string)?.label ?? (ed.target as string);
-    const edgeId = `${ed.source}->${ed.target}`;
-    const linkRef = linkRefFor(narsBackend, edgeId);
+    const source = String(edge.source);
+    const target = String(edge.target);
     const graph = $workspaceGraph.get();
-    const targetRef = resolveBlockRef(graph, narsBackend, String(ed.target));
+    const targetRef = resolveBlockRef(graph, narsBackend, target);
     const targetBlock = targetRef ? graph.blocks.get(targetRef) : undefined;
-    const linkViewSpec = targetBlock ? artifactViewSpec(targetBlock) : undefined;
-    return html`
-      <div class="section-title">Edge Details</div>
-      <div class="field"><span class="field-label">Source</span><span class="field-value">${sourceLabel}</span></div>
-      <div class="field"><span class="field-label">Target</span><span class="field-value">${targetLabel}</span></div>
-      <div class="field">
-        <span class="field-label">Type</span>
-        <span class="field-value">
-          ${renderField(
-            {
-              type: 'dropdown',
-              style: `
-                background:var(--colors-semantic-bg-base);
-                color:var(--colors-semantic-text-primary);
-                border:1px solid var(--colors-semantic-border-subtle);
-                border-radius:var(--borderRadius-component-input);
-                font-family:var(--typography-fontFamilies-data);
-                font-size:var(--typography-scale-xs);
-                padding:var(--spacing-scale-1);
-              `,
-              options: Object.entries(EDGE_TYPES).map(([value, label]) => ({ value, label })),
-            },
-            this.edgeType,
-            (v) => this.onEdgeTypeChange(String(v))
-          )}
-        </span>
-      </div>
-      <div class="section-title">Weight</div>
-      <div class="field">
-        <span class="field-label">Strength</span>
-        <span class="field-value" style="display:flex;align-items:center;gap:6px">
-          ${renderField(
-            {
-              type: 'slider',
-              min: 0,
-              max: 1,
-              step: 0.01,
-              style: 'width:80px;accent-color:var(--colors-semantic-accent-primary)',
-            },
-            this.edgeTruthFrequency,
-            (v) => this.onEdgeTruthInput(Number(v))
-          )}
-          <span style="font-weight:bold">${this.edgeTruthFrequency.toFixed(2)}</span>
-        </span>
-      </div>
-      <div class="section-title">Edge Actions</div>
-      ${
-        linkRef
-          ? html`<button class="action-btn" data-action="open-block" @click=${() => revealBlock(linkRef)}>
-            Open in Notebook
-          </button>`
-          : ''
-      }
-      ${
-        linkViewSpec && targetRef
-          ? html`
-              <button
-                class="action-btn"
-                data-action="open-view"
-                @click=${() => eventBus.emit('overlay:open', { id: 'artifact', ref: targetRef })}
-              >
-                Open View
-              </button>
-            `
-          : ''
-      }
-    `;
+    return renderNodeEdge({
+      sourceLabel: nodes.get(source)?.label ?? source,
+      targetLabel: nodes.get(target)?.label ?? target,
+      edgeType: this.edgeType,
+      edgeTruthFrequency: this.edgeTruthFrequency,
+      linkRef: linkRefFor(narsBackend, `${edge.source}->${edge.target}`),
+      targetRef,
+      hasLinkView: Boolean(targetBlock && artifactViewSpec(targetBlock)),
+      onEdgeTypeChange: (value) => this.onEdgeTypeChange(value),
+      onEdgeTruthInput: (value) => this.onEdgeTruthInput(value),
+      onRevealBlock: (ref) => revealBlock(ref),
+      onOpenView: (ref) => eventBus.emit('overlay:open', { id: 'artifact', ref }),
+    });
   }
-
-  /** One explained link: which way it runs, what it relates, and how sure the engine is. */
-  private renderLinkRow(link: ExplainLink) {
-    const { confidence, eventRefs } = link;
-    return html`
-      <button
-        class="link-item"
-        data-other=${link.other}
-        title=${`${link.label} · ${link.otherLabel}`}
-        @click=${() => revealBlock(link.other)}
-      >
-        <span class="link-type">${link.direction === 'out' ? '→' : '←'} ${link.label}</span>
-        <span class="link-label">${link.otherLabel}</span>
-        ${confidence === undefined ? '' : html`<span class="chip">c${confidence.toFixed(2)}</span>`}
-        ${
-          eventRefs.length > 0
-            ? html`<span class="chip" title=${eventRefs.join(', ')}>${eventRefs.length} events</span>`
-            : ''
-        }
-      </button>
-    `;
-  }
-
   private renderLinks() {
-    if (!this.blockRef) {
-      return html`<div class="empty">No projected block to explain</div>`;
-    }
-    const links = this.explainedLinks;
-    const direction = (way: ExplainLink['direction']) =>
-      links.filter((link) => link.direction === way);
-    const section = (title: string, rows: readonly ExplainLink[], empty: string) => html`
-      <div class="section-title">${title} (${rows.length})</div>
-      ${
-        rows.length === 0
-          ? html`<div class="empty">${empty}</div>`
-          : rows.map((link) => this.renderLinkRow(link))
-      }
-    `;
-    return html`
-      ${renderField(
-        { type: 'text', className: 'link-filter', placeholder: 'Filter links…', on: 'input' },
-        this.linkFilter,
-        (v) => {
-          this.linkFilter = String(v);
-          this.requestUpdate();
-        }
-      )}
-      ${section('Outgoing', direction('out'), 'No outgoing links')}
-      ${section('Incoming', direction('in'), 'No incoming links')}
-    `;
+    const hasBlock = Boolean(this.blockRef);
+    return renderNodeLinks({
+      hasBlock,
+      linkFilter: this.linkFilter,
+      links: hasBlock ? this.explainedLinks : [],
+      onFilterChange: (value) => {
+        this.linkFilter = value;
+        this.requestUpdate();
+      },
+      onRevealBlock: (ref) => revealBlock(ref),
+    });
   }
 
   /**
@@ -684,55 +366,25 @@ export class NodeDetailDrawer extends BaseComponent {
   };
 
   private renderActions() {
-    const ref = this.blockRef;
     const node = this.node;
-    return html`
-      <div class="section-title">Node Actions</div>
-      <button class="action-btn" @click=${this.focusOnNode}>Focus Term</button>
-      ${
-        ref
-          ? html`<button class="action-btn" data-action="open-block" @click=${this.openInNotebook}>
-            Open in Notebook
-          </button>`
-          : ''
-      }
-      ${
-        this.blockViewSpec
-          ? html`<button class="action-btn" data-action="open-view" @click=${this.openBlockView}>
-            Open View
-          </button>`
-          : ''
-      }
-      <button class="action-btn" @click=${this.pinNode}>Pin to Selection</button>
-      <button class="action-btn" @click=${this.copyTerm}>Copy Term</button>
-      <button class="action-btn" @click=${this.hideNode}>Hide from Graph</button>
-      <button class="action-btn" @click=${this.exportSubgraph}>Export Subgraph</button>
-      ${
-        narsBackend.caps.canRetract && node?.nodeType === 'nar:concept'
-          ? html`
-            <div class="section-title">Resolve</div>
-            <button class="action-btn" data-action="retract" @click=${this.retractNode}>
-              Retract belief
-            </button>
-          `
-          : ''
-      }
-      ${
-        node
-          ? html`
-        <div class="section-title">Formalize</div>
-        <button class="action-btn" @click=${() => this.createBlockFromNode('question')}>
-          Ask as question
-        </button>
-        <button class="action-btn" @click=${() => this.createBlockFromNode('claim')}>
-          Assert as claim
-        </button>
-      `
-          : ''
-      }
-    `;
+    return renderNodeActions({
+      hasBlock: Boolean(this.blockRef),
+      hasBlockView: Boolean(this.blockViewSpec),
+      canRetract: narsBackend.caps.canRetract,
+      isConcept: node?.nodeType === 'nar:concept',
+      hasNode: Boolean(node),
+      onFocus: () => this.focusOnNode(),
+      onOpenBlock: () => this.openInNotebook(),
+      onOpenView: () => this.openBlockView(),
+      onPin: () => this.pinNode(),
+      onCopy: () => this.copyTerm(),
+      onHide: () => this.hideNode(),
+      onExport: () => this.exportSubgraph(),
+      onRetract: () => this.retractNode(),
+      onAsk: () => this.createBlockFromNode('question'),
+      onAssert: () => this.createBlockFromNode('claim'),
+    });
   }
-
   private createBlockFromNode(kind: 'question' | 'claim') {
     const node = this.node;
     if (!node) return;
@@ -758,23 +410,10 @@ export class NodeDetailDrawer extends BaseComponent {
   }
 
   private renderHistory() {
-    if (this.history.length === 0) {
-      return html`<div class="empty">No history available</div>`;
-    }
-    return html`
-      <div class="section-title">Revision History</div>
-      ${this.history.map(
-        (entry) => html`
-        <div class="field">
-          <span class="field-label">${new Date(entry.timestamp).toLocaleTimeString()}</span>
-          <span class="field-value">
-            f=${entry.truth.frequency.toFixed(2)} c=${entry.truth.confidence.toFixed(2)}
-            <button @click=${() => this.seekToTime(entry.timestamp)}>Seek</button>
-          </span>
-        </div>
-      `
-      )}
-    `;
+    return renderNodeHistory({
+      history: this.history,
+      onSeek: (timestamp) => this.seekToTime(timestamp),
+    });
   }
 
   private seekToTime(t: number) {

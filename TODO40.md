@@ -208,11 +208,20 @@ the largest UI hotspots.
 - **Demo runner split:** extracted `core/demo-runner.ts` (demo scripts, queue,
   running atom, play/stop) from `intent-registry.ts`; `intent-registry.ts`
   1087 → ~975 lines with the same exported surface.
-- **Next candidates:** extract `node-detail-drawer.ts` view sections and
-  telemetry/test-API controllers from `graph-surface.ts`; group remaining
-  intent definitions by domain. Known pre-existing visual flake:
-  `graph-belief-derivation` cose layout drifts run-to-run; prefer a
-  deterministic layout when next refreshing that baseline.
+
+**Status:** ✅ Iteration 3 complete (2027-01-02). Further componentization and
+visual determinism.
+
+- **Node detail split:** extracted `node-detail-styles.ts` (CSS) and
+  `node-detail-views.ts` (overview, edge, links, actions, history view
+  functions); `node-detail-drawer.ts` 819 → 458 lines.
+- **Graph telemetry split:** extracted `graph-surface-telemetry.ts`;
+  `graph-surface.ts` 959 → 920 lines.
+- **Visual determinism:** `graph-belief-derivation` now uses deterministic
+  `concentric` layout and refreshed baseline; verified fresh and warm runs.
+- **Next candidates:** extract graph-surface test-API mounting into a focused
+  module; group remaining intent definitions by domain; prune remaining large
+  UI modules opportunistically.
 
 ## Verification commands
 

@@ -67,10 +67,7 @@ import {
   renderPeekLens,
 } from './graph-surface-overlays';
 import { graphSurfaceStyles } from './graph-surface-styles';
-import { telemetryOverlay } from './adapter-3d';
-import { $agentBudget, $agentRuns } from '../core/store';
-import { $cognitiveMetrics } from '../core/index';
-import { $telemetry } from '../core/store';
+import { clearTelemetryOverlay, syncTelemetryOverlay } from './graph-surface-telemetry';
 import './../components/graph-minimap';
 import './../components/graph-popover';
 import './../components/graph-legend';
@@ -778,49 +775,13 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
 
   private toggleTelemetry = (): void => {
     this.telemetry = !this.telemetry;
-    if (!this.telemetry) this.clearTelemetry();
-    else this.syncTelemetry();
+    if (!this.telemetry) {
+      clearTelemetryOverlay(this.sg, this.telemetryNodes);
+      return;
+    }
+    const warning = syncTelemetryOverlay(this.sg, this.telemetryNodes);
+    if (warning) this.unsupportedChannelsWarning = warning;
   };
-
-  private clearTelemetry(): void {
-    const sg = this.sg;
-    if (!sg) return;
-    for (const id of this.telemetryNodes) {
-      sg.removeNode(id);
-      sg.removeEdge(id);
-    }
-    for (const id of [...(sg.graph.nodes.keys() as Iterable<string>)]) {
-      if (id.startsWith('telemetry:')) sg.removeNode(id);
-    }
-    for (const id of [...(sg.graph.edges.keys() as Iterable<string>)]) {
-      if (id.startsWith('telemetry:')) sg.removeEdge(id);
-    }
-    this.telemetryNodes.clear();
-  }
-
-  private syncTelemetry(): void {
-    if (!this.telemetry || !this.sg) return;
-    this.clearTelemetry();
-    const metrics = $cognitiveMetrics.get();
-    const budget = $agentBudget.get();
-    const overlay = telemetryOverlay({
-      derivationRate: metrics?.derivationsPerSec ?? 0,
-      budgetPressure: budget?.budget.pressure ?? 0,
-      attentionFlow: $telemetry.get().reasoning_hz.at(-1) ?? 0,
-      runActive: $agentRuns.get().some((run) => run.status === 'running'),
-    });
-    for (const node of overlay.nodes) {
-      this.sg.addNode(node as any);
-      this.telemetryNodes.add(node.id);
-    }
-    for (const edge of overlay.edges) {
-      this.sg.addEdge(edge as any);
-      this.telemetryNodes.add(edge.id);
-    }
-    if (overlay.unsupported.length) {
-      this.unsupportedChannelsWarning = `Unsupported channels: ${overlay.unsupported.join(', ')}`;
-    }
-  }
 
   private onCameraChange = (camera: { center: [number, number, number]; zoom: number }): void => {
     const vp = { x: camera.center[0], y: camera.center[1], zoom: camera.zoom };

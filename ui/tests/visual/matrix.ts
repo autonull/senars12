@@ -793,7 +793,7 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     surface: 'renderer:graph-2d',
     scenario: 'basic-derivation',
     hash: '?preset=workspace-graph',
-    layout: 'cose',
+    layout: 'concentric',
   },
     {
     id: 'graph-goal-lens',
