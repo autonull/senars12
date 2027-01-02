@@ -368,6 +368,18 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
   (314), `pnpm generate:visual-cells:check`, `pnpm build` (554.3 / 555.0 KiB);
   root `pnpm typecheck`.
 
+### Session 7 — P5 stabilization complete
+- Ran the separately requested visual stabilization pass: semantic visual suite
+  (`pnpm test:visual`, 60 cells passed) and opt-in baseline refresh
+  (`VISUAL_PIXEL=1 pnpm test:visual:update`, 60 passed, 5.7m).
+- Added missing baselines for `app-mission-control-light`,
+  `layout-derivation-hierarchy`, `workspace-logic`, `workspace-capabilities`,
+  `workspace-arcade`, and `workspace-systems`; refreshed the modified
+  `app-mission-control-narrow` phone baseline. Other existing baselines stayed
+  byte-stable.
+- Light-theme spot check: `app-mission-control-light` shows readable light
+  surface chrome, the Legend toggle, and intact graph/claims layout.
+
 ---
 
 ## 3. Phases
@@ -488,9 +500,9 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
 - [x] **No compare while actively developing/experimenting with the UI** — visual
   compare/baseline update is an explicit later stabilization task, never a
   routine gate. (P4 kept this policy: no compare run.)
-- [ ] Light-theme visual spot checks and baseline refresh deferred until that
-  explicit stabilization task. (Remaining work; run only when a stabilization
-  task explicitly requests it.)
+- [x] Light-theme visual spot checks and baseline refresh deferred until that
+  explicit stabilization task. (Completed in Session 7; no routine compare was
+  added to the active-development gate.)
 
 ---
 
@@ -582,7 +594,6 @@ Deliberately excluded during active development:
 6. **P4 polish + visual matrix bookkeeping**; do not run compare unless an
    explicit stabilization task requests it.
 
-**Remaining work after Session 6**: P0–P4 are complete. The only open checkbox
-in P5 is the deferred light-theme visual spot check and baseline refresh; start
-that only under a separately requested stabilization task (never during active
-UI development).
+**Remaining work after Session 7**: TODO38 is complete (P0–P5 all checked).
+Future work should start from a new plan; keep visual compare/baseline updates
+as an explicit stabilization task, never a routine gate during active UI work.
