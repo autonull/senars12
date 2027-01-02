@@ -1,33 +1,35 @@
 import * as v from 'valibot';
-import type { MeTTaAtom } from '../types/ast';
+import { atomFromJson, atomToJson, type MeTTaAtom } from '../types/ast';
+import { MeTTaAtomJsonSchema } from '../types/ast-json';
 
-const MeTTaAtomSchema: v.GenericSchema<MeTTaAtom> = v.lazy(
-  () =>
-    v.union([
-      v.object({ kind: v.literal(0), value: v.string() }),
-      v.object({ kind: v.literal(1), name: v.string() }),
-      v.object({ kind: v.literal(2), value: v.number() }),
-      v.object({ kind: v.literal(3), value: v.string() }),
-      v.object({ kind: v.literal(4), operator: MeTTaAtomSchema, args: v.array(MeTTaAtomSchema) }),
-      v.object({ kind: v.literal(5), op: v.string(), args: v.array(MeTTaAtomSchema) }),
-    ]) as v.GenericSchema<MeTTaAtom>
-);
+export type IPCMessage =
+  | { type: 'query'; id: string; pattern: MeTTaAtom }
+  | { type: 'result'; id: string; results: MeTTaAtom[] }
+  | { type: 'error'; id: string; error: string };
 
-const IPCMessageSchema = v.union([
-  v.object({ type: v.literal('query'), id: v.string(), pattern: MeTTaAtomSchema }),
-  v.object({ type: v.literal('result'), id: v.string(), results: v.array(MeTTaAtomSchema) }),
+const IPCMessageWireSchema = v.union([
+  v.object({ type: v.literal('query'), id: v.string(), pattern: MeTTaAtomJsonSchema }),
+  v.object({ type: v.literal('result'), id: v.string(), results: v.array(MeTTaAtomJsonSchema) }),
   v.object({ type: v.literal('error'), id: v.string(), error: v.string() }),
 ]);
 
-export type IPCMessage = v.InferOutput<typeof IPCMessageSchema>;
-
 export function serialize(msg: IPCMessage): Uint8Array {
-  const json = JSON.stringify(msg);
-  return new TextEncoder().encode(json);
+  const wire =
+    msg.type === 'query'
+      ? { ...msg, pattern: atomToJson(msg.pattern) }
+      : msg.type === 'result'
+        ? { ...msg, results: msg.results.map(atomToJson) }
+        : msg;
+  return new TextEncoder().encode(JSON.stringify(wire));
 }
 
 export function deserialize(bytes: Uint8Array): IPCMessage {
-  const json = new TextDecoder().decode(bytes);
-  const parsed = JSON.parse(json);
-  return v.parse(IPCMessageSchema, parsed);
+  const parsed = v.parse(IPCMessageWireSchema, JSON.parse(new TextDecoder().decode(bytes)));
+  if (parsed.type === 'query') {
+    return { type: 'query', id: parsed.id, pattern: atomFromJson(parsed.pattern) };
+  }
+  if (parsed.type === 'result') {
+    return { type: 'result', id: parsed.id, results: parsed.results.map(atomFromJson) };
+  }
+  return { type: 'error', id: parsed.id, error: parsed.error };
 }

@@ -399,6 +399,16 @@ Iterations 6–8 landed measured bundle-size passes.
 - **Verification:** focused UI systems server/component tests pass (32); UI and
   root typecheck pass.
 
+### Iteration 13 — MeTTa IPC AST JSON schema seam
+- [x] Add `MeTTaAtomJsonSchema` as the single valibot schema seam and
+  `atomFromJson` alongside `atomToJson`, exported from `@senars/metta`.
+- [x] Switch IPC serialization/deserialization to the shared JSON atom shape
+  with a typed message envelope; add malformed/legacy-numeric rejection tests.
+- [x] Keep `EGraph` explicitly test-scoped: document the D17 harness and remove
+  it from the package root exports (the D17 test uses the direct module path).
+- **Verification:** focused metta IPC/rule/oracle tests pass (7); root typecheck
+  passes.
+
 ---
 
 ## 4. Deferred backlog (explicitly out of TODO39 active work)
@@ -427,7 +437,7 @@ Iterations 6–8 landed measured bundle-size passes.
 | Surface/lifecycle reuse | `ui/src/client/core/surface.ts`, `ui/src/client/framework/composition.ts`, `ui/src/client/components/composition-view.ts` |
 | Layout/contract | `ui-contract/src/framework/layout.ts`, `ui-contract/src/core/registry-factory.ts`, `ui/src/client/framework/composition-space.ts` |
 | Knowledge surfaces | `ui/src/client/components/knowledge/*`, `ui/src/server/knowledge-artifacts.ts`, `ui/src/server/knowledge-metta.ts`, `ui/src/server/knowledge-metta-store.ts` |
-| MeTTa engine/oracle | `packages/metta/src/engine/*`, `packages/metta/src/agent/*`, `packages/oracles/src/engines/metta.ts` |
+| MeTTa engine/oracle | `packages/metta/src/engine/*`, `packages/metta/src/agent/*`, `packages/metta/src/types/*`, `packages/metta/src/ipc/*`, `packages/oracles/src/engines/metta.ts` |
 | Visual review | `ui/tests/visual/*`, `gallery/baselines/chromium/*` |
 | Docs/process | `AGENTS.ui.md`, `TODO38.md`, `TODO39.md` |
 | Known test debt | `tests/nar/todo17b-bounded.test.ts` |
@@ -478,8 +488,9 @@ pnpm test:visual                         # comparison after review
   `client/core/systems-status.ts`, and derives request/listed keys. Do not
   generate protocol definitions. Explicit schemas and
   `satisfies Record<SystemsStatusId, ...>` keep coverage auditable.
-- **MeTTa unused helpers:** delete vs repurpose `PatternMatcher`/EGraph seams
-  after consumer audit; never keep dead export just in case.
+- **MeTTa unused helpers:** decided — `EGraph` stays test-scoped for D17 budget
+  coverage and is not exported from the package root; IPC uses the shared
+  `MeTTaAtomJson` string-kind schema seam (no legacy numeric envelope).
 - **Transport probing:** decided — read live `ConnectionManager` state through
   `ConnectionReader` when attached; keep static detached fallback reasons when
   no bridge is wired.
@@ -497,10 +508,11 @@ pnpm test:visual                         # comparison after review
 
 > **Status:** Iterations 1–4 complete; Iteration 5 suggestions/gates recorded;
 > Iterations 6–8 bundle passes are frozen (do not add more bundle-only work).
-> Iterations 9–12 completed shared MeTTa sessions/rules, durable workspace rule
-> persistence, live detached transport probing, and protocol-owned status
-> origins. Remaining: broader module consolidation, remaining recorded Core
-> suggestions, and explicit visual refresh.
+> Iterations 9–13 completed shared MeTTa sessions/rules, durable workspace rule
+> persistence, live detached transport probing, protocol-owned status origins,
+> and a shared MeTTa IPC AST JSON schema seam. Remaining: broader module
+> consolidation, availability/backend snapshot Core suggestions, and explicit
+> visual refresh.
 
 1. **Iteration 1**: P0 recon inventory inside TODO39; fix oracle atom mapping and
    stale cleanup items; keep tests green. *(done)*
@@ -530,3 +542,6 @@ pnpm test:visual                         # comparison after review
     *(done; see §3 Iteration 11)*
 13. **Iteration 12 (protocol status origin)**: move status channel origins into
     protocol exports while keeping UI labels local. *(done; see §3 Iteration 12)*
+14. **Iteration 13 (MeTTa IPC schema seam)**: share the AST JSON schema for IPC,
+    add atom JSON decoding, and scope `EGraph` to tests. *(done; see §3
+    Iteration 13)*

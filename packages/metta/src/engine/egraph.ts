@@ -15,6 +15,10 @@ export interface RewriteRule {
   match: (atom: MeTTaAtom) => MeTTaAtom | null;
 }
 
+/**
+ * Test-scoped bounded saturation harness for D17 budget tests. Not exported
+ * from the package root or wired into the runtime rewrite pipeline.
+ */
 /** D17: bounded saturation defaults. */
 const EGRAPH_SATURATE_MAX_STEPS = 1000;
 const EGRAPH_SATURATE_MAX_NODES = 10_000;

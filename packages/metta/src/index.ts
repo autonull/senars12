@@ -39,10 +39,6 @@ export {
 } from './core/ops';
 export { InMemorySpace } from './core/space';
 export { Stamp as MettaStamp } from './core/stamp';
-export {
-  EGraph,
-  type RewriteRule,
-} from './engine/egraph';
 export { MeTTaInterpreter } from './engine/interpreter';
 export { MettaEngine } from './engine/MettaEngine';
 export { ReductionPipeline, type ReductionRule } from './engine/reduce';
@@ -92,6 +88,7 @@ export type {
 } from './types/ast';
 export {
   AtomKind,
+  atomFromJson,
   atomToJson,
   atomToString,
   expr,
@@ -106,6 +103,7 @@ export {
   sym,
   varr,
 } from './types/ast';
+export { MeTTaAtomJsonSchema } from './types/ast-json';
 export {
   composeSubst,
   freshType,

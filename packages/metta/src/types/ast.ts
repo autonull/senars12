@@ -110,6 +110,23 @@ export function atomToJson(atom: MeTTaAtom): MeTTaAtomJson {
   }
 }
 
+export function atomFromJson(atom: MeTTaAtomJson): MeTTaAtom {
+  switch (atom.kind) {
+    case 'symbol':
+      return sym(atom.value);
+    case 'variable':
+      return varr(atom.name);
+    case 'number':
+      return num(atom.value);
+    case 'string':
+      return str(atom.value);
+    case 'expression':
+      return expr(atomFromJson(atom.operator), ...atom.args.map(atomFromJson));
+    case 'grounded':
+      return { kind: AtomKind.Grounded, op: atom.op, args: atom.args.map(atomFromJson) };
+  }
+}
+
 export function atomToString(atom: MeTTaAtom): string {
   switch (atom.kind) {
     case AtomKind.Symbol:
