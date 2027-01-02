@@ -1,9 +1,24 @@
 import { getOp } from '../core/ops';
 import type { ExpressionAtom, MeTTaAtom, SymbolAtom } from '../types/ast';
-import { expr, isExpression, isVariable } from '../types/ast';
-import { applySubst, type Substitution } from './unify';
+import { isExpression, isSymbol, isVariable } from '../types/ast';
+import { applySubst, type Substitution, unify } from './unify';
+
+interface RewriteRule {
+  readonly pattern: MeTTaAtom;
+  readonly body: MeTTaAtom;
+}
 
 export class ReductionPipeline {
+  private readonly rules: RewriteRule[] = [];
+
+  addRule(pattern: MeTTaAtom, body: MeTTaAtom): void {
+    this.rules.push({ pattern, body });
+  }
+
+  ruleCount(): number {
+    return this.rules.length;
+  }
+
   reduce(atom: MeTTaAtom, subst: Substitution = new Map()): MeTTaAtom {
     if (isVariable(atom)) {
       const name = (atom as { name: string }).name;
@@ -15,32 +30,30 @@ export class ReductionPipeline {
       return atom;
     }
 
-    const operator = (atom as ExpressionAtom).operator;
-    const args = (atom as ExpressionAtom).args;
+    const reducedArgs = atom.args.map((arg) => this.reduce(arg, subst));
+    const expression: ExpressionAtom = reducedArgs.some((arg, index) => arg !== atom.args[index])
+      ? { kind: atom.kind, operator: atom.operator, args: reducedArgs }
+      : atom;
 
-    if (operator.kind !== 0) {
-      const reducedArgs = args.map((arg) => applySubst(arg, subst));
-      return expr(operator, ...reducedArgs);
-    }
+    const rewritten = this.applyRules(expression);
+    if (rewritten !== undefined) return rewritten;
 
-    const opName = (operator as SymbolAtom).value;
+    if (!isSymbol(expression.operator)) return expression;
+    const opName = (expression.operator as SymbolAtom).value;
     const op = getOp(opName);
-
-    if (!op) {
-      const reducedArgs = args.map((arg) => applySubst(arg, subst));
-      return expr(operator, ...reducedArgs);
+    if (!op) return expression;
+    try {
+      return op.execute(...expression.args) as MeTTaAtom;
+    } catch {
+      return expression;
     }
+  }
 
-    const resolvedArgs: MeTTaAtom[] = [];
-    for (const arg of args) {
-      if (isVariable(arg)) {
-        const name = (arg as { name: string }).name;
-        resolvedArgs.push(subst.get(name) ?? arg);
-      } else {
-        resolvedArgs.push(arg);
-      }
+  private applyRules(expression: ExpressionAtom): MeTTaAtom | undefined {
+    for (const rule of this.rules) {
+      const subst = unify(rule.pattern, expression, new Map());
+      if (subst) return applySubst(rule.body, subst);
     }
-
-    return op.execute(...resolvedArgs) as MeTTaAtom;
+    return undefined;
   }
 }

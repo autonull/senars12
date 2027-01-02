@@ -639,6 +639,15 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
   only the `analyzer.constants` shared helper remains intentionally CLI-only.
 - Tests updated for transport capability statuses.
 
+### Session 21 — Refinement R1: MeTTa reduction unification
+- Collapsed duplicate MeTTa reduction logic: `ReductionPipeline` now owns
+  recursive argument reduction, rule storage/matching/substitution and grounded
+  operator dispatch; `MeTTaInterpreter` delegates reduction to it and only
+  manages spaces, step budgets and trace collection.
+- No behavior change to existing evaluation/definition traces. Verification:
+  root typecheck + 6 metta suites (47 tests); UI typecheck + targeted
+  knowledge/oracle suites (15 tests).
+
 ---
 
 ## 3. Phases
@@ -877,6 +886,9 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
   inspector (UI-server channels run; detached CLI/IRC/MCP/stdio channels show
   explicit unavailability reasons).
 - [x] Update capability-map tests; only `analyzer.constants` remains CLI-only.
+### R1 — Refinement: MeTTa reduction unification
+- [x] Move recursive reduction + rewrite rules into `ReductionPipeline` and
+  delegate from `MeTTaInterpreter` (one reduction implementation).
 
 ---
 
@@ -995,7 +1007,7 @@ Deliberately excluded during active development:
 6. **P4 polish + visual matrix bookkeeping**; do not run compare unless an
    explicit stabilization task requests it.
 
-**Remaining work after Session 20**: TODO38 is complete (P0–P17 all checked).
+**Remaining work after Session 21**: TODO38 is complete (P0–P17 + R1 checked).
 Both `protocol-ready` and `missing probe` buckets are empty. Only
 `analyzer.constants` remains intentionally CLI-only as a shared helper.
 MeTTa definitions and rewrite traces are now supported by the interpreter/runtime

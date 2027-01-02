@@ -1,12 +1,10 @@
 import { Effect } from 'effect';
 import { MeTTaError, MeTTaReason } from '../core/errors';
 import { equalAtoms } from '../core/hash';
-import { getOp } from '../core/ops';
 import type { MeTTaContext } from '../runtime/context';
-import type { ExpressionAtom, MeTTaAtom } from '../types/ast';
-import { AtomKind, isSymbol } from '../types/ast';
+import type { MeTTaAtom } from '../types/ast';
 import type { MeTTaSpace } from '../types/space';
-import { applySubst, unify } from './unify';
+import { ReductionPipeline } from './reduce';
 
 export const DEFAULT_MAX_STEPS = 10000;
 
@@ -20,14 +18,9 @@ export interface MeTTaEvaluation {
   readonly steps: MeTTaReductionStep[];
 }
 
-interface RewriteRule {
-  readonly pattern: MeTTaAtom;
-  readonly body: MeTTaAtom;
-}
-
 export class MeTTaInterpreter {
   private readonly spaces = new Map<string, MeTTaSpace>();
-  private readonly rules: RewriteRule[] = [];
+  private readonly pipeline = new ReductionPipeline();
 
   constructor(private readonly context: Partial<MeTTaContext> = {}) {}
 
@@ -36,11 +29,11 @@ export class MeTTaInterpreter {
   }
 
   addRule(pattern: MeTTaAtom, body: MeTTaAtom): void {
-    this.rules.push({ pattern, body });
+    this.pipeline.addRule(pattern, body);
   }
 
   ruleCount(): number {
-    return this.rules.length;
+    return this.pipeline.ruleCount();
   }
 
   evaluate(
@@ -66,7 +59,7 @@ export class MeTTaInterpreter {
     const steps: MeTTaReductionStep[] = [];
 
     for (let i = 0; i < maxSteps; i++) {
-      const reduced = this.reduce(current);
+      const reduced = this.pipeline.reduce(current);
       if (equalAtoms(reduced, current)) return Effect.succeed({ atom: current, steps });
       steps.push({ from: current, to: reduced });
       current = reduced;
@@ -82,36 +75,5 @@ export class MeTTaInterpreter {
         }
       )
     );
-  }
-
-  private reduce(atom: MeTTaAtom): MeTTaAtom {
-    if (atom.kind !== AtomKind.Expression) {
-      return atom;
-    }
-
-    const reducedArgs = atom.args.map((arg) => this.reduce(arg));
-    const expr: ExpressionAtom = reducedArgs.some((arg, index) => arg !== atom.args[index])
-      ? { kind: atom.kind, operator: atom.operator, args: reducedArgs }
-      : atom;
-
-    const rewritten = this.applyRules(expr);
-    if (rewritten !== undefined) return rewritten;
-
-    if (!isSymbol(expr.operator)) return expr;
-    const op = getOp(expr.operator.value);
-    if (!op) return expr;
-    try {
-      return op.execute(...expr.args);
-    } catch {
-      return expr;
-    }
-  }
-
-  private applyRules(expression: ExpressionAtom): MeTTaAtom | undefined {
-    for (const rule of this.rules) {
-      const subst = unify(rule.pattern, expression, new Map());
-      if (subst) return applySubst(rule.body, subst);
-    }
-    return undefined;
   }
 }
