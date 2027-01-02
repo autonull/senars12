@@ -446,6 +446,16 @@ describe('P2 systems inspector panels', () => {
     }
   });
 
+  it('exposes descriptor-bound snapshots through the surface test API', async () => {
+    const { host } = await mount('s-autonomy-panel');
+    $autonomyStatus.set(autonomyStatus as never);
+    const api = (
+      window as unknown as { __testApi: Record<string, { snapshot: () => Record<string, unknown> }> }
+    ).__testApi['autonomy-panel']!;
+    expect(api.snapshot().status).toEqual(autonomyStatus);
+    host.remove();
+  });
+
   it('lazy wrapper loads the inspector chunk on mount', async () => {
     const { host, el } = await mount('lazy-autonomy-panel');
     const deadline = Date.now() + 2000;

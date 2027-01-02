@@ -143,21 +143,36 @@ Agile UI testing, and the High-level IDE Development Methodology), and
 ### Iteration 2 — Systems cluster componentization
 **Why next:** biggest concentration of repeated UI/server code with existing
 tests and a visual cell already covering it.
-- [ ] Split `systems-panels.ts` into focused modules (e.g. autonomy/self/learning,
+- [x] Split `systems-panels.ts` into focused modules (e.g. autonomy/self/learning,
   loop/analysis/RL, focus/faculty/NL, premise/schema/transport) or a small
   directory with an index that preserves surface registrations.
-- [ ] Replace per-panel manual status watching with existing `SurfaceComponent`
+  - `ui/src/client/components/instrument/systems-panels.ts` is now the
+    registration/re-export index; panels live in `instrument/systems/` grouped
+    as autonomy-self-learning, loop-analysis-rl, focus-faculty-nl, and
+    premise-schema-transport, plus shared `base.ts`.
+- [x] Replace per-panel manual status watching with existing `SurfaceComponent`
   descriptor `bindings` where it reduces code and exposes snapshot/test state;
   preserve `connectedCallback` request-on-mount behavior.
-- [ ] Extract a tiny shared panel shell/helper for head/detail + refresh +
+  - Removed per-panel `watchStatus`; descriptors declare `bindings`; added
+    snapshot API test in `systems-panels.test.ts`.
+- [x] Extract a tiny shared panel shell/helper for head/detail + refresh +
   loading/unavailable body; do not hide panel-specific content.
-- [ ] Split `systems-service.ts` into domain modules + shared availability/reason
+  - `SystemsPanelBase.renderUnavailable` reuses shared `availabilityEmpty`;
+    `renderHead`/`renderPending` remain in `base.ts`.
+- [x] Split `systems-service.ts` into domain modules + shared availability/reason
   helpers; keep exported `createSystemsService`/`systemsService` surface stable.
-- [ ] Preserve all `data-action`/accessibility/tests; update tests only for
+  - `ui/src/server/systems/`: `types.ts`, `helpers.ts`, `autonomy-self.ts`,
+    `learning.ts`, `loop-analysis.ts`, `rl-focus.ts`, `faculty-nl-premise.ts`,
+    `schema-transport.ts`; `systems-service.ts` keeps API + re-exports.
+- [x] Preserve all `data-action`/accessibility/tests; update tests only for
   moved seams or relaxed presentation coupling.
 - **Exit:** modules under responsibility target where practical; UI unit/design/
   a11y/craft green; targeted systems/arcade/capability screenshots reviewed
   explicitly at milestone.
+  - UI unit/design/a11y/craft, generate:visual-cells:check, UI build, root/UI
+    typecheck green. Screenshot milestone review remains for Iteration 5.
+
+**Progress:** Iterations 1–2 complete.
 
 ### Iteration 3 — Collapse status/protocol wiring redundancies
 **Why next:** after panel/service boundaries are clear, the repeated per-subsystem
