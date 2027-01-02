@@ -26,6 +26,7 @@ import { splitLines } from '@senars/util/text';
 import { type RawData, WebSocket, WebSocketServer } from 'ws';
 import { createNarBackend } from './backends/nar';
 import { BackendRegistry } from './backends/registry';
+import type { ConnectionManagerLike } from './connection-bridge';
 import { broadcastAgentSnapshot, sendAgentSnapshot } from './runs-handlers';
 import { applyConfigField, buildConfigSchema } from './config-schema';
 import { dispatchGraphEvent, type ReducerContext } from './event-reducers';
@@ -606,7 +607,7 @@ function createServerWithProjection(
   backendOptions?: {
     backends?: AgentBackend[];
     activeBackendId?: string;
-    connections?: unknown;
+    connections?: ConnectionManagerLike;
     workspaceRoot?: string;
   }
 ): {
@@ -1150,7 +1151,7 @@ export interface StartUIOptions {
   bootstrap?: boolean;
   backends?: AgentBackend[];
   activeBackendId?: string;
-  connections?: unknown;
+  connections?: ConnectionManagerLike;
   workspaceRoot?: string;
 }
 

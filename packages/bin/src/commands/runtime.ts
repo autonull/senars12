@@ -32,6 +32,7 @@ export const runtimeCommandsFor = (rt: BotRuntime) => [
     rt.webuiHandle = await uiServer.startAgentUI(rt.wired.agent, {
       port,
       ...(workspaceRoot ? { workspaceRoot } : {}),
+      connections: rt.cm,
     });
     return `Web UI on :${port}`;
   }),

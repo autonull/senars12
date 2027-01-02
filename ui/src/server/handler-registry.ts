@@ -9,6 +9,7 @@ import type { Agent, IncomingFromClient } from '@senars/core';
 import { WebSocket } from 'ws';
 import type { ServerHandlerContext } from '../client/framework/protocol';
 import type { BackendRegistry } from './backends/registry';
+import type { ConnectionManagerLike } from './connection-bridge';
 import { getServerProtocolCatalog } from './protocol-server';
 import { errorFrame, type NarLike } from './server-utils';
 import type { UnifiedGraphProjection } from './UnifiedGraphProjection';
@@ -22,7 +23,7 @@ export interface HandlerContext {
   activeRun: { current: AbortController | undefined };
   wss: { clients: Set<WebSocket> };
   currentNarConfig: Record<string, unknown>;
-  connections?: unknown;
+  connections?: ConnectionManagerLike;
   DEFAULT_RUN_CYCLES: number;
   ASK_RUN_CYCLES: number;
 }

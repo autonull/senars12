@@ -13,6 +13,7 @@ import type {
   RlfpStatus,
   TransportStatus,
 } from '@senars/protocol/index';
+import type { ConnectionReader } from './connection-bridge';
 import type { SystemsExtras, SystemsRuntime } from './systems/types';
 import { autonomyStatus, selfStatus } from './systems/autonomy-self';
 import { learningStatus, rlfpStatus } from './systems/learning';
@@ -47,7 +48,7 @@ export interface SystemsService {
   nl(runtime?: SystemsRuntime): NlStatus;
   premise(): PremiseStatus;
   schema(): SchemaStatus;
-  transport(): TransportStatus;
+  transport(connections?: ConnectionReader): TransportStatus;
 }
 
 export const createSystemsService = (): SystemsService => ({

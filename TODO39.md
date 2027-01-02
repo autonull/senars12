@@ -373,6 +373,20 @@ Iterations 6–8 landed measured bundle-size passes.
   typecheck pass.
 - **Follow-up:** detached transport probing still needs a real bridge contract.
 
+### Iteration 11 — Detached transport probing bridge
+- [x] Extract a shared connection bridge contract
+  (`ui/src/server/connection-bridge.ts`) for connection inspection and
+  configuration.
+- [x] Derive detached transport availability (`cli`, `irc`, `mcp`, `stdio`) from
+  live attached connection states in `transportStatus`; keep static honest
+  fallback reasons when no bridge is attached.
+- [x] Thread the existing connection manager through CLI server startup
+  (`serve http` and bot `.webui`) into the UI server's `connections` option.
+- [x] Cover connected/error/unconfigured bridge states and live WS transport
+  status in server tests.
+- **Verification:** focused UI server tests pass (17); UI and root typecheck
+  pass.
+
 ---
 
 ## 4. Deferred backlog (explicitly out of TODO39 active work)
@@ -381,8 +395,8 @@ Iterations 6–8 landed measured bundle-size passes.
   (dockview host lazily loaded), continued in Iteration 7 (preset surfaces
   lazily loaded) and Iteration 8 (overlay bodies lazily loaded; no caps/gates
   re-added). Further measured lazy-chunk wins remain optional follow-up.
-- [ ] Live detached transport probing (CLI/IRC/MCP/stdio) — requires bridge
-  contract.
+- [x] Live detached transport probing (CLI/IRC/MCP/stdio) — Iteration 11 reads
+  live attached connection states through the shared connection bridge.
 - [x] MeTTa rule persistence across server restarts — Iteration 10 adds a
   workspace-root-backed store wired through UI/CLI startup.
 - [ ] `analyzer.constants` UI disposition if a real consumer appears.
@@ -396,7 +410,7 @@ Iterations 6–8 landed measured bundle-size passes.
 | Area | Files |
 |---|---|
 | Systems panels | `ui/src/client/components/instrument/systems-panels.ts`, `lazy-systems-panels.ts` |
-| Systems service/handlers | `ui/src/server/systems-service.ts`, `systems-handlers.ts`, `packages/protocol/src/systems.ts` |
+| Systems service/handlers | `ui/src/server/systems-service.ts`, `systems-handlers.ts`, `connection-bridge.ts`, `packages/protocol/src/systems.ts` |
 | Client status wiring | `ui/src/client/core/protocol-defs.ts`, `store-bindings.ts`, `store.ts`, `kernel/state.ts`, `framework/protocol.ts` |
 | Surface/lifecycle reuse | `ui/src/client/core/surface.ts`, `ui/src/client/framework/composition.ts`, `ui/src/client/components/composition-view.ts` |
 | Layout/contract | `ui-contract/src/framework/layout.ts`, `ui-contract/src/core/registry-factory.ts`, `ui/src/client/framework/composition-space.ts` |
@@ -452,6 +466,9 @@ pnpm test:visual                         # comparison after review
   `satisfies Record<SystemsStatusId, ...>` keep coverage auditable.
 - **MeTTa unused helpers:** delete vs repurpose `PatternMatcher`/EGraph seams
   after consumer audit; never keep dead export just in case.
+- **Transport probing:** decided — read live `ConnectionManager` state through
+  `ConnectionReader` when attached; keep static detached fallback reasons when
+  no bridge is wired.
 - **MeTTa rule durability:** decided — explicit workspace root
   (`adaptive.workspaceRoot` → `StartUIOptions.workspaceRoot` → `createNarBackend`
   → `<root>/metta/rules.json`); no implicit global cache writes when unset.
@@ -466,9 +483,9 @@ pnpm test:visual                         # comparison after review
 
 > **Status:** Iterations 1–4 complete; Iteration 5 suggestions/gates recorded;
 > Iterations 6–8 bundle passes are frozen (do not add more bundle-only work).
-> Iterations 9–10 completed shared MeTTa sessions/rules and durable workspace
-> rule persistence. Remaining: detached transport probing, broader module
-> consolidation, and explicit visual refresh.
+> Iterations 9–11 completed shared MeTTa sessions/rules, durable workspace rule
+> persistence, and live detached transport probing. Remaining: broader module
+> consolidation and explicit visual refresh.
 
 1. **Iteration 1**: P0 recon inventory inside TODO39; fix oracle atom mapping and
    stale cleanup items; keep tests green. *(done)*
@@ -493,3 +510,6 @@ pnpm test:visual                         # comparison after review
 11. **Iteration 10 (durable MeTTa rules)**: persist rules under the workspace
     root and thread the workspace contract through UI/CLI startup. *(done; see §3
     Iteration 10)*
+12. **Iteration 11 (transport probing bridge)**: derive detached transport
+    availability from live connection states through the shared bridge.
+    *(done; see §3 Iteration 11)*

@@ -1,4 +1,5 @@
 import type { SchemaStatus, SystemsAvailability, TransportStatus } from '@senars/protocol/index';
+import type { ConnectionReader } from '../connection-bridge';
 import { unavailable } from './helpers';
 
 const SCHEMA_CONTRACTS = [
@@ -64,12 +65,45 @@ const TRANSPORT_CHANNELS = [
   },
 ] as const;
 
-export function transportStatus(): TransportStatus {
+const DETACHED_CONNECTION_TYPES: Readonly<Record<string, string>> = {
+  'transport.cli': 'cli',
+  'transport.irc': 'irc',
+  'transport.mcp': 'mcp',
+  'transport.stdio': 'stdio',
+};
+
+const channelAvailability = (
+  channel: (typeof TRANSPORT_CHANNELS)[number],
+  connections?: ConnectionReader
+): SystemsAvailability => {
+  const connectionType = DETACHED_CONNECTION_TYPES[channel.id];
+  if (!connections || !connectionType) return { ...channel.availability };
+  const matches = [...connections.getConnections().values()].filter(
+    (connection) => connection.type === connectionType
+  );
+  if (matches.length === 0) {
+    return unavailable(`${channel.name} connection is not configured in this server process.`);
+  }
+  const connected = matches.filter((connection) => connection.state === 'connected');
+  if (connected.length > 0) {
+    return {
+      available: true,
+      reason: `Connected connection(s): ${connected.map((connection) => connection.id).join(', ')}.`,
+    };
+  }
+  const states = matches
+    .map((connection) => `${connection.id} (${connection.state})`)
+    .join(', ');
+  return unavailable(`${channel.name} connection is not connected: ${states}.`);
+};
+
+/** Inspect UI transports and live detached-connection state when a bridge is attached. */
+export function transportStatus(connections?: ConnectionReader): TransportStatus {
   return {
     availability: { available: true },
     channels: TRANSPORT_CHANNELS.map((channel) => ({
       ...channel,
-      availability: { ...channel.availability },
+      availability: channelAvailability(channel, connections),
     })),
   };
 }

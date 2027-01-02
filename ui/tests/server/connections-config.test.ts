@@ -90,6 +90,15 @@ describe('connections status and adaptive config sync', () => {
         expect(listed?.connections[0]).toMatchObject({ id: 'cli', state: 'disconnected', messageCount: 3 });
         expect(listed?.channels[0]).toMatchObject({ id: 'channels/echo', enabled: true });
 
+        ws.send(JSON.stringify({ type: 'transport.status' }));
+        await waitFor(() => frames.some((f) => f.type === 'transport.statusListed'), 'transport.statusListed');
+        const transport = frames.find((f) => f.type === 'transport.statusListed') as
+          | { status: { channels: { id: string; availability: { available: boolean; reason?: string } }[] } }
+          | undefined;
+        const cliChannel = transport?.status.channels.find((c) => c.id === 'transport.cli');
+        expect(cliChannel?.availability.available).toBe(false);
+        expect(cliChannel?.availability.reason).toContain('cli (disconnected)');
+
         ws.send(JSON.stringify({ type: 'connections.configure', id: 'cli', enabled: true }));
         await waitFor(() => calls.includes('enable:cli'), 'enable:cli');
         ws.send(JSON.stringify({ type: 'connections.configure', id: 'channels/echo', enabled: false }));

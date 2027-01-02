@@ -397,6 +397,44 @@ describe('P2 systems inspection service', () => {
     expect(byId['transport.stdio']?.availability.available).toBe(false);
   });
 
+  it('reports live detached transport availability from an attached connection bridge', () => {
+    const connections = {
+      getConnections: () =>
+        new Map([
+          [
+            'cli-1',
+            {
+              id: 'cli-1',
+              name: 'CLI',
+              type: 'cli',
+              state: 'connected' as const,
+              getStatus: () => ({ state: 'connected' as const, messageCount: 1, errorCount: 0 }),
+            },
+          ],
+          [
+            'irc-1',
+            {
+              id: 'irc-1',
+              name: 'IRC',
+              type: 'irc',
+              state: 'error' as const,
+              getStatus: () => ({ state: 'error' as const, messageCount: 0, errorCount: 2 }),
+            },
+          ],
+        ]),
+    };
+    const transport = service.transport(connections);
+    const byId = Object.fromEntries(transport.channels.map((channel) => [channel.id, channel]));
+    expect(byId['transport.http']?.availability.available).toBe(true);
+    expect(byId['transport.cli']?.availability).toEqual({
+      available: true,
+      reason: 'Connected connection(s): cli-1.',
+    });
+    expect(byId['transport.irc']?.availability.available).toBe(false);
+    expect(byId['transport.irc']?.availability.reason).toContain('irc-1 (error)');
+    expect(byId['transport.mcp']?.availability.reason).toContain('not configured');
+  });
+
   it('registers systems frames with directions and handlers', () => {
     const catalog = createServerProtocolCatalog();
     for (const type of [

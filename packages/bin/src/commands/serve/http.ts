@@ -56,7 +56,7 @@ export async function main(_flags: CommonFlags): Promise<void> {
     );
   }
 
-  const { agent, sessionManager, appConfig } = await createAgentFromEnv();
+  const { agent, sessionManager, appConfig, instance } = await createAgentFromEnv();
   await sessionManager.restore();
 
   const { startAgentUI } = await import('@senars/ui/server');
@@ -65,6 +65,7 @@ export async function main(_flags: CommonFlags): Promise<void> {
     port,
     ...(host ? { host } : {}),
     ...(workspaceRoot ? { workspaceRoot } : {}),
+    connections: instance.connections,
   });
   const actualPort = server.address().port;
   logger.info(

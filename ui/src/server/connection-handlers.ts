@@ -2,22 +2,8 @@ import type { ComponentRecordFrame, ConnectionStatusFrame } from '@senars/protoc
 import { WebSocket } from 'ws';
 import type { ServerHandlerContext } from '../client/framework/protocol';
 import type { BackendRegistry } from './backends/registry';
+import type { ConnectionLike, ConnectionManagerLike } from './connection-bridge';
 import { errorFrame } from './server-utils';
-
-interface ConnectionLike {
-  readonly id: string;
-  readonly name: string;
-  readonly type: string;
-  readonly state: ConnectionStatusFrame['state'];
-  getStatus(): { state: ConnectionStatusFrame['state']; messageCount: number; errorCount: number };
-}
-
-interface ConnectionManagerLike {
-  getConnections(): ReadonlyMap<string, ConnectionLike>;
-  getConnection(id: string): ConnectionLike | undefined;
-  enableConnection(id: string): Promise<void>;
-  disableConnection(id: string): Promise<void>;
-}
 
 type Context = ServerHandlerContext & {
   backends?: BackendRegistry;

@@ -5,6 +5,7 @@ import {
   systemsRequestType,
   type SystemsStatusId,
 } from '../shared/systems-status';
+import type { ConnectionReader } from './connection-bridge';
 import { getBackend } from './runs-handlers';
 import {
   systemsService,
@@ -146,7 +147,10 @@ export async function handleSchemaStatus(ctx: ServerHandlerContext): Promise<voi
 }
 
 export async function handleTransportStatus(ctx: ServerHandlerContext): Promise<void> {
-  reply(ctx, { type: 'transport.statusListed', status: systemsService.transport() });
+  reply(ctx, {
+    type: 'transport.statusListed',
+    status: systemsService.transport(ctx.connections as ConnectionReader | undefined),
+  });
 }
 
 type SystemsStatusHandler = (ctx: ServerHandlerContext) => void | Promise<void>;
