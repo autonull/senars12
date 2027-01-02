@@ -33,12 +33,7 @@ import {
   type AdaptiveModelCaller,
   type AdaptiveResilience,
 } from './adaptive-model';
-import {
-  buildCheckpointSummary,
-  checkpointIsUnchanged,
-  diffCheckpointSummaries,
-  replayTimeline,
-} from './adaptive-checkpoints';
+import { createAdaptiveCheckpointOps, type AdaptiveCheckpointOps } from './adaptive-checkpoint-ops';
 import { collectAdaptiveChannels } from './adaptive-channels';
 import { createAdaptiveWake, type AdaptiveWake } from './adaptive-wake';
 import {
@@ -51,7 +46,6 @@ import { createAdaptiveExceedance } from './adaptive-exceedance';
 import {
   loadAdaptivePersistence,
   MAX_ACTIVITY_ENTRIES,
-  MAX_CHECKPOINTS,
   persistAdaptiveActivity,
   persistAdaptiveCheckpoint,
   persistAdaptiveExperience,
@@ -81,9 +75,7 @@ import type {
   AgentApprovalOps,
   AgentBackend,
   AgentCapabilities,
-  AgentCheckpointSummary,
   AgentReplayOps,
-  AgentReplayResult,
   AgentComponentOps,
   AgentContextOps,
   AgentExceedanceOps,
@@ -125,6 +117,7 @@ export class AdaptiveRuntime implements AgentBackend {
   readonly #resilience: AdaptiveResilience;
   readonly #models: AdaptiveModelCaller;
   readonly #wake: AdaptiveWake;
+  readonly #checkpointOps: AdaptiveCheckpointOps;
   readonly #legacyChat?: AdaptiveRuntimeOptions['chat'];
   readonly #config: AdaptiveConfig;
   readonly #learning: ReturnType<typeof createLearningQueue>;
@@ -281,6 +274,33 @@ export class AdaptiveRuntime implements AgentBackend {
       notify: () => this.#notify(),
       record: (kind, message, runId, detail) => this.#record(kind, message, runId, detail),
     });
+    this.#checkpointOps = createAdaptiveCheckpointOps({
+      now: () => this.#now(),
+      checkpoints: this.#checkpoints,
+      getState: () => this.#state,
+      setState: (state) => {
+        this.#state = state;
+      },
+      getExperience: () => this.#experience,
+      setExperience: (experience) => {
+        this.#experience = experience;
+      },
+      memoryFiles: async () => (await this.#memory?.list())?.map((file) => file.path) ?? [],
+      entries: () => this.#entries,
+      canPersist: () => !!this.#root && !this.#disposed,
+      persistCheckpoint: async (checkpoint) => {
+        if (this.#root) await persistAdaptiveCheckpoint(this.#root, checkpoint);
+      },
+      persistState: () => this.#persistState(),
+      persistExperience: () => this.#persistExperience(),
+      awaitReady: () => this.ready,
+      record: (kind, message, runId, detail) => this.#record(kind, message, runId, detail),
+      deriveStatus: () => this.#deriveStatus(),
+      setStatusState: (state) => {
+        this.#statusState = state;
+      },
+      notify: () => this.#notify(),
+    });
     this.ready = this.init();
   }
 
@@ -304,7 +324,7 @@ export class AdaptiveRuntime implements AgentBackend {
     this.#checkpoints.push(...persisted.checkpoints);
     this.#statusState = this.#deriveStatus();
     this.#record('status', 'Adaptive state restored');
-    await this.#captureCheckpoint('initial state');
+    await this.#checkpointOps.capture('initial state');
     this.#notify();
   }
 
@@ -456,64 +476,9 @@ export class AdaptiveRuntime implements AgentBackend {
     if (!this.#root) return undefined;
     return {
       checkpoints: async () => [...this.#checkpoints].reverse().map((cp) => cp.summary),
-      replay: (input) => this.#replay(input),
-      restore: (checkpointId) => this.#restoreCheckpoint(checkpointId),
+      replay: (input) => this.#checkpointOps.replay(input),
+      restore: (checkpointId) => this.#checkpointOps.restore(checkpointId),
     };
-  }
-
-  async #summary(reason: string, runId?: string): Promise<AgentCheckpointSummary> {
-    const at = this.#now();
-    const listed = await this.#memory?.list();
-    return buildCheckpointSummary({
-      id: `cp-${this.#checkpoints.length + 1}-${at}`,
-      at,
-      runId,
-      reason,
-      state: this.#state,
-      experienceCount: this.#experience.length,
-      memoryFiles: listed?.map((f) => f.path) ?? [],
-    });
-  }
-
-  async #captureCheckpoint(reason = 'state persisted', runId?: string): Promise<void> {
-    if (!this.#root || this.#disposed) return;
-    const last = this.#checkpoints.at(-1);
-    if (checkpointIsUnchanged(last, this.#state, this.#experience, reason)) return;
-    const cp: StoredCheckpoint = {
-      summary: await this.#summary(reason, runId),
-      state: structuredClone(this.#state),
-      experience: structuredClone(this.#experience),
-    };
-    this.#checkpoints.push(cp);
-    if (this.#checkpoints.length > MAX_CHECKPOINTS) this.#checkpoints.shift();
-    await persistAdaptiveCheckpoint(this.#root, cp);
-  }
-
-  async #replay(input?: { checkpointId?: string; runId?: string }): Promise<AgentReplayResult> {
-    const cp = input?.checkpointId
-      ? this.#checkpoints.find((c) => c.summary.id === input.checkpointId)
-      : this.#checkpoints.at(-1);
-    if (!cp) throw new Error(`Unknown checkpoint '${input?.checkpointId ?? ''}'`);
-    const current = await this.#summary('current');
-    return {
-      checkpoint: cp.summary,
-      current,
-      diff: diffCheckpointSummaries(cp.summary, current),
-      timeline: replayTimeline(this.#entries, input?.runId),
-    };
-  }
-
-  async #restoreCheckpoint(checkpointId: string): Promise<boolean> {
-    const cp = this.#checkpoints.find((c) => c.summary.id === checkpointId);
-    if (!cp) return false;
-    await this.ready;
-    this.#state = structuredClone(cp.state);
-    this.#experience = structuredClone(cp.experience);
-    await Promise.all([this.#persistState(), this.#persistExperience()]);
-    this.#record('status', `Restored checkpoint ${checkpointId}`);
-    this.#statusState = this.#deriveStatus();
-    this.#notify();
-    return true;
   }
 
   exceedance(): AgentExceedanceOps {
@@ -969,7 +934,7 @@ export class AdaptiveRuntime implements AgentBackend {
   async #persistState(): Promise<void> {
     if (!this.#root || this.#disposed) return;
     await persistAdaptiveState(this.#root, this.#state);
-    await this.#captureCheckpoint();
+    await this.#checkpointOps.capture();
   }
 
   async #persistExperience(): Promise<void> {
