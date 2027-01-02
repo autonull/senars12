@@ -19,7 +19,6 @@ import {
   createDelegationPlanner,
   createGovernanceMeter,
   createLearningQueue,
-  DELEGATION_ROLES,
   experienceOptionsFromConfig,
   MemoryDocs,
   nextWait,
@@ -47,12 +46,12 @@ import {
   defaultSleep,
   readJson,
   serialized,
-  validateToolArgs,
   type AdaptiveChannel,
   type AdaptiveGenerate,
   type AdaptiveModelRequest,
   type AdaptiveRuntimeOptions,
 } from './adaptive-runtime-support';
+import { createBuiltinTools, runAdaptiveTool } from './adaptive-tools';
 import type {
   AgentArtifactOps,
   AgentShareOps,
@@ -73,7 +72,6 @@ import type {
   AgentRunControlAction,
   AgentSpend,
   AgentStatus,
-  ToolSchema,
   ToolSpec,
 } from '@senars/protocol/index';
 import { unique } from '@senars/util';
@@ -697,20 +695,11 @@ export class AdaptiveRuntime implements AgentBackend {
     const controller = new AbortController();
     this.#controllers.set(child.id, controller);
     const delivered: string[] = [];
-    const tools: readonly ToolSpec[] = [
-      {
-        name: ADAPTIVE_TOOL_NAMES.send,
-        description: 'Deliver the delegated result.',
-        parameters: { type: 'object', properties: { message: { type: 'string' } }, required: ['message'] },
-        execute: async () => ({ ok: true }) as never,
-      },
-      {
-        name: ADAPTIVE_TOOL_NAMES.nop,
-        description: 'Finish without a result.',
-        parameters: { type: 'object', properties: {} },
-        execute: async () => ({ ok: true }) as never,
-      },
-    ];
+    const tools: readonly ToolSpec[] = createBuiltinTools({
+      delegationEnabled: false,
+      sendDescription: 'Deliver the delegated result.',
+      nopDescription: 'Finish without a result.',
+    });
     const seed: ExperienceMessage[] = [
       { role: 'system', content: plan.instruction },
       { role: 'user', content: plan.task },
@@ -1040,35 +1029,7 @@ export class AdaptiveRuntime implements AgentBackend {
   }
 
   async #toolSnapshot(): Promise<readonly ToolSpec[]> {
-    const builtins: ToolSpec[] = [
-      {
-        name: ADAPTIVE_TOOL_NAMES.send,
-        description: 'Deliver a message to the user and enabled channels.',
-        parameters: { type: 'object', properties: { message: { type: 'string' } }, required: ['message'] },
-        execute: async () => ({ ok: true }) as never,
-      },
-      {
-        name: ADAPTIVE_TOOL_NAMES.nop,
-        description: 'Signal task completion and enter a slow wait for the next event.',
-        parameters: { type: 'object', properties: {} },
-        execute: async () => ({ ok: true }) as never,
-      },
-    ];
-    if (this.#config.delegation.enabled) {
-      builtins.push({
-        name: 'delegate',
-        description: 'Delegate a bounded task to a named role (researcher, critic, executor).',
-        parameters: {
-          type: 'object',
-          properties: {
-            role: { type: 'string', enum: [...DELEGATION_ROLES] },
-            task: { type: 'string' },
-          },
-          required: ['role', 'task'],
-        },
-        execute: async () => ({ ok: true }) as never,
-      });
-    }
+    const builtins = createBuiltinTools({ delegationEnabled: this.#config.delegation.enabled });
     const workspaceTools = this.#workspace ? (await this.#workspace.scan()).tools : [];
     return [...builtins, ...workspaceTools].slice(0, this.#config.components.maxTools);
   }
@@ -1081,60 +1042,26 @@ export class AdaptiveRuntime implements AgentBackend {
     delivered: string[],
     signal: AbortSignal
   ): Promise<unknown> {
-    const args = call.args && typeof call.args === 'object' ? call.args : {};
-    if (call.name === ADAPTIVE_TOOL_NAMES.send) {
-      const content = typeof args.message === 'string'
-        ? args.message
-        : typeof args.content === 'string' ? args.content : text;
-      const message = content.trim() ? content : text;
-      await this.#deliver(run, message, emit, delivered);
-      return { ok: true, delivered: message };
-    }
-    if (call.name === ADAPTIVE_TOOL_NAMES.nop) {
-      this.#record('tool', 'nop: entering slow wait', run.id);
-      return { ok: true };
-    }
-    if (call.name === 'delegate' && this.#config.delegation.enabled) {
-      try {
-        const plan = this.#delegation.plan({
-          parentId: run.id,
-          role: String(args.role ?? ''),
-          task: String(args.task ?? ''),
-          depth: this.#depthOf(run),
-          childCount: run.children?.length ?? 0,
-        });
-        const child = await this.#createChildRun(run, plan);
-        const result = await this.#executeChildRun(child, plan);
-        this.#delegations.set(child.id, { plan, status: child.status });
-        return { ok: true, childId: child.id, role: plan.role, status: child.status, result };
-      } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        this.#record('error', `delegate: ${message}`, run.id);
-        return { error: message };
-      }
-    }
-    const tools = await this.#toolSnapshot();
-    const tool = tools.find((t) => t.name === call.name);
-    if (!tool) {
-      const error = `Unknown tool '${call.name}'`;
-      this.#record('error', error, run.id);
-      return { error };
-    }
-    const invalid = validateToolArgs(tool.parameters as ToolSchema | undefined, args);
-    if (invalid) {
-      this.#record('error', invalid, run.id);
-      return { error: invalid };
-    }
-    try {
-      const value = await tool.execute(args as never);
-      this.#record('tool', `Called ${call.name}`, run.id);
-      return { value };
-    } catch (error) {
-      if (signal.aborted) run.uncertain = true;
-      const message = error instanceof Error ? error.message : String(error);
-      this.#record('error', `${call.name}: ${message}`, run.id);
-      return { error: message };
-    }
+    return runAdaptiveTool(
+      {
+        delegationEnabled: this.#config.delegation.enabled,
+        delegation: this.#delegation,
+        delegations: this.#delegations,
+        depthOf: (target) => this.#depthOf(target),
+        createChildRun: (parent, plan) => this.#createChildRun(parent, plan),
+        executeChildRun: (child, plan) => this.#executeChildRun(child, plan),
+        toolSnapshot: () => this.#toolSnapshot(),
+        deliver: (target, content, emitChunk, deliveredChunks) =>
+          this.#deliver(target, content, emitChunk, deliveredChunks),
+        record: (kind, message, runId, detail) => this.#record(kind, message, runId, detail),
+      },
+      run,
+      call,
+      text,
+      emit,
+      delivered,
+      signal
+    );
   }
 
   async #deliver(

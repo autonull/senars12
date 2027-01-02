@@ -438,6 +438,14 @@ Iterations 6–8 landed measured bundle-size passes.
 - **Verification:** focused adaptive server tests pass (16); UI and root
   typecheck pass.
 
+### Iteration 17 — Adaptive tool extraction
+- [x] Extract built-in tool definitions and adaptive tool dispatch into
+  `backends/adaptive-tools.ts`.
+- [x] Reuse built-in definitions for delegated child runs while preserving tool
+  descriptions and behavior.
+- **Verification:** focused adaptive server tests pass (16); UI and root
+  typecheck pass.
+
 ---
 
 ## 4. Deferred backlog (explicitly out of TODO39 active work)
@@ -463,7 +471,7 @@ Iterations 6–8 landed measured bundle-size passes.
 | Systems panels | `ui/src/client/components/instrument/systems-panels.ts`, `lazy-systems-panels.ts` |
 | Systems service/handlers | `ui/src/server/systems-service.ts`, `systems-handlers.ts`, `connection-bridge.ts`, `packages/protocol/src/systems.ts` |
 | Server startup | `ui/src/server/index.ts`, `http-utils.ts`, `test-endpoints.ts`, `mermaid-export.ts` |
-| Adaptive backend | `ui/src/server/backends/adaptive.ts`, `adaptive-runtime.ts`, `adaptive-runtime-support.ts`, `adaptive-exceedance.ts`, `adaptive-stream.ts` |
+| Adaptive backend | `ui/src/server/backends/adaptive.ts`, `adaptive-runtime.ts`, `adaptive-runtime-support.ts`, `adaptive-exceedance.ts`, `adaptive-tools.ts`, `adaptive-stream.ts` |
 | Client status wiring | `ui/src/client/core/protocol-defs.ts`, `store-bindings.ts`, `store.ts`, `kernel/state.ts`, `framework/protocol.ts` |
 | Surface/lifecycle reuse | `ui/src/client/core/surface.ts`, `ui/src/client/framework/composition.ts`, `ui/src/client/components/composition-view.ts` |
 | Layout/contract | `ui-contract/src/framework/layout.ts`, `ui-contract/src/core/registry-factory.ts`, `ui/src/client/framework/composition-space.ts` |
@@ -539,10 +547,10 @@ pnpm test:visual                         # comparison after review
 
 > **Status:** Iterations 1–4 complete; Iteration 5 suggestions/gates recorded;
 > Iterations 6–8 bundle passes are frozen (do not add more bundle-only work).
-> Iterations 9–16 completed shared MeTTa sessions/rules, durable workspace rule
+> Iterations 9–17 completed shared MeTTa sessions/rules, durable workspace rule
 > persistence, live detached transport probing, protocol-owned status origins,
 > a shared MeTTa IPC AST JSON schema seam, server startup module consolidation,
-> adaptive runtime support extraction, and adaptive exceedance extraction.
+> adaptive runtime support/extraction work, and adaptive tool extraction.
 > Remaining: availability/backend snapshot Core suggestions, further module
 > consolidation, analyzer.constants disposition, and explicit visual refresh.
 
@@ -586,3 +594,5 @@ pnpm test:visual                         # comparison after review
 17. **Iteration 16 (adaptive exceedance extraction)**: move the exceedance
     operation surface into a dependency-wired module. *(done; see §3
     Iteration 16)*
+18. **Iteration 17 (adaptive tool extraction)**: move built-in tool definitions
+    and dispatch into a module. *(done; see §3 Iteration 17)*
