@@ -1,7 +1,8 @@
 #!/usr/bin/env tsx
 /**
- * Bundle-size ratchet over `ui/bundle-report.html` (emitted by `pnpm ui-build`).
- * Growth must be deliberate: raise a cap in `ui/bundle-budget.json` in the same commit.
+ * Bundle-size report over `ui/bundle-report.html` (emitted by `pnpm ui-build`).
+ * Disabled as a build gate: reports sizes non-blockingly. Pass `--enforce` to
+ * fail when a cap in `ui/bundle-budget.json` is exceeded.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -89,13 +90,17 @@ if (update) {
       failures.push(`${c.name} raw ${c.raw} > ${budget.maxChunkRawBytes}`);
   }
   if (failures.length) {
-    console.error('bundle:budget FAILED — raise caps deliberately in ui/bundle-budget.json:');
-    for (const f of failures) console.error(`  ${f}`);
-    process.exit(1);
+    if (process.argv.includes('--enforce')) {
+      console.error('bundle:budget FAILED — raise caps deliberately in ui/bundle-budget.json:');
+      for (const f of failures) console.error(`  ${f}`);
+      process.exit(1);
+    }
+    console.warn(`bundle:budget report (non-blocking) — ${failures.join('; ')}`);
+  } else {
+    console.log(
+      `bundle:budget ok — ${chunks.length}/${budget.maxChunks} chunks, ` +
+        `${(totalGzip / KiB).toFixed(1)}/${(budget.totalGzipBytes / KiB).toFixed(1)} KiB gzip, ` +
+        `largest ${chunks[0]?.name ?? 'none'} ${((chunks[0]?.gzip ?? 0) / KiB).toFixed(1)} KiB`
+    );
   }
-  console.log(
-    `bundle:budget ok — ${chunks.length}/${budget.maxChunks} chunks, ` +
-      `${(totalGzip / KiB).toFixed(1)}/${(budget.totalGzipBytes / KiB).toFixed(1)} KiB gzip, ` +
-      `largest ${chunks[0]?.name ?? 'none'} ${((chunks[0]?.gzip ?? 0) / KiB).toFixed(1)} KiB`
-  );
 }

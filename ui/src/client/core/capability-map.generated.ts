@@ -3,9 +3,9 @@ import type { CapabilityMap } from './capability-map-types';
 export const CAPABILITY_MAP: CapabilityMap = {
   "generatedBy": "scripts/capability-map.ts — DO NOT EDIT (regenerate: pnpm capability:map)",
   "summary": {
-    "UI-wired": 148,
+    "UI-wired": 150,
     "protocol-ready": 0,
-    "CLI-only": 7,
+    "CLI-only": 5,
     "missing probe": 0
   },
   "categories": [
@@ -905,10 +905,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "games",
       "owner": "game-engine",
       "behavior": "Multi-turn dialogue game with reflexes and contrastive vetoes",
-      "status": "CLI-only",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "Not in the browser-safe arcade registry; requires a live NAR/system-one runtime."
+        "available": true,
+        "reason": "Arcade workbench lists and runs this game deterministically over arcade.* protocol."
       },
       "dependsOn": [],
       "tests": [
@@ -945,10 +945,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "games",
       "owner": "game-engine",
       "behavior": "Meta-game over multiple game instances",
-      "status": "CLI-only",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "Not in the browser-safe arcade registry; requires a live NAR/system-one runtime."
+        "available": true,
+        "reason": "Arcade workbench lists and runs this game deterministically over arcade.* protocol."
       },
       "dependsOn": [],
       "tests": [

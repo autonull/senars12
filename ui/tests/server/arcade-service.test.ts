@@ -35,6 +35,8 @@ describe('P3 arcade service', () => {
     expect(names).toContain('snake');
     expect(names).toContain('tictactoe');
     expect(names).toContain('gridworld');
+    expect(names).toContain('conversation');
+    expect(names).toContain('metagame');
     for (const game of catalog.games) {
       expect(game.description).toBeTruthy();
       expect(game.actionLegend).toBeTruthy();
@@ -73,6 +75,37 @@ describe('P3 arcade service', () => {
     expect(first.cognitive).toBeUndefined();
     expect(second.episodes).toEqual(first.episodes);
     expect(second.scorecard).toEqual(first.scorecard);
+  });
+
+  it('runs conversation and metagame episodes deterministically without a live NAR runtime', async () => {
+    for (const game of ['conversation', 'metagame'] as const) {
+      const request = {
+        type: 'arcade.run' as const,
+        game,
+        arm: 'random' as const,
+        seed: 5,
+        episodes: 1,
+        maxSteps: 6,
+      };
+      const first = await service.run(request);
+      const second = await service.run({ ...request, seed: 5 });
+      expect(first.ok, game).toBe(true);
+      expect(first.episodes[0]?.steps, game).toBe(6);
+      expect(first.episodes[0]?.frames.length, game).toBeGreaterThan(1);
+      expect(first.episodes[0]?.frames[0]?.board, game).toBeTruthy();
+      expect(second.episodes, game).toEqual(first.episodes);
+    }
+    const cognitive = await service.run({
+      type: 'arcade.run',
+      game: 'conversation',
+      arm: 'nal',
+      seed: 5,
+      episodes: 1,
+      maxSteps: 4,
+    });
+    expect(cognitive.ok).toBe(true);
+    expect(cognitive.cognitive?.mode).toBe('nal');
+    expect(cognitive.episodes[0]?.steps).toBe(4);
   });
 
   it('runs heuristic baselines and reports unsupported games honestly', async () => {

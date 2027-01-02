@@ -577,6 +577,27 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
   gzip; raised cap); root `pnpm typecheck`, `pnpm capability:map:check`,
   `pnpm capability:inventory:check`.
 
+### Session 17 — P15 Arcade conversation/metagame coverage + budget gate disabled
+- Added `conversation` (ConversationGame) and `metagame` (MetaGame over fixed
+  focus reports) to the default browser-safe arcade registry with deterministic
+  seeds and action legends.
+- Capability map: `game.conversation` / `game.metagame` are now `UI-wired`;
+  summary is 150 UI-wired / 0 protocol-ready / 5 CLI-only / 0 missing probe.
+  Only the four separate-process transports and `analyzer.constants` remain
+  intentionally CLI-only.
+- Disabled bundle-budget checking per operator direction: removed the UI
+  `postbuild` hook, made `ui/scripts/bundle-budget.ts` a non-blocking report
+  unless `--enforce` is passed, and updated `AGENTS.ui.md`. Optimize later.
+- Tests extended: arcade catalog includes conversation/metagame, deterministic
+  random episodes and cognitive NAL episode run without a live NAR runtime,
+  capability-map statuses.
+- Verification green: UI `pnpm typecheck`, `pnpm test:unit` (176 files / 1291
+  tests), `pnpm test:design` (17), `pnpm test:a11y` (4), `pnpm test:craft`
+  (314), `pnpm generate:visual-cells:check`, `pnpm build` (non-blocking budget
+  report disabled); root `pnpm typecheck`, `pnpm capability:map:check`,
+  `pnpm capability:inventory:check`, `pnpm capability:gate`, game-registry and
+  game-property tests (14).
+
 ---
 
 ## 3. Phases
@@ -687,7 +708,8 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
 ### P5 — Verification, budget and process
 - [x] Keep semantic verification green: `pnpm typecheck`, `pnpm test:unit`,
   `pnpm test:design`, `pnpm test:a11y`, `pnpm test:craft`, protocol/server parity
-  tests, `pnpm generate:visual-cells:check`, `pnpm build` (bundle budget).
+  tests, `pnpm generate:visual-cells:check`, `pnpm build` (bundle-budget
+  checking disabled in Session 17; non-blocking report only).
 - [x] Lazy-load logic/oracle/game workbenches (logic + oracle + arcade done);
   raise `ui/bundle-budget.json` only deliberately with a rationale in the same
   change (TODO38 P0 raised total cap 520.0 → 524.0 KiB; P1 raised it to 549.0
@@ -695,7 +717,8 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
   to 555.0 KiB for the lazy arcade workbench chunk + arcade protocol/atoms +
   loop coordination read-only controls; P6 raised it to 560.0 KiB for the
   analysis/RL baseline inspectors and protocol schemas; P7 focus inspector fits
-  within the same cap, with rationale).
+  within the same cap, with rationale). Session 17 disabled the budget gate per
+  operator direction; optimize bundle size later.
 - [x] **No compare while actively developing/experimenting with the UI** — visual
   compare/baseline update is an explicit later stabilization task, never a
   routine gate. (P4 kept this policy: no compare run.)
@@ -793,6 +816,14 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
   unavailable fallback for backends without status support.
 - [x] Tests: status service honesty, protocol directions/handlers, real WS
   round-trip, panel health/spaces/define/unavailable states, bundle budget.
+### P15 — Arcade conversation/metagame coverage
+- [x] Register browser-safe `conversation` and `metagame` games in the arcade
+  registry with deterministic seeds and action legends.
+- [x] Mark `game.conversation` / `game.metagame` `UI-wired` in the capability
+  map (5 intentional CLI-only entries remain: 4 transports + analyzer helper).
+- [x] Disable the bundle-budget gate (non-blocking report unless `--enforce`).
+- [x] Tests: arcade catalog, deterministic random episodes, cognitive NAL run,
+  capability-map statuses.
 
 ---
 
@@ -828,7 +859,7 @@ pnpm test:design
 pnpm test:a11y
 pnpm test:craft
 pnpm generate:visual-cells:check
-pnpm build   # tokens + bundle budget gate
+pnpm build   # tokens + production build (bundle-budget gate disabled)
 ```
 
 Deliberately excluded during active development:
@@ -911,13 +942,14 @@ Deliberately excluded during active development:
 6. **P4 polish + visual matrix bookkeeping**; do not run compare unless an
    explicit stabilization task requests it.
 
-**Remaining work after Session 16**: TODO38 is complete (P0–P14 all checked).
-Both `protocol-ready` and `missing probe` buckets are empty. The seven remaining
-CLI-only capability entries are intentional: `game.conversation` and
-`game.metagame` need a live NAR/system-one runtime, `transport.cli/irc/mcp/stdio`
-are separate-process transports, and `analyzer.constants` is a shared helper.
+**Remaining work after Session 17**: TODO38 is complete (P0–P15 all checked).
+Both `protocol-ready` and `missing probe` buckets are empty. The five remaining
+CLI-only capability entries are intentional: `transport.cli/irc/mcp/stdio` are
+separate-process transports, and `analyzer.constants` is a shared helper.
 MeTTa defines/rewrite traces remain honestly unavailable because the current
 stateless runtime does not persist definitions or expose reduction traces; a
 future plan would need runtime-level support before wiring those controls.
+Bundle-budget checking is disabled (non-blocking report only; pass `--enforce`
+for a manual gate) until a later optimization task.
 Future work should start from a new plan. Keep visual compare/baseline updates
 as an explicit stabilization task, never a routine gate during active UI work.

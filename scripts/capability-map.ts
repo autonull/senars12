@@ -64,6 +64,8 @@ const ARCADE_WIRED_GAMES = new Set<string>([
   'game.reasoning:conversation',
   'game.reasoning:tool-use',
   'game.reasoning:research',
+  'game.conversation',
+  'game.metagame',
 ]);
 const UI_WIRED_IDS = new Set<string>([
   'faculty.governance',

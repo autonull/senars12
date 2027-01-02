@@ -614,8 +614,9 @@ interaction beyond AA is a quality goal, not a release gate.
 
 ## 9. Performance and efficiency
 
-- **Budget**: `ui/bundle-budget.json` is a gate — currently 432 KiB gzip / 56
-  chunks. Raise deliberately with justification; never silently.
+- **Budget**: bundle-budget checking is currently **disabled** (non-blocking
+  report via `ui/scripts/bundle-budget.ts`; pass `--enforce` for an explicit
+  gate). Optimize later; do not block UI work on size while developing.
 - No object/churn in hot paths (`graph-surface` sync, canvas LOD, streaming
   projections). Prefer batched state updates and memoized projections; keep
   hidden graph panes suspended through `core/activation.ts`.
@@ -713,7 +714,7 @@ maintenance and gzip cost before adding.
    - `pnpm test:craft` (contrast + theme parity + visual contract, `tests/craft/*`)
      — **required whenever a token or color changes**; this is the token gate,
      not `test:design`
-   - `pnpm build` (tokens + bundle budget `ui/bundle-budget.json`)
+   - `pnpm build` (tokens + production build; bundle-budget gate is disabled)
    - E2E: `pnpm exec playwright test --config tests/playwright.config.ts <spec-or-grep>`
      (spawns its own deterministic agent server on `:3456`); golden alias
      `pnpm test:e2e:golden`. Do not use bare `pnpm test:e2e` (no root

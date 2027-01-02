@@ -4,8 +4,10 @@ import type { Game } from './Game';
 import { createArithmeticGame } from './impls/ArithmeticGame';
 import { createBanditGame } from './impls/BanditGame';
 import { createCatchGame } from './impls/CatchGame';
+import { ConversationGame } from './impls/ConversationGame';
 import { createGame2048 } from './impls/Game2048';
 import { createGridWorldGame } from './impls/GridWorldGame';
+import { createMetaGame } from './impls/MetaGame';
 import { createReasoningGame, REASONING_SPECS } from './impls/ReasoningGame';
 import { createRPSGame } from './impls/RPSGame';
 import { createSnakeGame } from './impls/SnakeGame';
@@ -114,6 +116,22 @@ export function createArcadeRegistry(): GameRegistry {
         actionLegend:
           'Actions: 0=rock, 1=paper, 2=scissors; +1 beats the opponent, 0 draw, −1 loss.',
         create: (seed) => createRPSGame({ seed }),
+      })
+      .register({
+        name: 'conversation',
+        description:
+          'Multi-turn dialogue game scoring acknowledge, clarify, answer, defer and tool_use responses.',
+        actionLegend:
+          'Actions: acknowledge, clarify, answer, defer (string names or object actions via legalActions).',
+        create: (seed) => new ConversationGame({ id: 'conversation', seed, maxSteps: 120 }),
+      })
+      .register({
+        name: 'metagame',
+        description:
+          'Meta-game over focus weights and kernel knobs; observes a fixed set of focus reports.',
+        actionLegend:
+          'Actions: focus_weight(<focus>, 0.5|0.8|1.0) and knob_set(maxDerivationsPerStep, 100|500|1000).',
+        create: () => createMetaGame({ id: 'metagame', observesFocuses: ['reasoning', 'planning'] }),
       })
   );
 }

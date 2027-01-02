@@ -38,7 +38,6 @@
     "build:tokens": "tsx scripts/build-tokens.ts",
     "build:server": "tsdown --config tsup.config.ts",
     "prebuild": "pnpm build:tokens",
-    "postbuild": "tsx scripts/bundle-budget.ts",
     "dev": "vite --config vite.config.dev.ts",
     "dev:host": "vite --config vite.config.dev.ts --host",
     "build": "vite build --config vite.config.prod.ts",

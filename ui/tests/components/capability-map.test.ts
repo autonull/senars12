@@ -66,7 +66,8 @@ describe('P1 capability map surface and generated product map', () => {
     expect(total).toBe(capabilityMap.entries.length);
     expect(capabilityMap.entries.find((entry) => entry.id === 'oracle.engine.z3')?.status).toBe('UI-wired');
     expect(capabilityMap.entries.find((entry) => entry.id === 'game.snake')?.status).toBe('UI-wired');
-    expect(capabilityMap.entries.find((entry) => entry.id === 'game.conversation')?.status).toBe('CLI-only');
+    expect(capabilityMap.entries.find((entry) => entry.id === 'game.conversation')?.status).toBe('UI-wired');
+    expect(capabilityMap.entries.find((entry) => entry.id === 'game.metagame')?.status).toBe('UI-wired');
     expect(capabilityMap.entries.find((entry) => entry.id === 'oracle.engine.custom')?.status).toBe('UI-wired');
     expect(capabilityMap.entries.find((entry) => entry.id === 'faculty.evaluation')?.status).toBe('UI-wired');
     expect(capabilityMap.entries.find((entry) => entry.id === 'nl.classifier')?.status).toBe('UI-wired');
