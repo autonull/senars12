@@ -241,17 +241,59 @@ without starting a broad Core rewrite.
 ### Iteration 5 — Bounce findings into Core suggestions + milestone review
 **Why last in the loop:** collect evidence from executed refactors and decide
 whether another iteration or larger Core plan is warranted.
-- [ ] Write concrete Core refactoring suggestions (not vague wishes): availability
+- [x] Write concrete Core refactoring suggestions (not vague wishes): availability
   contracts, backend snapshot getters, MeTTa engine seams, protocol status
   origins, with file references and risk notes.
-- [ ] Implement only low-risk Core helper extractions justified by UI tests; defer
+  - **Availability contracts:** `ui/src/server/systems/types.ts` and
+    `systems/helpers.ts` repeatedly coerce optional runtime/backend methods into
+    availability + reason shapes. Core should expose a small readonly
+    inspection-snapshot/availability interface (or typed getters) so UI modules
+    stop encoding fallback reasons against `*Like` casts. Risk: changing fallback
+    wording breaks honesty assertions; keep additive getters first.
+  - **Backend snapshot getters:** `ui/src/server/systems/types.ts` defines
+    `AutonomyRuntime`, `ReasoningRuntime`, `RlfpLike`, `FocusBagLike`, etc., and
+    domain modules cast to them. Promote the real subset to typed optional
+    getters on the NAR/backend contract (`packages/agent`/`packages/nar`).
+    Risk: many test stubs implement partial runtimes; migrate in small batches.
+  - **MeTTa engine seams:** `packages/metta/src/types/ast.ts` now owns
+    `atomToJson`/`atomToString`; `packages/metta/src/ipc/protocol.ts` still
+    duplicates the AST shape with valibot numeric literals, and `EGraph` is
+    currently consumed only by the bounded D17 test. Share one AST JSON schema
+    seam for IPC and either wire `EGraph` into a real rewrite path or keep it
+    explicitly test-scoped. Risk: IPC wire compatibility; keep schema parity
+    tests before changing the envelope.
+  - **Protocol status origins:** `ui/src/shared/systems-status.ts` is the single
+    UI descriptor origin, but protocol schemas live in
+    `packages/protocol/src/systems.ts`. Move channel ids/request/listed schema
+    metadata into protocol exports (keep presentation labels in UI) so
+    server/client/CLI share the origin. Risk: protocol package should not absorb
+    UI labels or store atoms; keep the seam data-only.
+- [x] Implement only low-risk Core helper extractions justified by UI tests; defer
   broad Core changes to a separate plan.
-- [ ] Run full semantic gates; optionally expand/prune visual cells for
+  - Done: shared `MeTTaAtomJson`/`atomToJson`/`atomToString` in
+    `packages/metta/src/types/ast.ts` (oracle, runtime, tests); broad Core
+    changes above remain a separate plan.
+- [x] Run full semantic gates; optionally expand/prune visual cells for
   refactored surfaces.
+  - Root/UI typecheck, UI design/a11y/craft, generate:visual-cells:check, UI
+    build, focused metta/oracle/server suites, capability map/inventory/gate all
+    pass. Full UI unit has a known flaky parallel `oracle-gateway` timeout;
+    `tests/server` and isolated oracle runs pass. `workspace-systems` visual
+    comparison passes unchanged.
 - [ ] Request/perform explicit screenshot refresh for milestone review (dark,
   light, narrow/phone, Systems density).
-- [ ] Decide next loop: another refinement iteration, new feature plan, or
+  - `workspace-systems` comparison passed against existing baseline; no visual
+    delta found. Full dark/light/narrow milestone refresh is deferred until
+    explicitly requested (visual policy: milestone-driven, not routine).
+- [x] Decide next loop: another refinement iteration, new feature plan, or
   finally bundle-size measurement/optimization.
+  - Decision: TODO39 refinement loop complete through Iteration 4; next work is
+    the deferred backlog (start with bundle-size measurement/optimization in a
+    new plan, without re-adding caps/gates preemptively). Run the full visual
+    milestone review when requested.
+
+**Progress:** Iterations 1–4 complete; Iteration 5 written/gated except explicit
+full-matrix screenshot refresh.
 
 ---
 
@@ -338,12 +380,19 @@ pnpm test:visual                         # comparison after review
 
 ## 8. Fresh-session start order
 
+> **Status:** Iterations 1–4 complete (with Iteration 5 suggestions/gates
+> recorded above). Only explicit full-matrix screenshot review remains in
+> TODO39; next active loop is the deferred backlog in §4.
+
 1. **Iteration 1**: P0 recon inventory inside TODO39; fix oracle atom mapping and
-   stale cleanup items; keep tests green.
+   stale cleanup items; keep tests green. *(done)*
 2. **Iteration 2**: componentize Systems panels/service using existing
-   `SurfaceComponent`/primitives seam.
+   `SurfaceComponent`/primitives seam. *(done)*
 3. **Iteration 3**: collapse status/protocol wiring with a small proven seam.
+   *(done)*
 4. **Iteration 4**: unify MeTTa/knowledge/contract helpers; prune dead paths.
+   *(done)*
 5. **Iteration 5**: bounce findings into Core suggestions + milestone screenshots.
+   *(suggestions and gates done; explicit full-matrix refresh pending request)*
 6. **Reassess**: only then decide whether to continue refinement iterations or
-   begin deferred bundle-size/performance work.
+   begin deferred bundle-size/performance work. *(decided: move to backlog)*
