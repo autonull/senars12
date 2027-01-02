@@ -10,6 +10,7 @@ import {
   $facultyStatus,
   $focusStatus,
   $knowledgeAudit,
+  $nlStatus,
   $learningStatus,
   $loopStatus,
   $rlfpStatus,
@@ -313,6 +314,25 @@ const facultyStatus = {
   ],
 };
 
+const nlStatus = {
+  availability: { available: true },
+  formalizer: { availability: { available: true }, kind: 'LmFormalizer', lmAvailable: true },
+  components: [
+    {
+      id: 'nl.classifier',
+      name: 'Input classifier',
+      description: 'Classifies input.',
+      availability: { available: true, reason: 'Library module; no live state attached.' },
+    },
+    {
+      id: 'nl.formalizer',
+      name: 'Formalizer',
+      description: 'Converts natural language.',
+      availability: { available: true },
+    },
+  ],
+};
+
 describe('P2 systems inspector panels', () => {
   beforeEach(() => {
     startFakeWs();
@@ -325,6 +345,7 @@ describe('P2 systems inspector panels', () => {
     $rlStatus.set(null);
     $focusStatus.set(null);
     $facultyStatus.set(null);
+    $nlStatus.set(null);
     $agentBudget.set(null);
     $agentDelegations.set([]);
     $knowledgeAudit.set([]);
@@ -343,6 +364,7 @@ describe('P2 systems inspector panels', () => {
       ['s-rl-panel', 'rl.status'],
       ['s-focus-panel', 'focus.status'],
       ['s-faculty-panel', 'faculty.status'],
+      ['s-nl-panel', 'nl.status'],
     ] as const) {
       const { host, el } = await mount(tag);
       expect(frames).toContainEqual({ type });
@@ -538,6 +560,25 @@ describe('P2 systems inspector panels', () => {
     await el.updateComplete;
     expect(el.shadowRoot?.querySelector('[data-faculty="grounding"]')).toBeTruthy();
     expect(el.shadowRoot?.querySelector('[data-faculty="inference"]')).toBeNull();
+    host.remove();
+  });
+
+  it('renders NL formalizer state and pipeline components', async () => {
+    const { host, el } = await mount('s-nl-panel');
+    applyServerMessage({ type: 'nl.statusListed', status: nlStatus });
+    await el.updateComplete;
+    expect(el.shadowRoot?.querySelector('[data-action="nl-formalizer-kind"]')?.textContent).toBe(
+      'LmFormalizer'
+    );
+    expect(el.shadowRoot?.querySelector('[data-action="nl-formalizer-lm"]')?.textContent).toContain(
+      'available'
+    );
+    expect(el.shadowRoot?.querySelector('[data-component="nl.classifier"]')?.textContent).toContain(
+      'Input classifier'
+    );
+    expect(el.shadowRoot?.querySelector('[data-component="nl.formalizer"]')?.textContent).toContain(
+      'Formalizer'
+    );
     host.remove();
   });
 

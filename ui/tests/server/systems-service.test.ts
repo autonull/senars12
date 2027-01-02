@@ -147,6 +147,8 @@ const fullRuntime = (): SystemsRuntime => {
     getAttachedGames: () => ['snake'],
     getSelfMetaGame: () => ({}),
     getFacultyEngine: () => ({}),
+    getFormalizer: () => ({ constructor: { name: 'LmFormalizer' } }),
+    getLMClient: () => ({ provider: 'llamacpp', available: true }),
   };
 };
 
@@ -328,6 +330,28 @@ describe('P2 systems inspection service', () => {
     expect(unattached.items.length).toBe(faculty.items.length);
   });
 
+  it('reports NL pipeline components and formalizer availability honestly', () => {
+    const runtime = fullRuntime();
+    const nl = service.nl(runtime);
+    expect(nl.availability.available).toBe(true);
+    expect(nl.formalizer.availability.available).toBe(true);
+    expect(nl.formalizer.kind).toBe('LmFormalizer');
+    expect(nl.formalizer.lmAvailable).toBe(true);
+    expect(nl.components).toHaveLength(10);
+    expect(nl.components.find((item) => item.id === 'nl.formalizer')?.availability.available).toBe(true);
+    expect(nl.components.find((item) => item.id === 'nl.classifier')?.availability.available).toBe(true);
+
+    const absent = service.nl(undefined);
+    expect(absent.availability.available).toBe(true);
+    expect(absent.formalizer.availability.available).toBe(false);
+    expect(absent.formalizer.availability.reason).toContain('No NAR runtime');
+    expect(absent.components.find((item) => item.id === 'nl.formalizer')?.availability.available).toBe(false);
+
+    const noFormalizer = service.nl({ getCycleCount: () => 0 });
+    expect(noFormalizer.formalizer.availability.available).toBe(false);
+    expect(noFormalizer.formalizer.availability.reason).toContain('formalizer');
+  });
+
   it('registers systems frames with directions and handlers', () => {
     const catalog = createServerProtocolCatalog();
     for (const type of [
@@ -340,6 +364,7 @@ describe('P2 systems inspection service', () => {
       'rl.status',
       'focus.status',
       'faculty.status',
+      'nl.status',
     ] as const) {
       expect(PROTOCOL_SPECS[type]?.direction, type).toBe('toServer');
       expect(catalog.get(type as never)?.handleServer, type).toBeTypeOf('function');
@@ -354,6 +379,7 @@ describe('P2 systems inspection service', () => {
       'rl.statusListed',
       'focus.statusListed',
       'faculty.statusListed',
+      'nl.statusListed',
     ] as const) {
       expect(PROTOCOL_SPECS[type]?.direction, type).toBe('toClient');
     }
@@ -381,6 +407,7 @@ describe('P2 systems inspection service', () => {
         'rl.status',
         'focus.status',
         'faculty.status',
+        'nl.status',
       ]) {
         ws.send(JSON.stringify({ type }));
       }
@@ -394,6 +421,7 @@ describe('P2 systems inspection service', () => {
         'rl.statusListed',
         'focus.statusListed',
         'faculty.statusListed',
+        'nl.statusListed',
       ];
       await waitFor(() => expected.every((type) => frames.some((frame) => frame.type === type)));
       const listed = Object.fromEntries(frames.map((frame) => [frame.type, frame]));
@@ -413,6 +441,9 @@ describe('P2 systems inspection service', () => {
       expect(listed['faculty.statusListed']?.status.availability.available).toBe(true);
       expect(listed['faculty.statusListed']?.status.items.length).toBeGreaterThan(20);
       expect(listed['faculty.statusListed']?.status.engine.available).toBe(false);
+      expect(listed['nl.statusListed']?.status.availability.available).toBe(true);
+      expect(listed['nl.statusListed']?.status.components).toHaveLength(10);
+      expect(listed['nl.statusListed']?.status.formalizer.availability.available).toBe(false);
       ws.close();
     } finally {
       await server.close();

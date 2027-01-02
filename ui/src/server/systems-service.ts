@@ -7,6 +7,7 @@ import type {
   LearningStats,
   LearningStatus,
   LoopStatus,
+  NlStatus,
   RlStatus,
   RlfpStatus,
   SelfStatus,
@@ -200,6 +201,8 @@ export interface SystemsRuntime {
   getAttachedGames?: () => string[];
   getSelfMetaGame?: () => unknown;
   getFacultyEngine?: () => unknown;
+  getFormalizer?: () => { constructor?: { name?: string } } | undefined;
+  getLMClient?: () => { provider?: string; available?: boolean } | undefined;
 }
 
 export interface SystemsProposalSnapshot {
@@ -907,6 +910,64 @@ export function facultyStatus(runtime?: SystemsRuntime): FacultyStatus {
   };
 }
 
+const NL_COMPONENTS = [
+  { id: 'nl.classifier', name: 'Input classifier', description: 'Classifies input into Narsese, question, goal or chat.' },
+  { id: 'nl.firewall', name: 'Symbolic firewall', description: 'Guards formalization output against unsafe or malformed terms.' },
+  { id: 'nl.formalizer', name: 'Formalizer', description: 'Converts natural language into Narsese interpretations.' },
+  { id: 'nl.understanding', name: 'NL understanding', description: 'Detects ambiguity, coreference and task batches.' },
+  { id: 'nl.cache', name: 'Translation cache', description: 'Caches natural-language translation results.' },
+  { id: 'nl.clarification', name: 'Clarification', description: 'Generates clarification requests for ambiguous input.' },
+  { id: 'nl.context-assembler', name: 'Context assembler', description: 'Assembles belief/goal context for NL generation.' },
+  { id: 'nl.explanation', name: 'Explanation generator', description: 'Renders derivations and conflicts as natural language.' },
+  { id: 'nl.generation', name: 'NL generation', description: 'Generates natural-language answers from structured results.' },
+  { id: 'nl.narsese-intent', name: 'Narsese intent dispatch', description: 'Routes Narsese-flavored slash intents to reasoning actions.' },
+] as const;
+
+export function nlStatus(runtime?: SystemsRuntime): NlStatus {
+  const library: SystemsAvailability = {
+    available: true,
+    reason: 'Library module; no live state attached.',
+  };
+  let formalizer: NlStatus['formalizer'] = {
+    availability: unavailable('No NAR runtime is active.'),
+    kind: null,
+    lmAvailable: false,
+  };
+  if (runtime) {
+    try {
+      const instance = runtime.getFormalizer?.();
+      if (instance) {
+        const lm = runtime.getLMClient?.();
+        formalizer = {
+          availability: { available: true },
+          kind: instance.constructor?.name || null,
+          lmAvailable: Boolean(lm?.available),
+        };
+      } else {
+        formalizer = {
+          availability: unavailable('No formalizer is attached to this runtime.'),
+          kind: null,
+          lmAvailable: false,
+        };
+      }
+    } catch (error) {
+      formalizer = {
+        availability: unavailable(`Formalizer inspection failed: ${reasonOf(error)}`),
+        kind: null,
+        lmAvailable: false,
+      };
+    }
+  }
+  return {
+    availability: { available: true },
+    formalizer,
+    components: NL_COMPONENTS.map((component) => ({
+      ...component,
+      availability: component.id === 'nl.formalizer' ? formalizer.availability : library,
+    })),
+  };
+}
+
 export interface SystemsService {
   autonomy(runtime?: SystemsRuntime): AutonomyStatus;
   self(runtime?: SystemsRuntime, extras?: SystemsExtras): SelfStatus;
@@ -917,6 +978,7 @@ export interface SystemsService {
   rl(): RlStatus;
   focus(runtime?: SystemsRuntime): FocusStatus;
   faculty(runtime?: SystemsRuntime): FacultyStatus;
+  nl(runtime?: SystemsRuntime): NlStatus;
 }
 
 export const createSystemsService = (): SystemsService => ({
@@ -929,6 +991,7 @@ export const createSystemsService = (): SystemsService => ({
   rl: rlStatus,
   focus: focusStatus,
   faculty: facultyStatus,
+  nl: nlStatus,
 });
 
 export const systemsService = createSystemsService();

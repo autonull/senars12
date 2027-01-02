@@ -428,6 +428,24 @@ export const FacultyStatusSchema = z.object({
 });
 export type FacultyStatus = z.infer<typeof FacultyStatusSchema>;
 
+const NlComponentSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z.string(),
+  availability: SystemsAvailabilitySchema,
+});
+
+export const NlStatusSchema = z.object({
+  availability: SystemsAvailabilitySchema,
+  formalizer: z.object({
+    availability: SystemsAvailabilitySchema,
+    kind: z.string().nullable(),
+    lmAvailable: z.boolean(),
+  }),
+  components: z.array(NlComponentSchema),
+});
+export type NlStatus = z.infer<typeof NlStatusSchema>;
+
 export const AutonomyStatusMsg = msg('autonomy.status', {});
 export const AutonomyStatusListedMsg = msg('autonomy.statusListed', {
   status: AutonomyStatusSchema,
@@ -471,4 +489,9 @@ export const FocusStatusListedMsg = msg('focus.statusListed', {
 export const FacultyStatusMsg = msg('faculty.status', {});
 export const FacultyStatusListedMsg = msg('faculty.statusListed', {
   status: FacultyStatusSchema,
+});
+
+export const NlStatusMsg = msg('nl.status', {});
+export const NlStatusListedMsg = msg('nl.statusListed', {
+  status: NlStatusSchema,
 });

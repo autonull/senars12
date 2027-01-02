@@ -80,6 +80,8 @@ import {
   FocusStatusMsg,
   FacultyStatusListedMsg,
   FacultyStatusMsg,
+  NlStatusListedMsg,
+  NlStatusMsg,
   KnowledgeUndoneMsg,
   KnowledgeUndoMsg,
   KnowledgeRedoMsg,
@@ -299,6 +301,8 @@ export const PROTOCOL_SPECS: Readonly<Record<string, ProtocolSpec>> = {
     'Faculty Status Listed',
     FacultyStatusListedMsg
   ),
+  'nl.status': toServer('nl.status', 'NL Status', NlStatusMsg),
+  'nl.statusListed': toClient('nl.statusListed', 'NL Status Listed', NlStatusListedMsg),
   'agent.select': toServer('agent.select', 'Agent Select', AgentSelectMsg),
   'agent.backends': toClient('agent.backends', 'Agent Backends', AgentBackendsMsg),
   'agent.status': toClient('agent.status', 'Agent Status', AgentStatusMsg),

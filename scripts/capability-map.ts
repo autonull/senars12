@@ -111,6 +111,9 @@ const statusFor = (entry: ManifestEntry): { status: CapabilityStatus; reason?: s
   if (entry.id.startsWith('focus.')) {
     return { status: 'UI-wired', reason: 'Focus inspector reads the live focus bag and attached games; unattached scheduler/tree/meta-focus/nal-ab/schema-store report explicit availability.' };
   }
+  if (entry.id.startsWith('nl.')) {
+    return { status: 'UI-wired', reason: 'NL inspector lists pipeline components and live formalizer/LM availability read-only.' };
+  }
   if (entry.id.startsWith('game.')) {
     return ARCADE_WIRED_GAMES.has(entry.id)
       ? { status: 'UI-wired', reason: 'Arcade workbench lists and runs this game deterministically over arcade.* protocol.' }

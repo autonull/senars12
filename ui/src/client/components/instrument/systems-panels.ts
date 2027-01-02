@@ -4,6 +4,7 @@ import type {
   FocusStatus,
   ImprovementProposal,
   LearningStatus,
+  NlStatus,
   RlStatus,
   SystemsAvailability,
 } from '@senars/protocol/index';
@@ -14,6 +15,7 @@ import {
   $autonomyStatus,
   $facultyStatus,
   $focusStatus,
+  $nlStatus,
   $knowledgeAudit,
   $learningStatus,
   $loopStatus,
@@ -859,6 +861,53 @@ export class SFacultyPanel extends SystemsPanelBase {
   }
 }
 
+@customElement('s-nl-panel')
+export class SNlPanel extends SystemsPanelBase {
+  protected requestType = 'nl.status';
+  protected heading = 'Natural Language';
+  protected watchStatus(): void {
+    this.watch($nlStatus);
+  }
+
+  protected override renderBody(): TemplateResult {
+    const status: NlStatus | null = $nlStatus.get();
+    if (!status) return html`${this.renderHead('not loaded')}${this.renderPending('NL')}`;
+    if (!status.availability.available) {
+      return html`${this.renderHead('unavailable')}
+        ${availabilityEmpty(status.availability, 'NL inspection unavailable')}`;
+    }
+    return html`
+      ${this.renderHead(`${status.components.length} pipeline component(s)`)}
+      <div class="body">
+        <section aria-label="Formalizer availability">
+          <h4>Formalizer</h4>
+          ${status.formalizer.availability.available
+            ? html`<div class="row">
+                <span class="pill on">available</span>
+                <span class="muted" data-action="nl-formalizer-kind">${status.formalizer.kind ?? 'unknown formalizer'}</span>
+                <span class="muted" data-action="nl-formalizer-lm">LM ${status.formalizer.lmAvailable ? 'available' : 'not available'}</span>
+              </div>`
+            : html`<span class="muted" data-action="nl-formalizer-reason">${status.formalizer.availability.reason ?? 'Unavailable.'}</span>`}
+        </section>
+        <section aria-label="NL pipeline components">
+          <h4>Pipeline components</h4>
+          <div class="list">
+            ${status.components.map(
+              (component) => html`<div class="row-card" data-action="nl-component-row" data-component=${component.id}>
+                <div class="row">
+                  <strong>${component.name}</strong>
+                  <span class="pill ${component.availability.available ? 'on' : 'unavailable'}">${component.availability.available ? 'available' : 'unavailable'}</span>
+                </div>
+                <span class="muted">${component.description}</span>
+                ${component.availability.reason ? html`<span class="muted">${component.availability.reason}</span>` : nothing}
+              </div>`
+            )}
+          </div>
+        </section>
+      </div>`;
+  }
+}
+
 defineSurface(
   { id: 'autonomy-panel', title: 'Autonomy', group: 'instrument', a11y: { role: 'region' }, capability: 'reasoning', placement: 'panel' },
   SAutonomyPanel
@@ -895,6 +944,10 @@ defineSurface(
   { id: 'faculty-panel', title: 'Faculties', group: 'instrument', a11y: { role: 'region' }, capability: 'reasoning', placement: 'panel' },
   SFacultyPanel
 );
+defineSurface(
+  { id: 'nl-panel', title: 'Natural Language', group: 'instrument', a11y: { role: 'region' }, capability: 'reasoning', placement: 'panel' },
+  SNlPanel
+);
 
 declare global {
   interface HTMLElementTagNameMap {
@@ -907,5 +960,6 @@ declare global {
     's-rl-panel': SRlPanel;
     's-focus-panel': SFocusPanel;
     's-faculty-panel': SFacultyPanel;
+    's-nl-panel': SNlPanel;
   }
 }

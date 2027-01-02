@@ -127,3 +127,7 @@ export async function handleFocusStatus(ctx: ServerHandlerContext): Promise<void
 export async function handleFacultyStatus(ctx: ServerHandlerContext): Promise<void> {
   reply(ctx, { type: 'faculty.statusListed', status: systemsService.faculty(runtimeOf(ctx)) });
 }
+
+export async function handleNlStatus(ctx: ServerHandlerContext): Promise<void> {
+  reply(ctx, { type: 'nl.statusListed', status: systemsService.nl(runtimeOf(ctx)) });
+}

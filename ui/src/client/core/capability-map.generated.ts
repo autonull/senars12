@@ -3,8 +3,8 @@ import type { CapabilityMap } from './capability-map-types';
 export const CAPABILITY_MAP: CapabilityMap = {
   "generatedBy": "scripts/capability-map.ts — DO NOT EDIT (regenerate: pnpm capability:map)",
   "summary": {
-    "UI-wired": 77,
-    "protocol-ready": 71,
+    "UI-wired": 87,
+    "protocol-ready": 61,
     "CLI-only": 7,
     "missing probe": 0
   },
@@ -1262,10 +1262,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "nl",
       "owner": "nl-engine",
       "behavior": "Caches NL translations for efficiency",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "NL inspector lists pipeline components and live formalizer/LM availability read-only."
       },
       "dependsOn": [],
       "tests": [],
@@ -1279,10 +1279,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "nl",
       "owner": "nl-engine",
       "behavior": "Handles clarification dialogs for ambiguous input",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "NL inspector lists pipeline components and live formalizer/LM availability read-only."
       },
       "dependsOn": [],
       "tests": [],
@@ -1296,10 +1296,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "nl",
       "owner": "nl-engine",
       "behavior": "Classifies input type and intent",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "NL inspector lists pipeline components and live formalizer/LM availability read-only."
       },
       "dependsOn": [],
       "tests": [],
@@ -1313,10 +1313,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "nl",
       "owner": "nl-engine",
       "behavior": "Assembles context for NL processing",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "NL inspector lists pipeline components and live formalizer/LM availability read-only."
       },
       "dependsOn": [],
       "tests": [],
@@ -1330,10 +1330,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "nl",
       "owner": "nl-engine",
       "behavior": "Generates explanations for reasoning traces",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "NL inspector lists pipeline components and live formalizer/LM availability read-only."
       },
       "dependsOn": [],
       "tests": [],
@@ -1347,10 +1347,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "nl",
       "owner": "nl-engine",
       "behavior": "Filters and validates formalizations",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "NL inspector lists pipeline components and live formalizer/LM availability read-only."
       },
       "dependsOn": [],
       "tests": [],
@@ -1364,10 +1364,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "nl",
       "owner": "nl-engine",
       "behavior": "Converts natural language to formal NARS terms",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "NL inspector lists pipeline components and live formalizer/LM availability read-only."
       },
       "dependsOn": [],
       "tests": [],
@@ -1381,10 +1381,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "nl",
       "owner": "nl-engine",
       "behavior": "Generates natural language from formal terms",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "NL inspector lists pipeline components and live formalizer/LM availability read-only."
       },
       "dependsOn": [],
       "tests": [],
@@ -1398,10 +1398,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "nl",
       "owner": "nl-engine",
       "behavior": "Dispatches Narsese intent to handlers",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "NL inspector lists pipeline components and live formalizer/LM availability read-only."
       },
       "dependsOn": [],
       "tests": [],
@@ -1415,10 +1415,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "nl",
       "owner": "nl-engine",
       "behavior": "Parses and understands natural language input",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "NL inspector lists pipeline components and live formalizer/LM availability read-only."
       },
       "dependsOn": [],
       "tests": [],

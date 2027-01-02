@@ -73,6 +73,7 @@ import {
   $rlStatus,
   $focusStatus,
   $facultyStatus,
+  $nlStatus,
   $shareUrl,
   $cycleCount,
   $cycleState,
@@ -348,6 +349,10 @@ export function applyServerMessage(msg: IncomingFromServer): void {
 
     case 'faculty.statusListed':
       $facultyStatus.set(msg.status);
+      break;
+
+    case 'nl.statusListed':
+      $nlStatus.set(msg.status);
       break;
 
     case 'artifacts.listed':
