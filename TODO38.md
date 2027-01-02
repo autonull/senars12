@@ -631,6 +631,14 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
   (314), `pnpm generate:visual-cells:check`, `pnpm build`; root typecheck and
   metta-related suites (47 tests), plus capability inventory/map checks.
 
+### Session 20 — P17 transport capability reconciliation complete
+- Capability map now treats all `transport.*` entries as `UI-wired` through
+  the transport inspector, which reports UI-server channels and detached
+  CLI/IRC/MCP/stdio channels with explicit availability reasons.
+- Summary is now 154 UI-wired / 0 protocol-ready / 1 CLI-only / 0 missing probe;
+  only the `analyzer.constants` shared helper remains intentionally CLI-only.
+- Tests updated for transport capability statuses.
+
 ---
 
 ## 3. Phases
@@ -864,6 +872,11 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
   return numeric arithmetic/math results for composable nested expressions.
 - [x] Tests: runtime definitions/rewrites/traces, protocol/store bindings,
   panel states, oracle numeric output, capability inventory.
+### P17 — Transport capability reconciliation
+- [x] Mark all `transport.*` entries `UI-wired` via the read-only transport
+  inspector (UI-server channels run; detached CLI/IRC/MCP/stdio channels show
+  explicit unavailability reasons).
+- [x] Update capability-map tests; only `analyzer.constants` remains CLI-only.
 
 ---
 
@@ -982,10 +995,9 @@ Deliberately excluded during active development:
 6. **P4 polish + visual matrix bookkeeping**; do not run compare unless an
    explicit stabilization task requests it.
 
-**Remaining work after Session 19**: TODO38 is complete (P0–P16 all checked).
-Both `protocol-ready` and `missing probe` buckets are empty. The five remaining
-CLI-only capability entries are intentional: `transport.cli/irc/mcp/stdio` are
-separate-process transports, and `analyzer.constants` is a shared helper.
+**Remaining work after Session 20**: TODO38 is complete (P0–P17 all checked).
+Both `protocol-ready` and `missing probe` buckets are empty. Only
+`analyzer.constants` remains intentionally CLI-only as a shared helper.
 MeTTa definitions and rewrite traces are now supported by the interpreter/runtime
 (P16). Bundle-size optimization/tooling is deferred completely until after
 refactoring iterations collapse redundant functionality.

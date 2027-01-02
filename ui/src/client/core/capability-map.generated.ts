@@ -3,9 +3,9 @@ import type { CapabilityMap } from './capability-map-types';
 export const CAPABILITY_MAP: CapabilityMap = {
   "generatedBy": "scripts/capability-map.ts — DO NOT EDIT (regenerate: pnpm capability:map)",
   "summary": {
-    "UI-wired": 150,
+    "UI-wired": 154,
     "protocol-ready": 0,
-    "CLI-only": 5,
+    "CLI-only": 1,
     "missing probe": 0
   },
   "categories": [
@@ -2875,10 +2875,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "transport",
       "owner": "surface-transports",
       "behavior": "Command-line interface transport",
-      "status": "CLI-only",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "CLI-only; no Workspace protocol or surface yet."
+        "available": true,
+        "reason": "Transport inspector reports this channel read-only; UI-server channels run here, detached channels show explicit unavailability reasons."
       },
       "dependsOn": [],
       "tests": [],
@@ -2895,7 +2895,7 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Transport inspector reports the UI server HTTP/WebSocket channels read-only."
+        "reason": "Transport inspector reports this channel read-only; UI-server channels run here, detached channels show explicit unavailability reasons."
       },
       "dependsOn": [],
       "tests": [],
@@ -2909,10 +2909,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "transport",
       "owner": "surface-transports",
       "behavior": "IRC transport for chat integration",
-      "status": "CLI-only",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "CLI-only; no Workspace protocol or surface yet."
+        "available": true,
+        "reason": "Transport inspector reports this channel read-only; UI-server channels run here, detached channels show explicit unavailability reasons."
       },
       "dependsOn": [],
       "tests": [],
@@ -2926,10 +2926,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "transport",
       "owner": "surface-transports",
       "behavior": "Model Context Protocol transport",
-      "status": "CLI-only",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "CLI-only; no Workspace protocol or surface yet."
+        "available": true,
+        "reason": "Transport inspector reports this channel read-only; UI-server channels run here, detached channels show explicit unavailability reasons."
       },
       "dependsOn": [],
       "tests": [],
@@ -2943,10 +2943,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "transport",
       "owner": "surface-transports",
       "behavior": "Standard I/O transport for subprocess communication",
-      "status": "CLI-only",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "CLI-only; no Workspace protocol or surface yet."
+        "available": true,
+        "reason": "Transport inspector reports this channel read-only; UI-server channels run here, detached channels show explicit unavailability reasons."
       },
       "dependsOn": [],
       "tests": [],
@@ -2963,7 +2963,7 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Transport inspector reports the UI server HTTP/WebSocket channels read-only."
+        "reason": "Transport inspector reports this channel read-only; UI-server channels run here, detached channels show explicit unavailability reasons."
       },
       "dependsOn": [],
       "tests": [],

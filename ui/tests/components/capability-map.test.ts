@@ -76,7 +76,11 @@ describe('P1 capability map surface and generated product map', () => {
     expect(capabilityMap.entries.find((entry) => entry.id === 'oracle.retrieval.query')?.status).toBe('UI-wired');
     expect(capabilityMap.entries.find((entry) => entry.id === 'transport.http')?.status).toBe('UI-wired');
     expect(capabilityMap.entries.find((entry) => entry.id === 'transport.ws')?.status).toBe('UI-wired');
-    expect(capabilityMap.entries.find((entry) => entry.id === 'transport.cli')?.status).toBe('CLI-only');
+    expect(capabilityMap.entries.find((entry) => entry.id === 'transport.cli')?.status).toBe('UI-wired');
+    expect(capabilityMap.entries.find((entry) => entry.id === 'transport.irc')?.status).toBe('UI-wired');
+    expect(capabilityMap.entries.find((entry) => entry.id === 'transport.mcp')?.status).toBe('UI-wired');
+    expect(capabilityMap.entries.find((entry) => entry.id === 'transport.stdio')?.status).toBe('UI-wired');
+    expect(capabilityMap.entries.find((entry) => entry.id === 'analyzer.constants')?.status).toBe('CLI-only');
   });
 
   it('filters generated entries by category, status and query', () => {

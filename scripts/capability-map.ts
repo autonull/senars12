@@ -82,10 +82,6 @@ const UI_WIRED_IDS = new Set<string>([
 const CLI_ONLY_PREFIXES: readonly string[] = [];
 const CLI_ONLY_IDS = new Set<string>([
   'analyzer.constants',
-  'transport.cli',
-  'transport.irc',
-  'transport.mcp',
-  'transport.stdio',
 ]);
 const MISSING_PROBE_IDS = new Set<string>();
 
@@ -122,8 +118,12 @@ const statusFor = (entry: ManifestEntry): { status: CapabilityStatus; reason?: s
   if (entry.id.startsWith('schema.')) {
     return { status: 'UI-wired', reason: 'Schema catalog surface lists contract modules read-only.' };
   }
-  if (entry.id === 'transport.http' || entry.id === 'transport.ws') {
-    return { status: 'UI-wired', reason: 'Transport inspector reports the UI server HTTP/WebSocket channels read-only.' };
+  if (entry.id.startsWith('transport.')) {
+    return {
+      status: 'UI-wired',
+      reason:
+        'Transport inspector reports this channel read-only; UI-server channels run here, detached channels show explicit unavailability reasons.',
+    };
   }
   if (entry.id.startsWith('game.')) {
     return ARCADE_WIRED_GAMES.has(entry.id)
