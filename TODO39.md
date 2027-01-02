@@ -357,6 +357,22 @@ Iterations 6–8 landed measured bundle-size passes.
 - **Follow-up:** persist definitions across server restarts; detached transport
   probing still needs a real bridge contract.
 
+### Iteration 10 — Durable MeTTa rules workspace contract
+- [x] Add a file-backed MeTTa rule store under a workspace root
+  (`metta/rules.json`, versioned JSON, atomic replace, corrupt-file quarantine).
+- [x] Load persisted definitions lazily into the shared MeTTa session before
+  browse/status reads; persist on define/reset with ordered writes and honest
+  persistence-error results.
+- [x] Fix NAR backend knowledge wiring to create one knowledge/MeTTa session per
+  backend instead of one per `knowledge()` call.
+- [x] Thread `workspaceRoot` through `StartUIOptions`/`createNarBackend` and the
+  CLI serve/runtime entry points from `appConfig.adaptive.workspaceRoot`.
+- [x] Cover session restart persistence, reset clearing, shared backend runtime,
+  and workspace wiring in `ui/tests/server/knowledge-artifacts.test.ts`.
+- **Verification:** focused UI server/component tests pass; UI and root
+  typecheck pass.
+- **Follow-up:** detached transport probing still needs a real bridge contract.
+
 ---
 
 ## 4. Deferred backlog (explicitly out of TODO39 active work)
@@ -367,8 +383,8 @@ Iterations 6–8 landed measured bundle-size passes.
   re-added). Further measured lazy-chunk wins remain optional follow-up.
 - [ ] Live detached transport probing (CLI/IRC/MCP/stdio) — requires bridge
   contract.
-- [ ] MeTTa rule persistence across server restarts — session rule listing and
-  reset landed in Iteration 9; durable storage still needs a workspace contract.
+- [x] MeTTa rule persistence across server restarts — Iteration 10 adds a
+  workspace-root-backed store wired through UI/CLI startup.
 - [ ] `analyzer.constants` UI disposition if a real consumer appears.
 - [ ] Broad cross-package Core refactors beyond recorded suggestions.
 - [ ] Visual matrix expansion beyond needed proof of distinct layouts/states.
@@ -384,7 +400,7 @@ Iterations 6–8 landed measured bundle-size passes.
 | Client status wiring | `ui/src/client/core/protocol-defs.ts`, `store-bindings.ts`, `store.ts`, `kernel/state.ts`, `framework/protocol.ts` |
 | Surface/lifecycle reuse | `ui/src/client/core/surface.ts`, `ui/src/client/framework/composition.ts`, `ui/src/client/components/composition-view.ts` |
 | Layout/contract | `ui-contract/src/framework/layout.ts`, `ui-contract/src/core/registry-factory.ts`, `ui/src/client/framework/composition-space.ts` |
-| Knowledge surfaces | `ui/src/client/components/knowledge/*`, `ui/src/server/knowledge-artifacts.ts` |
+| Knowledge surfaces | `ui/src/client/components/knowledge/*`, `ui/src/server/knowledge-artifacts.ts`, `ui/src/server/knowledge-metta.ts`, `ui/src/server/knowledge-metta-store.ts` |
 | MeTTa engine/oracle | `packages/metta/src/engine/*`, `packages/metta/src/agent/*`, `packages/oracles/src/engines/metta.ts` |
 | Visual review | `ui/tests/visual/*`, `gallery/baselines/chromium/*` |
 | Docs/process | `AGENTS.ui.md`, `TODO38.md`, `TODO39.md` |
@@ -436,6 +452,9 @@ pnpm test:visual                         # comparison after review
   `satisfies Record<SystemsStatusId, ...>` keep coverage auditable.
 - **MeTTa unused helpers:** delete vs repurpose `PatternMatcher`/EGraph seams
   after consumer audit; never keep dead export just in case.
+- **MeTTa rule durability:** decided — explicit workspace root
+  (`adaptive.workspaceRoot` → `StartUIOptions.workspaceRoot` → `createNarBackend`
+  → `<root>/metta/rules.json`); no implicit global cache writes when unset.
 - **Contract package workflow:** ensure `ui-contract` source/dist expectations
   are explicit whenever contract tests/build scripts are touched.
 - **When to revisit bundle size:** started in Iteration 6 after the refinement
@@ -447,9 +466,9 @@ pnpm test:visual                         # comparison after review
 
 > **Status:** Iterations 1–4 complete; Iteration 5 suggestions/gates recorded;
 > Iterations 6–8 bundle passes are frozen (do not add more bundle-only work).
-> Iteration 9 started functional consolidation with shared MeTTa session/rules
-> management. Remaining: durable MeTTa rules, detached transport probing,
-> broader module consolidation, and explicit visual refresh.
+> Iterations 9–10 completed shared MeTTa sessions/rules and durable workspace
+> rule persistence. Remaining: detached transport probing, broader module
+> consolidation, and explicit visual refresh.
 
 1. **Iteration 1**: P0 recon inventory inside TODO39; fix oracle atom mapping and
    stale cleanup items; keep tests green. *(done)*
@@ -471,3 +490,6 @@ pnpm test:visual                         # comparison after review
    descriptors eager. *(done; see §3 Iteration 8)*
 10. **Iteration 9 (functional consolidation)**: consolidate MeTTa session/rules
     management and UI reset/list flow. *(done; see §3 Iteration 9)*
+11. **Iteration 10 (durable MeTTa rules)**: persist rules under the workspace
+    root and thread the workspace contract through UI/CLI startup. *(done; see §3
+    Iteration 10)*

@@ -1,8 +1,11 @@
 // @vitest-environment node
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { WebSocket } from 'ws';
 import { describe, expect, it } from 'vitest';
 import { createAdaptiveBackend } from '../../src/server/backends/adaptive';
-import { createNarKnowledgeOps } from '../../src/server/backends/nar';
+import { createNarBackend, createNarKnowledgeOps } from '../../src/server/backends/nar';
 import {
   createMettaBrowse,
   createMettaSession,
@@ -11,6 +14,7 @@ import {
   createShareLinks,
   MAX_METTA_ATOMS,
 } from '../../src/server/knowledge-artifacts';
+import { createFileMettaRuleStore, mettaRulesFile } from '../../src/server/knowledge-metta-store';
 import { createServerProtocolCatalog } from '../../src/server/protocol-server';
 import { PROTOCOL_SPECS } from '../../src/client/core/protocol-defs';
 import { createKnowledgeCuration } from '../../src/server/knowledge-curation';
@@ -107,6 +111,59 @@ describe('P6 MeTTa browse, notebook export/share and NAR curation wiring', () =>
     expect(reset.format).toBe('reset');
     expect(reset.result).toContain('Cleared');
     expect((await session.status()).rules).toEqual([]);
+  });
+
+  it('persists MeTTa definitions across sessions and clears stored rules on reset', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'senars-metta-rules-'));
+    try {
+      const nar = fakeNar();
+      const store = () => createFileMettaRuleStore(mettaRulesFile(dir));
+      const first = createMettaSession(() => nar, { ruleStore: store() });
+      await first.browse('(= (add $x 0) $x)', { mode: 'define' });
+      await first.browse('(= (add $x (succ $y)) (succ (add $x $y)))', { mode: 'define' });
+
+      const second = createMettaSession(() => nar, { ruleStore: store() });
+      expect((await second.status()).rules).toEqual([
+        '(= (add $x 0) $x)',
+        '(= (add $x (succ $y)) (succ (add $x $y)))',
+      ]);
+      expect((await second.browse('(add (succ 0) (succ 0))', { mode: 'eval' })).result).toBe(
+        '(succ (succ 0))'
+      );
+
+      await second.browse('', { mode: 'reset' });
+      const third = createMettaSession(() => nar, { ruleStore: store() });
+      expect((await third.status()).rules).toEqual([]);
+      expect(JSON.parse(await readFile(mettaRulesFile(dir), 'utf8'))).toEqual({
+        version: 1,
+        rules: [],
+      });
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('shares one knowledge runtime per NAR backend and wires workspace rule persistence', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'senars-nar-metta-'));
+    try {
+      const agent = {
+        capabilities: () => ({ supports: {} }),
+        on: () => () => undefined,
+      } as unknown as Parameters<typeof createNarBackend>[0];
+      const nar = fakeNar();
+      const backend = createNarBackend(agent, () => nar, { workspaceRoot: dir });
+      expect(backend.knowledge?.()).toBe(backend.knowledge?.());
+
+      await backend.knowledge?.().metta?.('(= (double $x) (add $x $x))', { mode: 'define' });
+      expect((await backend.knowledge?.().mettaStatus?.())?.rules).toEqual(['(= (double $x) (add $x $x))']);
+
+      const restarted = createNarBackend(agent, () => nar, { workspaceRoot: dir });
+      expect((await restarted.knowledge?.().mettaStatus?.())?.rules).toEqual([
+        '(= (double $x) (add $x $x))',
+      ]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 
   it('inspects MeTTa engine health, spaces and operation availability honestly', async () => {

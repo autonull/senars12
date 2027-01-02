@@ -603,7 +603,12 @@ async function handleTestEndpoints(
 function createServerWithProjection(
   agent?: Agent,
   devMiddleware?: RequestMiddleware,
-  backendOptions?: { backends?: AgentBackend[]; activeBackendId?: string; connections?: unknown }
+  backendOptions?: {
+    backends?: AgentBackend[];
+    activeBackendId?: string;
+    connections?: unknown;
+    workspaceRoot?: string;
+  }
 ): {
   server: ReturnType<typeof createServer>;
   projection?: UnifiedGraphProjection;
@@ -620,7 +625,8 @@ function createServerWithProjection(
   };
   const nar = () => narOf(agent);
   const backends = new BackendRegistry(
-    backendOptions?.backends ?? (agent ? [createNarBackend(agent, nar)] : []),
+    backendOptions?.backends ??
+      (agent ? [createNarBackend(agent, nar, { workspaceRoot: backendOptions?.workspaceRoot })] : []),
     backendOptions?.activeBackendId
   );
   let activeScenario: Scenario | undefined = agent ? BOOTSTRAP_SCENARIO : undefined;
@@ -1145,6 +1151,7 @@ export interface StartUIOptions {
   backends?: AgentBackend[];
   activeBackendId?: string;
   connections?: unknown;
+  workspaceRoot?: string;
 }
 
 export interface TestServer {
@@ -1161,7 +1168,12 @@ export async function startUI(agent?: Agent, opts: StartUIOptions = {}): Promise
       createServerWithProjection(
       agent,
       dev?.middleware,
-      { backends: opts.backends, activeBackendId: opts.activeBackendId, connections: opts.connections }
+      {
+        backends: opts.backends,
+        activeBackendId: opts.activeBackendId,
+        connections: opts.connections,
+        workspaceRoot: opts.workspaceRoot,
+      }
     );
     const host = opts.host ?? (envBool('CI') ? '0.0.0.0' : 'localhost');
     server.listen({ port, host, reusePort: true }, () => {

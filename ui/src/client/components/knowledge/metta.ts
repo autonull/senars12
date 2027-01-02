@@ -164,7 +164,7 @@ export class KnowledgeMetta extends KnowledgeSurfaceBase {
             ${
               metta.result
                 ? format === 'define'
-                  ? 'Definition stored (session)'
+                  ? 'Definition stored'
                   : format === 'reset'
                     ? 'Definitions cleared'
                     : `Result (${format ?? 'eval'})`

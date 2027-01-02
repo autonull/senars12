@@ -28,7 +28,11 @@ export const runtimeCommandsFor = (rt: BotRuntime) => [
         options: unknown
       ) => Promise<{ close?: () => Promise<void> } | null>;
     };
-    rt.webuiHandle = await uiServer.startAgentUI(rt.wired.agent, { port });
+    const workspaceRoot = rt.appConfig.adaptive.workspaceRoot;
+    rt.webuiHandle = await uiServer.startAgentUI(rt.wired.agent, {
+      port,
+      ...(workspaceRoot ? { workspaceRoot } : {}),
+    });
     return `Web UI on :${port}`;
   }),
   cmd('arcade', 'Run arcade games: [games] [arms] [episodes] [seed]', async (args = '') => {

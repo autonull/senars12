@@ -15,7 +15,12 @@ import {
   createNotebookArtifacts,
   createShareLinks,
 } from '../knowledge-artifacts';
+import { createFileMettaRuleStore, mettaRulesFile } from '../knowledge-metta-store';
 import type { NarLike, RevisionEntry } from '../server-utils';
+
+export interface NarBackendOptions {
+  readonly workspaceRoot?: string;
+}
 
 const negate = (term: string): string =>
   term.startsWith('(--,') && term.endsWith(')') ? term.slice(4, -1) : `(--,${term})`;
@@ -23,7 +28,8 @@ const negate = (term: string): string =>
 /** Deterministic claim/contradiction projection and audited curation over NAR beliefs. */
 export function createNarKnowledgeOps(
   nar: () => NarLike | undefined,
-  curation = createKnowledgeCuration(nar)
+  curation = createKnowledgeCuration(nar),
+  options: NarBackendOptions = {}
 ): AgentKnowledgeOps {
   const beliefs = (): { term: string; f: number; c: number }[] =>
     (nar()?.getBeliefs?.() ?? []).map((b) => ({
@@ -92,7 +98,11 @@ export function createNarKnowledgeOps(
     };
   };
 
-  const metta = createMettaSession(nar);
+  const metta = createMettaSession(nar, {
+    ruleStore: options.workspaceRoot
+      ? createFileMettaRuleStore(mettaRulesFile(options.workspaceRoot))
+      : undefined,
+  });
   return {
     contradictions,
     claims: async () => {
@@ -112,7 +122,8 @@ export function createNarKnowledgeOps(
 
 export function createNarBackend(
   agent: Agent,
-  nar: () => NarLike | undefined
+  nar: () => NarLike | undefined,
+  options: NarBackendOptions = {}
 ): AgentBackend {
   const supports = agent.capabilities().supports;
   const capabilities: AgentCapabilities = {
@@ -144,6 +155,7 @@ export function createNarBackend(
     if (entries.length > 100) entries.shift();
   };
   const curation = createKnowledgeCuration(nar);
+  const knowledge = createNarKnowledgeOps(nar, curation, options);
   const artifacts = createNotebookArtifacts(nar, () => curation.audit());
   const share = createShareLinks();
   const unsubscribe = agent.on('*', onEvent);
@@ -171,7 +183,7 @@ export function createNarBackend(
       return [];
     },
     knowledge(): AgentKnowledgeOps {
-      return createNarKnowledgeOps(nar, curation);
+      return knowledge;
     },
     artifacts: () => artifacts,
     share: () => share,

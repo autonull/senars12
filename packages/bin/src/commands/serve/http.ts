@@ -56,11 +56,16 @@ export async function main(_flags: CommonFlags): Promise<void> {
     );
   }
 
-  const { agent, sessionManager } = await createAgentFromEnv();
+  const { agent, sessionManager, appConfig } = await createAgentFromEnv();
   await sessionManager.restore();
 
   const { startAgentUI } = await import('@senars/ui/server');
-  const server = await startAgentUI(agent as never, { port, ...(host ? { host } : {}) });
+  const workspaceRoot = appConfig.adaptive.workspaceRoot;
+  const server = await startAgentUI(agent as never, {
+    port,
+    ...(host ? { host } : {}),
+    ...(workspaceRoot ? { workspaceRoot } : {}),
+  });
   const actualPort = server.address().port;
   logger.info(
     `SeNARS HTTP/UI server at http://${host ?? 'localhost'}:${actualPort} (requested :${port})`

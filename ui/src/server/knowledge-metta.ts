@@ -13,10 +13,25 @@ import type {
   KnowledgeMettaStatus,
 } from '@senars/protocol/index';
 import { unique } from '@senars/util';
+import { createLogger } from '@senars/util/logger';
+import type { MettaRuleStore } from './knowledge-metta-store';
 import type { NarLike } from './server-utils';
 
 export const MAX_METTA_ATOMS = 100;
 export const METTA_BELIEF_SPACE = 'nar-beliefs';
+
+const logger = createLogger({ scope: 'metta:session' });
+
+export interface MettaSessionOptions {
+  readonly runtime?: MeTTaRuntime;
+  readonly ruleStore?: MettaRuleStore;
+}
+
+interface MettaSessionState {
+  ensureLoaded(): Promise<void>;
+  persist(): Promise<void>;
+  rules(): string[];
+}
 
 const beliefAtoms = (nar: () => NarLike | undefined): string[] =>
   unique((nar()?.getBeliefs?.() ?? []).map((b) => b.term.toString())).sort((a, b) =>
@@ -47,12 +62,44 @@ const probeMettaRuntime = async (): Promise<KnowledgeMettaStatus['engine']> => {
   }
 };
 
-/** Inspect the bounded MeTTa surface: engine health, spaces and operation availability. */
-export function createMettaStatus(
+const createMettaState = (
+  runtime: MeTTaRuntime,
+  ruleStore?: MettaRuleStore
+): MettaSessionState => {
+  const rules = (): string[] => runtime.listRules().map(formatRule);
+  let loaded: Promise<void> | undefined;
+  let lastSave: Promise<void> = Promise.resolve();
+  return {
+    ensureLoaded: () =>
+      (loaded ??= (async () => {
+        if (!ruleStore) return;
+        for (const definition of await ruleStore.load()) {
+          try {
+            defineMeTTaRule(definition, runtime);
+          } catch (error) {
+            const message = error instanceof Error ? error.message : String(error);
+            logger.warn(`Skipping persisted MeTTa rule "${definition}": ${message}`);
+          }
+        }
+      })()),
+    persist: () => {
+      if (!ruleStore) return Promise.resolve();
+      const snapshot = rules();
+      const next = lastSave.then(() => ruleStore.save(snapshot));
+      lastSave = next.catch(() => undefined);
+      return next;
+    },
+    rules,
+  };
+};
+
+const createMettaStatusOps = (
   nar: () => NarLike | undefined,
-  runtime: MeTTaRuntime = createMeTTa()
-): NonNullable<AgentKnowledgeOps['mettaStatus']> {
+  runtime: MeTTaRuntime,
+  state: MettaSessionState
+): NonNullable<AgentKnowledgeOps['mettaStatus']> => {
   return async (): Promise<KnowledgeMettaStatus> => {
+    await state.ensureLoaded();
     const engine = await probeMettaRuntime();
     const runtimeAvailable = engine.status === 'available';
     const narAttached = nar() !== undefined;
@@ -95,20 +142,21 @@ export function createMettaStatus(
           stateless: true,
         },
       ],
-      rules: runtime.listRules().map(formatRule),
+      rules: state.rules(),
       maxAtoms: MAX_METTA_ATOMS,
     };
   };
-}
+};
 
-/** Browse NAR beliefs as a MeTTa space and evaluate bounded MeTTa expressions. */
-export function createMettaBrowse(
+const createMettaBrowseOps = (
   nar: () => NarLike | undefined,
-  runtime: MeTTaRuntime = createMeTTa()
-): NonNullable<AgentKnowledgeOps['metta']> {
+  runtime: MeTTaRuntime,
+  state: MettaSessionState
+): NonNullable<AgentKnowledgeOps['metta']> => {
   const atoms = (): string[] => beliefAtoms(nar).slice(0, MAX_METTA_ATOMS);
 
   return async (query, options = {}): Promise<AgentMettaResult> => {
+    await state.ensureLoaded();
     const mode = options.mode ?? 'auto';
     const requestedSpace = options.space?.trim() || METTA_BELIEF_SPACE;
     if (requestedSpace !== METTA_BELIEF_SPACE) {
@@ -124,6 +172,18 @@ export function createMettaBrowse(
     const space = atoms();
     if (mode === 'reset') {
       runtime.clearRules();
+      try {
+        await state.persist();
+      } catch (error) {
+        return {
+          query: '',
+          atoms: space,
+          error: `Cleared definitions in memory but failed to persist: ${(error as Error).message}`,
+          mode: 'reset',
+          format: 'error',
+          space: METTA_BELIEF_SPACE,
+        };
+      }
       return {
         query: '',
         atoms: space,
@@ -139,17 +199,9 @@ export function createMettaBrowse(
       return { query: '', atoms: space, mode, format: 'list', space: METTA_BELIEF_SPACE };
     }
     if (mode === 'define') {
+      let rule: { pattern: string; body: string };
       try {
-        const rule = defineMeTTaRule(trimmed, runtime);
-        return {
-          query: trimmed,
-          atoms: space,
-          result: `Defined ${rule.pattern} -> ${rule.body}`,
-          mode: 'define',
-          format: 'define',
-          space: METTA_BELIEF_SPACE,
-          trace: [],
-        };
+        rule = defineMeTTaRule(trimmed, runtime);
       } catch (error) {
         return {
           query: trimmed,
@@ -160,6 +212,27 @@ export function createMettaBrowse(
           space: METTA_BELIEF_SPACE,
         };
       }
+      try {
+        await state.persist();
+      } catch (error) {
+        return {
+          query: trimmed,
+          atoms: space,
+          error: `Defined ${rule.pattern} -> ${rule.body} in memory but failed to persist: ${(error as Error).message}`,
+          mode: 'define',
+          format: 'error',
+          space: METTA_BELIEF_SPACE,
+        };
+      }
+      return {
+        query: trimmed,
+        atoms: space,
+        result: `Defined ${rule.pattern} -> ${rule.body}`,
+        mode: 'define',
+        format: 'define',
+        space: METTA_BELIEF_SPACE,
+        trace: [],
+      };
     }
     const shouldEvaluate = mode === 'eval' || (mode === 'auto' && trimmed.startsWith('('));
     if (!shouldEvaluate) {
@@ -194,16 +267,35 @@ export function createMettaBrowse(
       };
     }
   };
+};
+
+/** Inspect the bounded MeTTa surface: engine health, spaces and operation availability. */
+export function createMettaStatus(
+  nar: () => NarLike | undefined,
+  options: MettaSessionOptions = {}
+): NonNullable<AgentKnowledgeOps['mettaStatus']> {
+  const runtime = options.runtime ?? createMeTTa();
+  return createMettaStatusOps(nar, runtime, createMettaState(runtime, options.ruleStore));
+}
+
+/** Browse NAR beliefs as a MeTTa space and evaluate bounded MeTTa expressions. */
+export function createMettaBrowse(
+  nar: () => NarLike | undefined,
+  options: MettaSessionOptions = {}
+): NonNullable<AgentKnowledgeOps['metta']> {
+  const runtime = options.runtime ?? createMeTTa();
+  return createMettaBrowseOps(nar, runtime, createMettaState(runtime, options.ruleStore));
 }
 
 /** One MeTTa runtime per backend, shared by status and browse operations. */
-export function createMettaSession(nar: () => NarLike | undefined): {
+export function createMettaSession(nar: () => NarLike | undefined, options: MettaSessionOptions = {}): {
   browse: NonNullable<AgentKnowledgeOps['metta']>;
   status: NonNullable<AgentKnowledgeOps['mettaStatus']>;
 } {
-  const runtime = createMeTTa();
+  const runtime = options.runtime ?? createMeTTa();
+  const state = createMettaState(runtime, options.ruleStore);
   return {
-    browse: createMettaBrowse(nar, runtime),
-    status: createMettaStatus(nar, runtime),
+    browse: createMettaBrowseOps(nar, runtime, state),
+    status: createMettaStatusOps(nar, runtime, state),
   };
 }
