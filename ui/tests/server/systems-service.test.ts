@@ -5,6 +5,11 @@ import { RLFPLearner } from '@senars/rlfp';
 import { createSystemsService, type SystemsRuntime } from '../../src/server/systems-service';
 import { createServerProtocolCatalog } from '../../src/server/protocol-server';
 import { PROTOCOL_SPECS } from '../../src/client/core/protocol-defs';
+import {
+  SYSTEMS_STATUS_CHANNELS,
+  systemsListedType,
+  systemsRequestType,
+} from '../../src/shared/systems-status';
 import { startUI } from '../../src/server/index';
 import { createAdaptiveBackend } from '../../src/server/backends/adaptive';
 
@@ -432,6 +437,21 @@ describe('P2 systems inspection service', () => {
     for (const [id, spec] of Object.entries(PROTOCOL_SPECS)) {
       if (spec.direction !== 'toServer') continue;
       expect(catalog.get(id as never)?.handleServer, id).toBeTypeOf('function');
+    }
+  });
+
+  it('derives every status channel from the shared descriptor registry', () => {
+    const catalog = createServerProtocolCatalog();
+    for (const channel of SYSTEMS_STATUS_CHANNELS) {
+      const requestType = systemsRequestType(channel);
+      const listedType = systemsListedType(channel);
+      expect(PROTOCOL_SPECS[requestType]?.direction, requestType).toBe('toServer');
+      expect(PROTOCOL_SPECS[requestType]?.label).toBe(`${channel.label} Status`);
+      expect(PROTOCOL_SPECS[requestType]?.schema).toBe(channel.request);
+      expect(PROTOCOL_SPECS[listedType]?.direction, listedType).toBe('toClient');
+      expect(PROTOCOL_SPECS[listedType]?.label).toBe(`${channel.label} Status Listed`);
+      expect(PROTOCOL_SPECS[listedType]?.schema).toBe(channel.listed);
+      expect(catalog.get(requestType as never)?.handleServer, requestType).toBeTypeOf('function');
     }
   });
 

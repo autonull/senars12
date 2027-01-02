@@ -2,11 +2,11 @@ import type { PremiseStatus, SchemaStatus, TransportStatus } from '@senars/proto
 import { html, nothing, type TemplateResult } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import { $premiseStatus, $schemaStatus, $transportStatus } from '../../../core/index';
-import { SystemsPanelBase } from './base';
+import { SystemsPanelBase, type SystemsStatusRequestType } from './base';
 
 @customElement('s-premise-panel')
 export class SPremisePanel extends SystemsPanelBase {
-  protected requestType = 'premise.status';
+  protected requestType: SystemsStatusRequestType = 'premise.status';
   protected heading = 'Premise Strategies';
 
   protected override renderBody(): TemplateResult {
@@ -66,7 +66,7 @@ export class SPremisePanel extends SystemsPanelBase {
 
 @customElement('s-schema-panel')
 export class SSchemaPanel extends SystemsPanelBase {
-  protected requestType = 'schema.status';
+  protected requestType: SystemsStatusRequestType = 'schema.status';
   protected heading = 'Schema Contracts';
 
   protected override renderBody(): TemplateResult {
@@ -99,7 +99,7 @@ export class SSchemaPanel extends SystemsPanelBase {
 
 @customElement('s-transport-panel')
 export class STransportPanel extends SystemsPanelBase {
-  protected requestType = 'transport.status';
+  protected requestType: SystemsStatusRequestType = 'transport.status';
   protected heading = 'Transports';
 
   protected override renderBody(): TemplateResult {

@@ -64,32 +64,6 @@ import {
   OracleEnginesMsg,
   OracleResultMsg,
   OracleRunMsg,
-  AnalysisStatusListedMsg,
-  AnalysisStatusMsg,
-  AutonomyStatusListedMsg,
-  AutonomyStatusMsg,
-  SelfStatusListedMsg,
-  SelfStatusMsg,
-  LearningStatusListedMsg,
-  LearningStatusMsg,
-  RlfpStatusListedMsg,
-  RlfpStatusMsg,
-  LoopStatusListedMsg,
-  LoopStatusMsg,
-  RlStatusListedMsg,
-  RlStatusMsg,
-  FocusStatusListedMsg,
-  FocusStatusMsg,
-  FacultyStatusListedMsg,
-  FacultyStatusMsg,
-  NlStatusListedMsg,
-  NlStatusMsg,
-  PremiseStatusListedMsg,
-  PremiseStatusMsg,
-  SchemaStatusListedMsg,
-  SchemaStatusMsg,
-  TransportStatusListedMsg,
-  TransportStatusMsg,
   KnowledgeUndoneMsg,
   KnowledgeUndoMsg,
   KnowledgeRedoMsg,
@@ -188,6 +162,8 @@ import {
   UiCommandMsg,
 } from '@senars/protocol/index';
 import type { ZodType } from 'zod';
+import { SYSTEMS_STATUS_CHANNELS, systemsListedType, systemsRequestType } from '../../shared/systems-status';
+
 import {
   createProtocolEntry,
   defineProtocolCatalog,
@@ -218,6 +194,22 @@ const toClient = (type: string, label: string, schema: ZodType): ProtocolSpec =>
   direction: 'toClient',
   schema,
 });
+
+const systemsProtocolSpecs: Record<string, ProtocolSpec> = {};
+for (const channel of SYSTEMS_STATUS_CHANNELS) {
+  const requestType = systemsRequestType(channel);
+  const listedType = systemsListedType(channel);
+  systemsProtocolSpecs[requestType] = toServer(
+    requestType,
+    `${channel.label} Status`,
+    channel.request
+  );
+  systemsProtocolSpecs[listedType] = toClient(
+    listedType,
+    `${channel.label} Status Listed`,
+    channel.listed
+  );
+}
 
 /** Every wire message, keyed by its `type`. */
 export const PROTOCOL_SPECS: Readonly<Record<string, ProtocolSpec>> = {
@@ -285,52 +277,7 @@ export const PROTOCOL_SPECS: Readonly<Record<string, ProtocolSpec>> = {
   'oracle.enginesListed': toClient('oracle.enginesListed', 'Oracle Engines Listed', OracleEnginesListedMsg),
   'oracle.run': toServer('oracle.run', 'Oracle Run', OracleRunMsg),
   'oracle.result': toClient('oracle.result', 'Oracle Result', OracleResultMsg),
-  'autonomy.status': toServer('autonomy.status', 'Autonomy Status', AutonomyStatusMsg),
-  'autonomy.statusListed': toClient('autonomy.statusListed', 'Autonomy Status Listed', AutonomyStatusListedMsg),
-  'self.status': toServer('self.status', 'Self Status', SelfStatusMsg),
-  'self.statusListed': toClient('self.statusListed', 'Self Status Listed', SelfStatusListedMsg),
-  'learning.status': toServer('learning.status', 'Learning Status', LearningStatusMsg),
-  'learning.statusListed': toClient('learning.statusListed', 'Learning Status Listed', LearningStatusListedMsg),
-  'rlfp.status': toServer('rlfp.status', 'RLFP Status', RlfpStatusMsg),
-  'rlfp.statusListed': toClient('rlfp.statusListed', 'RLFP Status Listed', RlfpStatusListedMsg),
-  'loop.status': toServer('loop.status', 'Loop Status', LoopStatusMsg),
-  'loop.statusListed': toClient('loop.statusListed', 'Loop Status Listed', LoopStatusListedMsg),
-  'analysis.status': toServer('analysis.status', 'Analysis Status', AnalysisStatusMsg),
-  'analysis.statusListed': toClient(
-    'analysis.statusListed',
-    'Analysis Status Listed',
-    AnalysisStatusListedMsg
-  ),
-  'rl.status': toServer('rl.status', 'RL Status', RlStatusMsg),
-  'rl.statusListed': toClient('rl.statusListed', 'RL Status Listed', RlStatusListedMsg),
-  'focus.status': toServer('focus.status', 'Focus Status', FocusStatusMsg),
-  'focus.statusListed': toClient('focus.statusListed', 'Focus Status Listed', FocusStatusListedMsg),
-  'faculty.status': toServer('faculty.status', 'Faculty Status', FacultyStatusMsg),
-  'faculty.statusListed': toClient(
-    'faculty.statusListed',
-    'Faculty Status Listed',
-    FacultyStatusListedMsg
-  ),
-  'nl.status': toServer('nl.status', 'NL Status', NlStatusMsg),
-  'nl.statusListed': toClient('nl.statusListed', 'NL Status Listed', NlStatusListedMsg),
-  'premise.status': toServer('premise.status', 'Premise Status', PremiseStatusMsg),
-  'premise.statusListed': toClient(
-    'premise.statusListed',
-    'Premise Status Listed',
-    PremiseStatusListedMsg
-  ),
-  'schema.status': toServer('schema.status', 'Schema Status', SchemaStatusMsg),
-  'schema.statusListed': toClient(
-    'schema.statusListed',
-    'Schema Status Listed',
-    SchemaStatusListedMsg
-  ),
-  'transport.status': toServer('transport.status', 'Transport Status', TransportStatusMsg),
-  'transport.statusListed': toClient(
-    'transport.statusListed',
-    'Transport Status Listed',
-    TransportStatusListedMsg
-  ),
+  ...systemsProtocolSpecs,
   'agent.select': toServer('agent.select', 'Agent Select', AgentSelectMsg),
   'agent.backends': toClient('agent.backends', 'Agent Backends', AgentBackendsMsg),
   'agent.status': toClient('agent.status', 'Agent Status', AgentStatusMsg),

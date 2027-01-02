@@ -1,5 +1,10 @@
 import { WebSocket } from 'ws';
 import type { ServerHandlerContext } from '../client/framework/protocol';
+import {
+  SYSTEMS_STATUS_CHANNELS,
+  systemsRequestType,
+  type SystemsStatusId,
+} from '../shared/systems-status';
 import { getBackend } from './runs-handlers';
 import {
   systemsService,
@@ -143,3 +148,30 @@ export async function handleSchemaStatus(ctx: ServerHandlerContext): Promise<voi
 export async function handleTransportStatus(ctx: ServerHandlerContext): Promise<void> {
   reply(ctx, { type: 'transport.statusListed', status: systemsService.transport() });
 }
+
+type SystemsStatusHandler = (ctx: ServerHandlerContext) => void | Promise<void>;
+
+const STATUS_HANDLERS = {
+  autonomy: handleAutonomyStatus,
+  self: handleSelfStatus,
+  learning: handleLearningStatus,
+  rlfp: handleRlfpStatus,
+  loop: handleLoopStatus,
+  analysis: handleAnalysisStatus,
+  rl: handleRlStatus,
+  focus: handleFocusStatus,
+  faculty: handleFacultyStatus,
+  nl: handleNlStatus,
+  premise: handlePremiseStatus,
+  schema: handleSchemaStatus,
+  transport: handleTransportStatus,
+} satisfies Record<SystemsStatusId, SystemsStatusHandler>;
+
+/** Server request type -> handler, derived from the shared status descriptors. */
+export const SYSTEMS_SERVER_HANDLERS: Readonly<Record<string, SystemsStatusHandler>> =
+  Object.fromEntries(
+    SYSTEMS_STATUS_CHANNELS.map((channel) => [
+      systemsRequestType(channel),
+      STATUS_HANDLERS[channel.id],
+    ])
+  );

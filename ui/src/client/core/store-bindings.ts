@@ -15,6 +15,7 @@ import { DEFAULT_UI_CONFIG, UiConfigSchema } from './config-schema';
 import { settleControl } from './control-channel';
 import { applyLmStatus } from './lm-provider';
 import { settleParserTranslation } from './parser-channel';
+import { systemsStatusBindingFor } from './systems-status';
 import type { CognitiveMetricsData } from './store';
 import {
   $activeLens,
@@ -65,19 +66,6 @@ import {
   $oracleHistory,
   $oracleOperations,
   $oracleResult,
-  $autonomyStatus,
-  $selfStatus,
-  $learningStatus,
-  $rlfpStatus,
-  $loopStatus,
-  $analysisStatus,
-  $rlStatus,
-  $focusStatus,
-  $facultyStatus,
-  $nlStatus,
-  $premiseStatus,
-  $schemaStatus,
-  $transportStatus,
   $shareUrl,
   $cycleCount,
   $cycleState,
@@ -209,6 +197,11 @@ export function addAgentMessage(content: string, mode?: string): void {
 
 /** Applies an incoming server message to the client state and optionally updates the graph. */
 export function applyServerMessage(msg: IncomingFromServer): void {
+  const systemsChannel = systemsStatusBindingFor(msg.type);
+  if (systemsChannel) {
+    systemsChannel.atom.set((msg as { status: unknown }).status);
+    return;
+  }
   switch (msg.type) {
     case 'components.listed':
       $agentComponents.set(msg.components);
@@ -324,57 +317,18 @@ export function applyServerMessage(msg: IncomingFromServer): void {
       break;
     }
 
-    case 'autonomy.statusListed':
-      $autonomyStatus.set(msg.status);
-      break;
 
-    case 'self.statusListed':
-      $selfStatus.set(msg.status);
-      break;
 
-    case 'learning.statusListed':
-      $learningStatus.set(msg.status);
-      break;
 
-    case 'rlfp.statusListed':
-      $rlfpStatus.set(msg.status);
-      break;
 
-    case 'loop.statusListed':
-      $loopStatus.set(msg.status);
-      break;
 
-    case 'analysis.statusListed':
-      $analysisStatus.set(msg.status);
-      break;
 
-    case 'rl.statusListed':
-      $rlStatus.set(msg.status);
-      break;
 
-    case 'focus.statusListed':
-      $focusStatus.set(msg.status);
-      break;
 
-    case 'faculty.statusListed':
-      $facultyStatus.set(msg.status);
-      break;
 
-    case 'nl.statusListed':
-      $nlStatus.set(msg.status);
-      break;
 
-    case 'premise.statusListed':
-      $premiseStatus.set(msg.status);
-      break;
 
-    case 'schema.statusListed':
-      $schemaStatus.set(msg.status);
-      break;
 
-    case 'transport.statusListed':
-      $transportStatus.set(msg.status);
-      break;
 
     case 'artifacts.listed':
       $artifacts.set(msg.artifacts);

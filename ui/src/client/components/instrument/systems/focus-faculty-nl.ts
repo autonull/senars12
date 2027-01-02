@@ -2,11 +2,11 @@ import type { FacultyStatus, FocusStatus, NlStatus } from '@senars/protocol/inde
 import { html, nothing, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { $facultyStatus, $focusStatus, $nlStatus } from '../../../core/index';
-import { SystemsPanelBase } from './base';
+import { SystemsPanelBase, type SystemsStatusRequestType } from './base';
 
 @customElement('s-focus-panel')
 export class SFocusPanel extends SystemsPanelBase {
-  protected requestType = 'focus.status';
+  protected requestType: SystemsStatusRequestType = 'focus.status';
   protected heading = 'Focus';
 
   protected override renderBody(): TemplateResult {
@@ -91,7 +91,7 @@ export class SFocusPanel extends SystemsPanelBase {
 
 @customElement('s-faculty-panel')
 export class SFacultyPanel extends SystemsPanelBase {
-  protected requestType = 'faculty.status';
+  protected requestType: SystemsStatusRequestType = 'faculty.status';
   protected heading = 'Faculties';
   @state() private category = 'all';
 
@@ -142,7 +142,7 @@ export class SFacultyPanel extends SystemsPanelBase {
 
 @customElement('s-nl-panel')
 export class SNlPanel extends SystemsPanelBase {
-  protected requestType = 'nl.status';
+  protected requestType: SystemsStatusRequestType = 'nl.status';
   protected heading = 'Natural Language';
 
   protected override renderBody(): TemplateResult {

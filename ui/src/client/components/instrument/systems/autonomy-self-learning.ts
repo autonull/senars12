@@ -1,11 +1,11 @@
 import { html, nothing, type TemplateResult } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import { $autonomyStatus, $knowledgeAudit, $learningStatus, $rlfpStatus, $selfStatus, send } from '../../../core/index';
-import { SystemsPanelBase, availabilityEmpty, timeText, renderProposal } from './base';
+import { SystemsPanelBase, availabilityEmpty, timeText, renderProposal, type SystemsStatusRequestType } from './base';
 
 @customElement('s-autonomy-panel')
 export class SAutonomyPanel extends SystemsPanelBase {
-  protected requestType = 'autonomy.status';
+  protected requestType: SystemsStatusRequestType = 'autonomy.status';
   protected heading = 'Autonomy';
 
   protected override renderBody(): TemplateResult {
@@ -69,7 +69,7 @@ export class SAutonomyPanel extends SystemsPanelBase {
 
 @customElement('s-self-panel')
 export class SSelfPanel extends SystemsPanelBase {
-  protected requestType = 'self.status';
+  protected requestType: SystemsStatusRequestType = 'self.status';
   protected heading = 'Self-reasoning';
 
   protected override renderBody(): TemplateResult {
@@ -161,7 +161,7 @@ export class SSelfPanel extends SystemsPanelBase {
 
 @customElement('s-learning-panel')
 export class SLearningPanel extends SystemsPanelBase {
-  protected requestType = 'learning.status';
+  protected requestType: SystemsStatusRequestType = 'learning.status';
   protected heading = 'Learning & mining';
 
   protected override renderBody(): TemplateResult {
@@ -238,7 +238,7 @@ export class SLearningPanel extends SystemsPanelBase {
 
 @customElement('s-rlfp-panel')
 export class SRlfpPanel extends SystemsPanelBase {
-  protected requestType = 'rlfp.status';
+  protected requestType: SystemsStatusRequestType = 'rlfp.status';
   protected heading = 'RLFP';
 
   protected override renderBody(): TemplateResult {

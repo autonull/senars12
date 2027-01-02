@@ -177,18 +177,31 @@ tests and a visual cell already covering it.
 ### Iteration 3 — Collapse status/protocol wiring redundancies
 **Why next:** after panel/service boundaries are clear, the repeated per-subsystem
 registration is easy to see and collapse safely.
-- [ ] Prototype one typed status-channel descriptor/registry covering protocol
+- [x] Prototype one typed status-channel descriptor/registry covering protocol
   spec, client atom, store binding, server handler mapping, and surface request
   type; keep zod schemas explicit and type inference intact.
-- [ ] Migrate a small pair of status frames first; verify parity tests and real WS
+  - Added `ui/src/shared/systems-status.ts` (channel descriptors with explicit
+    protocol msg schemas + label/id-derived request/listed types) and
+    `ui/src/client/core/systems-status.ts` (atom bindings + listed-type lookup).
+- [x] Migrate a small pair of status frames first; verify parity tests and real WS
   round-trips before migrating the rest.
-- [ ] Remove redundant manual switch/import boilerplate only where the seam
+  - Migrated through the descriptor table across all 13 systems channels;
+    direction/parity/handler tests and the real WS round-trip test pass.
+- [x] Remove redundant manual switch/import boilerplate only where the seam
   improves clarity; retain a single failure mode for handler coverage.
-- [ ] Reuse the same availability/normalization helpers from Iteration 2.
-- [ ] Re-evaluate whether generation is worthwhile; if not, record the decision
+  - Removed 26 manual protocol-def entries/imports, 13 store-binding switch
+    cases/imports, 13 server mapping lines, and manual panel request-type
+    strings; `STATUS_HANDLERS satisfies Record<SystemsStatusId, ...>`.
+- [x] Reuse the same availability/normalization helpers from Iteration 2.
+- [x] Re-evaluate whether generation is worthwhile; if not, record the decision
   and keep the smaller helpers.
+  - No code generation: the shared descriptor table + typed derived keys is
+    smaller, explicit and auditable.
 - **Exit:** fewer duplicated bindings with identical wire behavior; protocol
-  direction/handler/WS tests green; no generated-file drift.
+  direction/handler/WS tests green; no generated-file drift. (Done.)
+
+**Progress:** Iterations 1–3 complete. One full UI unit run hit a flaky
+`oracle-gateway` timeout; the test passes in isolation and on rerun.
 
 ### Iteration 4 — Resourceful unification across MeTTa, knowledge and contracts
 **Why next:** removes remaining engine/UI duplication identified during work,
@@ -293,8 +306,10 @@ pnpm test:visual                         # comparison after review
 
 - **Systems presentation:** keep 13 individual panels in grid vs grouped/tabbed
   sub-sections after module extraction; decide with screenshot review.
-- **Status registration seam:** adopt generated/table-driven binding only if
-  type safety and handler coverage stay obvious; otherwise keep shared helpers.
+- **Status registration seam:** decided — use the shared typed descriptor table
+  (`ui/src/shared/systems-status.ts` + `client/core/systems-status.ts`) and
+  derived keys; do not generate protocol definitions. Explicit schemas and
+  `satisfies Record<SystemsStatusId, ...>` keep coverage auditable.
 - **MeTTa unused helpers:** delete vs repurpose `PatternMatcher`/EGraph seams
   after consumer audit; never keep dead export just in case.
 - **Contract package workflow:** ensure `ui-contract` source/dist expectations

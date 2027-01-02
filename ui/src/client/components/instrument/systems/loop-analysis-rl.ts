@@ -3,11 +3,11 @@ import { html, nothing, type TemplateResult } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import { $analysisStatus, $loopStatus, $rlStatus, send } from '../../../core/index';
 import { $agentBudget, $agentDelegations } from '../../../core/store';
-import { SystemsPanelBase } from './base';
+import { SystemsPanelBase, type SystemsStatusRequestType } from './base';
 
 @customElement('s-loop-panel')
 export class SLoopPanel extends SystemsPanelBase {
-  protected requestType = 'loop.status';
+  protected requestType: SystemsStatusRequestType = 'loop.status';
   protected heading = 'Loop & decision';
 
   protected override renderBody(): TemplateResult {
@@ -105,7 +105,7 @@ export class SLoopPanel extends SystemsPanelBase {
 
 @customElement('s-analysis-panel')
 export class SAnalysisPanel extends SystemsPanelBase {
-  protected requestType = 'analysis.status';
+  protected requestType: SystemsStatusRequestType = 'analysis.status';
   protected heading = 'Analysis';
 
   protected override renderBody(): TemplateResult {
@@ -199,7 +199,7 @@ export class SAnalysisPanel extends SystemsPanelBase {
 
 @customElement('s-rl-panel')
 export class SRlPanel extends SystemsPanelBase {
-  protected requestType = 'rl.status';
+  protected requestType: SystemsStatusRequestType = 'rl.status';
   protected heading = 'RL Baselines';
 
   protected override renderBody(): TemplateResult {

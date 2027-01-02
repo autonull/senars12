@@ -4,6 +4,9 @@ import { send } from '../../../core/index';
 import { SurfaceComponent } from '../../../core/surface';
 import { panelStyles } from '../../studio/studio-api';
 import '../../primitives/empty-state';
+import type { SystemsStatusRequestType } from '../../../../shared/systems-status';
+
+export type { SystemsStatusRequestType };
 
 const systemsStyles = [
   panelStyles,
@@ -38,7 +41,7 @@ export const timeText = (value: number | null): string =>
 export abstract class SystemsPanelBase extends SurfaceComponent {
   static override styles = systemsStyles;
 
-  protected abstract requestType: string;
+  protected abstract requestType: SystemsStatusRequestType;
   protected abstract heading: string;
 
   override connectedCallback(): void {
