@@ -49,7 +49,7 @@ function parseTokens(tokens: string[], pos: { i: number } = { i: 0 }): MeTTaAtom
     return { kind: 4, operator, args };
   }
   pos.i++;
-  if (token.startsWith('$')) return varr(token);
+  if (token.startsWith('$')) return varr(token.slice(1));
   const n = Number(token);
   if (!Number.isNaN(n)) return num(n);
   return sym(token);

@@ -140,7 +140,7 @@ export async function handleKnowledgeMettaQuery(
   msg: {
     type: 'knowledge.metta.query';
     query: string;
-    mode?: 'auto' | 'filter' | 'eval';
+    mode?: 'auto' | 'filter' | 'eval' | 'define';
     space?: string;
   }
 ): Promise<void> {

@@ -122,21 +122,35 @@ describe('P1 MeTTa space depth', () => {
     expect(frames).toContainEqual({
       type: 'knowledge.metta.query',
       query: '(= (add $x 0) $x)',
-      mode: 'eval',
+      mode: 'define',
     });
 
     applyServerMessage({
       type: 'knowledge.mettaResult',
       query: '(= (add $x 0) $x)',
       atoms: [],
-      result: 'defined',
-      mode: 'eval',
+      result: 'Defined (add $x 0) -> $x',
+      mode: 'define',
       format: 'define',
       space: 'nar-beliefs',
+      trace: [],
     });
     await el.updateComplete;
-    expect(root.querySelector('[data-action="metta-format"]')?.textContent).toContain('stateless');
-    expect(root.querySelector('[data-action="metta-result"]')?.textContent).toBe('defined');
+    expect(root.querySelector('[data-action="metta-format"]')?.textContent).toContain('stored');
+    expect(root.querySelector('[data-action="metta-result"]')?.textContent).toContain('Defined');
+
+    applyServerMessage({
+      type: 'knowledge.mettaResult',
+      query: '(add 2 0)',
+      atoms: [],
+      result: '2',
+      mode: 'eval',
+      format: 'eval',
+      space: 'nar-beliefs',
+      trace: ['(add 2 0) -> 2'],
+    });
+    await el.updateComplete;
+    expect(root.querySelector('[data-action="metta-trace"]')?.textContent).toContain('(add 2 0) -> 2');
     host.remove();
   });
 

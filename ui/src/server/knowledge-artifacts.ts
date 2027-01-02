@@ -10,7 +10,13 @@ import type {
 } from '@senars/protocol/index';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { evaluateMeTTaExpression, formatMeTTaAtom } from '@senars/metta';
+import {
+  createMeTTa,
+  defineMeTTaRule,
+  evaluateMeTTaExpression,
+  evaluateMeTTaExpressionWithTrace,
+  formatMeTTaAtom,
+} from '@senars/metta';
 import { unique } from '@senars/util';
 import type { NarLike } from './server-utils';
 
@@ -77,18 +83,15 @@ export function createMettaStatus(
         },
         {
           id: 'define',
-          availability: {
-            available: false,
-            reason: 'Definitions are not persisted by the current stateless MeTTa runtime.',
-          },
-          stateless: true,
+          availability: runtimeAvailable
+            ? { available: true }
+            : { available: false, reason: engine.reason ?? 'MeTTa runtime is unavailable.' },
         },
         {
           id: 'rewrite',
-          availability: {
-            available: false,
-            reason: 'Rewrite traces are not exposed by the current MeTTa runtime.',
-          },
+          availability: runtimeAvailable
+            ? { available: true }
+            : { available: false, reason: engine.reason ?? 'MeTTa runtime is unavailable.' },
           stateless: true,
         },
       ],
@@ -100,6 +103,7 @@ export function createMettaStatus(
 /** Browse NAR beliefs as a MeTTa space and evaluate bounded MeTTa expressions. */
 export function createMettaBrowse(nar: () => NarLike | undefined): NonNullable<AgentKnowledgeOps['metta']> {
   const atoms = (): string[] => beliefAtoms(nar).slice(0, MAX_METTA_ATOMS);
+  const runtime = createMeTTa();
 
   return async (query, options = {}): Promise<AgentMettaResult> => {
     const mode = options.mode ?? 'auto';
@@ -119,6 +123,29 @@ export function createMettaBrowse(nar: () => NarLike | undefined): NonNullable<A
     if (!trimmed) {
       return { query: '', atoms: space, mode, format: 'list', space: METTA_BELIEF_SPACE };
     }
+    if (mode === 'define') {
+      try {
+        const rule = defineMeTTaRule(trimmed, runtime);
+        return {
+          query: trimmed,
+          atoms: space,
+          result: `Defined ${rule.pattern} -> ${rule.body}`,
+          mode: 'define',
+          format: 'define',
+          space: METTA_BELIEF_SPACE,
+          trace: [],
+        };
+      } catch (error) {
+        return {
+          query: trimmed,
+          atoms: space,
+          error: (error as Error).message,
+          mode: 'define',
+          format: 'error',
+          space: METTA_BELIEF_SPACE,
+        };
+      }
+    }
     const shouldEvaluate = mode === 'eval' || (mode === 'auto' && trimmed.startsWith('('));
     if (!shouldEvaluate) {
       const needle = trimmed.toLowerCase();
@@ -131,13 +158,14 @@ export function createMettaBrowse(nar: () => NarLike | undefined): NonNullable<A
       };
     }
     try {
-      const result = await evaluateMeTTaExpression(trimmed);
+      const evaluated = await evaluateMeTTaExpressionWithTrace(trimmed, runtime);
       return {
         query: trimmed,
         atoms: space,
-        result: formatMeTTaAtom(result),
+        result: evaluated.result,
+        trace: evaluated.steps,
         mode,
-        format: /^\(\s*=/.test(trimmed) ? 'define' : 'eval',
+        format: 'eval',
         space: METTA_BELIEF_SPACE,
       };
     } catch (error) {

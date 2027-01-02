@@ -78,6 +78,7 @@ export const atomKey = (atom: MeTTaAtom): string => `${atom.kind}#${hashAtom(ato
  * {@link structuralEqual} descends through the operator and answers that one.
  */
 const sameAtom = (a: MeTTaAtom, b: MeTTaAtom): boolean => {
+  if (a.kind !== b.kind) return false;
   switch (a.kind) {
     case AtomKind.Symbol:
       return a.value === (b as SymbolAtom).value;

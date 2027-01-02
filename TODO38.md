@@ -606,6 +606,31 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
 - Production build suppresses generic chunk-size warnings; bundle optimization
   is deferred until after refactoring iterations collapse redundancies.
 
+### Session 19 — P16 MeTTa runtime definitions and rewrite traces
+- `@senars/metta` runtime now supports stateful rewrite rules:
+  - `MeTTaInterpreter` stores `addRule(pattern, body)` rules, reduces nested
+    arguments, applies rules by unification/substitution, and exposes
+    `evaluateWithTrace()` with honest reduction steps.
+  - `MeTTaRuntime` adds `define()`, `ruleCount()` and `evaluateWithTrace()`;
+    `defineMeTTaRule()` and `evaluateMeTTaExpressionWithTrace()` exported for
+    bounded server use.
+  - Fixed two latent MeTTa bugs: parser variable names dropped the duplicate
+    `$` formatting, and structural atom equality now checks kind before payload
+    (so expression substitutions apply); arithmetic/math results are numbers so
+    nested expressions compose correctly.
+- `knowledge.metta.query` adds `mode: 'define'`, optional `trace: string[]`,
+  and the server keeps one runtime per browse instance so definitions persist
+  for the server session. `createMettaStatus()` reports `define` and `rewrite`
+  as available; rewrite remains read-only with actual traces.
+- `s-knowledge-metta` define form sends `mode: 'define'`, labels stored rules,
+  and renders the rewrite trace.
+- Tests extended: runtime definition/rewrite/trace behavior, parser/hash fixes,
+  oracle numeric output expectation, protocol/store bindings, panel states.
+- Verification green: UI `pnpm typecheck`, `pnpm test:unit` (176 files / 1292
+  tests), `pnpm test:design` (17), `pnpm test:a11y` (4), `pnpm test:craft`
+  (314), `pnpm generate:visual-cells:check`, `pnpm build`; root typecheck and
+  metta-related suites (47 tests), plus capability inventory/map checks.
+
 ---
 
 ## 3. Phases
@@ -828,6 +853,17 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
   visualizer plugin and root script removed (Session 18).
 - [x] Tests: arcade catalog, deterministic random episodes, cognitive NAL run,
   capability-map statuses.
+### P16 — MeTTa runtime definitions and rewrite traces
+- [x] Add stateful rewrite rules, recursive reduction, and reduction traces to
+  the `@senars/metta` interpreter/runtime, plus bounded define/trace helpers.
+- [x] Support `mode: 'define'` and result `trace` on `knowledge.metta.query`;
+  report define/rewrite available in `knowledge.metta.status`.
+- [x] Wire define form (`mode: 'define'`) and rewrite trace rendering in
+  `s-knowledge-metta`.
+- [x] Fix MeTTa variable parsing/formatting and structural equality kind check;
+  return numeric arithmetic/math results for composable nested expressions.
+- [x] Tests: runtime definitions/rewrites/traces, protocol/store bindings,
+  panel states, oracle numeric output, capability inventory.
 
 ---
 
@@ -946,14 +982,12 @@ Deliberately excluded during active development:
 6. **P4 polish + visual matrix bookkeeping**; do not run compare unless an
    explicit stabilization task requests it.
 
-**Remaining work after Session 18**: TODO38 is complete (P0–P15 all checked).
+**Remaining work after Session 19**: TODO38 is complete (P0–P16 all checked).
 Both `protocol-ready` and `missing probe` buckets are empty. The five remaining
 CLI-only capability entries are intentional: `transport.cli/irc/mcp/stdio` are
 separate-process transports, and `analyzer.constants` is a shared helper.
-MeTTa defines/rewrite traces remain honestly unavailable because the current
-stateless runtime does not persist definitions or expose reduction traces; a
-future plan would need runtime-level support before wiring those controls.
-Bundle-size optimization/tooling is deferred completely until after
+MeTTa definitions and rewrite traces are now supported by the interpreter/runtime
+(P16). Bundle-size optimization/tooling is deferred completely until after
 refactoring iterations collapse redundant functionality.
 Future work should start from a new plan. Keep visual compare/baseline updates
 as an explicit stabilization task, never a routine gate during active UI work.

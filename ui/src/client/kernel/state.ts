@@ -182,9 +182,10 @@ export const $mettaResult = atom<{
   atoms: string[];
   result?: string;
   error?: string;
-  mode?: 'auto' | 'filter' | 'eval';
+  mode?: 'auto' | 'filter' | 'eval' | 'define';
   format?: 'list' | 'eval' | 'define' | 'error';
   space?: string;
+  trace?: string[];
   unavailable?: boolean;
 } | null>(null);
 export const $mettaStatus = atom<KnowledgeMettaStatus | null>(null);

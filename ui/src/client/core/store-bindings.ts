@@ -274,6 +274,7 @@ export function applyServerMessage(msg: IncomingFromServer): void {
         mode: msg.mode,
         format: msg.format,
         space: msg.space,
+        trace: msg.trace,
         unavailable: msg.unavailable,
       });
       break;

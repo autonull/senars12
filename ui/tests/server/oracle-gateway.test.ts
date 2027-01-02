@@ -74,7 +74,7 @@ describe('P1 oracle engine gateway', () => {
     expect(metta.id).toBe('m1');
     expect(metta.provider).toBe('metta');
     expect(metta.limits).toEqual({ maxSteps: 100, timeoutMs: 5000 });
-    expect(metta.output).toContain('"value": "5"');
+    expect(metta.output).toContain('"value": 5');
 
     const tau = await service.run({
       engine: 'engine.tau-prolog',
@@ -208,7 +208,7 @@ describe('P1 oracle engine gateway', () => {
       expect(listed?.operations.length).toBeGreaterThan(10);
       const results = frames.filter((frame) => frame.type === 'oracle.result');
       expect(results.find((frame) => frame.id === 'ws-1')?.ok).toBe(true);
-      expect(results.find((frame) => frame.id === 'ws-1')?.output).toContain('"value": "5"');
+      expect(results.find((frame) => frame.id === 'ws-1')?.output).toContain('"value": 5');
       expect(results.find((frame) => frame.id === 'ws-2')?.error?.code).toBe('engine_unavailable');
       ws.close();
     } finally {

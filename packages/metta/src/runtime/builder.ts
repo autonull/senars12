@@ -4,7 +4,7 @@ import type { MeTTaConfig } from '../core/config';
 import { createConfig } from '../core/config';
 import type { MeTTaError } from '../core/errors';
 import { InMemorySpace } from '../core/space';
-import { MeTTaInterpreter } from '../engine/interpreter';
+import { MeTTaInterpreter, type MeTTaEvaluation } from '../engine/interpreter';
 import { bootstrapStdLib } from '../stdlib/index';
 import type { MeTTaAtom } from '../types/ast';
 import { DEFAULT_MEMORY_LIMIT, type MeTTaContext } from './context';
@@ -56,13 +56,31 @@ export class MeTTaRuntime {
     private readonly config: MeTTaConfig
   ) {}
 
-  evaluate(program: MeTTaAtom, ctx?: Partial<MeTTaContext>): Effect.Effect<MeTTaAtom, MeTTaError> {
-    const context: MeTTaContext = {
+  private contextFor(ctx?: Partial<MeTTaContext>): MeTTaContext {
+    return {
       maxSteps: ctx?.maxSteps ?? this.config.maxSteps,
       timeout: ctx?.timeout ?? this.config.timeout,
       memoryLimit: ctx?.memoryLimit ?? DEFAULT_MEMORY_LIMIT,
     };
-    return this.interpreter.evaluate(program, 'default', context);
+  }
+
+  define(pattern: MeTTaAtom, body: MeTTaAtom): void {
+    this.interpreter.addRule(pattern, body);
+  }
+
+  ruleCount(): number {
+    return this.interpreter.ruleCount();
+  }
+
+  evaluate(program: MeTTaAtom, ctx?: Partial<MeTTaContext>): Effect.Effect<MeTTaAtom, MeTTaError> {
+    return this.interpreter.evaluate(program, 'default', this.contextFor(ctx));
+  }
+
+  evaluateWithTrace(
+    program: MeTTaAtom,
+    ctx?: Partial<MeTTaContext>
+  ): Effect.Effect<MeTTaEvaluation, MeTTaError> {
+    return this.interpreter.evaluateWithTrace(program, 'default', this.contextFor(ctx));
   }
 }
 

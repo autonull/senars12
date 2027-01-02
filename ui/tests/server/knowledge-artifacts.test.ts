@@ -73,6 +73,29 @@ describe('P6 MeTTa browse, notebook export/share and NAR curation wiring', () =>
     expect(badSpace.error).toContain('Unknown MeTTa space');
   });
 
+  it('stores MeTTa definitions and evaluates rewrite traces over them', async () => {
+    const nar = fakeNar();
+    const metta = createMettaBrowse(() => nar);
+
+    const defineBase = await metta('(= (add $x 0) $x)', { mode: 'define' });
+    expect(defineBase.format).toBe('define');
+    expect(defineBase.result).toContain('Defined (add $x 0) -> $x');
+    const defineStep = await metta('(= (add $x (succ $y)) (succ (add $x $y)))', {
+      mode: 'define',
+    });
+    expect(defineStep.format).toBe('define');
+
+    const invalid = await metta('(= broken)', { mode: 'define' });
+    expect(invalid.format).toBe('error');
+    expect(invalid.error).toContain('Definition must be');
+
+    const rewritten = await metta('(add (succ 0) (succ 0))', { mode: 'eval' });
+    expect(rewritten.result).toBe('(succ (succ 0))');
+    expect(rewritten.format).toBe('eval');
+    expect(rewritten.trace?.length).toBeGreaterThan(0);
+    expect(rewritten.trace?.[0]).toContain('(add (succ 0) (succ 0))');
+  });
+
   it('inspects MeTTa engine health, spaces and operation availability honestly', async () => {
     const nar = fakeNar();
     const inspect = createMettaStatus(() => nar);
@@ -90,10 +113,9 @@ describe('P6 MeTTa browse, notebook export/share and NAR curation wiring', () =>
     const ops = Object.fromEntries(status.operations.map((op) => [op.id, op]));
     expect(ops['filter']?.availability.available).toBe(true);
     expect(ops['eval']?.availability.available).toBe(true);
-    expect(ops['define']?.availability.available).toBe(false);
-    expect(ops['define']?.availability.reason).toContain('not persisted');
-    expect(ops['rewrite']?.availability.available).toBe(false);
-    expect(ops['rewrite']?.availability.reason).toContain('Rewrite traces');
+    expect(ops['define']?.availability.available).toBe(true);
+    expect(ops['rewrite']?.availability.available).toBe(true);
+    expect(ops['rewrite']?.stateless).toBe(true);
     expect(status.maxAtoms).toBe(MAX_METTA_ATOMS);
 
     const absent = await createMettaStatus(() => undefined)();
@@ -163,6 +185,9 @@ describe('P6 MeTTa browse, notebook export/share and NAR curation wiring', () =>
       expect(frames.find((f) => f.type === 'artifacts.exported')?.content).toContain('(robin --> bird).');
       expect(frames.find((f) => f.type === 'share.created')?.url).toContain('focus=');
       expect(frames.find((f) => f.type === 'knowledge.mettaResult')?.result).toBe('5');
+      expect(frames.find((f) => f.type === 'knowledge.mettaResult')?.trace?.[0]).toContain(
+        '(+ 2 3) -> 5'
+      );
       const mettaStatus = frames.find((f) => f.type === 'knowledge.mettaStatus')?.status;
       expect(mettaStatus?.engine?.status).toBe('available');
       expect(mettaStatus?.spaces?.[0]?.atomCount).toBe(2);

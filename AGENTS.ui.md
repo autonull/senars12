@@ -796,4 +796,4 @@ Refinement Iteration
 1. Cleanup: Code refactoring/cleanup
 2. Componentize: abstract, modularize, parameterize, compartmentalize, etc...
 3. Functional Redundancies: unify/collapse/consolidate, retaining (or growing) functionality in some usable form
-
+4. Reflect the UI refactoring into suggestions for Core refactoring

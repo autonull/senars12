@@ -39,7 +39,7 @@ export class KnowledgeMetta extends KnowledgeSurfaceBase {
   private define(): void {
     const query = this.mettaDefineDraft.trim();
     if (!query) return;
-    send({ type: 'knowledge.metta.query', query, mode: 'eval', ...this.spaceParam() });
+    send({ type: 'knowledge.metta.query', query, mode: 'define', ...this.spaceParam() });
   }
   private renderStatus(): TemplateResult | typeof nothing {
     const status = $mettaStatus.get();
@@ -136,13 +136,17 @@ export class KnowledgeMetta extends KnowledgeSurfaceBase {
         ? html`<div class="muted" data-action="metta-format">
             ${metta.result
               ? format === 'define'
-                ? 'Definition result (stateless, bounded)'
+                ? 'Definition stored (session)'
                 : `Result (${format ?? 'eval'})`
               : `${format ?? 'list'}${metta.result ? '' : ` · ${metta.atoms.length} atom(s)`}`}
             ${metta.space ? ` · space ${metta.space}` : ''}
           </div>`
         : nothing}
       ${metta?.result ? html`<pre data-action="metta-result">${metta.result}</pre>` : nothing}
+      ${metta?.trace?.length
+        ? html`<div class="muted" data-action="metta-trace-label">Rewrite trace</div>
+            <pre data-action="metta-trace">${metta.trace.join('\n')}</pre>`
+        : nothing}
       ${metta?.atoms.length === 0 && !metta.result && !metta.error && !metta.unavailable
         ? html`<p class="muted">No matching atoms.</p>`
         : nothing}

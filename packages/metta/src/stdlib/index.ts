@@ -16,7 +16,7 @@ const arithOp = (name: string, fn: (a: number, b: number) => number) =>
   defineOp(name, (a: MeTTaAtom, b: MeTTaAtom) => {
     const fa = toNumber(a);
     const fb = toNumber(b);
-    return fa !== null && fb !== null ? sym(String(fn(fa, fb))) : sym(`${a}${name}${b}`);
+    return fa !== null && fb !== null ? num(fn(fa, fb)) : sym(`${a}${name}${b}`);
   });
 
 const cmpOp = (name: string, fn: (a: number, b: number) => boolean) =>
@@ -179,7 +179,7 @@ const stringLengthOp = defineOp('length', (s: MeTTaAtom) => {
 const mathOp = (name: string, fn: (x: number) => number) =>
   defineOp(name, (a: MeTTaAtom) => {
     const fa = toNumber(a);
-    return fa !== null ? sym(String(fn(fa))) : sym(`${name}(${a})`);
+    return fa !== null ? num(fn(fa)) : sym(`${name}(${a})`);
   });
 
 const sinOp = mathOp('sin', Math.sin);

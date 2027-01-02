@@ -3,7 +3,14 @@
  */
 
 export type { MettaPort } from '@senars/agent';
-export { createMettaPort, evaluateMeTTaExpression, formatMeTTaAtom } from './agent/index';
+export {
+  createMettaPort,
+  defineMeTTaRule,
+  evaluateMeTTaExpression,
+  evaluateMeTTaExpressionWithTrace,
+  formatMeTTaAtom,
+  type MeTTaEvaluatedExpression,
+} from './agent/index';
 export {
   Concept,
   ConceptBag,

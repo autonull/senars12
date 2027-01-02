@@ -131,9 +131,10 @@ export interface AgentMettaResult {
   atoms: string[];
   result?: string;
   error?: string;
-  mode?: 'auto' | 'filter' | 'eval';
+  mode?: 'auto' | 'filter' | 'eval' | 'define';
   format?: 'list' | 'eval' | 'define' | 'error';
   space?: string;
+  trace?: string[];
   unavailable?: boolean;
 }
 
@@ -151,7 +152,7 @@ export interface AgentKnowledgeOps {
   redo?(id: string): Promise<{ ok: boolean; detail?: string }>;
   metta?(
     query: string,
-    options?: { mode?: 'auto' | 'filter' | 'eval'; space?: string }
+    options?: { mode?: 'auto' | 'filter' | 'eval' | 'define'; space?: string }
   ): Promise<AgentMettaResult>;
   mettaStatus?(): Promise<KnowledgeMettaStatus>;
 }
