@@ -41,6 +41,7 @@ import {
   type AdaptiveModelTurn,
   type AdaptiveToolCall,
 } from './adaptive-stream';
+import { createAdaptiveExceedance } from './adaptive-exceedance';
 import {
   atomicWrite,
   defaultSleep,
@@ -614,134 +615,23 @@ export class AdaptiveRuntime implements AgentBackend {
   }
 
   exceedance(): AgentExceedanceOps {
-    const require = (flag: 'learning' | 'delegation' | 'cognition' | 'governance' | 'selfMod'): void => {
-      if (!this.capabilities.supports[flag]) {
-        throw new Error(`Adaptive capability '${flag}' is disabled`);
-      }
-    };
-    return {
-      learning: {
-        feedback: async (input) => {
-          require('learning');
-          const result = this.#learning.recordFeedback(input);
-          if (result.proposal) {
-            this.#record('status', `Improvement proposed: ${result.proposal.title}`, input.runId, {
-              proposal: result.proposal,
-            });
-          }
-          this.#notify();
-          return { ...result, stats: this.#learning.stats() };
-        },
-        proposals: async () => {
-          require('learning');
-          return { proposals: this.#learning.proposals(), stats: this.#learning.stats() };
-        },
-        decide: async (id, decision) => {
-          require('learning');
-          const proposal = this.#learning.proposals().find((p) => p.id === id);
-          if (!proposal || proposal.status !== 'proposed') return proposal;
-          if (decision === 'apply') {
-            if (proposal.patch && this.#shadowCi) {
-              const result = await this.#shadowCi.land(proposal.patch);
-              const updated = this.#learning.attachShadow(id, result) ?? proposal;
-              this.#record('status', `Shadow CI ${result.ok ? 'landed' : 'rejected'} proposal ${id}: ${result.error ?? 'ok'}`, undefined, {
-                proposalId: id,
-                shadow: result,
-              });
-              this.#notify();
-              return result.ok ? this.#learning.decide(id, 'apply') : updated;
-            }
-            const verdict = await this.#approval.requestApproval({
-              action: 'learning.apply',
-              payload: proposal.title,
-              risk: 'medium',
-              timeoutMs: 5000,
-            });
-            if (!verdict.approved) {
-              this.#record('approval', `Proposal ${id} not approved: ${verdict.feedback ?? 'denied'}`);
-              return proposal;
-            }
-          }
-          const updated = this.#learning.decide(id, decision);
-          this.#record('status', `Proposal ${id} ${updated?.status ?? 'unknown'}`, undefined, {
-            proposalId: id,
-            decision,
-          });
-          this.#notify();
-          return updated;
-        },
-      },
-      delegation: {
-        roles: () => [...DELEGATION_ROLES],
-        list: () => [...this.#delegations.entries()].map(([childId, v]) => ({ plan: v.plan, status: v.status })),
-        dispatch: async (input) => {
-          require('delegation');
-          const parent = this.#runs.get(input.parentId ?? '') ?? [...this.#runs.values()].at(-1);
-          if (!parent) throw new Error('No parent run available for delegation');
-          const plan = this.#delegation.plan({
-            parentId: parent.id,
-            role: input.role,
-            task: input.task,
-            depth: this.#depthOf(parent),
-            childCount: parent.children?.length ?? 0,
-          });
-          const child = await this.#createChildRun(parent, plan);
-          const result = await this.#executeChildRun(child, plan);
-          this.#delegations.set(child.id, { plan, status: child.status });
-          this.#notify();
-          return plan;
-        },
-      },
-      cognition: {
-        evalMetta: async (query) => {
-          require('cognition');
-          const base = await this.#cognition.evalMetta(query);
-          if (base.result !== undefined || base.error) return base;
-          const metta = await this.#knowledge?.metta?.(query);
-          return { query: base.query, result: metta?.result, error: metta?.error };
-        },
-        transformNal: async (premises, rule) => {
-          require('cognition');
-          return this.#cognition.transformNal(premises, rule);
-        },
-      },
-      governance: {
-        budget: async (runId) => {
-          require('governance');
-          const id = runId ?? [...this.#runs.keys()].at(-1) ?? 'default';
-          return { runId: id, budget: this.#governance.snapshot(id), decisions: this.#governance.decisions() };
-        },
-        decisions: async () => {
-          require('governance');
-          return this.#governance.decisions();
-        },
-      },
-      selfMod: {
-        propose: async (input) => {
-          require('selfMod');
-          const patch = { file: input.file, contents: input.contents };
-          const shadow = await this.#shadowCi!.validate(patch);
-          const proposal = this.#learning.addProposal({
-            kind: 'component',
-            title: `Source patch: ${patch.file}`,
-            rationale: input.rationale ?? 'Bounded source-level self-modification',
-            confidence: shadow.ok ? 0.9 : 0.3,
-            patch,
-            shadow,
-          });
-          this.#record('status', `Self-mod proposal ${proposal.id}: shadow CI ${shadow.ok ? 'passed' : 'failed'}`, undefined, {
-            proposalId: proposal.id,
-            shadow,
-          });
-          this.#notify();
-          return proposal;
-        },
-        status: () => ({
-          enabled: !!this.capabilities.supports.selfMod,
-          allowedPaths: this.#shadowCi?.allowedPaths ?? [],
-        }),
-      },
-    };
+    return createAdaptiveExceedance({
+      supports: this.capabilities.supports,
+      learning: this.#learning,
+      delegation: this.#delegation,
+      cognition: this.#cognition,
+      governance: this.#governance,
+      delegations: this.#delegations,
+      runs: this.#runs,
+      knowledge: this.#knowledge,
+      approval: this.#approval,
+      shadowCi: () => this.#shadowCi,
+      record: (kind, message, runId, detail) => this.#record(kind, message, runId, detail),
+      notify: () => this.#notify(),
+      depthOf: (run) => this.#depthOf(run),
+      createChildRun: (parent, plan) => this.#createChildRun(parent, plan),
+      executeChildRun: (child, plan) => this.#executeChildRun(child, plan),
+    });
   }
 
   #depthOf(run: AgentRun): number {
