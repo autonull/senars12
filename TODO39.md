@@ -476,6 +476,14 @@ Iterations 6–8 landed measured bundle-size passes.
 - **Verification:** focused adaptive server tests pass (21); UI and root
   typecheck pass.
 
+### Iteration 21 — Adaptive channel wait extraction
+- [x] Extract adaptive channel collection, polling, and deadline waiting into
+  `backends/adaptive-channels.ts`.
+- [x] Wire runtime wait/scheduling through a small dependency adapter without
+  changing wake semantics.
+- **Verification:** focused adaptive server tests pass (21); UI and root
+  typecheck pass.
+
 ---
 
 ## 4. Deferred backlog (explicitly out of TODO39 active work)
@@ -504,7 +512,7 @@ Iterations 6–8 landed measured bundle-size passes.
 | Systems panels | `ui/src/client/components/instrument/systems-panels.ts`, `lazy-systems-panels.ts` |
 | Systems service/handlers | `ui/src/server/systems-service.ts`, `systems-handlers.ts`, `connection-bridge.ts`, `packages/protocol/src/systems.ts` |
 | Server startup | `ui/src/server/index.ts`, `http-utils.ts`, `test-endpoints.ts`, `mermaid-export.ts` |
-| Adaptive backend | `ui/src/server/backends/adaptive.ts`, `adaptive-runtime.ts`, `adaptive-runtime-support.ts`, `adaptive-exceedance.ts`, `adaptive-tools.ts`, `adaptive-persistence.ts`, `adaptive-checkpoints.ts`, `adaptive-stream.ts` |
+| Adaptive backend | `ui/src/server/backends/adaptive.ts`, `adaptive-runtime.ts`, `adaptive-runtime-support.ts`, `adaptive-exceedance.ts`, `adaptive-tools.ts`, `adaptive-persistence.ts`, `adaptive-checkpoints.ts`, `adaptive-channels.ts`, `adaptive-stream.ts` |
 | Client status wiring | `ui/src/client/core/protocol-defs.ts`, `store-bindings.ts`, `store.ts`, `kernel/state.ts`, `framework/protocol.ts` |
 | Surface/lifecycle reuse | `ui/src/client/core/surface.ts`, `ui/src/client/framework/composition.ts`, `ui/src/client/components/composition-view.ts` |
 | Layout/contract | `ui-contract/src/framework/layout.ts`, `ui-contract/src/core/registry-factory.ts`, `ui/src/client/framework/composition-space.ts` |
@@ -639,3 +647,5 @@ pnpm test:visual                         # comparison after review
     persistence/loading helpers into a module. *(done; see §3 Iteration 19)*
 21. **Iteration 20 (adaptive checkpoint helpers)**: extract checkpoint
     summary/diff/timeline helpers. *(done; see §3 Iteration 20)*
+22. **Iteration 21 (adaptive channel waits)**: extract channel collection,
+    polling, and deadline wait helpers. *(done; see §3 Iteration 21)*

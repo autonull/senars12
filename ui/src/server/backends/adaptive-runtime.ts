@@ -20,7 +20,6 @@ import {
   experienceOptionsFromConfig,
   MemoryDocs,
   nextWait,
-  parseChannelEvent,
   prepareRequest,
   type ChannelEvent,
   type DelegationPlan,
@@ -43,6 +42,12 @@ import {
   diffCheckpointSummaries,
   replayTimeline,
 } from './adaptive-checkpoints';
+import {
+  collectAdaptiveChannels,
+  pollAdaptiveChannels,
+  waitForAdaptiveDeadline,
+  type AdaptiveChannelDeps,
+} from './adaptive-channels';
 import { createAdaptiveExceedance } from './adaptive-exceedance';
 import {
   loadAdaptivePersistence,
@@ -988,18 +993,12 @@ export class AdaptiveRuntime implements AgentBackend {
     return [...prefix, ...preview.messages, ...control];
   }
 
-  async #channels(): Promise<readonly AdaptiveChannel[]> {
-    if (!this.#config.channels.enabled) return [];
-    const workspaceChannels = this.#workspace
-      ? (await this.#workspace.channels()).map((record) => ({
-          name: record.name,
-          description: record.description,
-          receive: async () => this.#workspace!.callChannel(record.id, 'receive', {}),
-          send: async (message: ExperienceMessage) => this.#workspace!.callChannel(record.id, 'send', message),
-        }))
-      : [];
-    return [...this.#injectedChannels, ...workspaceChannels]
-      .sort((a, b) => a.name.localeCompare(b.name));
+  #channels(): Promise<readonly AdaptiveChannel[]> {
+    return collectAdaptiveChannels({
+      enabled: this.#config.channels.enabled,
+      injected: this.#injectedChannels,
+      workspace: this.#workspace,
+    });
   }
 
   async #toolSnapshot(): Promise<readonly ToolSpec[]> {
@@ -1056,45 +1055,24 @@ export class AdaptiveRuntime implements AgentBackend {
     }
   }
 
-  async #waitForDeadline(run: AgentRun, signal: AbortSignal): Promise<ChannelEvent> {
-    const until = run.waitUntil ?? this.#now() + this.#config.channels.slowStepDelayMs;
-    const controller = new AbortController();
-    this.#waitControllers.set(run.id, controller);
-    signal.addEventListener('abort', () => controller.abort(), { once: true });
-    const onWake = () => controller.abort();
-    this.#wakes.add(onWake);
-    try {
-      while (!controller.signal.aborted && this.#now() < until) {
-        const event = await this.#pollChannels(run);
-        if (event) return event;
-        const slice = Math.max(1, Math.min(this.#config.channels.slowStepDelayMs, until - this.#now()));
-        try {
-          await this.#sleep(slice, controller.signal);
-        } catch {
-          return null;
-        }
-      }
-      return controller.signal.aborted ? null : await this.#pollChannels(run);
-    } finally {
-      this.#wakes.delete(onWake);
-      this.#waitControllers.delete(run.id);
-    }
+  #channelDeps(): AdaptiveChannelDeps {
+    return {
+      now: () => this.#now(),
+      slowStepDelayMs: this.#config.channels.slowStepDelayMs,
+      sleep: this.#sleep,
+      channels: () => this.#channels(),
+      waitControllers: this.#waitControllers,
+      wakes: this.#wakes,
+      record: (kind, message, runId, detail) => this.#record(kind, message, runId, detail),
+    };
   }
 
-  async #pollChannels(run: AgentRun): Promise<ChannelEvent> {
-    const channels = await this.#channels();
-    for (const channel of channels) {
-      try {
-        const event = parseChannelEvent(await channel.receive());
-        if (event) {
-          this.#record('channel', `Woke on channel '${channel.name}'`, run.id);
-          return event;
-        }
-      } catch (error) {
-        this.#record('error', `Channel '${channel.name}' receive failed: ${error instanceof Error ? error.message : String(error)}`, run.id);
-      }
-    }
-    return null;
+  #waitForDeadline(run: AgentRun, signal: AbortSignal): Promise<ChannelEvent | null> {
+    return waitForAdaptiveDeadline(this.#channelDeps(), run, signal);
+  }
+
+  #pollChannels(run: AgentRun): Promise<ChannelEvent | null> {
+    return pollAdaptiveChannels(this.#channelDeps(), run);
   }
 
   #scheduleWake(run: AgentRun, delay?: number): void {
