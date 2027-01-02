@@ -8,9 +8,7 @@ import {
   applyToolBatch,
   buildContextPreview,
   createInitialLoopState,
-  cleanupExperience,
   ComponentWorkspace,
-  bootstrapWorkspace,
   createWorkspaceBridge,
   createWorkspaceExec,
   createCognitionOps,
@@ -69,6 +67,11 @@ import {
   type AdaptiveRuntimeOptions,
 } from './adaptive-runtime-support';
 import { createBuiltinTools, runAdaptiveTool } from './adaptive-tools';
+import {
+  createAdaptiveComponentOps,
+  createAdaptiveContextOps,
+  createAdaptiveMemoryOps,
+} from './adaptive-workspace-ops';
 import type {
   AgentArtifactOps,
   AgentShareOps,
@@ -424,95 +427,29 @@ export class AdaptiveRuntime implements AgentBackend {
   }
 
   components(): AgentComponentOps | undefined {
-    const workspace = this.#workspace;
-    if (!workspace) return undefined;
-    const kindOf = (id: string): 'channel' | 'tool' => (id.startsWith('channels/') ? 'channel' : 'tool');
-    return {
-      list: async () => {
-        const snapshot = await workspace.scan();
-        return {
-          components: snapshot.components.map((c) => ({
-            id: c.id, role: c.role, name: c.name, hash: c.hash, version: c.version,
-            enabled: c.enabled, description: c.description,
-            declaredCapabilities: [...c.declaredCapabilities], error: c.error,
-          })),
-          errors: [...snapshot.errors],
-        };
-      },
-      read: async (id) => {
-        const history = await workspace.diff(id);
-        const snapshot = await workspace.scan();
-        const record = snapshot.components.find((c) => c.id === id);
-        return record
-          ? { id, source: history.current, js: record.js, previous: history.previous, history: record.history.map((v) => ({ version: v.version, hash: v.hash, at: v.at })) }
-          : undefined;
-      },
-      setEnabled: async (id, enabled) => {
-        await workspace.setEnabled(id, enabled);
-        this.#record(kindOf(id), `${enabled ? 'Enabled' : 'Disabled'} ${id}`);
-        this.#notify();
-      },
-      diff: (id) => workspace.diff(id),
-      rollback: async (id, version) => {
-        await workspace.rollback(id, version);
-        this.#record(kindOf(id), `Rolled back ${id} to v${version}`);
-        this.#notify();
-      },
-      test: async (id, input) => {
-        try {
-          const { value, truncated } = await workspace.test(id, input);
-          this.#record(kindOf(id), `Tested ${id}: ok`);
-          return { ok: true, value, truncated };
-        } catch (error) {
-          const message = error instanceof Error ? error.message : String(error);
-          this.#record(kindOf(id), `Tested ${id}: ${message}`);
-          return { ok: false, value: null, error: message };
-        }
-      },
-      bootstrap: async () => {
-        const result = await bootstrapWorkspace(workspace);
-        this.#record('tool', `Self-bootstrap: ${result.generated.length} generated, ${result.executed.length} executed`);
-        this.#notify();
-        return result;
-      },
-    };
+    return this.#workspace
+      ? createAdaptiveComponentOps(this.#workspace, {
+          record: (kind, message, runId, detail) => this.#record(kind, message, runId, detail),
+          notify: () => this.#notify(),
+        })
+      : undefined;
   }
 
   memory(): AgentMemoryOps | undefined {
-    const docs = this.#memory;
-    if (!docs) return undefined;
-    return {
-      list: async () => {
-        const [files, projection] = await Promise.all([docs.list(), docs.project()]);
-        return { files, overflow: projection.overflow, maxChars: projection.maxChars, usedChars: projection.usedChars };
-      },
-      read: (path) => docs.read(path),
-      write: async (path, content) => {
-        const file = await docs.write(path, content);
-        this.#record('tool', `Updated memory ${path}`);
-        this.#notify();
-        return file;
-      },
-    };
+    return this.#memory
+      ? createAdaptiveMemoryOps(this.#memory, {
+          record: (kind, message, runId, detail) => this.#record(kind, message, runId, detail),
+          notify: () => this.#notify(),
+        })
+      : undefined;
   }
 
   context(): AgentContextOps | undefined {
-    if (this.#context) return this.#context;
-    const docs = this.#memory;
-    if (!docs) return undefined;
-    return {
-      preview: async () => {
-        const memory = await docs.project();
-        const bounded = cleanupExperience(this.#experience, experienceOptionsFromConfig());
-        const preview = await buildContextPreview({ memory, experience: bounded.messages });
-        return {
-          sections: [...preview.sections],
-          totalChars: preview.totalChars,
-          budget: Number.isFinite(preview.budget) ? preview.budget : undefined,
-          truncations: [...preview.truncations, ...bounded.truncations],
-        };
-      },
-    };
+    return createAdaptiveContextOps({
+      context: this.#context,
+      memory: this.#memory,
+      experience: () => this.#experience,
+    });
   }
 
   knowledge(): AgentKnowledgeOps | undefined {
