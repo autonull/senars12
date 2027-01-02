@@ -224,9 +224,14 @@ visual determinism.
 
 - **Graph test API split:** extracted `graph-surface-test-api.ts` with explicit
   deps; `graph-surface.ts` 920 → 866 lines, same `window.__testApi` contract.
-- **Next candidates:** group remaining intent definitions by domain; prune
-  remaining large UI modules opportunistically (`intent-registry.ts`, `store.ts`,
-  `config-hud.ts`).
+
+**Status:** ✅ Iteration 5 complete (2027-01-02). Intent registry trimmed.
+
+- **Signal intents split:** extracted `intent-signals.ts` (`createSignalIntents`)
+  from `intent-registry.ts`; registry 975 → 795 lines, same catalog.
+- **Next candidates:** extract remaining command groups by domain (view/overlay/
+  reasoning/demo/workspace); prune remaining large UI modules opportunistically
+  (`store.ts`, `config-hud.ts`, `chat-history-panel.ts`).
 
 ## Verification commands
 
