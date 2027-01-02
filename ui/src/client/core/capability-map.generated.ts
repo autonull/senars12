@@ -3,10 +3,10 @@ import type { CapabilityMap } from './capability-map-types';
 export const CAPABILITY_MAP: CapabilityMap = {
   "generatedBy": "scripts/capability-map.ts — DO NOT EDIT (regenerate: pnpm capability:map)",
   "summary": {
-    "UI-wired": 57,
+    "UI-wired": 58,
     "protocol-ready": 90,
     "CLI-only": 7,
-    "missing probe": 1
+    "missing probe": 0
   },
   "categories": [
     "analysis",
@@ -1792,10 +1792,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Custom engine oracle",
-      "status": "missing probe",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "No runtime adapter or probe is declared for this capability."
+        "available": true,
+        "reason": "Oracle inspector probes/runs this engine; logic workbench uses deterministic paths."
       },
       "dependsOn": [],
       "tests": [],
@@ -3525,10 +3525,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "engine.custom",
       "capabilityId": "oracle.engine.custom",
-      "status": "missing probe",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "No runtime adapter or probe is declared for this capability."
+        "available": true,
+        "reason": "Oracle inspector probes/runs this engine; logic workbench uses deterministic paths."
       },
       "usedBy": [
         "faculty.governance",

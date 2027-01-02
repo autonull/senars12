@@ -3,6 +3,9 @@
  * the executable solver/engine adapters. Engine packages are imported lazily;
  * no run is fabricated when an adapter or binary is absent.
  */
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { ORACLE_SPECS } from '@senars/oracles/OracleSpec';
 import type {
   OracleEngineHealth,
@@ -57,6 +60,92 @@ class OracleFailure extends Error {
     super(message);
   }
 }
+
+interface CustomOracleAdapter {
+  isAvailable?: () => boolean | Promise<boolean>;
+  reason?: string;
+  call?: (request: {
+    operation: 'engine.custom';
+    args: unknown[];
+  }) => Promise<{ value: unknown }> | { value: unknown };
+  run?: (request: {
+    input: string;
+    query?: string;
+    limits: OracleLimits;
+  }) => unknown | Promise<unknown>;
+}
+
+type CustomLoadResult =
+  | { ok: true; adapter: CustomOracleAdapter }
+  | { ok: false; reason: string };
+
+const messageOf = (error: unknown): string =>
+  error instanceof Error ? error.message : String(error);
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
+
+const customAdapterPath = (): string | undefined =>
+  process.env.SENARS_ORACLE_CUSTOM?.trim() || undefined;
+
+const loadCustomAdapter = async (configured: string): Promise<CustomLoadResult> => {
+  let specifier: string;
+  if (configured.startsWith('file:')) {
+    specifier = configured;
+  } else {
+    const filePath = path.isAbsolute(configured)
+      ? configured
+      : path.resolve(process.cwd(), configured);
+    if (!existsSync(filePath)) {
+      return { ok: false, reason: `Custom adapter module "${filePath}" does not exist.` };
+    }
+    specifier = pathToFileURL(filePath).href;
+  }
+  try {
+    const mod = (await import(specifier)) as Record<string, unknown>;
+    const candidate = mod.default ?? mod.customOracle ?? mod.createCustomOracle;
+    const instance =
+      typeof candidate === 'function'
+        ? (candidate as (options?: Record<string, unknown>) => unknown)({})
+        : candidate;
+    if (!isRecord(instance)) {
+      return {
+        ok: false,
+        reason: 'Custom adapter module must export an adapter object or factory.',
+      };
+    }
+    if (typeof instance.call !== 'function' && typeof instance.run !== 'function') {
+      return { ok: false, reason: 'Custom adapter must expose call() or run().' };
+    }
+    return { ok: true, adapter: instance as CustomOracleAdapter };
+  } catch (error) {
+    return {
+      ok: false,
+      reason: `Custom adapter module could not be loaded: ${messageOf(error)}`,
+    };
+  }
+};
+
+const withTimeout = async <T>(
+  task: Promise<T>,
+  timeoutMs: number,
+  label: string
+): Promise<T> => {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      task,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(
+          () => reject(new OracleFailure('timeout', `${label} timed out after ${timeoutMs}ms.`)),
+          timeoutMs
+        );
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+};
 
 const isEngineOperation = (operation: string): operation is OracleEngineId =>
   ORACLE_ENGINE_CATALOG.some((entry) => entry.engine === operation);
@@ -254,16 +343,41 @@ const probeMetta = async (): Promise<EngineProbe> => {
 
 const probeCustom = async (): Promise<EngineProbe> => {
   const entry = ORACLE_ENGINE_CATALOG.find((item) => item.engine === 'engine.custom')!;
-  const configured = process.env.SENARS_ORACLE_CUSTOM;
-  if (configured) {
+  const configured = customAdapterPath();
+  if (!configured) {
+    return unavailable(
+      'custom',
+      'No custom oracle adapter configured (set SENARS_ORACLE_CUSTOM to a module path).',
+      entry.required
+    );
+  }
+  const loaded = await loadCustomAdapter(configured);
+  if (!loaded.ok) {
     return {
       status: 'misconfigured',
       provider: 'custom',
-      reason: `Custom adapter "${configured}" is configured but no custom adapter loader is available.`,
+      reason: loaded.reason,
       required: entry.required,
     };
   }
-  return unavailable('custom', 'No custom oracle adapter configured.', entry.required);
+  try {
+    const available = loaded.adapter.isAvailable ? await loaded.adapter.isAvailable() : true;
+    if (!available) {
+      return unavailable(
+        'custom',
+        loaded.adapter.reason ?? 'Custom oracle adapter reported unavailable.',
+        entry.required
+      );
+    }
+    return { status: 'available', provider: 'custom' };
+  } catch (error) {
+    return {
+      status: 'misconfigured',
+      provider: 'custom',
+      reason: `Custom oracle adapter probe failed: ${messageOf(error)}`,
+      required: entry.required,
+    };
+  }
 };
 
 const PROBES: Record<OracleEngineId, () => Promise<EngineProbe>> = {
@@ -409,8 +523,37 @@ const execute = async (
       });
       return output.value;
     }
-    case 'engine.custom':
-      throw new OracleFailure('engine_unavailable', 'No custom engine adapter is loaded.');
+    case 'engine.custom': {
+      const configured = customAdapterPath();
+      if (!configured) {
+        throw new OracleFailure('engine_unavailable', 'No custom oracle adapter configured.');
+      }
+      const loaded = await loadCustomAdapter(configured);
+      if (!loaded.ok) throw new OracleFailure('engine_unavailable', loaded.reason);
+      const adapter = loaded.adapter;
+      if (adapter.call) {
+        const output = await withTimeout(
+          Promise.resolve(adapter.call({ operation: 'engine.custom', args: [request.input, { query, timeoutMs, limits }] })),
+          timeoutMs,
+          'Custom oracle adapter'
+        );
+        return isRecord(output) && 'value' in output ? output.value : output;
+      }
+      if (adapter.run) {
+        return await withTimeout(
+          Promise.resolve(
+            adapter.run({
+              input: request.input,
+              ...(query ? { query } : {}),
+              limits,
+            })
+          ),
+          timeoutMs,
+          'Custom oracle adapter'
+        );
+      }
+      throw new OracleFailure('engine_unavailable', 'Custom adapter exposes no execution method.');
+    }
   }
 };
 

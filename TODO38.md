@@ -431,6 +431,26 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
   gzip; fits existing cap); root `pnpm typecheck`,
   `pnpm capability:map:check`, `pnpm capability:inventory:check`.
 
+### Session 10 — P8 custom oracle adapter probe/loader complete
+- Implemented the operator-supplied custom oracle adapter path in
+  `ui/src/server/oracle-service.ts`:
+  - `SENARS_ORACLE_CUSTOM` accepts an absolute/relative module path or `file:`
+    URL; missing files report `misconfigured` with the resolved path.
+  - Modules export an adapter object or factory (`default`, `customOracle`, or
+    `createCustomOracle`) exposing `isAvailable()` and `call()` or `run()`.
+  - Probe reports `available | unavailable | misconfigured` honestly; run
+    executes `call()`/`run()` with bounded timeout and structured errors.
+- Capability map: `oracle.engine.custom` is now `UI-wired`; the `missing probe`
+  bucket is empty (summary 58 UI-wired / 90 protocol-ready / 7 CLI-only /
+  0 missing probe).
+- Tests added: temp custom adapter module probe/run, missing path, invalid
+  adapter interface, and timeout enforcement.
+- Verification green: UI `pnpm typecheck`, `pnpm test:unit` (176 files / 1276
+  tests), `pnpm test:design` (17), `pnpm test:a11y` (4), `pnpm test:craft`
+  (314), `pnpm generate:visual-cells:check`, `pnpm build` (557.3 / 560.0 KiB
+  gzip; server-only change fits existing cap); root `pnpm typecheck`,
+  `pnpm capability:map:check`, `pnpm capability:inventory:check`.
+
 ---
 
 ## 3. Phases
@@ -583,6 +603,15 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
   real WS round-trip, panel rendering.
 - [x] Keep semantic verification green (fits existing 560.0 KiB budget cap).
 
+### P8 — Custom oracle adapter probe/loader
+- [x] Load `SENARS_ORACLE_CUSTOM` module path or `file:` URL; report missing
+  files and invalid adapter interfaces as `misconfigured` with reasons.
+- [x] Probe adapter `isAvailable()` and execute `call()`/`run()` with bounded
+  timeout and structured errors; never fabricate success.
+- [x] Mark `oracle.engine.custom` `UI-wired` in the capability map (missing
+  probe bucket now empty).
+- [x] Tests: valid adapter probe/run, missing path, invalid interface, timeout.
+
 ---
 
 ## 4. File map
@@ -590,7 +619,7 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
 | Area | Files |
 |---|---|
 | Logic core + CLI already present | `packages/logic/src/*`, `packages/logics/src/axiomatic/*`, `packages/logics/src/nal/*`, `packages/bin/src/commands/logic/index.ts` |
-| Oracle engines + specs | `packages/oracles/src/engines/*`, `packages/oracles/src/OracleSpec.ts`, `packages/oracles/src/oracle.ts` |
+| Oracle engines + specs | `packages/oracles/src/engines/*`, `packages/oracles/src/OracleSpec.ts`, `packages/oracles/src/oracle.ts`, `ui/src/server/oracle-service.ts` |
 | Protocol/server seam | `packages/protocol/src/*`, `ui/src/server/protocol-server.ts`, `ui/src/server/*-handlers.ts`, `ui/src/server/backends/registry.ts`, `packages/server/src/*` |
 | Client state/protocol bindings | `ui/src/client/core/protocol-defs.ts`, `store-bindings.ts`, `kernel/state.ts`, `core/store.ts` |
 | New UI surfaces/presets | `ui/src/client/components/instrument/*` (`logic-workbench.ts`, `lazy-logic-workbench.ts`, `systems-panels.ts`, `lazy-systems-panels.ts`, `arcade-workbench.ts`, `lazy-arcade-workbench.ts`), `core/logic-commands.ts`, `components/studio/*`, `components/knowledge/metta.ts`, `apps/workspace/workspace-app.ts` |
@@ -640,7 +669,9 @@ Deliberately excluded during active development:
   blocks with provenance; inspector is a live preview, not the only copy.
 - **Oracle engine availability**: probe real binaries/WASM lazily; explicit
   unavailable/misconfigured/offline reasons; never fake success. Prefer
-  deterministic `@senars/logic`/`@senars/logics` paths first.
+  deterministic `@senars/logic`/`@senars/logics` paths first. Custom adapters
+  are loaded only from operator-supplied `SENARS_ORACLE_CUSTOM` module paths
+  and must expose `isAvailable()` plus `call()`/`run()`.
 - **Workspace shape**: logic/arcade/autonomy go into Workspace presets/cells, not
   new top-level apps/shells.
 - **Capability map source**: generated manifest/inventory stays the truth; UI
@@ -683,11 +714,11 @@ Deliberately excluded during active development:
 6. **P4 polish + visual matrix bookkeeping**; do not run compare unless an
    explicit stabilization task requests it.
 
-**Remaining work after Session 9**: TODO38 is complete (P0–P7 all checked).
-Remaining CLI-only capability entries are intentional: `game.conversation` and
-`game.metagame` need a live NAR/system-one runtime, `transport.*` are host
-transports, `analyzer.constants` is a shared helper, and `oracle.engine.custom`
-has no runtime adapter. The remaining `protocol-ready` entries are internal
+**Remaining work after Session 10**: TODO38 is complete (P0–P8 all checked).
+The `missing probe` bucket is empty. Remaining CLI-only capability entries are
+intentional: `game.conversation` and `game.metagame` need a live NAR/system-one
+runtime, `transport.*` are host transports, and `analyzer.constants` is a
+shared helper. The remaining `protocol-ready` entries are internal
 faculties/schemas/oracle operations without dedicated read-only runtime state;
 future work should start from a new plan. Keep visual compare/baseline updates
 as an explicit stabilization task, never a routine gate during active UI work.

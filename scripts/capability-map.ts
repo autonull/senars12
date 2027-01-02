@@ -75,6 +75,7 @@ const UI_WIRED_IDS = new Set<string>([
   'oracle.engine.minisat',
   'oracle.engine.tau-prolog',
   'oracle.engine.metta',
+  'oracle.engine.custom',
 ]);
 const CLI_ONLY_PREFIXES: readonly string[] = [];
 const CLI_ONLY_IDS = new Set<string>([
@@ -84,7 +85,7 @@ const CLI_ONLY_IDS = new Set<string>([
   'transport.mcp',
   'transport.stdio',
 ]);
-const MISSING_PROBE_IDS = new Set<string>(['oracle.engine.custom']);
+const MISSING_PROBE_IDS = new Set<string>();
 
 const unique = <T>(items: readonly T[]): T[] => [...new Set(items)];
 

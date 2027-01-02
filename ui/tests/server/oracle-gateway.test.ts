@@ -1,4 +1,7 @@
 // @vitest-environment node
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { WebSocket } from 'ws';
 import { describe, expect, it } from 'vitest';
 import { createOracleService } from '../../src/server/oracle-service';
@@ -105,6 +108,69 @@ describe('P1 oracle engine gateway', () => {
       input: 'parent(john, mary).',
     });
     expect(missingQuery.error?.code).toBe('invalid_input');
+  });
+
+  it('probes and runs an operator-supplied custom adapter honestly', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'senars-custom-'));
+    const previous = process.env.SENARS_ORACLE_CUSTOM;
+    try {
+      const adapterPath = join(dir, 'adapter.mjs');
+      writeFileSync(
+        adapterPath,
+        `export default { isAvailable: () => true, call: async ({ args }) => ({ value: { echo: args[0], query: args[1]?.query ?? null } }) };`
+      );
+      process.env.SENARS_ORACLE_CUSTOM = adapterPath;
+      const withAdapter = createOracleService({ cacheTtlMs: 0 });
+      const catalog = await withAdapter.engines();
+      const custom = catalog.engines.find((entry) => entry.engine === 'engine.custom');
+      expect(custom?.available).toBe(true);
+      const result = await withAdapter.run({
+        id: 'c1',
+        engine: 'engine.custom',
+        input: 'hello',
+        query: 'world',
+      });
+      expect(result.ok).toBe(true);
+      expect(result.provider).toBe('custom');
+      expect(result.output).toContain('"echo": "hello"');
+      expect(result.output).toContain('"query": "world"');
+
+      process.env.SENARS_ORACLE_CUSTOM = join(dir, 'missing.mjs');
+      const missing = createOracleService({ cacheTtlMs: 0 });
+      const missingCatalog = await missing.engines();
+      expect(missingCatalog.engines.find((entry) => entry.engine === 'engine.custom')?.status).toBe(
+        'misconfigured'
+      );
+      const missingRun = await missing.run({ engine: 'engine.custom', input: 'x' });
+      expect(missingRun.ok).toBe(false);
+      expect(missingRun.error?.code).toBe('engine_unavailable');
+
+      const invalidPath = join(dir, 'invalid.mjs');
+      writeFileSync(invalidPath, 'export default { isAvailable: () => true };');
+      process.env.SENARS_ORACLE_CUSTOM = invalidPath;
+      const invalid = createOracleService({ cacheTtlMs: 0 });
+      const invalidCustom = (await invalid.engines()).engines.find(
+        (entry) => entry.engine === 'engine.custom'
+      );
+      expect(invalidCustom?.status).toBe('misconfigured');
+      expect(invalidCustom?.reason).toContain('call() or run()');
+
+      const slowPath = join(dir, 'slow.mjs');
+      writeFileSync(slowPath, 'export default { run: () => new Promise(() => {}) };');
+      process.env.SENARS_ORACLE_CUSTOM = slowPath;
+      const slow = createOracleService({ cacheTtlMs: 0 });
+      const timedOut = await slow.run({
+        engine: 'engine.custom',
+        input: 'x',
+        limits: { timeoutMs: 10 },
+      });
+      expect(timedOut.ok).toBe(false);
+      expect(timedOut.error?.code).toBe('timeout');
+    } finally {
+      if (previous === undefined) delete process.env.SENARS_ORACLE_CUSTOM;
+      else process.env.SENARS_ORACLE_CUSTOM = previous;
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it('registers oracle frames with directions and server handlers', () => {
