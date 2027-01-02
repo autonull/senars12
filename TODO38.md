@@ -409,6 +409,28 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
   gzip; cap raised 555.0 → 560.0 KiB with rationale); root `pnpm typecheck`,
   `pnpm capability:map:check`, `pnpm capability:inventory:check`.
 
+### Session 9 — P7 focus inspection surface complete
+- Added read-only `focus.status` / `focus.statusListed` protocol frames and
+  `systemsService.focus(runtime)`:
+  - live focus bag snapshot from `NAR.getFocusBag()` (capacity, total weight,
+    per-focus weight/tasks/memory);
+  - attached games and self meta-game availability from `getAttachedGames()` /
+    `getSelfMetaGame()`;
+  - explicit unavailable reasons for unattached `FocusScheduler`, `FocusTree`,
+    `MetaFocus`, NAL A/B harness and `SchemaStore`;
+  - pure library functions (`beliefSeeding`, `episodeSchemas`) reported as
+    available library capabilities, not live state.
+- Added lazy `s-focus-panel` to the Systems preset and client atoms/bindings.
+- Capability map wiring: all ten `focus.*` entries are `UI-wired`; summary is
+  now 57 UI-wired / 90 protocol-ready / 7 CLI-only / 1 missing probe.
+- Tests extended: focus service live/absent/partial runtime, frame
+  directions/handlers, real WS round-trip, focus panel rendering.
+- Verification green: UI `pnpm typecheck`, `pnpm test:unit` (176 files / 1275
+  tests), `pnpm test:design` (17), `pnpm test:a11y` (4), `pnpm test:craft`
+  (314), `pnpm generate:visual-cells:check`, `pnpm build` (557.3 / 560.0 KiB
+  gzip; fits existing cap); root `pnpm typecheck`,
+  `pnpm capability:map:check`, `pnpm capability:inventory:check`.
+
 ---
 
 ## 3. Phases
@@ -526,7 +548,8 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
   KiB for oracle inspector/capability map data and slash parity; P3 raised it
   to 555.0 KiB for the lazy arcade workbench chunk + arcade protocol/atoms +
   loop coordination read-only controls; P6 raised it to 560.0 KiB for the
-  analysis/RL baseline inspectors and protocol schemas, with rationale).
+  analysis/RL baseline inspectors and protocol schemas; P7 focus inspector fits
+  within the same cap, with rationale).
 - [x] **No compare while actively developing/experimenting with the UI** — visual
   compare/baseline update is an explicit later stabilization task, never a
   routine gate. (P4 kept this policy: no compare run.)
@@ -550,6 +573,16 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
 - [x] Keep semantic verification green and raise the bundle budget deliberately
   (555.0 → 560.0 KiB with rationale).
 
+### P7 — Focus inspection surface
+- [x] Add read-only `focus.status` snapshot: live focus bag items/weights,
+  attached games, self meta-game, explicit unattached component reasons
+  (scheduler/tree/meta-focus/NAL A/B/schema-store) and library-function status.
+- [x] Add lazy `s-focus-panel` to the Systems preset with client atoms/bindings.
+- [x] Mark `focus.*` capabilities `UI-wired` in the generated capability map.
+- [x] Tests: live/absent/partial runtime snapshots, protocol directions/handlers,
+  real WS round-trip, panel rendering.
+- [x] Keep semantic verification green (fits existing 560.0 KiB budget cap).
+
 ---
 
 ## 4. File map
@@ -564,7 +597,7 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
 | Arcade protocol/service | `packages/protocol/src/arcade.ts`, `ui/src/server/arcade-service.ts`, `ui/src/server/arcade-handlers.ts`, `packages/game/src/heuristics.ts`, `tests/nar/rl/baselines/*` |
 | Logic workbench service/protocol | `ui/src/server/logic-service.ts`, `ui/src/server/logic-handlers.ts`, `packages/protocol/src/logic.ts` |
 | Systems inspection service/protocol | `ui/src/server/systems-service.ts`, `ui/src/server/systems-handlers.ts`, `packages/protocol/src/systems.ts` |
-| Analysis + RL baseline inspection | `packages/self/src/ReasoningAboutReasoning.ts`, `packages/cognitive/src/impls/SelfAnalyzerService.ts`, `ui/src/server/systems-service.ts`, `ui/src/client/components/instrument/systems-panels.ts`, `ui/src/client/components/instrument/lazy-systems-panels.ts` |
+| Analysis + RL baseline + focus inspection | `packages/self/src/ReasoningAboutReasoning.ts`, `packages/cognitive/src/impls/SelfAnalyzerService.ts`, `ui/src/server/systems-service.ts`, `ui/src/client/components/instrument/systems-panels.ts`, `ui/src/client/components/instrument/lazy-systems-panels.ts` |
 | Capability map/inventory | `capability-manifest.json`, `docs/capability-inventory.json`, `scripts/capability-inventory.ts`, `packages/server/src/capabilities.ts`, `components/studio/capability-browser.ts` |
 | Autonomy/self/learning/RLFP/games | `packages/autonomy/src/*`, `packages/self/src/*`, `packages/learning/src/*`, `packages/mining/src/*`, `packages/rlfp/src/*`, `packages/rl/src/*`, `packages/game/src/*`, `packages/game/src/heuristics.ts`, `packages/games/src/*`, `packages/loop/src/*` |
 | Graph/polish leftovers | `ui/src/client/utils/layout-registry.ts`, `core/reasoning-layout.ts`, `components/instrument/derivation-hierarchy.ts`, `spacegraph/graph-view-model.ts`, `components/views/*` |
@@ -628,6 +661,10 @@ Deliberately excluded during active development:
   and `rl.status` lists baseline configs; correction application and RL
   execution remain CLI/gated, and the parity harness is reported unavailable
   until attached.
+- **Focus inspection shape**: `focus.status` reads the live NAR focus bag and
+  attached games; unattached scheduler/tree/meta-focus/NAL A/B/schema-store
+  report explicit availability reasons, and belief seeding/episode schemas are
+  reported as pure library functions rather than live state.
 
 ---
 
@@ -646,10 +683,11 @@ Deliberately excluded during active development:
 6. **P4 polish + visual matrix bookkeeping**; do not run compare unless an
    explicit stabilization task requests it.
 
-**Remaining work after Session 8**: TODO38 is complete (P0–P6 all checked).
+**Remaining work after Session 9**: TODO38 is complete (P0–P7 all checked).
 Remaining CLI-only capability entries are intentional: `game.conversation` and
 `game.metagame` need a live NAR/system-one runtime, `transport.*` are host
 transports, `analyzer.constants` is a shared helper, and `oracle.engine.custom`
-has no runtime adapter. Future work should start from a new plan; keep visual
-compare/baseline updates as an explicit stabilization task, never a routine gate
-during active UI work.
+has no runtime adapter. The remaining `protocol-ready` entries are internal
+faculties/schemas/oracle operations without dedicated read-only runtime state;
+future work should start from a new plan. Keep visual compare/baseline updates
+as an explicit stabilization task, never a routine gate during active UI work.

@@ -376,6 +376,37 @@ export const RlStatusSchema = z.object({
 });
 export type RlStatus = z.infer<typeof RlStatusSchema>;
 
+const FocusBagItemSchema = z.object({
+  id: z.string(),
+  weight: z.number(),
+  tasks: z.number().int().nonnegative(),
+  memory: z.number().int().nonnegative(),
+});
+
+export const FocusStatusSchema = z.object({
+  availability: SystemsAvailabilitySchema,
+  focus: SystemsAvailabilitySchema,
+  bag: z.object({
+    availability: SystemsAvailabilitySchema,
+    capacity: z.number().int().nonnegative().nullable(),
+    totalWeight: z.number(),
+    items: z.array(FocusBagItemSchema),
+  }),
+  games: z.object({
+    availability: SystemsAvailabilitySchema,
+    attached: z.array(z.string()),
+    selfMetaGame: SystemsAvailabilitySchema,
+  }),
+  scheduler: SystemsAvailabilitySchema,
+  tree: SystemsAvailabilitySchema,
+  metaFocus: SystemsAvailabilitySchema,
+  nalAb: SystemsAvailabilitySchema,
+  schemaStore: SystemsAvailabilitySchema,
+  beliefSeeding: SystemsAvailabilitySchema,
+  episodeSchemas: SystemsAvailabilitySchema,
+});
+export type FocusStatus = z.infer<typeof FocusStatusSchema>;
+
 export const AutonomyStatusMsg = msg('autonomy.status', {});
 export const AutonomyStatusListedMsg = msg('autonomy.statusListed', {
   status: AutonomyStatusSchema,
@@ -409,4 +440,9 @@ export const AnalysisStatusListedMsg = msg('analysis.statusListed', {
 export const RlStatusMsg = msg('rl.status', {});
 export const RlStatusListedMsg = msg('rl.statusListed', {
   status: RlStatusSchema,
+});
+
+export const FocusStatusMsg = msg('focus.status', {});
+export const FocusStatusListedMsg = msg('focus.statusListed', {
+  status: FocusStatusSchema,
 });

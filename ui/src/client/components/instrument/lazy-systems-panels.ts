@@ -9,7 +9,7 @@ const loadPanels = async (): Promise<void> => {
 const lazyStyles = css`
   :host { display: block; height: 100%; min-height: 0; }
   .placeholder { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--colors-semantic-text-muted); font-size: var(--typography-scale-sm); }
-  s-autonomy-panel, s-self-panel, s-learning-panel, s-rlfp-panel, s-loop-panel, s-analysis-panel, s-rl-panel { display: block; height: 100%; min-height: 0; }
+  s-autonomy-panel, s-self-panel, s-learning-panel, s-rlfp-panel, s-loop-panel, s-analysis-panel, s-rl-panel, s-focus-panel { display: block; height: 100%; min-height: 0; }
 `;
 
 abstract class LazySystemsPanel extends BaseComponent {
@@ -86,6 +86,14 @@ export class LazyRlPanel extends LazySystemsPanel {
   }
 }
 
+@customElement('lazy-focus-panel')
+export class LazyFocusPanel extends LazySystemsPanel {
+  protected label = 'focus inspector';
+  protected override render(): TemplateResult {
+    return this.renderLazy(html`<s-focus-panel></s-focus-panel>`);
+  }
+}
+
 declare global {
   interface HTMLElementTagNameMap {
     'lazy-autonomy-panel': LazyAutonomyPanel;
@@ -95,5 +103,6 @@ declare global {
     'lazy-loop-panel': LazyLoopPanel;
     'lazy-analysis-panel': LazyAnalysisPanel;
     'lazy-rl-panel': LazyRlPanel;
+    'lazy-focus-panel': LazyFocusPanel;
   }
 }

@@ -3,8 +3,8 @@ import type { CapabilityMap } from './capability-map-types';
 export const CAPABILITY_MAP: CapabilityMap = {
   "generatedBy": "scripts/capability-map.ts — DO NOT EDIT (regenerate: pnpm capability:map)",
   "summary": {
-    "UI-wired": 47,
-    "protocol-ready": 100,
+    "UI-wired": 57,
+    "protocol-ready": 90,
     "CLI-only": 7,
     "missing probe": 1
   },
@@ -615,10 +615,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "focus",
       "owner": "focus-engine",
       "behavior": "Seeds initial beliefs for new concepts",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Focus inspector reads the live focus bag and attached games; unattached scheduler/tree/meta-focus/nal-ab/schema-store report explicit availability."
       },
       "dependsOn": [
         "memory.index"
@@ -636,10 +636,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "focus",
       "owner": "focus-engine",
       "behavior": "Induces schemas from episode traces",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Focus inspector reads the live focus bag and attached games; unattached scheduler/tree/meta-focus/nal-ab/schema-store report explicit availability."
       },
       "dependsOn": [
         "memory.index"
@@ -657,10 +657,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "focus",
       "owner": "focus-engine",
       "behavior": "Core focus mechanism for attention allocation",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Focus inspector reads the live focus bag and attached games; unattached scheduler/tree/meta-focus/nal-ab/schema-store report explicit availability."
       },
       "dependsOn": [
         "memory.index"
@@ -678,10 +678,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "focus",
       "owner": "focus-engine",
       "behavior": "Priority bag for focus tasks with decay",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Focus inspector reads the live focus bag and attached games; unattached scheduler/tree/meta-focus/nal-ab/schema-store report explicit availability."
       },
       "dependsOn": [
         "memory.index"
@@ -699,10 +699,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "focus",
       "owner": "focus-engine",
       "behavior": "Schedules focus ticks across episodes",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Focus inspector reads the live focus bag and attached games; unattached scheduler/tree/meta-focus/nal-ab/schema-store report explicit availability."
       },
       "dependsOn": [
         "memory.index"
@@ -720,10 +720,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "focus",
       "owner": "focus-engine",
       "behavior": "Hierarchical focus tree for structured attention",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Focus inspector reads the live focus bag and attached games; unattached scheduler/tree/meta-focus/nal-ab/schema-store report explicit availability."
       },
       "dependsOn": [
         "memory.index"
@@ -741,10 +741,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "focus",
       "owner": "focus-engine",
       "behavior": "Focus integration with game environments",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Focus inspector reads the live focus bag and attached games; unattached scheduler/tree/meta-focus/nal-ab/schema-store report explicit availability."
       },
       "dependsOn": [
         "memory.index"
@@ -762,10 +762,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "focus",
       "owner": "focus-engine",
       "behavior": "Meta-level focus for strategy selection",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Focus inspector reads the live focus bag and attached games; unattached scheduler/tree/meta-focus/nal-ab/schema-store report explicit availability."
       },
       "dependsOn": [
         "memory.index"
@@ -783,10 +783,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "focus",
       "owner": "focus-engine",
       "behavior": "A/B testing for NAL rule variants",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Focus inspector reads the live focus bag and attached games; unattached scheduler/tree/meta-focus/nal-ab/schema-store report explicit availability."
       },
       "dependsOn": [
         "memory.index"
@@ -804,10 +804,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "focus",
       "owner": "focus-engine",
       "behavior": "Stores and retrieves induced schemas",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Focus inspector reads the live focus bag and attached games; unattached scheduler/tree/meta-focus/nal-ab/schema-store report explicit availability."
       },
       "dependsOn": [
         "memory.index"

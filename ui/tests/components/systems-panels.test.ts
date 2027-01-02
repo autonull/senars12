@@ -7,6 +7,7 @@ import {
   $agentDelegations,
   $analysisStatus,
   $autonomyStatus,
+  $focusStatus,
   $knowledgeAudit,
   $learningStatus,
   $loopStatus,
@@ -254,6 +255,29 @@ const rlStatus = {
   },
 };
 
+const focusStatus = {
+  availability: { available: true },
+  focus: { available: true },
+  bag: {
+    availability: { available: true },
+    capacity: 10,
+    totalWeight: 1.5,
+    items: [{ id: 'focus-a', weight: 1.5, tasks: 2, memory: 3 }],
+  },
+  games: {
+    availability: { available: true },
+    attached: ['snake'],
+    selfMetaGame: { available: true },
+  },
+  scheduler: { available: false, reason: 'No live FocusScheduler is attached to this runtime.' },
+  tree: { available: false, reason: 'No live FocusTree is attached to this runtime.' },
+  metaFocus: { available: false, reason: 'No live MetaFocus is attached to this runtime.' },
+  nalAb: { available: false, reason: 'NAL A/B testing is a CLI/test harness; no live run is attached.' },
+  schemaStore: { available: false, reason: 'No live SchemaStore is attached to this runtime.' },
+  beliefSeeding: { available: true, reason: 'Pure focus library function; invoked during focus steps.' },
+  episodeSchemas: { available: true, reason: 'Pure focus library function; invoked during episode consolidation.' },
+};
+
 describe('P2 systems inspector panels', () => {
   beforeEach(() => {
     startFakeWs();
@@ -264,6 +288,7 @@ describe('P2 systems inspector panels', () => {
     $loopStatus.set(null);
     $analysisStatus.set(null);
     $rlStatus.set(null);
+    $focusStatus.set(null);
     $agentBudget.set(null);
     $agentDelegations.set([]);
     $knowledgeAudit.set([]);
@@ -280,6 +305,7 @@ describe('P2 systems inspector panels', () => {
       ['s-loop-panel', 'loop.status'],
       ['s-analysis-panel', 'analysis.status'],
       ['s-rl-panel', 'rl.status'],
+      ['s-focus-panel', 'focus.status'],
     ] as const) {
       const { host, el } = await mount(tag);
       expect(frames).toContainEqual({ type });
@@ -444,6 +470,18 @@ describe('P2 systems inspector panels', () => {
     await el.updateComplete;
     expect(el.shadowRoot?.querySelector('[data-algorithm="epsilon-greedy"]')?.textContent).toContain('epsilon=0.1');
     expect(el.shadowRoot?.querySelector('[data-action="rl-parity-reason"]')?.textContent).toContain('CLI/test runner');
+    host.remove();
+  });
+
+  it('renders live focus bag, attached games and honest unattached component reasons', async () => {
+    const { host, el } = await mount('s-focus-panel');
+    applyServerMessage({ type: 'focus.statusListed', status: focusStatus });
+    await el.updateComplete;
+    expect(el.shadowRoot?.querySelector('[data-action="focus-bag-summary"]')?.textContent).toContain('capacity 10');
+    expect(el.shadowRoot?.querySelector('[data-focus-id="focus-a"]')?.textContent).toContain('1.500');
+    expect(el.shadowRoot?.querySelector('[data-action="focus-games"]')?.textContent).toContain('snake');
+    expect(el.shadowRoot?.querySelector('[data-component="scheduler"]')?.textContent).toContain('FocusScheduler');
+    expect(el.shadowRoot?.querySelector('[data-component="belief-seeding"]')?.textContent).toContain('available');
     host.remove();
   });
 

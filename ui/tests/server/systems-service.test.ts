@@ -138,6 +138,14 @@ const fullRuntime = (): SystemsRuntime => {
     getEpisodeConsolidator: () => ({ size: 1, pressure: 0.2 }),
     getProposalLog: () => [{}, {}],
     getRLFP: () => rlfp,
+    getFocusBag: () => ({
+      capacity: 10,
+      getTotalWeight: () => 1.5,
+      getFocusWeights: () => new Map([['focus-a', 1.5]]),
+      all: () => [{ id: 'focus-a', weight: 1.5, tasks: { size: 2 }, memory: { size: 3 } }],
+    }),
+    getAttachedGames: () => ['snake'],
+    getSelfMetaGame: () => ({}),
   };
 };
 
@@ -273,6 +281,33 @@ describe('P2 systems inspection service', () => {
     expect(rl.parityHarness.reason).toContain('CLI/test runner');
   });
 
+  it('reads live focus bag and game focus state with honest unattached components', () => {
+    const runtime = fullRuntime();
+    const focus = service.focus(runtime);
+    expect(focus.availability.available).toBe(true);
+    expect(focus.bag.availability.available).toBe(true);
+    expect(focus.bag.capacity).toBe(10);
+    expect(focus.bag.totalWeight).toBe(1.5);
+    expect(focus.bag.items[0]).toEqual({ id: 'focus-a', weight: 1.5, tasks: 2, memory: 3 });
+    expect(focus.games.attached).toEqual(['snake']);
+    expect(focus.games.selfMetaGame.available).toBe(true);
+    expect(focus.scheduler.available).toBe(false);
+    expect(focus.scheduler.reason).toContain('FocusScheduler');
+    expect(focus.nalAb.available).toBe(false);
+    expect(focus.beliefSeeding.available).toBe(true);
+
+    const absent = service.focus(undefined);
+    expect(absent.availability.available).toBe(false);
+    expect(absent.bag.items).toEqual([]);
+    expect(absent.games.attached).toEqual([]);
+
+    const bare: SystemsRuntime = { getCycleCount: () => 0 };
+    const partial = service.focus(bare);
+    expect(partial.availability.available).toBe(true);
+    expect(partial.bag.availability.available).toBe(false);
+    expect(partial.games.availability.available).toBe(false);
+  });
+
   it('registers systems frames with directions and handlers', () => {
     const catalog = createServerProtocolCatalog();
     for (const type of [
@@ -283,6 +318,7 @@ describe('P2 systems inspection service', () => {
       'loop.status',
       'analysis.status',
       'rl.status',
+      'focus.status',
     ] as const) {
       expect(PROTOCOL_SPECS[type]?.direction, type).toBe('toServer');
       expect(catalog.get(type as never)?.handleServer, type).toBeTypeOf('function');
@@ -295,6 +331,7 @@ describe('P2 systems inspection service', () => {
       'loop.statusListed',
       'analysis.statusListed',
       'rl.statusListed',
+      'focus.statusListed',
     ] as const) {
       expect(PROTOCOL_SPECS[type]?.direction, type).toBe('toClient');
     }
@@ -320,6 +357,7 @@ describe('P2 systems inspection service', () => {
         'loop.status',
         'analysis.status',
         'rl.status',
+        'focus.status',
       ]) {
         ws.send(JSON.stringify({ type }));
       }
@@ -331,6 +369,7 @@ describe('P2 systems inspection service', () => {
         'loop.statusListed',
         'analysis.statusListed',
         'rl.statusListed',
+        'focus.statusListed',
       ];
       await waitFor(() => expected.every((type) => frames.some((frame) => frame.type === type)));
       const listed = Object.fromEntries(frames.map((frame) => [frame.type, frame]));
@@ -345,6 +384,8 @@ describe('P2 systems inspection service', () => {
       expect(listed['analysis.statusListed']?.status.availability.reason).toContain('No NAR runtime');
       expect(listed['rl.statusListed']?.status.availability.available).toBe(true);
       expect(listed['rl.statusListed']?.status.algorithms.length).toBeGreaterThan(0);
+      expect(listed['focus.statusListed']?.status.availability.available).toBe(false);
+      expect(listed['focus.statusListed']?.status.availability.reason).toContain('No NAR runtime');
       ws.close();
     } finally {
       await server.close();

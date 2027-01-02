@@ -1,5 +1,6 @@
 import type {
   AnalysisStatus,
+  FocusStatus,
   ImprovementProposal,
   LearningStatus,
   RlStatus,
@@ -10,6 +11,7 @@ import { customElement } from 'lit/decorators.js';
 import {
   $analysisStatus,
   $autonomyStatus,
+  $focusStatus,
   $knowledgeAudit,
   $learningStatus,
   $loopStatus,
@@ -711,6 +713,95 @@ export class SRlPanel extends SystemsPanelBase {
   }
 }
 
+@customElement('s-focus-panel')
+export class SFocusPanel extends SystemsPanelBase {
+  protected requestType = 'focus.status';
+  protected heading = 'Focus';
+  protected watchStatus(): void {
+    this.watch($focusStatus);
+  }
+
+  protected override renderBody(): TemplateResult {
+    const status: FocusStatus | null = $focusStatus.get();
+    if (!status) return html`${this.renderHead('not loaded')}${this.renderPending('focus')}`;
+    if (!status.availability.available) {
+      return html`${this.renderHead('unavailable')}
+        ${availabilityEmpty(status.availability, 'Focus inspection unavailable')}`;
+    }
+    const library = [
+      ['Belief seeding', status.beliefSeeding],
+      ['Episode schemas', status.episodeSchemas],
+    ] as const;
+    const unattached = [
+      ['Scheduler', status.scheduler],
+      ['Tree', status.tree],
+      ['Meta-focus', status.metaFocus],
+      ['NAL A/B', status.nalAb],
+      ['Schema store', status.schemaStore],
+    ] as const;
+    return html`
+      ${this.renderHead(`${status.bag.items.length} focus item(s) · ${status.games.attached.length} game(s)`)}
+      <div class="body">
+        <section aria-label="Focus bag">
+          <h4>Focus bag</h4>
+          ${status.bag.availability.available
+            ? html`<span class="muted" data-action="focus-bag-summary">capacity ${status.bag.capacity ?? '—'} · total weight ${status.bag.totalWeight.toFixed(3)}</span>
+                ${status.bag.items.length
+                  ? html`<div class="scroll">
+                      <table>
+                        <tr><th>Focus</th><th>Weight</th><th>Tasks</th><th>Memory</th></tr>
+                        ${status.bag.items.map(
+                          (item) => html`<tr data-action="focus-bag-row" data-focus-id=${item.id}>
+                            <td>${item.id}</td>
+                            <td>${item.weight.toFixed(3)}</td>
+                            <td>${item.tasks}</td>
+                            <td>${item.memory}</td>
+                          </tr>`
+                        )}
+                      </table>
+                    </div>`
+                  : html`<span class="muted">No focus items in the bag yet.</span>`}`
+            : html`<span class="muted" data-action="focus-bag-reason">${status.bag.availability.reason ?? 'Unavailable.'}</span>`}
+        </section>
+        <section aria-label="Game focus">
+          <h4>Game focus</h4>
+          ${status.games.availability.available
+            ? html`<span class="muted" data-action="focus-games">attached: ${status.games.attached.join(', ') || 'none'}</span>
+                <span class="muted" data-action="focus-self-meta">self meta-game: ${status.games.selfMetaGame.available ? 'available' : status.games.selfMetaGame.reason ?? 'unavailable'}</span>`
+            : html`<span class="muted" data-action="focus-games-reason">${status.games.availability.reason ?? 'Unavailable.'}</span>`}
+        </section>
+        <section aria-label="Unattached focus components">
+          <h4>Unattached components</h4>
+          <div class="list">
+            ${unattached.map(
+              ([label, availability]) => html`<div class="row-card" data-action="focus-component-row" data-component=${label.toLowerCase().replace(/\s+/g, '-')}>
+                <div class="row">
+                  <strong>${label}</strong>
+                  <span class="pill ${availability.available ? 'on' : 'unavailable'}">${availability.available ? 'available' : 'unavailable'}</span>
+                </div>
+                ${availability.reason ? html`<span class="muted">${availability.reason}</span>` : nothing}
+              </div>`
+            )}
+          </div>
+        </section>
+        <section aria-label="Focus library functions">
+          <h4>Library functions</h4>
+          <div class="list">
+            ${library.map(
+              ([label, availability]) => html`<div class="row-card" data-action="focus-library-row" data-component=${label.toLowerCase().replace(/\s+/g, '-')}>
+                <div class="row">
+                  <strong>${label}</strong>
+                  <span class="pill ${availability.available ? 'on' : 'unavailable'}">${availability.available ? 'available' : 'unavailable'}</span>
+                </div>
+                ${availability.reason ? html`<span class="muted">${availability.reason}</span>` : nothing}
+              </div>`
+            )}
+          </div>
+        </section>
+      </div>`;
+  }
+}
+
 defineSurface(
   { id: 'autonomy-panel', title: 'Autonomy', group: 'instrument', a11y: { role: 'region' }, capability: 'reasoning', placement: 'panel' },
   SAutonomyPanel
@@ -739,6 +830,10 @@ defineSurface(
   { id: 'rl-panel', title: 'RL Baselines', group: 'instrument', a11y: { role: 'region' }, capability: 'reasoning', placement: 'panel' },
   SRlPanel
 );
+defineSurface(
+  { id: 'focus-panel', title: 'Focus', group: 'instrument', a11y: { role: 'region' }, capability: 'reasoning', placement: 'panel' },
+  SFocusPanel
+);
 
 declare global {
   interface HTMLElementTagNameMap {
@@ -749,5 +844,6 @@ declare global {
     's-loop-panel': SLoopPanel;
     's-analysis-panel': SAnalysisPanel;
     's-rl-panel': SRlPanel;
+    's-focus-panel': SFocusPanel;
   }
 }

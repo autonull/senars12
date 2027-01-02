@@ -375,6 +375,7 @@ export {
   $loopStatus,
   $analysisStatus,
   $rlStatus,
+  $focusStatus,
   $knowledgeAudit,
   $lensLayer,
   $lensLayout,
