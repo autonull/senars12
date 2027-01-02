@@ -335,6 +335,14 @@ export {
   SelfStatusSchema,
   type SystemsAvailability,
   SystemsAvailabilitySchema,
+  type SystemsStatusId,
+  type SystemsStatusListedType,
+  SYSTEMS_STATUS_PROTOCOLS,
+  type SystemsStatusProtocol,
+  type SystemsStatusProtocolChannel,
+  type SystemsStatusRequestType,
+  systemsListedType,
+  systemsRequestType,
 } from './systems';
 export { ObjectSetMsg } from './object-patch';
 export {

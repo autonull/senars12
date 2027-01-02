@@ -3,7 +3,7 @@
  * learning/mining, RLFP and loop/decision subsystems. Absent runtime pieces are
  * reported with explicit availability and reason, never fabricated values.
  */
-import { z } from 'zod';
+import { z, type ZodType } from 'zod';
 import { msg } from './envelope';
 import { ImprovementProposalSchema, LearningStatsSchema } from './exceedance';
 
@@ -562,3 +562,39 @@ export const TransportStatusMsg = msg('transport.status', {});
 export const TransportStatusListedMsg = msg('transport.statusListed', {
   status: TransportStatusSchema,
 });
+
+export interface SystemsStatusProtocol<Id extends string = string> {
+  readonly id: Id;
+  readonly request: ZodType;
+  readonly listed: ZodType;
+}
+
+/** Data-only status channel origins; presentation labels stay in the UI layer. */
+export const SYSTEMS_STATUS_PROTOCOLS = [
+  { id: 'autonomy', request: AutonomyStatusMsg, listed: AutonomyStatusListedMsg },
+  { id: 'self', request: SelfStatusMsg, listed: SelfStatusListedMsg },
+  { id: 'learning', request: LearningStatusMsg, listed: LearningStatusListedMsg },
+  { id: 'rlfp', request: RlfpStatusMsg, listed: RlfpStatusListedMsg },
+  { id: 'loop', request: LoopStatusMsg, listed: LoopStatusListedMsg },
+  { id: 'analysis', request: AnalysisStatusMsg, listed: AnalysisStatusListedMsg },
+  { id: 'rl', request: RlStatusMsg, listed: RlStatusListedMsg },
+  { id: 'focus', request: FocusStatusMsg, listed: FocusStatusListedMsg },
+  { id: 'faculty', request: FacultyStatusMsg, listed: FacultyStatusListedMsg },
+  { id: 'nl', request: NlStatusMsg, listed: NlStatusListedMsg },
+  { id: 'premise', request: PremiseStatusMsg, listed: PremiseStatusListedMsg },
+  { id: 'schema', request: SchemaStatusMsg, listed: SchemaStatusListedMsg },
+  { id: 'transport', request: TransportStatusMsg, listed: TransportStatusListedMsg },
+] as const satisfies readonly SystemsStatusProtocol[];
+
+export type SystemsStatusProtocolChannel = (typeof SYSTEMS_STATUS_PROTOCOLS)[number];
+export type SystemsStatusId = SystemsStatusProtocolChannel['id'];
+export type SystemsStatusRequestType = `${SystemsStatusId}.status`;
+export type SystemsStatusListedType = `${SystemsStatusId}.statusListed`;
+
+export const systemsRequestType = <Id extends SystemsStatusId>(channel: {
+  readonly id: Id;
+}): `${Id}.status` => `${channel.id}.status`;
+
+export const systemsListedType = <Id extends SystemsStatusId>(channel: {
+  readonly id: Id;
+}): `${Id}.statusListed` => `${channel.id}.statusListed`;

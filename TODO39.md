@@ -387,6 +387,18 @@ Iterations 6–8 landed measured bundle-size passes.
 - **Verification:** focused UI server tests pass (17); UI and root typecheck
   pass.
 
+### Iteration 12 — Protocol status origin
+- [x] Move data-only systems status channel origins
+  (`SYSTEMS_STATUS_PROTOCOLS`, ids, request/listed schemas and derived types)
+  into `packages/protocol/src/systems.ts` and its export barrel.
+- [x] Keep presentation labels and UI descriptor composition in
+  `ui/src/shared/systems-status.ts`; client bindings and server handler mapping
+  consume the protocol-origin table unchanged.
+- [x] Verify protocol-derived channels, handler coverage, and systems panel
+  behavior with focused tests.
+- **Verification:** focused UI systems server/component tests pass (32); UI and
+  root typecheck pass.
+
 ---
 
 ## 4. Deferred backlog (explicitly out of TODO39 active work)
@@ -460,9 +472,11 @@ pnpm test:visual                         # comparison after review
 
 - **Systems presentation:** keep 13 individual panels in grid vs grouped/tabbed
   sub-sections after module extraction; decide with screenshot review.
-- **Status registration seam:** decided — use the shared typed descriptor table
-  (`ui/src/shared/systems-status.ts` + `client/core/systems-status.ts`) and
-  derived keys; do not generate protocol definitions. Explicit schemas and
+- **Status registration seam:** decided — protocol owns data-only channel
+  origins (`SYSTEMS_STATUS_PROTOCOLS` in `packages/protocol/src/systems.ts`);
+  UI layers labels in `ui/src/shared/systems-status.ts`, binds atoms in
+  `client/core/systems-status.ts`, and derives request/listed keys. Do not
+  generate protocol definitions. Explicit schemas and
   `satisfies Record<SystemsStatusId, ...>` keep coverage auditable.
 - **MeTTa unused helpers:** delete vs repurpose `PatternMatcher`/EGraph seams
   after consumer audit; never keep dead export just in case.
@@ -483,9 +497,10 @@ pnpm test:visual                         # comparison after review
 
 > **Status:** Iterations 1–4 complete; Iteration 5 suggestions/gates recorded;
 > Iterations 6–8 bundle passes are frozen (do not add more bundle-only work).
-> Iterations 9–11 completed shared MeTTa sessions/rules, durable workspace rule
-> persistence, and live detached transport probing. Remaining: broader module
-> consolidation and explicit visual refresh.
+> Iterations 9–12 completed shared MeTTa sessions/rules, durable workspace rule
+> persistence, live detached transport probing, and protocol-owned status
+> origins. Remaining: broader module consolidation, remaining recorded Core
+> suggestions, and explicit visual refresh.
 
 1. **Iteration 1**: P0 recon inventory inside TODO39; fix oracle atom mapping and
    stale cleanup items; keep tests green. *(done)*
@@ -513,3 +528,5 @@ pnpm test:visual                         # comparison after review
 12. **Iteration 11 (transport probing bridge)**: derive detached transport
     availability from live connection states through the shared bridge.
     *(done; see §3 Iteration 11)*
+13. **Iteration 12 (protocol status origin)**: move status channel origins into
+    protocol exports while keeping UI labels local. *(done; see §3 Iteration 12)*
