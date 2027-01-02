@@ -24,7 +24,8 @@
     }
   },
   "scripts": {
-    "build": "tsdown",
+    "build": "tsdown && node scripts/check-dist.mjs",
+    "check:dist": "node scripts/check-dist.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "biome check --write src",
     "format": "biome format --write src",

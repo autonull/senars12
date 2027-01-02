@@ -29,6 +29,10 @@ One iteration is one shippable, revertible commit. Keep gates green per commit.
 
 ## A. `ui-contract` source/dist/export coherence (P1)
 
+**Status:** ✅ Complete (2027-01-02). `tsdown.config.ts` emits `.js`/`.d.ts` for
+`.` and the `core`/`framework`/`modulation` subpaths matching `package.json`;
+`scripts/check-dist.mjs` runs after build; alias tables regenerated.
+
 **Problem:** `ui-contract/package.json` points `main`/`types`/`exports` at
 `./dist/index.js` and `./dist/*/index.js`, but the current build emits only
 `dist/index.mjs` and `dist/index.d.mts`. UI resolves `ui-contract/src` through
