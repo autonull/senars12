@@ -614,9 +614,9 @@ interaction beyond AA is a quality goal, not a release gate.
 
 ## 9. Performance and efficiency
 
-- **Budget**: bundle-size optimization and budget checking are **deferred
-  completely** for now. Keep things working generally; revisit only after
-  refactoring collapses functionality redundancies.
+- **Budget**: bundle-budget checking is currently **disabled** (non-blocking
+  report via `ui/scripts/bundle-budget.ts`; pass `--enforce` for an explicit
+  gate). Optimize later; do not block UI work on size while developing.
 - No object/churn in hot paths (`graph-surface` sync, canvas LOD, streaming
   projections). Prefer batched state updates and memoized projections; keep
   hidden graph panes suspended through `core/activation.ts`.
@@ -714,7 +714,7 @@ maintenance and gzip cost before adding.
    - `pnpm test:craft` (contrast + theme parity + visual contract, `tests/craft/*`)
      — **required whenever a token or color changes**; this is the token gate,
      not `test:design`
-   - `pnpm build` (tokens + production build; no bundle-size budget)
+   - `pnpm build` (tokens + production build; bundle-budget gate is disabled)
    - E2E: `pnpm exec playwright test --config tests/playwright.config.ts <spec-or-grep>`
      (spawns its own deterministic agent server on `:3456`); golden alias
      `pnpm test:e2e:golden`. Do not use bare `pnpm test:e2e` (no root
@@ -790,10 +790,10 @@ These notes are to be developed further.
 
 History
 1. Began implementing the design following a minimal typical programming IDE (integrated development environment) based on a docking framework
-2. Expanded to include more SeNARS core functionality
+2. Expanded to include more SeNARS Core functionality
 
 Refinement Iteration
 1. Cleanup: Code refactoring/cleanup
 2. Componentize: abstract, modularize, parameterize, compartmentalize, etc...
 3. Functional Redundancies: unify/collapse/consolidate, retaining (or growing) functionality in some usable form
-4. Reflect the UI refactoring into suggestions for Core refactoring
+4. Bounce the UI refactorings into suggestions for Core refactorings
