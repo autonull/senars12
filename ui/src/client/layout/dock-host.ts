@@ -1,3 +1,4 @@
+import dockviewCss from 'dockview-core/dist/styles/dockview.css?inline';
 import {
   type DockviewComponent,
   DockviewComponent as Dockview,
@@ -257,9 +258,12 @@ export class DockHost extends BaseLayoutHost {
     collectPaneMeta(layout, this.paneMeta);
     this.destroyDockview();
     this.element.replaceChildren();
+    const style = document.createElement('style');
+    style.dataset.dockviewStyle = '';
+    style.textContent = dockviewCss;
     const container = document.createElement('div');
     container.className = 'workspace-dockview';
-    this.element.appendChild(container);
+    this.element.append(style, container);
 
     const dockview = new Dockview(container, {
       theme: themeDark,
@@ -499,7 +503,7 @@ export class DockHost extends BaseLayoutHost {
   /** Copy the workspace chrome's design tokens and styles into a same-origin pop-out. */
   private copyPopoutChrome(popout: Window): void {
     try {
-      copyWorkspaceChromeToPopout(popout.document);
+      copyWorkspaceChromeToPopout(popout.document, dockviewCss);
     } catch {
       // A cross-origin or closed pop-out keeps its own document.
     }

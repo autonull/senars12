@@ -12,7 +12,6 @@ import {
   type WorkspaceLayout,
   workspaceLayoutHasGrid,
 } from '../framework/layout';
-import { DockHost } from './dock-host';
 import { GridHost } from './grid-host';
 import type { LayoutHost, LayoutHostKind, LayoutHostOptions } from './host-base';
 import { TabHost } from './tab-host';
@@ -32,8 +31,12 @@ const isCompactLayout = (): boolean => {
 export const layoutHostKind = (layout: WorkspaceLayout, compact: boolean): LayoutHostKind =>
   compact ? 'tabs' : workspaceLayoutHasGrid(layout) ? 'grid' : 'dock';
 
-const createHost = (kind: LayoutHostKind): LayoutHost =>
-  kind === 'dock' ? new DockHost() : kind === 'grid' ? new GridHost() : new TabHost();
+const createHost = async (kind: LayoutHostKind): Promise<LayoutHost> => {
+  if (kind === 'grid') return new GridHost();
+  if (kind === 'tabs') return new TabHost();
+  const { DockHost } = await import('./dock-host');
+  return new DockHost();
+};
 
 @customElement('workspace-layout-host')
 export class WorkspaceLayoutHost extends BaseComponent {
@@ -69,6 +72,7 @@ export class WorkspaceLayoutHost extends BaseComponent {
   private host?: LayoutHost;
   private hostKind?: LayoutHostKind;
   private lastComposition?: Composition;
+  private mountGeneration = 0;
   private unsubscribeMedia?: () => void;
   private readonly onResize = (): void => {
     this.syncMode();
@@ -115,11 +119,27 @@ export class WorkspaceLayoutHost extends BaseComponent {
       return;
     }
     this.disposeHost();
+    const generation = this.mountGeneration;
     this.lastComposition = composition;
     this.hostKind = kind;
-    this.host = createHost(kind);
+    void this.mountHost(kind, generation, composition, layout, compact);
+  }
+
+  private async mountHost(
+    kind: LayoutHostKind,
+    generation: number,
+    composition: Composition,
+    layout: WorkspaceLayout,
+    compact: boolean
+  ): Promise<void> {
+    const host = await createHost(kind);
+    if (generation !== this.mountGeneration) {
+      host.dispose();
+      return;
+    }
+    this.host = host;
     const mount = this.renderRoot.querySelector<HTMLElement>('.workspace-layout-mount');
-    mount?.appendChild(this.host.element);
+    mount?.appendChild(host.element);
     const saved = kind === 'tabs' ? undefined : loadPersistedLayout(composition.id);
     const options: LayoutHostOptions = {
       presetId: composition.id,
@@ -145,10 +165,11 @@ export class WorkspaceLayoutHost extends BaseComponent {
         clearPersistedLayout(composition.id);
       },
     };
-    this.host.render(layout, options);
+    host.render(layout, options);
   }
 
   private disposeHost(): void {
+    this.mountGeneration += 1;
     this.host?.dispose();
     this.host = undefined;
     this.hostKind = undefined;

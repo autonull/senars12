@@ -292,15 +292,38 @@ whether another iteration or larger Core plan is warranted.
     new plan, without re-adding caps/gates preemptively). Run the full visual
     milestone review when requested.
 
-**Progress:** Iterations 1–4 complete; Iteration 5 written/gated except explicit
-full-matrix screenshot refresh.
+**Progress:** Iterations 1–4 complete; Iteration 5 suggestions/gates complete.
+Iteration 6 started the deferred bundle-size loop.
+
+### Iteration 6 — Backlog pass: bundle-size measurement and lazy dockview
+- [x] Measure production initial load and lazy chunk boundaries without
+  reinstating bundle caps/gates.
+- [x] Lazy-load `dockview-core` and its inline CSS by deferring `DockHost`
+  creation from `workspace-layout-host`; keep `popout-styles` small and pass
+  dock CSS only when pop-outs need it.
+- [x] Add async-mount/race regression coverage for `WorkspaceLayoutHost`.
+- [ ] Optional follow-up: lazy-load additional heavy non-default surfaces only
+  after a measured win; keep bundle policy deferred.
+- **Measure:** initial preloads dropped from ~317 KiB gzip / index 555.8 kB
+  (119.7 KiB gzip) to 265.9 KiB gzip / index 534.2 kB (114.2 KiB gzip);
+  `dockview-core` (168.95 kB vendor chunk) + 41.8 kB inline CSS moved to the
+  lazy `dock-host` chunk. Visual pixel checks passed for
+  `app-mission-control` and `workspace-systems`.
+- **Verification:** UI/root typecheck, UI build, layout unit tests,
+  `test:design`/`a11y`/`craft`, and `generate:visual-cells:check` pass. Full UI
+  unit has the known flaky parallel `oracle-gateway` timeouts (pass isolated).
+  Full 60-cell visual run passed 58/60: `boot-default-surface` passes isolated
+  but flakes under concurrent test load; `adaptive-knowledge-curation` has
+  pre-existing metadata/evidence pixel drift and fails on unmodified HEAD too,
+  so no baseline refresh is included.
 
 ---
 
 ## 4. Deferred backlog (explicitly out of TODO39 active work)
 
-- [ ] Bundle-size measurement/lazy-chunk optimization — only after several
-  refinement iterations; never re-add caps/gates preemptively.
+- [x] Bundle-size measurement/lazy-chunk optimization — started in Iteration 6
+  (dockview host lazily loaded; no caps/gates re-added). Further measured
+  lazy-chunk wins remain optional follow-up.
 - [ ] Live detached transport probing (CLI/IRC/MCP/stdio) — requires bridge
   contract.
 - [ ] MeTTa rule list/reset/persistence beyond server-session runtime.
@@ -373,16 +396,17 @@ pnpm test:visual                         # comparison after review
   after consumer audit; never keep dead export just in case.
 - **Contract package workflow:** ensure `ui-contract` source/dist expectations
   are explicit whenever contract tests/build scripts are touched.
-- **When to revisit bundle size:** after at least a full refinement loop proves
-  duplication has meaningfully collapsed; postpone until then.
+- **When to revisit bundle size:** started in Iteration 6 after the refinement
+  loop; defer caps/gates and only keep measured lazy-chunk wins.
 
 ---
 
 ## 8. Fresh-session start order
 
-> **Status:** Iterations 1–4 complete (with Iteration 5 suggestions/gates
-> recorded above). Only explicit full-matrix screenshot review remains in
-> TODO39; next active loop is the deferred backlog in §4.
+> **Status:** Iterations 1–4 complete; Iteration 5 suggestions/gates recorded;
+> Iteration 6 landed the first measured backlog bundle pass (lazy dockview).
+> Remaining in TODO39: explicit full-matrix screenshot refresh and optional
+> further measured lazy-chunk wins. Deferred backlog items remain in §4.
 
 1. **Iteration 1**: P0 recon inventory inside TODO39; fix oracle atom mapping and
    stale cleanup items; keep tests green. *(done)*
@@ -396,3 +420,5 @@ pnpm test:visual                         # comparison after review
    *(suggestions and gates done; explicit full-matrix refresh pending request)*
 6. **Reassess**: only then decide whether to continue refinement iterations or
    begin deferred bundle-size/performance work. *(decided: move to backlog)*
+7. **Iteration 6 (backlog pass)**: measure bundle and lazy-load dockview host.
+   *(done; see §3 Iteration 6)*

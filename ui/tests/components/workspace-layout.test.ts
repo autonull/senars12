@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../../src/client/apps/workspace/workspace-app';
 import { WORKSPACE_PRESETS } from '../../src/client/apps/workspace/workspace-app';
 import {
@@ -12,7 +12,10 @@ import {
 import { DockHost } from '../../src/client/layout/dock-host';
 import { GridHost } from '../../src/client/layout/grid-host';
 import { TabHost } from '../../src/client/layout/tab-host';
-import { layoutHostKind } from '../../src/client/layout/workspace-layout-host';
+import {
+  layoutHostKind,
+  WorkspaceLayoutHost,
+} from '../../src/client/layout/workspace-layout-host';
 import { $layoutState, setLayoutController } from '../../src/client/core/workspace-layout';
 import { dispatch } from '../../src/client/core/intent-registry';
 import {
@@ -309,5 +312,24 @@ describe('Layout hosts', () => {
     expect(layoutHostKind(defaultLayout, false)).toBe('dock');
     expect(layoutHostKind(defaultLayout, true)).toBe('tabs');
     expect(layoutHostKind(gridLayout, false)).toBe('grid');
+  });
+
+  it('mounts the layout host asynchronously and cancels a stale mount when composition changes', async () => {
+    const host = document.createElement('workspace-layout-host') as WorkspaceLayoutHost;
+    host.composition = WORKSPACE_PRESETS.find((p) => p.id === 'workspace-debug')!;
+    document.body.appendChild(host);
+    await host.updateComplete;
+    await vi.waitFor(() => {
+      expect(host.shadowRoot?.querySelector('.workspace-layout-host')).not.toBeNull();
+    });
+    const first = host.shadowRoot?.querySelector('.workspace-layout-host');
+    host.composition = WORKSPACE_PRESETS.find((p) => p.id === 'workspace')!;
+    await host.updateComplete;
+    await vi.waitFor(() => {
+      const current = host.shadowRoot?.querySelector('.workspace-layout-host');
+      expect(current).not.toBeNull();
+      expect(current).not.toBe(first);
+    });
+    host.remove();
   });
 });

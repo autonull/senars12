@@ -1,11 +1,10 @@
-import dockviewCss from 'dockview-core/dist/styles/dockview.css?inline';
 import layoutCss from '../styles/layout-host.css?inline';
 
 /** Shared layout stylesheet: used inside the layout host shadow root and pop-outs. */
-export const LAYOUT_HOST_CSS = `${dockviewCss}\n${layoutCss}`;
+export const LAYOUT_HOST_CSS = layoutCss;
 
 /** Copy workspace tokens, chrome stylesheet and custom CSS into a same-origin pop-out. */
-export const copyWorkspaceChromeToPopout = (target: Document): void => {
+export const copyWorkspaceChromeToPopout = (target: Document, extraCss = ''): void => {
   const source = document;
   if (!target || target === source) return;
   for (const style of source.querySelectorAll('style, link[rel="stylesheet"]')) {
@@ -14,7 +13,7 @@ export const copyWorkspaceChromeToPopout = (target: Document): void => {
   if (!target.head.querySelector('style[data-workspace-layout]')) {
     const layoutStyle = target.createElement('style');
     layoutStyle.dataset.workspaceLayout = '';
-    layoutStyle.textContent = LAYOUT_HOST_CSS;
+    layoutStyle.textContent = extraCss ? `${LAYOUT_HOST_CSS}\n${extraCss}` : LAYOUT_HOST_CSS;
     target.head.appendChild(layoutStyle);
   }
   const theme = source.documentElement.dataset.theme;
