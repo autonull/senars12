@@ -206,20 +206,37 @@ registration is easy to see and collapse safely.
 ### Iteration 4 — Resourceful unification across MeTTa, knowledge and contracts
 **Why next:** removes remaining engine/UI duplication identified during work,
 without starting a broad Core rewrite.
-- [ ] Unify MeTTa atom formatting/JSON conversion shared between oracle, runtime
+- [x] Unify MeTTa atom formatting/JSON conversion shared between oracle, runtime
   and UI server; replace `atomToJson` hand-cases with `AtomKind` handling.
-  - **Partially done in Iteration 1:** `packages/metta/src/types/ast.ts` now
-    exports `atomToJson`/`MeTTaAtomJson`; oracle uses it. Remaining: check
-    runtime/UI-server seams for reuse and remove any duplicate atom formatting.
-- [ ] Audit `PatternMatcher`/`ReductionPipeline`/`EGraph` seam: reuse where
+  - `packages/metta/src/types/ast.ts` now exports `atomToJson`/`MeTTaAtomJson`
+    and `atomToString`; oracle and `MettaEngine` reuse them. Parser, JIT and
+    stdlib use `AtomKind`/type guards instead of numeric kind literals. UI
+    server knowledge artifacts operate on NAR belief strings, not AST atoms, so
+    no duplicate converter remained there.
+- [x] Audit `PatternMatcher`/`ReductionPipeline`/`EGraph` seam: reuse where
   possible; delete or explicitly mark unused helpers if no consumer exists.
-- [ ] Check knowledge surfaces (`knowledge/shared.ts`, `metta.ts`, tabs/refresh)
+  - `PatternMatcher` had no consumers/tests and was removed with its export.
+    `ReductionPipeline` stays the single reduction path; `EGraph` stays for the
+    bounded D17 test and its exported rule seam.
+- [x] Check knowledge surfaces (`knowledge/shared.ts`, `metta.ts`, tabs/refresh)
   for repeated query/watch/render scaffolding and extract only real shared pieces.
-- [ ] Keep `ui-contract` layout/registry helpers pure; add boundary/overflow tests
+  - Audited: all knowledge panels already extend `KnowledgeSurfaceBase`, which
+    owns refresh coalescing, active-only work and the panel shell; no new seam
+    was justified.
+- [x] Keep `ui-contract` layout/registry helpers pure; add boundary/overflow tests
   (grid >9, rootless/custom areas) and verify `pnpm --dir ui-contract build`
   / typecheck coherence.
+  - Added `cellAreaNames` collision avoidance; tests cover mixed explicit/auto
+    areas, explicit custom templates, rootless compositions and >26 grid cells.
+    `ui-contract` build/typecheck pass.
 - **Exit:** one implementation per serialization/reduction concept; focused and
   full UI suites green; capability inventory/map fresh after export changes.
+  - Focused metta/oracle/UI suites pass; `capability:map:check`,
+    `capability:inventory:check` (regenerated inventory) and `capability:gate`
+    pass. Full UI unit remains burdened by the flaky parallel oracle test noted
+    above.
+
+**Progress:** Iterations 1–4 complete.
 
 ### Iteration 5 — Bounce findings into Core suggestions + milestone review
 **Why last in the loop:** collect evidence from executed refactors and decide

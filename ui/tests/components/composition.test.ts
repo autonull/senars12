@@ -38,7 +38,7 @@ const composition = (over: Partial<Composition> = {}): Composition => ({
 
 const trackCount = (tracks: string): number => (tracks.match(/minmax\(/g) ?? []).length;
 const areaNames = (areas: string): Set<string> =>
-  new Set(areas.match(/[a-z]+/g)?.flatMap((t) => t.split('')) ?? []);
+  new Set(areas.match(/[a-z]+/g) ?? []);
 
 describe('composition registry', () => {
   beforeEach(resetCompositions);
@@ -93,6 +93,40 @@ describe('layoutOf', () => {
 
   it('generalises the Lab template (single source of grid math)', () => {
     expect(layoutTemplate('h', 2)).toEqual(layoutOf(composition({ layout: 'h' })));
+  });
+
+  it('keeps auto area names unique when mixed with explicit cell areas', () => {
+    const c = composition({
+      layout: 'h',
+      cells: [{ surface: 'x', area: 'b' }, { surface: 'y' }, { surface: 'z', area: 'a' }],
+    });
+    expect(layoutOf(c).areas).toBe('"b c a"');
+  });
+
+  it('prefers an explicit custom grid template over layout math', () => {
+    const c = composition({
+      layout: 'grid',
+      columns: '1fr 2fr',
+      rows: '1fr',
+      areas: '"left right"',
+      cells: Array(3).fill({ surface: 'x' }),
+    });
+    expect(layoutOf(c)).toEqual({ columns: '1fr 2fr', rows: '1fr', areas: '"left right"' });
+  });
+
+  it('handles rootless compositions without throwing', () => {
+    expect(layoutOf(composition({ layout: 'grid', cells: [] }))).toEqual({
+      columns: '1fr',
+      rows: '1fr',
+      areas: '"a"',
+    });
+  });
+
+  it('keeps grid areas unique past 26 cells', () => {
+    const c = composition({ layout: 'grid', cells: Array(27).fill({ surface: 'x' }) });
+    expect(areaNames(layoutOf(c).areas).size).toBe(27);
+    expect(areaName(26)).toBe('aa');
+    expect(areaNames(layoutTemplate('grid', 27).areas).size).toBe(27);
   });
 });
 

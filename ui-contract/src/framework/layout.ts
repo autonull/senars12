@@ -43,9 +43,21 @@ export const areaName = (index: number): string => {
   return name;
 };
 
-/** Extract area names from cells, falling back to auto letters. */
-export const cellAreaNames = (cells: readonly Cell[]): readonly string[] =>
-  cells.map((cell, i) => ('area' in cell && cell.area ? cell.area : areaName(i)));
+/** Extract area names from cells, falling back to non-colliding auto letters. */
+export const cellAreaNames = (cells: readonly Cell[]): readonly string[] => {
+  const used = new Set<string>();
+  for (const cell of cells) {
+    if ('area' in cell && cell.area) used.add(cell.area);
+  }
+  let next = 0;
+  return cells.map((cell) => {
+    if ('area' in cell && cell.area) return cell.area;
+    let name = areaName(next++);
+    while (used.has(name)) name = areaName(next++);
+    used.add(name);
+    return name;
+  });
+};
 
 /** Expand `layout` over explicit area names into a CSS grid template. */
 export function layoutTemplate(layout: LayoutId, areaNames: readonly string[]): LayoutTemplate;

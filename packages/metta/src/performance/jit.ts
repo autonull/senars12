@@ -1,6 +1,6 @@
 import { LruCache } from '@senars/util/lru-cache';
 import { atomKey } from '../core/hash';
-import type { MeTTaAtom } from '../types/ast';
+import { AtomKind, type MeTTaAtom } from '../types/ast';
 
 export interface JitCacheEntry {
   readonly code: (...args: MeTTaAtom[]) => MeTTaAtom;
@@ -77,12 +77,20 @@ export class JITCompiler {
 }
 
 function extractArgTypes(atom: MeTTaAtom): string[] {
-  if (atom.kind === 2) return ['number'];
-  if (atom.kind === 3) return ['string'];
-  if (atom.kind === 0) return ['symbol'];
-  if (atom.kind === 1) return ['variable'];
-  if (atom.kind === 4) return ['expression'];
-  return ['grounded'];
+  switch (atom.kind) {
+    case AtomKind.Number:
+      return ['number'];
+    case AtomKind.String:
+      return ['string'];
+    case AtomKind.Symbol:
+      return ['symbol'];
+    case AtomKind.Variable:
+      return ['variable'];
+    case AtomKind.Expression:
+      return ['expression'];
+    case AtomKind.Grounded:
+      return ['grounded'];
+  }
 }
 
 export const globalJIT = new JITCompiler();

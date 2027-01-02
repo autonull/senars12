@@ -1,6 +1,6 @@
 import { MeTTaError, MeTTaReason } from '../core/errors';
 import type { MeTTaAtom } from '../types/ast';
-import { num, sym, varr } from '../types/ast';
+import { expr, num, sym, varr } from '../types/ast';
 
 function tokenize(input: string): string[] {
   const tokens: string[] = [];
@@ -46,7 +46,7 @@ function parseTokens(tokens: string[], pos: { i: number } = { i: 0 }): MeTTaAtom
     }
     const operator = items[0] as MeTTaAtom;
     const args = items.slice(1);
-    return { kind: 4, operator, args };
+    return expr(operator, ...args);
   }
   pos.i++;
   if (token.startsWith('$')) return varr(token.slice(1));

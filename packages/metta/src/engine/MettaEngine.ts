@@ -4,30 +4,7 @@ import { extractExpression, type ArithmeticNode } from '@senars/util/text';
 import { Effect } from 'effect';
 import { parseMeTTa } from '../parser/runtime';
 import { createMeTTa, type MeTTaRuntime } from '../runtime/builder';
-import type { MeTTaAtom } from '../types/ast';
-import { AtomKind, type ExpressionAtom } from '../types/ast';
-
-function atomToString(atom: MeTTaAtom): string {
-  switch (atom.kind) {
-    case AtomKind.Symbol:
-      return (atom as { readonly value: string }).value;
-    case AtomKind.Variable:
-      return `$${(atom as { readonly name: string }).name}`;
-    case AtomKind.Number:
-      return String((atom as { readonly value: number }).value);
-    case AtomKind.String:
-      return `"${(atom as { readonly value: string }).value}"`;
-    case AtomKind.Expression: {
-      const expr = atom as ExpressionAtom;
-      const args = expr.args.map((a: MeTTaAtom) => atomToString(a)).join(' ');
-      return `(${atomToString(expr.operator)} ${args})`;
-    }
-    case AtomKind.Grounded:
-      return `{${(atom as { readonly op: string }).op}}`;
-    default:
-      return String(atom);
-  }
-}
+import { atomToString } from '../types/ast';
 
 /**
  * Bounded computable-stimulus extraction (N13-S3, word forms S27): one binary

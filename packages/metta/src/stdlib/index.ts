@@ -1,16 +1,15 @@
 import { SenarsError } from '@senars/errors/senars-error';
 import { equalAtoms } from '../core/hash';
 import { defineOp, registerOp } from '../core/ops';
-import type { ExpressionAtom, MeTTaAtom, NumberAtom } from '../types/ast';
-import { expr, num, str, sym } from '../types/ast';
+import type { ExpressionAtom, MeTTaAtom } from '../types/ast';
+import { expr, isExpression, isNumber, isString, isSymbol, num, str, sym } from '../types/ast';
 
-const toNumber = (a: MeTTaAtom): number | null => (a.kind === 2 ? (a as NumberAtom).value : null);
+const toNumber = (a: MeTTaAtom): number | null => (isNumber(a) ? a.value : null);
 
-const atomToString = (a: MeTTaAtom): string | null =>
-  a.kind === 3 ? (a as { readonly value: string }).value : null;
+const stringValue = (a: MeTTaAtom): string | null => (isString(a) ? a.value : null);
 
 const isConsAtom = (a: MeTTaAtom): a is ExpressionAtom =>
-  a.kind === 4 && a.operator.kind === 0 && a.operator.value === 'cons';
+  isExpression(a) && isSymbol(a.operator) && a.operator.value === 'cons';
 
 const arithOp = (name: string, fn: (a: number, b: number) => number) =>
   defineOp(name, (a: MeTTaAtom, b: MeTTaAtom) => {
@@ -64,9 +63,9 @@ const MATH1: Record<string, (x: number) => number> = {
 };
 
 const normalize = (a: MeTTaAtom): MeTTaAtom => {
-  if (a.kind !== 4) return a;
-  const e = a as ExpressionAtom;
-  if (e.operator.kind !== 0) return a;
+  if (!isExpression(a)) return a;
+  const e = a;
+  if (!isSymbol(e.operator)) return a;
   const name = e.operator.value;
   const args = e.args.map(normalize);
   if (name in ARITH || name in CMP) {
@@ -166,13 +165,13 @@ const filterOp = defineOp(
 );
 
 const stringConcatOp = defineOp('concat', (a: MeTTaAtom, b: MeTTaAtom) => {
-  const sa = atomToString(a);
-  const sb = atomToString(b);
+  const sa = stringValue(a);
+  const sb = stringValue(b);
   return sa !== null && sb !== null ? str(sa + sb) : sym(`${a}${b}`);
 });
 
 const stringLengthOp = defineOp('length', (s: MeTTaAtom) => {
-  const ss = atomToString(s);
+  const ss = stringValue(s);
   return ss !== null ? num(ss.length) : num(0);
 });
 
@@ -192,7 +191,7 @@ const ceilOp = mathOp('ceil', Math.ceil);
 const ifOp = defineOp(
   'if',
   (cond: MeTTaAtom, thenBranch: MeTTaAtom, elseBranch: MeTTaAtom) =>
-    cond.kind === 0 && cond.value === 'True' ? thenBranch : elseBranch,
+    isSymbol(cond) && cond.value === 'True' ? thenBranch : elseBranch,
   { pure: false }
 );
 

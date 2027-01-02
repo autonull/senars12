@@ -1,7 +1,7 @@
 {
   "generatedBy": "scripts/capability-inventory.ts — DO NOT EDIT (regenerate: pnpm capability:inventory --out docs/capability-inventory.json)",
-  "sourceFiles": 1420,
-  "exportedSymbols": 6908,
+  "sourceFiles": 1419,
+  "exportedSymbols": 6910,
   "faculties": [
     "grounding",
     "inference",
@@ -260,7 +260,7 @@
     "packages/logics/src/nal/rules-ast.ts:392 export const RULE_TABLE_AST = new Map<string, RuleAST<NALTerm>>();",
     "packages/logics/src/nal/rules/table.ts:23 export const RULE_TABLE = new Map<RuleId, NALRule>();",
     "packages/metrics/src/prometheus.ts:6 export const prometheusRegistry = new Registry();",
-    "packages/metta/src/performance/jit.ts:88 export const globalJIT = new JITCompiler();",
+    "packages/metta/src/performance/jit.ts:96 export const globalJIT = new JITCompiler();",
     "packages/nl/src/firewall.ts:127 export const defaultFirewall = new SymbolicFirewall();",
     "packages/task/src/input.ts:80 export const inputProcessor = new InputProcessor();",
     "packages/terms/src/impls/parser-peggy.ts:194 export const termParser = new TermParser();",

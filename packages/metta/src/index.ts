@@ -45,7 +45,6 @@ export {
 } from './engine/egraph';
 export { MeTTaInterpreter } from './engine/interpreter';
 export { MettaEngine } from './engine/MettaEngine';
-export { PatternMatcher } from './engine/match';
 export { ReductionPipeline } from './engine/reduce';
 export {
   applySubst,
@@ -94,6 +93,7 @@ export type {
 export {
   AtomKind,
   atomToJson,
+  atomToString,
   expr,
   isExpression,
   isGrounded,
