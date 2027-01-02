@@ -293,7 +293,7 @@ whether another iteration or larger Core plan is warranted.
     milestone review when requested.
 
 **Progress:** Iterations 1–4 complete; Iteration 5 suggestions/gates complete.
-Iterations 6–7 landed the first measured bundle-size passes.
+Iterations 6–8 landed measured bundle-size passes.
 
 ### Iteration 6 — Backlog pass: bundle-size measurement and lazy dockview
 - [x] Measure production initial load and lazy chunk boundaries without
@@ -332,14 +332,23 @@ Iterations 6–7 landed the first measured bundle-size passes.
 - **Verification:** focused layout/workspace/studio/settings/config tests pass;
   UI typecheck/build pass.
 
+### Iteration 8 — Lazy overlay bodies
+- [x] Defer heavy overlay bodies until their overlay mounts: `node-detail-drawer`,
+  `telemetry-panel`, and `timeline-scrubber`; keep `overlay-header` explicit.
+- [x] Keep overlay descriptors eager for the palette, overlay host and tests.
+- **Measure:** index 415.6 kB → 378.4 kB (89.6 → 80.7 KiB gzip); initial
+  preloads 243.5 → 234.2 KiB gzip.
+- **Verification:** focused inspector/telemetry/timeline tests pass; UI
+  typecheck/build pass.
+
 ---
 
 ## 4. Deferred backlog (explicitly out of TODO39 active work)
 
 - [x] Bundle-size measurement/lazy-chunk optimization — started in Iteration 6
-  (dockview host lazily loaded) and continued in Iteration 7 (preset surfaces
-  lazily loaded; no caps/gates re-added). Further measured lazy-chunk wins
-  remain optional follow-up.
+  (dockview host lazily loaded), continued in Iteration 7 (preset surfaces
+  lazily loaded) and Iteration 8 (overlay bodies lazily loaded; no caps/gates
+  re-added). Further measured lazy-chunk wins remain optional follow-up.
 - [ ] Live detached transport probing (CLI/IRC/MCP/stdio) — requires bridge
   contract.
 - [ ] MeTTa rule list/reset/persistence beyond server-session runtime.
@@ -420,10 +429,10 @@ pnpm test:visual                         # comparison after review
 ## 8. Fresh-session start order
 
 > **Status:** Iterations 1–4 complete; Iteration 5 suggestions/gates recorded;
-> Iterations 6–7 landed measured backlog bundle passes (lazy dockview, then
-> lazy preset surfaces). Remaining in TODO39: explicit full-matrix screenshot
-> refresh and optional further measured lazy-chunk wins. Deferred backlog items
-> remain in §4.
+> Iterations 6–8 landed measured backlog bundle passes (lazy dockview, preset
+> surfaces, then overlay bodies). Remaining in TODO39: explicit full-matrix
+> screenshot refresh and optional further measured lazy-chunk wins. Deferred
+> backlog items remain in §4.
 
 1. **Iteration 1**: P0 recon inventory inside TODO39; fix oracle atom mapping and
    stale cleanup items; keep tests green. *(done)*
@@ -441,3 +450,5 @@ pnpm test:visual                         # comparison after review
    *(done; see §3 Iteration 6)*
 8. **Iteration 7 (preset surfaces)**: lazy-load non-default composition surfaces
    through `surface-loaders`. *(done; see §3 Iteration 7)*
+9. **Iteration 8 (overlay bodies)**: lazy-load heavy overlay bodies while keeping
+   descriptors eager. *(done; see §3 Iteration 8)*

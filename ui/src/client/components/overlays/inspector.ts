@@ -12,11 +12,15 @@ import { eventBus } from '../../core/events';
 import { overlayManager } from '../../core/overlay-manager';
 import { $selectedEdgeId, $selectedNodeId } from '../../core/store';
 import { defineSurface, SurfaceComponent } from '../../core/surface';
-import '../node-detail-drawer';
 import '../overlays/overlay-header';
 
 @customElement('s-inspector')
 export class InspectorView extends SurfaceComponent {
+  override connectedCallback(): void {
+    super.connectedCallback();
+    void import('../node-detail-drawer');
+  }
+
   static override styles = css`
     :host {
       display: block;

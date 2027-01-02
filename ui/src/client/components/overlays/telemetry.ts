@@ -11,10 +11,15 @@ import { customElement } from 'lit/decorators.js';
 import { eventBus } from '../../core/events';
 import { overlayManager } from '../../core/overlay-manager';
 import { defineSurface, SurfaceComponent } from '../../core/surface';
-import '../telemetry-panel';
+import '../overlays/overlay-header';
 
 @customElement('s-telemetry')
 export class TelemetryView extends SurfaceComponent {
+  override connectedCallback(): void {
+    super.connectedCallback();
+    void import('../telemetry-panel');
+  }
+
   static override styles = css`
     :host {
       position: fixed;

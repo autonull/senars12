@@ -12,11 +12,15 @@ import type { Capability } from '../../core/capabilities';
 import { eventBus } from '../../core/events';
 import { overlayManager } from '../../core/overlay-manager';
 import { defineSurface, SurfaceComponent } from '../../core/surface';
-import '../timeline-scrubber';
 import '../overlays/overlay-header';
 
 @customElement('s-timeline')
 export class TimelineView extends SurfaceComponent {
+  override connectedCallback(): void {
+    super.connectedCallback();
+    void import('../timeline-scrubber');
+  }
+
   static override styles = css`
     :host {
       display: block;

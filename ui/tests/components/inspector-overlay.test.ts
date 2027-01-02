@@ -1,6 +1,7 @@
 import type { GraphNodeData } from '@senars/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import '../../src/client/components/overlays/inspector';
+import '../../src/client/components/node-detail-drawer';
 import { eventBus } from '../../src/client/core/events';
 import { narsBackend } from '../../src/client/core/nars-backend';
 import { overlayDescriptor } from '../../src/client/core/overlay-registry';
