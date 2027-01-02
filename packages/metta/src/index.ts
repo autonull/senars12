@@ -45,7 +45,7 @@ export {
 } from './engine/egraph';
 export { MeTTaInterpreter } from './engine/interpreter';
 export { MettaEngine } from './engine/MettaEngine';
-export { ReductionPipeline } from './engine/reduce';
+export { ReductionPipeline, type ReductionRule } from './engine/reduce';
 export {
   applySubst,
   type Substitution,

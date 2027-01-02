@@ -3,13 +3,13 @@ import type { ExpressionAtom, MeTTaAtom, SymbolAtom } from '../types/ast';
 import { isExpression, isSymbol, isVariable } from '../types/ast';
 import { applySubst, type Substitution, unify } from './unify';
 
-interface RewriteRule {
+export interface ReductionRule {
   readonly pattern: MeTTaAtom;
   readonly body: MeTTaAtom;
 }
 
 export class ReductionPipeline {
-  private readonly rules: RewriteRule[] = [];
+  private readonly rules: ReductionRule[] = [];
 
   addRule(pattern: MeTTaAtom, body: MeTTaAtom): void {
     this.rules.push({ pattern, body });
@@ -17,6 +17,14 @@ export class ReductionPipeline {
 
   ruleCount(): number {
     return this.rules.length;
+  }
+
+  listRules(): readonly ReductionRule[] {
+    return [...this.rules];
+  }
+
+  clearRules(): void {
+    this.rules.length = 0;
   }
 
   reduce(atom: MeTTaAtom, subst: Substitution = new Map()): MeTTaAtom {

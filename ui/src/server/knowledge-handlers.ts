@@ -21,7 +21,9 @@ const send = (ctx: Context, msg: unknown): void => {
 const fail = (ctx: Context, capability: string): void => {
   if ((ctx.ws as WebSocket).readyState === WebSocket.OPEN) {
     (ctx.ws as WebSocket).send(
-      JSON.stringify(errorFrame('not_available', `${capability} capability is unavailable`, { capability }))
+      JSON.stringify(
+        errorFrame('not_available', `${capability} capability is unavailable`, { capability })
+      )
     );
   }
 };
@@ -99,9 +101,16 @@ export async function handleKnowledgeClaim(
   if (claim) send(context, { type: 'knowledge.claimDetail', claim });
 }
 
-const refreshClaim = async (context: Context, ops: AgentKnowledgeOps, term: string): Promise<void> => {
+const refreshClaim = async (
+  context: Context,
+  ops: AgentKnowledgeOps,
+  term: string
+): Promise<void> => {
   if (ops.claims) send(context, { type: 'knowledge.claimsListed', claims: await ops.claims() });
-  send(context, { type: 'knowledge.contradictionsListed', contradictions: await ops.contradictions() });
+  send(context, {
+    type: 'knowledge.contradictionsListed',
+    contradictions: await ops.contradictions(),
+  });
   const claim = await ops.claim(term);
   if (claim) send(context, { type: 'knowledge.claimDetail', claim });
 };
@@ -140,7 +149,7 @@ export async function handleKnowledgeMettaQuery(
   msg: {
     type: 'knowledge.metta.query';
     query: string;
-    mode?: 'auto' | 'filter' | 'eval' | 'define';
+    mode?: 'auto' | 'filter' | 'eval' | 'define' | 'reset';
     space?: string;
   }
 ): Promise<void> {
@@ -165,6 +174,9 @@ export async function handleKnowledgeMettaQuery(
       ...(msg.space !== undefined ? { space: msg.space } : {}),
     })),
   });
+  if ((msg.mode === 'define' || msg.mode === 'reset') && ops.mettaStatus) {
+    send(context, { type: 'knowledge.mettaStatus', status: await ops.mettaStatus() });
+  }
 }
 
 const unavailableMettaStatus = (reason: string): KnowledgeMettaStatus => ({
@@ -177,6 +189,7 @@ const unavailableMettaStatus = (reason: string): KnowledgeMettaStatus => ({
     { id: 'define', availability: { available: false, reason }, stateless: true },
     { id: 'rewrite', availability: { available: false, reason }, stateless: true },
   ],
+  rules: [],
   maxAtoms: 100,
 });
 

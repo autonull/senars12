@@ -71,9 +71,15 @@ export const KnowledgeRedoneMsg = msg('knowledge.redone', {
   ok: z.boolean(),
   detail: z.string().optional(),
 });
-export const KnowledgeMettaModeSchema = z.enum(['auto', 'filter', 'eval', 'define']);
+export const KnowledgeMettaModeSchema = z.enum(['auto', 'filter', 'eval', 'define', 'reset']);
 export type KnowledgeMettaMode = z.infer<typeof KnowledgeMettaModeSchema>;
-export const KnowledgeMettaResultFormatSchema = z.enum(['list', 'eval', 'define', 'error']);
+export const KnowledgeMettaResultFormatSchema = z.enum([
+  'list',
+  'eval',
+  'define',
+  'reset',
+  'error',
+]);
 export type KnowledgeMettaResultFormat = z.infer<typeof KnowledgeMettaResultFormatSchema>;
 export const KnowledgeMettaAvailabilitySchema = z.object({
   available: z.boolean(),
@@ -107,6 +113,7 @@ export const KnowledgeMettaStatusSchema = z.object({
   engine: KnowledgeMettaEngineSchema,
   spaces: z.array(KnowledgeMettaSpaceSchema),
   operations: z.array(KnowledgeMettaOperationSchema),
+  rules: z.array(z.string()),
   maxAtoms: z.number().int().positive(),
 });
 export type KnowledgeMettaStatus = z.infer<typeof KnowledgeMettaStatusSchema>;

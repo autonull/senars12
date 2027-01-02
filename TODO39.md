@@ -18,6 +18,10 @@ Agile UI testing, and the High-level IDE Development Methodology), and
 > a routine development gate. Use semantic tests during iteration; refresh and
 > review screenshots when requested or at the end of a meaningful iteration.
 
+> **Post-bundle direction (current):** bundle-size work is frozen. Focus on
+> establishing missing functionality, compartmentalizing modules, and
+> consolidating duplicate paths through refactoring.
+
 ---
 
 ## 1. Handoff state (TODO38 complete)
@@ -341,6 +345,18 @@ Iterations 6–8 landed measured bundle-size passes.
 - **Verification:** focused inspector/telemetry/timeline tests pass; UI
   typecheck/build pass.
 
+### Iteration 9 — MeTTa session consolidation and rule management
+- [x] Move MeTTa browse/status/session logic out of `knowledge-artifacts.ts`
+  into `ui/src/server/knowledge-metta.ts`; one shared runtime per backend.
+- [x] Add rule listing/clearing to `@senars/metta` (`ReductionPipeline`,
+  interpreter, runtime).
+- [x] Extend the MeTTa knowledge protocol/UI with definition listing and reset;
+  refresh status after define/reset.
+- [x] Add tests for runtime rule listing/clearing, shared session behavior, and
+  UI definition/reset rendering.
+- **Follow-up:** persist definitions across server restarts; detached transport
+  probing still needs a real bridge contract.
+
 ---
 
 ## 4. Deferred backlog (explicitly out of TODO39 active work)
@@ -351,7 +367,8 @@ Iterations 6–8 landed measured bundle-size passes.
   re-added). Further measured lazy-chunk wins remain optional follow-up.
 - [ ] Live detached transport probing (CLI/IRC/MCP/stdio) — requires bridge
   contract.
-- [ ] MeTTa rule list/reset/persistence beyond server-session runtime.
+- [ ] MeTTa rule persistence across server restarts — session rule listing and
+  reset landed in Iteration 9; durable storage still needs a workspace contract.
 - [ ] `analyzer.constants` UI disposition if a real consumer appears.
 - [ ] Broad cross-package Core refactors beyond recorded suggestions.
 - [ ] Visual matrix expansion beyond needed proof of distinct layouts/states.
@@ -429,10 +446,10 @@ pnpm test:visual                         # comparison after review
 ## 8. Fresh-session start order
 
 > **Status:** Iterations 1–4 complete; Iteration 5 suggestions/gates recorded;
-> Iterations 6–8 landed measured backlog bundle passes (lazy dockview, preset
-> surfaces, then overlay bodies). Remaining in TODO39: explicit full-matrix
-> screenshot refresh and optional further measured lazy-chunk wins. Deferred
-> backlog items remain in §4.
+> Iterations 6–8 bundle passes are frozen (do not add more bundle-only work).
+> Iteration 9 started functional consolidation with shared MeTTa session/rules
+> management. Remaining: durable MeTTa rules, detached transport probing,
+> broader module consolidation, and explicit visual refresh.
 
 1. **Iteration 1**: P0 recon inventory inside TODO39; fix oracle atom mapping and
    stale cleanup items; keep tests green. *(done)*
@@ -452,3 +469,5 @@ pnpm test:visual                         # comparison after review
    through `surface-loaders`. *(done; see §3 Iteration 7)*
 9. **Iteration 8 (overlay bodies)**: lazy-load heavy overlay bodies while keeping
    descriptors eager. *(done; see §3 Iteration 8)*
+10. **Iteration 9 (functional consolidation)**: consolidate MeTTa session/rules
+    management and UI reset/list flow. *(done; see §3 Iteration 9)*

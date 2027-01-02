@@ -5,6 +5,7 @@ import { createConfig } from '../core/config';
 import type { MeTTaError } from '../core/errors';
 import { InMemorySpace } from '../core/space';
 import { MeTTaInterpreter, type MeTTaEvaluation } from '../engine/interpreter';
+import type { ReductionRule } from '../engine/reduce';
 import { bootstrapStdLib } from '../stdlib/index';
 import type { MeTTaAtom } from '../types/ast';
 import { DEFAULT_MEMORY_LIMIT, type MeTTaContext } from './context';
@@ -70,6 +71,14 @@ export class MeTTaRuntime {
 
   ruleCount(): number {
     return this.interpreter.ruleCount();
+  }
+
+  listRules(): readonly ReductionRule[] {
+    return this.interpreter.listRules();
+  }
+
+  clearRules(): void {
+    this.interpreter.clearRules();
   }
 
   evaluate(program: MeTTaAtom, ctx?: Partial<MeTTaContext>): Effect.Effect<MeTTaAtom, MeTTaError> {

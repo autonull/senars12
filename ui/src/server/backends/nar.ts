@@ -11,8 +11,7 @@ import type {
 } from '@senars/protocol/index';
 import { createKnowledgeCuration } from '../knowledge-curation';
 import {
-  createMettaBrowse,
-  createMettaStatus,
+  createMettaSession,
   createNotebookArtifacts,
   createShareLinks,
 } from '../knowledge-artifacts';
@@ -93,6 +92,7 @@ export function createNarKnowledgeOps(
     };
   };
 
+  const metta = createMettaSession(nar);
   return {
     contradictions,
     claims: async () => {
@@ -105,8 +105,8 @@ export function createNarKnowledgeOps(
     audit: () => curation.audit(),
     undo: (id) => curation.undo(id),
     redo: (id) => curation.redo(id),
-    metta: createMettaBrowse(nar),
-    mettaStatus: createMettaStatus(nar),
+    metta: metta.browse,
+    mettaStatus: metta.status,
   };
 }
 

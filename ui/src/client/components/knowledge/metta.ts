@@ -1,10 +1,10 @@
 import { html, nothing, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import { defineSurface } from '../../core/surface';
 import { send } from '../../core/index';
 import { $mettaResult, $mettaStatus } from '../../core/store';
+import { defineSurface } from '../../core/surface';
 import { DEFAULT_VISIBLE_ROWS, visibleRows } from '../../utils/virtual-list';
-import { knowledgeStyles, KnowledgeSurfaceBase } from './shared';
+import { KnowledgeSurfaceBase, knowledgeStyles } from './shared';
 @customElement('s-knowledge-metta')
 export class KnowledgeMetta extends KnowledgeSurfaceBase {
   static override styles = knowledgeStyles;
@@ -41,6 +41,9 @@ export class KnowledgeMetta extends KnowledgeSurfaceBase {
     if (!query) return;
     send({ type: 'knowledge.metta.query', query, mode: 'define', ...this.spaceParam() });
   }
+  private reset(): void {
+    send({ type: 'knowledge.metta.query', query: '', mode: 'reset', ...this.spaceParam() });
+  }
   private renderStatus(): TemplateResult | typeof nothing {
     const status = $mettaStatus.get();
     if (!status) return nothing;
@@ -51,9 +54,11 @@ export class KnowledgeMetta extends KnowledgeSurfaceBase {
       <div class="muted" data-action="metta-operations">
         ${status.operations.map(
           (op) => html`<span data-metta-operation=${op.id}>
-            ${op.id}: ${op.availability.available
-              ? `available${op.stateless ? ' (stateless)' : ''}`
-              : `unavailable${op.availability.reason ? ` — ${op.availability.reason}` : ''}`}
+            ${op.id}: ${
+              op.availability.available
+                ? `available${op.stateless ? ' (stateless)' : ''}`
+                : `unavailable${op.availability.reason ? ` — ${op.availability.reason}` : ''}`
+            }
           </span> `
         )}
       </div>
@@ -63,7 +68,14 @@ export class KnowledgeMetta extends KnowledgeSurfaceBase {
     const status = $mettaStatus.get();
     const spaces = status?.spaces.length
       ? status.spaces
-      : [{ id: 'nar-beliefs', source: 'nar-beliefs' as const, atomCount: 0, availability: { available: true } }];
+      : [
+          {
+            id: 'nar-beliefs',
+            source: 'nar-beliefs' as const,
+            atomCount: 0,
+            availability: { available: true },
+          },
+        ];
     return html`
       <div class="toolbar">
         <select aria-label="MeTTa query mode" data-action="metta-mode"
@@ -106,6 +118,17 @@ export class KnowledgeMetta extends KnowledgeSurfaceBase {
             if (e.key === 'Enter') this.define();
           }} />
         <button data-action="metta-define" @click=${() => this.define()}>Define</button>
+        <button data-action="metta-reset" @click=${() => this.reset()}>Reset</button>
+      </div>
+    `;
+  }
+  private renderRules(): TemplateResult | typeof nothing {
+    const rules = $mettaStatus.get()?.rules ?? [];
+    if (!rules.length) return nothing;
+    return html`
+      <h4>Definitions</h4>
+      <div data-action="metta-rules">
+        ${rules.map((rule) => html`<div class="row mono" data-metta-rule=${rule}>${rule}</div>`)}
       </div>
     `;
   }
@@ -127,42 +150,60 @@ export class KnowledgeMetta extends KnowledgeSurfaceBase {
       </div>
       ${this.renderSpaceToolbar()}
       ${this.renderDefine()}
-      ${metta?.unavailable
-        ? html`<p class="warn" data-action="metta-unavailable">MeTTa is unavailable: ${metta.error ?? 'no engine for this backend'}</p>`
-        : metta?.error
-          ? html`<p class="warn" data-action="metta-error">${metta.error}</p>`
-          : nothing}
-      ${metta && !metta.unavailable
-        ? html`<div class="muted" data-action="metta-format">
-            ${metta.result
-              ? format === 'define'
-                ? 'Definition stored (session)'
-                : `Result (${format ?? 'eval'})`
-              : `${format ?? 'list'}${metta.result ? '' : ` · ${metta.atoms.length} atom(s)`}`}
+      ${this.renderRules()}
+      ${
+        metta?.unavailable
+          ? html`<p class="warn" data-action="metta-unavailable">MeTTa is unavailable: ${metta.error ?? 'no engine for this backend'}</p>`
+          : metta?.error
+            ? html`<p class="warn" data-action="metta-error">${metta.error}</p>`
+            : nothing
+      }
+      ${
+        metta && !metta.unavailable
+          ? html`<div class="muted" data-action="metta-format">
+            ${
+              metta.result
+                ? format === 'define'
+                  ? 'Definition stored (session)'
+                  : format === 'reset'
+                    ? 'Definitions cleared'
+                    : `Result (${format ?? 'eval'})`
+                : `${format ?? 'list'}${metta.result ? '' : ` · ${metta.atoms.length} atom(s)`}`
+            }
             ${metta.space ? ` · space ${metta.space}` : ''}
           </div>`
-        : nothing}
+          : nothing
+      }
       ${metta?.result ? html`<pre data-action="metta-result">${metta.result}</pre>` : nothing}
-      ${metta?.trace?.length
-        ? html`<div class="muted" data-action="metta-trace-label">Rewrite trace</div>
+      ${
+        metta?.trace?.length
+          ? html`<div class="muted" data-action="metta-trace-label">Rewrite trace</div>
             <pre data-action="metta-trace">${metta.trace.join('\n')}</pre>`
-        : nothing}
-      ${metta?.atoms.length === 0 && !metta.result && !metta.error && !metta.unavailable
-        ? html`<p class="muted">No matching atoms.</p>`
-        : nothing}
+          : nothing
+      }
+      ${
+        metta?.atoms.length === 0 && !metta.result && !metta.error && !metta.unavailable
+          ? html`<p class="muted">No matching atoms.</p>`
+          : nothing
+      }
       ${(() => {
         const slice = visibleRows(metta?.atoms ?? [], this.shownAtoms);
         return html`${slice.items.map(
           (atom) => html`<div class="row mono" data-metta-atom=${atom}>${atom}</div>`
         )}
-        ${slice.hidden > 0
-          ? html`<button data-action="atoms-more" @click=${() => (this.shownAtoms = slice.next)}>Show ${slice.hidden} more</button>`
-          : ''}`;
+        ${
+          slice.hidden > 0
+            ? html`<button data-action="atoms-more" @click=${() => (this.shownAtoms = slice.next)}>Show ${slice.hidden} more</button>`
+            : ''
+        }`;
       })()}
     `;
   }
 }
-defineSurface({ id: 'knowledge-metta', title: 'MeTTa', group: 'knowledge', placement: 'panel' }, KnowledgeMetta);
+defineSurface(
+  { id: 'knowledge-metta', title: 'MeTTa', group: 'knowledge', placement: 'panel' },
+  KnowledgeMetta
+);
 declare global {
   interface HTMLElementTagNameMap {
     's-knowledge-metta': KnowledgeMetta;

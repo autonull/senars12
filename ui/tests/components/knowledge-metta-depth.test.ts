@@ -47,6 +47,7 @@ const status = (overrides: Record<string, unknown> = {}) => ({
         stateless: true,
       },
     ],
+    rules: [],
     maxAtoms: 100,
     ...overrides,
   },
@@ -151,6 +152,34 @@ describe('P1 MeTTa space depth', () => {
     });
     await el.updateComplete;
     expect(root.querySelector('[data-action="metta-trace"]')?.textContent).toContain('(add 2 0) -> 2');
+    host.remove();
+  });
+
+  it('lists definitions and requests a reset', async () => {
+    const { host, el } = await mount();
+    const root = el.shadowRoot!;
+    applyServerMessage(status({ rules: ['(= (add $x 0) $x)'] }));
+    await el.updateComplete;
+    expect(root.querySelectorAll('[data-metta-rule]')).toHaveLength(1);
+    expect(root.querySelector('[data-metta-rule]')?.textContent).toContain('(= (add $x 0) $x)');
+
+    frames.length = 0;
+    (root.querySelector('[data-action="metta-reset"]') as HTMLButtonElement).click();
+    expect(frames).toContainEqual({ type: 'knowledge.metta.query', query: '', mode: 'reset' });
+
+    applyServerMessage({
+      type: 'knowledge.mettaResult',
+      query: '',
+      atoms: [],
+      result: 'Cleared definitions',
+      mode: 'reset',
+      format: 'reset',
+      space: 'nar-beliefs',
+    });
+    await el.updateComplete;
+    expect(root.querySelector('[data-action="metta-format"]')?.textContent).toContain(
+      'Definitions cleared'
+    );
     host.remove();
   });
 

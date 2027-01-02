@@ -5,6 +5,7 @@ import { createAdaptiveBackend } from '../../src/server/backends/adaptive';
 import { createNarKnowledgeOps } from '../../src/server/backends/nar';
 import {
   createMettaBrowse,
+  createMettaSession,
   createMettaStatus,
   createNotebookArtifacts,
   createShareLinks,
@@ -94,6 +95,18 @@ describe('P6 MeTTa browse, notebook export/share and NAR curation wiring', () =>
     expect(rewritten.format).toBe('eval');
     expect(rewritten.trace?.length).toBeGreaterThan(0);
     expect(rewritten.trace?.[0]).toContain('(add (succ 0) (succ 0))');
+  });
+
+  it('shares definitions between status and browse, and resets them', async () => {
+    const nar = fakeNar();
+    const session = createMettaSession(() => nar);
+    await session.browse('(= (add $x 0) $x)', { mode: 'define' });
+    expect((await session.status()).rules).toEqual(['(= (add $x 0) $x)']);
+
+    const reset = await session.browse('', { mode: 'reset' });
+    expect(reset.format).toBe('reset');
+    expect(reset.result).toContain('Cleared');
+    expect((await session.status()).rules).toEqual([]);
   });
 
   it('inspects MeTTa engine health, spaces and operation availability honestly', async () => {

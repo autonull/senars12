@@ -182,8 +182,8 @@ export const $mettaResult = atom<{
   atoms: string[];
   result?: string;
   error?: string;
-  mode?: 'auto' | 'filter' | 'eval' | 'define';
-  format?: 'list' | 'eval' | 'define' | 'error';
+  mode?: 'auto' | 'filter' | 'eval' | 'define' | 'reset';
+  format?: 'list' | 'eval' | 'define' | 'reset' | 'error';
   space?: string;
   trace?: string[];
   unavailable?: boolean;

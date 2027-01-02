@@ -4,7 +4,7 @@ import { equalAtoms } from '../core/hash';
 import type { MeTTaContext } from '../runtime/context';
 import type { MeTTaAtom } from '../types/ast';
 import type { MeTTaSpace } from '../types/space';
-import { ReductionPipeline } from './reduce';
+import { ReductionPipeline, type ReductionRule } from './reduce';
 
 export const DEFAULT_MAX_STEPS = 10000;
 
@@ -36,12 +36,23 @@ export class MeTTaInterpreter {
     return this.pipeline.ruleCount();
   }
 
+  listRules(): readonly ReductionRule[] {
+    return this.pipeline.listRules();
+  }
+
+  clearRules(): void {
+    this.pipeline.clearRules();
+  }
+
   evaluate(
     program: MeTTaAtom,
     spaceId = 'default',
     overrides: Partial<MeTTaContext> = {}
   ): Effect.Effect<MeTTaAtom, MeTTaError> {
-    return Effect.map(this.evaluateWithTrace(program, spaceId, overrides), (evaluation) => evaluation.atom);
+    return Effect.map(
+      this.evaluateWithTrace(program, spaceId, overrides),
+      (evaluation) => evaluation.atom
+    );
   }
 
   evaluateWithTrace(
