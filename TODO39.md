@@ -195,6 +195,9 @@ registration is easy to see and collapse safely.
 without starting a broad Core rewrite.
 - [ ] Unify MeTTa atom formatting/JSON conversion shared between oracle, runtime
   and UI server; replace `atomToJson` hand-cases with `AtomKind` handling.
+  - **Partially done in Iteration 1:** `packages/metta/src/types/ast.ts` now
+    exports `atomToJson`/`MeTTaAtomJson`; oracle uses it. Remaining: check
+    runtime/UI-server seams for reuse and remove any duplicate atom formatting.
 - [ ] Audit `PatternMatcher`/`ReductionPipeline`/`EGraph` seam: reuse where
   possible; delete or explicitly mark unused helpers if no consumer exists.
 - [ ] Check knowledge surfaces (`knowledge/shared.ts`, `metta.ts`, tabs/refresh)
