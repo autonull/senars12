@@ -29,6 +29,8 @@ import '../../core/logic-commands';
 
 registerSurfaceLoader(['config-hud'], () => import('../../components/config-hud'));
 registerSurfaceLoader(['config-profiles'], () => import('../../components/config-profiles'));
+registerSurfaceLoader(['notebook-surface'], () => import('../../components/notebook-surface'));
+registerSurfaceLoader(['console-surface'], () => import('../../components/console-surface'));
 registerSurfaceLoader(['lens-designer'], () => import('../../components/lens-designer'));
 registerSurfaceLoader(['s-aspect-panel'], () => import('../../components/aspect-panel'));
 registerSurfaceLoader(
