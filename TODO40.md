@@ -1,54 +1,173 @@
-# TODO40.md — Remaining work collected after TODO39
+# TODO40.md — Remaining SeNARS work after TODO39
 
-**Purpose:** Consolidate and reprioritize work left after TODO39 refinement
-iterations. TODO39 remains the historical plan; this file is the active tracker.
+**Status (2027-01-02):** TODO39 Iterations 1–24 are complete. This file is the
+active tracker; `TODO39.md` is the historical refinement plan.
+
+Reconsolidation findings:
+
+- Root D17 debt is resolved: `tests/nar/todo17b-bounded.test.ts` passes (9 tests).
+- `rollup-plugin-visualizer` is already removed from `ui/package.json`.
+- Detached transport probing is implemented (TODO39 Iteration 11); earlier
+  follow-up wording in TODO39 is stale.
+- Remaining work is review-gated (visual milestone), consolidation (adaptive
+  runtime), boundary/coherence (protocol inspection shapes, `ui-contract`), and
+  optional backlog. No known correctness failure remains.
 
 Read with `AGENTS.md`, `AGENTS.ui.md`, and `TODO39.md` for completed context.
 
-## Priorities
+## Order and priorities
 
-### P1 — Known correctness / workflow debt
+| Order | Workstream | Priority | Gate |
+|---|---|---|---|
+| 1 | A. `ui-contract` source/dist/export coherence | P1 | None |
+| 2 | B. Adaptive runtime remaining seams | P2 | None |
+| 3 | C. Shared Systems inspection contract | P2 | After A (contract path trusted) |
+| 4 | D. Milestone visual review + Systems layout decision | P1 when requested | Explicit request/milestone |
+| 5 | E. Optional backlog | P3 | Explicit need |
 
-- **Root D17 test debt:** `tests/nar/todo17b-bounded.test.ts` fails because
-  `Memory.recordRevision` is missing. Fix if low-risk; otherwise add an explicit
-  skip with a follow-up marker so full root suites report honestly.
-- **Visual milestone review:** perform the deferred explicit screenshot refresh
-  for dark, light, narrow/phone, and Systems density when requested. Use it to
-  decide whether 13 Systems panels stay in one grid or move to grouped/tabbed
-  sub-sections (`TODO39.md` §7).
-- **Stale TODO39 follow-ups:** remove or correct the detached-transport
-  follow-up wording from Iteration 9/10 now that Iteration 11 added the bridge.
+One iteration is one shippable, revertible commit. Keep gates green per commit.
 
-### P2 — Consolidation and boundary cleanup
+## A. `ui-contract` source/dist/export coherence (P1)
 
-- **Adaptive runtime consolidation:** `adaptive-runtime.ts` still holds the main
-  execute loop, run lifecycle, wake scheduling, checkpoint orchestration, and
-  prompt/tool snapshots (~1k lines). Extract only cohesive, independently
-  testable seams; avoid fragmenting private orchestration state.
-- **Core/UI availability boundary:** add additive typed inspection/availability
-  getters (or readonly snapshots) so UI modules stop encoding fallback reasons
-  against `*Like` casts. Broaden backend snapshot getters incrementally in small
-  batches; keep fallback wording honest and test-locked.
-- **Contract package coherence:** make `ui-contract` source/dist expectations
-  explicit and consistent with UI `src` aliases whenever contract tests/build
-  paths are touched.
+**Problem:** `ui-contract/package.json` points `main`/`types`/`exports` at
+`./dist/index.js` and `./dist/*/index.js`, but the current build emits only
+`dist/index.mjs` and `dist/index.d.mts`. UI resolves `ui-contract/src` through
+Vite aliases and tsconfig paths, so package-level consumption is untested.
 
-### P3 — Optional / deferred
+**Plan:**
 
-- **Bundle-size follow-ups:** only measured wins after explicit need. Bundle
-  caps/gates stay frozen; do not reinstate them preemptively.
-- **Broad cross-package Core refactors:** defer to a dedicated plan beyond the
-  recorded availability/snapshot suggestions.
-- **Detached transport probing:** live probing works through the shared
-  connection bridge; a real service bridge contract is only needed if detached
-  transports become configurable from the UI process.
-- **Visual matrix expansion:** add cells only for genuinely new layout/state
-  classes.
+- Choose one canonical source of truth and make every consumer agree:
+  - Option 1 (preferred if built package is used): align `exports`/`main`/`types`
+    with `.mjs`/`.d.mts` output and add build entries for the exported subpaths
+    (`modulation`, `framework`, `core`), or configure tsdown to emit the declared
+    `.js`/`.d.ts` files.
+  - Option 2 (if package is workspace-source-only): remove misleading dist
+    entrypoints and declare source-resolved exports; keep UI aliases/paths
+    consistent.
+- Add one resolution check after `pnpm --filter @senars/ui-contract build` so a
+  stale `dist` cannot pass silently.
+- Avoid maintaining two independent alias/path tables where a generator can own
+  them; do not add a new build framework.
 
-## Rules
+**Exit:** package build output, `package.json`, UI aliases/paths, and root/UI
+typecheck agree; `pnpm --filter @senars/ui-contract build`, `pnpm typecheck:ui`,
+UI typecheck, and UI build pass from a clean build.
 
-- One shippable, revertible change set per iteration.
-- Keep UI/root typecheck and focused tests green at each commit.
-- Preserve honest capability statuses, explicit unavailable reasons, URL
-  presets, reasoner-only paths, accessibility, and inspector fields/actions.
-- Visual pixel capture stays milestone-driven, not a routine gate.
+## B. Adaptive runtime remaining seams (P2)
+
+**Goal:** reduce `ui/src/server/backends/adaptive-runtime.ts` (~1k lines) to
+state ownership and public delegation, reusing the dependency-factory pattern of
+`adaptive-model.ts`, `adaptive-control-ops.ts`, and peers. Extract only cohesive
+seams; do not create one-method modules just for line count.
+
+Candidates, one per iteration:
+
+1. **Wake/channel scheduling:** extract `#channelDeps`, `#waitForDeadline`,
+   `#pollChannels`, `#scheduleWake`, and `#interruptWait` into
+   `adaptive-wake.ts`; reuse `adaptive-channels.ts` and keep controllers/wake
+   sets in the runtime. Preserve re-entry, pause, abort, and persistence order.
+2. **Checkpoint lifecycle:** wrap `#summary`, `#captureCheckpoint`, `#replay`,
+   and `#restoreCheckpoint` over the existing pure `adaptive-checkpoints.ts`
+   helpers; do not duplicate summary/diff/timeline logic.
+3. **Prompt/tool assembly:** extract `#buildPrompt`, `#channels`,
+   `#toolSnapshot`, and delivery helpers as dependency-wired functions or
+   factory; reuse `buildContextPreview`, `collectAdaptiveChannels`, and
+   `createBuiltinTools`.
+4. **Defer main loop/run lifecycle** (`#executeLoop`, `#executeChildRun`,
+   `#createChildRun`, `#runTool`) until the seams above land; keep orchestration
+   state readable. Reassess only if a concrete test or reuse need appears.
+
+**Exit per extraction:** focused adaptive server tests stay green (currently
+23), UI and root typecheck pass, and public/status/resilience behavior is
+unchanged. Afterward the runtime should read as state + delegation, so new
+capabilities attach through another dependency-wired module rather than growing
+the class.
+
+## C. Shared Systems inspection contract (P2)
+
+**Goal:** remove duplicated `*Like`/runtime shapes and defensive casts between
+the UI systems modules and real backends, while keeping availability reasons
+honest.
+
+**Evidence:** `ui/src/server/systems/types.ts` declares
+`AutonomyRuntime`/`ReasoningRuntime` plus `*Like` interfaces used by
+`autonomy-self.ts`, `learning.ts`, `loop-analysis.ts`, `rl-focus.ts`,
+`schema-transport.ts`, and `faculty-nl-premise.ts`. `@senars/protocol` already
+owns `AgentBackend`, `AgentStatus`, `SystemsAvailability`, and proposal types.
+
+**Plan:**
+
+- **C1 — additive type move:** define the shared data-only inspection interfaces
+  in `@senars/protocol` (alongside existing backend/systems protocol exports),
+  export them from the barrel, and have `ui/src/server/systems/types.ts` import
+  or re-export them. No behavior change.
+- **C2 — backend adoption in small batches:** add optional getters/snapshot
+  members to the real backend/runtime types where they already exist
+  (`packages/agent`, `packages/nar`, UI backend adapters), one systems domain at
+  a time. Keep members optional so test stubs stay valid; retain current
+  fallback wording and explicit unavailable reasons.
+- **C3 — helper consolidation:** reuse `unavailable`/`reasonOf` and normalize
+  only patterns proven at two or more call sites; no generic adapter framework.
+
+**Exit:** UI systems code consumes protocol-owned types with casts reduced and
+no wire-shape change; systems server/component tests, capability
+map/inventory/gate, and UI/root typecheck pass. This lets new systems domains be
+added as a protocol shape + backend getter + UI module/panel without expanding
+local `*Like` copies.
+
+## D. Milestone visual review + Systems layout decision (request-gated)
+
+**Trigger:** explicit request or milestone. Pixel capture is not a routine gate.
+
+- Refresh targeted dark/light/narrow/phone states plus Systems density using the
+  existing harness in `ui/`:
+  `VISUAL_PIXEL=1 pnpm test:visual:update`, review baselines under
+  `gallery/baselines/chromium/*`, then `pnpm test:visual`.
+- Add cells only for a genuinely new layout/state class; reuse existing curated
+  and generated cells.
+- Use the review to decide whether the 13 Systems panels stay in one grid or
+  move to grouped/tabbed sections. If changed, reuse `SurfaceComponent`
+  descriptors, shared panel/empty primitives, and `lazy-systems-panels.ts`; no
+  new presentation framework.
+- Record the decision in this file and update `TODO39.md` §7 or `AGENTS.ui.md`
+  only if the guide's convention changes.
+
+**Exit:** reviewed baselines, recorded layout decision, semantic gates unchanged.
+
+## E. Optional backlog (P3)
+
+- **Bundle-size follow-ups:** only measured lazy-chunk wins with no behavior
+  loss; reuse `surface-loaders` and existing overlay loaders. Bundle caps/gates
+  remain frozen.
+- **Broad cross-package Core refactors:** start a separate plan after C1/C2 or
+  when a bounded need appears; do not mix with UI cleanup.
+- **Detached transport service bridge:** only if detached transports become
+  UI-configurable requirements; reuse `ui/src/server/connection-bridge.ts`.
+- **Feature expansion:** requires a new plan after A–D; this plan is refinement
+  and boundary work only.
+
+## Verification commands
+
+From `ui/` during active work:
+
+```bash
+pnpm typecheck
+pnpm vitest run <focused-tests>
+pnpm test:design
+pnpm test:a11y
+pnpm test:craft
+pnpm generate:visual-cells:check
+pnpm build
+```
+
+Root checks when touching protocol/contracts or after consolidation:
+
+```bash
+pnpm typecheck
+pnpm vitest run tests/nar/todo17b-bounded.test.ts
+pnpm capability:map:check
+pnpm capability:inventory:check
+pnpm capability:gate
+```
+
+Visual comparison only when requested or at a milestone (see Workstream D).

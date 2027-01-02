@@ -48,8 +48,9 @@ Agile UI testing, and the High-level IDE Development Methodology), and
     `pnpm generate:visual-cells:check`, `pnpm build`.
   - Root `pnpm typecheck`, capability map/inventory checks, capability gate,
     metta suites, game registry/property suites.
-- Known unrelated test debt: root `tests/nar/todo17b-bounded.test.ts` D17
-  (`Memory.recordRevision` missing) fails outside TODO38 scope.
+- Known unrelated test debt at handoff: root `tests/nar/todo17b-bounded.test.ts`
+  D17 (`Memory.recordRevision` missing). Resolved after handoff; the file passes
+  (9 tests, verified 2027-01-02).
 
 ---
 
@@ -287,7 +288,7 @@ whether another iteration or larger Core plan is warranted.
     `tests/server` and isolated oracle runs pass. `workspace-systems` visual
     comparison passes unchanged.
 - [ ] Request/perform explicit screenshot refresh for milestone review (dark,
-  light, narrow/phone, Systems density).
+  light, narrow/phone, Systems density) — tracked in `TODO40.md` Workstream D.
   - `workspace-systems` comparison passed against existing baseline; no visual
     delta found. Full dark/light/narrow milestone refresh is deferred until
     explicitly requested (visual policy: milestone-driven, not routine).
@@ -356,8 +357,8 @@ Iterations 6–8 landed measured bundle-size passes.
   refresh status after define/reset.
 - [x] Add tests for runtime rule listing/clearing, shared session behavior, and
   UI definition/reset rendering.
-- **Follow-up:** persist definitions across server restarts; detached transport
-  probing still needs a real bridge contract.
+- **Follow-up:** persist definitions across server restarts (done in Iteration
+  10). Detached transport probing was addressed in Iteration 11.
 
 ### Iteration 10 — Durable MeTTa rules workspace contract
 - [x] Add a file-backed MeTTa rule store under a workspace root
@@ -373,7 +374,7 @@ Iterations 6–8 landed measured bundle-size passes.
   and workspace wiring in `ui/tests/server/knowledge-artifacts.test.ts`.
 - **Verification:** focused UI server/component tests pass; UI and root
   typecheck pass.
-- **Follow-up:** detached transport probing still needs a real bridge contract.
+- **Follow-up:** detached transport probing was addressed in Iteration 11.
 
 ### Iteration 11 — Detached transport probing bridge
 - [x] Extract a shared connection bridge contract
@@ -524,7 +525,8 @@ Iterations 6–8 landed measured bundle-size passes.
   workspace-root-backed store wired through UI/CLI startup.
 - [x] `analyzer.constants` UI disposition if a real consumer appears — no real
   UI consumer; keep CLI-only and honest (capability-map test locks the status).
-- [ ] Broad cross-package Core refactors beyond recorded suggestions.
+- [x] Broad cross-package Core refactors beyond recorded suggestions — tracked
+  as optional work in `TODO40.md`.
 - [x] Visual matrix expansion beyond needed proof of distinct layouts/states —
   current matrix covers the distinct layouts/states; expand only with new UI
   state classes.
