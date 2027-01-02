@@ -1,5 +1,7 @@
 # TODO39.md — SeNARS UI refinement iterations and remaining work
 
+> Active remaining work is tracked in `TODO40.md`.
+
 **Goal:** Take the now-complete capability surface (TODO38) and run deliberate,
 reversible refinement iterations before further feature expansion: cleanup,
 componentize, collapse functional redundancies, then bounce UI findings back into
