@@ -3,8 +3,8 @@ import type { CapabilityMap } from './capability-map-types';
 export const CAPABILITY_MAP: CapabilityMap = {
   "generatedBy": "scripts/capability-map.ts — DO NOT EDIT (regenerate: pnpm capability:map)",
   "summary": {
-    "UI-wired": 58,
-    "protocol-ready": 90,
+    "UI-wired": 77,
+    "protocol-ready": 71,
     "CLI-only": 7,
     "missing probe": 0
   },
@@ -187,10 +187,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "reasoning",
       "owner": "faculty-engine",
       "behavior": "Generates explanatory hypotheses for observations",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "dependsOn": [
         "oracle.lm.generateObject"
@@ -209,10 +209,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "reasoning",
       "owner": "faculty-engine",
       "behavior": "Finds structural analogies between domains",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "dependsOn": [
         "oracle.lm.generateObject"
@@ -229,10 +229,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "communication",
       "owner": "faculty-engine",
       "behavior": "Formats and structures output for human consumption",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "dependsOn": [
         "oracle.lm.generateText"
@@ -249,10 +249,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "evaluation",
       "owner": "faculty-engine",
       "behavior": "Evaluates candidate solutions against criteria",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "dependsOn": [
         "oracle.lm.generateObject"
@@ -289,10 +289,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "perception",
       "owner": "faculty-engine",
       "behavior": "Grounds symbols in concrete referents through perception or retrieval",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "dependsOn": [
         "oracle.retrieval.query"
@@ -312,10 +312,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "learning",
       "owner": "faculty-engine",
       "behavior": "Induces general patterns from specific examples",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "dependsOn": [
         "oracle.lm.generateObject"
@@ -353,10 +353,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "evaluation",
       "owner": "faculty-engine",
       "behavior": "Evaluates outputs against structured rubrics",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "dependsOn": [
         "oracle.lm.generateObject"
@@ -373,10 +373,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "reasoning",
       "owner": "faculty-engine",
       "behavior": "Performs retrospective analysis on past decisions",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "dependsOn": [
         "oracle.lm.generateObject"
@@ -393,10 +393,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "communication",
       "owner": "faculty-engine",
       "behavior": "Generates natural language explanations for decisions",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "dependsOn": [
         "oracle.lm.generateText"
@@ -413,10 +413,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "perception",
       "owner": "faculty-engine",
       "behavior": "Converts raw perceptual input into structured formal terms",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "dependsOn": [
         "oracle.lm.generateObject"
@@ -433,10 +433,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "planning",
       "owner": "faculty-engine",
       "behavior": "Generates action sequences to achieve goals",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "dependsOn": [
         "oracle.lm.generateObject"
@@ -455,10 +455,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "reasoning",
       "owner": "faculty-engine",
       "behavior": "Proposes concrete executable actions for the current context",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "dependsOn": [
         "oracle.lm.generateObject"
@@ -475,10 +475,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "reasoning",
       "owner": "faculty-engine",
       "behavior": "Proposes testable hypotheses for investigation",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "dependsOn": [
         "oracle.lm.generateObject"
@@ -495,10 +495,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "planning",
       "owner": "faculty-engine",
       "behavior": "Proposes structured plans for goal achievement",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "dependsOn": [
         "oracle.lm.generateObject"
@@ -515,10 +515,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "reasoning",
       "owner": "faculty-engine",
       "behavior": "Proposes repairs for detected inconsistencies or failures",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "dependsOn": [
         "oracle.lm.generateObject"
@@ -535,10 +535,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "learning",
       "owner": "faculty-engine",
       "behavior": "Proposes new skills or capabilities to acquire",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "dependsOn": [
         "oracle.lm.generateObject"
@@ -555,10 +555,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "reasoning",
       "owner": "faculty-engine",
       "behavior": "Retrieves relevant memories and reranks by relevance",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "dependsOn": [
         "oracle.retrieval.query"
@@ -575,10 +575,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "reasoning",
       "owner": "faculty-engine",
       "behavior": "Revises and merges conflicting beliefs into consistent knowledge",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "dependsOn": [
         "oracle.engine.custom"
@@ -595,10 +595,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "planning",
       "owner": "faculty-engine",
       "behavior": "Simulates scenarios to predict outcomes",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "dependsOn": [
         "oracle.lm.generateObject"
@@ -2977,10 +2977,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "id": "faculty.grounding",
       "name": "grounding",
       "category": "perception",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "oracleOperations": [
         "retrieval.query"
@@ -3017,10 +3017,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "id": "faculty.abduction",
       "name": "abduction",
       "category": "reasoning",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "oracleOperations": [
         "lm.generateObject"
@@ -3037,10 +3037,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "id": "faculty.induction",
       "name": "induction",
       "category": "learning",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "oracleOperations": [
         "lm.generateObject"
@@ -3055,10 +3055,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "id": "faculty.analogy",
       "name": "analogy",
       "category": "reasoning",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "oracleOperations": [
         "lm.generateObject"
@@ -3073,10 +3073,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "id": "faculty.revision",
       "name": "revision",
       "category": "reasoning",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "oracleOperations": [
         "engine.custom"
@@ -3091,10 +3091,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "id": "faculty.planning",
       "name": "planning",
       "category": "planning",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "oracleOperations": [
         "lm.generateObject"
@@ -3111,10 +3111,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "id": "faculty.evaluation",
       "name": "evaluation",
       "category": "evaluation",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "oracleOperations": [
         "lm.generateObject"
@@ -3129,10 +3129,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "id": "faculty.communication",
       "name": "communication",
       "category": "communication",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "oracleOperations": [
         "lm.generateText"
@@ -3165,10 +3165,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "id": "faculty.perceive.formalize",
       "name": "perceive.formalize",
       "category": "perception",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "oracleOperations": [
         "lm.generateObject"
@@ -3183,10 +3183,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "id": "faculty.propose.action",
       "name": "propose.action",
       "category": "reasoning",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "oracleOperations": [
         "lm.generateObject"
@@ -3201,10 +3201,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "id": "faculty.propose.hypothesis",
       "name": "propose.hypothesis",
       "category": "reasoning",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "oracleOperations": [
         "lm.generateObject"
@@ -3219,10 +3219,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "id": "faculty.propose.repair",
       "name": "propose.repair",
       "category": "reasoning",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "oracleOperations": [
         "lm.generateObject"
@@ -3237,10 +3237,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "id": "faculty.propose.plan",
       "name": "propose.plan",
       "category": "planning",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "oracleOperations": [
         "lm.generateObject"
@@ -3255,10 +3255,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "id": "faculty.propose.skill",
       "name": "propose.skill",
       "category": "learning",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "oracleOperations": [
         "lm.generateObject"
@@ -3273,10 +3273,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "id": "faculty.retrieve.rerank",
       "name": "retrieve.rerank",
       "category": "reasoning",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "oracleOperations": [
         "retrieval.query"
@@ -3291,10 +3291,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "id": "faculty.judge.rubric",
       "name": "judge.rubric",
       "category": "evaluation",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "oracleOperations": [
         "lm.generateObject"
@@ -3309,10 +3309,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "id": "faculty.narrate.explain",
       "name": "narrate.explain",
       "category": "communication",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "oracleOperations": [
         "lm.generateText"
@@ -3327,10 +3327,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "id": "faculty.mirror.postmortem",
       "name": "mirror.postmortem",
       "category": "reasoning",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "oracleOperations": [
         "lm.generateObject"
@@ -3345,10 +3345,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "id": "faculty.simulate.scenario",
       "name": "simulate.scenario",
       "category": "planning",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Runs inside the engine behind the reasoning/chat protocol; no dedicated surface."
+        "reason": "Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only."
       },
       "oracleOperations": [
         "lm.generateObject"

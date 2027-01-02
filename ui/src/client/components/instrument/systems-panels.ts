@@ -1,5 +1,6 @@
 import type {
   AnalysisStatus,
+  FacultyStatus,
   FocusStatus,
   ImprovementProposal,
   LearningStatus,
@@ -7,10 +8,11 @@ import type {
   SystemsAvailability,
 } from '@senars/protocol/index';
 import { css, html, nothing, type TemplateResult } from 'lit';
-import { customElement } from 'lit/decorators.js';
+import { customElement, state } from 'lit/decorators.js';
 import {
   $analysisStatus,
   $autonomyStatus,
+  $facultyStatus,
   $focusStatus,
   $knowledgeAudit,
   $learningStatus,
@@ -802,6 +804,61 @@ export class SFocusPanel extends SystemsPanelBase {
   }
 }
 
+@customElement('s-faculty-panel')
+export class SFacultyPanel extends SystemsPanelBase {
+  protected requestType = 'faculty.status';
+  protected heading = 'Faculties';
+  @state() private category = 'all';
+  protected watchStatus(): void {
+    this.watch($facultyStatus);
+  }
+
+  protected override renderBody(): TemplateResult {
+    const status: FacultyStatus | null = $facultyStatus.get();
+    if (!status) return html`${this.renderHead('not loaded')}${this.renderPending('faculty')}`;
+    if (!status.availability.available) {
+      return html`${this.renderHead('unavailable')}
+        ${availabilityEmpty(status.availability, 'Faculty catalog unavailable')}`;
+    }
+    const categories = [...new Set(status.items.map((item) => item.category))].sort();
+    const items =
+      this.category === 'all'
+        ? status.items
+        : status.items.filter((item) => item.category === this.category);
+    return html`
+      ${this.renderHead(`${status.items.length} faculty spec(s) · engine ${status.engine.available ? 'attached' : 'not attached'}`)}
+      <div class="body">
+        <section aria-label="Faculty engine availability">
+          <span class="muted" data-action="faculty-engine-reason">${status.engine.available ? 'Live FacultyEngine attached.' : status.engine.reason ?? 'No live FacultyEngine attached.'}</span>
+        </section>
+        <section aria-label="Faculty catalog">
+          <div class="row">
+            <label>Category
+              <select data-filter="faculty-category" aria-label="Faculty category" @change=${(event: Event) => (this.category = (event.target as HTMLSelectElement).value)}>
+                <option value="all" ?selected=${this.category === 'all'}>all</option>
+                ${categories.map((category) => html`<option value=${category} ?selected=${this.category === category}>${category}</option>`)}
+              </select>
+            </label>
+          </div>
+          <div class="list">
+            ${items.map(
+              (item) => html`<div class="row-card" data-action="faculty-row" data-faculty=${item.name} data-category=${item.category}>
+                <div class="row">
+                  <strong>${item.name}</strong>
+                  <span class="pill ${item.enabled ? 'on' : 'unavailable'}">${item.enabled ? 'enabled' : 'disabled'}</span>
+                  <span class="pill">${item.category}</span>
+                  <span class="muted">priority ${item.priority} · budget ${item.budgetCost} · timeout ${item.timeoutMs}ms</span>
+                </div>
+                <span class="muted">${item.description}</span>
+                <span class="muted">oracle: ${item.oracleOperation} · fallback ${item.hasFallback ? 'available' : 'none'}${item.retry ? ` · retry ${item.retry.attempts}×${item.retry.backoffMs}ms` : ''}</span>
+              </div>`
+            )}
+          </div>
+        </section>
+      </div>`;
+  }
+}
+
 defineSurface(
   { id: 'autonomy-panel', title: 'Autonomy', group: 'instrument', a11y: { role: 'region' }, capability: 'reasoning', placement: 'panel' },
   SAutonomyPanel
@@ -834,6 +891,10 @@ defineSurface(
   { id: 'focus-panel', title: 'Focus', group: 'instrument', a11y: { role: 'region' }, capability: 'reasoning', placement: 'panel' },
   SFocusPanel
 );
+defineSurface(
+  { id: 'faculty-panel', title: 'Faculties', group: 'instrument', a11y: { role: 'region' }, capability: 'reasoning', placement: 'panel' },
+  SFacultyPanel
+);
 
 declare global {
   interface HTMLElementTagNameMap {
@@ -845,5 +906,6 @@ declare global {
     's-analysis-panel': SAnalysisPanel;
     's-rl-panel': SRlPanel;
     's-focus-panel': SFocusPanel;
+    's-faculty-panel': SFacultyPanel;
   }
 }

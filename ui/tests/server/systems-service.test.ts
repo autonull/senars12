@@ -146,6 +146,7 @@ const fullRuntime = (): SystemsRuntime => {
     }),
     getAttachedGames: () => ['snake'],
     getSelfMetaGame: () => ({}),
+    getFacultyEngine: () => ({}),
   };
 };
 
@@ -308,6 +309,25 @@ describe('P2 systems inspection service', () => {
     expect(partial.games.availability.available).toBe(false);
   });
 
+  it('lists the faculty catalog and reports engine attachment honestly', () => {
+    const runtime = fullRuntime();
+    const faculty = service.faculty(runtime);
+    expect(faculty.availability.available).toBe(true);
+    expect(faculty.engine.available).toBe(true);
+    expect(faculty.items.length).toBeGreaterThanOrEqual(20);
+    const inference = faculty.items.find((item) => item.name === 'inference');
+    expect(inference?.oracleOperation).toBeTruthy();
+    expect(inference?.hasFallback).toBe(true);
+    expect(inference?.enabled).toBe(true);
+    expect(faculty.items.every((item) => item.category && item.description)).toBe(true);
+
+    const unattached = service.faculty({ getCycleCount: () => 0 });
+    expect(unattached.availability.available).toBe(true);
+    expect(unattached.engine.available).toBe(false);
+    expect(unattached.engine.reason).toContain('FacultyEngine');
+    expect(unattached.items.length).toBe(faculty.items.length);
+  });
+
   it('registers systems frames with directions and handlers', () => {
     const catalog = createServerProtocolCatalog();
     for (const type of [
@@ -319,6 +339,7 @@ describe('P2 systems inspection service', () => {
       'analysis.status',
       'rl.status',
       'focus.status',
+      'faculty.status',
     ] as const) {
       expect(PROTOCOL_SPECS[type]?.direction, type).toBe('toServer');
       expect(catalog.get(type as never)?.handleServer, type).toBeTypeOf('function');
@@ -332,6 +353,7 @@ describe('P2 systems inspection service', () => {
       'analysis.statusListed',
       'rl.statusListed',
       'focus.statusListed',
+      'faculty.statusListed',
     ] as const) {
       expect(PROTOCOL_SPECS[type]?.direction, type).toBe('toClient');
     }
@@ -358,6 +380,7 @@ describe('P2 systems inspection service', () => {
         'analysis.status',
         'rl.status',
         'focus.status',
+        'faculty.status',
       ]) {
         ws.send(JSON.stringify({ type }));
       }
@@ -370,6 +393,7 @@ describe('P2 systems inspection service', () => {
         'analysis.statusListed',
         'rl.statusListed',
         'focus.statusListed',
+        'faculty.statusListed',
       ];
       await waitFor(() => expected.every((type) => frames.some((frame) => frame.type === type)));
       const listed = Object.fromEntries(frames.map((frame) => [frame.type, frame]));
@@ -386,6 +410,9 @@ describe('P2 systems inspection service', () => {
       expect(listed['rl.statusListed']?.status.algorithms.length).toBeGreaterThan(0);
       expect(listed['focus.statusListed']?.status.availability.available).toBe(false);
       expect(listed['focus.statusListed']?.status.availability.reason).toContain('No NAR runtime');
+      expect(listed['faculty.statusListed']?.status.availability.available).toBe(true);
+      expect(listed['faculty.statusListed']?.status.items.length).toBeGreaterThan(20);
+      expect(listed['faculty.statusListed']?.status.engine.available).toBe(false);
       ws.close();
     } finally {
       await server.close();

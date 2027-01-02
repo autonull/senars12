@@ -473,6 +473,7 @@ const workspaceSystems: Composition = {
     { surface: 'lazy-analysis-panel' },
     { surface: 'lazy-rl-panel' },
     { surface: 'lazy-focus-panel' },
+    { surface: 'lazy-faculty-panel' },
   ],
   globals: GLOBALS,
 };

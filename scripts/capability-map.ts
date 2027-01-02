@@ -135,7 +135,7 @@ const statusFor = (entry: ManifestEntry): { status: CapabilityStatus; reason?: s
     return { status: 'CLI-only', reason: 'CLI-only; no Workspace protocol or surface yet.' };
   }
   if (entry.id.startsWith('faculty.')) {
-    return { status: 'protocol-ready', reason: 'Runs inside the engine behind the reasoning/chat protocol; no dedicated surface.' };
+    return { status: 'UI-wired', reason: 'Faculty catalog surface lists specs, oracle operations, fallback and enabled state read-only.' };
   }
   return { status: 'protocol-ready', reason: 'Protocol/service seam exists; dedicated Workspace surface not wired yet.' };
 };

@@ -1,6 +1,7 @@
 import type {
   AnalysisStatus,
   AutonomyStatus,
+  FacultyStatus,
   FocusStatus,
   ImprovementProposal,
   LearningStats,
@@ -11,6 +12,7 @@ import type {
   SelfStatus,
   SystemsAvailability,
 } from '@senars/protocol/index';
+import { CORE_FACULTIES } from '@senars/faculties';
 import { BASELINE_ARM_CONFIGS } from '@senars/rl';
 import { DECISION_AXES, DECISION_CALL_SITES, DECISION_POSITIONS, DECISION_QUERIES } from '@senars/decision/call-sites';
 import { APPRAISAL_DIMENSIONS } from '@senars/loop/appraisal-types';
@@ -197,6 +199,7 @@ export interface SystemsRuntime {
   getFocusBag?: () => FocusBagLike | undefined;
   getAttachedGames?: () => string[];
   getSelfMetaGame?: () => unknown;
+  getFacultyEngine?: () => unknown;
 }
 
 export interface SystemsProposalSnapshot {
@@ -881,6 +884,29 @@ export function focusStatus(runtime?: SystemsRuntime): FocusStatus {
   }
 }
 
+export function facultyStatus(runtime?: SystemsRuntime): FacultyStatus {
+  const engine = runtime?.getFacultyEngine?.();
+  return {
+    availability: { available: true },
+    engine: engine
+      ? { available: true }
+      : unavailable('No live FacultyEngine is attached to this runtime; the catalog is read-only.'),
+    items: CORE_FACULTIES.map((spec) => ({
+      name: spec.name,
+      description: spec.description,
+      category: spec.category,
+      oracleOperation: spec.oracleOperation,
+      hasFallback: typeof spec.fallback === 'function',
+      enabled: spec.enabled,
+      priority: spec.priority,
+      budgetCost: spec.budgetCost,
+      maxConcurrency: spec.maxConcurrency,
+      timeoutMs: spec.timeoutMs,
+      ...(spec.retry ? { retry: { ...spec.retry } } : {}),
+    })),
+  };
+}
+
 export interface SystemsService {
   autonomy(runtime?: SystemsRuntime): AutonomyStatus;
   self(runtime?: SystemsRuntime, extras?: SystemsExtras): SelfStatus;
@@ -890,6 +916,7 @@ export interface SystemsService {
   analysis(runtime?: SystemsRuntime): Promise<AnalysisStatus>;
   rl(): RlStatus;
   focus(runtime?: SystemsRuntime): FocusStatus;
+  faculty(runtime?: SystemsRuntime): FacultyStatus;
 }
 
 export const createSystemsService = (): SystemsService => ({
@@ -901,6 +928,7 @@ export const createSystemsService = (): SystemsService => ({
   analysis: analysisStatus,
   rl: rlStatus,
   focus: focusStatus,
+  faculty: facultyStatus,
 });
 
 export const systemsService = createSystemsService();

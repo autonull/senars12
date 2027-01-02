@@ -7,6 +7,7 @@ import {
   $agentDelegations,
   $analysisStatus,
   $autonomyStatus,
+  $facultyStatus,
   $focusStatus,
   $knowledgeAudit,
   $learningStatus,
@@ -278,6 +279,40 @@ const focusStatus = {
   episodeSchemas: { available: true, reason: 'Pure focus library function; invoked during episode consolidation.' },
 };
 
+const facultyStatus = {
+  availability: { available: true },
+  engine: {
+    available: false,
+    reason: 'No live FacultyEngine is attached to this runtime; the catalog is read-only.',
+  },
+  items: [
+    {
+      name: 'inference',
+      description: 'Deductive inference over beliefs',
+      category: 'reasoning',
+      oracleOperation: 'inference',
+      hasFallback: true,
+      enabled: true,
+      priority: 1,
+      budgetCost: 1,
+      maxConcurrency: 4,
+      timeoutMs: 30000,
+    },
+    {
+      name: 'grounding',
+      description: 'Ground terms in perception',
+      category: 'perception',
+      oracleOperation: 'grounding',
+      hasFallback: false,
+      enabled: true,
+      priority: 2,
+      budgetCost: 1,
+      maxConcurrency: 2,
+      timeoutMs: 5000,
+    },
+  ],
+};
+
 describe('P2 systems inspector panels', () => {
   beforeEach(() => {
     startFakeWs();
@@ -289,6 +324,7 @@ describe('P2 systems inspector panels', () => {
     $analysisStatus.set(null);
     $rlStatus.set(null);
     $focusStatus.set(null);
+    $facultyStatus.set(null);
     $agentBudget.set(null);
     $agentDelegations.set([]);
     $knowledgeAudit.set([]);
@@ -306,6 +342,7 @@ describe('P2 systems inspector panels', () => {
       ['s-analysis-panel', 'analysis.status'],
       ['s-rl-panel', 'rl.status'],
       ['s-focus-panel', 'focus.status'],
+      ['s-faculty-panel', 'faculty.status'],
     ] as const) {
       const { host, el } = await mount(tag);
       expect(frames).toContainEqual({ type });
@@ -482,6 +519,25 @@ describe('P2 systems inspector panels', () => {
     expect(el.shadowRoot?.querySelector('[data-action="focus-games"]')?.textContent).toContain('snake');
     expect(el.shadowRoot?.querySelector('[data-component="scheduler"]')?.textContent).toContain('FocusScheduler');
     expect(el.shadowRoot?.querySelector('[data-component="belief-seeding"]')?.textContent).toContain('available');
+    host.remove();
+  });
+
+  it('renders faculty catalog specs, engine availability and category filtering', async () => {
+    const { host, el } = await mount('s-faculty-panel');
+    applyServerMessage({ type: 'faculty.statusListed', status: facultyStatus });
+    await el.updateComplete;
+    expect(el.shadowRoot?.querySelector('[data-action="faculty-engine-reason"]')?.textContent).toContain(
+      'FacultyEngine'
+    );
+    expect(el.shadowRoot?.querySelector('[data-faculty="inference"]')?.textContent).toContain('oracle: inference');
+    expect(el.shadowRoot?.querySelector('[data-faculty="grounding"]')?.textContent).toContain('fallback none');
+
+    const select = el.shadowRoot?.querySelector('[data-filter="faculty-category"]') as HTMLSelectElement;
+    select.value = 'perception';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    await el.updateComplete;
+    expect(el.shadowRoot?.querySelector('[data-faculty="grounding"]')).toBeTruthy();
+    expect(el.shadowRoot?.querySelector('[data-faculty="inference"]')).toBeNull();
     host.remove();
   });
 

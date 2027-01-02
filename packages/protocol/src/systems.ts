@@ -407,6 +407,27 @@ export const FocusStatusSchema = z.object({
 });
 export type FocusStatus = z.infer<typeof FocusStatusSchema>;
 
+const FacultySpecSchema = z.object({
+  name: z.string(),
+  description: z.string(),
+  category: z.string(),
+  oracleOperation: z.string(),
+  hasFallback: z.boolean(),
+  enabled: z.boolean(),
+  priority: z.number(),
+  budgetCost: z.number(),
+  maxConcurrency: z.number(),
+  timeoutMs: z.number(),
+  retry: z.object({ attempts: z.number(), backoffMs: z.number() }).optional(),
+});
+
+export const FacultyStatusSchema = z.object({
+  availability: SystemsAvailabilitySchema,
+  engine: SystemsAvailabilitySchema,
+  items: z.array(FacultySpecSchema),
+});
+export type FacultyStatus = z.infer<typeof FacultyStatusSchema>;
+
 export const AutonomyStatusMsg = msg('autonomy.status', {});
 export const AutonomyStatusListedMsg = msg('autonomy.statusListed', {
   status: AutonomyStatusSchema,
@@ -445,4 +466,9 @@ export const RlStatusListedMsg = msg('rl.statusListed', {
 export const FocusStatusMsg = msg('focus.status', {});
 export const FocusStatusListedMsg = msg('focus.statusListed', {
   status: FocusStatusSchema,
+});
+
+export const FacultyStatusMsg = msg('faculty.status', {});
+export const FacultyStatusListedMsg = msg('faculty.statusListed', {
+  status: FacultyStatusSchema,
 });
