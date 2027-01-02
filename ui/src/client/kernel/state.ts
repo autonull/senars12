@@ -25,6 +25,7 @@ import type {
   KnowledgeAuditEntry,
   KnowledgeClaimFrame,
   KnowledgeContradictionFrame,
+  KnowledgeMettaStatus,
   LogicEngineHealth,
   LogicResultFrame,
   MemoryFileFrame,
@@ -186,6 +187,7 @@ export const $mettaResult = atom<{
   space?: string;
   unavailable?: boolean;
 } | null>(null);
+export const $mettaStatus = atom<KnowledgeMettaStatus | null>(null);
 export const $arcadeCatalog = atom<{ games: ArcadeGame[]; arms: ArcadeArm[] }>({ games: [], arms: [] });
 export const $arcadeResult = atom<ArcadeResultFrame | null>(null);
 export const $arcadeHistory = atom<ArcadeResultFrame[]>([]);

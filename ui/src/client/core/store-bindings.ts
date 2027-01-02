@@ -54,6 +54,7 @@ import {
   $memoryContent,
   $memoryFiles,
   $mettaResult,
+  $mettaStatus,
   $arcadeCatalog,
   $arcadeHistory,
   $arcadeResult,
@@ -275,6 +276,10 @@ export function applyServerMessage(msg: IncomingFromServer): void {
         space: msg.space,
         unavailable: msg.unavailable,
       });
+      break;
+
+    case 'knowledge.mettaStatus':
+      $mettaStatus.set(msg.status);
       break;
 
     case 'arcade.catalogListed':

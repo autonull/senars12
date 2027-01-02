@@ -10,7 +10,12 @@ import type {
   KnowledgeContradictionFrame,
 } from '@senars/protocol/index';
 import { createKnowledgeCuration } from '../knowledge-curation';
-import { createMettaBrowse, createNotebookArtifacts, createShareLinks } from '../knowledge-artifacts';
+import {
+  createMettaBrowse,
+  createMettaStatus,
+  createNotebookArtifacts,
+  createShareLinks,
+} from '../knowledge-artifacts';
 import type { NarLike, RevisionEntry } from '../server-utils';
 
 const negate = (term: string): string =>
@@ -101,6 +106,7 @@ export function createNarKnowledgeOps(
     undo: (id) => curation.undo(id),
     redo: (id) => curation.redo(id),
     metta: createMettaBrowse(nar),
+    mettaStatus: createMettaStatus(nar),
   };
 }
 

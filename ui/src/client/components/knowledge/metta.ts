@@ -2,7 +2,7 @@ import { html, nothing, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { defineSurface } from '../../core/surface';
 import { send } from '../../core/index';
-import { $mettaResult } from '../../core/store';
+import { $mettaResult, $mettaStatus } from '../../core/store';
 import { DEFAULT_VISIBLE_ROWS, visibleRows } from '../../utils/virtual-list';
 import { knowledgeStyles, KnowledgeSurfaceBase } from './shared';
 @customElement('s-knowledge-metta')
@@ -12,37 +12,60 @@ export class KnowledgeMetta extends KnowledgeSurfaceBase {
   @state() private mettaDraft = '';
   @state() private mettaMode: 'auto' | 'filter' | 'eval' = 'auto';
   @state() private mettaSpace = 'nar-beliefs';
+  @state() private mettaDefineDraft = '';
   @state() private shownAtoms = DEFAULT_VISIBLE_ROWS;
   protected bindAtoms(): void {
     this.watch($mettaResult);
+    this.watch($mettaStatus);
   }
   override connectedCallback(): void {
     super.connectedCallback();
+    send({ type: 'knowledge.metta.status' });
     send({ type: 'knowledge.metta.query', query: '' });
+  }
+  private spaceParam(): { space?: string } {
+    const space = this.mettaSpace.trim();
+    return space && space !== 'nar-beliefs' ? { space } : {};
   }
   private query(): void {
     const mode = this.mettaMode === 'auto' ? undefined : this.mettaMode;
-    const space = this.mettaSpace.trim();
     send({
       type: 'knowledge.metta.query',
       query: this.mettaDraft,
       ...(mode ? { mode } : {}),
-      ...(space && space !== 'nar-beliefs' ? { space } : {}),
+      ...this.spaceParam(),
     });
   }
-  protected override renderContent(): TemplateResult {
-    const metta = $mettaResult.get();
-    const format = metta?.format;
+  private define(): void {
+    const query = this.mettaDefineDraft.trim();
+    if (!query) return;
+    send({ type: 'knowledge.metta.query', query, mode: 'eval', ...this.spaceParam() });
+  }
+  private renderStatus(): TemplateResult | typeof nothing {
+    const status = $mettaStatus.get();
+    if (!status) return nothing;
     return html`
-      <h3>MeTTa space</h3>
+      <div class="muted" data-action="metta-health">
+        Engine ${status.engine.id} · ${status.engine.status}${status.engine.reason ? ` — ${status.engine.reason}` : ''}
+      </div>
+      <div class="muted" data-action="metta-operations">
+        ${status.operations.map(
+          (op) => html`<span data-metta-operation=${op.id}>
+            ${op.id}: ${op.availability.available
+              ? `available${op.stateless ? ' (stateless)' : ''}`
+              : `unavailable${op.availability.reason ? ` — ${op.availability.reason}` : ''}`}
+          </span> `
+        )}
+      </div>
+    `;
+  }
+  private renderSpaceToolbar(): TemplateResult {
+    const status = $mettaStatus.get();
+    const spaces = status?.spaces.length
+      ? status.spaces
+      : [{ id: 'nar-beliefs', source: 'nar-beliefs' as const, atomCount: 0, availability: { available: true } }];
+    return html`
       <div class="toolbar">
-        <input aria-label="MeTTa query" data-action="metta-input" placeholder="Filter atoms or evaluate (+ 2 2)"
-          .value=${this.mettaDraft} @input=${(e: Event) => {
-            this.mettaDraft = (e.target as HTMLInputElement).value;
-          }}
-          @keydown=${(e: KeyboardEvent) => {
-            if (e.key === 'Enter') this.query();
-          }} />
         <select aria-label="MeTTa query mode" data-action="metta-mode"
           @change=${(e: Event) => {
             this.mettaMode = (e.target as HTMLSelectElement).value as 'auto' | 'filter' | 'eval';
@@ -51,12 +74,59 @@ export class KnowledgeMetta extends KnowledgeSurfaceBase {
           <option value="filter" ?selected=${this.mettaMode === 'filter'}>Filter</option>
           <option value="eval" ?selected=${this.mettaMode === 'eval'}>Evaluate</option>
         </select>
-        <input aria-label="MeTTa space" data-action="metta-space" value=${this.mettaSpace}
-          @input=${(e: Event) => {
-            this.mettaSpace = (e.target as HTMLInputElement).value;
+        <select aria-label="MeTTa space" data-action="metta-space"
+          @change=${(e: Event) => {
+            this.mettaSpace = (e.target as HTMLSelectElement).value;
+          }}>
+          ${spaces.map(
+            (space) => html`<option value=${space.id} ?selected=${this.mettaSpace === space.id}
+              ?disabled=${!space.availability.available}>
+              ${space.id} (${space.atomCount} atom${space.atomCount === 1 ? '' : 's'})${space.availability.available ? '' : ' — unavailable'}
+            </option>`
+          )}
+        </select>
+      </div>
+    `;
+  }
+  private renderDefine(): TemplateResult | typeof nothing {
+    const defineOp = $mettaStatus.get()?.operations.find((op) => op.id === 'define');
+    if (!defineOp || !defineOp.availability.available) {
+      return defineOp?.availability.reason
+        ? html`<p class="muted" data-action="metta-define-note">Define/rewrite: ${defineOp.availability.reason}</p>`
+        : nothing;
+    }
+    return html`
+      <h4>Define / rewrite</h4>
+      <div class="toolbar">
+        <input aria-label="MeTTa definition" data-action="metta-define-input" placeholder="(= (add $x 0) $x)"
+          .value=${this.mettaDefineDraft} @input=${(e: Event) => {
+            this.mettaDefineDraft = (e.target as HTMLInputElement).value;
+          }}
+          @keydown=${(e: KeyboardEvent) => {
+            if (e.key === 'Enter') this.define();
+          }} />
+        <button data-action="metta-define" @click=${() => this.define()}>Define</button>
+      </div>
+    `;
+  }
+  protected override renderContent(): TemplateResult {
+    const metta = $mettaResult.get();
+    const format = metta?.format;
+    return html`
+      <h3>MeTTa space</h3>
+      ${this.renderStatus()}
+      <div class="toolbar">
+        <input aria-label="MeTTa query" data-action="metta-input" placeholder="Filter atoms or evaluate (+ 2 2)"
+          .value=${this.mettaDraft} @input=${(e: Event) => {
+            this.mettaDraft = (e.target as HTMLInputElement).value;
+          }}
+          @keydown=${(e: KeyboardEvent) => {
+            if (e.key === 'Enter') this.query();
           }} />
         <button data-action="metta-query" @click=${() => this.query()}>Query</button>
       </div>
+      ${this.renderSpaceToolbar()}
+      ${this.renderDefine()}
       ${metta?.unavailable
         ? html`<p class="warn" data-action="metta-unavailable">MeTTa is unavailable: ${metta.error ?? 'no engine for this backend'}</p>`
         : metta?.error

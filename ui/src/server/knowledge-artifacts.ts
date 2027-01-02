@@ -6,6 +6,7 @@ import type {
   ArtifactFormat,
   ArtifactFrame,
   KnowledgeAuditEntry,
+  KnowledgeMettaStatus,
 } from '@senars/protocol/index';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -13,15 +14,92 @@ import { evaluateMeTTaExpression, formatMeTTaAtom } from '@senars/metta';
 import { unique } from '@senars/util';
 import type { NarLike } from './server-utils';
 
-const MAX_METTA_ATOMS = 100;
+export const MAX_METTA_ATOMS = 100;
 export const METTA_BELIEF_SPACE = 'nar-beliefs';
+
+const beliefAtoms = (nar: () => NarLike | undefined): string[] =>
+  unique((nar()?.getBeliefs?.() ?? []).map((b) => b.term.toString())).sort((a, b) =>
+    a.localeCompare(b)
+  );
+
+const probeMettaRuntime = async (): Promise<KnowledgeMettaStatus['engine']> => {
+  try {
+    const result = formatMeTTaAtom(await evaluateMeTTaExpression('(+ 1 1)'));
+    if (result === '2') return { id: 'engine.metta', provider: '@senars/metta', status: 'available' };
+    return {
+      id: 'engine.metta',
+      provider: '@senars/metta',
+      status: 'unavailable',
+      reason: `MeTTa probe returned "${result}" instead of "2".`,
+    };
+  } catch (error) {
+    return {
+      id: 'engine.metta',
+      provider: '@senars/metta',
+      status: 'unavailable',
+      reason: error instanceof Error ? error.message : String(error),
+    };
+  }
+};
+
+/** Inspect the bounded MeTTa surface: engine health, spaces and operation availability. */
+export function createMettaStatus(
+  nar: () => NarLike | undefined
+): NonNullable<AgentKnowledgeOps['mettaStatus']> {
+  return async (): Promise<KnowledgeMettaStatus> => {
+    const engine = await probeMettaRuntime();
+    const runtimeAvailable = engine.status === 'available';
+    const narAttached = nar() !== undefined;
+    const spaceAvailability = narAttached
+      ? { available: true }
+      : { available: false, reason: 'No NAR runtime is attached; the nar-beliefs space is empty.' };
+    return {
+      availability: runtimeAvailable
+        ? { available: true }
+        : { available: false, reason: engine.reason ?? 'MeTTa runtime is unavailable.' },
+      engine,
+      spaces: [
+        {
+          id: METTA_BELIEF_SPACE,
+          source: 'nar-beliefs',
+          atomCount: narAttached ? beliefAtoms(nar).length : 0,
+          availability: spaceAvailability,
+        },
+      ],
+      operations: [
+        { id: 'filter', availability: { available: true } },
+        {
+          id: 'eval',
+          availability: runtimeAvailable
+            ? { available: true }
+            : { available: false, reason: engine.reason ?? 'MeTTa runtime is unavailable.' },
+          stateless: true,
+        },
+        {
+          id: 'define',
+          availability: {
+            available: false,
+            reason: 'Definitions are not persisted by the current stateless MeTTa runtime.',
+          },
+          stateless: true,
+        },
+        {
+          id: 'rewrite',
+          availability: {
+            available: false,
+            reason: 'Rewrite traces are not exposed by the current MeTTa runtime.',
+          },
+          stateless: true,
+        },
+      ],
+      maxAtoms: MAX_METTA_ATOMS,
+    };
+  };
+}
 
 /** Browse NAR beliefs as a MeTTa space and evaluate bounded MeTTa expressions. */
 export function createMettaBrowse(nar: () => NarLike | undefined): NonNullable<AgentKnowledgeOps['metta']> {
-  const atoms = (): string[] =>
-    unique((nar()?.getBeliefs?.() ?? []).map((b) => b.term.toString()))
-      .sort((a, b) => a.localeCompare(b))
-      .slice(0, MAX_METTA_ATOMS);
+  const atoms = (): string[] => beliefAtoms(nar).slice(0, MAX_METTA_ATOMS);
 
   return async (query, options = {}): Promise<AgentMettaResult> => {
     const mode = options.mode ?? 'auto';

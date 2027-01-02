@@ -2,6 +2,7 @@ import type {
   AgentContextOps,
   AgentKnowledgeOps,
   AgentMemoryOps,
+  KnowledgeMettaStatus,
 } from '@senars/protocol/index';
 import { WebSocket } from 'ws';
 import type { ServerHandlerContext } from '../client/framework/protocol';
@@ -164,6 +165,28 @@ export async function handleKnowledgeMettaQuery(
       ...(msg.space !== undefined ? { space: msg.space } : {}),
     })),
   });
+}
+
+const unavailableMettaStatus = (reason: string): KnowledgeMettaStatus => ({
+  availability: { available: false, reason },
+  engine: { id: 'engine.metta', provider: '@senars/metta', status: 'unavailable', reason },
+  spaces: [],
+  operations: [
+    { id: 'filter', availability: { available: false, reason } },
+    { id: 'eval', availability: { available: false, reason }, stateless: true },
+    { id: 'define', availability: { available: false, reason }, stateless: true },
+    { id: 'rewrite', availability: { available: false, reason }, stateless: true },
+  ],
+  maxAtoms: 100,
+});
+
+export async function handleKnowledgeMettaStatus(ctx: ServerHandlerContext): Promise<void> {
+  const context = ctx as Context;
+  const ops = knowledgeOps(context);
+  const status = ops?.mettaStatus
+    ? await ops.mettaStatus()
+    : unavailableMettaStatus('MeTTa inspection is unavailable for the active backend.');
+  send(context, { type: 'knowledge.mettaStatus', status });
 }
 
 export async function handleKnowledgeUndo(

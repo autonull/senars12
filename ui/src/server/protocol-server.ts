@@ -54,6 +54,7 @@ const SERVER_HANDLERS: Readonly<Record<string, ServerHandler>> = {
   'knowledge.audit': knowledgeHandlers.handleKnowledgeAudit as ServerHandler,
   'knowledge.undo': knowledgeHandlers.handleKnowledgeUndo as ServerHandler,
   'knowledge.redo': knowledgeHandlers.handleKnowledgeRedo as ServerHandler,
+  'knowledge.metta.status': knowledgeHandlers.handleKnowledgeMettaStatus as ServerHandler,
   'knowledge.metta.query': knowledgeHandlers.handleKnowledgeMettaQuery as ServerHandler,
   'logic.engines': logicHandlers.handleLogicEngines as ServerHandler,
   'logic.prove': logicHandlers.handleLogicProve as ServerHandler,

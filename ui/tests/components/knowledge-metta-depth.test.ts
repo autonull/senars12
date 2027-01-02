@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import '../../src/client/components/knowledge/metta';
 import { applyServerMessage } from '../../src/client/core/store-bindings';
-import { $mettaResult } from '../../src/client/core/store';
+import { $mettaResult, $mettaStatus } from '../../src/client/core/store';
 import { frames, startFakeWs, stopFakeWs } from '../framework/utils/fake-ws';
 
 const mount = async () => {
@@ -18,30 +18,78 @@ const mount = async () => {
   return { host, el };
 };
 
+const status = (overrides: Record<string, unknown> = {}) => ({
+  type: 'knowledge.mettaStatus',
+  status: {
+    availability: { available: true },
+    engine: { id: 'engine.metta', provider: '@senars/metta', status: 'available' },
+    spaces: [
+      {
+        id: 'nar-beliefs',
+        source: 'nar-beliefs',
+        atomCount: 2,
+        availability: { available: true },
+      },
+      {
+        id: 'runtime-aux',
+        source: 'runtime',
+        atomCount: 1,
+        availability: { available: true },
+      },
+    ],
+    operations: [
+      { id: 'filter', availability: { available: true } },
+      { id: 'eval', availability: { available: true }, stateless: true },
+      { id: 'define', availability: { available: true }, stateless: true },
+      {
+        id: 'rewrite',
+        availability: { available: false, reason: 'Rewrite traces are not exposed.' },
+        stateless: true,
+      },
+    ],
+    maxAtoms: 100,
+    ...overrides,
+  },
+});
+
 describe('P1 MeTTa space depth', () => {
   beforeEach(() => {
     startFakeWs();
     $mettaResult.set(null);
+    $mettaStatus.set(null);
   });
   afterEach(() => stopFakeWs());
 
-  it('sends explicit mode/space when chosen and renders format/space feedback', async () => {
+  it('requests status, renders health/spaces and sends explicit mode/space', async () => {
     const { host, el } = await mount();
     const root = el.shadowRoot!;
+    expect(frames).toContainEqual({ type: 'knowledge.metta.status' });
     expect(frames).toContainEqual({ type: 'knowledge.metta.query', query: '' });
+
+    applyServerMessage(status());
+    await el.updateComplete;
+    expect(root.querySelector('[data-action="metta-health"]')?.textContent).toContain('available');
+    expect(root.querySelector('[data-action="metta-operations"]')?.textContent).toContain(
+      'rewrite: unavailable'
+    );
+    const space = root.querySelector('[data-action="metta-space"]') as HTMLSelectElement;
+    expect([...space.options].map((option) => option.value)).toEqual([
+      'nar-beliefs',
+      'runtime-aux',
+    ]);
+
     const mode = root.querySelector('[data-action="metta-mode"]') as HTMLSelectElement;
     mode.value = 'eval';
     mode.dispatchEvent(new Event('change'));
-    const space = root.querySelector('[data-action="metta-space"]') as HTMLInputElement;
-    space.value = 'unknown-space';
-    space.dispatchEvent(new Event('input'));
+    space.value = 'runtime-aux';
+    space.dispatchEvent(new Event('change'));
     const input = root.querySelector('[data-action="metta-input"]') as HTMLInputElement;
     input.value = '(= $x $x)';
     input.dispatchEvent(new Event('input'));
     frames.length = 0;
     (root.querySelector('[data-action="metta-query"]') as HTMLButtonElement).click();
     const request = frames.find((frame) => frame.type === 'knowledge.metta.query') as Record<string, any>;
-    expect(request).toMatchObject({ query: '(= $x $x)', mode: 'eval', space: 'unknown-space' });
+    expect(request).toMatchObject({ query: '(= $x $x)', mode: 'eval', space: 'runtime-aux' });
 
     applyServerMessage({
       type: 'knowledge.mettaResult',
@@ -60,12 +108,26 @@ describe('P1 MeTTa space depth', () => {
     host.remove();
   });
 
-  it('shows an honest unavailable state and definition result label', async () => {
+  it('offers a define form only when available and shows definition results honestly', async () => {
     const { host, el } = await mount();
     const root = el.shadowRoot!;
+    applyServerMessage(status());
+    await el.updateComplete;
+    const defineInput = root.querySelector('[data-action="metta-define-input"]') as HTMLInputElement;
+    expect(defineInput).toBeTruthy();
+    defineInput.value = '(= (add $x 0) $x)';
+    defineInput.dispatchEvent(new Event('input'));
+    frames.length = 0;
+    (root.querySelector('[data-action="metta-define"]') as HTMLButtonElement).click();
+    expect(frames).toContainEqual({
+      type: 'knowledge.metta.query',
+      query: '(= (add $x 0) $x)',
+      mode: 'eval',
+    });
+
     applyServerMessage({
       type: 'knowledge.mettaResult',
-      query: '(= $x $x)',
+      query: '(= (add $x 0) $x)',
       atoms: [],
       result: 'defined',
       mode: 'eval',
@@ -75,6 +137,60 @@ describe('P1 MeTTa space depth', () => {
     await el.updateComplete;
     expect(root.querySelector('[data-action="metta-format"]')?.textContent).toContain('stateless');
     expect(root.querySelector('[data-action="metta-result"]')?.textContent).toBe('defined');
+    host.remove();
+  });
+
+  it('shows honest unavailable states for engine, operations and queries', async () => {
+    const { host, el } = await mount();
+    const root = el.shadowRoot!;
+    applyServerMessage(
+      status({
+        availability: { available: false, reason: 'MeTTa runtime is unavailable.' },
+        engine: {
+          id: 'engine.metta',
+          provider: '@senars/metta',
+          status: 'unavailable',
+          reason: 'MeTTa runtime is unavailable.',
+        },
+        spaces: [
+          {
+            id: 'nar-beliefs',
+            source: 'nar-beliefs',
+            atomCount: 0,
+            availability: { available: false, reason: 'No NAR runtime is attached.' },
+          },
+        ],
+        operations: [
+          { id: 'filter', availability: { available: true } },
+          {
+            id: 'eval',
+            availability: { available: false, reason: 'MeTTa runtime is unavailable.' },
+            stateless: true,
+          },
+          {
+            id: 'define',
+            availability: {
+              available: false,
+              reason: 'Definitions are not persisted by the current stateless MeTTa runtime.',
+            },
+            stateless: true,
+          },
+          {
+            id: 'rewrite',
+            availability: { available: false, reason: 'Rewrite traces are not exposed.' },
+            stateless: true,
+          },
+        ],
+      })
+    );
+    await el.updateComplete;
+    expect(root.querySelector('[data-action="metta-health"]')?.textContent).toContain('unavailable');
+    expect(root.querySelector('[data-action="metta-define-note"]')?.textContent).toContain(
+      'not persisted'
+    );
+    expect(root.querySelector('[data-action="metta-define"]')).toBeNull();
+    const space = root.querySelector('[data-action="metta-space"] option') as HTMLOptionElement;
+    expect(space.disabled).toBe(true);
 
     applyServerMessage({
       type: 'knowledge.mettaResult',
@@ -86,7 +202,9 @@ describe('P1 MeTTa space depth', () => {
       unavailable: true,
     });
     await el.updateComplete;
-    expect(root.querySelector('[data-action="metta-unavailable"]')?.textContent).toContain('MeTTa is unavailable');
+    expect(root.querySelector('[data-action="metta-unavailable"]')?.textContent).toContain(
+      'MeTTa is unavailable'
+    );
     host.remove();
   });
 });

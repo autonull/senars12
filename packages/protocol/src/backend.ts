@@ -8,6 +8,7 @@ import type {
   KnowledgeAuditEntry,
   KnowledgeClaimFrame,
   KnowledgeContradictionFrame,
+  KnowledgeMettaStatus,
 } from './knowledge';
 import { AgentCapabilities, type AgentCapabilities as AgentCapabilitiesType } from './capabilities';
 
@@ -152,6 +153,7 @@ export interface AgentKnowledgeOps {
     query: string,
     options?: { mode?: 'auto' | 'filter' | 'eval'; space?: string }
   ): Promise<AgentMettaResult>;
+  mettaStatus?(): Promise<KnowledgeMettaStatus>;
 }
 
 export interface AgentArtifactOps {

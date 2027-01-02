@@ -550,6 +550,33 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
   gzip; fits existing cap); root `pnpm typecheck`,
   `pnpm capability:map:check`, `pnpm capability:inventory:check`.
 
+### Session 16 — P14 MeTTa inspection and space depth complete
+- Added read-only `knowledge.metta.status` / `knowledge.mettaStatus` frames
+  and `createMettaStatus()` inspection:
+  - probes the `@senars/metta` runtime with a bounded arithmetic expression and
+    reports honest `available | unavailable` health with reason;
+  - lists the `nar-beliefs` space with live atom count and explicit unavailable
+    reason when no NAR runtime is attached;
+  - reports operation availability: `filter`, stateless `eval`, and honest
+    unavailable reasons for unsupported `define` (not persisted) and `rewrite`
+    (no rewrite traces exposed).
+- Upgraded `s-knowledge-metta`: engine health, structured space selector with
+  atom counts, operation availability readout, and a define/rewrite form that
+  appears only when the operation is available (otherwise explains why).
+- Backend status support wired through `AgentKnowledgeOps.mettaStatus`; handlers
+  return an explicit unavailable snapshot for backends without it.
+- Bundle budget raised 560.0 → 562.0 KiB deliberately (+0.8 KiB gzip).
+- Regenerated `docs/capability-inventory.json` for the new exported protocol
+  schemas (exported symbols 6890 → 6904); capability preservation gate passes.
+- Tests extended: status service honesty (live/absent NAR, operations), protocol
+  directions/handlers, real WS round-trip, unavailable backend fallback, panel
+  health/spaces/define/unavailable states.
+- Verification green: UI `pnpm typecheck`, `pnpm test:unit` (176 files / 1290
+  tests), `pnpm test:design` (17), `pnpm test:a11y` (4), `pnpm test:craft`
+  (314), `pnpm generate:visual-cells:check`, `pnpm build` (560.8 / 562.0 KiB
+  gzip; raised cap); root `pnpm typecheck`, `pnpm capability:map:check`,
+  `pnpm capability:inventory:check`.
+
 ---
 
 ## 3. Phases
@@ -756,6 +783,16 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
   now empty; only intentional CLI-only entries remain).
 - [x] Tests: channel states, protocol directions/handlers, real WS round-trip,
   panel rendering, capability-map statuses.
+### P14 — MeTTa inspection and space depth
+- [x] Add read-only `knowledge.metta.status` snapshot: engine health probe,
+  space catalog with atom counts, operation availability (`filter`, stateless
+  `eval`, unsupported `define`/`rewrite` with explicit reasons).
+- [x] Surface engine health, structured space selector, operation availability
+  and conditional define/rewrite form in `s-knowledge-metta`.
+- [x] Wire `AgentKnowledgeOps.mettaStatus` through NAR backend and honest
+  unavailable fallback for backends without status support.
+- [x] Tests: status service honesty, protocol directions/handlers, real WS
+  round-trip, panel health/spaces/define/unavailable states, bundle budget.
 
 ---
 
@@ -874,10 +911,13 @@ Deliberately excluded during active development:
 6. **P4 polish + visual matrix bookkeeping**; do not run compare unless an
    explicit stabilization task requests it.
 
-**Remaining work after Session 15**: TODO38 is complete (P0–P13 all checked).
+**Remaining work after Session 16**: TODO38 is complete (P0–P14 all checked).
 Both `protocol-ready` and `missing probe` buckets are empty. The seven remaining
 CLI-only capability entries are intentional: `game.conversation` and
 `game.metagame` need a live NAR/system-one runtime, `transport.cli/irc/mcp/stdio`
 are separate-process transports, and `analyzer.constants` is a shared helper.
+MeTTa defines/rewrite traces remain honestly unavailable because the current
+stateless runtime does not persist definitions or expose reduction traces; a
+future plan would need runtime-level support before wiring those controls.
 Future work should start from a new plan. Keep visual compare/baseline updates
 as an explicit stabilization task, never a routine gate during active UI work.

@@ -5,9 +5,13 @@ import { createAdaptiveBackend } from '../../src/server/backends/adaptive';
 import { createNarKnowledgeOps } from '../../src/server/backends/nar';
 import {
   createMettaBrowse,
+  createMettaStatus,
   createNotebookArtifacts,
   createShareLinks,
+  MAX_METTA_ATOMS,
 } from '../../src/server/knowledge-artifacts';
+import { createServerProtocolCatalog } from '../../src/server/protocol-server';
+import { PROTOCOL_SPECS } from '../../src/client/core/protocol-defs';
 import { createKnowledgeCuration } from '../../src/server/knowledge-curation';
 import { startUI } from '../../src/server/index';
 import type { NarLike } from '../../src/server/server-utils';
@@ -69,6 +73,43 @@ describe('P6 MeTTa browse, notebook export/share and NAR curation wiring', () =>
     expect(badSpace.error).toContain('Unknown MeTTa space');
   });
 
+  it('inspects MeTTa engine health, spaces and operation availability honestly', async () => {
+    const nar = fakeNar();
+    const inspect = createMettaStatus(() => nar);
+    const status = await inspect();
+    expect(status.availability.available).toBe(true);
+    expect(status.engine).toMatchObject({ id: 'engine.metta', status: 'available' });
+    expect(status.spaces).toEqual([
+      {
+        id: 'nar-beliefs',
+        source: 'nar-beliefs',
+        atomCount: 2,
+        availability: { available: true },
+      },
+    ]);
+    const ops = Object.fromEntries(status.operations.map((op) => [op.id, op]));
+    expect(ops['filter']?.availability.available).toBe(true);
+    expect(ops['eval']?.availability.available).toBe(true);
+    expect(ops['define']?.availability.available).toBe(false);
+    expect(ops['define']?.availability.reason).toContain('not persisted');
+    expect(ops['rewrite']?.availability.available).toBe(false);
+    expect(ops['rewrite']?.availability.reason).toContain('Rewrite traces');
+    expect(status.maxAtoms).toBe(MAX_METTA_ATOMS);
+
+    const absent = await createMettaStatus(() => undefined)();
+    expect(absent.spaces[0]?.availability).toMatchObject({
+      available: false,
+      reason: expect.stringContaining('No NAR runtime'),
+    });
+  });
+
+  it('registers MeTTa status frames with directions and handlers', () => {
+    const catalog = createServerProtocolCatalog();
+    expect(PROTOCOL_SPECS['knowledge.metta.status']?.direction).toBe('toServer');
+    expect(catalog.get('knowledge.metta.status' as never)?.handleServer).toBeTypeOf('function');
+    expect(PROTOCOL_SPECS['knowledge.mettaStatus']?.direction).toBe('toClient');
+  });
+
   it('exports notebook briefs in markdown, mermaid and narsese and creates share links', async () => {
     const nar = fakeNar();
     const curation = createKnowledgeCuration(() => nar);
@@ -108,13 +149,45 @@ describe('P6 MeTTa browse, notebook export/share and NAR curation wiring', () =>
       ws.send(JSON.stringify({ type: 'artifacts.export', format: 'narsese' }));
       ws.send(JSON.stringify({ type: 'share.create', title: 'Brief', focus: '(robin --> bird)' }));
       ws.send(JSON.stringify({ type: 'knowledge.metta.query', query: '(+ 2 3)' }));
+      ws.send(JSON.stringify({ type: 'knowledge.metta.status' }));
       await waitFor(() =>
-        ['artifacts.listed', 'artifacts.content', 'artifacts.exported', 'share.created', 'knowledge.mettaResult']
-          .every((type) => frames.some((f) => f.type === type))
+        [
+          'artifacts.listed',
+          'artifacts.content',
+          'artifacts.exported',
+          'share.created',
+          'knowledge.mettaResult',
+          'knowledge.mettaStatus',
+        ].every((type) => frames.some((f) => f.type === type))
       );
       expect(frames.find((f) => f.type === 'artifacts.exported')?.content).toContain('(robin --> bird).');
       expect(frames.find((f) => f.type === 'share.created')?.url).toContain('focus=');
       expect(frames.find((f) => f.type === 'knowledge.mettaResult')?.result).toBe('5');
+      const mettaStatus = frames.find((f) => f.type === 'knowledge.mettaStatus')?.status;
+      expect(mettaStatus?.engine?.status).toBe('available');
+      expect(mettaStatus?.spaces?.[0]?.atomCount).toBe(2);
+      ws.close();
+    } finally {
+      await server.close();
+    }
+  });
+
+  it('reports unavailable MeTTa inspection for backends without status support', async () => {
+    const backend = createAdaptiveBackend({
+      knowledge: {
+        contradictions: async () => [],
+        claim: async () => undefined,
+        metta: async () => ({ query: '', atoms: [] }),
+      },
+    });
+    const server = await startUI(undefined, { port: 0, backends: [backend], activeBackendId: 'adaptive' });
+    try {
+      const { ws, frames } = await connect(server.address().port);
+      ws.send(JSON.stringify({ type: 'knowledge.metta.status' }));
+      await waitFor(() => frames.some((f) => f.type === 'knowledge.mettaStatus'));
+      const status = frames.find((f) => f.type === 'knowledge.mettaStatus')?.status;
+      expect(status?.availability.available).toBe(false);
+      expect(status?.availability.reason).toContain('unavailable for the active backend');
       ws.close();
     } finally {
       await server.close();

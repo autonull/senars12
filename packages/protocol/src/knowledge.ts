@@ -75,6 +75,45 @@ export const KnowledgeMettaModeSchema = z.enum(['auto', 'filter', 'eval']);
 export type KnowledgeMettaMode = z.infer<typeof KnowledgeMettaModeSchema>;
 export const KnowledgeMettaResultFormatSchema = z.enum(['list', 'eval', 'define', 'error']);
 export type KnowledgeMettaResultFormat = z.infer<typeof KnowledgeMettaResultFormatSchema>;
+export const KnowledgeMettaAvailabilitySchema = z.object({
+  available: z.boolean(),
+  reason: z.string().optional(),
+});
+export type KnowledgeMettaAvailability = z.infer<typeof KnowledgeMettaAvailabilitySchema>;
+export const KnowledgeMettaEngineSchema = z.object({
+  id: z.literal('engine.metta'),
+  provider: z.string(),
+  status: z.enum(['available', 'unavailable', 'misconfigured', 'offline']),
+  reason: z.string().optional(),
+});
+export type KnowledgeMettaEngine = z.infer<typeof KnowledgeMettaEngineSchema>;
+export const KnowledgeMettaSpaceSchema = z.object({
+  id: z.string(),
+  source: z.enum(['nar-beliefs', 'runtime']),
+  atomCount: z.number().int().nonnegative(),
+  availability: KnowledgeMettaAvailabilitySchema,
+});
+export type KnowledgeMettaSpace = z.infer<typeof KnowledgeMettaSpaceSchema>;
+export const KnowledgeMettaOperationIdSchema = z.enum(['filter', 'eval', 'define', 'rewrite']);
+export type KnowledgeMettaOperationId = z.infer<typeof KnowledgeMettaOperationIdSchema>;
+export const KnowledgeMettaOperationSchema = z.object({
+  id: KnowledgeMettaOperationIdSchema,
+  availability: KnowledgeMettaAvailabilitySchema,
+  stateless: z.boolean().optional(),
+});
+export type KnowledgeMettaOperation = z.infer<typeof KnowledgeMettaOperationSchema>;
+export const KnowledgeMettaStatusSchema = z.object({
+  availability: KnowledgeMettaAvailabilitySchema,
+  engine: KnowledgeMettaEngineSchema,
+  spaces: z.array(KnowledgeMettaSpaceSchema),
+  operations: z.array(KnowledgeMettaOperationSchema),
+  maxAtoms: z.number().int().positive(),
+});
+export type KnowledgeMettaStatus = z.infer<typeof KnowledgeMettaStatusSchema>;
+export const KnowledgeMettaStatusMsg = msg('knowledge.metta.status', {});
+export const KnowledgeMettaStatusListedMsg = msg('knowledge.mettaStatus', {
+  status: KnowledgeMettaStatusSchema,
+});
 export const KnowledgeMettaQueryMsg = msg('knowledge.metta.query', {
   query: z.string().default(''),
   mode: KnowledgeMettaModeSchema.default('auto'),
