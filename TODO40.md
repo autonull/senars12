@@ -219,9 +219,14 @@ visual determinism.
   `graph-surface.ts` 959 → 920 lines.
 - **Visual determinism:** `graph-belief-derivation` now uses deterministic
   `concentric` layout and refreshed baseline; verified fresh and warm runs.
-- **Next candidates:** extract graph-surface test-API mounting into a focused
-  module; group remaining intent definitions by domain; prune remaining large
-  UI modules opportunistically.
+
+**Status:** ✅ Iteration 4 complete (2027-01-02). Test seam isolated.
+
+- **Graph test API split:** extracted `graph-surface-test-api.ts` with explicit
+  deps; `graph-surface.ts` 920 → 866 lines, same `window.__testApi` contract.
+- **Next candidates:** group remaining intent definitions by domain; prune
+  remaining large UI modules opportunistically (`intent-registry.ts`, `store.ts`,
+  `config-hud.ts`).
 
 ## Verification commands
 

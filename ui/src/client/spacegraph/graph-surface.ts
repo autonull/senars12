@@ -27,7 +27,6 @@ import {
   coalesce,
   eventBus,
   linkRefFor,
-  mountTestApi,
   narsBackend,
   projectWorkspaceGraph,
   resolveBlockRef,
@@ -67,6 +66,7 @@ import {
   renderPeekLens,
 } from './graph-surface-overlays';
 import { graphSurfaceStyles } from './graph-surface-styles';
+import { mountGraphTestApi } from './graph-surface-test-api';
 import { clearTelemetryOverlay, syncTelemetryOverlay } from './graph-surface-telemetry';
 import './../components/graph-minimap';
 import './../components/graph-popover';
@@ -347,74 +347,20 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
   }
 
   private mountApi(): void {
-    mountTestApi(this.apiNamespace, {
-      getNodeCount: () => this.sg?.nodeCount ?? 0,
-      getEdgeCount: () => this.sg?.edgeCount ?? 0,
-      getNodeData: (id: string) => this.sg?.getNode(id)?.data ?? null,
-      getNodePosition: (id: string) => {
-        const node = this.sg?.getNode(id) as unknown as
-          | { position?: unknown; object?: { position?: unknown } }
-          | undefined;
-        return node?.object?.position ?? node?.position ?? null;
-      },
-      getEdgeData: (source: string, target: string) =>
-        $graphEdges.get().get(`${source}->${target}`) ?? null,
-      getAllNodeIds: () => {
-        const engineIds = new Set($graphNodes.get().keys());
-        const all = [...(this.sg?.graph.nodes.values() ?? [])].map((node: any) => String(node?.id ?? ''));
-        return [...all.filter((id) => engineIds.has(id)), ...all.filter((id) => !engineIds.has(id))];
-      },
-      getAllEdgeIds: () => {
-        const engineIds = new Set($graphEdges.get().keys());
-        const all = [...(this.sg?.graph.edges.values() ?? [])].map((edge: any) => String(edge?.id ?? ''));
-        return [...all.filter((id) => engineIds.has(id)), ...all.filter((id) => !engineIds.has(id))];
-      },
-      getAllEdges: () => {
-        const engineIds = new Set($graphEdges.get().keys());
-        const all = [...(this.sg?.graph.edges.values() ?? [])].map((edge: any) => ({
-          id: String(edge?.id ?? ''),
-          source: String(edge?.source?.id ?? edge?.source ?? ''),
-          target: String(edge?.target?.id ?? edge?.target ?? ''),
-        }));
-        return [...all.filter((edge) => engineIds.has(edge.id)), ...all.filter((edge) => !engineIds.has(edge.id))];
-      },
-      clickNode: (id: string) => this.selectNode(id, false),
-      selectBlock: (id: string) => setWorkspaceSelection([id]),
-      clickEdge: (source: string, target: string) =>
-        this.selectEdge(`${source}->${target}`, source, target),
-      focusNode: (id: string) => this.adapter?.focus(id),
-      setGraphData: (nodes: Map<string, any>, edges: Map<string, any>) => {
-        $graphNodes.set(nodes);
-        $graphEdges.set(edges);
-      },
-      setLayout: (name: string, opts: { fit?: boolean } = {}) => {
+    mountGraphTestApi({
+      namespace: this.apiNamespace,
+      getAdapter: () => this.adapter,
+      getSg: () => this.sg,
+      getSpec: () => this.spec,
+      getScope: () => this.scope,
+      selectNode: (id, shiftKey) => this.selectNode(id, shiftKey),
+      selectEdge: (key, source, target) => this.selectEdge(key, source, target),
+      setLayout: (name, opts) => {
         if (this.scope) this.scope.layout.set(name);
         else setActiveLayout(name);
         this.runLayoutAndFit(name, { fit: opts.fit ?? true, animate: false }, opts.fit ?? true);
       },
-      getViewport: () => {
-        const vp = this.adapter?.getViewport() ?? { x: 0, y: 0, zoom: 1 };
-        return { zoom: vp.zoom, pan: { x: vp.x, y: vp.y }, x: vp.x, y: vp.y };
-      },
-      getHtmlBodyBudget: () => {
-        const labels = this.spec?.nodes.filter((n) => n.workspace && n.visible !== false) ?? [];
-        return { mounted: labels.length, hidden: 0 };
-      },
-      setZoom: (level: number) => {
-        this.sg?.setZoom(level);
-        if (this.scope) {
-          const cur = this.scope.viewport.get();
-          this.scope.viewport.set({ ...cur, zoom: level });
-        } else {
-          const cur = $viewport.get();
-          $viewport.set({ ...cur, zoom: level });
-        }
-      },
-      getRenderedNodeSizes: () =>
-        [...(this.sg?.graph.nodes.values() ?? [])]
-          .filter((node: any) => node?.data?.workspace !== true)
-          .map((node: any) => ({ id: String(node.id), size: 56 })),
-      ...this.extraTestApi(),
+      extra: () => this.extraTestApi(),
     });
   }
 
