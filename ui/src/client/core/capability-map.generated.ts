@@ -3,8 +3,8 @@ import type { CapabilityMap } from './capability-map-types';
 export const CAPABILITY_MAP: CapabilityMap = {
   "generatedBy": "scripts/capability-map.ts — DO NOT EDIT (regenerate: pnpm capability:map)",
   "summary": {
-    "UI-wired": 87,
-    "protocol-ready": 61,
+    "UI-wired": 91,
+    "protocol-ready": 57,
     "CLI-only": 7,
     "missing probe": 0
   },
@@ -2402,10 +2402,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "reasoning",
       "owner": "premise-strategies",
       "behavior": "Primitive premise operations",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Premise inspector lists primitive strategies, sources/scorers/filters and strategy module availability read-only."
       },
       "dependsOn": [],
       "tests": [],
@@ -2419,10 +2419,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "reasoning",
       "owner": "premise-strategies",
       "behavior": "Uses Prolog-style resolution for premises",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Premise inspector lists primitive strategies, sources/scorers/filters and strategy module availability read-only."
       },
       "dependsOn": [],
       "tests": [],
@@ -2436,10 +2436,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "reasoning",
       "owner": "premise-strategies",
       "behavior": "Selects premises for inference steps",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Premise inspector lists primitive strategies, sources/scorers/filters and strategy module availability read-only."
       },
       "dependsOn": [],
       "tests": [],
@@ -2453,10 +2453,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "reasoning",
       "owner": "premise-strategies",
       "behavior": "Links premises via term relationships",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Premise inspector lists primitive strategies, sources/scorers/filters and strategy module availability read-only."
       },
       "dependsOn": [],
       "tests": [],

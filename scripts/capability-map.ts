@@ -114,6 +114,9 @@ const statusFor = (entry: ManifestEntry): { status: CapabilityStatus; reason?: s
   if (entry.id.startsWith('nl.')) {
     return { status: 'UI-wired', reason: 'NL inspector lists pipeline components and live formalizer/LM availability read-only.' };
   }
+  if (entry.id.startsWith('premise.')) {
+    return { status: 'UI-wired', reason: 'Premise inspector lists primitive strategies, sources/scorers/filters and strategy module availability read-only.' };
+  }
   if (entry.id.startsWith('game.')) {
     return ARCADE_WIRED_GAMES.has(entry.id)
       ? { status: 'UI-wired', reason: 'Arcade workbench lists and runs this game deterministically over arcade.* protocol.' }

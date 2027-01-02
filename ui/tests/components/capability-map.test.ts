@@ -70,6 +70,7 @@ describe('P1 capability map surface and generated product map', () => {
     expect(capabilityMap.entries.find((entry) => entry.id === 'oracle.engine.custom')?.status).toBe('UI-wired');
     expect(capabilityMap.entries.find((entry) => entry.id === 'faculty.evaluation')?.status).toBe('UI-wired');
     expect(capabilityMap.entries.find((entry) => entry.id === 'nl.classifier')?.status).toBe('UI-wired');
+    expect(capabilityMap.entries.find((entry) => entry.id === 'premise.selection')?.status).toBe('UI-wired');
   });
 
   it('filters generated entries by category, status and query', () => {

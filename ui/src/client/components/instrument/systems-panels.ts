@@ -5,6 +5,7 @@ import type {
   ImprovementProposal,
   LearningStatus,
   NlStatus,
+  PremiseStatus,
   RlStatus,
   SystemsAvailability,
 } from '@senars/protocol/index';
@@ -16,6 +17,7 @@ import {
   $facultyStatus,
   $focusStatus,
   $nlStatus,
+  $premiseStatus,
   $knowledgeAudit,
   $learningStatus,
   $loopStatus,
@@ -908,6 +910,70 @@ export class SNlPanel extends SystemsPanelBase {
   }
 }
 
+@customElement('s-premise-panel')
+export class SPremisePanel extends SystemsPanelBase {
+  protected requestType = 'premise.status';
+  protected heading = 'Premise Strategies';
+  protected watchStatus(): void {
+    this.watch($premiseStatus);
+  }
+
+  protected override renderBody(): TemplateResult {
+    const status: PremiseStatus | null = $premiseStatus.get();
+    if (!status) return html`${this.renderHead('not loaded')}${this.renderPending('premise')}`;
+    if (!status.availability.available) {
+      return html`${this.renderHead('unavailable')}
+        ${availabilityEmpty(status.availability, 'Premise inspection unavailable')}`;
+    }
+    const strategies = [
+      ['Term link', status.termLink],
+      ['Prolog resolution', status.prologResolution],
+      ['Selection', status.selection],
+    ] as const;
+    return html`
+      ${this.renderHead(`${status.primitives.length} primitive(s) · ${status.sources.length} sources · ${status.scorers.length} scorers`)}
+      <div class="body">
+        <section aria-label="Premise primitives">
+          <h4>Primitive strategies</h4>
+          <div class="scroll">
+            <table>
+              <tr><th>Name</th><th>Description</th><th>Sample</th><th>Limit</th><th>Filters</th></tr>
+              ${status.primitives.map(
+                (primitive) => html`<tr data-action="premise-primitive-row" data-primitive=${primitive.name}>
+                  <td>${primitive.name}</td>
+                  <td>${primitive.description}</td>
+                  <td>${primitive.sampleSize}</td>
+                  <td>${primitive.limit}</td>
+                  <td>${primitive.filters.map((filter) => (typeof filter === 'string' ? filter : `highConfidence:${filter.highConfidence}`)).join(', ') || '—'}</td>
+                </tr>`
+              )}
+            </table>
+          </div>
+        </section>
+        <section aria-label="Premise pipeline vocabulary">
+          <h4>Sources, scorers &amp; filters</h4>
+          <span class="muted" data-action="premise-sources">sources: ${status.sources.join(', ')}</span>
+          <span class="muted" data-action="premise-scorers">scorers: ${status.scorers.join(', ')}</span>
+          <span class="muted" data-action="premise-filters">filters: ${status.filters.join(', ')}</span>
+        </section>
+        <section aria-label="Premise strategy modules">
+          <h4>Strategy modules</h4>
+          <div class="list">
+            ${strategies.map(
+              ([label, availability]) => html`<div class="row-card" data-action="premise-module-row" data-module=${label.toLowerCase().replace(/\s+/g, '-')}>
+                <div class="row">
+                  <strong>${label}</strong>
+                  <span class="pill ${availability.available ? 'on' : 'unavailable'}">${availability.available ? 'available' : 'unavailable'}</span>
+                </div>
+                ${availability.reason ? html`<span class="muted">${availability.reason}</span>` : nothing}
+              </div>`
+            )}
+          </div>
+        </section>
+      </div>`;
+  }
+}
+
 defineSurface(
   { id: 'autonomy-panel', title: 'Autonomy', group: 'instrument', a11y: { role: 'region' }, capability: 'reasoning', placement: 'panel' },
   SAutonomyPanel
@@ -948,6 +1014,10 @@ defineSurface(
   { id: 'nl-panel', title: 'Natural Language', group: 'instrument', a11y: { role: 'region' }, capability: 'reasoning', placement: 'panel' },
   SNlPanel
 );
+defineSurface(
+  { id: 'premise-panel', title: 'Premise Strategies', group: 'instrument', a11y: { role: 'region' }, capability: 'reasoning', placement: 'panel' },
+  SPremisePanel
+);
 
 declare global {
   interface HTMLElementTagNameMap {
@@ -961,5 +1031,6 @@ declare global {
     's-focus-panel': SFocusPanel;
     's-faculty-panel': SFacultyPanel;
     's-nl-panel': SNlPanel;
+    's-premise-panel': SPremisePanel;
   }
 }

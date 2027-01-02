@@ -131,3 +131,7 @@ export async function handleFacultyStatus(ctx: ServerHandlerContext): Promise<vo
 export async function handleNlStatus(ctx: ServerHandlerContext): Promise<void> {
   reply(ctx, { type: 'nl.statusListed', status: systemsService.nl(runtimeOf(ctx)) });
 }
+
+export async function handlePremiseStatus(ctx: ServerHandlerContext): Promise<void> {
+  reply(ctx, { type: 'premise.statusListed', status: systemsService.premise() });
+}

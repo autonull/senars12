@@ -8,6 +8,7 @@ import type {
   LearningStatus,
   LoopStatus,
   NlStatus,
+  PremiseStatus,
   RlStatus,
   RlfpStatus,
   SelfStatus,
@@ -15,6 +16,12 @@ import type {
 } from '@senars/protocol/index';
 import { CORE_FACULTIES } from '@senars/faculties';
 import { BASELINE_ARM_CONFIGS } from '@senars/rl';
+import {
+  PREMISE_FILTER_NAMES,
+  PREMISE_SCORER_NAMES,
+  PREMISE_SOURCE_NAMES,
+} from '@senars/strategies/premise/config';
+import { PREMISE_PRIMITIVES } from '@senars/strategies/premise/selection-strategies';
 import { DECISION_AXES, DECISION_CALL_SITES, DECISION_POSITIONS, DECISION_QUERIES } from '@senars/decision/call-sites';
 import { APPRAISAL_DIMENSIONS } from '@senars/loop/appraisal-types';
 import { CONTRACT_TYPES, createContractRegistry } from '@senars/loop/contract';
@@ -968,6 +975,37 @@ export function nlStatus(runtime?: SystemsRuntime): NlStatus {
   };
 }
 
+export function premiseStatus(): PremiseStatus {
+  const library = (reason: string): SystemsAvailability => ({ available: true, reason });
+  return {
+    availability: { available: true },
+    primitives: Object.entries(PREMISE_PRIMITIVES).map(([name, spec]) => {
+      const filters = 'filters' in spec && spec.filters ? spec.filters : [];
+      return {
+        name,
+        description: spec.description,
+        sampleSize: spec.sampleSize,
+        limit: spec.limit,
+        filters: filters.map((filter) =>
+          typeof filter === 'string' ? filter : { highConfidence: filter.highConfidence }
+        ),
+      };
+    }),
+    sources: [...PREMISE_SOURCE_NAMES],
+    scorers: [...PREMISE_SCORER_NAMES],
+    filters: [...PREMISE_FILTER_NAMES],
+    termLink: library(
+      'Library strategies (TermLinkStrategy/EmbeddingLinkStrategy); no live selection attached.'
+    ),
+    prologResolution: library(
+      'Library strategy (PrologResolutionStrategy); no live selection attached.'
+    ),
+    selection: library(
+      'Library strategies (createPremiseStrategy/CompositeStrategy); no live selection attached.'
+    ),
+  };
+}
+
 export interface SystemsService {
   autonomy(runtime?: SystemsRuntime): AutonomyStatus;
   self(runtime?: SystemsRuntime, extras?: SystemsExtras): SelfStatus;
@@ -979,6 +1017,7 @@ export interface SystemsService {
   focus(runtime?: SystemsRuntime): FocusStatus;
   faculty(runtime?: SystemsRuntime): FacultyStatus;
   nl(runtime?: SystemsRuntime): NlStatus;
+  premise(): PremiseStatus;
 }
 
 export const createSystemsService = (): SystemsService => ({
@@ -992,6 +1031,7 @@ export const createSystemsService = (): SystemsService => ({
   focus: focusStatus,
   faculty: facultyStatus,
   nl: nlStatus,
+  premise: premiseStatus,
 });
 
 export const systemsService = createSystemsService();

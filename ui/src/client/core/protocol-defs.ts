@@ -82,6 +82,8 @@ import {
   FacultyStatusMsg,
   NlStatusListedMsg,
   NlStatusMsg,
+  PremiseStatusListedMsg,
+  PremiseStatusMsg,
   KnowledgeUndoneMsg,
   KnowledgeUndoMsg,
   KnowledgeRedoMsg,
@@ -303,6 +305,12 @@ export const PROTOCOL_SPECS: Readonly<Record<string, ProtocolSpec>> = {
   ),
   'nl.status': toServer('nl.status', 'NL Status', NlStatusMsg),
   'nl.statusListed': toClient('nl.statusListed', 'NL Status Listed', NlStatusListedMsg),
+  'premise.status': toServer('premise.status', 'Premise Status', PremiseStatusMsg),
+  'premise.statusListed': toClient(
+    'premise.statusListed',
+    'Premise Status Listed',
+    PremiseStatusListedMsg
+  ),
   'agent.select': toServer('agent.select', 'Agent Select', AgentSelectMsg),
   'agent.backends': toClient('agent.backends', 'Agent Backends', AgentBackendsMsg),
   'agent.status': toClient('agent.status', 'Agent Status', AgentStatusMsg),

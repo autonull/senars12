@@ -11,6 +11,7 @@ import {
   $focusStatus,
   $knowledgeAudit,
   $nlStatus,
+  $premiseStatus,
   $learningStatus,
   $loopStatus,
   $rlfpStatus,
@@ -333,6 +334,32 @@ const nlStatus = {
   ],
 };
 
+const premiseStatus = {
+  availability: { available: true },
+  primitives: [
+    {
+      name: 'resolution',
+      description: 'Inheritance-focused resolution strategy',
+      sampleSize: 15,
+      limit: 5,
+      filters: ['inheritanceOnly'],
+    },
+    {
+      name: 'goal-driven',
+      description: 'Prioritize high-confidence beliefs related to goals',
+      sampleSize: 20,
+      limit: 5,
+      filters: [{ highConfidence: 0.7 }],
+    },
+  ],
+  sources: ['concepts', 'bag'],
+  scorers: ['priority', 'recency'],
+  filters: ['inheritanceOnly', 'sharedAtoms'],
+  termLink: { available: true, reason: 'Library strategies; no live selection attached.' },
+  prologResolution: { available: true, reason: 'Library strategy; no live selection attached.' },
+  selection: { available: true, reason: 'Library strategies; no live selection attached.' },
+};
+
 describe('P2 systems inspector panels', () => {
   beforeEach(() => {
     startFakeWs();
@@ -346,6 +373,7 @@ describe('P2 systems inspector panels', () => {
     $focusStatus.set(null);
     $facultyStatus.set(null);
     $nlStatus.set(null);
+    $premiseStatus.set(null);
     $agentBudget.set(null);
     $agentDelegations.set([]);
     $knowledgeAudit.set([]);
@@ -365,6 +393,7 @@ describe('P2 systems inspector panels', () => {
       ['s-focus-panel', 'focus.status'],
       ['s-faculty-panel', 'faculty.status'],
       ['s-nl-panel', 'nl.status'],
+      ['s-premise-panel', 'premise.status'],
     ] as const) {
       const { host, el } = await mount(tag);
       expect(frames).toContainEqual({ type });
@@ -578,6 +607,25 @@ describe('P2 systems inspector panels', () => {
     );
     expect(el.shadowRoot?.querySelector('[data-component="nl.formalizer"]')?.textContent).toContain(
       'Formalizer'
+    );
+    host.remove();
+  });
+
+  it('renders premise primitives, vocabulary and strategy modules', async () => {
+    const { host, el } = await mount('s-premise-panel');
+    applyServerMessage({ type: 'premise.statusListed', status: premiseStatus });
+    await el.updateComplete;
+    expect(el.shadowRoot?.querySelector('[data-primitive="resolution"]')?.textContent).toContain(
+      'inheritanceOnly'
+    );
+    expect(el.shadowRoot?.querySelector('[data-primitive="goal-driven"]')?.textContent).toContain(
+      'highConfidence:0.7'
+    );
+    expect(el.shadowRoot?.querySelector('[data-action="premise-sources"]')?.textContent).toContain(
+      'concepts'
+    );
+    expect(el.shadowRoot?.querySelector('[data-module="term-link"]')?.textContent).toContain(
+      'available'
     );
     host.remove();
   });

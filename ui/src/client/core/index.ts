@@ -378,6 +378,7 @@ export {
   $focusStatus,
   $facultyStatus,
   $nlStatus,
+  $premiseStatus,
   $knowledgeAudit,
   $lensLayer,
   $lensLayout,

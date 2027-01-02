@@ -446,6 +446,31 @@ export const NlStatusSchema = z.object({
 });
 export type NlStatus = z.infer<typeof NlStatusSchema>;
 
+const PremiseFilterSchema = z.union([
+  z.string(),
+  z.object({ highConfidence: z.number() }),
+]);
+
+const PremisePrimitiveSchema = z.object({
+  name: z.string(),
+  description: z.string(),
+  sampleSize: z.number(),
+  limit: z.number(),
+  filters: z.array(PremiseFilterSchema),
+});
+
+export const PremiseStatusSchema = z.object({
+  availability: SystemsAvailabilitySchema,
+  primitives: z.array(PremisePrimitiveSchema),
+  sources: z.array(z.string()),
+  scorers: z.array(z.string()),
+  filters: z.array(z.string()),
+  termLink: SystemsAvailabilitySchema,
+  prologResolution: SystemsAvailabilitySchema,
+  selection: SystemsAvailabilitySchema,
+});
+export type PremiseStatus = z.infer<typeof PremiseStatusSchema>;
+
 export const AutonomyStatusMsg = msg('autonomy.status', {});
 export const AutonomyStatusListedMsg = msg('autonomy.statusListed', {
   status: AutonomyStatusSchema,
@@ -494,4 +519,9 @@ export const FacultyStatusListedMsg = msg('faculty.statusListed', {
 export const NlStatusMsg = msg('nl.status', {});
 export const NlStatusListedMsg = msg('nl.statusListed', {
   status: NlStatusSchema,
+});
+
+export const PremiseStatusMsg = msg('premise.status', {});
+export const PremiseStatusListedMsg = msg('premise.statusListed', {
+  status: PremiseStatusSchema,
 });

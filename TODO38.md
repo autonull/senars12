@@ -491,6 +491,25 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
   gzip; fits existing cap); root `pnpm typecheck`,
   `pnpm capability:map:check`, `pnpm capability:inventory:check`.
 
+### Session 13 — P11 premise strategy catalog complete
+- Added read-only `premise.status` / `premise.statusListed` protocol frames and
+  `systemsService.premise()`:
+  - lists `PREMISE_PRIMITIVES` (description, sample size, limit, filters);
+  - lists premise source/scorer/filter vocabularies from
+    `@senars/strategies/premise/config`;
+  - reports term-link, Prolog-resolution and selection strategy modules as
+    library capabilities without inventing live selection state.
+- Added lazy `s-premise-panel` to the Systems preset and client atoms/bindings.
+- Capability map wiring: all `premise.*` entries are now `UI-wired`; summary is
+  91 UI-wired / 57 protocol-ready / 7 CLI-only / 0 missing probe.
+- Tests extended: premise catalog service test, frame directions/handlers,
+  real WS round-trip, panel rendering.
+- Verification green: UI `pnpm typecheck`, `pnpm test:unit` (176 files / 1282
+  tests), `pnpm test:design` (17), `pnpm test:a11y` (4), `pnpm test:craft`
+  (314), `pnpm generate:visual-cells:check`, `pnpm build` (559.2 / 560.0 KiB
+  gzip; fits existing cap); root `pnpm typecheck`,
+  `pnpm capability:map:check`, `pnpm capability:inventory:check`.
+
 ---
 
 ## 3. Phases
@@ -670,6 +689,14 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
 - [x] Tests: formalizer/component service states, protocol directions/handlers,
   real WS round-trip, panel rendering.
 
+### P11 — Premise strategy catalog
+- [x] Add read-only `premise.status` snapshot listing primitive strategies,
+  source/scorer/filter vocabularies and strategy module availability.
+- [x] Add lazy `s-premise-panel` to the Systems preset and client atoms/bindings.
+- [x] Mark `premise.*` capabilities `UI-wired` in the generated capability map.
+- [x] Tests: premise catalog, protocol directions/handlers, real WS round-trip,
+  panel rendering.
+
 ---
 
 ## 4. File map
@@ -684,7 +711,7 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
 | Arcade protocol/service | `packages/protocol/src/arcade.ts`, `ui/src/server/arcade-service.ts`, `ui/src/server/arcade-handlers.ts`, `packages/game/src/heuristics.ts`, `tests/nar/rl/baselines/*` |
 | Logic workbench service/protocol | `ui/src/server/logic-service.ts`, `ui/src/server/logic-handlers.ts`, `packages/protocol/src/logic.ts` |
 | Systems inspection service/protocol | `ui/src/server/systems-service.ts`, `ui/src/server/systems-handlers.ts`, `packages/protocol/src/systems.ts` |
-| Analysis + RL baseline + focus + faculty + NL inspection | `packages/self/src/ReasoningAboutReasoning.ts`, `packages/cognitive/src/impls/SelfAnalyzerService.ts`, `packages/faculties/src/specs.ts`, `packages/nl/src/*`, `ui/src/server/systems-service.ts`, `ui/src/client/components/instrument/systems-panels.ts`, `ui/src/client/components/instrument/lazy-systems-panels.ts` |
+| Analysis + RL baseline + focus + faculty + NL + premise inspection | `packages/self/src/ReasoningAboutReasoning.ts`, `packages/cognitive/src/impls/SelfAnalyzerService.ts`, `packages/faculties/src/specs.ts`, `packages/nl/src/*`, `packages/strategies/src/premise/*`, `ui/src/server/systems-service.ts`, `ui/src/client/components/instrument/systems-panels.ts`, `ui/src/client/components/instrument/lazy-systems-panels.ts` |
 | Capability map/inventory | `capability-manifest.json`, `docs/capability-inventory.json`, `scripts/capability-inventory.ts`, `packages/server/src/capabilities.ts`, `components/studio/capability-browser.ts` |
 | Autonomy/self/learning/RLFP/games | `packages/autonomy/src/*`, `packages/self/src/*`, `packages/learning/src/*`, `packages/mining/src/*`, `packages/rlfp/src/*`, `packages/rl/src/*`, `packages/game/src/*`, `packages/game/src/heuristics.ts`, `packages/games/src/*`, `packages/loop/src/*` |
 | Graph/polish leftovers | `ui/src/client/utils/layout-registry.ts`, `core/reasoning-layout.ts`, `components/instrument/derivation-hierarchy.ts`, `spacegraph/graph-view-model.ts`, `components/views/*` |
@@ -760,6 +787,9 @@ Deliberately excluded during active development:
 - **NL inspection shape**: `nl.status` reports the live formalizer kind and LM
   availability plus the NL pipeline components as library modules; it does not
   run translations or invent cache/rewrite state.
+- **Premise inspection shape**: `premise.status` lists primitive strategies and
+  sampling vocabulary read-only; strategy modules are reported as library
+  availability without synthesizing live selection results.
 
 ---
 
@@ -778,12 +808,11 @@ Deliberately excluded during active development:
 6. **P4 polish + visual matrix bookkeeping**; do not run compare unless an
    explicit stabilization task requests it.
 
-**Remaining work after Session 12**: TODO38 is complete (P0–P10 all checked).
+**Remaining work after Session 13**: TODO38 is complete (P0–P11 all checked).
 The `missing probe` bucket is empty. Remaining CLI-only capability entries are
 intentional: `game.conversation` and `game.metagame` need a live NAR/system-one
 runtime, `transport.*` are host transports, and `analyzer.constants` is a
-shared helper. The remaining `protocol-ready` entries are internal
-schemas/oracle operations/premise strategies without dedicated read-only
-runtime state; future work should start from a new plan. Keep visual
-compare/baseline updates as an explicit stabilization task, never a routine gate
-during active UI work.
+shared helper. The remaining `protocol-ready` entries are internal schema
+contracts and oracle operations without dedicated read-only runtime state;
+future work should start from a new plan. Keep visual compare/baseline updates
+as an explicit stabilization task, never a routine gate during active UI work.

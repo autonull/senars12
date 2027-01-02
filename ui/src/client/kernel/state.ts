@@ -41,6 +41,7 @@ import type {
   FocusStatus,
   FacultyStatus,
   NlStatus,
+  PremiseStatus,
 } from '@senars/protocol/index';
 
 export type { GraphNodeData };
@@ -203,6 +204,7 @@ export const $rlStatus = atom<RlStatus | null>(null);
 export const $focusStatus = atom<FocusStatus | null>(null);
 export const $facultyStatus = atom<FacultyStatus | null>(null);
 export const $nlStatus = atom<NlStatus | null>(null);
+export const $premiseStatus = atom<PremiseStatus | null>(null);
 export const $artifacts = atom<ArtifactFrame[]>([]);
 export const $artifactContent = atom<{ id: string; title: string; format: ArtifactFormat; content: string } | null>(null);
 export const $artifactExport = atom<{ filename: string; format: ArtifactFormat; content: string } | null>(null);
