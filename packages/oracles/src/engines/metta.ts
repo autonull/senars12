@@ -5,7 +5,7 @@
 import type { BudgetResource } from '@senars/budget/budget';
 import { parseMeTTa } from '@senars/metta/parser/runtime';
 import { createMeTTa, type MeTTaRuntime } from '@senars/metta/runtime/builder';
-import type { MeTTaAtom } from '@senars/metta/types/ast';
+import { atomToJson, type MeTTaAtom, type MeTTaAtomJson } from '@senars/metta/types/ast';
 import type { OracleConfig, OracleInput } from '../oracle';
 import { PinnedOracle } from '../pinned';
 
@@ -40,12 +40,7 @@ export interface MettaResult {
 }
 
 /** MeTTa atom for JSON serialization. */
-export type MettaAtom =
-  | { kind: 'symbol'; value: string }
-  | { kind: 'number'; value: number }
-  | { kind: 'expression'; operator: MettaAtom; args: MettaAtom[] }
-  | { kind: 'variable'; name: string }
-  | { kind: 'grounded'; type: string; value: string };
+export type MettaAtom = MeTTaAtomJson;
 
 /** MeTTa Oracle configuration. */
 export interface MettaOracleConfig extends OracleConfig {
@@ -70,27 +65,6 @@ export class MettaOracle extends PinnedOracle<MettaInput, MettaResult> {
     this.defaultTimeoutMs = config.defaultTimeoutMs ?? 30000;
     this.defaultMaxSteps = config.defaultMaxSteps ?? 1000;
     this.runtime = createMeTTa();
-  }
-
-  private atomToJson(atom: MeTTaAtom): MettaAtom {
-    switch (atom.kind) {
-      case 0: // SymbolAtom
-        return { kind: 'symbol', value: (atom as any).value };
-      case 1: // VariableAtom
-        return { kind: 'variable', name: (atom as any).name };
-      case 2: // NumberAtom
-        return { kind: 'number', value: (atom as any).value };
-      case 3: // ExpressionAtom
-        return {
-          kind: 'expression',
-          operator: this.atomToJson((atom as any).operator),
-          args: (atom as any).args.map((a: MeTTaAtom) => this.atomToJson(a)),
-        };
-      case 4: // GroundedAtom
-        return { kind: 'grounded', type: (atom as any).type, value: (atom as any).value };
-      default:
-        return { kind: 'symbol', value: String(atom) };
-    }
   }
 
   protected async execute(input: MettaInput): Promise<MettaResult> {
@@ -118,7 +92,7 @@ export class MettaOracle extends PinnedOracle<MettaInput, MettaResult> {
 
       return {
         success: true,
-        results: [this.atomToJson(result as MeTTaAtom)],
+        results: [atomToJson(result as MeTTaAtom)],
         durationMs,
       };
     } catch (e) {

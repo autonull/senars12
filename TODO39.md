@@ -112,18 +112,33 @@ Agile UI testing, and the High-level IDE Development Methodology), and
 
 ### Iteration 1 — Recon + low-risk cleanup and defect fixes
 **Why first:** improves correctness and removes known noise without risky moves.
-- [ ] Build a duplication/stale-change inventory from the hotspots above; verify
+- [x] Build a duplication/stale-change inventory from the hotspots above; verify
   each candidate with file references before editing.
-- [ ] Fix `MettaOracle.atomToJson` using `AtomKind`/shared conversion; add tests
+  - Confirmed: oracle `atomToJson` had stale numeric cases; `ui/package.json`
+    visualizer unused while `packages/ui-components` still uses it; `AGENTS.ui.md`
+    referenced removed `ui/scripts/bundle-budget.ts`; D17 test called removed
+    `Memory.recordRevision`; grid-area regression test already present in
+    `ui/tests/components/composition.test.ts`.
+- [x] Fix `MettaOracle.atomToJson` using `AtomKind`/shared conversion; add tests
   for symbol, number, string, expression, variable, grounded results.
-- [ ] Remove unused visualizer devDependency if `pnpm install` lockfile churn is
+  - Added `atomToJson` + `MeTTaAtomJson` in `packages/metta/src/types/ast.ts`;
+    oracle now reuses it. Tests: `tests/unit/oracles/metta-atom-json.test.ts`.
+- [x] Remove unused visualizer devDependency if `pnpm install` lockfile churn is
   acceptable; otherwise note why deferred.
-- [ ] Reconcile `AGENTS.ui.md` bundle wording/checklist and any stale TODO38
+  - Removed from `ui/package.json`; lockfile trimmed only that importer entry
+    (dependency retained for `packages/ui-components`).
+- [x] Reconcile `AGENTS.ui.md` bundle wording/checklist and any stale TODO38
   references; keep `TODO39.md` as the live plan.
-- [ ] Fix or skip/quarantine root D17 test with explicit reason.
-- [ ] Add/keep regression tests for the grid-area naming fix and `>9` layouts.
+- [x] Fix or skip/quarantine root D17 test with explicit reason.
+  - Rewrote D17 Memory test to exercise public `addTask` revisions +
+    `getRevisionHistory` cap; no skip needed.
+- [x] Add/keep regression tests for the grid-area naming fix and `>9` layouts.
+  - Existing test in `ui/tests/components/composition.test.ts` verified.
 - **Exit:** focused tests + root/UI typecheck green; no UI layout behavior change
-  beyond defect fixes; update notes.
+  beyond defect fixes; update notes. (Done: oracle/revision/grid tests + root/UI
+  typecheck green.)
+
+**Progress:** Iteration 1 complete.
 
 ### Iteration 2 — Systems cluster componentization
 **Why next:** biggest concentration of repeated UI/server code with existing

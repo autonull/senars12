@@ -85,6 +85,7 @@ export type {
   ExpressionAtom,
   GroundedAtom,
   MeTTaAtom,
+  MeTTaAtomJson,
   NumberAtom,
   StringAtom,
   SymbolAtom,
@@ -92,6 +93,7 @@ export type {
 } from './types/ast';
 export {
   AtomKind,
+  atomToJson,
   expr,
   isExpression,
   isGrounded,

@@ -5,6 +5,7 @@ import { KernelActionGate } from '@senars/governance/gates/KernelActionGate';
 import { ResponseCache } from '@senars/lm/service/cache';
 import { Memory } from '@senars/memory/memory';
 import { EGraph } from '@senars/metta/engine/egraph';
+import { atom, Truth } from '@senars/terms';
 import {
   InMemorySessionManager,
   SessionStore,
@@ -153,15 +154,14 @@ describe('Bench 38 — Bounded Runtime', () => {
 
   it('D17 — Memory revision log is capped', () => {
     const memory = new Memory();
-    const record = (memory as unknown as { recordRevision(e: unknown): void }).recordRevision.bind(
-      memory
-    );
+    const term = atom('revised');
     for (let i = 0; i < 1010; i++) {
-      record({ term: '(a-->b)', type: 'revision', timestamp: i, truth: { f: 1, c: 0.9 } });
+      const truth = i % 2 === 0 ? Truth.create(1, 0.9) : Truth.create(0.2, 0.9);
+      memory.addTask(term, 'belief', truth);
     }
-    const log = (memory as unknown as { revisionLog: { size(): number } }).revisionLog;
-    expect(log.size()).toBeLessThanOrEqual(1000);
-    expect(log.size()).toBeGreaterThan(0);
+    const history = memory.getRevisionHistory(term);
+    expect(history.length).toBeLessThanOrEqual(Memory.REVISION_LOG_CAP);
+    expect(history.length).toBeGreaterThan(0);
   });
 
   it('D17 — e-graph saturate() respects the step/node budget', () => {

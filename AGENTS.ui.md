@@ -614,9 +614,10 @@ interaction beyond AA is a quality goal, not a release gate.
 
 ## 9. Performance and efficiency
 
-- **Budget**: bundle-budget checking is currently **disabled** (non-blocking
-  report via `ui/scripts/bundle-budget.ts`; pass `--enforce` for an explicit
-  gate). Optimize later; do not block UI work on size while developing.
+- **Bundle size**: bundle tools, caps and reports were removed in TODO38. Do
+  not reinstate size checks or optimize chunks during refinement iterations
+  (see `TODO39.md`); revisit only after duplication has meaningfully collapsed.
+  Lazy imports remain required (see §11).
 - No object/churn in hot paths (`graph-surface` sync, canvas LOD, streaming
   projections). Prefer batched state updates and memoized projections; keep
   hidden graph panes suspended through `core/activation.ts`.
@@ -714,7 +715,7 @@ maintenance and gzip cost before adding.
    - `pnpm test:craft` (contrast + theme parity + visual contract, `tests/craft/*`)
      — **required whenever a token or color changes**; this is the token gate,
      not `test:design`
-   - `pnpm build` (tokens + production build; bundle-budget gate is disabled)
+   - `pnpm build` (tokens + production build; no bundle-size gate — see §9)
    - E2E: `pnpm exec playwright test --config tests/playwright.config.ts <spec-or-grep>`
      (spawns its own deterministic agent server on `:3456`); golden alias
      `pnpm test:e2e:golden`. Do not use bare `pnpm test:e2e` (no root
@@ -779,7 +780,7 @@ or stale layout just to keep a presentation-coupled test green.
 - [ ] Keyboard, focus ring, contrast, reduced motion, ARIA
 - [ ] No magic numbers; tokens regenerated; no stale `var(--…)`
 - [ ] Shared code extracted; no duplicate surface/composer/panel
-- [ ] Bundle budget respected; lazy imports correct
+- [ ] Lazy imports correct; no bundle-size gates re-added during refinement
 - [ ] Verified dark + light + compact + narrow; relevant tests green
 - [ ] Brittle/stale tests relaxed, skipped with reason, or removed (not worked around); real invariants kept
 

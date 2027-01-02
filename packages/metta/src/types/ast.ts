@@ -80,3 +80,32 @@ export const isNumber = (a: MeTTaAtom): a is NumberAtom => a.kind === AtomKind.N
 export const isString = (a: MeTTaAtom): a is StringAtom => a.kind === AtomKind.String;
 export const isExpression = (a: MeTTaAtom): a is ExpressionAtom => a.kind === AtomKind.Expression;
 export const isGrounded = (a: MeTTaAtom): a is GroundedAtom => a.kind === AtomKind.Grounded;
+
+export type MeTTaAtomJson =
+  | { kind: 'symbol'; value: string }
+  | { kind: 'variable'; name: string }
+  | { kind: 'number'; value: number }
+  | { kind: 'string'; value: string }
+  | { kind: 'expression'; operator: MeTTaAtomJson; args: MeTTaAtomJson[] }
+  | { kind: 'grounded'; op: string; args: MeTTaAtomJson[] };
+
+export function atomToJson(atom: MeTTaAtom): MeTTaAtomJson {
+  switch (atom.kind) {
+    case AtomKind.Symbol:
+      return { kind: 'symbol', value: atom.value };
+    case AtomKind.Variable:
+      return { kind: 'variable', name: atom.name };
+    case AtomKind.Number:
+      return { kind: 'number', value: atom.value };
+    case AtomKind.String:
+      return { kind: 'string', value: atom.value };
+    case AtomKind.Expression:
+      return {
+        kind: 'expression',
+        operator: atomToJson(atom.operator),
+        args: atom.args.map(atomToJson),
+      };
+    case AtomKind.Grounded:
+      return { kind: 'grounded', op: atom.op, args: atom.args.map(atomToJson) };
+  }
+}

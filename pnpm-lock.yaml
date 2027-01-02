@@ -3062,9 +3062,6 @@ importers:
       lightningcss:
         specifier: 'catalog:'
         version: 1.33.0
-      rollup-plugin-visualizer:
-        specifier: ^5.14.0
-        version: 5.14.0(rolldown@1.5.1)(rollup@4.69.3)
       storybook:
         specifier: ^8.4.0
         version: 8.6.19
