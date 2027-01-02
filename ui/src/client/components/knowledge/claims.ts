@@ -80,8 +80,8 @@ export class KnowledgeClaims extends KnowledgeSurfaceBase {
         <div data-action="claim-detail">
           <div class="id">${claim.term}</div>
           <div class="mono">${claim.truth ? `f=${claim.truth.f.toFixed(2)} c=${claim.truth.c.toFixed(2)}` : `${glyphText('unknown')} no truth`} · ${claim.evidenceCount} evidence</div>
-          <div class="muted">Sources: ${claim.sources.length ? claim.sources.map((src, i) => html`${i > 0 ? ', ' : ''}${glyphSpan(sourceGlyphId(src), glyphMeta(sourceGlyphId(src)).label)} ${src}`) : 'none'}</div>
-          <div class="muted">${glyphSpan('nal', 'Derivations')} Derivations: ${claim.derivations.join(', ') || 'none'}</div>
+          <div class="muted" data-action="claim-sources">Sources: ${claim.sources.length ? claim.sources.map((src, i) => html`${i > 0 ? ', ' : ''}${glyphSpan(sourceGlyphId(src), glyphMeta(sourceGlyphId(src)).label)} ${src}`) : 'none'}</div>
+          <div class="muted" data-action="claim-derivations">${glyphSpan('nal', 'Derivations')} Derivations: ${claim.derivations.join(', ') || 'none'}</div>
           <div class="muted">Related: ${claim.related.join(', ') || 'none'}</div>
           ${claim.contradictions.length ? html`<div class="warn">${glyphSpan('contradiction', 'Contradiction')} Contradicts: ${claim.contradictions.join(', ')}</div>` : ''}
           <div class="toolbar" aria-label="Claim reactions (audited, undoable)">

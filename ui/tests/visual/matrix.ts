@@ -1372,7 +1372,11 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     journey: true,
     scenario: 'basic-derivation',
     hash: '?preset=workspace-graph',
-    layout: 'cose',
+    layout: 'breadthfirst',
+    mask: [
+      's-knowledge-claims [data-action="claim-sources"]',
+      's-knowledge-claims [data-action="claim-derivations"]',
+    ],
     prepare: async ({ page, settle }) => {
       await settle();
       await page.locator('s-knowledge-claims [data-claim]').first().waitFor();

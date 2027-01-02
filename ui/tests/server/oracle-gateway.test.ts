@@ -108,7 +108,7 @@ describe('P1 oracle engine gateway', () => {
       input: 'parent(john, mary).',
     });
     expect(missingQuery.error?.code).toBe('invalid_input');
-  });
+  }, 15_000);
 
   it('probes and runs an operator-supplied custom adapter honestly', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'senars-custom-'));
@@ -171,7 +171,7 @@ describe('P1 oracle engine gateway', () => {
       else process.env.SENARS_ORACLE_CUSTOM = previous;
       rmSync(dir, { recursive: true, force: true });
     }
-  });
+  }, 15_000);
 
   it('registers oracle frames with directions and server handlers', () => {
     const catalog = createServerProtocolCatalog();

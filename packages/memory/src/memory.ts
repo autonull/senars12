@@ -339,6 +339,7 @@ export class Memory implements MemoryPorts {
 
   clear(): void {
     this.concepts.clear();
+    this.revisionLog.clear();
     this.focus.clearFocus();
     if (this.config.enableIndexing) this.index.clear();
     if (this.config.enableArchive) this.archive.clear();

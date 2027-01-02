@@ -39,4 +39,23 @@ describe('scenario catalog', () => {
 
     expect(calls).toEqual(['believe:<a --> b>.', 'goal:<g>!', 'run:7']);
   });
+
+  it('waits for asynchronous reasoning cycles', async () => {
+    let completed = false;
+    const engine = {
+      run: async () => {
+        await Promise.resolve();
+        completed = true;
+      },
+    };
+
+    await loadScenario(engine, {
+      id: 'x',
+      narrative: 'n',
+      beliefs: [],
+      runCycles: 1,
+    });
+
+    expect(completed).toBe(true);
+  });
 });

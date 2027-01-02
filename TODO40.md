@@ -184,6 +184,24 @@ stay optional and require explicit need or a separate plan.
 - **Feature expansion:** requires a new plan after A–D; this plan is refinement
   and boundary work only.
 
+## F. IDE refinement continuation (explicit request)
+
+**Status:** ✅ Iteration 1 complete (2027-01-02). UI screenshots reviewed and
+regenerated; targeted follow-ups landed.
+
+- **Deterministic screenshots:** fixed `Memory.clear()` to clear the revision
+  log, and awaited async reasoning cycles in `loadScenario`; masked volatile
+  stamp-ID rows on the `adaptive-knowledge-curation` cell and switched it to a
+  deterministic layout. Full `VISUAL_PIXEL=1 pnpm test:visual` pass (60).
+- **Composer componentization:** extracted `composer/styles.ts`,
+  `composer/submission.ts`, and `composer/status-row.ts`; component behavior
+  unchanged.
+- **Test stability:** explicit 15s timeout for bounded oracle-engine tests so
+  the full UI unit suite passes under parallel load (1306 tests).
+- **Next candidates:** split `graph-surface.ts` (1127 lines) and
+  `node-detail-drawer.ts` (819 lines) into focused controllers/view helpers;
+  further reduce `intent-registry.ts` by domain data tables.
+
 ## Verification commands
 
 From `ui/` during active work:

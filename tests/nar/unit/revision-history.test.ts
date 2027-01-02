@@ -77,6 +77,17 @@ describe('Pillar 1: revision history', () => {
       memory.addTask(term, 'question', undefined, createTaskWeight(0.7));
       expect(memory.getRevisionHistory(term).length).toBe(0);
     });
+
+    it('clears revision history when memory resets', () => {
+      const memory = new Memory();
+      const term = TermBuilder.atom('bird');
+      memory.addTask(term, 'belief', Truth.create(1, 0.9), createTaskWeight(0.9));
+      memory.addTask(term, 'belief', Truth.create(0.2, 0.8), createTaskWeight(0.9));
+
+      memory.clear();
+
+      expect(memory.getRevisionHistory(term)).toEqual([]);
+    });
   });
 
   describe('NAR.getRevisionHistory', () => {

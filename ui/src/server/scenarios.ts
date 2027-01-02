@@ -71,5 +71,5 @@ export async function loadScenario(engine: ScenarioEngine, scenario: Scenario): 
   for (const goal of scenario.goals ?? []) {
     await engine.goal?.(goal);
   }
-  engine.run?.(scenario.runCycles ?? 3);
+  await engine.run?.(scenario.runCycles ?? 3);
 }

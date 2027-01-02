@@ -32,6 +32,11 @@ export class RevisionLog {
     this.entries.push({ ...entry, timestamp });
   }
 
+  clear(): void {
+    this.entries.clear();
+    this.lastTimestamp = 0;
+  }
+
   forTerm(term: Term): RevisionEntry[] {
     const key = termKey(term);
     return rankBy(
