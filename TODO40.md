@@ -1,7 +1,9 @@
 # TODO40.md — Remaining SeNARS work after TODO39
 
-**Status (2027-01-02):** TODO39 Iterations 1–24 are complete. This file is the
-active tracker; `TODO39.md` is the historical refinement plan.
+**Status (2027-01-02):** TODO39 Iterations 1–24 are complete. Workstreams A, B,
+and C are complete. Remaining work is request-gated visual review (D) and
+optional backlog (E). This file is the active tracker; `TODO39.md` is the
+historical refinement plan.
 
 Reconsolidation findings:
 
@@ -17,13 +19,13 @@ Read with `AGENTS.md`, `AGENTS.ui.md`, and `TODO39.md` for completed context.
 
 ## Order and priorities
 
-| Order | Workstream | Priority | Gate |
-|---|---|---|---|
-| 1 | A. `ui-contract` source/dist/export coherence | P1 | None |
-| 2 | B. Adaptive runtime remaining seams | P2 | None |
-| 3 | C. Shared Systems inspection contract | P2 | After A (contract path trusted) |
-| 4 | D. Milestone visual review + Systems layout decision | P1 when requested | Explicit request/milestone |
-| 5 | E. Optional backlog | P3 | Explicit need |
+| Order | Workstream | Priority | Gate | Status |
+|---|---|---|---|---|
+| 1 | A. `ui-contract` source/dist/export coherence | P1 | None | ✅ Done |
+| 2 | B. Adaptive runtime remaining seams | P2 | None | ✅ Done (candidate 4 deferred) |
+| 3 | C. Shared Systems inspection contract | P2 | After A (contract path trusted) | ✅ Done |
+| 4 | D. Milestone visual review + Systems layout decision | P1 when requested | Explicit request/milestone | ⏳ Request-gated |
+| 5 | E. Optional backlog | P3 | Explicit need | ⏳ Optional |
 
 One iteration is one shippable, revertible commit. Keep gates green per commit.
 
@@ -59,6 +61,11 @@ UI typecheck, and UI build pass from a clean build.
 
 ## B. Adaptive runtime remaining seams (P2)
 
+**Status:** ✅ Complete (2027-01-02). Candidates 1–3 landed:
+`adaptive-wake.ts`, `adaptive-checkpoint-ops.ts`, `adaptive-prompt.ts`, and
+`adaptive-delivery.ts`. Candidate 4 (main loop/run lifecycle) stays deferred as
+planned pending a concrete test or reuse need.
+
 **Goal:** reduce `ui/src/server/backends/adaptive-runtime.ts` (~1k lines) to
 state ownership and public delegation, reusing the dependency-factory pattern of
 `adaptive-model.ts`, `adaptive-control-ops.ts`, and peers. Extract only cohesive
@@ -88,6 +95,12 @@ capabilities attach through another dependency-wired module rather than growing
 the class.
 
 ## C. Shared Systems inspection contract (P2)
+
+**Status:** ✅ Complete (2027-01-02). C1 moved the inspection interfaces into
+`@senars/protocol/src/systems.ts` with UI re-exports. C2 made `NAR` implement
+`SystemsRuntime`, extended `NarLike` with the contract, and fixed
+`ReasoningAboutReasoning.getSystemAnalysis` typing. C3 shared unavailable
+proposal/self-mod snapshots and `reasonOf` usage. Capability inventory refreshed.
 
 **Goal:** remove duplicated `*Like`/runtime shapes and defensive casts between
 the UI systems modules and real backends, while keeping availability reasons
@@ -121,6 +134,8 @@ local `*Like` copies.
 
 ## D. Milestone visual review + Systems layout decision (request-gated)
 
+**Status:** ⏳ Remaining — request-gated; no routine action.
+
 **Trigger:** explicit request or milestone. Pixel capture is not a routine gate.
 
 - Refresh targeted dark/light/narrow/phone states plus Systems density using the
@@ -139,6 +154,8 @@ local `*Like` copies.
 **Exit:** reviewed baselines, recorded layout decision, semantic gates unchanged.
 
 ## E. Optional backlog (P3)
+
+**Status:** ⏳ Remaining — optional, only on explicit need.
 
 - **Bundle-size follow-ups:** only measured lazy-chunk wins with no behavior
   loss; reuse `surface-loaders` and existing overlay loaders. Bundle caps/gates
