@@ -684,7 +684,7 @@ export interface SystemsRuntime {
   getAttachedGames?: () => string[];
   getSelfMetaGame?: () => unknown;
   getFacultyEngine?: () => unknown;
-  getFormalizer?: () => { constructor?: { name?: string } } | undefined;
+  getFormalizer?: () => { provider?: string; constructor?: { name?: string } } | undefined;
   getLMClient?: () => { provider?: string; available?: boolean } | undefined;
 }
 

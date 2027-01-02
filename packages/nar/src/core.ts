@@ -1,4 +1,5 @@
 import { updateCognitiveStateMetrics } from '@senars/metrics';
+import type { SystemsRuntime } from '@senars/protocol/index';
 import type { Term } from '@senars/terms';
 import type { NARConfig } from './config';
 import { GATE_LOG_FLUSH_CYCLES } from './nar-base';
@@ -19,7 +20,7 @@ export type {
   SystemOneRuntimeConfig,
 } from './config';
 
-export class NAR extends NAROperations {
+export class NAR extends NAROperations implements SystemsRuntime {
   protected override createExecution(): NARExecution {
     return new NARExecution({
       memory: this.memory,

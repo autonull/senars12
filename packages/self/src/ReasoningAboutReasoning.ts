@@ -154,7 +154,7 @@ export class ReasoningAboutReasoning {
     };
   }
 
-  async getSystemAnalysis(): Promise<ReturnType<SelfAnalyzer['getSystemAnalysis']>> {
+  getSystemAnalysis(): ReturnType<SelfAnalyzer['getSystemAnalysis']> {
     return this.analyzer.getSystemAnalysis();
   }
 

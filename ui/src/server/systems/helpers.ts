@@ -1,6 +1,22 @@
-import type { SystemsAvailability } from '@senars/protocol/index';
+import type {
+  SystemsAvailability,
+  SystemsProposalSnapshot,
+  SystemsSelfModSnapshot,
+} from '@senars/protocol/index';
 
 export const unavailable = (reason: string): SystemsAvailability => ({ available: false, reason });
+
+export const unavailableProposalSnapshot = (reason: string): SystemsProposalSnapshot => ({
+  availability: unavailable(reason),
+  items: [],
+  stats: null,
+});
+
+export const unavailableSelfModSnapshot = (reason: string): SystemsSelfModSnapshot => ({
+  availability: unavailable(reason),
+  enabled: false,
+  allowedPaths: [],
+});
 
 export const reasonOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 

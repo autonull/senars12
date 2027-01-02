@@ -2,6 +2,7 @@
  * Shared server utilities used by both the handler registry and the main server.
  */
 import type { CognitiveEvent, GraphNodeData, IncomingFromServer } from '@senars/core';
+import type { ReasoningRuntime, SystemsRuntime } from '@senars/protocol/index';
 import { type DerivationRecord, mintCognitiveEvent } from '@senars/schemas/index';
 import { LM_PROVIDER_NAMES } from '@senars/lm';
 import { termParser } from '@senars/terms';
@@ -33,7 +34,7 @@ export type DerivationRecorderLike = {
 export type NarProcessorLike = {
   getRecorder(): DerivationRecorderLike;
 };
-export type NarLike = {
+export interface NarLike extends SystemsRuntime {
   believe?: (statement: string, truth?: { f: number; c: number }) => Promise<void>;
   goal?: (statement: string) => Promise<void>;
   question?: (statement: string) => Promise<void>;
@@ -52,7 +53,9 @@ export type NarLike = {
     selectProvider?: (provider: string, model?: string) => void;
   };
   getLMClientStats?: () => unknown;
-  getSelfAnalyzer?: () => { start?: () => void; stop?: () => void } | undefined;
+  getSelfAnalyzer?: () =>
+    | (ReasoningRuntime & { start?: () => void; stop?: () => void })
+    | undefined;
   clearMemory?: () => void;
   setConfig?: (updates: Record<string, unknown>) => void;
   attentionReport?: () => { total: number };
@@ -70,7 +73,7 @@ export type NarLike = {
   runCycles?: (cycles: number, signal?: AbortSignal) => Promise<number>;
   /** Adjust the kernel's cycle ceiling (CORE.19 C2.4). */
   adjustCycleBudget?: (maxCycles: number) => void;
-};
+}
 
 export const DEFAULT_RUN_CYCLES = 20;
 export const ASK_RUN_CYCLES = 3;

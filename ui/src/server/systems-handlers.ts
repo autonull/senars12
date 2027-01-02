@@ -7,19 +7,21 @@ import {
 } from '../shared/systems-status';
 import type { ConnectionReader } from './connection-bridge';
 import { getBackend } from './runs-handlers';
+import type { NarLike } from './server-utils';
 import {
-  systemsService,
-  type SystemsExtras,
-  type SystemsRuntime,
-} from './systems-service';
+  reasonOf,
+  unavailableProposalSnapshot,
+  unavailableSelfModSnapshot,
+} from './systems/helpers';
+import { systemsService, type SystemsExtras } from './systems-service';
 
 const reply = (ctx: ServerHandlerContext, frame: unknown): void => {
   const ws = ctx.ws as WebSocket;
   if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(frame));
 };
 
-const runtimeOf = (ctx: ServerHandlerContext): SystemsRuntime | undefined =>
-  (ctx.nar as (() => SystemsRuntime | undefined) | undefined)?.();
+const runtimeOf = (ctx: ServerHandlerContext): NarLike | undefined =>
+  (ctx.nar as (() => NarLike | undefined) | undefined)?.();
 
 const collectExtras = async (ctx: ServerHandlerContext): Promise<SystemsExtras> => {
   const backend = getBackend(ctx);
@@ -27,16 +29,8 @@ const collectExtras = async (ctx: ServerHandlerContext): Promise<SystemsExtras> 
   const exceedance = backend?.exceedance?.();
   if (!backend || !exceedance) {
     return {
-      proposals: {
-        availability: { available: false, reason: 'No exceedance service is active for this backend.' },
-        items: [],
-        stats: null,
-      },
-      selfMod: {
-        availability: { available: false, reason: 'Self-modification status is unavailable for this backend.' },
-        enabled: false,
-        allowedPaths: [],
-      },
+      proposals: unavailableProposalSnapshot('No exceedance service is active for this backend.'),
+      selfMod: unavailableSelfModSnapshot('Self-modification status is unavailable for this backend.'),
     };
   }
   const extras: SystemsExtras = {};
@@ -49,21 +43,14 @@ const collectExtras = async (ctx: ServerHandlerContext): Promise<SystemsExtras> 
         stats: snapshot.stats,
       };
     } catch (error) {
-      extras.proposals = {
-        availability: {
-          available: false,
-          reason: `Learning proposals failed: ${error instanceof Error ? error.message : String(error)}`,
-        },
-        items: [],
-        stats: null,
-      };
+      extras.proposals = unavailableProposalSnapshot(
+        `Learning proposals failed: ${reasonOf(error)}`
+      );
     }
   } else {
-    extras.proposals = {
-      availability: { available: false, reason: 'Learning capability is unavailable for this backend.' },
-      items: [],
-      stats: null,
-    };
+    extras.proposals = unavailableProposalSnapshot(
+      'Learning capability is unavailable for this backend.'
+    );
   }
   if (supports?.selfMod) {
     try {
@@ -74,21 +61,12 @@ const collectExtras = async (ctx: ServerHandlerContext): Promise<SystemsExtras> 
         allowedPaths: [...status.allowedPaths],
       };
     } catch (error) {
-      extras.selfMod = {
-        availability: {
-          available: false,
-          reason: `Self-mod status failed: ${error instanceof Error ? error.message : String(error)}`,
-        },
-        enabled: false,
-        allowedPaths: [],
-      };
+      extras.selfMod = unavailableSelfModSnapshot(`Self-mod status failed: ${reasonOf(error)}`);
     }
   } else {
-    extras.selfMod = {
-      availability: { available: false, reason: 'Self-mod capability is unavailable for this backend.' },
-      enabled: false,
-      allowedPaths: [],
-    };
+    extras.selfMod = unavailableSelfModSnapshot(
+      'Self-mod capability is unavailable for this backend.'
+    );
   }
   return extras;
 };

@@ -1,6 +1,6 @@
 import type { AutonomyStatus, SelfStatus } from '@senars/protocol/index';
 import type { SystemsExtras, SystemsRuntime } from './types';
-import { mapTrace, reasonOf, unavailable } from './helpers';
+import { mapTrace, reasonOf, unavailable, unavailableProposalSnapshot } from './helpers';
 
 export function autonomyStatus(runtime?: SystemsRuntime): AutonomyStatus {
   const base = {
@@ -47,11 +47,9 @@ export function autonomyStatus(runtime?: SystemsRuntime): AutonomyStatus {
 }
 
 export function selfStatus(runtime?: SystemsRuntime, extras: SystemsExtras = {}): SelfStatus {
-  const proposals = extras.proposals ?? {
-    availability: unavailable('No learning proposal service is active for this backend.'),
-    items: [],
-    stats: null,
-  };
+  const proposals =
+    extras.proposals ??
+    unavailableProposalSnapshot('No learning proposal service is active for this backend.');
   const selfMod = extras.selfMod ?? {
     availability: unavailable('Self-modification status is unavailable for this backend.'),
     enabled: false,

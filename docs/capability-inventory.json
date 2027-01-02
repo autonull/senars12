@@ -1,7 +1,7 @@
 {
   "generatedBy": "scripts/capability-inventory.ts — DO NOT EDIT (regenerate: pnpm capability:inventory --out docs/capability-inventory.json)",
-  "sourceFiles": 1419,
-  "exportedSymbols": 6910,
+  "sourceFiles": 1420,
+  "exportedSymbols": 6936,
   "faculties": [
     "grounding",
     "inference",
@@ -241,6 +241,7 @@
     "packages/log/src/replay-compat.ts",
     "packages/logics/src/fuzzy.ts",
     "packages/logics/src/nal/codecs.ts",
+    "packages/metta/src/engine/egraph.ts",
     "packages/mining/src/schema-mining.ts",
     "packages/oracles/src/OracleSpec.ts",
     "packages/rules/src/impls/hydration.ts",

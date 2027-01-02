@@ -1,13 +1,11 @@
 import type { LearningStatus, RlfpStatus } from '@senars/protocol/index';
 import type { SystemsExtras, SystemsRuntime } from './types';
-import { reasonOf, unavailable } from './helpers';
+import { reasonOf, unavailable, unavailableProposalSnapshot } from './helpers';
 
 export function learningStatus(runtime?: SystemsRuntime, extras: SystemsExtras = {}): LearningStatus {
-  const proposals = extras.proposals ?? {
-    availability: unavailable('No learning proposal service is active for this backend.'),
-    items: [],
-    stats: null,
-  };
+  const proposals =
+    extras.proposals ??
+    unavailableProposalSnapshot('No learning proposal service is active for this backend.');
   const unavailableProposalLog = 0;
   if (!runtime) {
     return {
