@@ -45,7 +45,7 @@
     "preview": "vite preview --config vite.config.prod.ts",
     "typecheck": "tsc --noEmit --verbatimModuleSyntax",
     "test:unit": "vitest run --coverage",
-    "test:e2e": "playwright test",
+    "test:e2e": "playwright test --config tests/playwright.config.ts",
     "test:visual": "playwright test --config tests/visual/playwright.config.ts",
     "test:visual:update": "VISUAL_PIXEL=1 playwright test --config tests/visual/playwright.config.ts --update-snapshots",
     "test:e2e:golden": "playwright test --config tests/playwright.config.ts --grep @golden --workers=1",
