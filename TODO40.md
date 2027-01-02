@@ -1,9 +1,9 @@
 # TODO40.md — Remaining SeNARS work after TODO39
 
 **Status (2027-01-02):** TODO39 Iterations 1–24 are complete. Workstreams A–D
-are complete. Remaining work is only optional backlog (E), gated on explicit
-need. This file is the active tracker; `TODO39.md` is the historical refinement
-plan.
+and the bounded bundle follow-up in E are complete. Any further optional work
+needs an explicit need or separate plan. This file is the active tracker;
+`TODO39.md` is the historical refinement plan.
 
 Reconsolidation findings:
 
@@ -25,7 +25,7 @@ Read with `AGENTS.md`, `AGENTS.ui.md`, and `TODO39.md` for completed context.
 | 2 | B. Adaptive runtime remaining seams | P2 | None | ✅ Done (candidate 4 deferred) |
 | 3 | C. Shared Systems inspection contract | P2 | After A (contract path trusted) | ✅ Done |
 | 4 | D. Milestone visual review + Systems layout decision | P1 when requested | Explicit request/milestone | ✅ Done |
-| 5 | E. Optional backlog | P3 | Explicit need | ⏳ Optional |
+| 5 | E. Optional backlog | P3 | Explicit need | ✅ Bounded win done; rest optional |
 
 One iteration is one shippable, revertible commit. Keep gates green per commit.
 
@@ -164,11 +164,13 @@ unchanged.
 
 ## E. Optional backlog (P3)
 
-**Status:** ⏳ Remaining — optional, only on explicit need.
+**Status:** ✅ Bounded bundle follow-up complete (2027-01-02). Remaining items
+stay optional and require explicit need or a separate plan.
 
-- **Bundle-size follow-ups:** only measured lazy-chunk wins with no behavior
-  loss; reuse `surface-loaders` and existing overlay loaders. Bundle caps/gates
-  remain frozen.
+- **Bundle-size follow-ups:** lazy-loaded `notebook-surface` and
+  `console-surface` through `surface-loaders` (initial index 378.9 → 361.4 kB;
+  preloaded JS 917.3 → 901.9 kB). No further lazy-chunk wins are queued without
+  concrete measurements. Bundle caps/gates remain frozen.
 - **Broad cross-package Core refactors:** start a separate plan after C1/C2 or
   when a bounded need appears; do not mix with UI cleanup.
 - **Detached transport service bridge:** only if detached transports become
