@@ -13,36 +13,62 @@
 import { css, html, type TemplateResult } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import { BaseComponent } from '../../core/base-component';
+import { registerSurfaceLoader } from '../../core/surface-loaders';
 import { type AppDescriptor, defineApp } from '../../framework/app';
 import { defineBundle } from '../../framework/bundle';
 import { type Composition, type Globals, registerComposition } from '../../framework/composition';
 import '../../components/composer';
-import '../../components/config-hud';
-import '../../components/config-profiles';
 import '../../components/knowledge';
-import '../../components/lens-designer';
-import '../../components/aspect-panel';
-import '../../components/studio/capability-browser';
-import '../../components/studio/checkpoint-browser';
-import '../../components/studio/config-editor';
-import '../../components/studio/economy-panel';
-import '../../components/studio/focus-bags';
-import '../../components/studio/kernel-panel';
-import '../../components/studio/trace-replay';
 import '../../components/status-rail';
-import '../../components/instrument/counterfactual-panel';
-import '../../components/instrument/cycle-controls';
-import '../../components/instrument/derivation-hierarchy';
-import '../../components/instrument/drive-inspector';
-import '../../components/instrument/evidence-braid';
-import '../../components/instrument/gate-inspector';
 import '../../components/instrument/lazy-arcade-workbench';
 import '../../components/instrument/lazy-logic-workbench';
 import '../../components/instrument/lazy-oracle-inspector';
 import '../../components/instrument/lazy-systems-panels';
 import '../../components/studio/lazy-capability-map';
 import '../../core/logic-commands';
-import '../../components/instrument/trace-viewer';
+
+registerSurfaceLoader(['config-hud'], () => import('../../components/config-hud'));
+registerSurfaceLoader(['config-profiles'], () => import('../../components/config-profiles'));
+registerSurfaceLoader(['lens-designer'], () => import('../../components/lens-designer'));
+registerSurfaceLoader(['s-aspect-panel'], () => import('../../components/aspect-panel'));
+registerSurfaceLoader(
+  ['s-capability-browser'],
+  () => import('../../components/studio/capability-browser')
+);
+registerSurfaceLoader(
+  ['s-checkpoint-browser'],
+  () => import('../../components/studio/checkpoint-browser')
+);
+registerSurfaceLoader(['s-config-editor'], () => import('../../components/studio/config-editor'));
+registerSurfaceLoader(['s-economy-panel'], () => import('../../components/studio/economy-panel'));
+registerSurfaceLoader(['s-focus-bags'], () => import('../../components/studio/focus-bags'));
+registerSurfaceLoader(['s-kernel-panel'], () => import('../../components/studio/kernel-panel'));
+registerSurfaceLoader(['s-trace-replay'], () => import('../../components/studio/trace-replay'));
+registerSurfaceLoader(
+  ['s-counterfactual-panel'],
+  () => import('../../components/instrument/counterfactual-panel')
+);
+registerSurfaceLoader(
+  ['s-cycle-controls'],
+  () => import('../../components/instrument/cycle-controls')
+);
+registerSurfaceLoader(
+  ['s-derivation-hierarchy'],
+  () => import('../../components/instrument/derivation-hierarchy')
+);
+registerSurfaceLoader(
+  ['s-drive-inspector'],
+  () => import('../../components/instrument/drive-inspector')
+);
+registerSurfaceLoader(
+  ['s-evidence-braid'],
+  () => import('../../components/instrument/evidence-braid')
+);
+registerSurfaceLoader(
+  ['s-gate-inspector'],
+  () => import('../../components/instrument/gate-inspector')
+);
+registerSurfaceLoader(['s-trace-viewer'], () => import('../../components/instrument/trace-viewer'));
 
 /**
  * The one composer (modes, decomposition, slash commands, LM status), docked.

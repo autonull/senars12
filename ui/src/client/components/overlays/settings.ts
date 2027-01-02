@@ -13,10 +13,14 @@ import { customElement } from 'lit/decorators.js';
 import { eventBus } from '../../core/events';
 import { overlayManager } from '../../core/overlay-manager';
 import { defineSurface, SurfaceComponent } from '../../core/surface';
-import '../config-hud';
 
 @customElement('s-settings')
 export class SettingsView extends SurfaceComponent {
+  override connectedCallback(): void {
+    super.connectedCallback();
+    void import('../config-hud');
+  }
+
   static override styles = css`
     :host {
       position: fixed;

@@ -293,7 +293,7 @@ whether another iteration or larger Core plan is warranted.
     milestone review when requested.
 
 **Progress:** Iterations 1–4 complete; Iteration 5 suggestions/gates complete.
-Iteration 6 started the deferred bundle-size loop.
+Iterations 6–7 landed the first measured bundle-size passes.
 
 ### Iteration 6 — Backlog pass: bundle-size measurement and lazy dockview
 - [x] Measure production initial load and lazy chunk boundaries without
@@ -302,8 +302,9 @@ Iteration 6 started the deferred bundle-size loop.
   creation from `workspace-layout-host`; keep `popout-styles` small and pass
   dock CSS only when pop-outs need it.
 - [x] Add async-mount/race regression coverage for `WorkspaceLayoutHost`.
-- [ ] Optional follow-up: lazy-load additional heavy non-default surfaces only
-  after a measured win; keep bundle policy deferred.
+- [x] Optional follow-up: lazy-load additional heavy non-default surfaces only
+  after a measured win — implemented in Iteration 7; keep bundle policy
+  deferred.
 - **Measure:** initial preloads dropped from ~317 KiB gzip / index 555.8 kB
   (119.7 KiB gzip) to 265.9 KiB gzip / index 534.2 kB (114.2 KiB gzip);
   `dockview-core` (168.95 kB vendor chunk) + 41.8 kB inline CSS moved to the
@@ -317,13 +318,28 @@ Iteration 6 started the deferred bundle-size loop.
   pre-existing metadata/evidence pixel drift and fails on unmodified HEAD too,
   so no baseline refresh is included.
 
+### Iteration 7 — Preset surface lazy loading
+- [x] Add a small `surface-loaders` registry and await surface loaders in
+  `WorkspaceLayoutHost` before mounting a composition.
+- [x] Move non-default preset surfaces (config, lens, studio, instrument,
+  aspect) out of eager `workspace-app` imports; lazy-load `config-hud` from
+  settings when opened.
+- [x] Add a loader-dedupe regression test.
+- **Measure:** index 534.2 kB → 415.6 kB (114.2 → 89.6 KiB gzip); initial
+  preloads 265.9 → 243.5 KiB gzip. Non-default surfaces now split into
+  independent chunks (config-hud, lens-designer, aspect-panel, studio/instrument
+  panels, etc.).
+- **Verification:** focused layout/workspace/studio/settings/config tests pass;
+  UI typecheck/build pass.
+
 ---
 
 ## 4. Deferred backlog (explicitly out of TODO39 active work)
 
 - [x] Bundle-size measurement/lazy-chunk optimization — started in Iteration 6
-  (dockview host lazily loaded; no caps/gates re-added). Further measured
-  lazy-chunk wins remain optional follow-up.
+  (dockview host lazily loaded) and continued in Iteration 7 (preset surfaces
+  lazily loaded; no caps/gates re-added). Further measured lazy-chunk wins
+  remain optional follow-up.
 - [ ] Live detached transport probing (CLI/IRC/MCP/stdio) — requires bridge
   contract.
 - [ ] MeTTa rule list/reset/persistence beyond server-session runtime.
@@ -404,9 +420,10 @@ pnpm test:visual                         # comparison after review
 ## 8. Fresh-session start order
 
 > **Status:** Iterations 1–4 complete; Iteration 5 suggestions/gates recorded;
-> Iteration 6 landed the first measured backlog bundle pass (lazy dockview).
-> Remaining in TODO39: explicit full-matrix screenshot refresh and optional
-> further measured lazy-chunk wins. Deferred backlog items remain in §4.
+> Iterations 6–7 landed measured backlog bundle passes (lazy dockview, then
+> lazy preset surfaces). Remaining in TODO39: explicit full-matrix screenshot
+> refresh and optional further measured lazy-chunk wins. Deferred backlog items
+> remain in §4.
 
 1. **Iteration 1**: P0 recon inventory inside TODO39; fix oracle atom mapping and
    stale cleanup items; keep tests green. *(done)*
@@ -422,3 +439,5 @@ pnpm test:visual                         # comparison after review
    begin deferred bundle-size/performance work. *(decided: move to backlog)*
 7. **Iteration 6 (backlog pass)**: measure bundle and lazy-load dockview host.
    *(done; see §3 Iteration 6)*
+8. **Iteration 7 (preset surfaces)**: lazy-load non-default composition surfaces
+   through `surface-loaders`. *(done; see §3 Iteration 7)*

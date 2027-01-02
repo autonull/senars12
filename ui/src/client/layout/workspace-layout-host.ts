@@ -1,6 +1,7 @@
 import { css, html, type TemplateResult, unsafeCSS } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { BaseComponent } from '../core/base-component';
+import { loadSurfaceModules } from '../core/surface-loaders';
 import {
   clearPersistedLayout,
   loadPersistedLayout,
@@ -9,13 +10,14 @@ import {
 import type { Composition } from '../framework/composition';
 import {
   compileComposition,
+  flattenWorkspaceLayout,
   type WorkspaceLayout,
   workspaceLayoutHasGrid,
 } from '../framework/layout';
 import { GridHost } from './grid-host';
 import type { LayoutHost, LayoutHostKind, LayoutHostOptions } from './host-base';
-import { TabHost } from './tab-host';
 import { LAYOUT_HOST_CSS } from './popout-styles';
+import { TabHost } from './tab-host';
 
 const COARSE_QUERY = '(max-width: 820px), (pointer: coarse)';
 
@@ -133,6 +135,11 @@ export class WorkspaceLayoutHost extends BaseComponent {
     compact: boolean
   ): Promise<void> {
     const host = await createHost(kind);
+    if (generation !== this.mountGeneration) {
+      host.dispose();
+      return;
+    }
+    await loadSurfaceModules(flattenWorkspaceLayout(layout).map((pane) => pane.surface));
     if (generation !== this.mountGeneration) {
       host.dispose();
       return;
