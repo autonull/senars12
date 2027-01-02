@@ -5,7 +5,6 @@ import {
   MAX_TOOL_CALLS,
   appendExperience,
   applyToolBatch,
-  buildContextPreview,
   createInitialLoopState,
   ComponentWorkspace,
   createWorkspaceBridge,
@@ -34,7 +33,8 @@ import {
   type AdaptiveResilience,
 } from './adaptive-model';
 import { createAdaptiveCheckpointOps, type AdaptiveCheckpointOps } from './adaptive-checkpoint-ops';
-import { collectAdaptiveChannels } from './adaptive-channels';
+import { createAdaptiveDelivery, type AdaptiveDelivery } from './adaptive-delivery';
+import { createAdaptivePrompt, type AdaptivePrompt } from './adaptive-prompt';
 import { createAdaptiveWake, type AdaptiveWake } from './adaptive-wake';
 import {
   applyAdaptiveRunControl,
@@ -116,6 +116,8 @@ export class AdaptiveRuntime implements AgentBackend {
   readonly #generate?: AdaptiveGenerate;
   readonly #resilience: AdaptiveResilience;
   readonly #models: AdaptiveModelCaller;
+  readonly #prompt: AdaptivePrompt;
+  readonly #delivery: AdaptiveDelivery;
   readonly #wake: AdaptiveWake;
   readonly #checkpointOps: AdaptiveCheckpointOps;
   readonly #legacyChat?: AdaptiveRuntimeOptions['chat'];
@@ -190,7 +192,7 @@ export class AdaptiveRuntime implements AgentBackend {
             approval: options.approval ?? this.#approval,
             exec: options.exec ?? createWorkspaceExec({ workspaceRoot: options.root }),
             send: async (message) => {
-              this.#deliverText(String(message));
+              this.#delivery.deliverText(String(message));
               return { ok: true };
             },
           },
@@ -250,12 +252,25 @@ export class AdaptiveRuntime implements AgentBackend {
       },
     };
     this.#state = createInitialLoopState();
+    this.#prompt = createAdaptivePrompt({
+      channelsEnabled: this.#config.channels.enabled,
+      injectedChannels: this.#injectedChannels,
+      workspace: this.#workspace,
+      memory: this.#memory,
+      delegationEnabled: this.#config.delegation.enabled,
+      maxTools: this.#config.components.maxTools,
+    });
+    this.#delivery = createAdaptiveDelivery({
+      channels: () => this.#prompt.channels(),
+      record: (kind, message, runId, detail) => this.#record(kind, message, runId, detail),
+      emitListeners: this.#emitListeners,
+    });
     this.#wake = createAdaptiveWake({
       disposed: () => this.#disposed,
       now: () => this.#now(),
       slowStepDelayMs: this.#config.channels.slowStepDelayMs,
       sleep: this.#sleep,
-      channels: () => this.#channels(),
+      channels: () => this.#prompt.channels(),
       waitControllers: this.#waitControllers,
       wakes: this.#wakes,
       controllers: this.#controllers,
@@ -266,7 +281,7 @@ export class AdaptiveRuntime implements AgentBackend {
       persistState: () => this.#persistState(),
       persistRun: (run) => this.#persistRun(run),
       executeLoop: (run, input, emit, signal) => this.#executeLoop(run, input, emit, signal),
-      deliverText: (chunk) => this.#deliverText(chunk),
+      deliverText: (chunk) => this.#delivery.deliverText(chunk),
       deriveStatus: () => this.#deriveStatus(),
       setStatusState: (state) => {
         this.#statusState = state;
@@ -576,7 +591,7 @@ export class AdaptiveRuntime implements AgentBackend {
     try {
       for (let step = 0; step < plan.maxSteps; step++) {
         if (controller.signal.aborted || child.paused) break;
-        const messages = await this.#buildPrompt(seed, [ADAPTIVE_MESSAGES.currentTaskContinuation]);
+        const messages = await this.#prompt.buildPrompt(seed, [ADAPTIVE_MESSAGES.currentTaskContinuation]);
         const request: AdaptiveModelRequest = {
           messages,
           tools,
@@ -641,7 +656,7 @@ export class AdaptiveRuntime implements AgentBackend {
       const response = this.#legacyChat
         ? await this.#legacyChat(input, emit, controller.signal)
         : this.#generate
-          ? await this.#executeLoop(run, input, (chunk) => this.#deliverText(chunk), controller.signal)
+          ? await this.#executeLoop(run, input, (chunk) => this.#delivery.deliverText(chunk), controller.signal)
           : this.#skeleton(run, input, emit);
       if (run.status === 'running') {
         run.status = 'waiting';
@@ -706,9 +721,9 @@ export class AdaptiveRuntime implements AgentBackend {
       this.#state = prepared.state;
       this.#experience = [...prepared.experience];
       userTask = false;
-      const messages = await this.#buildPrompt(prepared.experience, prepared.temporary);
+      const messages = await this.#prompt.buildPrompt(prepared.experience, prepared.temporary);
       run.pendingInput = [];
-      const tools = await this.#toolSnapshot();
+      const tools = await this.#prompt.toolSnapshot();
       const request: AdaptiveModelRequest = {
         messages,
         tools,
@@ -789,48 +804,6 @@ export class AdaptiveRuntime implements AgentBackend {
     return delivered.join('') || (run.status === 'waiting' ? '[waiting for next event]' : '');
   }
 
-  async #buildPrompt(
-    experience: readonly ExperienceMessage[],
-    temporary: readonly string[]
-  ): Promise<readonly ExperienceMessage[]> {
-    const channels = await this.#channels();
-    const transforms = this.#workspace ? await this.#workspace.transformations() : [];
-    const memory = this.#memory ? await this.#memory.project() : undefined;
-    const preview = await buildContextPreview({
-      channels: channels.map((c) => ({ name: c.name, description: c.description })),
-      transforms: transforms.map((t) => ({
-        name: t.name,
-        order: t.order,
-        transform: (messages, tools, ctx) =>
-          this.#workspace!.runTransform(t.id, messages, tools, ctx) as never,
-      })),
-      memory,
-      experience,
-      temporary: [...temporary],
-    });
-    const prefix = preview.sections
-      .filter((s) => s.kind !== 'experience' && s.kind !== 'temporary')
-      .map((s) => ({ role: 'system' as const, content: s.content }));
-    const control = preview.sections
-      .filter((s) => s.kind === 'temporary')
-      .map((s) => ({ role: 'system' as const, content: s.content }));
-    return [...prefix, ...preview.messages, ...control];
-  }
-
-  #channels(): Promise<readonly AdaptiveChannel[]> {
-    return collectAdaptiveChannels({
-      enabled: this.#config.channels.enabled,
-      injected: this.#injectedChannels,
-      workspace: this.#workspace,
-    });
-  }
-
-  async #toolSnapshot(): Promise<readonly ToolSpec[]> {
-    const builtins = createBuiltinTools({ delegationEnabled: this.#config.delegation.enabled });
-    const workspaceTools = this.#workspace ? (await this.#workspace.scan()).tools : [];
-    return [...builtins, ...workspaceTools].slice(0, this.#config.components.maxTools);
-  }
-
   async #runTool(
     run: AgentRun,
     call: AdaptiveToolCall,
@@ -847,9 +820,9 @@ export class AdaptiveRuntime implements AgentBackend {
         depthOf: (target) => this.#depthOf(target),
         createChildRun: (parent, plan) => this.#createChildRun(parent, plan),
         executeChildRun: (child, plan) => this.#executeChildRun(child, plan),
-        toolSnapshot: () => this.#toolSnapshot(),
+        toolSnapshot: () => this.#prompt.toolSnapshot(),
         deliver: (target, content, emitChunk, deliveredChunks) =>
-          this.#deliver(target, content, emitChunk, deliveredChunks),
+          this.#delivery.deliver(target, content, emitChunk, deliveredChunks),
         record: (kind, message, runId, detail) => this.#record(kind, message, runId, detail),
       },
       run,
@@ -859,24 +832,6 @@ export class AdaptiveRuntime implements AgentBackend {
       delivered,
       signal
     );
-  }
-
-  async #deliver(
-    run: AgentRun,
-    content: string,
-    emit: (chunk: string) => void,
-    delivered: string[]
-  ): Promise<void> {
-    delivered.push(content);
-    emit(content);
-    this.#record('channel', `Delivered via send: ${content.slice(0, 120)}`, run.id);
-    for (const channel of await this.#channels()) {
-      try {
-        await channel.send({ role: 'assistant', content });
-      } catch (error) {
-        this.#record('error', `Channel '${channel.name}' send failed: ${error instanceof Error ? error.message : String(error)}`, run.id);
-      }
-    }
   }
 
   #onApprovalRequest(id: string, request: string, metadata: Record<string, unknown>): void {
@@ -925,10 +880,6 @@ export class AdaptiveRuntime implements AgentBackend {
 
   #notify(): void {
     for (const listener of this.#listeners) listener();
-  }
-
-  #deliverText(chunk: string): void {
-    for (const listener of this.#emitListeners) listener(chunk);
   }
 
   async #persistState(): Promise<void> {
