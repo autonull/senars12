@@ -499,6 +499,15 @@ Iterations 6–8 landed measured bundle-size passes.
 - **Verification:** focused adaptive server tests pass (21); UI and root
   typecheck pass.
 
+### Iteration 24 — Adaptive model call and spend extraction
+- [x] Extract model calling, watchdog/backup resilience, spend accounting,
+  backup attribution, and retry-instruction selection into
+  `backends/adaptive-model.ts`.
+- [x] Keep runtime fields and public status/method wiring thin via a model
+  caller object; preserve provider/model defaults and status snapshots.
+- **Verification:** focused adaptive server tests pass (23); UI and root
+  typecheck pass.
+
 ---
 
 ## 4. Deferred backlog (explicitly out of TODO39 active work)
@@ -527,7 +536,7 @@ Iterations 6–8 landed measured bundle-size passes.
 | Systems panels | `ui/src/client/components/instrument/systems-panels.ts`, `lazy-systems-panels.ts` |
 | Systems service/handlers | `ui/src/server/systems-service.ts`, `systems-handlers.ts`, `connection-bridge.ts`, `packages/protocol/src/systems.ts` |
 | Server startup | `ui/src/server/index.ts`, `http-utils.ts`, `test-endpoints.ts`, `mermaid-export.ts` |
-| Adaptive backend | `ui/src/server/backends/adaptive.ts`, `adaptive-runtime.ts`, `adaptive-runtime-support.ts`, `adaptive-exceedance.ts`, `adaptive-tools.ts`, `adaptive-persistence.ts`, `adaptive-checkpoints.ts`, `adaptive-channels.ts`, `adaptive-workspace-ops.ts`, `adaptive-control-ops.ts`, `adaptive-stream.ts` |
+| Adaptive backend | `ui/src/server/backends/adaptive.ts`, `adaptive-runtime.ts`, `adaptive-runtime-support.ts`, `adaptive-exceedance.ts`, `adaptive-tools.ts`, `adaptive-persistence.ts`, `adaptive-checkpoints.ts`, `adaptive-channels.ts`, `adaptive-workspace-ops.ts`, `adaptive-model.ts`, `adaptive-control-ops.ts`, `adaptive-stream.ts` |
 | Client status wiring | `ui/src/client/core/protocol-defs.ts`, `store-bindings.ts`, `store.ts`, `kernel/state.ts`, `framework/protocol.ts` |
 | Surface/lifecycle reuse | `ui/src/client/core/surface.ts`, `ui/src/client/framework/composition.ts`, `ui/src/client/components/composition-view.ts` |
 | Layout/contract | `ui-contract/src/framework/layout.ts`, `ui-contract/src/core/registry-factory.ts`, `ui/src/client/framework/composition-space.ts` |
@@ -609,8 +618,9 @@ pnpm test:visual                         # comparison after review
 > Iterations 9–20 completed shared MeTTa sessions/rules, durable workspace rule
 > persistence, live detached transport probing, protocol-owned status origins,
 > a shared MeTTa IPC AST JSON schema seam, server startup module consolidation,
-> adaptive runtime module extraction, backlog dispositions, and adaptive
-> persistence/checkpoint helpers. Remaining: availability/backend snapshot Core
+> adaptive runtime module extraction, backlog dispositions, adaptive
+> persistence/checkpoint helpers, channel/workspace/control ops, and model
+> calling/spend extraction. Remaining: availability/backend snapshot Core
 > suggestions, further adaptive module consolidation, and explicit visual
 > refresh when requested.
 
@@ -668,3 +678,6 @@ pnpm test:visual                         # comparison after review
     context operation adapters. *(done; see §3 Iteration 22)*
 24. **Iteration 23 (adaptive control ops)**: extract approval and run-control
     transitions. *(done; see §3 Iteration 23)*
+25. **Iteration 24 (adaptive model caller)**: extract model execution,
+    resilience, spend, and retry-instruction logic. *(done; see §3
+    Iteration 24)*

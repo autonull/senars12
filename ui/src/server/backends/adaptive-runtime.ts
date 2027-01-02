@@ -28,12 +28,13 @@ import {
 import { adaptiveDefaults, type AdaptiveConfig } from '@senars/config/adaptive';
 import { lmResilienceDefaults, lmResilienceSchema } from '@senars/config';
 import { createShareLinks, createWorkspaceArtifacts } from '../knowledge-artifacts';
-import { classifyRefusal, runWithBackup } from '@senars/lm';
+import type { AdaptiveToolCall } from './adaptive-stream';
 import {
-  callModelWithWatchdog,
-  type AdaptiveModelTurn,
-  type AdaptiveToolCall,
-} from './adaptive-stream';
+  createAdaptiveModelCaller,
+  retryInstruction,
+  type AdaptiveModelCaller,
+  type AdaptiveResilience,
+} from './adaptive-model';
 import {
   buildCheckpointSummary,
   checkpointIsUnchanged,
@@ -96,7 +97,6 @@ import type {
   AgentMemoryOps,
   AgentRun,
   AgentRunControlAction,
-  AgentSpend,
   AgentStatus,
   ToolSpec,
 } from '@senars/protocol/index';
@@ -128,13 +128,8 @@ export class AdaptiveRuntime implements AgentBackend {
   readonly #now: () => number;
   readonly #sleep: (ms: number, signal?: AbortSignal) => Promise<void>;
   readonly #generate?: AdaptiveGenerate;
-  readonly #resilience: {
-    readonly backup?: AdaptiveGenerate;
-    readonly toolChoice: 'required' | 'auto';
-    readonly timeouts: { firstTokenMs: number; stallMs: number; totalMs: number };
-    readonly backupProvider: string;
-    readonly backupModel: string;
-  };
+  readonly #resilience: AdaptiveResilience;
+  readonly #models: AdaptiveModelCaller;
   readonly #legacyChat?: AdaptiveRuntimeOptions['chat'];
   readonly #config: AdaptiveConfig;
   readonly #learning: ReturnType<typeof createLearningQueue>;
@@ -152,8 +147,6 @@ export class AdaptiveRuntime implements AgentBackend {
   readonly #approval: ApprovalService;
   readonly #injectedChannels: readonly AdaptiveChannel[];
   #shadowCi?: ShadowCiRunner;
-  readonly #provider: string;
-  readonly #model: string;
   readonly #maxLoopIterations: number;
   readonly ready: Promise<void>;
   readonly #listeners = new Set<() => void>();
@@ -168,11 +161,6 @@ export class AdaptiveRuntime implements AgentBackend {
   #state: LoopState;
   #experience: ExperienceMessage[] = [];
   #statusState: AgentStatus['state'] = 'idle';
-  #lastBackup?: { usedBackup: boolean; reason: string; at: number };
-  #spend: AgentSpend = {
-    calls: 0, tokens: 0, inputTokens: 0, outputTokens: 0,
-    latencyMs: 0, backupCalls: 0, failures: 0,
-  };
   #disposed = false;
 
   constructor(options: AdaptiveRuntimeOptions = {}) {
@@ -183,8 +171,6 @@ export class AdaptiveRuntime implements AgentBackend {
     this.#sleep = options.sleep ?? defaultSleep;
     this.#generate = options.generate;
     this.#shadowCi = options.shadowCi;
-    this.#provider = options.provider ?? 'primary';
-    this.#model = options.model ?? 'primary';
     this.#resilience = {
       backup: options.resilience?.backup,
       toolChoice: options.resilience?.toolChoice ?? lmResilienceDefaults.toolChoice,
@@ -192,6 +178,15 @@ export class AdaptiveRuntime implements AgentBackend {
       backupProvider: options.resilience?.backupProvider ?? lmResilienceDefaults.backupProvider,
       backupModel: options.resilience?.backupModel ?? lmResilienceDefaults.backupModel,
     };
+    this.#models = createAdaptiveModelCaller({
+      generate: this.#generate,
+      resilience: this.#resilience,
+      provider: options.provider ?? 'primary',
+      model: options.model ?? 'primary',
+      now: () => this.#now(),
+      record: (kind, message, runId, detail) => this.#record(kind, message, runId, detail),
+      notify: () => this.#notify(),
+    });
     this.#legacyChat = options.chat;
     this.#injectedChannels = options.channels ?? [];
     this.#maxLoopIterations = options.maxLoopIterations ?? 50;
@@ -326,12 +321,12 @@ export class AdaptiveRuntime implements AgentBackend {
       pendingInput: this.pendingInput(),
       resilience: {
         backupConfigured: !!this.#resilience.backup || !!this.#resilience.backupModel || !!this.#resilience.backupProvider,
-        usedBackup: this.#lastBackup?.usedBackup ?? false,
-        lastBackupReason: this.#lastBackup?.reason,
+        usedBackup: this.#models.lastBackup?.usedBackup ?? false,
+        lastBackupReason: this.#models.lastBackup?.reason,
         toolChoice: this.#resilience.toolChoice,
         timeouts: { ...this.#resilience.timeouts },
       },
-      spend: { ...this.#spend },
+      spend: { ...this.#models.spend },
     };
   }
 
@@ -605,10 +600,10 @@ export class AdaptiveRuntime implements AgentBackend {
           mode: 'mission',
           signal: controller.signal,
         };
-        let turn = await this.#callModel(request, child.id);
-        const retry = this.#retryInstruction(turn);
+        let turn = await this.#models.call(request, child.id);
+        const retry = retryInstruction(turn);
         if (retry) {
-          turn = await this.#callModel(
+          turn = await this.#models.call(
             { ...request, messages: [...request.messages, { role: 'system', content: retry }] },
             child.id
           );
@@ -737,11 +732,11 @@ export class AdaptiveRuntime implements AgentBackend {
         mode: prepared.mode,
         signal,
       };
-      let turn = await this.#callModel(request, run.id);
-      const retry = this.#retryInstruction(turn);
+      let turn = await this.#models.call(request, run.id);
+      const retry = retryInstruction(turn);
       if (retry) {
         this.#record('error', `Adaptive retry: ${retry}`, run.id);
-        turn = await this.#callModel(
+        turn = await this.#models.call(
           { ...request, messages: [...request.messages, { role: 'system', content: retry }] },
           run.id
         );
@@ -808,72 +803,6 @@ export class AdaptiveRuntime implements AgentBackend {
       }
     }
     return delivered.join('') || (run.status === 'waiting' ? '[waiting for next event]' : '');
-  }
-
-  async #callModel(
-    request: AdaptiveModelRequest,
-    runId: string
-  ): Promise<AdaptiveModelTurn> {
-    const timeouts = this.#resilience.timeouts;
-    const watchdogOptions = { ...timeouts, signal: request.signal };
-    const call = (generate: AdaptiveGenerate, usedBackup: boolean) => async () => {
-      const started = this.#now();
-      try {
-        const turn = await callModelWithWatchdog(generate, request, watchdogOptions);
-        this.#recordSpend(turn, started, usedBackup);
-        return turn;
-      } catch (error) {
-        this.#recordSpend(undefined, started, usedBackup);
-        throw error;
-      }
-    };
-    const primary = call(this.#generate!, false);
-    const backup = this.#resilience.backup;
-    if (!backup) {
-      const value = await primary();
-      const reason = classifyRefusal(value);
-      if (reason) this.#recordBackup(runId, false, reason);
-      return value;
-    }
-    const result = await runWithBackup(primary, call(backup, true), (value) => classifyRefusal(value));
-    this.#recordBackup(runId, result.usedBackup, result.reason ?? 'error');
-    return result.value;
-  }
-
-  #recordSpend(turn: AdaptiveModelTurn | undefined, started: number, usedBackup: boolean): void {
-    const usage = turn?.usage;
-    const inputTokens = usage?.inputTokens ?? 0;
-    const outputTokens = usage?.outputTokens ?? 0;
-    const latency = Math.max(0, this.#now() - started);
-    this.#spend = {
-      calls: this.#spend.calls + 1,
-      tokens: this.#spend.tokens + (usage?.totalTokens ?? inputTokens + outputTokens),
-      inputTokens: this.#spend.inputTokens + inputTokens,
-      outputTokens: this.#spend.outputTokens + outputTokens,
-      latencyMs: this.#spend.latencyMs + latency,
-      lastLatencyMs: latency,
-      backupCalls: this.#spend.backupCalls + (usedBackup ? 1 : 0),
-      failures: this.#spend.failures + (turn ? 0 : 1),
-      provider: usedBackup ? this.#resilience.backupProvider || 'backup' : this.#provider,
-      model: usedBackup ? this.#resilience.backupModel || 'backup' : this.#model,
-      lastAt: this.#now(),
-    };
-  }
-
-  #recordBackup(runId: string, usedBackup: boolean, reason: string): void {
-    this.#lastBackup = { usedBackup, reason, at: this.#now() };
-    this.#record(
-      'status',
-      usedBackup ? `Backup model used: ${reason}` : `Backup unavailable: ${reason}`,
-      runId
-    );
-    this.#notify();
-  }
-
-  #retryInstruction(turn: AdaptiveModelTurn): string | undefined {
-    if (turn.finishReason === 'length') return ADAPTIVE_MESSAGES.tokenLimitRetry;
-    if (!turn.toolCalls?.length) return ADAPTIVE_MESSAGES.noToolRetry;
-    return undefined;
   }
 
   async #buildPrompt(
