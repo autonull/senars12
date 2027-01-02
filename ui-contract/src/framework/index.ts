@@ -100,6 +100,7 @@ export {
   labelFocusRef,
   MAX_DEPTH,
   MIND_FOCUS,
+  parseFocusKey,
   type RegisteredFocusKind,
   registerCoreFocusKinds,
   registerFocusKind,

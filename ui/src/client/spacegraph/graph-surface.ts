@@ -1035,7 +1035,7 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
   }
 
   private reactToFocus(): void {
-    const focusRef = $focus.get();
+    const focusRef = this.scope ? (this.scope.focus.get() ?? MIND_FOCUS) : $focus.get();
     if (focusRef === MIND_FOCUS) return;
     const key = focusRef.kind === 'mind' ? 'mind' : focusKey(focusRef);
     if (key === this.focusedRef) return;

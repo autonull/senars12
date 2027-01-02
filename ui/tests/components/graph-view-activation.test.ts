@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { createActivationController } from '../../src/client/core/activation';
 import type { GraphViewSpec } from '../../src/client/core/graph-view-spec';
 import { buildGraphViewSpec } from '../../src/client/spacegraph/graph-view-model';
+import { getViewScope, disposeViewScope } from '../../src/client/core/view-scope';
+import { focus } from '../../src/client/framework/coordinates';
 import { $graphNodes, $selectedNodeId, setWorkspaceSelection } from '../../src/client/core/store';
 import { $workspaceGraph } from '../../src/client/core/store';
 import { applyWorkspaceOps, emptyWorkspaceGraph } from '../../src/client/core/workspace-graph';
@@ -65,5 +67,13 @@ describe('GraphViewSpec model', () => {
     setWorkspaceSelection([]);
     $workspaceGraph.set(emptyWorkspaceGraph());
     $graphNodes.set(new Map());
+  });
+
+  it('uses the scoped focus for a view-id graph instead of the global focus', () => {
+    const scope = getViewScope('graph-focus-test');
+    scope.focus.set(focus.derivation('proof-1'));
+    const spec = buildGraphViewSpec('2d', 'graph', scope);
+    expect(spec.focusId).toBe('proof-1');
+    disposeViewScope('graph-focus-test');
   });
 });

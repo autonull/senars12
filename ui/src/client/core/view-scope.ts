@@ -7,7 +7,7 @@
  * remain shared — only the view-specific state is scoped.
  */
 import { atom, type Writable, type Readable } from '../kernel/state';
-import type { FocusRef } from '../framework/coordinates';
+import { focusKey, parseFocusKey, type FocusRef } from '../framework/coordinates';
 import type { ViewSeed } from '@senars/ui-contract/framework';
 import type { ViewScopeUrlState } from './workspace-address';
 import type { GraphEncodingSpec } from './graph-view-spec';
@@ -128,6 +128,10 @@ const applyScopeState = (scope: ViewScope, state: ViewScopeUrlState): void => {
   if (state.selectedNodeId !== undefined) scope.selectedNodeId.set(state.selectedNodeId);
   if (state.selectedNodeIds !== undefined)
     scope.selectedNodeIds.set(new Set(state.selectedNodeIds));
+  if (state.focus !== undefined) {
+    const focus = parseFocusKey(state.focus);
+    if (focus) scope.focus.set(focus);
+  }
 };
 
 /** Snapshot every live view scope as shareable, serialisable URL state. */
@@ -136,6 +140,7 @@ export function viewScopesSnapshot(): Record<string, ViewScopeUrlState> {
   for (const [viewId, scope] of viewScopes) {
     const viewport = scope.viewport.get();
     const selectedNodeIds = [...scope.selectedNodeIds.get()];
+    const focus = scope.focus.get();
     snapshot[viewId] = {
       lens: scope.lens.get(),
       layer: scope.layer.get() as ViewScopeUrlState['layer'],
@@ -152,6 +157,7 @@ export function viewScopesSnapshot(): Record<string, ViewScopeUrlState> {
       viewport: { x: viewport.x, y: viewport.y, zoom: viewport.zoom },
       selectedNodeId: scope.selectedNodeId.get(),
       ...(selectedNodeIds.length > 0 ? { selectedNodeIds } : {}),
+      ...(focus ? { focus: focusKey(focus) } : {}),
     };
   }
   return snapshot;

@@ -48,6 +48,7 @@ export interface ViewScopeUrlState {
   readonly viewport?: { x: number; y: number; zoom: number };
   readonly selectedNodeId?: string | null;
   readonly selectedNodeIds?: string[];
+  readonly focus?: string;
 }
 
 /** The UI state mirrored to the URL hash (non-shareable runtime extras stay local). */
@@ -136,6 +137,7 @@ const ViewScopeUrlStateSchema = z.object({
   viewport: ViewportSchema.optional(),
   selectedNodeId: z.string().nullable().optional(),
   selectedNodeIds: z.array(z.string()).optional(),
+  focus: z.string().optional(),
 });
 
 export const UrlStateSchema = z.object({

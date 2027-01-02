@@ -38,7 +38,7 @@ import {
   type GraphModifierInstance,
 } from '../core/graph-modifiers';
 import type { GraphLayer } from '../core/graph-layer-defs';
-import { focusRefId } from '../framework/coordinates';
+import { focusRefId, MIND_FOCUS } from '../framework/coordinates';
 import { layoutRegistry } from '../utils/layout-registry';
 import { HTML_BODY_BUDGET } from '../utils/graph-scaling';
 
@@ -143,7 +143,7 @@ export function buildGraphViewSpec(
   const selection = scope ? new Set(scope.selectedNodeIds.get()) : new Set<string>($selectedNodeIds.get());
   const primary = scope ? scope.selectedNodeId.get() : $selectedNodeId.get();
   if (primary) selection.add(primary);
-  const focusId = focusRefId($focus.get()) ?? null;
+  const focusId = focusRefId(scope ? scope.focus.get() ?? MIND_FOCUS : $focus.get()) ?? null;
 
   const ctx: GraphSourceContext = {
     get: {

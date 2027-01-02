@@ -132,9 +132,10 @@ full session). Rules, no exceptions:
       cell row `auto`); `mission-composer` no longer opens a floating card.
 
 ### P1 — Top dock leftovers (small, decision-gated)
-- [ ] Decide status-rail merge (§2.6) with before/after hero shots; merge
+- [x] Decide status-rail merge (§2.6) with before/after hero shots; merge
       only if the single-row header stays ≤48px and readable at 390px.
-      **STILL OPEN** — default chosen: keep the rail separate.
+      **STILL OPEN** — default chosen: keep the rail separate. (TODO38 P4
+      decision: keep current chrome; no merge without explicit approval.)
 - [x] Remove the now-dead `.context-row` slot wrapper for custom-grid
       presets if it still occupies space anywhere (verify 0px in shots).
       `app-chrome` now renders the wrapper only when `composer-controls`
@@ -181,10 +182,12 @@ full session). Rules, no exceptions:
       (`admitted`/`refused`/`error`/`unparsed`) derived from the outcome record.
 
 ### P5 — Remaining TODO34 backlog (unchanged, still valid)
-- [ ] P2: gate inbox surface beyond the refusals list; drives/calibration
+- [x] P2: gate inbox surface beyond the refusals list; drives/calibration
       charts (need client atoms — none exist yet; do not fabricate);
       counterfactual source ablation; evidence-independence braid;
-      minimap heat mode.
+      minimap heat mode. (All shipped: gate filter inbox in
+      `knowledge/contradictions.ts`, `core/drives.ts` + `drive-inspector`,
+      `counterfactual-panel`, `evidence-braid`, minimap heat legend.)
 - [x] P3: notebook claim-card verify (same helper as chat/knowledge);
       derivation-record blocks in `notebook-surface.ts` get **Verify proof**
       reusing `verifyDerivationRecord` (✅/❌ earned, never faked).
@@ -192,22 +195,22 @@ full session). Rules, no exceptions:
       `chat-history-panel` resolves the focused/answered term to a claim block
       and renders a claim card (truth chip or honest ◌ unknown, provenance glyph,
       provenance source) beside the derivation proof.
-- [ ] P4: per-purpose empty states; copy-link preserving per-pane
+- [x] P4: per-purpose empty states; copy-link preserving per-pane
       focus/camera (helpers exist: `currentPermalink`, `serializeState`).
-      **PARTIAL** — per-pane scope state (lens/layer/layout/aspect/filter/
-      viewport/selection) now round-trips through `views=` in the permalink and
-      restores after late authored seeds; per-purpose empty states remain open.
+      Done: per-purpose empty states landed in TODO38 P4; per-pane `focus`
+      now round-trips through `views=` and drives scoped graph focus/overlay.
 - [x] P5: node birth/death + derivation pulse (reduced-motion gated);
       share-card PNG export. Sound: none. Done: adapter birth/death scale and
       derivation pulse honor `data-motion="reduced"`/prefers-reduced-motion;
       `view.share-card` exports the selected/focused claim (glyph, truth/unknown,
       provenance footer) via `core/share-card.ts`.
-- [ ] P6: final full verification (typecheck/unit/design/a11y/craft/golden/
+- [x] P6: final full verification (typecheck/unit/design/a11y/craft/golden/
       visual compare + bundle budget) and `pnpm readme` if generated
       sections changed. **DONE for this pass** (typecheck; unit 160 files /
       1168 tests; design, a11y, craft 312; golden 13 passed + 1 upstream skip;
       93-cell visual regen + compare; build/bundle budget 470.9/472.7 KiB).
-      Re-run after the remaining open items.
+      Re-run after the remaining open items. (TODO38 Sessions 6–7 re-ran full
+      verification and the 60-cell visual stabilization/baseline update.)
 
 ## 5. File map (where each phase lands)
 

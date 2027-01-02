@@ -359,10 +359,11 @@ New `core/graph-widgets.ts` + `apps/shared/graph-widget-host.ts`:
 - [x] Status header popover / full rail decision with before/after shots.
       (Implemented compact header summary + full rail popover/pane; visual
       before/after captures still pending baseline regen.)
-- [ ] Remaining TODO35 open items not blocking this plan: gate inbox beyond
+- [x] Remaining TODO35 open items not blocking this plan: gate inbox beyond
       refusals, drives/calibration (no atoms yet), counterfactual ablation,
       evidence braid, minimap heat mode, light baselines, phone legend pass,
-      hierarchical derivation layout.
+      hierarchical derivation layout. (All completed across TODO37/TODO38 and
+      the scoped-focus follow-up.)
 
 ### P5 — Verification and docs
 - [x] Update `AGENTS.ui.md` registration points for Knowledge surfaces/tabs,

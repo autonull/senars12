@@ -306,7 +306,7 @@ export const decodeFocusFragment = (fragment: string): FocusCell | null => {
 };
 
 /** Parse a focusKey string back to a FocusRef. */
-function parseFocusKey(key: string): FocusRef | null {
+export function parseFocusKey(key: string): FocusRef | null {
   const [kind, ...rest] = key.split(':');
   if (!kind) return null;
   const value = rest.join(':');

@@ -9,6 +9,7 @@ import {
   hydrateViewScopes,
   viewScopesSnapshot,
 } from '../../src/client/core/view-scope';
+import { focus } from '../../src/client/framework/coordinates';
 import { parseUrlState, serializeUrlState } from '../../src/client/core/workspace-address';
 import {
   flattenWorkspaceLayout,
@@ -39,12 +40,14 @@ describe('view scope isolation', () => {
     one.layout.set('concentric');
     one.selectedNodeId.set('concept:a');
     one.selectedNodeIds.set(new Set(['concept:a']));
+    one.focus.set(focus.concept('concept:a'));
 
     expect(two.lens.get()).toBe('belief');
     expect(two.viewport.get()).toEqual({ x: 0, y: 0, zoom: 1 });
     expect(two.layout.get()).toBe('breadthfirst');
     expect(two.selectedNodeId.get()).toBeNull();
     expect(two.selectedNodeIds.get().size).toBe(0);
+    expect(two.focus.get()).toBeNull();
   });
 
   it('applies a seed once, even if a helper created the scope unseeded first', () => {
@@ -83,6 +86,7 @@ describe('view scope isolation', () => {
     scope.layer.set('concepts');
     scope.viewport.set({ x: 12, y: -8, zoom: 1.75 });
     scope.selectedNodeId.set('claim:a');
+    scope.focus.set(focus.derivation('proof-1'));
 
     const hash = serializeUrlState({ lens: 'belief', views: viewScopesSnapshot() });
     const parsed = parseUrlState(`#${hash}`);
@@ -92,6 +96,7 @@ describe('view scope isolation', () => {
       layer: 'concepts',
       viewport: { x: 12, y: -8, zoom: 1.75 },
       selectedNodeId: 'claim:a',
+      focus: 'derivation:proof-1',
     });
     disposeViewScope('graph-view-url');
   });
@@ -99,7 +104,9 @@ describe('view scope isolation', () => {
   it('applies restored per-pane URL state after a late authored seed', () => {
     const id = 'graph-view-deep-link';
     disposeViewScope(id);
-    hydrateViewScopes({ [id]: { lens: 'goal', layer: 'concepts', layout: 'grid' } });
+    hydrateViewScopes({
+      [id]: { lens: 'goal', layer: 'concepts', layout: 'grid', focus: 'concept:claim:a' },
+    });
     const seeded = getViewScope(id, {
       lens: 'belief',
       layer: 'both',
@@ -108,6 +115,7 @@ describe('view scope isolation', () => {
     expect(seeded.lens.get()).toBe('goal');
     expect(seeded.layout.get()).toBe('grid');
     expect(seeded.layer.get()).toBe('concepts');
+    expect(seeded.focus.get()).toEqual(focus.concept('claim:a'));
     disposeViewScope(id);
   });
 });
