@@ -446,6 +446,18 @@ Iterations 6–8 landed measured bundle-size passes.
 - **Verification:** focused adaptive server tests pass (16); UI and root
   typecheck pass.
 
+### Iteration 18 — Backlog dispositions
+- [x] Keep `analyzer.constants` explicitly CLI-only: it is shared analyzer
+  constants with no standalone report or real UI consumer; capability-map test
+  already asserts the honest `CLI-only` status.
+- [x] Close visual-matrix expansion for current surfaces: existing generated and
+  curated cells already prove distinct layouts/states, and refactor iterations
+  introduced no new layout or state class.
+- **Follow-up:** explicit dark/light/narrow screenshot refresh remains
+  milestone-driven and pending an explicit request.
+- **Verification:** capability-map test asserts `analyzer.constants` remains
+  `CLI-only` and honest; no runtime changes.
+
 ---
 
 ## 4. Deferred backlog (explicitly out of TODO39 active work)
@@ -458,9 +470,12 @@ Iterations 6–8 landed measured bundle-size passes.
   live attached connection states through the shared connection bridge.
 - [x] MeTTa rule persistence across server restarts — Iteration 10 adds a
   workspace-root-backed store wired through UI/CLI startup.
-- [ ] `analyzer.constants` UI disposition if a real consumer appears.
+- [x] `analyzer.constants` UI disposition if a real consumer appears — no real
+  UI consumer; keep CLI-only and honest (capability-map test locks the status).
 - [ ] Broad cross-package Core refactors beyond recorded suggestions.
-- [ ] Visual matrix expansion beyond needed proof of distinct layouts/states.
+- [x] Visual matrix expansion beyond needed proof of distinct layouts/states —
+  current matrix covers the distinct layouts/states; expand only with new UI
+  state classes.
 
 ---
 
@@ -533,6 +548,9 @@ pnpm test:visual                         # comparison after review
 - **Transport probing:** decided — read live `ConnectionManager` state through
   `ConnectionReader` when attached; keep static detached fallback reasons when
   no bridge is wired.
+- **Analyzer constants / visual matrix:** decided — keep `analyzer.constants`
+  CLI-only until a real report consumer exists; keep the visual matrix at
+  distinct layout/state proof rather than duplicating coverage.
 - **MeTTa rule durability:** decided — explicit workspace root
   (`adaptive.workspaceRoot` → `StartUIOptions.workspaceRoot` → `createNarBackend`
   → `<root>/metta/rules.json`); no implicit global cache writes when unset.
@@ -547,12 +565,12 @@ pnpm test:visual                         # comparison after review
 
 > **Status:** Iterations 1–4 complete; Iteration 5 suggestions/gates recorded;
 > Iterations 6–8 bundle passes are frozen (do not add more bundle-only work).
-> Iterations 9–17 completed shared MeTTa sessions/rules, durable workspace rule
+> Iterations 9–18 completed shared MeTTa sessions/rules, durable workspace rule
 > persistence, live detached transport probing, protocol-owned status origins,
 > a shared MeTTa IPC AST JSON schema seam, server startup module consolidation,
-> adaptive runtime support/extraction work, and adaptive tool extraction.
-> Remaining: availability/backend snapshot Core suggestions, further module
-> consolidation, analyzer.constants disposition, and explicit visual refresh.
+> adaptive module extraction, and backlog dispositions. Remaining:
+> availability/backend snapshot Core suggestions, further adaptive module
+> consolidation, and explicit visual refresh when requested.
 
 1. **Iteration 1**: P0 recon inventory inside TODO39; fix oracle atom mapping and
    stale cleanup items; keep tests green. *(done)*
@@ -596,3 +614,5 @@ pnpm test:visual                         # comparison after review
     Iteration 16)*
 18. **Iteration 17 (adaptive tool extraction)**: move built-in tool definitions
     and dispatch into a module. *(done; see §3 Iteration 17)*
+19. **Iteration 18 (backlog dispositions)**: close analyzer.constants and
+    visual-matrix scope decisions. *(done; see §3 Iteration 18)*
