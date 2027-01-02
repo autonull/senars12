@@ -9,7 +9,7 @@ const loadPanels = async (): Promise<void> => {
 const lazyStyles = css`
   :host { display: block; height: 100%; min-height: 0; }
   .placeholder { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--colors-semantic-text-muted); font-size: var(--typography-scale-sm); }
-  s-autonomy-panel, s-self-panel, s-learning-panel, s-rlfp-panel, s-loop-panel, s-analysis-panel, s-rl-panel, s-focus-panel, s-faculty-panel, s-nl-panel, s-premise-panel, s-schema-panel { display: block; height: 100%; min-height: 0; }
+  s-autonomy-panel, s-self-panel, s-learning-panel, s-rlfp-panel, s-loop-panel, s-analysis-panel, s-rl-panel, s-focus-panel, s-faculty-panel, s-nl-panel, s-premise-panel, s-schema-panel, s-transport-panel { display: block; height: 100%; min-height: 0; }
 `;
 
 abstract class LazySystemsPanel extends BaseComponent {
@@ -126,6 +126,14 @@ export class LazySchemaPanel extends LazySystemsPanel {
   }
 }
 
+@customElement('lazy-transport-panel')
+export class LazyTransportPanel extends LazySystemsPanel {
+  protected label = 'transport inspector';
+  protected override render(): TemplateResult {
+    return this.renderLazy(html`<s-transport-panel></s-transport-panel>`);
+  }
+}
+
 declare global {
   interface HTMLElementTagNameMap {
     'lazy-autonomy-panel': LazyAutonomyPanel;
@@ -140,5 +148,6 @@ declare global {
     'lazy-nl-panel': LazyNlPanel;
     'lazy-premise-panel': LazyPremisePanel;
     'lazy-schema-panel': LazySchemaPanel;
+    'lazy-transport-panel': LazyTransportPanel;
   }
 }

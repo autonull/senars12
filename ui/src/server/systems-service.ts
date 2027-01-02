@@ -12,6 +12,7 @@ import type {
   RlStatus,
   SchemaStatus,
   RlfpStatus,
+  TransportStatus,
   SelfStatus,
   SystemsAvailability,
 } from '@senars/protocol/index';
@@ -1031,6 +1032,55 @@ export function schemaStatus(): SchemaStatus {
   };
 }
 
+const TRANSPORT_CHANNELS = [
+  {
+    id: 'transport.http',
+    name: 'HTTP transport',
+    description: 'HTTP/REST transport for remote access.',
+    availability: { available: true, reason: 'UI server serves HTTP/REST endpoints while running.' },
+  },
+  {
+    id: 'transport.ws',
+    name: 'WebSocket transport',
+    description: 'WebSocket transport for real-time communication.',
+    availability: { available: true, reason: 'UI server serves the WebSocket protocol while running.' },
+  },
+  {
+    id: 'transport.cli',
+    name: 'CLI transport',
+    description: 'Command-line interface transport.',
+    availability: unavailable('CLI REPL runs in a separate process; not attached to the Workspace server.'),
+  },
+  {
+    id: 'transport.irc',
+    name: 'IRC transport',
+    description: 'IRC transport for chat integration.',
+    availability: unavailable('IRC bot transport requires a configured IRC connection.'),
+  },
+  {
+    id: 'transport.mcp',
+    name: 'MCP transport',
+    description: 'Model Context Protocol transport.',
+    availability: unavailable('MCP server runs in a separate process.'),
+  },
+  {
+    id: 'transport.stdio',
+    name: 'Stdio transport',
+    description: 'Standard I/O transport for subprocess communication.',
+    availability: unavailable('Stdio transport is reserved for subprocess usage.'),
+  },
+] as const;
+
+export function transportStatus(): TransportStatus {
+  return {
+    availability: { available: true },
+    channels: TRANSPORT_CHANNELS.map((channel) => ({
+      ...channel,
+      availability: { ...channel.availability },
+    })),
+  };
+}
+
 export interface SystemsService {
   autonomy(runtime?: SystemsRuntime): AutonomyStatus;
   self(runtime?: SystemsRuntime, extras?: SystemsExtras): SelfStatus;
@@ -1044,6 +1094,7 @@ export interface SystemsService {
   nl(runtime?: SystemsRuntime): NlStatus;
   premise(): PremiseStatus;
   schema(): SchemaStatus;
+  transport(): TransportStatus;
 }
 
 export const createSystemsService = (): SystemsService => ({
@@ -1059,6 +1110,7 @@ export const createSystemsService = (): SystemsService => ({
   nl: nlStatus,
   premise: premiseStatus,
   schema: schemaStatus,
+  transport: transportStatus,
 });
 
 export const systemsService = createSystemsService();

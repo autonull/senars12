@@ -75,6 +75,7 @@ const SERVER_HANDLERS: Readonly<Record<string, ServerHandler>> = {
   'nl.status': systemsHandlers.handleNlStatus as ServerHandler,
   'premise.status': systemsHandlers.handlePremiseStatus as ServerHandler,
   'schema.status': systemsHandlers.handleSchemaStatus as ServerHandler,
+  'transport.status': systemsHandlers.handleTransportStatus as ServerHandler,
   'agent.select': handlers.handleAgentSelect as ServerHandler,
   'agent.run.control': runsHandlers.handleAgentRunControl as ServerHandler,
   'agent.checkpoints': replayHandlers.handleAgentCheckpoints as ServerHandler,

@@ -380,6 +380,7 @@ export {
   $nlStatus,
   $premiseStatus,
   $schemaStatus,
+  $transportStatus,
   $knowledgeAudit,
   $lensLayer,
   $lensLayout,

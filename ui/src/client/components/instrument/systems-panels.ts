@@ -9,6 +9,7 @@ import type {
   RlStatus,
   SchemaStatus,
   SystemsAvailability,
+  TransportStatus,
 } from '@senars/protocol/index';
 import { css, html, nothing, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
@@ -20,6 +21,7 @@ import {
   $nlStatus,
   $premiseStatus,
   $schemaStatus,
+  $transportStatus,
   $knowledgeAudit,
   $learningStatus,
   $loopStatus,
@@ -1013,6 +1015,44 @@ export class SSchemaPanel extends SystemsPanelBase {
   }
 }
 
+@customElement('s-transport-panel')
+export class STransportPanel extends SystemsPanelBase {
+  protected requestType = 'transport.status';
+  protected heading = 'Transports';
+  protected watchStatus(): void {
+    this.watch($transportStatus);
+  }
+
+  protected override renderBody(): TemplateResult {
+    const status: TransportStatus | null = $transportStatus.get();
+    if (!status) return html`${this.renderHead('not loaded')}${this.renderPending('transport')}`;
+    if (!status.availability.available) {
+      return html`${this.renderHead('unavailable')}
+        ${availabilityEmpty(status.availability, 'Transport inspection unavailable')}`;
+    }
+    const available = status.channels.filter((channel) => channel.availability.available).length;
+    return html`
+      ${this.renderHead(`${available}/${status.channels.length} channel(s) available`)}
+      <div class="body">
+        <section aria-label="Transport channels">
+          <div class="list">
+            ${status.channels.map(
+              (channel) => html`<div class="row-card" data-action="transport-channel-row" data-channel=${channel.id}>
+                <div class="row">
+                  <strong>${channel.name}</strong>
+                  <span class="pill ${channel.availability.available ? 'on' : 'unavailable'}">${channel.availability.available ? 'available' : 'unavailable'}</span>
+                  <span class="muted">${channel.id}</span>
+                </div>
+                <span class="muted">${channel.description}</span>
+                ${channel.availability.reason ? html`<span class="muted">${channel.availability.reason}</span>` : nothing}
+              </div>`
+            )}
+          </div>
+        </section>
+      </div>`;
+  }
+}
+
 defineSurface(
   { id: 'autonomy-panel', title: 'Autonomy', group: 'instrument', a11y: { role: 'region' }, capability: 'reasoning', placement: 'panel' },
   SAutonomyPanel
@@ -1061,6 +1101,10 @@ defineSurface(
   { id: 'schema-panel', title: 'Schema Contracts', group: 'instrument', a11y: { role: 'region' }, capability: 'reasoning', placement: 'panel' },
   SSchemaPanel
 );
+defineSurface(
+  { id: 'transport-panel', title: 'Transports', group: 'instrument', a11y: { role: 'region' }, capability: 'reasoning', placement: 'panel' },
+  STransportPanel
+);
 
 declare global {
   interface HTMLElementTagNameMap {
@@ -1076,5 +1120,6 @@ declare global {
     's-nl-panel': SNlPanel;
     's-premise-panel': SPremisePanel;
     's-schema-panel': SSchemaPanel;
+    's-transport-panel': STransportPanel;
   }
 }

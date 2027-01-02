@@ -13,6 +13,7 @@ import {
   $nlStatus,
   $premiseStatus,
   $schemaStatus,
+  $transportStatus,
   $learningStatus,
   $loopStatus,
   $rlfpStatus,
@@ -381,6 +382,24 @@ const schemaStatus = {
   ],
 };
 
+const transportStatus = {
+  availability: { available: true },
+  channels: [
+    {
+      id: 'transport.http',
+      name: 'HTTP transport',
+      description: 'HTTP/REST transport for remote access.',
+      availability: { available: true, reason: 'UI server serves HTTP/REST endpoints while running.' },
+    },
+    {
+      id: 'transport.cli',
+      name: 'CLI transport',
+      description: 'Command-line interface transport.',
+      availability: { available: false, reason: 'CLI REPL runs in a separate process.' },
+    },
+  ],
+};
+
 describe('P2 systems inspector panels', () => {
   beforeEach(() => {
     startFakeWs();
@@ -396,6 +415,7 @@ describe('P2 systems inspector panels', () => {
     $nlStatus.set(null);
     $premiseStatus.set(null);
     $schemaStatus.set(null);
+    $transportStatus.set(null);
     $agentBudget.set(null);
     $agentDelegations.set([]);
     $knowledgeAudit.set([]);
@@ -417,6 +437,7 @@ describe('P2 systems inspector panels', () => {
       ['s-nl-panel', 'nl.status'],
       ['s-premise-panel', 'premise.status'],
       ['s-schema-panel', 'schema.status'],
+      ['s-transport-panel', 'transport.status'],
     ] as const) {
       const { host, el } = await mount(tag);
       expect(frames).toContainEqual({ type });
@@ -662,6 +683,19 @@ describe('P2 systems inspector panels', () => {
     );
     expect(el.shadowRoot?.querySelector('[data-schema="schema.task"]')?.textContent).toContain(
       'Task Schema'
+    );
+    host.remove();
+  });
+
+  it('renders transport channels and honest detached reasons', async () => {
+    const { host, el } = await mount('s-transport-panel');
+    applyServerMessage({ type: 'transport.statusListed', status: transportStatus });
+    await el.updateComplete;
+    expect(el.shadowRoot?.querySelector('[data-channel="transport.http"]')?.textContent).toContain(
+      'available'
+    );
+    expect(el.shadowRoot?.querySelector('[data-channel="transport.cli"]')?.textContent).toContain(
+      'separate process'
     );
     host.remove();
   });

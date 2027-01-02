@@ -485,6 +485,19 @@ export const SchemaStatusSchema = z.object({
 });
 export type SchemaStatus = z.infer<typeof SchemaStatusSchema>;
 
+const TransportChannelSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z.string(),
+  availability: SystemsAvailabilitySchema,
+});
+
+export const TransportStatusSchema = z.object({
+  availability: SystemsAvailabilitySchema,
+  channels: z.array(TransportChannelSchema),
+});
+export type TransportStatus = z.infer<typeof TransportStatusSchema>;
+
 export const AutonomyStatusMsg = msg('autonomy.status', {});
 export const AutonomyStatusListedMsg = msg('autonomy.statusListed', {
   status: AutonomyStatusSchema,
@@ -543,4 +556,9 @@ export const PremiseStatusListedMsg = msg('premise.statusListed', {
 export const SchemaStatusMsg = msg('schema.status', {});
 export const SchemaStatusListedMsg = msg('schema.statusListed', {
   status: SchemaStatusSchema,
+});
+
+export const TransportStatusMsg = msg('transport.status', {});
+export const TransportStatusListedMsg = msg('transport.statusListed', {
+  status: TransportStatusSchema,
 });

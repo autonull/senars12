@@ -378,6 +378,20 @@ describe('P2 systems inspection service', () => {
     expect(schema.contracts.every((item) => item.name && item.description)).toBe(true);
   });
 
+  it('reports UI server transports and detached CLI transports honestly', () => {
+    const transport = service.transport();
+    expect(transport.availability.available).toBe(true);
+    expect(transport.channels).toHaveLength(6);
+    const byId = Object.fromEntries(transport.channels.map((channel) => [channel.id, channel]));
+    expect(byId['transport.http']?.availability.available).toBe(true);
+    expect(byId['transport.ws']?.availability.available).toBe(true);
+    expect(byId['transport.cli']?.availability.available).toBe(false);
+    expect(byId['transport.cli']?.availability.reason).toContain('separate process');
+    expect(byId['transport.irc']?.availability.available).toBe(false);
+    expect(byId['transport.mcp']?.availability.available).toBe(false);
+    expect(byId['transport.stdio']?.availability.available).toBe(false);
+  });
+
   it('registers systems frames with directions and handlers', () => {
     const catalog = createServerProtocolCatalog();
     for (const type of [
@@ -393,6 +407,7 @@ describe('P2 systems inspection service', () => {
       'nl.status',
       'premise.status',
       'schema.status',
+      'transport.status',
     ] as const) {
       expect(PROTOCOL_SPECS[type]?.direction, type).toBe('toServer');
       expect(catalog.get(type as never)?.handleServer, type).toBeTypeOf('function');
@@ -410,6 +425,7 @@ describe('P2 systems inspection service', () => {
       'nl.statusListed',
       'premise.statusListed',
       'schema.statusListed',
+      'transport.statusListed',
     ] as const) {
       expect(PROTOCOL_SPECS[type]?.direction, type).toBe('toClient');
     }
@@ -440,6 +456,7 @@ describe('P2 systems inspection service', () => {
         'nl.status',
         'premise.status',
         'schema.status',
+        'transport.status',
       ]) {
         ws.send(JSON.stringify({ type }));
       }
@@ -456,6 +473,7 @@ describe('P2 systems inspection service', () => {
         'nl.statusListed',
         'premise.statusListed',
         'schema.statusListed',
+        'transport.statusListed',
       ];
       await waitFor(() => expected.every((type) => frames.some((frame) => frame.type === type)));
       const listed = Object.fromEntries(frames.map((frame) => [frame.type, frame]));
@@ -482,6 +500,9 @@ describe('P2 systems inspection service', () => {
       expect(listed['premise.statusListed']?.status.primitives.length).toBeGreaterThan(0);
       expect(listed['schema.statusListed']?.status.availability.available).toBe(true);
       expect(listed['schema.statusListed']?.status.contracts).toHaveLength(10);
+      expect(listed['transport.statusListed']?.status.availability.available).toBe(true);
+      expect(listed['transport.statusListed']?.status.channels).toHaveLength(6);
+      expect(listed['transport.statusListed']?.status.channels.find((c: any) => c.id === 'transport.http')?.availability.available).toBe(true);
       ws.close();
     } finally {
       await server.close();

@@ -120,6 +120,9 @@ const statusFor = (entry: ManifestEntry): { status: CapabilityStatus; reason?: s
   if (entry.id.startsWith('schema.')) {
     return { status: 'UI-wired', reason: 'Schema catalog surface lists contract modules read-only.' };
   }
+  if (entry.id === 'transport.http' || entry.id === 'transport.ws') {
+    return { status: 'UI-wired', reason: 'Transport inspector reports the UI server HTTP/WebSocket channels read-only.' };
+  }
   if (entry.id.startsWith('game.')) {
     return ARCADE_WIRED_GAMES.has(entry.id)
       ? { status: 'UI-wired', reason: 'Arcade workbench lists and runs this game deterministically over arcade.* protocol.' }

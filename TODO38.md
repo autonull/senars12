@@ -531,6 +531,25 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
   gzip; fits existing cap); root `pnpm typecheck`,
   `pnpm capability:map:check`, `pnpm capability:inventory:check`.
 
+### Session 15 — P13 transport inspection surface complete
+- Added read-only `transport.status` / `transport.statusListed` protocol frames
+  and `systemsService.transport()`:
+  - reports UI-server HTTP/WebSocket channels available while running;
+  - reports CLI/IRC/MCP/stdio transports unavailable with explicit reasons
+    (separate process / requires configured connection / subprocess-only).
+- Added lazy `s-transport-panel` to the Systems preset and client
+  atoms/bindings.
+- Capability map wiring: `transport.http` and `transport.ws` are `UI-wired`;
+  summary is now 148 UI-wired / 0 protocol-ready / 7 CLI-only / 0 missing
+  probe (only intentional CLI-only entries remain).
+- Tests extended: transport channel states, frame directions/handlers, real
+  WS round-trip, panel rendering, capability-map assertions.
+- Verification green: UI `pnpm typecheck`, `pnpm test:unit` (176 files / 1286
+  tests), `pnpm test:design` (17), `pnpm test:a11y` (4), `pnpm test:craft`
+  (314), `pnpm generate:visual-cells:check`, `pnpm build` (560.0 / 560.0 KiB
+  gzip; fits existing cap); root `pnpm typecheck`,
+  `pnpm capability:map:check`, `pnpm capability:inventory:check`.
+
 ---
 
 ## 3. Phases
@@ -727,6 +746,17 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
 - [x] Tests: schema catalog, protocol directions/handlers, real WS round-trip,
   panel rendering, capability-map statuses.
 
+### P13 — Transport inspection surface
+- [x] Add read-only `transport.status` snapshot reporting HTTP/WS channels
+  available on the UI server and CLI/IRC/MCP/stdio channels unavailable with
+  explicit reasons.
+- [x] Add lazy `s-transport-panel` to the Systems preset and client
+  atoms/bindings.
+- [x] Mark `transport.http` / `transport.ws` `UI-wired` (protocol-ready bucket
+  now empty; only intentional CLI-only entries remain).
+- [x] Tests: channel states, protocol directions/handlers, real WS round-trip,
+  panel rendering, capability-map statuses.
+
 ---
 
 ## 4. File map
@@ -741,7 +771,7 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
 | Arcade protocol/service | `packages/protocol/src/arcade.ts`, `ui/src/server/arcade-service.ts`, `ui/src/server/arcade-handlers.ts`, `packages/game/src/heuristics.ts`, `tests/nar/rl/baselines/*` |
 | Logic workbench service/protocol | `ui/src/server/logic-service.ts`, `ui/src/server/logic-handlers.ts`, `packages/protocol/src/logic.ts` |
 | Systems inspection service/protocol | `ui/src/server/systems-service.ts`, `ui/src/server/systems-handlers.ts`, `packages/protocol/src/systems.ts` |
-| Analysis + RL baseline + focus + faculty + NL + premise + schema inspection | `packages/self/src/ReasoningAboutReasoning.ts`, `packages/cognitive/src/impls/SelfAnalyzerService.ts`, `packages/faculties/src/specs.ts`, `packages/nl/src/*`, `packages/strategies/src/premise/*`, `packages/schemas/src/*`, `ui/src/server/systems-service.ts`, `ui/src/client/components/instrument/systems-panels.ts`, `ui/src/client/components/instrument/lazy-systems-panels.ts` |
+| Analysis + RL baseline + focus + faculty + NL + premise + schema + transport inspection | `packages/self/src/ReasoningAboutReasoning.ts`, `packages/cognitive/src/impls/SelfAnalyzerService.ts`, `packages/faculties/src/specs.ts`, `packages/nl/src/*`, `packages/strategies/src/premise/*`, `packages/schemas/src/*`, `packages/bin/src/commands/serve/*`, `ui/src/server/systems-service.ts`, `ui/src/client/components/instrument/systems-panels.ts`, `ui/src/client/components/instrument/lazy-systems-panels.ts` |
 | Capability map/inventory | `capability-manifest.json`, `docs/capability-inventory.json`, `scripts/capability-inventory.ts`, `packages/server/src/capabilities.ts`, `components/studio/capability-browser.ts` |
 | Autonomy/self/learning/RLFP/games | `packages/autonomy/src/*`, `packages/self/src/*`, `packages/learning/src/*`, `packages/mining/src/*`, `packages/rlfp/src/*`, `packages/rl/src/*`, `packages/game/src/*`, `packages/game/src/heuristics.ts`, `packages/games/src/*`, `packages/loop/src/*` |
 | Graph/polish leftovers | `ui/src/client/utils/layout-registry.ts`, `core/reasoning-layout.ts`, `components/instrument/derivation-hierarchy.ts`, `spacegraph/graph-view-model.ts`, `components/views/*` |
@@ -823,6 +853,9 @@ Deliberately excluded during active development:
 - **Schema/oracle catalog shape**: `schema.status` lists schema contract
   modules read-only; oracle operation capabilities are `UI-wired` through the
   existing operation catalog (metadata only, execution for runnable engines).
+- **Transport inspection shape**: `transport.status` reports the UI-server
+  HTTP/WS channels available while running and CLI/IRC/MCP/stdio channels
+  unavailable with explicit process/configuration reasons.
 
 ---
 
@@ -841,10 +874,10 @@ Deliberately excluded during active development:
 6. **P4 polish + visual matrix bookkeeping**; do not run compare unless an
    explicit stabilization task requests it.
 
-**Remaining work after Session 14**: TODO38 is complete (P0–P12 all checked).
-The `missing probe` bucket is empty. Only `transport.http` and `transport.ws`
-remain `protocol-ready`; remaining CLI-only capability entries are intentional:
-`game.conversation` and `game.metagame` need a live NAR/system-one runtime,
-`transport.*` are host transports, and `analyzer.constants` is a shared helper.
+**Remaining work after Session 15**: TODO38 is complete (P0–P13 all checked).
+Both `protocol-ready` and `missing probe` buckets are empty. The seven remaining
+CLI-only capability entries are intentional: `game.conversation` and
+`game.metagame` need a live NAR/system-one runtime, `transport.cli/irc/mcp/stdio`
+are separate-process transports, and `analyzer.constants` is a shared helper.
 Future work should start from a new plan. Keep visual compare/baseline updates
 as an explicit stabilization task, never a routine gate during active UI work.

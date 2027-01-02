@@ -3,8 +3,8 @@ import type { CapabilityMap } from './capability-map-types';
 export const CAPABILITY_MAP: CapabilityMap = {
   "generatedBy": "scripts/capability-map.ts — DO NOT EDIT (regenerate: pnpm capability:map)",
   "summary": {
-    "UI-wired": 146,
-    "protocol-ready": 2,
+    "UI-wired": 148,
+    "protocol-ready": 0,
     "CLI-only": 7,
     "missing probe": 0
   },
@@ -2892,10 +2892,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "transport",
       "owner": "surface-transports",
       "behavior": "HTTP/REST transport for remote access",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Transport inspector reports the UI server HTTP/WebSocket channels read-only."
       },
       "dependsOn": [],
       "tests": [],
@@ -2960,10 +2960,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "transport",
       "owner": "surface-transports",
       "behavior": "WebSocket transport for real-time communication",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Transport inspector reports the UI server HTTP/WebSocket channels read-only."
       },
       "dependsOn": [],
       "tests": [],

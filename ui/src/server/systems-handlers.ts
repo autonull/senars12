@@ -139,3 +139,7 @@ export async function handlePremiseStatus(ctx: ServerHandlerContext): Promise<vo
 export async function handleSchemaStatus(ctx: ServerHandlerContext): Promise<void> {
   reply(ctx, { type: 'schema.statusListed', status: systemsService.schema() });
 }
+
+export async function handleTransportStatus(ctx: ServerHandlerContext): Promise<void> {
+  reply(ctx, { type: 'transport.statusListed', status: systemsService.transport() });
+}
