@@ -598,6 +598,14 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
   `pnpm capability:inventory:check`, `pnpm capability:gate`, game-registry and
   game-property tests (14).
 
+### Session 18 — Bundle-size tooling fully deferred
+- Removed bundle-size tooling entirely per operator direction:
+  `ui/scripts/bundle-budget.ts`, `ui/bundle-budget.json`,
+  `ui/bundle-report.html`, root `ui:bundle:check`, and the production
+  visualizer report plugin.
+- Production build suppresses generic chunk-size warnings; bundle optimization
+  is deferred until after refactoring iterations collapse redundancies.
+
 ---
 
 ## 3. Phases
@@ -708,17 +716,12 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
 ### P5 — Verification, budget and process
 - [x] Keep semantic verification green: `pnpm typecheck`, `pnpm test:unit`,
   `pnpm test:design`, `pnpm test:a11y`, `pnpm test:craft`, protocol/server parity
-  tests, `pnpm generate:visual-cells:check`, `pnpm build` (bundle-budget
-  checking disabled in Session 17; non-blocking report only).
+  tests, `pnpm generate:visual-cells:check`, `pnpm build` (bundle-size
+  tooling fully removed in Session 18).
 - [x] Lazy-load logic/oracle/game workbenches (logic + oracle + arcade done);
-  raise `ui/bundle-budget.json` only deliberately with a rationale in the same
-  change (TODO38 P0 raised total cap 520.0 → 524.0 KiB; P1 raised it to 549.0
-  KiB for oracle inspector/capability map data and slash parity; P3 raised it
-  to 555.0 KiB for the lazy arcade workbench chunk + arcade protocol/atoms +
-  loop coordination read-only controls; P6 raised it to 560.0 KiB for the
-  analysis/RL baseline inspectors and protocol schemas; P7 focus inspector fits
-  within the same cap, with rationale). Session 17 disabled the budget gate per
-  operator direction; optimize bundle size later.
+  bundle-budget caps are historical only — Session 18 removed the budget
+  tooling/report entirely. Revisit bundle-size optimization only after
+  refactoring iterations collapse redundant functionality.
 - [x] **No compare while actively developing/experimenting with the UI** — visual
   compare/baseline update is an explicit later stabilization task, never a
   routine gate. (P4 kept this policy: no compare run.)
@@ -821,7 +824,8 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
   registry with deterministic seeds and action legends.
 - [x] Mark `game.conversation` / `game.metagame` `UI-wired` in the capability
   map (5 intentional CLI-only entries remain: 4 transports + analyzer helper).
-- [x] Disable the bundle-budget gate (non-blocking report unless `--enforce`).
+- [x] Defer bundle-size tooling completely — budget script/config/report,
+  visualizer plugin and root script removed (Session 18).
 - [x] Tests: arcade catalog, deterministic random episodes, cognitive NAL run,
   capability-map statuses.
 
@@ -859,7 +863,7 @@ pnpm test:design
 pnpm test:a11y
 pnpm test:craft
 pnpm generate:visual-cells:check
-pnpm build   # tokens + production build (bundle-budget gate disabled)
+pnpm build   # tokens + production build (no bundle-size budget)
 ```
 
 Deliberately excluded during active development:
@@ -942,14 +946,14 @@ Deliberately excluded during active development:
 6. **P4 polish + visual matrix bookkeeping**; do not run compare unless an
    explicit stabilization task requests it.
 
-**Remaining work after Session 17**: TODO38 is complete (P0–P15 all checked).
+**Remaining work after Session 18**: TODO38 is complete (P0–P15 all checked).
 Both `protocol-ready` and `missing probe` buckets are empty. The five remaining
 CLI-only capability entries are intentional: `transport.cli/irc/mcp/stdio` are
 separate-process transports, and `analyzer.constants` is a shared helper.
 MeTTa defines/rewrite traces remain honestly unavailable because the current
 stateless runtime does not persist definitions or expose reduction traces; a
 future plan would need runtime-level support before wiring those controls.
-Bundle-budget checking is disabled (non-blocking report only; pass `--enforce`
-for a manual gate) until a later optimization task.
+Bundle-size optimization/tooling is deferred completely until after
+refactoring iterations collapse redundant functionality.
 Future work should start from a new plan. Keep visual compare/baseline updates
 as an explicit stabilization task, never a routine gate during active UI work.
