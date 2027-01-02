@@ -12,8 +12,11 @@
 
 import type { Cell, Composition, LayoutId } from './composition.js';
 
+/** The base CSS-grid area alphabet (a–z). */
+const AREA_ALPHABET = 'abcdefghijklmnopqrstuvwxyz';
+
 /** The CSS-grid area names, in slot order. */
-export const AREA_LETTERS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'] as const;
+export const AREA_LETTERS = [...AREA_ALPHABET] as const;
 
 /** Every layout id, in menu order. */
 export const LAYOUT_IDS: readonly LayoutId[] = ['auto', 'h', 'v', 'grid', 'hero', 'rail'];
@@ -29,8 +32,16 @@ const UNIT = 'minmax(0, 1fr)';
 const rep = (n: number): string => Array.from({ length: n }, () => UNIT).join(' ');
 const quote = (cells: readonly string[]): string => `"${cells.join(' ')}"`;
 
-/** The grid-area name for the cell at `index` (auto letter fallback). */
-export const areaName = (index: number): string => AREA_LETTERS[index] ?? 'a';
+/** The grid-area name for the cell at `index` (a–z, then aa, ab, …). */
+export const areaName = (index: number): string => {
+  let n = Math.max(0, Math.floor(index));
+  let name = '';
+  do {
+    name = AREA_ALPHABET[n % AREA_ALPHABET.length]! + name;
+    n = Math.floor(n / AREA_ALPHABET.length) - 1;
+  } while (n >= 0);
+  return name;
+};
 
 /** Extract area names from cells, falling back to auto letters. */
 export const cellAreaNames = (cells: readonly Cell[]): readonly string[] =>
@@ -46,7 +57,7 @@ export function layoutTemplate(
 ): LayoutTemplate {
   const areaNames =
     typeof areaNamesOrCount === 'number'
-      ? AREA_LETTERS.slice(0, Math.max(areaNamesOrCount, 1))
+      ? Array.from({ length: Math.max(areaNamesOrCount, 1) }, (_, index) => areaName(index))
       : areaNamesOrCount;
   const n = Math.max(areaNames.length, 1);
   if (n <= 1) return { columns: '1fr', rows: '1fr', areas: `"${areaNames[0] ?? 'a'}"` };

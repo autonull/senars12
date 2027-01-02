@@ -656,6 +656,17 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
 - No visual matrix/UI code changes; capture was requested for pre-refactoring
   verification.
 
+### Session 23 — Grid-area overflow fix + screenshot verification
+- Fixed grid area naming past nine cells: `areaName()` now generates unique
+  spreadsheet-style names (`a`–`z`, `aa`, …) instead of falling back to `a`, and
+  `layoutTemplate()`/composition-space use the shared generator. This resolves
+  the overlapping panels in the 13-cell `workspace-systems` preset.
+- Added composition layout test for 13 cells and `aa` area naming.
+- Regenerated `workspace-systems` and a representative screenshot set
+  (`scenario-metta`, mission control dark/narrow/light, workspace knowledge/
+  logic/capabilities/arcade/multi-graph, adaptive knowledge curation); all
+  passed. Full UI unit suite green (176 files / 1293 tests).
+
 ---
 
 ## 3. Phases

@@ -9,7 +9,7 @@
  */
 
 import type { LayoutId } from './composition';
-import { AREA_LETTERS, layoutTemplate } from './layout';
+import { areaName, layoutTemplate } from './layout';
 
 /** A composed preset point: grid template plus the surfaces mounted per region. */
 export interface Variant {
@@ -97,11 +97,11 @@ export const DEFAULT_SPEC: Spec = {
 
 export function specToVariant(spec: Spec): Variant {
   const widgets = spec.widgets.map(widgetById).filter((w): w is Widget => !!w);
-  const areaNames = widgets.map((_, i) => AREA_LETTERS[i] ?? 'a');
+  const areaNames = widgets.map((_, i) => areaName(i));
   const t = layoutTemplate(spec.layout, areaNames);
   const regions: Record<string, readonly string[]> = {};
   widgets.forEach((w, i) => {
-    const area = areaNames[i] ?? `a${i}`;
+    const area = areaNames[i] ?? areaName(i);
     regions[area] = [w.tag];
   });
   const name = widgets.length ? widgets.map((w) => w.label).join(' · ') : 'Empty';

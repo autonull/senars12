@@ -83,6 +83,14 @@ describe('layoutOf', () => {
     expect(areaName(4)).toBe('e');
   });
 
+  it('keeps every grid area unique past nine cells', () => {
+    const c = composition({ layout: 'grid', cells: Array(13).fill({ surface: 'x' }) });
+    expect(areaNames(layoutOf(c).areas).size).toBe(13);
+    expect(areaName(12)).toBe('m');
+    expect(areaName(26)).toBe('aa');
+    expect(layoutTemplate('h', 13).areas).toBe('"a b c d e f g h i j k l m"');
+  });
+
   it('generalises the Lab template (single source of grid math)', () => {
     expect(layoutTemplate('h', 2)).toEqual(layoutOf(composition({ layout: 'h' })));
   });
