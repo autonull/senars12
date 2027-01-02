@@ -1,4 +1,4 @@
-import { css, html, type TemplateResult } from 'lit';
+import { html, type TemplateResult } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { edgeKey } from '../../shared/index';
 import {
@@ -54,9 +54,19 @@ import { focus, focusKey, focusRefId, MIND_FOCUS } from '../framework/coordinate
 import { $focusStack } from '../kernel/state';
 import { layoutRegistry } from '../utils/layout-registry';
 import { createViewportSync, persistViewport } from '../utils/viewport-utils';
-import { lassoPathData, lassoSelect, peekLens, type Point, type PeekLens } from './graph-peek';
+import { lassoSelect, peekLens, type Point, type PeekLens } from './graph-peek';
 import { SpaceGraphViewAdapter } from './graph-view-adapter';
 import { buildGraphViewSpec } from './graph-view-model';
+import {
+  type GraphContextMenuState,
+  type GraphPopoverState,
+  renderContextMenu,
+  renderGraphPopover,
+  renderGraphWarnings,
+  renderLasso,
+  renderPeekLens,
+} from './graph-surface-overlays';
+import { graphSurfaceStyles } from './graph-surface-styles';
 import { telemetryOverlay } from './adapter-3d';
 import { $agentBudget, $agentRuns } from '../core/store';
 import { $cognitiveMetrics } from '../core/index';
@@ -68,124 +78,7 @@ import './../components/ambient-layer';
 
 /** Shared implementation for the 2D and 3D graph surfaces. */
 export abstract class GraphSurfaceViewport extends BaseComponent {
-  static override styles = css`
-    :host {
-      display: block;
-      position: relative;
-      flex: 1;
-      min-height: 0;
-      background: var(--colors-semantic-bg-base);
-    }
-    #sg-container {
-      width: 100%;
-      height: 100%;
-      position: relative;
-      touch-action: none;
-      user-select: none;
-      background-image: radial-gradient(
-        ellipse 90% 70% at 50% 42%,
-        rgba(255, 255, 255, 0.04),
-        transparent 65%
-      );
-    }
-    #sg-container:focus-visible {
-      outline: 2px solid var(--colors-semantic-focus-ring);
-      outline-offset: -2px;
-    }
-    .warning {
-      position: absolute;
-      bottom: 8px;
-      left: 8px;
-      background: rgba(255, 176, 0, 0.1);
-      border-left: 2px solid var(--colors-primitive-warning);
-      padding: 4px 8px;
-      font-family: var(--typography-fontFamilies-data);
-      font-size: 0.65rem;
-      color: var(--colors-primitive-warning);
-      pointer-events: none;
-      z-index: 3;
-    }
-    .context-menu {
-      position: absolute;
-      background: var(--colors-semantic-bg-panel-solid);
-      border: 1px solid var(--colors-semantic-border-default);
-      border-radius: var(--borderRadius-component-panel);
-      padding: var(--spacing-scale-1);
-      font-family: var(--typography-fontFamilies-data);
-      font-size: var(--typography-scale-xs);
-      z-index: var(--zIndex-layers-panel);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-      min-width: 140px;
-    }
-    .context-item {
-      display: flex;
-      align-items: center;
-      gap: var(--spacing-scale-2);
-      width: 100%;
-      padding: var(--spacing-scale-2) var(--spacing-scale-3);
-      border: none;
-      background: transparent;
-      color: var(--colors-semantic-text-primary);
-      cursor: pointer;
-      transition: var(--transitions-fast);
-      text-align: left;
-      border-radius: var(--borderRadius-component-input);
-    }
-    .context-item:hover {
-      background: var(--colors-semantic-bg-panel-hover);
-      color: var(--colors-semantic-accent-primary);
-    }
-    @media (max-width: 520px) {
-      .context-menu { max-width: calc(100vw - 16px); }
-      .context-item { min-height: 36px; }
-      .warning { max-width: calc(100vw - 16px); }
-    }
-    .context-divider {
-      height: 1px;
-      background: var(--colors-semantic-border-subtle);
-      margin: var(--spacing-scale-1) 0;
-    }
-    .peek-lens {
-      position: absolute;
-      border-radius: 50%;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 6;
-      border: 1px solid var(--colors-semantic-accent-primary);
-      background: var(--colors-semantic-bg-panel-solid);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
-      transform: translate(-50%, -50%);
-    }
-    .peek-item {
-      position: absolute;
-      padding: 2px 4px;
-      border-radius: 3px;
-      overflow: hidden;
-      white-space: nowrap;
-      font-family: var(--typography-fontFamilies-data);
-      font-size: 10px;
-      background: var(--colors-semantic-bg-panel-solid);
-      border: 1px solid var(--colors-semantic-border-default);
-      color: var(--colors-semantic-text-primary);
-    }
-    .peek-item[data-contradiction='true'] {
-      border-color: var(--colors-primitive-warning);
-    }
-    .lasso {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 6;
-    }
-    .lasso path {
-      fill: var(--colors-semantic-accent-primary-subtle);
-      stroke: var(--colors-semantic-accent-primary);
-      stroke-width: 1.5;
-      stroke-dasharray: 4 3;
-    }
-  `;
+  static override styles = graphSurfaceStyles;
 
   @property({ type: Number }) embedDepth = 0;
   @property({ type: String, attribute: 'view-id' }) viewId?: string;
@@ -218,14 +111,8 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
   private readonly peekFrame = coalesce(() => this.updatePeek());
   private readonly minimapFrame = coalesce(() => this.emitMinimapSnapshot());
 
-  @state() protected contextMenu: {
-    x: number;
-    y: number;
-    nodeId: string;
-    blockRef?: string;
-  } | null = null;
-  @state() protected nodePopover: { x: number; y: number; ref?: string; link?: string } | null =
-    null;
+  @state() protected contextMenu: GraphContextMenuState | null = null;
+  @state() protected nodePopover: GraphPopoverState | null = null;
   @state() protected legendOpen = false;
   @state() protected peek: PeekLens | null = null;
   @state() protected lassoPath: Point[] = [];
@@ -539,72 +426,17 @@ export abstract class GraphSurfaceViewport extends BaseComponent {
     return html`
       <s-ambient-layer></s-ambient-layer>
       <div id="sg-container" tabindex="0"></div>
-      ${
-        meta?.truncated
-          ? html`<div class="warning">▼ ${meta.totalHidden} lower-priority concepts hidden</div>`
-          : ''
-      }
-      ${
-        this.unsupportedChannelsWarning
-          ? html`<div class="warning">${this.unsupportedChannelsWarning}</div>`
-          : ''
-      }
-      ${
-        this.peek
-          ? html`<div
-              class="peek-lens"
-              style="left:${this.peek.x}px;top:${this.peek.y}px;width:${this.peek.radius * 2}px;height:${this.peek.radius * 2}px"
-              role="img"
-              aria-label="Hover magnifier"
-            >
-              ${this.peek.items.map(
-                (n) =>
-                  html`<div
-                    class="peek-item"
-                    data-contradiction=${String(Boolean(n.contradiction))}
-                    style="left:${n.px - (this.peek!.x - this.peek!.radius)}px;top:${n.py - (this.peek!.y - this.peek!.radius)}px;width:${n.pw}px;height:${n.ph}px"
-                  >
-                    ${n.label}
-                  </div>`
-              )}
-            </div>`
-          : ''
-      }
-      ${
-        this.lassoPath.length > 1
-          ? html`<svg class="lasso" aria-hidden="true"><path d=${lassoPathData(this.lassoPath)} /></svg>`
-          : ''
-      }
-      ${
-        this.nodePopover
-          ? html`<graph-popover
-              style="left:${this.nodePopover.x}px;top:${this.nodePopover.y}px"
-              .ref=${this.nodePopover.ref ?? ''}
-              .link=${this.nodePopover.link ?? ''}
-            ></graph-popover>`
-          : ''
-      }
-      ${
-        this.contextMenu
-          ? html`<div
-              class="context-menu"
-              style="left:${this.contextMenu.x}px;top:${this.contextMenu.y}px"
-            >
-              <button class="context-item" @click=${this.contextFocus}>Focus Term</button>
-              ${
-                this.contextMenu.blockRef
-                  ? html`<button class="context-item" @click=${this.contextOpenBlock}>
-                      Open in Notebook
-                    </button>`
-                  : ''
-              }
-              <button class="context-item" @click=${this.contextPin}>Pin to Selection</button>
-              <button class="context-item" @click=${this.contextHide}>Hide</button>
-              <div class="context-divider"></div>
-              <button class="context-item" @click=${this.contextCopy}>Copy Term</button>
-            </div>`
-          : ''
-      }
+      ${renderGraphWarnings(meta, this.unsupportedChannelsWarning)}
+      ${renderPeekLens(this.peek)}
+      ${renderLasso(this.lassoPath)}
+      ${renderGraphPopover(this.nodePopover)}
+      ${renderContextMenu(this.contextMenu, {
+        onFocus: () => this.contextFocus(),
+        onOpenBlock: () => this.contextOpenBlock(),
+        onPin: () => this.contextPin(),
+        onHide: () => this.contextHide(),
+        onCopy: () => this.contextCopy(),
+      })}
       <graph-minimap .viewId=${this.viewId}></graph-minimap>
       ${this.legendOpen ? html`<graph-legend .viewId=${this.viewId}></graph-legend>` : ''}
     `;

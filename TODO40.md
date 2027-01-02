@@ -198,9 +198,21 @@ regenerated; targeted follow-ups landed.
   unchanged.
 - **Test stability:** explicit 15s timeout for bounded oracle-engine tests so
   the full UI unit suite passes under parallel load (1306 tests).
-- **Next candidates:** split `graph-surface.ts` (1127 lines) and
-  `node-detail-drawer.ts` (819 lines) into focused controllers/view helpers;
-  further reduce `intent-registry.ts` by domain data tables.
+
+**Status:** ✅ Iteration 2 complete (2027-01-02). Componentization continued on
+the largest UI hotspots.
+
+- **Graph surface split:** extracted `graph-surface-styles.ts` (CSS) and
+  `graph-surface-overlays.ts` (warning/peek/lasso/popover/context-menu view
+  helpers); `graph-surface.ts` 1127 → 959 lines.
+- **Demo runner split:** extracted `core/demo-runner.ts` (demo scripts, queue,
+  running atom, play/stop) from `intent-registry.ts`; `intent-registry.ts`
+  1087 → ~975 lines with the same exported surface.
+- **Next candidates:** extract `node-detail-drawer.ts` view sections and
+  telemetry/test-API controllers from `graph-surface.ts`; group remaining
+  intent definitions by domain. Known pre-existing visual flake:
+  `graph-belief-derivation` cose layout drifts run-to-run; prefer a
+  deterministic layout when next refreshing that baseline.
 
 ## Verification commands
 
