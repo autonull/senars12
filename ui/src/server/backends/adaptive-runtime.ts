@@ -3,7 +3,6 @@ import {
   ADAPTIVE_MESSAGES,
   ADAPTIVE_TOOL_NAMES,
   MAX_TOOL_CALLS,
-  appendChannelEvent,
   appendExperience,
   applyToolBatch,
   buildContextPreview,
@@ -19,7 +18,6 @@ import {
   MemoryDocs,
   nextWait,
   prepareRequest,
-  type ChannelEvent,
   type DelegationPlan,
   type ExperienceMessage,
   type LoopState,
@@ -41,12 +39,8 @@ import {
   diffCheckpointSummaries,
   replayTimeline,
 } from './adaptive-checkpoints';
-import {
-  collectAdaptiveChannels,
-  pollAdaptiveChannels,
-  waitForAdaptiveDeadline,
-  type AdaptiveChannelDeps,
-} from './adaptive-channels';
+import { collectAdaptiveChannels } from './adaptive-channels';
+import { createAdaptiveWake, type AdaptiveWake } from './adaptive-wake';
 import {
   applyAdaptiveRunControl,
   createAdaptiveApprovalOps,
@@ -130,6 +124,7 @@ export class AdaptiveRuntime implements AgentBackend {
   readonly #generate?: AdaptiveGenerate;
   readonly #resilience: AdaptiveResilience;
   readonly #models: AdaptiveModelCaller;
+  readonly #wake: AdaptiveWake;
   readonly #legacyChat?: AdaptiveRuntimeOptions['chat'];
   readonly #config: AdaptiveConfig;
   readonly #learning: ReturnType<typeof createLearningQueue>;
@@ -262,6 +257,30 @@ export class AdaptiveRuntime implements AgentBackend {
       },
     };
     this.#state = createInitialLoopState();
+    this.#wake = createAdaptiveWake({
+      disposed: () => this.#disposed,
+      now: () => this.#now(),
+      slowStepDelayMs: this.#config.channels.slowStepDelayMs,
+      sleep: this.#sleep,
+      channels: () => this.#channels(),
+      waitControllers: this.#waitControllers,
+      wakes: this.#wakes,
+      controllers: this.#controllers,
+      getState: () => this.#state,
+      setState: (state) => {
+        this.#state = state;
+      },
+      persistState: () => this.#persistState(),
+      persistRun: (run) => this.#persistRun(run),
+      executeLoop: (run, input, emit, signal) => this.#executeLoop(run, input, emit, signal),
+      deliverText: (chunk) => this.#deliverText(chunk),
+      deriveStatus: () => this.#deriveStatus(),
+      setStatusState: (state) => {
+        this.#statusState = state;
+      },
+      notify: () => this.#notify(),
+      record: (kind, message, runId, detail) => this.#record(kind, message, runId, detail),
+    });
     this.ready = this.init();
   }
 
@@ -279,7 +298,7 @@ export class AdaptiveRuntime implements AgentBackend {
       this.#runs.set(run.id, run);
       if (run.status === 'waiting') {
         run.waitUntil = this.#state.wait?.until ?? this.#now() + this.#config.timing.initWaitMs;
-        this.#scheduleWake(run);
+        this.#wake.scheduleWake(run);
       }
     }
     this.#checkpoints.push(...persisted.checkpoints);
@@ -384,8 +403,8 @@ export class AdaptiveRuntime implements AgentBackend {
         controllers: this.#controllers,
         persistState: () => this.#persistState(),
         persistRun: (run) => this.#persistRun(run),
-        interruptWait: (runId) => this.#interruptWait(runId),
-        scheduleWake: (run, delay) => this.#scheduleWake(run, delay),
+        interruptWait: (runId) => this.#wake.interruptWait(runId),
+        scheduleWake: (run, delay) => this.#wake.scheduleWake(run, delay),
         record: (kind, message, runId, detail) => this.#record(kind, message, runId, detail),
         updateStatus: () => this.#updateStatus(),
       },
@@ -680,7 +699,7 @@ export class AdaptiveRuntime implements AgentBackend {
       throw error;
     } finally {
       this.#controllers.delete(run.id);
-      if (run.status === 'waiting' && !signal?.aborted) this.#scheduleWake(run);
+      if (run.status === 'waiting' && !signal?.aborted) this.#wake.scheduleWake(run);
     }
   }
 
@@ -893,61 +912,6 @@ export class AdaptiveRuntime implements AgentBackend {
         this.#record('error', `Channel '${channel.name}' send failed: ${error instanceof Error ? error.message : String(error)}`, run.id);
       }
     }
-  }
-
-  #channelDeps(): AdaptiveChannelDeps {
-    return {
-      now: () => this.#now(),
-      slowStepDelayMs: this.#config.channels.slowStepDelayMs,
-      sleep: this.#sleep,
-      channels: () => this.#channels(),
-      waitControllers: this.#waitControllers,
-      wakes: this.#wakes,
-      record: (kind, message, runId, detail) => this.#record(kind, message, runId, detail),
-    };
-  }
-
-  #waitForDeadline(run: AgentRun, signal: AbortSignal): Promise<ChannelEvent | null> {
-    return waitForAdaptiveDeadline(this.#channelDeps(), run, signal);
-  }
-
-  #pollChannels(run: AgentRun): Promise<ChannelEvent | null> {
-    return pollAdaptiveChannels(this.#channelDeps(), run);
-  }
-
-  #scheduleWake(run: AgentRun, delay?: number): void {
-    if (this.#disposed || run.paused || run.status !== 'waiting' || this.#controllers.has(run.id)) return;
-    const controller = new AbortController();
-    this.#controllers.set(run.id, controller);
-    if (delay !== undefined) run.waitUntil = this.#now() + delay;
-    void (async () => {
-      try {
-        const event = await this.#waitForDeadline(run, controller.signal);
-        if (controller.signal.aborted || run.paused || run.status === 'aborted') return;
-        if (event) {
-          this.#state = appendChannelEvent(this.#state, event);
-          await this.#persistState();
-        }
-        run.status = 'running';
-        await this.#executeLoop(run, undefined, (chunk) => this.#deliverText(chunk), controller.signal);
-        run.updatedAt = this.#now();
-        await this.#persistRun(run);
-      } catch (error) {
-        if (run.status !== 'aborted') run.status = 'failed';
-        this.#record('error', error instanceof Error ? error.message : String(error), run.id);
-        await this.#persistRun(run);
-      } finally {
-        this.#controllers.delete(run.id);
-        if (run.status === 'waiting' && !run.paused) this.#scheduleWake(run);
-        this.#statusState = this.#deriveStatus();
-        this.#notify();
-      }
-    })();
-  }
-
-  #interruptWait(id: string): void {
-    this.#waitControllers.get(id)?.abort();
-    for (const wake of this.#wakes) wake();
   }
 
   #onApprovalRequest(id: string, request: string, metadata: Record<string, unknown>): void {
