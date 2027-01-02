@@ -409,6 +409,16 @@ Iterations 6–8 landed measured bundle-size passes.
 - **Verification:** focused metta IPC/rule/oracle tests pass (7); root typecheck
   passes.
 
+### Iteration 14 — Server startup module consolidation
+- [x] Extract shared HTTP helpers into `ui/src/server/http-utils.ts`.
+- [x] Extract mermaid package-graph export into
+  `ui/src/server/mermaid-export.ts`.
+- [x] Extract deterministic `/test/*` endpoints into
+  `ui/src/server/test-endpoints.ts`; keep `createServerWithProjection` focused on
+  server wiring and behavior unchanged.
+- **Verification:** focused UI server/component tests pass (34); root test
+  endpoint tests pass (3); UI and root typecheck pass.
+
 ---
 
 ## 4. Deferred backlog (explicitly out of TODO39 active work)
@@ -433,6 +443,7 @@ Iterations 6–8 landed measured bundle-size passes.
 |---|---|
 | Systems panels | `ui/src/client/components/instrument/systems-panels.ts`, `lazy-systems-panels.ts` |
 | Systems service/handlers | `ui/src/server/systems-service.ts`, `systems-handlers.ts`, `connection-bridge.ts`, `packages/protocol/src/systems.ts` |
+| Server startup | `ui/src/server/index.ts`, `http-utils.ts`, `test-endpoints.ts`, `mermaid-export.ts` |
 | Client status wiring | `ui/src/client/core/protocol-defs.ts`, `store-bindings.ts`, `store.ts`, `kernel/state.ts`, `framework/protocol.ts` |
 | Surface/lifecycle reuse | `ui/src/client/core/surface.ts`, `ui/src/client/framework/composition.ts`, `ui/src/client/components/composition-view.ts` |
 | Layout/contract | `ui-contract/src/framework/layout.ts`, `ui-contract/src/core/registry-factory.ts`, `ui/src/client/framework/composition-space.ts` |
@@ -508,10 +519,11 @@ pnpm test:visual                         # comparison after review
 
 > **Status:** Iterations 1–4 complete; Iteration 5 suggestions/gates recorded;
 > Iterations 6–8 bundle passes are frozen (do not add more bundle-only work).
-> Iterations 9–13 completed shared MeTTa sessions/rules, durable workspace rule
+> Iterations 9–14 completed shared MeTTa sessions/rules, durable workspace rule
 > persistence, live detached transport probing, protocol-owned status origins,
-> and a shared MeTTa IPC AST JSON schema seam. Remaining: broader module
-> consolidation, availability/backend snapshot Core suggestions, and explicit
+> a shared MeTTa IPC AST JSON schema seam, and server startup module
+> consolidation. Remaining: availability/backend snapshot Core suggestions,
+> remaining module consolidation, analyzer.constants disposition, and explicit
 > visual refresh.
 
 1. **Iteration 1**: P0 recon inventory inside TODO39; fix oracle atom mapping and
@@ -545,3 +557,6 @@ pnpm test:visual                         # comparison after review
 14. **Iteration 13 (MeTTa IPC schema seam)**: share the AST JSON schema for IPC,
     add atom JSON decoding, and scope `EGraph` to tests. *(done; see §3
     Iteration 13)*
+15. **Iteration 14 (server startup consolidation)**: extract HTTP helpers,
+    mermaid export, and test endpoints from the server entrypoint. *(done; see
+    §3 Iteration 14)*

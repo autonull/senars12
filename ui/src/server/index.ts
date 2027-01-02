@@ -6,10 +6,8 @@ import { fileURLToPath } from 'node:url';
 import type {
   Agent,
   CognitiveEvent,
-  GraphNodeData,
   IncomingFromClient,
   IncomingFromServer,
-  LensSpec,
 } from '@senars/core';
 import { IncomingFromClient as IncomingFromClientSchema } from '@senars/core';
 import { LM_PROVIDER_NAMES } from '@senars/lm';
@@ -17,18 +15,16 @@ import type { AgentBackend } from '@senars/protocol/index';
 import { handleMetricsRequest } from '@senars/metrics';
 import { termParser } from '@senars/terms';
 import { DEFAULT_CONFIG } from '@senars/types';
-import { asBeliefTruth } from '@senars/terms/truth';
 import { lmResilienceDefaults } from '@senars/config';
 import { adaptiveDefaults } from '@senars/config/adaptive';
 import { envBool, envPositive } from '@senars/config/env';
 import { makeId } from '@senars/util/id';
-import { splitLines } from '@senars/util/text';
 import { type RawData, WebSocket, WebSocketServer } from 'ws';
 import { createNarBackend } from './backends/nar';
 import { BackendRegistry } from './backends/registry';
 import type { ConnectionManagerLike } from './connection-bridge';
 import { broadcastAgentSnapshot, sendAgentSnapshot } from './runs-handlers';
-import { applyConfigField, buildConfigSchema } from './config-schema';
+import { buildConfigSchema } from './config-schema';
 import { dispatchGraphEvent, type ReducerContext } from './event-reducers';
 import {
   getProtocolCatalog,
@@ -36,13 +32,9 @@ import {
   handleClientMessage,
   initializeHandlers,
 } from './handler-registry';
-import {
-  BOOTSTRAP_SCENARIO,
-  loadScenario,
-  type Scenario,
-  scenarioById,
-  scenarioIds,
-} from './scenarios';
+import { narOf, pathOf, sendJson } from './http-utils';
+import { handleMermaidExport } from './mermaid-export';
+import { BOOTSTRAP_SCENARIO, loadScenario, type Scenario } from './scenarios';
 import {
   ASK_RUN_CYCLES,
   aggregateChatResponse,
@@ -53,7 +45,6 @@ import {
   clearTestState,
   DEFAULT_RUN_CYCLES,
   errorFrame,
-  type NarLike,
   providerCatalog,
   type RevisionEntry,
   respondReasoning,
@@ -64,12 +55,12 @@ import {
   testState,
 } from './server-utils';
 import { mergeSpendSummaries, type SpendSummary, spendTerminations } from './spend-terminations';
-import { type GraphEdge, UnifiedGraphProjection } from './UnifiedGraphProjection';
+import { handleTestEndpoints, type TestEndpointsContext } from './test-endpoints';
+import { UnifiedGraphProjection } from './UnifiedGraphProjection';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 const DIST_DIR = resolve(__dirname, '../../dist/client');
 const DEFAULT_PORT = envPositive('PORT', 3000);
-const TEST_ENDPOINTS = envBool('SENARS_TEST_ENDPOINTS', process.env.NODE_ENV !== 'production');
 
 const mimeTypes: Record<string, string> = {
   '.html': 'text/html',
@@ -81,34 +72,6 @@ const mimeTypes: Record<string, string> = {
   '.svg': 'image/svg+xml',
   '.wasm': 'application/wasm',
 };
-
-function narOf(agent?: Agent): NarLike | undefined {
-  return (agent?.engines.get('nar') as { nar?: NarLike } | undefined)?.nar;
-}
-
-function sendJson(res: ServerResponse, status: number, body: unknown): void {
-  res.writeHead(status, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
-  res.end(JSON.stringify(body));
-}
-
-function readBody(req: IncomingMessage): Promise<string> {
-  return new Promise((resolve, reject) => {
-    let body = '';
-    req.on('data', (chunk: Buffer) => {
-      body += chunk;
-    });
-    req.on('end', () => resolve(body));
-    req.on('error', reject);
-  });
-}
-
-async function readJson<T>(req: IncomingMessage): Promise<T> {
-  return JSON.parse(await readBody(req)) as T;
-}
-
-function pathOf(req: IncomingMessage): string {
-  return (req.url ?? '/').split('?')[0] ?? '/';
-}
 
 async function serveStatic(req: IncomingMessage, res: ServerResponse): Promise<boolean> {
   const url = pathOf(req);
@@ -176,429 +139,6 @@ async function createDevClient(): Promise<
     );
     return undefined;
   }
-}
-
-/** Handle mermaid export requests (`senars observe export --format mermaid`). */
-async function handleMermaidExport(req: IncomingMessage, res: ServerResponse): Promise<void> {
-  try {
-    const body = await readJson<{ scope?: string; external?: boolean; direction?: string }>(req);
-    const { scope = '@senars/', external = false, direction = 'TB' } = body;
-
-    // Generate package dependency graph using pnpm
-    const { execa } = await import('execa');
-    const { stdout } = await execa('pnpm', ['ls', '--json', '--depth', '5', '--recursive'], {
-      cwd: process.cwd(),
-      reject: false,
-    });
-
-    if (!stdout) {
-      sendJson(res, 500, { error: 'Failed to get package list from pnpm' });
-      return;
-    }
-
-    const packages = JSON.parse(stdout);
-    const mermaid = generateMermaidGraphFromPackages(packages, {
-      scope,
-      external,
-      threshold: 0,
-      direction,
-    });
-    res.writeHead(200, { 'Content-Type': 'text/plain' });
-    res.end(mermaid);
-  } catch (err) {
-    console.error('[MermaidExport] Error:', err);
-    sendJson(res, 500, { error: 'Failed to generate mermaid graph' });
-  }
-}
-
-function generateMermaidGraphFromPackages(
-  packages: any[],
-  options: { scope: string; external: boolean; threshold: number; direction: string }
-): string {
-  const { scope, external, threshold, direction } = options;
-  const lines: string[] = [];
-  lines.push(`graph ${direction}`);
-  lines.push('  %% Package dependency graph');
-  lines.push('  %% Generated by `senars observe export --format mermaid`');
-
-  const pkgMap = new Map<string, any>();
-  for (const pkg of packages) {
-    if (pkg && pkg.name) pkgMap.set(pkg.name, pkg);
-  }
-
-  let filtered = Array.from(pkgMap.values()).filter((p) => p && p.name);
-  if (scope) {
-    filtered = filtered.filter((p) => p.name.startsWith(scope));
-  }
-  if (!external) {
-    filtered = filtered.filter((p) => p.name.startsWith('@senars/') || p.name === 'senars');
-  }
-
-  for (const pkg of filtered) {
-    const name = sanitize(pkg.name);
-    const version = pkg.version || 'unknown';
-    const size = pkg.size || 0;
-    const label = `${pkg.name}@${version}${size ? ` (${formatBytes(size)})` : ''}`;
-    lines.push(`  ${name}["${escapeLabel(label)}"]`);
-  }
-
-  const edgeSet = new Set<string>();
-  for (const pkg of filtered) {
-    const from = sanitize(pkg.name);
-    if (pkg.dependencies) {
-      for (const [depName, depPkg] of Object.entries(pkg.dependencies as Record<string, any>)) {
-        const depActualName = depPkg?.from || depName;
-        if (!filtered.some((p) => p.name === depActualName)) continue;
-        const to = sanitize(depActualName);
-        const edgeKey = `${from} --> ${to}`;
-        if (!edgeSet.has(edgeKey)) {
-          edgeSet.add(edgeKey);
-          lines.push(`  ${from} --> ${to}`);
-        }
-      }
-    }
-  }
-
-  const senarsPackages = filtered.filter((p) => p.name.startsWith('@senars/'));
-  if (senarsPackages.length > 1) {
-    lines.push('  subgraph "senars"');
-    for (const pkg of senarsPackages) {
-      lines.push(`    ${sanitize(pkg.name)}`);
-    }
-    lines.push('  end');
-  }
-
-  return lines.join('\n');
-}
-
-function sanitize(name: string): string {
-  return name.replace(/[@/]/g, '_').replace(/-/g, '_');
-}
-
-function escapeLabel(label: string): string {
-  return label.replace(/"/g, '\\"');
-}
-
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes}B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)}KB`;
-  return `${(bytes / 1024 / 1024).toFixed(1)}MB`;
-}
-
-/** Server-side handles the deterministic test endpoints drive. */
-type TestContext = {
-  projection?: UnifiedGraphProjection;
-  agent?: Agent;
-  backends?: BackendRegistry;
-  /** Clear the engine, reset the view, then reload the active scenario. */
-  reloadActiveScenario: () => Promise<void>;
-  /** Force the baseline scenario and reload it — parallel-isolation reset. */
-  resetToBootstrap: () => Promise<void>;
-  /** Clear the engine, reset the view, then load `scenario`. */
-  loadNamedScenario: (scenario: Scenario) => Promise<void>;
-};
-
-async function handleTestEndpoints(
-  req: IncomingMessage,
-  res: ServerResponse,
-  ctx: TestContext
-): Promise<boolean> {
-  const { projection, agent, backends } = ctx;
-  const url = pathOf(req);
-  if (!TEST_ENDPOINTS || !url.startsWith('/test/')) return false;
-
-  try {
-    if (url === '/test/reset' && req.method === 'POST') {
-      await ctx.reloadActiveScenario();
-      sendJson(res, 200, { success: true, seq: projection?.seq ?? 0 });
-      return true;
-    }
-
-    if (url === '/test/reset-all' && req.method === 'POST') {
-      if (backends?.ids().includes('nar')) backends.select('nar');
-      await ctx.resetToBootstrap();
-      sendJson(res, 200, { success: true, seq: projection?.seq ?? 0 });
-      return true;
-    }
-
-    if (url === '/test/scenarios' && req.method === 'GET') {
-      sendJson(res, 200, { scenarios: scenarioIds() });
-      return true;
-    }
-
-    if (url === '/test/scenario' && req.method === 'POST') {
-      const { id } = await readJson<{ id: string }>(req);
-      const scenario = scenarioById(id);
-      if (!scenario) {
-        sendJson(res, 404, { success: false, error: `Unknown scenario: ${id}` });
-        return true;
-      }
-      await ctx.loadNamedScenario(scenario);
-      sendJson(res, 200, { success: true, id: scenario.id });
-      return true;
-    }
-
-    if (url === '/test/step' && req.method === 'POST') {
-      const { cycles } = await readJson<{ cycles?: number }>(req).catch(() => ({ cycles: 1 }));
-      const nar = narOf(agent);
-      if (!nar?.run) {
-        sendJson(res, 200, { success: false, error: 'No NAR engine with run() available' });
-        return true;
-      }
-      nar.run(cycles ?? 1);
-      sendJson(res, 200, { success: true, seq: projection?.seq ?? 0 });
-      return true;
-    }
-
-    if (url === '/test/pause' && req.method === 'POST') {
-      narOf(agent)?.getSelfAnalyzer?.()?.stop?.();
-      const processor = narOf(agent)?.getProcessor?.();
-      const recorder = processor?.getRecorder?.();
-      if (recorder) recorder.drain();
-      sendJson(res, 200, { success: true, paused: true });
-      return true;
-    }
-
-    if (url === '/test/resume' && req.method === 'POST') {
-      narOf(agent)?.getSelfAnalyzer?.()?.start?.();
-      sendJson(res, 200, { success: true, paused: false });
-      return true;
-    }
-
-    if (url === '/test/inject-event' && req.method === 'POST') {
-      // Explicitly synthetic: only a test harness may push an event the engine did
-      // not produce. Labelled `synthetic` so it can never be mistaken for real state.
-      const { event } = await readJson<{ event: CognitiveEvent }>(req);
-      if (!agent || !event || typeof event.type !== 'string') {
-        sendJson(res, 400, { success: false, error: 'An event with a string `type` is required' });
-        return true;
-      }
-      agent.emitCognitive({ ...event, synthetic: true } as unknown as CognitiveEvent);
-      sendJson(res, 200, { success: true });
-      return true;
-    }
-
-    if (url === '/test/seed-graph' && req.method === 'POST') {
-      const { concepts } = await readJson<{ concepts: typeof testState.concepts }>(req);
-      testState.concepts = concepts;
-      if (projection) {
-        const nodes: GraphNodeData[] = concepts.map((c, i) => ({
-          id: `concept:${i}`,
-          term: c.term,
-          label: c.term,
-          nodeType: 'nar:concept',
-          priority: c.f,
-          confidence: c.c,
-        }));
-        projection.applyDelta({ nodes, edges: [] });
-      }
-      sendJson(res, 200, { success: true, count: concepts.length });
-      return true;
-    }
-
-    if (url === '/test/inject-chat' && req.method === 'POST') {
-      const { stream, complete } = await readJson<{ stream: string; complete: string }>(req);
-      testState.chatHistory.push({ role: 'user', content: stream });
-      testState.chatHistory.push({ role: 'agent', content: complete });
-      sendJson(res, 200, { success: true });
-      return true;
-    }
-
-    if (url === '/test/inject-derivation' && req.method === 'POST') {
-      const { conclusion, frequency, confidence } = await readJson<{
-        conclusion: string;
-        frequency?: number;
-        confidence?: number;
-      }>(req);
-      testState.derivations.push({
-        conclusion,
-        frequency: frequency ?? 0.85,
-        confidence: confidence ?? 0.9,
-      });
-      projection?.applyDelta({
-        nodes: [
-          {
-            id: conclusion,
-            term: conclusion,
-            label: conclusion,
-            nodeType: 'nar:concept',
-            priority: frequency ?? 0.85,
-            confidence: confidence ?? 0.9,
-          },
-        ],
-        edges: [],
-      });
-      sendJson(res, 200, { success: true });
-      return true;
-    }
-
-    if (url === '/test/pre-bootstrap' && req.method === 'POST') {
-      testState.connected = true;
-      sendJson(res, 200, { success: true });
-      return true;
-    }
-
-    if (url === '/test/state' && req.method === 'GET') {
-      sendJson(res, 200, testState);
-      return true;
-    }
-
-    if (url === '/test/session-save' && req.method === 'POST') {
-      if (!agent?.sessionManager) {
-        sendJson(res, 200, { success: false, error: 'No session manager' });
-        return true;
-      }
-      agent.sessionManager
-        .snapshot()
-        .then(() => sendJson(res, 200, { success: true }))
-        .catch((e: Error) => sendJson(res, 200, { success: false, error: e.message }));
-      return true;
-    }
-
-    if (url === '/test/session-load' && req.method === 'POST') {
-      if (!agent?.sessionManager) {
-        sendJson(res, 200, { success: false, error: 'No session manager' });
-        return true;
-      }
-      agent.sessionManager
-        .restore()
-        .then(() => sendJson(res, 200, { success: true }))
-        .catch((e: Error) => sendJson(res, 200, { success: false, error: e.message }));
-      return true;
-    }
-
-    if (url === '/test/import-beliefs' && req.method === 'POST') {
-      const { statements, narsese } = await readJson<{ statements?: string[]; narsese?: string }>(
-        req
-      );
-      const lines = statements ?? splitLines(narsese ?? '');
-      const nar = narOf(agent);
-      if (!nar?.believe || !nar.run) {
-        sendJson(res, 200, { success: false, error: 'No NAR engine with believe() available' });
-        return true;
-      }
-      for (const stmt of lines) {
-        await nar.believe(stmt);
-        nar.run(3);
-      }
-      sendJson(res, 200, { success: true, count: lines.length });
-      return true;
-    }
-
-    if (url === '/test/export-beliefs' && req.method === 'GET') {
-      const beliefs = narOf(agent)?.getBeliefs?.() ?? [];
-      sendJson(res, 200, {
-        beliefs: beliefs.map((b) => ({ term: b.term.toString(), truth: asBeliefTruth(b.truth) })),
-        count: beliefs.length,
-      });
-      return true;
-    }
-
-    if (url === '/test/seed-metta' && req.method === 'POST') {
-      if (!projection) {
-        sendJson(res, 200, { success: false, error: 'No projection available' });
-        return true;
-      }
-      // Clear existing state
-      projection.applyDelta({ nodes: [], edges: [] });
-      // Seed MeTTa atoms and skills as graph nodes
-      const nodes: GraphNodeData[] = [
-        {
-          id: 'metta:atom:animal',
-          nodeType: 'metta:atom',
-          label: '(animal $x)',
-          term: '(animal $x)',
-          priority: 0.5,
-          confidence: 0.9,
-        },
-        {
-          id: 'metta:atom:robin',
-          nodeType: 'metta:atom',
-          label: '(robin)',
-          term: '(robin)',
-          priority: 0.5,
-          confidence: 0.95,
-        },
-        {
-          id: 'metta:skill:match',
-          nodeType: 'metta:skill',
-          label: 'match',
-          term: 'match',
-          priority: 0.5,
-          confidence: 1,
-        },
-      ];
-      const edges: GraphEdge[] = [
-        {
-          source: 'metta:atom:robin',
-          target: 'metta:atom:animal',
-          type: 'metta:pattern-match',
-          confidence: 0.9,
-        },
-        {
-          source: 'metta:skill:match',
-          target: 'metta:atom:animal',
-          type: 'metta:skill-execution',
-          confidence: 1,
-        },
-      ];
-      projection.applyDelta({ nodes, edges });
-      sendJson(res, 200, { success: true, nodes: nodes.length, edges: edges.length });
-      return true;
-    }
-
-    if (url === '/test/seed-gates' && req.method === 'POST') {
-      if (!agent) {
-        sendJson(res, 200, { success: false, error: 'No agent available' });
-        return true;
-      }
-      // Emit budget/gate cognitive events through the real agent
-      const t = Date.now();
-      const events: CognitiveEvent[] = [
-        {
-          type: 'budget.exhausted',
-          timestamp: t,
-          correlationId: 'budget-1',
-          engine: 'nar',
-          payload: {
-            budgetType: 'memory',
-            remaining: 0,
-            limit: 1000,
-            terminationReason: 'memory-budget',
-          },
-        },
-        {
-          type: 'egress.gate.rejected',
-          timestamp: t + 1,
-          correlationId: 'gate-1',
-          engine: 'nar',
-          payload: { gate: 'risk', score: 0.42, detail: 'below threshold' },
-        },
-        {
-          type: 'policy.violation',
-          timestamp: t + 2,
-          correlationId: 'policy-1',
-          engine: 'nar',
-          payload: {
-            policyId: 'safety',
-            violationType: 'unauthorized-tool',
-            severity: 'block',
-            detail: 'blocked',
-          },
-        },
-      ];
-      for (const event of events) {
-        agent.emitCognitive(event);
-      }
-      sendJson(res, 200, { success: true, events: events.length });
-      return true;
-    }
-  } catch (e: unknown) {
-    sendJson(res, 400, { success: false, error: (e as Error).message });
-    return true;
-  }
-
-  return false;
 }
 
 function createServerWithProjection(
@@ -713,7 +253,7 @@ function createServerWithProjection(
     if (activeScenario) await applyScenario(activeScenario);
   };
 
-  const makeTestContext = (): TestContext => ({
+  const makeTestContext = (): TestEndpointsContext => ({
     projection,
     agent,
     backends,
