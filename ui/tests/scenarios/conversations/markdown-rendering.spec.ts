@@ -3,6 +3,7 @@ import { waitConnected } from '../../framework/utils/interactions';
 
 test('agent markdown is rendered and sanitized @critical', async ({ page, testApi }) => {
   await testApi.ensureReady();
+  await page.goto('/?preset=workspace');
   await waitConnected(testApi);
 
   await page.evaluate(() => {

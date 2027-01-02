@@ -7,6 +7,7 @@ import {
 
 test('a first message is rendered in the conversation @critical', async ({ page, testApi }) => {
   await testApi.ensureReady();
+  await page.goto('/?preset=workspace');
   await waitConnected(testApi);
 
   await sendMessage(page, '<bird --> animal>.');

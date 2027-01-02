@@ -3,6 +3,7 @@ import { waitConnected } from '../../framework/utils/interactions';
 
 test('untrusted content is sanitized before rendering @critical', async ({ page, testApi }) => {
   await testApi.ensureReady();
+  await page.goto('/?preset=workspace');
   await waitConnected(testApi);
 
   await page.evaluate(() => {

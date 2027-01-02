@@ -7,6 +7,7 @@ import {
 
 test('many sequential messages accumulate without loss @critical', async ({ page, testApi }) => {
   await testApi.ensureReady();
+  await page.goto('/?preset=workspace');
   await waitConnected(testApi);
 
   for (let i = 0; i < 10; i++) await sendMessage(page, `<m${i} --> m${i}>.`);
