@@ -37,6 +37,12 @@ import {
   type AdaptiveModelTurn,
   type AdaptiveToolCall,
 } from './adaptive-stream';
+import {
+  buildCheckpointSummary,
+  checkpointIsUnchanged,
+  diffCheckpointSummaries,
+  replayTimeline,
+} from './adaptive-checkpoints';
 import { createAdaptiveExceedance } from './adaptive-exceedance';
 import {
   loadAdaptivePersistence,
@@ -526,30 +532,23 @@ export class AdaptiveRuntime implements AgentBackend {
   }
 
   async #summary(reason: string, runId?: string): Promise<AgentCheckpointSummary> {
+    const at = this.#now();
     const listed = await this.#memory?.list();
-    return {
-      id: `cp-${this.#checkpoints.length + 1}-${this.#now()}`,
-      at: this.#now(),
+    return buildCheckpointSummary({
+      id: `cp-${this.#checkpoints.length + 1}-${at}`,
+      at,
       runId,
       reason,
-      mode: this.#state.post_task_mode ? 'autonomous' : this.#state.wait ? 'selection' : 'task',
-      steps: this.#state.autonomous_steps,
+      state: this.#state,
       experienceCount: this.#experience.length,
       memoryFiles: listed?.map((f) => f.path) ?? [],
-    };
+    });
   }
 
   async #captureCheckpoint(reason = 'state persisted', runId?: string): Promise<void> {
     if (!this.#root || this.#disposed) return;
     const last = this.#checkpoints.at(-1);
-    if (
-      last &&
-      last.summary.reason === reason &&
-      last.summary.steps === this.#state.autonomous_steps &&
-      last.summary.experienceCount === this.#experience.length &&
-      last.state.post_task_mode === this.#state.post_task_mode &&
-      last.state.wait?.until === this.#state.wait?.until
-    ) return;
+    if (checkpointIsUnchanged(last, this.#state, this.#experience, reason)) return;
     const cp: StoredCheckpoint = {
       summary: await this.#summary(reason, runId),
       state: structuredClone(this.#state),
@@ -566,16 +565,12 @@ export class AdaptiveRuntime implements AgentBackend {
       : this.#checkpoints.at(-1);
     if (!cp) throw new Error(`Unknown checkpoint '${input?.checkpointId ?? ''}'`);
     const current = await this.#summary('current');
-    const diff: { path: string; before: unknown; after: unknown }[] = [];
-    for (const field of ['mode', 'steps', 'experienceCount', 'memoryFiles'] as const) {
-      if (JSON.stringify(cp.summary[field]) !== JSON.stringify(current[field])) {
-        diff.push({ path: field, before: cp.summary[field], after: current[field] });
-      }
-    }
-    const timeline = this.#entries
-      .filter((e) => !input?.runId || e.runId === input.runId)
-      .slice(-50);
-    return { checkpoint: cp.summary, current, diff, timeline };
+    return {
+      checkpoint: cp.summary,
+      current,
+      diff: diffCheckpointSummaries(cp.summary, current),
+      timeline: replayTimeline(this.#entries, input?.runId),
+    };
   }
 
   async #restoreCheckpoint(checkpointId: string): Promise<boolean> {
