@@ -380,6 +380,35 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
 - Light-theme spot check: `app-mission-control-light` shows readable light
   surface chrome, the Legend toggle, and intact graph/claims layout.
 
+### Session 8 — P6 remaining CLI-only capability surfaces complete
+- Closed the remaining non-transport/non-game CLI-only capability gaps from the
+  capability map (`analyzer.*` and `rl.*`):
+  - `packages/self/src/ReasoningAboutReasoning.ts` now exposes read-only
+    `getCapabilitySnapshot()` and `identifyIssues()` (backed by the existing
+    `SelfAnalyzerService`, whose `identifyIssues()` is now public).
+  - `packages/protocol/src/systems.ts` adds `analysis.status` /
+    `analysis.statusListed` and `rl.status` / `rl.statusListed` frames with
+    typed snapshots for capabilities, quality, performance, patterns,
+    resources, issues, RL baseline configs and parity-harness availability.
+  - `ui/src/server/systems-service.ts` adds `analysisStatus()` (async, reads
+    live `ReasoningAboutReasoning` snapshots with per-section honest
+    availability) and `rlStatus()` (read-only `BASELINE_ARM_CONFIGS` catalog;
+    parity harness reported unavailable until attached). Handlers and protocol
+    catalog registration added.
+  - Client atoms/bindings (`$analysisStatus`, `$rlStatus`) and lazy
+    `s-analysis-panel` / `s-rl-panel` surfaces added to the Systems preset.
+  - Capability map wiring updated: `analyzer.*` (except the shared
+    `analyzer.constants` helper) and `rl.*` are `UI-wired`; CLI-only entries
+    drop from 18 to 7 (2 non-browser games, 4 transports, 1 shared helper).
+- Tests added/extended: systems service analysis/RL snapshots, absent-runtime
+  honesty, frame directions/handlers, real WS round-trip, analysis/RL panel
+  rendering and unavailable states.
+- Verification green: UI `pnpm typecheck`, `pnpm test:unit` (176 files / 1273
+  tests), `pnpm test:design` (17), `pnpm test:a11y` (4), `pnpm test:craft`
+  (314), `pnpm generate:visual-cells:check`, `pnpm build` (556.4 / 560.0 KiB
+  gzip; cap raised 555.0 → 560.0 KiB with rationale); root `pnpm typecheck`,
+  `pnpm capability:map:check`, `pnpm capability:inventory:check`.
+
 ---
 
 ## 3. Phases
@@ -496,13 +525,30 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
   change (TODO38 P0 raised total cap 520.0 → 524.0 KiB; P1 raised it to 549.0
   KiB for oracle inspector/capability map data and slash parity; P3 raised it
   to 555.0 KiB for the lazy arcade workbench chunk + arcade protocol/atoms +
-  loop coordination read-only controls, with rationale).
+  loop coordination read-only controls; P6 raised it to 560.0 KiB for the
+  analysis/RL baseline inspectors and protocol schemas, with rationale).
 - [x] **No compare while actively developing/experimenting with the UI** — visual
   compare/baseline update is an explicit later stabilization task, never a
   routine gate. (P4 kept this policy: no compare run.)
 - [x] Light-theme visual spot checks and baseline refresh deferred until that
   explicit stabilization task. (Completed in Session 7; no routine compare was
   added to the active-development gate.)
+
+### P6 — Remaining CLI-only capability surfaces (analysis + RL baselines)
+- [x] Expose read-only analysis snapshots (`analysis.status`): capability
+  snapshot, quality assessment, performance/resource metrics, reasoning
+  patterns and identified issues from the live `ReasoningAboutReasoning`
+  analyzer, with per-section availability/reason.
+- [x] Expose read-only RL baseline catalog (`rl.status`): baseline algorithm
+  configs from `BASELINE_ARM_CONFIGS` plus honest parity-harness availability;
+  execution stays CLI/arena.
+- [x] Add lazy `s-analysis-panel` and `s-rl-panel` surfaces to the Systems
+  preset; update capability map wiring so `analyzer.*` and `rl.*` are
+  `UI-wired` (keeping `analyzer.constants` CLI-only as a shared helper).
+- [x] Tests: service snapshots/absent runtime, protocol directions/handlers,
+  real WS round-trip, panel rendering/unavailable states.
+- [x] Keep semantic verification green and raise the bundle budget deliberately
+  (555.0 → 560.0 KiB with rationale).
 
 ---
 
@@ -518,6 +564,7 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
 | Arcade protocol/service | `packages/protocol/src/arcade.ts`, `ui/src/server/arcade-service.ts`, `ui/src/server/arcade-handlers.ts`, `packages/game/src/heuristics.ts`, `tests/nar/rl/baselines/*` |
 | Logic workbench service/protocol | `ui/src/server/logic-service.ts`, `ui/src/server/logic-handlers.ts`, `packages/protocol/src/logic.ts` |
 | Systems inspection service/protocol | `ui/src/server/systems-service.ts`, `ui/src/server/systems-handlers.ts`, `packages/protocol/src/systems.ts` |
+| Analysis + RL baseline inspection | `packages/self/src/ReasoningAboutReasoning.ts`, `packages/cognitive/src/impls/SelfAnalyzerService.ts`, `ui/src/server/systems-service.ts`, `ui/src/client/components/instrument/systems-panels.ts`, `ui/src/client/components/instrument/lazy-systems-panels.ts` |
 | Capability map/inventory | `capability-manifest.json`, `docs/capability-inventory.json`, `scripts/capability-inventory.ts`, `packages/server/src/capabilities.ts`, `components/studio/capability-browser.ts` |
 | Autonomy/self/learning/RLFP/games | `packages/autonomy/src/*`, `packages/self/src/*`, `packages/learning/src/*`, `packages/mining/src/*`, `packages/rlfp/src/*`, `packages/rl/src/*`, `packages/game/src/*`, `packages/game/src/heuristics.ts`, `packages/games/src/*`, `packages/loop/src/*` |
 | Graph/polish leftovers | `ui/src/client/utils/layout-registry.ts`, `core/reasoning-layout.ts`, `components/instrument/derivation-hierarchy.ts`, `spacegraph/graph-view-model.ts`, `components/views/*` |
@@ -576,6 +623,11 @@ Deliberately excluded during active development:
   learning/rlfp/loop.status`; every optional runtime piece carries explicit
   availability + reason. Policy optimizer and loop record-store/self-model are
   reported unavailable until actually attached, never synthesized.
+- **Analysis/RL inspection shape**: `analysis.status` reads live analyzer
+  snapshots (capabilities, quality, performance, patterns, resources, issues)
+  and `rl.status` lists baseline configs; correction application and RL
+  execution remain CLI/gated, and the parity harness is reported unavailable
+  until attached.
 
 ---
 
@@ -594,6 +646,10 @@ Deliberately excluded during active development:
 6. **P4 polish + visual matrix bookkeeping**; do not run compare unless an
    explicit stabilization task requests it.
 
-**Remaining work after Session 7**: TODO38 is complete (P0–P5 all checked).
-Future work should start from a new plan; keep visual compare/baseline updates
-as an explicit stabilization task, never a routine gate during active UI work.
+**Remaining work after Session 8**: TODO38 is complete (P0–P6 all checked).
+Remaining CLI-only capability entries are intentional: `game.conversation` and
+`game.metagame` need a live NAR/system-one runtime, `transport.*` are host
+transports, `analyzer.constants` is a shared helper, and `oracle.engine.custom`
+has no runtime adapter. Future work should start from a new plan; keep visual
+compare/baseline updates as an explicit stabilization task, never a routine gate
+during active UI work.

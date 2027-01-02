@@ -373,6 +373,8 @@ export {
   $learningStatus,
   $rlfpStatus,
   $loopStatus,
+  $analysisStatus,
+  $rlStatus,
   $knowledgeAudit,
   $lensLayer,
   $lensLayout,

@@ -1,16 +1,20 @@
 import type {
+  AnalysisStatus,
   ImprovementProposal,
   LearningStatus,
+  RlStatus,
   SystemsAvailability,
 } from '@senars/protocol/index';
 import { css, html, nothing, type TemplateResult } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import {
+  $analysisStatus,
   $autonomyStatus,
   $knowledgeAudit,
   $learningStatus,
   $loopStatus,
   $rlfpStatus,
+  $rlStatus,
   $selfStatus,
   send,
 } from '../../core/index';
@@ -567,6 +571,146 @@ export class SLoopPanel extends SystemsPanelBase {
   }
 }
 
+@customElement('s-analysis-panel')
+export class SAnalysisPanel extends SystemsPanelBase {
+  protected requestType = 'analysis.status';
+  protected heading = 'Analysis';
+  protected watchStatus(): void {
+    this.watch($analysisStatus);
+  }
+
+  protected override renderBody(): TemplateResult {
+    const status: AnalysisStatus | null = $analysisStatus.get();
+    if (!status) return html`${this.renderHead('not loaded')}${this.renderPending('analysis')}`;
+    if (!status.availability.available) {
+      return html`${this.renderHead('unavailable')}
+        ${availabilityEmpty(status.availability, 'Analysis inspection unavailable')}`;
+    }
+    const snapshot = status.capabilities.snapshot;
+    const quality = status.quality.assessment;
+    const issues = [
+      ...status.issues.contradictions,
+      ...status.issues.inefficiencies,
+      ...status.issues.resourceIssues,
+      ...status.issues.performanceIssues,
+    ];
+    return html`
+      ${this.renderHead(`${snapshot?.memoryState.concepts ?? 0} concepts · ${issues.length} issue(s)`)}
+      <div class="body">
+        <section aria-label="Capability snapshot">
+          <h4>Capabilities</h4>
+          ${status.capabilities.availability.available && snapshot
+            ? html`<div class="grid">
+                  <div class="card"><span class="muted">Rules</span><strong data-action="analysis-rules">${snapshot.activeRules.join(', ') || '—'}</strong></div>
+                  <div class="card"><span class="muted">Tools</span><strong>${snapshot.activeTools.join(', ') || '—'}</strong></div>
+                  <div class="card"><span class="muted">LM providers</span><strong>${snapshot.lmProviders.join(', ') || '—'}</strong></div>
+                  <div class="card"><span class="muted">Memory</span><strong data-action="analysis-memory">${snapshot.memoryState.concepts} concepts · ${snapshot.memoryState.beliefs} beliefs</strong></div>
+                </div>
+                <span class="muted">pipeline: ${snapshot.pipelineStages.join(' → ') || '—'}</span>`
+            : html`<span class="muted" data-action="analysis-capabilities-reason">${status.capabilities.availability.reason ?? 'Unavailable.'}</span>`}
+        </section>
+        <section aria-label="Reasoning quality">
+          <h4>Quality</h4>
+          ${status.quality.availability.available && quality
+            ? html`<div class="grid">
+                  <div class="card"><span class="muted">Overall</span><strong data-action="analysis-quality-overall">${quality.overall.toFixed(2)}</strong></div>
+                  <div class="card"><span class="muted">Coherence</span><strong>${quality.coherence.toFixed(2)}</strong></div>
+                  <div class="card"><span class="muted">Relevance</span><strong>${quality.relevance.toFixed(2)}</strong></div>
+                  <div class="card"><span class="muted">Completeness</span><strong>${quality.completeness.toFixed(2)}</strong></div>
+                </div>`
+            : html`<span class="muted" data-action="analysis-quality-reason">${status.quality.availability.reason ?? 'Unavailable.'}</span>`}
+        </section>
+        <section aria-label="Performance and resources">
+          <h4>Performance &amp; resources</h4>
+          ${status.performance.availability.available
+            ? html`<span class="muted" data-action="analysis-performance">rule ${status.performance.ruleExecution.toFixed(2)}ms · throughput ${status.performance.throughput} · strategies ${status.performance.successfulStrategies.join(', ') || '—'}</span>`
+            : html`<span class="muted">${status.performance.availability.reason ?? 'Unavailable.'}</span>`}
+          ${status.resources.availability.available
+            ? html`<span class="muted" data-action="analysis-resources">concepts ${status.resources.conceptCount} · avg priority ${status.resources.avgConceptPriority.toFixed(2)} · high ${status.resources.highPriorityConcepts} · low ${status.resources.lowPriorityConcepts}${status.resources.memoryUsage.heapUsed !== undefined ? ` · heap ${status.resources.memoryUsage.heapUsed}B` : ''}</span>`
+            : html`<span class="muted">${status.resources.availability.reason ?? 'Unavailable.'}</span>`}
+        </section>
+        <section aria-label="Reasoning patterns">
+          <h4>Patterns</h4>
+          ${status.patterns.availability.available
+            ? html`${status.patterns.frequentPatterns.length
+                ? html`<div class="scroll list">
+                    ${status.patterns.frequentPatterns.slice(0, 10).map(
+                      (pattern) => html`<div class="row-card" data-action="analysis-pattern-row">
+                        <strong>${pattern.term}</strong>
+                        <span class="muted">freq ${pattern.frequency} · avg priority ${pattern.avgPriority.toFixed(2)}</span>
+                      </div>`
+                    )}
+                  </div>`
+                : html`<span class="muted">No repeated term patterns yet.</span>`}
+              ${status.patterns.inefficientChains.length
+                ? html`<span class="muted" data-action="analysis-inefficient-chains">${status.patterns.inefficientChains.length} slow chain(s)</span>`
+                : nothing}`
+            : html`<span class="muted">${status.patterns.availability.reason ?? 'Unavailable.'}</span>`}
+        </section>
+        <section aria-label="Identified issues">
+          <h4>Issues</h4>
+          ${status.issues.availability.available
+            ? issues.length
+              ? html`<div class="scroll list">
+                  ${issues.map(
+                    (issue) => html`<div class="row-card" data-action="analysis-issue-row" data-severity=${issue.severity}>
+                      <div class="row">
+                        <strong>${issue.type}</strong>
+                        <span class="pill ${issue.severity === 'high' ? 'failed' : 'proposed'}">${issue.severity}</span>
+                      </div>
+                      <span class="muted">${issue.description}</span>
+                    </div>`
+                  )}
+                </div>`
+              : html`<span class="muted">No issues identified.</span>`
+            : html`<span class="muted" data-action="analysis-issues-reason">${status.issues.availability.reason ?? 'Unavailable.'}</span>`}
+        </section>
+      </div>`;
+  }
+}
+
+@customElement('s-rl-panel')
+export class SRlPanel extends SystemsPanelBase {
+  protected requestType = 'rl.status';
+  protected heading = 'RL Baselines';
+  protected watchStatus(): void {
+    this.watch($rlStatus);
+  }
+
+  protected override renderBody(): TemplateResult {
+    const status: RlStatus | null = $rlStatus.get();
+    if (!status) return html`${this.renderHead('not loaded')}${this.renderPending('RL baseline')}`;
+    if (!status.availability.available) {
+      return html`${this.renderHead('unavailable')}
+        ${availabilityEmpty(status.availability, 'RL baselines unavailable')}`;
+    }
+    return html`
+      ${this.renderHead(`${status.algorithms.length} baseline algorithm(s)`)}
+      <div class="body">
+        <section aria-label="RL baseline algorithms">
+          <h4>Baseline algorithms (read-only configs)</h4>
+          <div class="list">
+            ${status.algorithms.map(
+              (algorithm) => html`<div class="row-card" data-action="rl-algorithm-row" data-algorithm=${algorithm.id}>
+                <div class="row">
+                  <strong>${algorithm.name}</strong>
+                  <span class="pill ${algorithm.available ? 'on' : 'unavailable'}">${algorithm.available ? 'available' : 'unavailable'}</span>
+                  <span class="muted">${algorithm.algorithm} · ${algorithm.habitatType}</span>
+                </div>
+                <span class="muted">${Object.entries(algorithm.config).map(([key, value]) => `${key}=${value}`).join(' · ')}</span>
+                ${algorithm.reason ? html`<span class="muted">${algorithm.reason}</span>` : nothing}
+              </div>`
+            )}
+          </div>
+        </section>
+        <section aria-label="RL parity harness">
+          <h4>Parity harness</h4>
+          <span class="muted" data-action="rl-parity-reason">${status.parityHarness.available ? 'available' : status.parityHarness.reason ?? 'Unavailable.'}</span>
+        </section>
+      </div>`;
+  }
+}
+
 defineSurface(
   { id: 'autonomy-panel', title: 'Autonomy', group: 'instrument', a11y: { role: 'region' }, capability: 'reasoning', placement: 'panel' },
   SAutonomyPanel
@@ -587,6 +731,14 @@ defineSurface(
   { id: 'loop-panel', title: 'Loop & Decision', group: 'instrument', a11y: { role: 'region' }, capability: 'reasoning', placement: 'panel' },
   SLoopPanel
 );
+defineSurface(
+  { id: 'analysis-panel', title: 'Analysis', group: 'instrument', a11y: { role: 'region' }, capability: 'reasoning', placement: 'panel' },
+  SAnalysisPanel
+);
+defineSurface(
+  { id: 'rl-panel', title: 'RL Baselines', group: 'instrument', a11y: { role: 'region' }, capability: 'reasoning', placement: 'panel' },
+  SRlPanel
+);
 
 declare global {
   interface HTMLElementTagNameMap {
@@ -595,5 +747,7 @@ declare global {
     's-learning-panel': SLearningPanel;
     's-rlfp-panel': SRlfpPanel;
     's-loop-panel': SLoopPanel;
+    's-analysis-panel': SAnalysisPanel;
+    's-rl-panel': SRlPanel;
   }
 }

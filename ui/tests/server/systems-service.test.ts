@@ -67,6 +67,53 @@ const fullRuntime = (): SystemsRuntime => {
         monitorsActive: 2,
         pendingMetaTasks: 0,
       }),
+      getSystemAnalysis: async () => ({
+        performance: { ruleExecution: 1.5, memoryUsage: 2048, throughput: 'increasing' },
+        resourceUsage: {
+          conceptCount: 4,
+          avgConceptPriority: 0.6,
+          memoryUsage: { heapUsed: 1024, heapTotal: 2048, rss: 4096 },
+        },
+        patterns: {
+          frequentPatterns: [{ term: 'robin --> bird', frequency: 3, avgPriority: 0.7, lastSeen: 100 }],
+          inefficientChains: [
+            { startTerm: 'a', endTerm: 'b', length: 2, success: true, duration: 1500 },
+          ],
+          successfulStrategies: ['deduction'],
+          taskProcessingPatterns: { avgProcessingTime: 0.5, queueDepth: 0, dropRate: 0 },
+          resourceUsage: { highPriorityConcepts: 1, lowPriorityConcepts: 2 },
+        },
+      }),
+      assessQuality: async () => ({
+        overall: 0.8,
+        coherence: 0.9,
+        relevance: 0.7,
+        completeness: 0.6,
+        timestamp: 12,
+      }),
+      getCapabilitySnapshot: async () => ({
+        timestamp: 13,
+        activeRules: ['deduction'],
+        activeTools: ['search'],
+        lmProviders: ['none'],
+        pipelineStages: ['InputNormalizer'],
+        memoryState: { concepts: 4, beliefs: 6, episodes: 0 },
+      }),
+      identifyIssues: async () => ({
+        contradictions: [],
+        inefficiencies: [
+          {
+            type: 'slow_inference_chain',
+            severity: 'medium',
+            description: 'chain slow',
+            startTerm: 'a',
+            endTerm: 'b',
+            duration: 1500,
+          },
+        ],
+        resourceIssues: [{ type: 'high_concept_count', severity: 'high', description: 'too many', value: 4 }],
+        performanceIssues: [],
+      }),
     }),
     getSchemaInductor: () => ({
       chainPressure: 0.4,
@@ -196,6 +243,36 @@ describe('P2 systems inspection service', () => {
     expect(service.rlfp(runtime).availability.reason).toContain('enableRLFP');
   });
 
+  it('reads analysis snapshots and RL baseline catalogs without fabricating values', async () => {
+    const runtime = fullRuntime();
+    const analysis = await service.analysis(runtime);
+    expect(analysis.availability.available).toBe(true);
+    expect(analysis.capabilities.snapshot?.memoryState.beliefs).toBe(6);
+    expect(analysis.quality.assessment?.overall).toBe(0.8);
+    expect(analysis.performance.throughput).toBe('increasing');
+    expect(analysis.performance.successfulStrategies).toEqual(['deduction']);
+    expect(analysis.patterns.frequentPatterns[0]?.term).toBe('robin --> bird');
+    expect(analysis.patterns.inefficientChains[0]?.duration).toBe(1500);
+    expect(analysis.resources.highPriorityConcepts).toBe(1);
+    expect(analysis.resources.memoryUsage.heapUsed).toBe(1024);
+    expect(analysis.issues.inefficiencies[0]?.type).toBe('slow_inference_chain');
+    expect(analysis.issues.resourceIssues[0]?.value).toBe(4);
+
+    const absent = await service.analysis(undefined);
+    expect(absent.availability.available).toBe(false);
+    expect(absent.capabilities.snapshot).toBeNull();
+    expect(absent.issues.inefficiencies).toEqual([]);
+
+    const rl = service.rl();
+    expect(rl.availability.available).toBe(true);
+    expect(rl.algorithms.map((item) => item.id)).toEqual(
+      expect.arrayContaining(['epsilon-greedy', 'ucb1', 'q-learning', 'sarsa'])
+    );
+    expect(rl.algorithms.find((item) => item.id === 'epsilon-greedy')?.config.epsilon).toBe(0.1);
+    expect(rl.parityHarness.available).toBe(false);
+    expect(rl.parityHarness.reason).toContain('CLI/test runner');
+  });
+
   it('registers systems frames with directions and handlers', () => {
     const catalog = createServerProtocolCatalog();
     for (const type of [
@@ -204,6 +281,8 @@ describe('P2 systems inspection service', () => {
       'learning.status',
       'rlfp.status',
       'loop.status',
+      'analysis.status',
+      'rl.status',
     ] as const) {
       expect(PROTOCOL_SPECS[type]?.direction, type).toBe('toServer');
       expect(catalog.get(type as never)?.handleServer, type).toBeTypeOf('function');
@@ -214,6 +293,8 @@ describe('P2 systems inspection service', () => {
       'learning.statusListed',
       'rlfp.statusListed',
       'loop.statusListed',
+      'analysis.statusListed',
+      'rl.statusListed',
     ] as const) {
       expect(PROTOCOL_SPECS[type]?.direction, type).toBe('toClient');
     }
@@ -237,6 +318,8 @@ describe('P2 systems inspection service', () => {
         'learning.status',
         'rlfp.status',
         'loop.status',
+        'analysis.status',
+        'rl.status',
       ]) {
         ws.send(JSON.stringify({ type }));
       }
@@ -246,6 +329,8 @@ describe('P2 systems inspection service', () => {
         'learning.statusListed',
         'rlfp.statusListed',
         'loop.statusListed',
+        'analysis.statusListed',
+        'rl.statusListed',
       ];
       await waitFor(() => expected.every((type) => frames.some((frame) => frame.type === type)));
       const listed = Object.fromEntries(frames.map((frame) => [frame.type, frame]));
@@ -256,6 +341,10 @@ describe('P2 systems inspection service', () => {
       expect(listed['rlfp.statusListed']?.status.availability.available).toBe(false);
       expect(listed['loop.statusListed']?.status.availability.available).toBe(true);
       expect(listed['loop.statusListed']?.status.contracts.items.length).toBeGreaterThan(0);
+      expect(listed['analysis.statusListed']?.status.availability.available).toBe(false);
+      expect(listed['analysis.statusListed']?.status.availability.reason).toContain('No NAR runtime');
+      expect(listed['rl.statusListed']?.status.availability.available).toBe(true);
+      expect(listed['rl.statusListed']?.status.algorithms.length).toBeGreaterThan(0);
       ws.close();
     } finally {
       await server.close();

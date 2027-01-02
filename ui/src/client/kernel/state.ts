@@ -36,6 +36,8 @@ import type {
   LearningStatus,
   RlfpStatus,
   LoopStatus,
+  AnalysisStatus,
+  RlStatus,
 } from '@senars/protocol/index';
 
 export type { GraphNodeData };
@@ -193,6 +195,8 @@ export const $selfStatus = atom<SelfStatus | null>(null);
 export const $learningStatus = atom<LearningStatus | null>(null);
 export const $rlfpStatus = atom<RlfpStatus | null>(null);
 export const $loopStatus = atom<LoopStatus | null>(null);
+export const $analysisStatus = atom<AnalysisStatus | null>(null);
+export const $rlStatus = atom<RlStatus | null>(null);
 export const $artifacts = atom<ArtifactFrame[]>([]);
 export const $artifactContent = atom<{ id: string; title: string; format: ArtifactFormat; content: string } | null>(null);
 export const $artifactExport = atom<{ filename: string; format: ArtifactFormat; content: string } | null>(null);

@@ -3,9 +3,9 @@ import type { CapabilityMap } from './capability-map-types';
 export const CAPABILITY_MAP: CapabilityMap = {
   "generatedBy": "scripts/capability-map.ts — DO NOT EDIT (regenerate: pnpm capability:map)",
   "summary": {
-    "UI-wired": 36,
+    "UI-wired": 47,
     "protocol-ready": 100,
-    "CLI-only": 18,
+    "CLI-only": 7,
     "missing probe": 1
   },
   "categories": [
@@ -35,10 +35,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "analysis",
       "owner": "cognitive-analyzers",
       "behavior": "Analyzes agent capability utilization and coverage",
-      "status": "CLI-only",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "CLI-only; no Workspace protocol or surface yet."
+        "available": true,
+        "reason": "Analysis inspector reads analyzer snapshots (capabilities, quality, performance, patterns, resources, issues) from the live runtime."
       },
       "dependsOn": [],
       "tests": [
@@ -57,7 +57,7 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "status": "CLI-only",
       "availability": {
         "available": false,
-        "reason": "CLI-only; no Workspace protocol or surface yet."
+        "reason": "Shared analyzer helper module; no standalone report."
       },
       "dependsOn": [],
       "tests": [
@@ -73,10 +73,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "analysis",
       "owner": "cognitive-analyzers",
       "behavior": "Analyzes belief corrections and revisions",
-      "status": "CLI-only",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "CLI-only; no Workspace protocol or surface yet."
+        "available": true,
+        "reason": "Analysis inspector reads analyzer snapshots (capabilities, quality, performance, patterns, resources, issues) from the live runtime."
       },
       "dependsOn": [],
       "tests": [
@@ -92,10 +92,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "analysis",
       "owner": "cognitive-analyzers",
       "behavior": "Measures reasoning performance metrics",
-      "status": "CLI-only",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "CLI-only; no Workspace protocol or surface yet."
+        "available": true,
+        "reason": "Analysis inspector reads analyzer snapshots (capabilities, quality, performance, patterns, resources, issues) from the live runtime."
       },
       "dependsOn": [],
       "tests": [
@@ -111,10 +111,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "analysis",
       "owner": "cognitive-analyzers",
       "behavior": "Assesses reasoning quality and coherence",
-      "status": "CLI-only",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "CLI-only; no Workspace protocol or surface yet."
+        "available": true,
+        "reason": "Analysis inspector reads analyzer snapshots (capabilities, quality, performance, patterns, resources, issues) from the live runtime."
       },
       "dependsOn": [],
       "tests": [
@@ -130,10 +130,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "analysis",
       "owner": "cognitive-analyzers",
       "behavior": "Detects recurring reasoning patterns",
-      "status": "CLI-only",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "CLI-only; no Workspace protocol or surface yet."
+        "available": true,
+        "reason": "Analysis inspector reads analyzer snapshots (capabilities, quality, performance, patterns, resources, issues) from the live runtime."
       },
       "dependsOn": [],
       "tests": [
@@ -149,10 +149,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "analysis",
       "owner": "cognitive-analyzers",
       "behavior": "Tracks computational resource usage",
-      "status": "CLI-only",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "CLI-only; no Workspace protocol or surface yet."
+        "available": true,
+        "reason": "Analysis inspector reads analyzer snapshots (capabilities, quality, performance, patterns, resources, issues) from the live runtime."
       },
       "dependsOn": [],
       "tests": [
@@ -168,10 +168,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "analysis",
       "owner": "cognitive-analyzers",
       "behavior": "Analyzes term usage patterns in memory",
-      "status": "CLI-only",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "CLI-only; no Workspace protocol or surface yet."
+        "available": true,
+        "reason": "Analysis inspector reads analyzer snapshots (capabilities, quality, performance, patterns, resources, issues) from the live runtime."
       },
       "dependsOn": [],
       "tests": [
@@ -2470,10 +2470,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "rl",
       "owner": "rl-baselines",
       "behavior": "Epsilon-greedy bandit algorithm with configurable exploration",
-      "status": "CLI-only",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "CLI-only; no Workspace protocol or surface yet."
+        "available": true,
+        "reason": "RL inspector lists baseline algorithm configs read-only; execution stays in CLI/arena."
       },
       "dependsOn": [
         "game.bandit",
@@ -2492,10 +2492,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "rl",
       "owner": "rl-baselines",
       "behavior": "Q-Learning for gridworld environments",
-      "status": "CLI-only",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "CLI-only; no Workspace protocol or surface yet."
+        "available": true,
+        "reason": "RL inspector lists baseline algorithm configs read-only; execution stays in CLI/arena."
       },
       "dependsOn": [
         "game.bandit",
@@ -2514,10 +2514,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "rl",
       "owner": "rl-baselines",
       "behavior": "SARSA for gridworld environments",
-      "status": "CLI-only",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "CLI-only; no Workspace protocol or surface yet."
+        "available": true,
+        "reason": "RL inspector lists baseline algorithm configs read-only; execution stays in CLI/arena."
       },
       "dependsOn": [
         "game.bandit",
@@ -2536,10 +2536,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "rl",
       "owner": "rl-baselines",
       "behavior": "Upper Confidence Bound bandit algorithm",
-      "status": "CLI-only",
+      "status": "UI-wired",
       "availability": {
-        "available": false,
-        "reason": "CLI-only; no Workspace protocol or surface yet."
+        "available": true,
+        "reason": "RL inspector lists baseline algorithm configs read-only; execution stays in CLI/arena."
       },
       "dependsOn": [
         "game.bandit",

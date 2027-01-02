@@ -249,6 +249,133 @@ export const LoopStatusSchema = z.object({
 });
 export type LoopStatus = z.infer<typeof LoopStatusSchema>;
 
+const AnalysisIssueSchema = z.object({
+  type: z.string(),
+  severity: z.string(),
+  description: z.string(),
+  value: z.number().optional(),
+  percentile: z.number().optional(),
+  startTerm: z.string().optional(),
+  endTerm: z.string().optional(),
+  length: z.number().optional(),
+  success: z.boolean().optional(),
+  duration: z.number().optional(),
+});
+
+const AnalysisCapabilitiesSchema = z.object({
+  availability: SystemsAvailabilitySchema,
+  snapshot: z
+    .object({
+      timestamp: z.number(),
+      activeRules: z.array(z.string()),
+      activeTools: z.array(z.string()),
+      lmProviders: z.array(z.string()),
+      pipelineStages: z.array(z.string()),
+      memoryState: z.object({
+        concepts: z.number(),
+        beliefs: z.number(),
+        episodes: z.number(),
+      }),
+    })
+    .nullable(),
+});
+
+const AnalysisQualitySchema = z.object({
+  availability: SystemsAvailabilitySchema,
+  assessment: z
+    .object({
+      overall: z.number(),
+      coherence: z.number(),
+      relevance: z.number(),
+      completeness: z.number(),
+      timestamp: z.number(),
+    })
+    .nullable(),
+});
+
+const AnalysisPerformanceSchema = z.object({
+  availability: SystemsAvailabilitySchema,
+  ruleExecution: z.number(),
+  memoryUsage: z.number(),
+  throughput: z.string(),
+  successfulStrategies: z.array(z.string()),
+  taskProcessing: z.object({
+    avgProcessingTime: z.number(),
+    queueDepth: z.number(),
+    dropRate: z.number(),
+  }),
+});
+
+const AnalysisPatternsSchema = z.object({
+  availability: SystemsAvailabilitySchema,
+  frequentPatterns: z.array(
+    z.object({
+      term: z.string(),
+      frequency: z.number(),
+      avgPriority: z.number(),
+      lastSeen: z.number(),
+    })
+  ),
+  inefficientChains: z.array(
+    z.object({
+      startTerm: z.string(),
+      endTerm: z.string(),
+      length: z.number(),
+      success: z.boolean(),
+      duration: z.number(),
+    })
+  ),
+});
+
+const AnalysisResourcesSchema = z.object({
+  availability: SystemsAvailabilitySchema,
+  conceptCount: z.number(),
+  avgConceptPriority: z.number(),
+  highPriorityConcepts: z.number(),
+  lowPriorityConcepts: z.number(),
+  memoryUsage: z.object({
+    heapUsed: z.number().optional(),
+    heapTotal: z.number().optional(),
+    rss: z.number().optional(),
+  }),
+});
+
+const AnalysisIssuesSchema = z.object({
+  availability: SystemsAvailabilitySchema,
+  contradictions: z.array(AnalysisIssueSchema),
+  inefficiencies: z.array(AnalysisIssueSchema),
+  resourceIssues: z.array(AnalysisIssueSchema),
+  performanceIssues: z.array(AnalysisIssueSchema),
+});
+
+export const AnalysisStatusSchema = z.object({
+  availability: SystemsAvailabilitySchema,
+  capabilities: AnalysisCapabilitiesSchema,
+  quality: AnalysisQualitySchema,
+  performance: AnalysisPerformanceSchema,
+  patterns: AnalysisPatternsSchema,
+  resources: AnalysisResourcesSchema,
+  issues: AnalysisIssuesSchema,
+});
+export type AnalysisStatus = z.infer<typeof AnalysisStatusSchema>;
+
+const RlBaselineSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  algorithm: z.string(),
+  habitatType: z.string(),
+  config: z.record(z.string(), z.union([z.number(), z.string(), z.boolean()])),
+  available: z.boolean(),
+  reason: z.string().optional(),
+});
+
+export const RlStatusSchema = z.object({
+  availability: SystemsAvailabilitySchema,
+  algorithms: z.array(RlBaselineSchema),
+  parityHarness: SystemsAvailabilitySchema,
+});
+export type RlStatus = z.infer<typeof RlStatusSchema>;
+
 export const AutonomyStatusMsg = msg('autonomy.status', {});
 export const AutonomyStatusListedMsg = msg('autonomy.statusListed', {
   status: AutonomyStatusSchema,
@@ -272,4 +399,14 @@ export const RlfpStatusListedMsg = msg('rlfp.statusListed', {
 export const LoopStatusMsg = msg('loop.status', {});
 export const LoopStatusListedMsg = msg('loop.statusListed', {
   status: LoopStatusSchema,
+});
+
+export const AnalysisStatusMsg = msg('analysis.status', {});
+export const AnalysisStatusListedMsg = msg('analysis.statusListed', {
+  status: AnalysisStatusSchema,
+});
+
+export const RlStatusMsg = msg('rl.status', {});
+export const RlStatusListedMsg = msg('rl.statusListed', {
+  status: RlStatusSchema,
 });

@@ -8,7 +8,7 @@ import {
   type MonitorState,
   SelfAnalyzerService as SelfAnalyzer,
 } from '@senars/cognitive/impls/SelfAnalyzerService';
-import type { QualityAssessment } from '@senars/cognitive/types';
+import type { CapabilitySnapshot, IdentifiedIssues, QualityAssessment } from '@senars/cognitive/types';
 import type { SelfHost } from './host';
 import type { TermTruth } from '@senars/terms/truth';
 
@@ -160,6 +160,14 @@ export class ReasoningAboutReasoning {
 
   async assessQuality(): Promise<QualityAssessment> {
     return this.analyzer.assessQuality();
+  }
+
+  async getCapabilitySnapshot(): Promise<CapabilitySnapshot> {
+    return this.analyzer.getCapabilitySnapshot();
+  }
+
+  async identifyIssues(): Promise<IdentifiedIssues> {
+    return this.analyzer.identifyIssues();
   }
 
   shutdown(): void {

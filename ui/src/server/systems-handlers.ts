@@ -108,3 +108,14 @@ export async function handleRlfpStatus(ctx: ServerHandlerContext): Promise<void>
 export async function handleLoopStatus(ctx: ServerHandlerContext): Promise<void> {
   reply(ctx, { type: 'loop.statusListed', status: systemsService.loop(runtimeOf(ctx)) });
 }
+
+export async function handleAnalysisStatus(ctx: ServerHandlerContext): Promise<void> {
+  reply(ctx, {
+    type: 'analysis.statusListed',
+    status: await systemsService.analysis(runtimeOf(ctx)),
+  });
+}
+
+export async function handleRlStatus(ctx: ServerHandlerContext): Promise<void> {
+  reply(ctx, { type: 'rl.statusListed', status: systemsService.rl() });
+}

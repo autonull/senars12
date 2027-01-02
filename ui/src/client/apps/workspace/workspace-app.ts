@@ -457,7 +457,7 @@ const workspaceArcade: Composition = {
   globals: GLOBALS,
 };
 
-/** Systems bench: read-only autonomy, self, learning, RLFP and loop/decision inspectors. */
+/** Systems bench: read-only autonomy, self, learning, RLFP, loop/decision, analysis and RL inspectors. */
 const workspaceSystems: Composition = {
   id: 'workspace-systems',
   name: 'Systems',
@@ -470,6 +470,8 @@ const workspaceSystems: Composition = {
     { surface: 'lazy-learning-panel' },
     { surface: 'lazy-rlfp-panel' },
     { surface: 'lazy-loop-panel' },
+    { surface: 'lazy-analysis-panel' },
+    { surface: 'lazy-rl-panel' },
   ],
   globals: GLOBALS,
 };

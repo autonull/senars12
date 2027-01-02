@@ -5,11 +5,13 @@ import { applyServerMessage } from '../../src/client/core/store-bindings';
 import {
   $agentBudget,
   $agentDelegations,
+  $analysisStatus,
   $autonomyStatus,
   $knowledgeAudit,
   $learningStatus,
   $loopStatus,
   $rlfpStatus,
+  $rlStatus,
   $selfStatus,
 } from '../../src/client/core/store';
 import { frames, startFakeWs, stopFakeWs } from '../framework/utils/fake-ws';
@@ -185,6 +187,73 @@ const loopStatus = {
   },
 };
 
+const analysisStatus = {
+  availability: { available: true },
+  capabilities: {
+    availability: { available: true },
+    snapshot: {
+      timestamp: 13,
+      activeRules: ['deduction'],
+      activeTools: ['search'],
+      lmProviders: ['none'],
+      pipelineStages: ['InputNormalizer'],
+      memoryState: { concepts: 4, beliefs: 6, episodes: 0 },
+    },
+  },
+  quality: {
+    availability: { available: true },
+    assessment: { overall: 0.8, coherence: 0.9, relevance: 0.7, completeness: 0.6, timestamp: 12 },
+  },
+  performance: {
+    availability: { available: true },
+    ruleExecution: 1.5,
+    memoryUsage: 2048,
+    throughput: 'increasing',
+    successfulStrategies: ['deduction'],
+    taskProcessing: { avgProcessingTime: 0.5, queueDepth: 0, dropRate: 0 },
+  },
+  patterns: {
+    availability: { available: true },
+    frequentPatterns: [{ term: 'robin --> bird', frequency: 3, avgPriority: 0.7, lastSeen: 100 }],
+    inefficientChains: [{ startTerm: 'a', endTerm: 'b', length: 2, success: true, duration: 1500 }],
+  },
+  resources: {
+    availability: { available: true },
+    conceptCount: 4,
+    avgConceptPriority: 0.6,
+    highPriorityConcepts: 1,
+    lowPriorityConcepts: 2,
+    memoryUsage: { heapUsed: 1024, heapTotal: 2048, rss: 4096 },
+  },
+  issues: {
+    availability: { available: true },
+    contradictions: [],
+    inefficiencies: [
+      { type: 'slow_inference_chain', severity: 'medium', description: 'chain slow', duration: 1500 },
+    ],
+    resourceIssues: [{ type: 'high_concept_count', severity: 'high', description: 'too many', value: 4 }],
+    performanceIssues: [],
+  },
+};
+
+const rlStatus = {
+  availability: { available: true },
+  algorithms: [
+    {
+      id: 'epsilon-greedy',
+      name: 'Epsilon-Greedy (ε=0.1)',
+      algorithm: 'epsilon-greedy',
+      habitatType: 'bandit',
+      config: { numArms: 3, epsilon: 0.1, seed: 123 },
+      available: true,
+    },
+  ],
+  parityHarness: {
+    available: false,
+    reason: 'RL parity harness is a CLI/test runner; no live harness is attached to this runtime.',
+  },
+};
+
 describe('P2 systems inspector panels', () => {
   beforeEach(() => {
     startFakeWs();
@@ -193,6 +262,8 @@ describe('P2 systems inspector panels', () => {
     $learningStatus.set(null);
     $rlfpStatus.set(null);
     $loopStatus.set(null);
+    $analysisStatus.set(null);
+    $rlStatus.set(null);
     $agentBudget.set(null);
     $agentDelegations.set([]);
     $knowledgeAudit.set([]);
@@ -207,6 +278,8 @@ describe('P2 systems inspector panels', () => {
       ['s-learning-panel', 'learning.status'],
       ['s-rlfp-panel', 'rlfp.status'],
       ['s-loop-panel', 'loop.status'],
+      ['s-analysis-panel', 'analysis.status'],
+      ['s-rl-panel', 'rl.status'],
     ] as const) {
       const { host, el } = await mount(tag);
       expect(frames).toContainEqual({ type });
@@ -349,6 +422,28 @@ describe('P2 systems inspector panels', () => {
     expect(el.shadowRoot?.querySelector('[data-action="loop-delegation-row"]')?.textContent).toContain(
       'inspect sources'
     );
+    host.remove();
+  });
+
+  it('renders analysis snapshots, quality, patterns, resources and issues', async () => {
+    const { host, el } = await mount('s-analysis-panel');
+    applyServerMessage({ type: 'analysis.statusListed', status: analysisStatus });
+    await el.updateComplete;
+    expect(el.shadowRoot?.querySelector('[data-action="analysis-rules"]')?.textContent).toContain('deduction');
+    expect(el.shadowRoot?.querySelector('[data-action="analysis-memory"]')?.textContent).toContain('6 beliefs');
+    expect(el.shadowRoot?.querySelector('[data-action="analysis-quality-overall"]')?.textContent).toBe('0.80');
+    expect(el.shadowRoot?.querySelector('[data-action="analysis-performance"]')?.textContent).toContain('increasing');
+    expect(el.shadowRoot?.querySelector('[data-action="analysis-pattern-row"]')?.textContent).toContain('robin --> bird');
+    expect(el.shadowRoot?.querySelector('[data-action="analysis-issue-row"]')?.textContent).toContain('slow_inference_chain');
+    host.remove();
+  });
+
+  it('renders RL baseline configs and honest parity harness availability', async () => {
+    const { host, el } = await mount('s-rl-panel');
+    applyServerMessage({ type: 'rl.statusListed', status: rlStatus });
+    await el.updateComplete;
+    expect(el.shadowRoot?.querySelector('[data-algorithm="epsilon-greedy"]')?.textContent).toContain('epsilon=0.1');
+    expect(el.shadowRoot?.querySelector('[data-action="rl-parity-reason"]')?.textContent).toContain('CLI/test runner');
     host.remove();
   });
 

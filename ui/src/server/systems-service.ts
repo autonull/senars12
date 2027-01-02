@@ -1,13 +1,16 @@
 import type {
+  AnalysisStatus,
   AutonomyStatus,
   ImprovementProposal,
   LearningStats,
   LearningStatus,
   LoopStatus,
+  RlStatus,
   RlfpStatus,
   SelfStatus,
   SystemsAvailability,
 } from '@senars/protocol/index';
+import { BASELINE_ARM_CONFIGS } from '@senars/rl';
 import { DECISION_AXES, DECISION_CALL_SITES, DECISION_POSITIONS, DECISION_QUERIES } from '@senars/decision/call-sites';
 import { APPRAISAL_DIMENSIONS } from '@senars/loop/appraisal-types';
 import { CONTRACT_TYPES, createContractRegistry } from '@senars/loop/contract';
@@ -43,6 +46,41 @@ interface AutonomyRuntime {
   getCycleCount?: () => number;
 }
 
+interface AnalysisIssueLike {
+  type: string;
+  severity: string;
+  description: string;
+  value?: number;
+  percentile?: number;
+  startTerm?: string;
+  endTerm?: string;
+  length?: number;
+  success?: boolean;
+  duration?: number;
+}
+
+interface AnalysisSystemAnalysis {
+  performance?: { ruleExecution: number; memoryUsage: number; throughput: string };
+  resourceUsage?: {
+    conceptCount: number;
+    avgConceptPriority: number;
+    memoryUsage?: { heapUsed?: number; heapTotal?: number; rss?: number };
+  };
+  patterns?: {
+    frequentPatterns?: Array<{ term: string; frequency: number; avgPriority: number; lastSeen: number }>;
+    inefficientChains?: Array<{
+      startTerm: string;
+      endTerm: string;
+      length: number;
+      success: boolean;
+      duration: number;
+    }>;
+    successfulStrategies?: string[];
+    taskProcessingPatterns?: { avgProcessingTime: number; queueDepth: number; dropRate: number };
+    resourceUsage?: { highPriorityConcepts: number; lowPriorityConcepts: number };
+  };
+}
+
 interface ReasoningRuntime {
   isRunning?: boolean;
   querySystemState?: () => {
@@ -59,6 +97,28 @@ interface ReasoningRuntime {
     monitorsActive: number;
     pendingMetaTasks: number;
   };
+  getSystemAnalysis?: () => Promise<AnalysisSystemAnalysis>;
+  assessQuality?: () => Promise<{
+    overall: number;
+    coherence: number;
+    relevance: number;
+    completeness: number;
+    timestamp: number;
+  }>;
+  getCapabilitySnapshot?: () => Promise<{
+    timestamp: number;
+    activeRules: string[];
+    activeTools: string[];
+    lmProviders: string[];
+    pipelineStages: string[];
+    memoryState: { concepts: number; beliefs: number; episodes: number };
+  }>;
+  identifyIssues?: () => Promise<{
+    contradictions?: AnalysisIssueLike[];
+    inefficiencies?: AnalysisIssueLike[];
+    resourceIssues?: AnalysisIssueLike[];
+    performanceIssues?: AnalysisIssueLike[];
+  }>;
 }
 
 interface SchemaInductorLike {
@@ -540,12 +600,217 @@ export function loopStatus(runtime?: SystemsRuntime): LoopStatus {
   };
 }
 
+const mapIssue = (issue: AnalysisIssueLike) => ({
+  type: issue.type,
+  severity: issue.severity,
+  description: issue.description,
+  ...(typeof issue.value === 'number' ? { value: issue.value } : {}),
+  ...(typeof issue.percentile === 'number' ? { percentile: issue.percentile } : {}),
+  ...(typeof issue.startTerm === 'string' ? { startTerm: issue.startTerm } : {}),
+  ...(typeof issue.endTerm === 'string' ? { endTerm: issue.endTerm } : {}),
+  ...(typeof issue.length === 'number' ? { length: issue.length } : {}),
+  ...(typeof issue.success === 'boolean' ? { success: issue.success } : {}),
+  ...(typeof issue.duration === 'number' ? { duration: issue.duration } : {}),
+});
+
+const emptyAnalysis = (reason: string): AnalysisStatus => ({
+  availability: unavailable(reason),
+  capabilities: { availability: unavailable(reason), snapshot: null },
+  quality: { availability: unavailable(reason), assessment: null },
+  performance: {
+    availability: unavailable(reason),
+    ruleExecution: 0,
+    memoryUsage: 0,
+    throughput: 'unknown',
+    successfulStrategies: [],
+    taskProcessing: { avgProcessingTime: 0, queueDepth: 0, dropRate: 0 },
+  },
+  patterns: { availability: unavailable(reason), frequentPatterns: [], inefficientChains: [] },
+  resources: {
+    availability: unavailable(reason),
+    conceptCount: 0,
+    avgConceptPriority: 0,
+    highPriorityConcepts: 0,
+    lowPriorityConcepts: 0,
+    memoryUsage: {},
+  },
+  issues: {
+    availability: unavailable(reason),
+    contradictions: [],
+    inefficiencies: [],
+    resourceIssues: [],
+    performanceIssues: [],
+  },
+});
+
+export async function analysisStatus(runtime?: SystemsRuntime): Promise<AnalysisStatus> {
+  if (!runtime) return emptyAnalysis('No NAR runtime is active.');
+  const analyzer = runtime.getSelfAnalyzer?.();
+  if (!analyzer) return emptyAnalysis('ReasoningAboutReasoning is not enabled on this runtime.');
+
+  let systemAnalysis: AnalysisSystemAnalysis | undefined;
+  let systemAnalysisReason: string | undefined;
+  if (analyzer.getSystemAnalysis) {
+    try {
+      systemAnalysis = await analyzer.getSystemAnalysis();
+    } catch (error) {
+      systemAnalysisReason = `System analysis failed: ${reasonOf(error)}`;
+    }
+  } else {
+    systemAnalysisReason = 'System analysis is not exposed by this runtime.';
+  }
+
+  const capabilities = analyzer.getCapabilitySnapshot
+    ? await analyzer.getCapabilitySnapshot().then(
+        (snapshot) => ({ availability: { available: true }, snapshot: { ...snapshot } }),
+        (error: unknown) => ({
+          availability: unavailable(`Capability snapshot failed: ${reasonOf(error)}`),
+          snapshot: null,
+        })
+      )
+    : {
+        availability: unavailable('Capability snapshot is not exposed by this runtime.'),
+        snapshot: null,
+      };
+
+  const quality = analyzer.assessQuality
+    ? await analyzer.assessQuality().then(
+        (assessment) => ({ availability: { available: true }, assessment: { ...assessment } }),
+        (error: unknown) => ({
+          availability: unavailable(`Quality assessment failed: ${reasonOf(error)}`),
+          assessment: null,
+        })
+      )
+    : {
+        availability: unavailable('Quality assessment is not exposed by this runtime.'),
+        assessment: null,
+      };
+
+  const issues = analyzer.identifyIssues
+    ? await analyzer.identifyIssues().then(
+        (found) => ({
+          availability: { available: true },
+          contradictions: (found.contradictions ?? []).map(mapIssue),
+          inefficiencies: (found.inefficiencies ?? []).map(mapIssue),
+          resourceIssues: (found.resourceIssues ?? []).map(mapIssue),
+          performanceIssues: (found.performanceIssues ?? []).map(mapIssue),
+        }),
+        (error: unknown) => ({
+          availability: unavailable(`Issue identification failed: ${reasonOf(error)}`),
+          contradictions: [],
+          inefficiencies: [],
+          resourceIssues: [],
+          performanceIssues: [],
+        })
+      )
+    : {
+        availability: unavailable('Issue identification is not exposed by this runtime.'),
+        contradictions: [],
+        inefficiencies: [],
+        resourceIssues: [],
+        performanceIssues: [],
+      };
+
+  const patterns = systemAnalysis?.patterns;
+  const resource = systemAnalysis?.resourceUsage;
+  const performance = systemAnalysis?.performance;
+  const memory = resource?.memoryUsage;
+  const memoryUsage = {
+    ...(typeof memory?.heapUsed === 'number' ? { heapUsed: memory.heapUsed } : {}),
+    ...(typeof memory?.heapTotal === 'number' ? { heapTotal: memory.heapTotal } : {}),
+    ...(typeof memory?.rss === 'number' ? { rss: memory.rss } : {}),
+  };
+  const analysisReason = systemAnalysisReason ?? 'System analysis unavailable.';
+
+  return {
+    availability: systemAnalysis ? { available: true } : unavailable(analysisReason),
+    capabilities,
+    quality,
+    performance: systemAnalysis
+      ? {
+          availability: { available: true },
+          ruleExecution: performance?.ruleExecution ?? 0,
+          memoryUsage: performance?.memoryUsage ?? 0,
+          throughput: performance?.throughput ?? 'unknown',
+          successfulStrategies: [...(patterns?.successfulStrategies ?? [])],
+          taskProcessing: {
+            avgProcessingTime: patterns?.taskProcessingPatterns?.avgProcessingTime ?? 0,
+            queueDepth: patterns?.taskProcessingPatterns?.queueDepth ?? 0,
+            dropRate: patterns?.taskProcessingPatterns?.dropRate ?? 0,
+          },
+        }
+      : {
+          availability: unavailable(analysisReason),
+          ruleExecution: 0,
+          memoryUsage: 0,
+          throughput: 'unknown',
+          successfulStrategies: [],
+          taskProcessing: { avgProcessingTime: 0, queueDepth: 0, dropRate: 0 },
+        },
+    patterns: systemAnalysis
+      ? {
+          availability: { available: true },
+          frequentPatterns: (patterns?.frequentPatterns ?? []).map((item) => ({
+            term: item.term,
+            frequency: item.frequency,
+            avgPriority: item.avgPriority,
+            lastSeen: item.lastSeen,
+          })),
+          inefficientChains: (patterns?.inefficientChains ?? []).map((item) => ({
+            startTerm: item.startTerm,
+            endTerm: item.endTerm,
+            length: item.length,
+            success: item.success,
+            duration: item.duration,
+          })),
+        }
+      : { availability: unavailable(analysisReason), frequentPatterns: [], inefficientChains: [] },
+    resources: systemAnalysis
+      ? {
+          availability: { available: true },
+          conceptCount: resource?.conceptCount ?? 0,
+          avgConceptPriority: resource?.avgConceptPriority ?? 0,
+          highPriorityConcepts: patterns?.resourceUsage?.highPriorityConcepts ?? 0,
+          lowPriorityConcepts: patterns?.resourceUsage?.lowPriorityConcepts ?? 0,
+          memoryUsage,
+        }
+      : {
+          availability: unavailable(analysisReason),
+          conceptCount: 0,
+          avgConceptPriority: 0,
+          highPriorityConcepts: 0,
+          lowPriorityConcepts: 0,
+          memoryUsage: {},
+        },
+    issues,
+  };
+}
+
+export function rlStatus(): RlStatus {
+  return {
+    availability: { available: true },
+    algorithms: Object.entries(BASELINE_ARM_CONFIGS).map(([id, arm]) => ({
+      id,
+      name: arm.name,
+      algorithm: arm.algorithm,
+      habitatType: arm.habitatType,
+      config: { ...arm.config } as Record<string, number | string | boolean>,
+      available: true,
+    })),
+    parityHarness: unavailable(
+      'RL parity harness is a CLI/test runner; no live harness is attached to this runtime.'
+    ),
+  };
+}
+
 export interface SystemsService {
   autonomy(runtime?: SystemsRuntime): AutonomyStatus;
   self(runtime?: SystemsRuntime, extras?: SystemsExtras): SelfStatus;
   learning(runtime?: SystemsRuntime, extras?: SystemsExtras): LearningStatus;
   rlfp(runtime?: SystemsRuntime): RlfpStatus;
   loop(runtime?: SystemsRuntime): LoopStatus;
+  analysis(runtime?: SystemsRuntime): Promise<AnalysisStatus>;
+  rl(): RlStatus;
 }
 
 export const createSystemsService = (): SystemsService => ({
@@ -554,6 +819,8 @@ export const createSystemsService = (): SystemsService => ({
   learning: learningStatus,
   rlfp: rlfpStatus,
   loop: loopStatus,
+  analysis: analysisStatus,
+  rl: rlStatus,
 });
 
 export const systemsService = createSystemsService();

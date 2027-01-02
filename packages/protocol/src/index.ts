@@ -267,6 +267,10 @@ export {
   OracleSpecInfoSchema,
 } from './oracle';
 export {
+  type AnalysisStatus,
+  AnalysisStatusListedMsg,
+  AnalysisStatusMsg,
+  AnalysisStatusSchema,
   type AutonomyStatus,
   AutonomyStatusListedMsg,
   AutonomyStatusMsg,
@@ -279,6 +283,10 @@ export {
   LoopStatusListedMsg,
   LoopStatusMsg,
   LoopStatusSchema,
+  type RlStatus,
+  RlStatusListedMsg,
+  RlStatusMsg,
+  RlStatusSchema,
   type RlfpStatus,
   RlfpStatusListedMsg,
   RlfpStatusMsg,

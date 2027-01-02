@@ -169,7 +169,7 @@ export class SelfAnalyzerService {
     return analyzePerformancePatterns(this.ruleStats);
   }
 
-  private async identifyIssues(): Promise<IdentifiedIssues> {
+  async identifyIssues(): Promise<IdentifiedIssues> {
     return identifyIssues(this.nar, this.monitor);
   }
 

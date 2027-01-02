@@ -69,6 +69,8 @@ import {
   $learningStatus,
   $rlfpStatus,
   $loopStatus,
+  $analysisStatus,
+  $rlStatus,
   $shareUrl,
   $cycleCount,
   $cycleState,
@@ -328,6 +330,14 @@ export function applyServerMessage(msg: IncomingFromServer): void {
 
     case 'loop.statusListed':
       $loopStatus.set(msg.status);
+      break;
+
+    case 'analysis.statusListed':
+      $analysisStatus.set(msg.status);
+      break;
+
+    case 'rl.statusListed':
+      $rlStatus.set(msg.status);
       break;
 
     case 'artifacts.listed':

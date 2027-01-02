@@ -76,8 +76,9 @@ const UI_WIRED_IDS = new Set<string>([
   'oracle.engine.tau-prolog',
   'oracle.engine.metta',
 ]);
-const CLI_ONLY_PREFIXES = ['rl.', 'analyzer.'];
+const CLI_ONLY_PREFIXES: readonly string[] = [];
 const CLI_ONLY_IDS = new Set<string>([
+  'analyzer.constants',
   'transport.cli',
   'transport.irc',
   'transport.mcp',
@@ -96,6 +97,15 @@ const statusFor = (entry: ManifestEntry): { status: CapabilityStatus; reason?: s
   }
   if (entry.id === 'mining.schema-induction') {
     return { status: 'UI-wired', reason: 'Learning inspector reads induced schemas and mining candidates from the live runtime.' };
+  }
+  if (entry.id === 'analyzer.constants') {
+    return { status: 'CLI-only', reason: 'Shared analyzer helper module; no standalone report.' };
+  }
+  if (entry.id.startsWith('analyzer.')) {
+    return { status: 'UI-wired', reason: 'Analysis inspector reads analyzer snapshots (capabilities, quality, performance, patterns, resources, issues) from the live runtime.' };
+  }
+  if (entry.id.startsWith('rl.')) {
+    return { status: 'UI-wired', reason: 'RL inspector lists baseline algorithm configs read-only; execution stays in CLI/arena.' };
   }
   if (entry.id.startsWith('game.')) {
     return ARCADE_WIRED_GAMES.has(entry.id)
