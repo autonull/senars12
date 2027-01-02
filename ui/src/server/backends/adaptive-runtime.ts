@@ -46,6 +46,12 @@ import {
   waitForAdaptiveDeadline,
   type AdaptiveChannelDeps,
 } from './adaptive-channels';
+import {
+  applyAdaptiveRunControl,
+  createAdaptiveApprovalOps,
+  handleAdaptiveApprovalRequest,
+  type AdaptiveApprovalDeps,
+} from './adaptive-control-ops';
 import { createAdaptiveExceedance } from './adaptive-exceedance';
 import {
   loadAdaptivePersistence,
@@ -344,35 +350,20 @@ export class AdaptiveRuntime implements AgentBackend {
     return [...this.#runs.values()].sort((a, b) => b.createdAt - a.createdAt || b.updatedAt - a.updatedAt);
   }
 
-  approvals(): AgentApprovalOps {
+  #approvalDeps(): AdaptiveApprovalDeps {
     return {
-      list: async () => this.#approvalManager.getPending().map((request) => ({
-        id: request.id,
-        runId: this.#approvalRun.get(request.id),
-        action: typeof request.metadata.action === 'string' ? request.metadata.action : request.request,
-        payload: serialized(request.metadata.payload ?? request.request),
-        risk: typeof request.metadata.risk === 'string' ? request.metadata.risk : undefined,
-        createdAt: request.createdAt,
-      })),
-      resolve: async (id, approved, reason) => {
-        const resolved = this.#approvalManager.resolveApproval(id, approved, reason);
-        if (resolved) {
-          const runId = this.#approvalRun.get(id);
-          if (runId) {
-            const run = this.#runs.get(runId);
-            if (run && run.status === 'needs_approval') {
-              run.status = approved ? 'waiting' : 'aborted';
-              run.updatedAt = this.#now();
-              await this.#persistRun(run);
-            }
-          }
-          this.#approvalRun.delete(id);
-          this.#record('approval', `${approved ? 'Approved' : 'Denied'} ${id}`, runId);
-          this.#notify();
-        }
-        return resolved;
-      },
+      approvalManager: this.#approvalManager,
+      approvalRuns: this.#approvalRun,
+      runs: this.#runs,
+      now: () => this.#now(),
+      persistRun: (run) => this.#persistRun(run),
+      record: (kind, message, runId, detail) => this.#record(kind, message, runId, detail),
+      notify: () => this.#notify(),
     };
+  }
+
+  approvals(): AgentApprovalOps {
+    return createAdaptiveApprovalOps(this.#approvalDeps());
   }
 
   async runControl(
@@ -380,50 +371,33 @@ export class AdaptiveRuntime implements AgentBackend {
     action: AgentRunControlAction,
     input?: string
   ): Promise<void> {
-    const run = id ? this.#runs.get(id) : this.runs().find((r) => r.status === 'running' || r.status === 'waiting' || r.status === 'needs_approval');
-    if (!run) return;
-    switch (action) {
-      case 'pause':
-        run.paused = true;
-        if (run.status === 'running') run.status = 'waiting';
-        this.#interruptWait(run.id);
-        this.#record('run', `Paused ${run.title}`, run.id);
-        break;
-      case 'steer': {
-        if (!input) break;
-        run.pendingInput = [...(run.pendingInput ?? []), input];
-        this.#state = {
-          ...appendChannelEvent(this.#state, { message: { role: 'user', content: input }, user_task: true }),
-          pendingInput: [...(this.#state.pendingInput ?? []), input],
-        };
-        await Promise.all([this.#persistState(), this.#persistRun(run)]);
-        this.#interruptWait(run.id);
-        this.#record('run', `Steered ${run.title}`, run.id);
-        break;
-      }
-      case 'abort': {
-        this.#controllers.get(run.id)?.abort();
-        this.#interruptWait(run.id);
-        run.status = 'aborted';
-        run.paused = false;
-        run.uncertain = true;
-        run.updatedAt = this.#now();
-        await this.#persistRun(run);
-        this.#record('run', `Aborted ${run.title}`, run.id);
-        break;
-      }
-      case 'resume':
-        run.paused = false;
-        run.status = 'running';
-        run.updatedAt = this.#now();
-        await this.#persistRun(run);
-        this.#record('run', `Resumed ${run.title}`, run.id);
-        this.#interruptWait(run.id);
-        this.#controllers.get(run.id)?.abort();
-        this.#scheduleWake(run, 0);
-        break;
-    }
-    await this.#updateStatus();
+    const findRun = (runId?: string): AgentRun | undefined =>
+      runId
+        ? this.#runs.get(runId)
+        : this.runs().find(
+            (run) =>
+              run.status === 'running' || run.status === 'waiting' || run.status === 'needs_approval'
+          );
+    await applyAdaptiveRunControl(
+      {
+        findRun,
+        now: () => this.#now(),
+        state: () => this.#state,
+        setState: (state) => {
+          this.#state = state;
+        },
+        controllers: this.#controllers,
+        persistState: () => this.#persistState(),
+        persistRun: (run) => this.#persistRun(run),
+        interruptWait: (runId) => this.#interruptWait(runId),
+        scheduleWake: (run, delay) => this.#scheduleWake(run, delay),
+        record: (kind, message, runId, detail) => this.#record(kind, message, runId, detail),
+        updateStatus: () => this.#updateStatus(),
+      },
+      id,
+      action,
+      input
+    );
   }
 
   components(): AgentComponentOps | undefined {
@@ -1048,19 +1022,17 @@ export class AdaptiveRuntime implements AgentBackend {
   }
 
   #onApprovalRequest(id: string, request: string, metadata: Record<string, unknown>): void {
-    const runId = typeof metadata.runId === 'string' ? metadata.runId : undefined;
-    if (runId) {
-      this.#approvalRun.set(id, runId);
-      const run = this.#runs.get(runId);
-      if (run) {
-        run.status = 'needs_approval';
-        run.updatedAt = this.#now();
-        void this.#persistRun(run);
-      }
-    }
-    this.#record('approval', `Approval required: ${request.slice(0, 120)}`, runId);
-    this.#statusState = this.#deriveStatus();
-    this.#notify();
+    handleAdaptiveApprovalRequest(
+      {
+        ...this.#approvalDeps(),
+        refreshStatus: () => {
+          this.#statusState = this.#deriveStatus();
+        },
+      },
+      id,
+      request,
+      metadata
+    );
   }
 
   #record(

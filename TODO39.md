@@ -491,6 +491,14 @@ Iterations 6–8 landed measured bundle-size passes.
 - **Verification:** focused adaptive server tests pass (21); UI and root
   typecheck pass.
 
+### Iteration 23 — Adaptive approval and run-control extraction
+- [x] Extract approval listing/resolution, approval-request handling, and run
+  control transitions into `backends/adaptive-control-ops.ts`.
+- [x] Keep runtime methods as thin wiring over dependency objects and preserve
+  status/notification behavior.
+- **Verification:** focused adaptive server tests pass (21); UI and root
+  typecheck pass.
+
 ---
 
 ## 4. Deferred backlog (explicitly out of TODO39 active work)
@@ -519,7 +527,7 @@ Iterations 6–8 landed measured bundle-size passes.
 | Systems panels | `ui/src/client/components/instrument/systems-panels.ts`, `lazy-systems-panels.ts` |
 | Systems service/handlers | `ui/src/server/systems-service.ts`, `systems-handlers.ts`, `connection-bridge.ts`, `packages/protocol/src/systems.ts` |
 | Server startup | `ui/src/server/index.ts`, `http-utils.ts`, `test-endpoints.ts`, `mermaid-export.ts` |
-| Adaptive backend | `ui/src/server/backends/adaptive.ts`, `adaptive-runtime.ts`, `adaptive-runtime-support.ts`, `adaptive-exceedance.ts`, `adaptive-tools.ts`, `adaptive-persistence.ts`, `adaptive-checkpoints.ts`, `adaptive-channels.ts`, `adaptive-workspace-ops.ts`, `adaptive-stream.ts` |
+| Adaptive backend | `ui/src/server/backends/adaptive.ts`, `adaptive-runtime.ts`, `adaptive-runtime-support.ts`, `adaptive-exceedance.ts`, `adaptive-tools.ts`, `adaptive-persistence.ts`, `adaptive-checkpoints.ts`, `adaptive-channels.ts`, `adaptive-workspace-ops.ts`, `adaptive-control-ops.ts`, `adaptive-stream.ts` |
 | Client status wiring | `ui/src/client/core/protocol-defs.ts`, `store-bindings.ts`, `store.ts`, `kernel/state.ts`, `framework/protocol.ts` |
 | Surface/lifecycle reuse | `ui/src/client/core/surface.ts`, `ui/src/client/framework/composition.ts`, `ui/src/client/components/composition-view.ts` |
 | Layout/contract | `ui-contract/src/framework/layout.ts`, `ui-contract/src/core/registry-factory.ts`, `ui/src/client/framework/composition-space.ts` |
@@ -658,3 +666,5 @@ pnpm test:visual                         # comparison after review
     polling, and deadline wait helpers. *(done; see §3 Iteration 21)*
 23. **Iteration 22 (adaptive workspace ops)**: extract component, memory, and
     context operation adapters. *(done; see §3 Iteration 22)*
+24. **Iteration 23 (adaptive control ops)**: extract approval and run-control
+    transitions. *(done; see §3 Iteration 23)*
