@@ -117,6 +117,9 @@ const statusFor = (entry: ManifestEntry): { status: CapabilityStatus; reason?: s
   if (entry.id.startsWith('premise.')) {
     return { status: 'UI-wired', reason: 'Premise inspector lists primitive strategies, sources/scorers/filters and strategy module availability read-only.' };
   }
+  if (entry.id.startsWith('schema.')) {
+    return { status: 'UI-wired', reason: 'Schema catalog surface lists contract modules read-only.' };
+  }
   if (entry.id.startsWith('game.')) {
     return ARCADE_WIRED_GAMES.has(entry.id)
       ? { status: 'UI-wired', reason: 'Arcade workbench lists and runs this game deterministically over arcade.* protocol.' }
@@ -136,6 +139,9 @@ const statusFor = (entry: ManifestEntry): { status: CapabilityStatus; reason?: s
       return { status: 'UI-wired', reason: 'Composer/provider health reads this LM capability.' };
     }
     return { status: 'UI-wired' };
+  }
+  if (entry.id.startsWith('oracle.')) {
+    return { status: 'UI-wired', reason: 'Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations.' };
   }
   if (CLI_ONLY_IDS.has(entry.id) || CLI_ONLY_PREFIXES.some((prefix) => entry.id.startsWith(prefix))) {
     return { status: 'CLI-only', reason: 'CLI-only; no Workspace protocol or surface yet.' };

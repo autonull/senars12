@@ -7,6 +7,7 @@ import type {
   NlStatus,
   PremiseStatus,
   RlStatus,
+  SchemaStatus,
   SystemsAvailability,
 } from '@senars/protocol/index';
 import { css, html, nothing, type TemplateResult } from 'lit';
@@ -18,6 +19,7 @@ import {
   $focusStatus,
   $nlStatus,
   $premiseStatus,
+  $schemaStatus,
   $knowledgeAudit,
   $learningStatus,
   $loopStatus,
@@ -974,6 +976,43 @@ export class SPremisePanel extends SystemsPanelBase {
   }
 }
 
+@customElement('s-schema-panel')
+export class SSchemaPanel extends SystemsPanelBase {
+  protected requestType = 'schema.status';
+  protected heading = 'Schema Contracts';
+  protected watchStatus(): void {
+    this.watch($schemaStatus);
+  }
+
+  protected override renderBody(): TemplateResult {
+    const status: SchemaStatus | null = $schemaStatus.get();
+    if (!status) return html`${this.renderHead('not loaded')}${this.renderPending('schema')}`;
+    if (!status.availability.available) {
+      return html`${this.renderHead('unavailable')}
+        ${availabilityEmpty(status.availability, 'Schema catalog unavailable')}`;
+    }
+    return html`
+      ${this.renderHead(`${status.contracts.length} schema contract(s)`)}
+      <div class="body">
+        <section aria-label="Schema contracts">
+          <div class="list">
+            ${status.contracts.map(
+              (contract) => html`<div class="row-card" data-action="schema-contract-row" data-schema=${contract.id}>
+                <div class="row">
+                  <strong>${contract.name}</strong>
+                  <span class="pill ${contract.availability.available ? 'on' : 'unavailable'}">${contract.availability.available ? 'available' : 'unavailable'}</span>
+                  <span class="muted">${contract.id}</span>
+                </div>
+                <span class="muted">${contract.description}</span>
+                <span class="muted">source: ${contract.source}</span>
+              </div>`
+            )}
+          </div>
+        </section>
+      </div>`;
+  }
+}
+
 defineSurface(
   { id: 'autonomy-panel', title: 'Autonomy', group: 'instrument', a11y: { role: 'region' }, capability: 'reasoning', placement: 'panel' },
   SAutonomyPanel
@@ -1018,6 +1057,10 @@ defineSurface(
   { id: 'premise-panel', title: 'Premise Strategies', group: 'instrument', a11y: { role: 'region' }, capability: 'reasoning', placement: 'panel' },
   SPremisePanel
 );
+defineSurface(
+  { id: 'schema-panel', title: 'Schema Contracts', group: 'instrument', a11y: { role: 'region' }, capability: 'reasoning', placement: 'panel' },
+  SSchemaPanel
+);
 
 declare global {
   interface HTMLElementTagNameMap {
@@ -1032,5 +1075,6 @@ declare global {
     's-faculty-panel': SFacultyPanel;
     's-nl-panel': SNlPanel;
     's-premise-panel': SPremisePanel;
+    's-schema-panel': SSchemaPanel;
   }
 }

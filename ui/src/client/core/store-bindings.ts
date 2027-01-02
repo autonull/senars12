@@ -75,6 +75,7 @@ import {
   $facultyStatus,
   $nlStatus,
   $premiseStatus,
+  $schemaStatus,
   $shareUrl,
   $cycleCount,
   $cycleState,
@@ -358,6 +359,10 @@ export function applyServerMessage(msg: IncomingFromServer): void {
 
     case 'premise.statusListed':
       $premiseStatus.set(msg.status);
+      break;
+
+    case 'schema.statusListed':
+      $schemaStatus.set(msg.status);
       break;
 
     case 'artifacts.listed':

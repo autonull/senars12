@@ -367,6 +367,17 @@ describe('P2 systems inspection service', () => {
     expect(premise.selection.available).toBe(true);
   });
 
+  it('lists all schema contract modules honestly', () => {
+    const schema = service.schema();
+    expect(schema.availability.available).toBe(true);
+    expect(schema.contracts).toHaveLength(10);
+    expect(schema.contracts.find((item) => item.id === 'schema.truth')?.source).toBe(
+      'packages/schemas/src/truth.ts'
+    );
+    expect(schema.contracts.every((item) => item.availability.available)).toBe(true);
+    expect(schema.contracts.every((item) => item.name && item.description)).toBe(true);
+  });
+
   it('registers systems frames with directions and handlers', () => {
     const catalog = createServerProtocolCatalog();
     for (const type of [
@@ -381,6 +392,7 @@ describe('P2 systems inspection service', () => {
       'faculty.status',
       'nl.status',
       'premise.status',
+      'schema.status',
     ] as const) {
       expect(PROTOCOL_SPECS[type]?.direction, type).toBe('toServer');
       expect(catalog.get(type as never)?.handleServer, type).toBeTypeOf('function');
@@ -397,6 +409,7 @@ describe('P2 systems inspection service', () => {
       'faculty.statusListed',
       'nl.statusListed',
       'premise.statusListed',
+      'schema.statusListed',
     ] as const) {
       expect(PROTOCOL_SPECS[type]?.direction, type).toBe('toClient');
     }
@@ -426,6 +439,7 @@ describe('P2 systems inspection service', () => {
         'faculty.status',
         'nl.status',
         'premise.status',
+        'schema.status',
       ]) {
         ws.send(JSON.stringify({ type }));
       }
@@ -441,6 +455,7 @@ describe('P2 systems inspection service', () => {
         'faculty.statusListed',
         'nl.statusListed',
         'premise.statusListed',
+        'schema.statusListed',
       ];
       await waitFor(() => expected.every((type) => frames.some((frame) => frame.type === type)));
       const listed = Object.fromEntries(frames.map((frame) => [frame.type, frame]));
@@ -465,6 +480,8 @@ describe('P2 systems inspection service', () => {
       expect(listed['nl.statusListed']?.status.formalizer.availability.available).toBe(false);
       expect(listed['premise.statusListed']?.status.availability.available).toBe(true);
       expect(listed['premise.statusListed']?.status.primitives.length).toBeGreaterThan(0);
+      expect(listed['schema.statusListed']?.status.availability.available).toBe(true);
+      expect(listed['schema.statusListed']?.status.contracts).toHaveLength(10);
       ws.close();
     } finally {
       await server.close();

@@ -135,3 +135,7 @@ export async function handleNlStatus(ctx: ServerHandlerContext): Promise<void> {
 export async function handlePremiseStatus(ctx: ServerHandlerContext): Promise<void> {
   reply(ctx, { type: 'premise.statusListed', status: systemsService.premise() });
 }
+
+export async function handleSchemaStatus(ctx: ServerHandlerContext): Promise<void> {
+  reply(ctx, { type: 'schema.statusListed', status: systemsService.schema() });
+}

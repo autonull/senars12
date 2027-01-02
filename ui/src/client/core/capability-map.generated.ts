@@ -3,8 +3,8 @@ import type { CapabilityMap } from './capability-map-types';
 export const CAPABILITY_MAP: CapabilityMap = {
   "generatedBy": "scripts/capability-map.ts — DO NOT EDIT (regenerate: pnpm capability:map)",
   "summary": {
-    "UI-wired": 91,
-    "protocol-ready": 57,
+    "UI-wired": 146,
+    "protocol-ready": 2,
     "CLI-only": 7,
     "missing probe": 0
   },
@@ -1432,10 +1432,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Groundedness cascade",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -1450,10 +1450,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Resource charge cascade",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -1468,10 +1468,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Trace grade cascade",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -1486,10 +1486,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Wake gate cascade",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -1504,10 +1504,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Decide credit assignment",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -1522,10 +1522,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Monte Carlo return credit assignment",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -1540,10 +1540,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Record Monte Carlo return",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -1558,10 +1558,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Run credit assignment episode",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -1576,10 +1576,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Step credit assignment",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -1594,10 +1594,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Apply distillation lock",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -1612,10 +1612,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Run distillation bake-off",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -1630,10 +1630,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Fit calibration model",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -1648,10 +1648,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Load distillation lock",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -1666,10 +1666,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Record distillation data",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -1684,10 +1684,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Validate distilled head",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -1702,10 +1702,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Contrastive similarity scoring",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -1720,10 +1720,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Embedding vector generation",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -1738,10 +1738,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Hard negative mining via embeddings",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -1756,10 +1756,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Embedding-based reranking",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -1884,10 +1884,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Formal to natural language translation",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -1902,10 +1902,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Natural language to formal translation",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -1920,10 +1920,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Constrained generation via GBNF",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -1938,10 +1938,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Generate GBNF grammar",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -1956,10 +1956,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Get available GBNF actions",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -1974,10 +1974,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Generate imagination",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -1992,10 +1992,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Imagination profiles",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -2010,10 +2010,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Run imagination",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -2028,10 +2028,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Evaluate learned head",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -2046,10 +2046,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Check learned head health",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -2064,10 +2064,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Load learned head",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -2082,10 +2082,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Structured object generation via language model",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -2136,10 +2136,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Semantic retrieval query",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -2154,10 +2154,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Apply automated fixes to code",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [
@@ -2174,10 +2174,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Register new derivation rules",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [
@@ -2194,10 +2194,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Register new tools in the tool registry",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [
@@ -2214,10 +2214,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Generate capability scaffolding from templates",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [
@@ -2234,10 +2234,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Run shadow episodes for safe policy evaluation",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [
@@ -2254,10 +2254,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Switch reasoning strategies at runtime",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [
@@ -2274,10 +2274,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Tune hyperparameter knobs via self-modification",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [
@@ -2294,10 +2294,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Command-line interface transport",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -2312,10 +2312,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "HTTP/REST transport for remote access",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -2330,10 +2330,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "IRC transport for chat integration",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -2348,10 +2348,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Model Context Protocol transport",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -2366,10 +2366,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "Standard I/O transport for subprocess communication",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -2384,10 +2384,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "coordination",
       "owner": "oracle-seam",
       "behavior": "WebSocket transport for real-time communication",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "dependsOn": [],
       "tests": [],
@@ -2558,10 +2558,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "schema",
       "owner": "schema-validation",
       "behavior": "Validates cognitive event log entries",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Schema catalog surface lists contract modules read-only."
       },
       "dependsOn": [],
       "tests": [],
@@ -2575,10 +2575,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "schema",
       "owner": "schema-validation",
       "behavior": "Validates derivation step records",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Schema catalog surface lists contract modules read-only."
       },
       "dependsOn": [],
       "tests": [],
@@ -2592,10 +2592,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "schema",
       "owner": "schema-validation",
       "behavior": "Validates formalization candidates",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Schema catalog surface lists contract modules read-only."
       },
       "dependsOn": [],
       "tests": [],
@@ -2609,10 +2609,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "schema",
       "owner": "schema-validation",
       "behavior": "Validates gate inputs and outputs",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Schema catalog surface lists contract modules read-only."
       },
       "dependsOn": [],
       "tests": [],
@@ -2626,10 +2626,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "schema",
       "owner": "schema-validation",
       "behavior": "Validates governance proposals and decisions",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Schema catalog surface lists contract modules read-only."
       },
       "dependsOn": [],
       "tests": [],
@@ -2643,10 +2643,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "schema",
       "owner": "schema-validation",
       "behavior": "Validates self-modification proposals",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Schema catalog surface lists contract modules read-only."
       },
       "dependsOn": [],
       "tests": [],
@@ -2660,10 +2660,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "schema",
       "owner": "schema-validation",
       "behavior": "Validates reasoning budget constraints",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Schema catalog surface lists contract modules read-only."
       },
       "dependsOn": [],
       "tests": [],
@@ -2677,10 +2677,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "schema",
       "owner": "schema-validation",
       "behavior": "Validates rule table structure",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Schema catalog surface lists contract modules read-only."
       },
       "dependsOn": [],
       "tests": [],
@@ -2694,10 +2694,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "schema",
       "owner": "schema-validation",
       "behavior": "Validates task types and punctuation",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Schema catalog surface lists contract modules read-only."
       },
       "dependsOn": [],
       "tests": [],
@@ -2711,10 +2711,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
       "category": "schema",
       "owner": "schema-validation",
       "behavior": "Validates truth values and source quality",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Schema catalog surface lists contract modules read-only."
       },
       "dependsOn": [],
       "tests": [],
@@ -3383,10 +3383,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "lm.generateObject",
       "capabilityId": "oracle.lm.generateObject",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [
         "faculty.abduction",
@@ -3428,10 +3428,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "retrieval.query",
       "capabilityId": "oracle.retrieval.query",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [
         "faculty.grounding",
@@ -3543,10 +3543,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "formalization.nlToFormal",
       "capabilityId": "oracle.formalization.nlToFormal",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -3558,10 +3558,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "formalization.formalToNl",
       "capabilityId": "oracle.formalization.formalToNl",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -3573,10 +3573,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "embedding.generate",
       "capabilityId": "oracle.embedding.generate",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -3588,10 +3588,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "embedding.rerank",
       "capabilityId": "oracle.embedding.rerank",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -3603,10 +3603,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "embedding.contrastiveScore",
       "capabilityId": "oracle.embedding.contrastiveScore",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -3618,10 +3618,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "embedding.mineHardNegatives",
       "capabilityId": "oracle.embedding.mineHardNegatives",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -3633,10 +3633,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "distillation.record",
       "capabilityId": "oracle.distillation.record",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -3648,10 +3648,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "distillation.fitCalibration",
       "capabilityId": "oracle.distillation.fitCalibration",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -3663,10 +3663,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "distillation.bakeOff",
       "capabilityId": "oracle.distillation.bakeOff",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -3678,10 +3678,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "distillation.validateHead",
       "capabilityId": "oracle.distillation.validateHead",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -3693,10 +3693,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "distillation.loadLock",
       "capabilityId": "oracle.distillation.loadLock",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -3708,10 +3708,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "distillation.applyLock",
       "capabilityId": "oracle.distillation.applyLock",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -3723,10 +3723,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "gbnf.generateGrammar",
       "capabilityId": "oracle.gbnf.generateGrammar",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -3738,10 +3738,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "gbnf.constrainedGenerate",
       "capabilityId": "oracle.gbnf.constrainedGenerate",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -3753,10 +3753,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "gbnf.getActions",
       "capabilityId": "oracle.gbnf.getActions",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -3768,10 +3768,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "learnedHead.load",
       "capabilityId": "oracle.learnedHead.load",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -3783,10 +3783,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "learnedHead.evaluate",
       "capabilityId": "oracle.learnedHead.evaluate",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -3798,10 +3798,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "learnedHead.health",
       "capabilityId": "oracle.learnedHead.health",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -3813,10 +3813,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "cascade.groundedness",
       "capabilityId": "oracle.cascade.groundedness",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -3828,10 +3828,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "cascade.traceGrade",
       "capabilityId": "oracle.cascade.traceGrade",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -3843,10 +3843,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "cascade.wakeGate",
       "capabilityId": "oracle.cascade.wakeGate",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -3858,10 +3858,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "cascade.resourceCharge",
       "capabilityId": "oracle.cascade.resourceCharge",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -3873,10 +3873,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "creditAssignment.mcReturn",
       "capabilityId": "oracle.creditAssignment.mcReturn",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -3888,10 +3888,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "creditAssignment.recordMcReturn",
       "capabilityId": "oracle.creditAssignment.recordMcReturn",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -3903,10 +3903,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "creditAssignment.decide",
       "capabilityId": "oracle.creditAssignment.decide",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -3918,10 +3918,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "creditAssignment.step",
       "capabilityId": "oracle.creditAssignment.step",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -3933,10 +3933,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "creditAssignment.runEpisode",
       "capabilityId": "oracle.creditAssignment.runEpisode",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -3948,10 +3948,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "imagination.generate",
       "capabilityId": "oracle.imagination.generate",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -3963,10 +3963,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "imagination.run",
       "capabilityId": "oracle.imagination.run",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -3978,10 +3978,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "imagination.profiles",
       "capabilityId": "oracle.imagination.profiles",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -3993,10 +3993,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "self.mod.tuneKnob",
       "capabilityId": "oracle.self.mod.tuneKnob",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [
@@ -4010,10 +4010,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "self.mod.switchStrategy",
       "capabilityId": "oracle.self.mod.switchStrategy",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [
@@ -4027,10 +4027,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "self.mod.shadowRun",
       "capabilityId": "oracle.self.mod.shadowRun",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [
@@ -4044,10 +4044,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "self.mod.scaffoldCapability",
       "capabilityId": "oracle.self.mod.scaffoldCapability",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [
@@ -4061,10 +4061,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "self.mod.registerTool",
       "capabilityId": "oracle.self.mod.registerTool",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [
@@ -4078,10 +4078,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "self.mod.registerRule",
       "capabilityId": "oracle.self.mod.registerRule",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [
@@ -4095,10 +4095,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "self.mod.applyFix",
       "capabilityId": "oracle.self.mod.applyFix",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [
@@ -4112,10 +4112,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "transport.cli",
       "capabilityId": "oracle.transport.cli",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -4127,10 +4127,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "transport.http",
       "capabilityId": "oracle.transport.http",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -4142,10 +4142,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "transport.ws",
       "capabilityId": "oracle.transport.ws",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -4157,10 +4157,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "transport.irc",
       "capabilityId": "oracle.transport.irc",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -4172,10 +4172,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "transport.mcp",
       "capabilityId": "oracle.transport.mcp",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],
@@ -4187,10 +4187,10 @@ export const CAPABILITY_MAP: CapabilityMap = {
     {
       "id": "transport.stdio",
       "capabilityId": "oracle.transport.stdio",
-      "status": "protocol-ready",
+      "status": "UI-wired",
       "availability": {
         "available": true,
-        "reason": "Protocol/service seam exists; dedicated Workspace surface not wired yet."
+        "reason": "Listed read-only in oracle inspector operation catalog; execution only for runnable engine operations."
       },
       "usedBy": [],
       "tests": [],

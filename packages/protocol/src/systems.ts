@@ -471,6 +471,20 @@ export const PremiseStatusSchema = z.object({
 });
 export type PremiseStatus = z.infer<typeof PremiseStatusSchema>;
 
+const SchemaContractSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z.string(),
+  source: z.string(),
+  availability: SystemsAvailabilitySchema,
+});
+
+export const SchemaStatusSchema = z.object({
+  availability: SystemsAvailabilitySchema,
+  contracts: z.array(SchemaContractSchema),
+});
+export type SchemaStatus = z.infer<typeof SchemaStatusSchema>;
+
 export const AutonomyStatusMsg = msg('autonomy.status', {});
 export const AutonomyStatusListedMsg = msg('autonomy.statusListed', {
   status: AutonomyStatusSchema,
@@ -524,4 +538,9 @@ export const NlStatusListedMsg = msg('nl.statusListed', {
 export const PremiseStatusMsg = msg('premise.status', {});
 export const PremiseStatusListedMsg = msg('premise.statusListed', {
   status: PremiseStatusSchema,
+});
+
+export const SchemaStatusMsg = msg('schema.status', {});
+export const SchemaStatusListedMsg = msg('schema.statusListed', {
+  status: SchemaStatusSchema,
 });

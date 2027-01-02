@@ -12,6 +12,7 @@ import {
   $knowledgeAudit,
   $nlStatus,
   $premiseStatus,
+  $schemaStatus,
   $learningStatus,
   $loopStatus,
   $rlfpStatus,
@@ -360,6 +361,26 @@ const premiseStatus = {
   selection: { available: true, reason: 'Library strategies; no live selection attached.' },
 };
 
+const schemaStatus = {
+  availability: { available: true },
+  contracts: [
+    {
+      id: 'schema.truth',
+      name: 'Truth Schema',
+      description: 'Validates truth values and source quality.',
+      source: 'packages/schemas/src/truth.ts',
+      availability: { available: true, reason: 'Schema contract module; no live state attached.' },
+    },
+    {
+      id: 'schema.task',
+      name: 'Task Schema',
+      description: 'Validates task types and punctuation.',
+      source: 'packages/schemas/src/task.ts',
+      availability: { available: true, reason: 'Schema contract module; no live state attached.' },
+    },
+  ],
+};
+
 describe('P2 systems inspector panels', () => {
   beforeEach(() => {
     startFakeWs();
@@ -374,6 +395,7 @@ describe('P2 systems inspector panels', () => {
     $facultyStatus.set(null);
     $nlStatus.set(null);
     $premiseStatus.set(null);
+    $schemaStatus.set(null);
     $agentBudget.set(null);
     $agentDelegations.set([]);
     $knowledgeAudit.set([]);
@@ -394,6 +416,7 @@ describe('P2 systems inspector panels', () => {
       ['s-faculty-panel', 'faculty.status'],
       ['s-nl-panel', 'nl.status'],
       ['s-premise-panel', 'premise.status'],
+      ['s-schema-panel', 'schema.status'],
     ] as const) {
       const { host, el } = await mount(tag);
       expect(frames).toContainEqual({ type });
@@ -626,6 +649,19 @@ describe('P2 systems inspector panels', () => {
     );
     expect(el.shadowRoot?.querySelector('[data-module="term-link"]')?.textContent).toContain(
       'available'
+    );
+    host.remove();
+  });
+
+  it('renders schema contract modules and sources', async () => {
+    const { host, el } = await mount('s-schema-panel');
+    applyServerMessage({ type: 'schema.statusListed', status: schemaStatus });
+    await el.updateComplete;
+    expect(el.shadowRoot?.querySelector('[data-schema="schema.truth"]')?.textContent).toContain(
+      'packages/schemas/src/truth.ts'
+    );
+    expect(el.shadowRoot?.querySelector('[data-schema="schema.task"]')?.textContent).toContain(
+      'Task Schema'
     );
     host.remove();
   });
