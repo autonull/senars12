@@ -1,4 +1,4 @@
-import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { mkdir, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ApprovalService, InMemoryApprovalManager, type ApprovalManager } from '@senars/agent/ApprovalService';
 import {
@@ -35,17 +35,23 @@ import {
 import { adaptiveDefaults, type AdaptiveConfig } from '@senars/config/adaptive';
 import { lmResilienceDefaults, lmResilienceSchema } from '@senars/config';
 import { createShareLinks, createWorkspaceArtifacts } from '../knowledge-artifacts';
-import {
-  classifyRefusal,
-  runWithBackup,
-  type WatchdogTimeouts,
-} from '@senars/lm';
+import { classifyRefusal, runWithBackup } from '@senars/lm';
 import {
   callModelWithWatchdog,
-  type AdaptiveGenerate as AdaptiveStreamGenerate,
   type AdaptiveModelTurn,
   type AdaptiveToolCall,
 } from './adaptive-stream';
+import {
+  atomicWrite,
+  defaultSleep,
+  readJson,
+  serialized,
+  validateToolArgs,
+  type AdaptiveChannel,
+  type AdaptiveGenerate,
+  type AdaptiveModelRequest,
+  type AdaptiveRuntimeOptions,
+} from './adaptive-runtime-support';
 import type {
   AgentArtifactOps,
   AgentShareOps,
@@ -73,14 +79,14 @@ import { unique } from '@senars/util';
 import { generateId } from '@senars/util/id';
 import type { ShadowCiRunner } from './shadow-self-mod';
 
-export interface AdaptiveModelRequest {
-  readonly messages: readonly ExperienceMessage[];
-  readonly tools: readonly ToolSpec[];
-  readonly runId: string;
-  readonly mode: 'task' | 'autonomous' | 'selection' | 'mission';
-  readonly signal: AbortSignal;
-}
-
+export type {
+  AdaptiveChannel,
+  AdaptiveGenerate,
+  AdaptiveModelRequest,
+  AdaptiveResilienceOptions,
+  AdaptiveRuntimeOptions,
+} from './adaptive-runtime-support';
+export { validateToolArgs } from './adaptive-runtime-support';
 export type {
   AdaptiveModelTurn,
   AdaptiveStreamChunk,
@@ -88,118 +94,11 @@ export type {
   AdaptiveUsage,
 } from './adaptive-stream';
 
-export type AdaptiveGenerate = AdaptiveStreamGenerate<AdaptiveModelRequest>;
-
-export interface AdaptiveChannel {
-  readonly name: string;
-  readonly description: string;
-  receive(): Promise<unknown>;
-  send(message: ExperienceMessage): Promise<unknown>;
-}
-
-export interface AdaptiveResilienceOptions {
-  readonly backup?: AdaptiveGenerate;
-  readonly timeouts?: WatchdogTimeouts;
-  readonly toolChoice?: 'required' | 'auto';
-  readonly backupProvider?: string;
-  readonly backupModel?: string;
-}
-
-export interface AdaptiveRuntimeOptions {
-  readonly id?: string;
-  readonly name?: string;
-  readonly provider?: string;
-  readonly model?: string;
-  readonly root?: string;
-  readonly now?: () => number;
-  readonly sleep?: (ms: number, signal?: AbortSignal) => Promise<void>;
-  readonly generate?: AdaptiveGenerate;
-  readonly resilience?: AdaptiveResilienceOptions;
-  readonly chat?: (input: string, emit: (chunk: string) => void, signal?: AbortSignal) => Promise<string>;
-  readonly channels?: readonly AdaptiveChannel[];
-  readonly approvalManager?: ApprovalManager;
-  readonly approval?: ApprovalService;
-  readonly exec?: (command: string, args: string[]) => Promise<unknown>;
-  readonly config?: Partial<AdaptiveConfig>;
-  readonly evaluateMetta?: (query: string) => Promise<string>;
-  readonly memory?: MemoryDocs;
-  readonly context?: AgentContextOps;
-  readonly knowledge?: AgentKnowledgeOps;
-  readonly artifacts?: AgentArtifactOps;
-  readonly share?: AgentShareOps;
-  readonly shadowCi?: ShadowCiRunner;
-  readonly maxLoopIterations?: number;
-}
-
 interface StoredCheckpoint {
   summary: AgentCheckpointSummary;
   state: LoopState;
   experience: ExperienceMessage[];
 }
-
-const atomicWrite = async (path: string, content: string): Promise<void> => {
-  const tmp = `${path}.tmp-${process.pid}-${Date.now()}`;
-  await writeFile(tmp, content, 'utf8');
-  await rename(tmp, path);
-};
-
-const readJson = async <T>(path: string, fallback: T): Promise<T> => {
-  try {
-    return JSON.parse(await readFile(path, 'utf8')) as T;
-  } catch {
-    return fallback;
-  }
-};
-
-const serialized = (value: unknown): string => {
-  try {
-    return typeof value === 'string' ? value : JSON.stringify(value) ?? 'null';
-  } catch {
-    return String(value);
-  }
-};
-
-/** Strict JSON-Schema subset validation for workspace tool arguments (§5.5). */
-export function validateToolArgs(
-  schema: ToolSchema | undefined,
-  args: Record<string, unknown>
-): string | undefined {
-  if (!schema) return undefined;
-  const props = schema.properties ?? {};
-  if (schema.required) {
-    for (const key of schema.required) {
-      if (!(key in args)) return `Missing required argument '${key}'`;
-    }
-  }
-  for (const [key, value] of Object.entries(args)) {
-    const property = (props as Record<string, { type?: string; enum?: readonly unknown[] }>)[key];
-    if (!property) return `Unexpected argument '${key}'`;
-    if (property.type && typeof value !== property.type && !(property.type === 'integer' && Number.isInteger(value))) {
-      return `Argument '${key}' must be ${property.type}`;
-    }
-    if (property.enum && !property.enum.includes(value)) {
-      return `Argument '${key}' is not one of ${property.enum.join(', ')}`;
-    }
-  }
-  return undefined;
-}
-
-const defaultSleep = (ms: number, signal?: AbortSignal): Promise<void> =>
-  new Promise<void>((resolve, reject) => {
-    if (signal?.aborted) {
-      reject(new Error('Aborted'));
-      return;
-    }
-    const timer = setTimeout(() => {
-      signal?.removeEventListener('abort', onAbort);
-      resolve();
-    }, Math.max(0, ms));
-    const onAbort = () => {
-      clearTimeout(timer);
-      reject(new Error('Aborted'));
-    };
-    signal?.addEventListener('abort', onAbort, { once: true });
-  });
 
 /** Persisted, capability-scoped Iter-style adaptive loop with runs, waits and approvals. */
 export class AdaptiveRuntime implements AgentBackend {

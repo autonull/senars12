@@ -419,6 +419,17 @@ Iterations 6–8 landed measured bundle-size passes.
 - **Verification:** focused UI server/component tests pass (34); root test
   endpoint tests pass (3); UI and root typecheck pass.
 
+### Iteration 15 — Adaptive runtime support extraction
+- [x] Extract adaptive backend option/channel types, persistence helpers, tool
+  argument validation, and sleep helper into
+  `ui/src/server/backends/adaptive-runtime-support.ts`.
+- [x] Preserve the existing `adaptive-runtime` export surface through re-exports
+  and keep runtime behavior unchanged.
+- **Follow-up:** adaptive loop, exceedance, and tool execution remain in the
+  runtime class; further extraction can continue incrementally with tests.
+- **Verification:** focused adaptive server tests pass (14); UI and root
+  typecheck pass.
+
 ---
 
 ## 4. Deferred backlog (explicitly out of TODO39 active work)
@@ -444,6 +455,7 @@ Iterations 6–8 landed measured bundle-size passes.
 | Systems panels | `ui/src/client/components/instrument/systems-panels.ts`, `lazy-systems-panels.ts` |
 | Systems service/handlers | `ui/src/server/systems-service.ts`, `systems-handlers.ts`, `connection-bridge.ts`, `packages/protocol/src/systems.ts` |
 | Server startup | `ui/src/server/index.ts`, `http-utils.ts`, `test-endpoints.ts`, `mermaid-export.ts` |
+| Adaptive backend | `ui/src/server/backends/adaptive.ts`, `adaptive-runtime.ts`, `adaptive-runtime-support.ts`, `adaptive-stream.ts` |
 | Client status wiring | `ui/src/client/core/protocol-defs.ts`, `store-bindings.ts`, `store.ts`, `kernel/state.ts`, `framework/protocol.ts` |
 | Surface/lifecycle reuse | `ui/src/client/core/surface.ts`, `ui/src/client/framework/composition.ts`, `ui/src/client/components/composition-view.ts` |
 | Layout/contract | `ui-contract/src/framework/layout.ts`, `ui-contract/src/core/registry-factory.ts`, `ui/src/client/framework/composition-space.ts` |
@@ -519,12 +531,12 @@ pnpm test:visual                         # comparison after review
 
 > **Status:** Iterations 1–4 complete; Iteration 5 suggestions/gates recorded;
 > Iterations 6–8 bundle passes are frozen (do not add more bundle-only work).
-> Iterations 9–14 completed shared MeTTa sessions/rules, durable workspace rule
+> Iterations 9–15 completed shared MeTTa sessions/rules, durable workspace rule
 > persistence, live detached transport probing, protocol-owned status origins,
-> a shared MeTTa IPC AST JSON schema seam, and server startup module
-> consolidation. Remaining: availability/backend snapshot Core suggestions,
-> remaining module consolidation, analyzer.constants disposition, and explicit
-> visual refresh.
+> a shared MeTTa IPC AST JSON schema seam, server startup module consolidation,
+> and adaptive runtime support extraction. Remaining: availability/backend
+> snapshot Core suggestions, further module consolidation,
+> analyzer.constants disposition, and explicit visual refresh.
 
 1. **Iteration 1**: P0 recon inventory inside TODO39; fix oracle atom mapping and
    stale cleanup items; keep tests green. *(done)*
@@ -560,3 +572,6 @@ pnpm test:visual                         # comparison after review
 15. **Iteration 14 (server startup consolidation)**: extract HTTP helpers,
     mermaid export, and test endpoints from the server entrypoint. *(done; see
     §3 Iteration 14)*
+16. **Iteration 15 (adaptive support extraction)**: extract adaptive runtime
+    types and support helpers into a support module. *(done; see §3
+    Iteration 15)*
