@@ -648,6 +648,14 @@ capability manifest (`capability-manifest.json`, `docs/capability-inventory.json
   root typecheck + 6 metta suites (47 tests); UI typecheck + targeted
   knowledge/oracle suites (15 tests).
 
+### Session 22 — Visual verification pass before refactoring
+- Ran the explicit screenshot capture (`VISUAL_PIXEL=1 pnpm test:visual:update`):
+  all 60 cells passed (5.7m); refreshed
+  `workspace-capabilities-linux.png` and `workspace-systems-linux.png` under
+  `gallery/baselines/chromium/` for review.
+- No visual matrix/UI code changes; capture was requested for pre-refactoring
+  verification.
+
 ---
 
 ## 3. Phases
