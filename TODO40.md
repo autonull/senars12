@@ -233,6 +233,16 @@ visual determinism.
   reasoning/demo/workspace); prune remaining large UI modules opportunistically
   (`store.ts`, `config-hud.ts`, `chat-history-panel.ts`).
 
+**Status:** ✅ Iteration 6 complete (2027-01-02). Full intent command domain split.
+
+- **View/overlay/reasoning/composer/demo/layout/drawer/shell/control commands** extracted
+  into dedicated modules under `core/intent-*.ts`; `intent-registry.ts` 795 → ~300 lines
+  as a thin catalog wiring layer.
+- **All require() calls eliminated** across intent modules; proper ES imports used.
+- **Test fixes:** panel commands, dispatch, workspace demo, and intent metadata
+  all pass (38 tests).
+- **Visual determinism:** all targeted cells still pass.
+
 ## Verification commands
 
 From `ui/` during active work:
