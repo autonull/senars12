@@ -5,6 +5,12 @@ and the bounded bundle follow-up in E are complete. Any further optional work
 needs an explicit need or separate plan. This file is the active tracker;
 `TODO39.md` is the historical refinement plan.
 
+**Verified (2027-01-02):** Re-ran root/UI typecheck, UI design/craft/a11y,
+visual-cell generation check, UI build, `@senars/ui-contract` build/dist check,
+focused adaptive/systems tests (27), root D17 bounded tests (9),
+capability map/inventory/gate — all pass. No remaining active workstream items;
+only the explicit-need P3 backlog in E stays open by design.
+
 Reconsolidation findings:
 
 - Root D17 debt is resolved: `tests/nar/todo17b-bounded.test.ts` passes (9 tests).
