@@ -1,22 +1,22 @@
 # TODO39.md — SeNARS UI refinement iterations and remaining work
 
-**Goal:** Take the now-complete capability surface (TODO38) and run deliberate
-refinement iterations before any further feature expansion: cleanup, componentize,
-collapse functional redundancies, then bounce UI findings back into Core
-refactoring suggestions. Keep the Workspace working generally and loosely;
-bundle-size optimization is deferred until several refinement iterations land.
+**Goal:** Take the now-complete capability surface (TODO38) and run deliberate,
+reversible refinement iterations before further feature expansion: cleanup,
+componentize, collapse functional redundancies, then bounce UI findings back into
+Core refactoring suggestions. Keep the Workspace working generally and loosely;
+bundle-size optimization stays deferred until several refinement iterations land.
 
 Read with `AGENTS.md`, `AGENTS.ui.md` (especially §7 Architecture, §12 Workflow,
 Agile UI testing, and the High-level IDE Development Methodology), and
 `TODO38.md` for the completed capability handoff.
 
 > **Bundle-size policy:** bundle tools/caps/reports were removed in TODO38
-> Session 18. Do **not** reinstate bundle-size checks or optimize chunks during
-> TODO39. Revisit only after multiple refactoring iterations collapse redundancy.
+> Session 18. Do **not** reinstate checks, caps, or chunk optimization during
+> TODO39. Revisit only after multiple refinement iterations collapse redundancy.
 
 > **Visual policy:** visual pixel capture is explicit and milestone-driven, not
 > a routine development gate. Use semantic tests during iteration; refresh and
-> review screenshots when requested or at the end of a meaningful refinement pass.
+> review screenshots when requested or at the end of a meaningful iteration.
 
 ---
 
@@ -24,21 +24,18 @@ Agile UI testing, and the High-level IDE Development Methodology), and
 
 - TODO38 closed capability coverage P0–P17 plus R1:
   - Logic workbench, oracle gateway/health, capability map, command parity.
-  - Autonomy/self/learning/RLFP/loop/analysis/RL/focus/faculty/NL/premise/schema/
-    transport read-only inspectors.
-  - Arcade browser-safe workbench (incl. `conversation` and `metagame`).
-  - MeTTa runtime definitions + rewrite traces; `ReductionPipeline` unified.
-  - Capability map summary: **154 UI-wired / 0 protocol-ready / 1 CLI-only /
-    0 missing probe**.
-- Remaining `CLI-only` capability: `analyzer.constants` (shared helper module).
+  - Read-only autonomy/self/learning/RLFP/loop/analysis/RL/focus/faculty/NL/
+    premise/schema/transport inspectors.
+  - Browser-safe arcade including `conversation` and `metagame`.
+  - MeTTa runtime definitions/rewrite traces; `ReductionPipeline` unified.
+  - Capability summary: **154 UI-wired / 0 protocol-ready / 1 CLI-only /
+    0 missing probe** (`analyzer.constants`).
 - Visual verification:
-  - All 60 visual cells passed in a requested capture pass.
-  - Fixed grid area naming past nine cells (spreadsheet-style `a`–`z`, `aa`, …);
-    `workspace-systems` 13-panel overlap resolved.
-  - Refreshed `workspace-systems-linux.png`; representative screenshots
-    regenerated and passed (`scenario-metta`, mission control variants,
-    workspace knowledge/logic/capabilities/arcade/multi-graph, adaptive
-    knowledge curation).
+  - 60 visual cells passed in an explicit capture pass.
+  - Grid-area naming fixed past nine cells (`a`–`z`, `aa`, …); the 13-panel
+    `workspace-systems` overlap is resolved.
+  - Representative screenshots regenerated; `workspace-systems` and
+    `adaptive-knowledge-curation` refreshed.
 - Semantic verification at handoff:
   - UI `pnpm typecheck`, `pnpm test:unit` (176 files / 1293 tests),
     `pnpm test:design` (17), `pnpm test:a11y` (4), `pnpm test:craft` (314),
@@ -52,153 +49,180 @@ Agile UI testing, and the High-level IDE Development Methodology), and
 
 ## 2. Findings and targets
 
-### 2.1 Remaining capability / product debt
+### 2.1 Concrete defects / stale cleanup items
 
-- `analyzer.constants` is still `CLI-only` by design (shared constants helper).
-  Decide whether it should stay CLI-only or be dispositioned as an
-  analysis-inspector footnote; do not fabricate a standalone report.
-- Detached transports (`transport.cli/irc/mcp/stdio`) are `UI-wired` through
-  the read-only transport inspector but remain unavailable in the UI server
-  process. Actual live probing requires an operator-configured bridge/service
-  contract; future work, not a UI-only change.
-- MeTTa definitions persist only for the server-session browse runtime. There is
-  no rule-list/reset protocol or UI yet; add only if real use needs it.
-- `workspace-systems` now renders all 13 inspectors in a 4×4 grid; it is honest
-  but dense. Consider grouping or tabbed sub-sections after refactoring, with
-  visual review in dark/light/narrow.
-- Some docs/checklists still mention bundle budget/lazy import gates; reconcile
-  with the deferred-bundle policy as part of cleanup.
+- `packages/oracles/src/engines/metta.ts` hand-maps MeTTa atom kinds in
+  `atomToJson`; the numeric cases are misaligned with `AtomKind` (String=3,
+  Expression=4, Grounded=5). Replace hand-coded case numbers with `AtomKind` /
+  shared MeTTa atom JSON conversion.
+- `rollup-plugin-visualizer` remains in `ui/package.json` devDependencies even
+  though TODO38 removed its only import; remove when touching package cleanup.
+- `AGENTS.ui.md` has stale bundle-budget wording/checklist references after
+  TODO38 deleted the tooling; reconcile the guide with the deferred policy.
+- Root D17 failure (`Memory.recordRevision`) remains; fix if low-risk or
+  quarantine with an explicit skip reason/follow-up marker.
+- `ui-contract` exports compiled `dist` while UI aliases resolve `src`; keep the
+  package build/typecheck path coherent when touching contracts.
 
-### 2.2 Duplication and componentization targets
+### 2.2 Remaining capability / product work (deferred, not expansion blockers)
 
-- `ui/src/client/components/instrument/systems-panels.ts` (~1125 lines) holds 13
-  panels and repeated status/empty/refresh/proposal rendering patterns; split by
-  responsibility and share panel primitives.
-- `ui/src/server/systems-service.ts` (~1116 lines) contains many snapshot
-  builders with repeated availability/reason and live-subsystem wrappers; extract
-  shared availability/probe helpers and per-domain modules.
-- Protocol status frames, client protocol defs, atoms, store bindings, server
-  handlers and panels repeat a per-subsystem registration pattern; evaluate a
-  table/registry-generated seam that keeps frames explicit and typed.
-- Knowledge surfaces share base styles/refresh/tab-indicator patterns; check for
-  repeated query/watch/render scaffolding before adding more features.
-- `ui-contract` pure layout/registry helpers are shared by UI; keep them pure,
-  test `>9` grid cells, and ensure package build/dist consistency when touched.
+- `analyzer.constants` remains `CLI-only` as a shared helper. Keep it honest;
+  only wire a UI consumer if a real report/decision needs it.
+- Detached transports (`transport.cli/irc/mcp/stdio`) are listed by the transport
+  inspector but unavailable in the UI-server process. Live probing needs a real
+  bridge/service contract, not a UI-only mock.
+- MeTTa definitions persist only per server-session browse runtime; no rule-list
+  or reset protocol/UI exists yet. Add only with a real workflow.
+- `workspace-systems` is correct but dense at 13 panels in a 4×4 grid; consider
+  grouped/tabbed presentation after extraction, with dark/light/narrow review.
+- Visual matrix may need focused cells for refactored/high-value surfaces
+  (including dark/light/narrow/phone states) without duplicating coverage.
 
-### 2.3 Core-side refactoring candidates discovered via UI
+### 2.3 Duplication / componentization hotspots
 
-- MeTTa: after R1, review remaining engine seams (`PatternMatcher`, `EGraph`
-  rewrite, oracle adapter duplicate parsing/serialization) for unused or
-  overlapping paths.
-- Availability/health shapes: many subsystems carry similar
-  `{ available, reason }` / engine status records; consider one Core contract
-  or helper where it reduces adapter boilerplate without eroding domain data.
-- Systems inspection currently reads live NAR/backend objects through structural
-  `*Like` interfaces; record which Core getters should become first-class
-  snapshots and suggest Core refactors in Phase 4 rather than ad-hoc casts.
+| Hotspot | Current shape | Target |
+|---|---|---|
+| `ui/src/client/components/instrument/systems-panels.ts` | ~1125 lines, 13 panels, repeated `renderHead`/pending/unavailable/empty blocks; manual `watchStatus` despite `SurfaceComponent` descriptor bindings | split by subsystem groups; reuse descriptor bindings/snapshot/test API; shared availability/empty helpers |
+| `ui/src/server/systems-service.ts` | ~1116 lines, repeated availability/reason + live `*Like` adapters | split by domain modules; shared availability/normalize helpers; keep `createSystemsService()` API |
+| Protocol/status plumbing | 13 `*.status`/`*.statusListed` frames, client defs, atoms, store-binding cases, server handlers | evaluate one typed status-registration seam that keeps explicit zod schemas and auditable handler coverage |
+| Knowledge/MeTTa engines | `ReductionPipeline` is unified, but `PatternMatcher`, EGraph rewrite, oracle Atom JSON, and runtime parsing still overlap | reuse one MeTTa atom serialization/conversion seam and prune or repurpose unused helpers |
+| UI contract/renderer | pure layout/registry helpers shared across UI | keep pure/tested; reuse existing `composition-view`, registry factory, and `SurfaceComponent` contracts rather than new frameworks |
 
-### 2.4 Process and testing guardrails
+### 2.4 Efficiency and resourcefulness rules
 
-- Follow the High-level IDE Development Methodology:
-  1. Cleanup.
-  2. Componentize.
-  3. Collapse functional redundancies (retain/grow usable functionality).
-  4. Bounce UI refactorings into Core refactoring suggestions.
-- Follow Agile UI testing: relax/skip/delete brittle presentation-coupled tests;
-  keep behavior/gates/provenance/a11y invariants; avoid exact growing counts and
-  full-text freezing.
-- Never introduce a second product path; disposition into Workspace presets/cells.
-- Keep lazy boundaries intact for heavy panes even though bundle budget is not
-  currently measured.
+- **Reuse before invent:** `SurfaceComponent` descriptors/bindings, shared
+  primitives (`s-empty-state`, panel/toolbar/badge), `defineSurface`,
+  `createRegistry`, `composition-view`/layout templates, protocol single-source
+  specs, capability map, and the visual matrix already exist; extend those.
+- **Smallest useful seam:** extract when at least two real call sites exist;
+  never add a generic framework for one/two uses or hide wire shapes behind
+  opaque generation.
+- **One iteration = one shippable, revertible change set.** Do not mix broad Core
+  refactors with UI cleanup. Keep semantic gates green at each commit.
+- **No behavior regression:** preserve all current inspector fields/actions,
+  explicit unavailable reasons, URL presets, reasoner-only paths, accessibility,
+  and capability-map honesty. Small fixes may expand correctness (e.g. oracle
+  expression serialization).
+- **Tests serve design:** relax/remove brittle presentation assertions; keep
+  behavior, gates, provenance, and a11y invariants.
 
 ---
 
-## 3. Phases
+## 3. Iteration plan (ordered, independently shippable)
 
-### P0 — Reconnaissance and guardrails
-- [ ] Inventory duplication hotspots (systems panels/service, protocol/store
-  registration, knowledge surfaces, MeTTa/Core seams) with concrete file/line
-  maps; rank by risk × payoff.
-- [ ] Confirm baseline semantic gates and record known failures (root D17).
-- [ ] Decide which screenshot set will represent each refinement milestone;
-  keep visual refresh explicit.
-- [ ] Identify stale docs/scripts/imports to remove in P1 (bundle references,
-  unused `rollup-plugin-visualizer` dependency if truly unused, stale legacy
-  test assertions).
+### Iteration 1 — Recon + low-risk cleanup and defect fixes
+**Why first:** improves correctness and removes known noise without risky moves.
+- [ ] Build a duplication/stale-change inventory from the hotspots above; verify
+  each candidate with file references before editing.
+- [ ] Fix `MettaOracle.atomToJson` using `AtomKind`/shared conversion; add tests
+  for symbol, number, string, expression, variable, grounded results.
+- [ ] Remove unused visualizer devDependency if `pnpm install` lockfile churn is
+  acceptable; otherwise note why deferred.
+- [ ] Reconcile `AGENTS.ui.md` bundle wording/checklist and any stale TODO38
+  references; keep `TODO39.md` as the live plan.
+- [ ] Fix or skip/quarantine root D17 test with explicit reason.
+- [ ] Add/keep regression tests for the grid-area naming fix and `>9` layouts.
+- **Exit:** focused tests + root/UI typecheck green; no UI layout behavior change
+  beyond defect fixes; update notes.
 
-### P1 — Cleanup
-- [ ] Remove dead code/imports/dependencies and stale docs discovered in P0;
-  reconcile AGENTS.ui bundle wording with the deferred policy.
-- [ ] Fix or quarantine the unrelated root D17 test with an explicit reason and
-  follow-up marker.
-- [ ] Split files that exceed the component responsibility target (~300 lines)
-  only along clear seams, preserving behavior and tests.
-- [ ] No behavior expansion in this phase; semantic tests stay green.
+### Iteration 2 — Systems cluster componentization
+**Why next:** biggest concentration of repeated UI/server code with existing
+tests and a visual cell already covering it.
+- [ ] Split `systems-panels.ts` into focused modules (e.g. autonomy/self/learning,
+  loop/analysis/RL, focus/faculty/NL, premise/schema/transport) or a small
+  directory with an index that preserves surface registrations.
+- [ ] Replace per-panel manual status watching with existing `SurfaceComponent`
+  descriptor `bindings` where it reduces code and exposes snapshot/test state;
+  preserve `connectedCallback` request-on-mount behavior.
+- [ ] Extract a tiny shared panel shell/helper for head/detail + refresh +
+  loading/unavailable body; do not hide panel-specific content.
+- [ ] Split `systems-service.ts` into domain modules + shared availability/reason
+  helpers; keep exported `createSystemsService`/`systemsService` surface stable.
+- [ ] Preserve all `data-action`/accessibility/tests; update tests only for
+  moved seams or relaxed presentation coupling.
+- **Exit:** modules under responsibility target where practical; UI unit/design/
+  a11y/craft green; targeted systems/arcade/capability screenshots reviewed
+  explicitly at milestone.
 
-### P2 — Componentize
-- [ ] Extract shared systems-panel primitives/base helpers; split
-  `systems-panels.ts` by subsystem groups while keeping presets/tabs stable.
-- [ ] Split `systems-service.ts` into focused modules and shared
-  availability/snapshot helpers.
-- [ ] Evaluate collapse of repetitive protocol/store status registration into a
-  typed helper/registry; keep generated/wire shapes explicit and tested.
-- [ ] Tighten `ui-contract` layout/registry boundaries with focused unit tests
-  (including large grids) and no renderer leaks.
+### Iteration 3 — Collapse status/protocol wiring redundancies
+**Why next:** after panel/service boundaries are clear, the repeated per-subsystem
+registration is easy to see and collapse safely.
+- [ ] Prototype one typed status-channel descriptor/registry covering protocol
+  spec, client atom, store binding, server handler mapping, and surface request
+  type; keep zod schemas explicit and type inference intact.
+- [ ] Migrate a small pair of status frames first; verify parity tests and real WS
+  round-trips before migrating the rest.
+- [ ] Remove redundant manual switch/import boilerplate only where the seam
+  improves clarity; retain a single failure mode for handler coverage.
+- [ ] Reuse the same availability/normalization helpers from Iteration 2.
+- [ ] Re-evaluate whether generation is worthwhile; if not, record the decision
+  and keep the smaller helpers.
+- **Exit:** fewer duplicated bindings with identical wire behavior; protocol
+  direction/handler/WS tests green; no generated-file drift.
 
-### P3 — Collapse functional redundancies
-- [ ] Unify duplicate status/refresh/empty/unavailable rendering paths in the
-  systems/inspector surfaces while retaining all current fields/actions.
-- [ ] Collapse any duplicate snapshot builders or availability mappings in
-  server services; one implementation per concept.
-- [ ] Review read-only inspector vs existing Studio/Debug surfaces for overlapping
-  panels; consolidate into one reachable place instead of parallel copies.
-- [ ] Preserve URL-addressable presets, capability-map honesty, and explicit
-  unavailable reasons throughout.
+### Iteration 4 — Resourceful unification across MeTTa, knowledge and contracts
+**Why next:** removes remaining engine/UI duplication identified during work,
+without starting a broad Core rewrite.
+- [ ] Unify MeTTa atom formatting/JSON conversion shared between oracle, runtime
+  and UI server; replace `atomToJson` hand-cases with `AtomKind` handling.
+- [ ] Audit `PatternMatcher`/`ReductionPipeline`/`EGraph` seam: reuse where
+  possible; delete or explicitly mark unused helpers if no consumer exists.
+- [ ] Check knowledge surfaces (`knowledge/shared.ts`, `metta.ts`, tabs/refresh)
+  for repeated query/watch/render scaffolding and extract only real shared pieces.
+- [ ] Keep `ui-contract` layout/registry helpers pure; add boundary/overflow tests
+  (grid >9, rootless/custom areas) and verify `pnpm --dir ui-contract build`
+  / typecheck coherence.
+- **Exit:** one implementation per serialization/reduction concept; focused and
+  full UI suites green; capability inventory/map fresh after export changes.
 
-### P4 — Bounce UI findings into Core suggestions
-- [ ] Write a concrete Core refactoring suggestion list from P1–P3 findings
-  (MeTTa seams, availability contracts, NAR/backend snapshot getters, protocol
-  status boilerplate origins).
-- [ ] Add only low-risk Core helper extractions supported by UI tests; defer
-  large Core refactors to their own plan.
+### Iteration 5 — Bounce findings into Core suggestions + milestone review
+**Why last in the loop:** collect evidence from executed refactors and decide
+whether another iteration or larger Core plan is warranted.
+- [ ] Write concrete Core refactoring suggestions (not vague wishes): availability
+  contracts, backend snapshot getters, MeTTa engine seams, protocol status
+  origins, with file references and risk notes.
+- [ ] Implement only low-risk Core helper extractions justified by UI tests; defer
+  broad Core changes to a separate plan.
+- [ ] Run full semantic gates; optionally expand/prune visual cells for
+  refactored surfaces.
+- [ ] Request/perform explicit screenshot refresh for milestone review (dark,
+  light, narrow/phone, Systems density).
+- [ ] Decide next loop: another refinement iteration, new feature plan, or
+  finally bundle-size measurement/optimization.
 
-### P5 — Milestone verification and visual review
-- [ ] Run semantic gates after each phase (typecheck, unit, design, a11y, craft,
-  visual-cell bookkeeping, production build).
-- [ ] Refresh and review screenshots at meaningful milestones (explicit request),
-  including dark/light/narrow/phone and dense presets like Systems.
-- [ ] Expand visual coverage for new/refactored surfaces only where it proves a
-  distinct layout/behavior; avoid duplicate captures.
-- [ ] Commit each refactoring iteration separately with behavior/duplication notes.
+---
 
-### P6 — Deferred work (do not start during TODO39 unless re-prioritized)
-- [ ] Bundle-size measurement/chunking optimization after several refinement
-  iterations.
-- [ ] Live detached transport probing (CLI/IRC/MCP/stdio) only with a real bridge
+## 4. Deferred backlog (explicitly out of TODO39 active work)
+
+- [ ] Bundle-size measurement/lazy-chunk optimization — only after several
+  refinement iterations; never re-add caps/gates preemptively.
+- [ ] Live detached transport probing (CLI/IRC/MCP/stdio) — requires bridge
   contract.
-- [ ] MeTTa rule listing/reset UI if persisted definitions become a real workflow.
-- [ ] `analyzer.constants` disposition decision if a meaningful UI consumer
-  emerges.
-- [ ] Serious Core/UI cross-package refactors beyond suggestions.
+- [ ] MeTTa rule list/reset/persistence beyond server-session runtime.
+- [ ] `analyzer.constants` UI disposition if a real consumer appears.
+- [ ] Broad cross-package Core refactors beyond recorded suggestions.
+- [ ] Visual matrix expansion beyond needed proof of distinct layouts/states.
 
 ---
 
-## 4. File map
+## 5. File map
 
 | Area | Files |
 |---|---|
 | Systems panels | `ui/src/client/components/instrument/systems-panels.ts`, `lazy-systems-panels.ts` |
 | Systems service/handlers | `ui/src/server/systems-service.ts`, `systems-handlers.ts`, `packages/protocol/src/systems.ts` |
-| Client status wiring | `ui/src/client/core/protocol-defs.ts`, `store-bindings.ts`, `store.ts`, `kernel/state.ts` |
-| Layout/contract | `ui-contract/src/framework/layout.ts`, `composition-space.ts`, `composition-view.ts` |
-| Knowledge surfaces | `ui/src/client/components/knowledge/*`, `ui/src/server/knowledge-artifacts.ts`, `packages/metta/src/engine/*` |
-| Visual/screenshot review | `ui/tests/visual/*`, `gallery/baselines/chromium/*` |
+| Client status wiring | `ui/src/client/core/protocol-defs.ts`, `store-bindings.ts`, `store.ts`, `kernel/state.ts`, `framework/protocol.ts` |
+| Surface/lifecycle reuse | `ui/src/client/core/surface.ts`, `ui/src/client/framework/composition.ts`, `ui/src/client/components/composition-view.ts` |
+| Layout/contract | `ui-contract/src/framework/layout.ts`, `ui-contract/src/core/registry-factory.ts`, `ui/src/client/framework/composition-space.ts` |
+| Knowledge surfaces | `ui/src/client/components/knowledge/*`, `ui/src/server/knowledge-artifacts.ts` |
+| MeTTa engine/oracle | `packages/metta/src/engine/*`, `packages/metta/src/agent/*`, `packages/oracles/src/engines/metta.ts` |
+| Visual review | `ui/tests/visual/*`, `gallery/baselines/chromium/*` |
 | Docs/process | `AGENTS.ui.md`, `TODO38.md`, `TODO39.md` |
 | Known test debt | `tests/nar/todo17b-bounded.test.ts` |
 
 ---
 
-## 5. Verification commands (from `ui/` unless noted)
+## 6. Verification commands (from `ui/` unless noted)
 
 During active refactoring (no pixel compare, no bundle check):
 
@@ -222,7 +246,7 @@ pnpm capability:inventory:check
 pnpm capability:gate
 ```
 
-Explicit visual review only when requested or at a milestone:
+Explicit visual review only when requested or at an iteration milestone:
 
 ```bash
 cd ui
@@ -232,28 +256,29 @@ pnpm test:visual                         # comparison after review
 
 ---
 
-## 6. Decisions / open questions
+## 7. Decisions / questions to resolve during work
 
-- **Refactoring priority:** structural clarity and deduplication first; bundle
-  size later.
-- **Component boundaries:** favor small focused modules and shared primitives,
-  but do not invent a generic framework for only two call sites.
-- **Systems preset density:** keep all inspectors reachable; decide between
-  grouped tabs and denser layout after extraction, with screenshot review.
-- **Status registration generation:** adopt only if it reduces boilerplate while
-  keeping typed frame names and server-handler coverage auditable.
-- **Core changes:** bounce findings into suggestions first; only low-risk helper
-  extractions while TODO39 runs.
-- **Visual coverage:** prove distinct surfaces/layouts; avoid matrix bloat.
+- **Systems presentation:** keep 13 individual panels in grid vs grouped/tabbed
+  sub-sections after module extraction; decide with screenshot review.
+- **Status registration seam:** adopt generated/table-driven binding only if
+  type safety and handler coverage stay obvious; otherwise keep shared helpers.
+- **MeTTa unused helpers:** delete vs repurpose `PatternMatcher`/EGraph seams
+  after consumer audit; never keep dead export just in case.
+- **Contract package workflow:** ensure `ui-contract` source/dist expectations
+  are explicit whenever contract tests/build scripts are touched.
+- **When to revisit bundle size:** after at least a full refinement loop proves
+  duplication has meaningfully collapsed; postpone until then.
 
 ---
 
-## 7. Fresh-session start order
+## 8. Fresh-session start order
 
-1. **P0 reconnaissance**: duplication inventory + stale-doc/test inventory.
-2. **P1 cleanup**: remove dead/stale material, resolve or quarantine D17.
-3. **P2 componentize** systems-panels/service and registration seams.
-4. **P3 collapse** overlapping read-only inspector/status paths.
-5. **P4 bounce** findings into Core suggestions.
-6. **P5 milestone screenshots** + semantic verification.
-7. Reassess bundle-size work only after repeated refinement passes.
+1. **Iteration 1**: P0 recon inventory inside TODO39; fix oracle atom mapping and
+   stale cleanup items; keep tests green.
+2. **Iteration 2**: componentize Systems panels/service using existing
+   `SurfaceComponent`/primitives seam.
+3. **Iteration 3**: collapse status/protocol wiring with a small proven seam.
+4. **Iteration 4**: unify MeTTa/knowledge/contract helpers; prune dead paths.
+5. **Iteration 5**: bounce findings into Core suggestions + milestone screenshots.
+6. **Reassess**: only then decide whether to continue refinement iterations or
+   begin deferred bundle-size/performance work.
